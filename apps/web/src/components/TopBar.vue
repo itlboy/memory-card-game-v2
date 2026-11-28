@@ -104,6 +104,29 @@ const anTen = ref(false);
  *  tên trong khi chỉ thiếu vài px (chủ dự án báo 14.10.2026). */
 const tenCo = ref(1);
 const TEN_NHO_NHAT = 0.72;
+/*
+ * HAI DÒNG trước khi ẩn (29.11.2026, chủ dự án: "Tên cũng ko có" — đã đăng nhập thì viên xu có thêm cúp hạng tuần, máy
+ * 430px chỉ còn ~67px cho tên, "Flip Match" một dòng cần ~0,5 cỡ gốc → bị ẩn ở 14/15 ngôn ngữ). Xếp mỗi từ một dòng
+ * ("Flip / Match") thì chỉ cần chỗ cho TỪ DÀI NHẤT. Cỡ trần 0,62: hai dòng cao vừa khung logo 30px, header không cao lên.
+ * Từ dài nhất vẫn không vừa ở 0,5 thì mới ẩn.
+ */
+const haiDong = ref(false);
+const HAI_DONG_TRAN = 0.62;
+const HAI_DONG_DAY = 0.5;
+let doChu: CanvasRenderingContext2D | null | undefined;
+/** Đo tên ở CỠ GỐC bằng canvas theo đúng font đang vẽ: bề rộng cả tên một dòng + bề rộng từ dài nhất. */
+function doBangCanvas(ten: HTMLElement): { motDong: number; tuDai: number } | null {
+  doChu ??= typeof document !== 'undefined' ? document.createElement('canvas').getContext?.('2d') ?? null : null;
+  if (!doChu) return null;
+  const chu = (ten.textContent ?? '').trim();
+  const cs = getComputedStyle(ten);
+  const coNay = parseFloat(cs.fontSize) || 16;
+  const coGoc = parseFloat(getComputedStyle(ten.parentElement ?? ten).fontSize) || coNay;
+  doChu.font = `${cs.fontWeight} ${coNay}px ${cs.fontFamily}`;
+  const k = coGoc / coNay;
+  const tu = chu.split(/\s+/);
+  return { motDong: doChu.measureText(chu).width * k, tuDai: tu.length < 2 ? Infinity : Math.max(...tu.map((w) => doChu!.measureText(w).width)) * k };
+}
 /** Chỗ cho đèn debug sau tên: gap 8px của .brand − 3px lề âm + chấm 10px (khớp `.den-debug`). */
 const DEN_RONG = 15;
 function doTen(): void {
@@ -111,11 +134,22 @@ function doTen(): void {
   if (!h || !ten) return;
   // Bề rộng CẦN = logo + khoảng cách + chữ (đo cả khi đang ẩn: scrollWidth của span vẫn đúng)
   const logo = h.querySelector('.logo')?.getBoundingClientRect().width ?? 30;
-  const goc = ten.scrollWidth / tenCo.value;          // bề rộng ở cỡ gốc
+  // Bề rộng ở cỡ gốc. Đang HAI DÒNG thì scrollWidth chỉ là từ dài nhất → đo cả tên bằng canvas (không thì nhảy qua lại).
+  const canvas = haiDong.value ? doBangCanvas(ten) : null;
+  const goc = canvas ? canvas.motDong : ten.scrollWidth / tenCo.value;
   const den = props.debug ? DEN_RONG : 0;               // chấm debug đứng sau tên
-  const co = (h.clientWidth - logo - 8 - den) / goc;
-  tenCo.value = Math.min(1, Math.max(TEN_NHO_NHAT, Math.floor(co * 100) / 100));
-  anTen.value = co < TEN_NHO_NHAT;
+  const cho = h.clientWidth - logo - 8 - den;
+  const co = cho / goc;
+  if (co >= TEN_NHO_NHAT) {
+    haiDong.value = false; anTen.value = false;
+    tenCo.value = Math.min(1, Math.floor(co * 100) / 100);
+    return;
+  }
+  // Một dòng không vừa: thử mỗi từ một dòng (scrollWidth lúc hai dòng là từ dài nhất — nên đo bằng canvas, không phụ thuộc trạng thái đang vẽ)
+  const co2 = cho / (doBangCanvas(ten)?.tuDai ?? Infinity);
+  haiDong.value = co2 >= HAI_DONG_DAY;
+  anTen.value = !haiDong.value;
+  tenCo.value = haiDong.value ? Math.min(HAI_DONG_TRAN, Math.floor(co2 * 100) / 100) : TEN_NHO_NHAT;
 }
 let ro: ResizeObserver | undefined;
 /*
@@ -362,7 +396,7 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
 
 <template>
   <header class="topbar">
-    <h1 ref="h1El" :class="{ 'an-ten': anTen }" :style="{ '--ten-co': tenCo }">
+    <h1 ref="h1El" :class="{ 'an-ten': anTen, 'hai-dong': haiDong }" :style="{ '--ten-co': tenCo }">
       <button data-phang class="brand" type="button" :aria-label="`${t('tb.thuongHieu')} — ${t('tb.veTrangChu')}`" @click="$emit('home')">
         <!-- Hai lá bài chồng nghiêng — emoji 🃏 mỗi máy vẽ một kiểu, không dùng
              được làm dấu hiệu thương hiệu. Khung CỐ ĐỊNH 30×30 để không giãn
@@ -692,6 +726,8 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
 /* Tên game KHÔNG được co: nó là dấu hiệu thương hiệu, cắt mất một chữ còn tệ
    hơn là huy hiệu điểm phải gọn lại (xem numShort). */
 .an-ten .name { position: absolute; visibility: hidden; pointer-events: none; }
+/* Chật: mỗi từ một dòng ("Flip / Match"), cỡ do doTen() đặt — xem HAI_DONG_TRAN */
+.hai-dong .name { white-space: normal; width: min-content; line-height: 1; text-align: left; }
 .name {
   flex-shrink: 0;
   font-size: calc(1em * var(--ten-co, 1));   /* thu cả chữ đều tay — không cắt chữ nào */
@@ -946,6 +982,14 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
   .nac { flex: 0 1 auto; min-width: 0; }
   .nac button { padding: 0 5px; min-width: 30px; white-space: nowrap; }
 }
+/*
+ * MENU KHÔNG BAO GIỜ CUỘN NGANG (rà 15 ngôn ngữ × 320–430px, 29.11.2026): "Reportar un problema / Sugerencia" (es) và
+ * "Оформление" + ba nút (ru) rộng hơn trần menu (100vw − 24px) → cả menu cuộn ngang, mép phải bị cắt. Cột lưới không nở
+ * theo chữ; nhãn Báo lỗi được xuống dòng; nhãn Giao diện nhường chỗ cho nút chọn (thiếu thì "…").
+ */
+.mat { grid-template-columns: minmax(0, 1fr); }
+.nut-bl > span { flex: 1; min-width: 0; white-space: normal; line-height: 1.2; padding-block: 6px; }
+.item.am > .cham-debug { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .nac button[aria-checked='true'] { background: var(--nhan-nen); color: var(--nhan-chu); }
 .nac button.bai { font-size: 15px; }
 .bai-dang { flex: none !important; display: inline-flex; align-items: center; color: var(--muted); font: 800 13px/1 var(--font-body); }
