@@ -19,6 +19,13 @@ Hạ tầng thật, bẫy đã gặp: `my-secrets/docs/services/latthe-tierhive.
 - **Phòng mới giao cho máy ít phòng nhất**, rồi pod ít phòng nhất trên máy đó (`chon-pod.ts`). Cloudflare KHÔNG chia đều giữa
   các tunnel (đo được: gần hết request vào một tunnel) nên chia phải làm ở server. Phòng đang chơi không bị dời.
 - **Pod tắt êm** (deploy): ghi MySQL → nhả khoá → đóng socket mã 1012 → app nối lại sang pod khác sau ~1–2 s.
+- **Cập nhật không gián đoạn** (28.11.2026, `cap-nhat.*.sh`): từng máy một — ĐÓNG tunnel máy đó (Cloudflare dồn request sang
+  tunnel máy kia, KHÔNG lỗi request nào: đo 0/150) → thay pod (tắt êm như trên) → MỞ tunnel và chờ `/ready` của cloudflared
+  (`--metrics 0.0.0.0:20241`, hỏi từ trong pod) rồi mới sang máy kia. Bẫy của bản cũ: thay pod mà để tunnel mở → ~7 s
+  cloudflared trả 502 (Cloudflare không tự chuyển sang connector khác khi origin lỗi) → mọi người rớt cùng lúc.
+  Không có máy nào khác sống thì thay tại chỗ (gián đoạn vài giây). Cron dự phòng máy phụ chạy `DU_PHONG=1` (chờ 5 phút
+  khi thấy ảnh mới, để không trùng lúc máy chính đang đóng cửa). Đo bằng cách giữ một socket sảnh + một socket phòng
+  thử trong suốt lần cập nhật.
 - **Pod chết đột ngột**: pod khác nhận phòng sau ~6 s (đo 6,2 s), bù giờ lượt bằng đúng khoảng gián đoạn.
 - **Redis mất** → mọi pod bỏ hết phòng rồi nạp lại từ MySQL (người chơi nối lại, không mất ván). **DB + Redis chỉ ở máy
   chính**: máy chính chết là cả cụm chết — máy phụ chỉ gánh thêm pod, chưa phải dự phòng toàn phần.
