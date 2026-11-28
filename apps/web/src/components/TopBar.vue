@@ -979,6 +979,11 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
 .cd-mat .item.cong-tac > .sw, .cd-mat .item.cong-tac > svg { flex: none; }
 .cd-mat .tk-chu { flex: 1; }
 .cd-mat .tk-chu small { white-space: normal; }
+/* Dòng công tắc CÓ chữ phụ (`.tk-chu`: Báo phòng mới, Nhắc giờ vàng) — chữ chính `<b>` thừa hưởng nowrap của `.item`:
+   tiếng Anh "Golden Hour reminder (8 PM)" đẩy cả trang Cài đặt rộng hơn menu → công tắc, Premium, số bản bị cắt mép phải
+   (ảnh chủ dự án 29.11.2026). Cho xuống dòng, và cột lưới của trang không bao giờ nở theo chữ. */
+.cd-mat .tk-chu b { white-space: normal; }
+.cd-mat { grid-template-columns: minmax(0, 1fr); }
 .cd-mat .tk-chu small.loi { color: var(--bad); }
 /* Hàng cuối: Luật chơi | Cập nhật chia đôi; web không có nút Cập nhật thì Luật chơi chiếm cả hàng */
 /* contain: inline-size — chữ trên nút (Cập nhật → Đang kiểm tra → Không có bản mới) KHÔNG được đổi bề ngang menu:
