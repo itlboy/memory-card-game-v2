@@ -113,6 +113,14 @@ const TEN_NHO_NHAT = 0.72;
 const haiDong = ref(false);
 const HAI_DONG_TRAN = 0.62;
 const HAI_DONG_DAY = 0.5;
+/*
+ * Hai dòng vẫn không vừa (máy ≤375px đã đăng nhập: viên xu + cúp hạng + viên danh hiệu ăn hết chỗ) → viên danh hiệu
+ * bỏ "/213", chỉ còn số đã có (29.11.2026, chủ dự án đồng ý). aria-label vẫn đọc đủ. dhDay = bề rộng viên lúc đầy đủ,
+ * để biết khi nào máy đủ rộng mà trả lại "/213" (không thì bật/tắt qua lại).
+ */
+const dhEl = ref<HTMLElement | null>(null);
+const gonDh = ref(false);
+let dhDay = 0;
 let doChu: CanvasRenderingContext2D | null | undefined;
 /** Đo tên ở CỠ GỐC bằng canvas theo đúng font đang vẽ: bề rộng cả tên một dòng + bề rộng từ dài nhất. */
 function doBangCanvas(ten: HTMLElement): { motDong: number; tuDai: number } | null {
@@ -139,18 +147,25 @@ function doTen(): void {
   const goc = canvas ? canvas.motDong : ten.scrollWidth / tenCo.value;
   const den = props.debug ? DEN_RONG : 0;               // chấm debug đứng sau tên
   const cho = h.clientWidth - logo - 8 - den;
+  // Đang rút gọn viên danh hiệu: chỗ cho tên NẾU viên đầy đủ = chỗ hiện tại − phần "/213" đã cắt
+  const dh = dhEl.value;
+  const du = gonDh.value && dh ? Math.max(0, dhDay - dh.offsetWidth) : 0;
+  const day = xepTen(cho - du, goc, ten);
+  if (!day.an || !props.danhHieu || !dh) { gonDh.value = false; datTen(day); return; }
+  // Viên đầy đủ thì mất tên: rút còn "75" — h1 rộng ra, ResizeObserver gọi lại doTen và đo với chỗ mới
+  if (!gonDh.value) { dhDay = dh.offsetWidth; gonDh.value = true; datTen(day); return; }
+  datTen(xepTen(cho, goc, ten));
+}
+type XepTen = { an: boolean; hai: boolean; co: number };
+function xepTen(cho: number, goc: number, ten: HTMLElement): XepTen {
   const co = cho / goc;
-  if (co >= TEN_NHO_NHAT) {
-    haiDong.value = false; anTen.value = false;
-    tenCo.value = Math.min(1, Math.floor(co * 100) / 100);
-    return;
-  }
+  if (co >= TEN_NHO_NHAT) return { an: false, hai: false, co: Math.min(1, Math.floor(co * 100) / 100) };
   // Một dòng không vừa: thử mỗi từ một dòng (scrollWidth lúc hai dòng là từ dài nhất — nên đo bằng canvas, không phụ thuộc trạng thái đang vẽ)
   const co2 = cho / (doBangCanvas(ten)?.tuDai ?? Infinity);
-  haiDong.value = co2 >= HAI_DONG_DAY;
-  anTen.value = !haiDong.value;
-  tenCo.value = haiDong.value ? Math.min(HAI_DONG_TRAN, Math.floor(co2 * 100) / 100) : TEN_NHO_NHAT;
+  const hai = co2 >= HAI_DONG_DAY;
+  return { an: !hai, hai, co: hai ? Math.min(HAI_DONG_TRAN, Math.floor(co2 * 100) / 100) : TEN_NHO_NHAT };
 }
+function datTen(x: XepTen): void { haiDong.value = x.hai; anTen.value = x.an; tenCo.value = x.co; }
 let ro: ResizeObserver | undefined;
 /*
  * Theo dõi CẢ chữ tên, không chỉ h1 (28.11.2026, chủ dự án gửi ảnh iPhone: "Flip Match" lòi dưới viên xu ở skin
@@ -438,13 +453,13 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
     <!-- Viên danh hiệu RIÊNG, không ghép vào viên điểm: hai thước đo khác nhau,
          ghép chung thì "536k · 10/103" đọc thành một con số khó hiểu. -->
     <button
-      v-if="danhHieu" class="dh thach th-do" type="button"
+      v-if="danhHieu" ref="dhEl" class="dh thach th-do" type="button"
       :aria-label="`${danhHieu.co}/${danhHieu.tong} — ${t('tb.danhHieuAria', { co: danhHieu.co, tong: danhHieu.tong })}`"
       @click="$emit('danh-hieu')"
     >
       <!-- Lá bài nhỏ thay huy chương 🏅 (chủ dự án duyệt 19.10.2026, kiểu "vệt sáng quét"): đúng mặt lưng
            của game + sao 3D. Chỉ động ngoài ván (`dungYen`) — trong ván đừng kéo mắt khỏi bàn thẻ. -->
-      <span class="the-mini" :class="{ dong: !dungYen }" aria-hidden="true"><i /></span><b>{{ danhHieu.co }}/{{ danhHieu.tong }}</b>
+      <span class="the-mini" :class="{ dong: !dungYen }" aria-hidden="true"><i /></span><b>{{ danhHieu.co }}<template v-if="!gonDh">/{{ danhHieu.tong }}</template></b>
     </button>
     <div ref="menuEl" class="menu-wrap">
       <button
