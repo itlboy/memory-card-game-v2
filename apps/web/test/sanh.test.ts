@@ -3,6 +3,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { AVATAR_HO_SO, MAU_HO_SO } from '@mm/engine';
 import { CACH_MOI_LAI_MS, HAN_MOI_MS, MOI_MOI_PHUT, moSanh, type Sanh, type XemPhong } from '../../node-server/src/sanh';
 
 /**
@@ -313,5 +314,17 @@ describe('"Ai đang online" cho trang quản trị (28.11.2026)', () => {
     await cho();
     const ds = (await post('/api/sanh/ds', CHU)).j.ds as Array<Record<string, unknown>>;
     expect(Object.keys(ds[0]!).sort()).toEqual(['mat', 'sid', 'ten', 'tt']);
+  });
+
+  it('điền hồ sơ SAU khi nối sảnh → tên + con vật + màu mới lên ngay (29.11.2026: admin giữ mãi tên tự sinh)', async () => {
+    expect(doc('lib/sanh.ts')).toMatch(/watch\(\[tenToi, hoSo\][\s\S]{0,200}t: 'ten'/);
+    const a = await may('Gato Lila Chulo');
+    const [mat, mau] = [AVATAR_HO_SO[5]!, MAU_HO_SO[3]!];
+    a.ws.send(JSON.stringify({ t: 'ten', ten: 'Val', mat, mau }));
+    await cho();
+    expect(sanh.dsQuanTri()[0]).toMatchObject({ ten: 'Val', mat, mau });
+    a.ws.send(JSON.stringify({ t: 'ten', ten: 'Val2', mat: '<script>', mau: 'red' }));   // ngoài danh sách: giữ cái cũ
+    await cho();
+    expect(sanh.dsQuanTri()[0]).toMatchObject({ ten: 'Val2', mat, mau });
   });
 });

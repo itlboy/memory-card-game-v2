@@ -230,7 +230,13 @@ export function moSanh(opts: {
         k.ai = ai;
         if (ai) theoAi.set(ai, sid);
       }
-      else if (m.t === 'ten') k.ten = tenSach(m.ten);
+      else if (m.t === 'ten') {
+        // Đổi tên / hồ sơ khi đang nối (29.11.2026: người mới nối sảnh TRƯỚC khi điền hồ sơ → admin giữ mãi tên tự sinh + mặt bốc)
+        k.ten = tenSach(m.ten);
+        const mat = matHoSo(m.mat), mau = mauHoSo(m.mau);
+        if (mat) k.mat = mat;
+        if (mau) k.mau = mau;
+      }
       else if (m.t === 'hd') {
         const hd = sachGoi(m.hd);
         if (JSON.stringify(hd) !== JSON.stringify(k.hd)) { k.hd = hd; k.hdLuc = now(); }

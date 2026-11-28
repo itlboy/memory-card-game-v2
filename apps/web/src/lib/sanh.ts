@@ -3,6 +3,7 @@ import { SERVER_URL, nenApp } from './native';
 import { store } from './storage';
 import { danhTinhSanh, me } from './taikhoan';
 import { ngonNgu } from './i18n';
+import { hoSo, tenToi } from './ho-so';
 import { maMayHienTai } from './thong-bao';
 import { coThiDau, datCuaGui, goiYThiDau, nhanTinThiDau, quenThiDau } from './thidau';
 
@@ -181,6 +182,11 @@ export function batDauSanh(): void {
   // Đăng nhập / đăng xuất: danh tính trên bảng đổi theo
   watch(me, () => gui({ t: 'ai', ...danhTinhSanh() }));
   watch(hoatDong, guiHd, { deep: true });
+  // Đổi tên / điền hồ sơ khi đang nối: báo server (lúc nối chỉ gửi một lần qua URL — người mới nối trước khi điền hồ sơ)
+  watch([tenToi, hoSo], () => {
+    const hs = hoSo.value;
+    gui({ t: 'ten', ten: store.playerNames()[0] ?? '', ...(hs.xong ? { mat: hs.mat, mau: hs.mau } : {}) });
+  }, { deep: true });
   // Vào phòng online thì thẻ mời cũ thôi hiện (đang ở phòng rồi)
   watch(trongPhongOnline, (v) => { if (v) loiMoi.value = null; });
   canBang();
