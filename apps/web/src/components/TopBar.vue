@@ -118,14 +118,25 @@ function doTen(): void {
   anTen.value = co < TEN_NHO_NHAT;
 }
 let ro: ResizeObserver | undefined;
+/*
+ * Theo dõi CẢ chữ tên, không chỉ h1 (28.11.2026, chủ dự án gửi ảnh iPhone: "Flip Match" lòi dưới viên xu ở skin
+ * Kẹo). Font của skin (Grandstander) có thể tới SAU `document.fonts.ready` — ready đã xong trước khi font đó được
+ * yêu cầu — nên lần đo cuối dùng font dự phòng HẸP hơn: tên để cỡ gốc, font thật về thì tên phình ra mà bề rộng
+ * h1 không đổi → không ai đo lại. Quan sát span tên thì đổi font là đo lại ngay; `loadingdone` là lưới thứ hai.
+ * Không lặp vô hạn: doTen tính từ cỡ gốc (scrollWidth / tenCo) nên lần gọi do chính nó gây ra ra đúng số cũ.
+ */
+const doTenKhiFont = (): void => doTen();
 onMounted(() => {
-  if (typeof ResizeObserver === 'function' && h1El.value) { ro = new ResizeObserver(doTen); ro.observe(h1El.value); }
+  if (typeof ResizeObserver === 'function' && h1El.value) {
+    ro = new ResizeObserver(() => doTen());
+    ro.observe(h1El.value);
+    if (tenEl.value) ro.observe(tenEl.value);
+  }
   doTen();
-  // Font chữ (woff2 đóng gói sẵn) vẫn tới SAU lần đo đầu: đo bằng font dự phòng rộng hơn là
-  // tên bị ẩn oan, mà bề rộng h1 không đổi nên ResizeObserver không gọi lại.
   document.fonts?.ready.then(doTen).catch(() => { /* không có Font Loading API */ });
+  document.fonts?.addEventListener?.('loadingdone', doTenKhiFont);
 });
-onUnmounted(() => ro?.disconnect());
+onUnmounted(() => { ro?.disconnect(); document.fonts?.removeEventListener?.('loadingdone', doTenKhiFont); });
 watch(ngonNgu, () => nextTick(doTen));
 
 let henBao: ReturnType<typeof setTimeout> | undefined;
