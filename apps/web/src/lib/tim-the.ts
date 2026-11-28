@@ -118,13 +118,14 @@ export function luuKieu(k: KieuChoi): void {
 /**
  * Kỷ lục RIÊNG từng cỡ bàn + tốc độ, chỉ ván MỘT MÌNH — chỉ dùng để bắn hiệu ứng "kỷ lục mới" cuối ván, KHÔNG hiện ở màn
  * chọn (chủ dự án 28.11.2026: "Kỷ lục ko để chỗ đó"). Khoá `kyLuc2` từ 28.11.2026: đổi giờ xem 1,5/1/0,75 → 3/2/1 giây/thẻ
- * làm kỷ lục cũ không còn so được — chủ dự án: "Xoá đi". `xoaKyLucCu` dọn khoá cũ một lần.
+ * làm kỷ lục cũ không còn so được — chủ dự án: "Xoá đi". Khoá `kyLuc3` cũng 28.11.2026: ván 10 → 5 lượt, điểm cũ
+ * gấp đôi nên không phá được. `xoaKyLucCu` dọn các khoá cũ.
  */
-const khoaKyLuc = (soThe: number, doKho: TimTheDoKho): string => `mm.timThe.kyLuc2.${soThe}.${doKho}`;
+const khoaKyLuc = (soThe: number, doKho: TimTheDoKho): string => `mm.timThe.kyLuc3.${soThe}.${doKho}`;
 export function xoaKyLucCu(): void {
   try {
     const cu: string[] = [];
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith('mm.timThe.kyLuc.')) cu.push(k); }
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && /^mm\.timThe\.kyLuc2?\./.test(k)) cu.push(k); }
     for (const k of cu) localStorage.removeItem(k);
   } catch { /* chế độ riêng tư: không có gì để xoá */ }
 }

@@ -5,7 +5,7 @@ import type { TimTheChon } from './tim-the';
  * CHIẾN DỊCH TÌM THẺ (đợt 3, 28.11.2026, mockup duyệt https://claude.ai/artifact/BZWf4m2Ma6Tp6rGvnBWJrV).
  *
  * 30 màn, 3 chặng × 10 (Mắt non · Mắt sáng · Mắt thần). Mỗi màn: số thẻ, tốc độ, có thể có máy; màn 10/20/30 là trùm.
- * Ván luôn 10 lượt. SAO theo số lượt đúng: ★ 6 · ★★ 8 · ★★★ 10. Có ≥ 1★ là qua (mở màn sau) — màn có máy thì còn phải
+ * Ván luôn 5 lượt (10 → 5 ngày 28.11.2026). SAO theo số lượt đúng: ★ 3 · ★★ 4 · ★★★ 5. Có ≥ 1★ là qua (mở màn sau) — màn có máy thì còn phải
  * THẮNG máy. Sao Tìm Thẻ tính RIÊNG (90 sao), không cộng vào 180 sao Lật cặp. Tiến độ ở `Save.timCD` (storage.ts).
  */
 export interface ManTim { id: number; soThe: number; doKho: TimTheDoKho; may?: BotLevel; trum?: boolean }
@@ -26,7 +26,7 @@ export const SO_MAN_TIM = MAN_TIM.length;
 export const CHANG_TIM = [1, 2, 3].map((id) => ({ id, from: (id - 1) * 10 + 1, to: id * 10 }));
 
 /** Mốc sao: số lượt đúng tối thiểu cho ★ / ★★ / ★★★. */
-export const MOC_SAO_TIM = [6, 8, 10] as const;
+export const MOC_SAO_TIM = [3, 4, 5] as const;
 export const saoTim = (dung: number): number => MOC_SAO_TIM.filter((m) => dung >= m).length;
 /** Lượt đúng còn thiếu tới ngôi sao kế tiếp (null = đã đủ 3★). */
 export function thieuSaoKe(dung: number): { sao: number; thieu: number } | null {

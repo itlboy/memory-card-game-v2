@@ -23,11 +23,11 @@ describe('Tìm Thẻ — thời gian', () => {
     expect(TIM_THE_SO_THE.map(timTheSoCot)).toEqual([3, 2, 3, 3, 3]);
   });
   it('cấu hình lạ bị ép về hợp lệ', () => {
-    expect(timTheHopLe({ soThe: 88, doKho: 'x' as never, soLuot: 999 })).toEqual({ soThe: 5, doKho: 'vua', soLuot: 10 });
+    expect(timTheHopLe({ soThe: 88, doKho: 'x' as never, soLuot: 999 })).toEqual({ soThe: 5, doKho: 'vua', soLuot: 5 });
     expect(timTheHopLe({ soThe: 7, doKho: 'kho', soLuot: 5 })).toEqual({ soThe: 7, doKho: 'kho', soLuot: 5 });
     // 8, 9, 12, 16 thẻ đã bỏ (27.11.2026, bàn vòng tròn chỉ 3–7) — cấu hình cũ lưu trong máy về mặc định 5
     for (const n of [8, 9, 12, 16]) expect(timTheHopLe({ soThe: n }).soThe).toBe(5);
-    expect(timTheHopLe(null)).toEqual({ soThe: 5, doKho: 'vua', soLuot: 10 });
+    expect(timTheHopLe(null)).toEqual({ soThe: 5, doKho: 'vua', soLuot: 5 });
   });
 });
 

@@ -17,18 +17,18 @@ describe('30 màn, 3 chặng', () => {
 });
 
 describe('sao + qua màn', () => {
-  it('★ 6 · ★★ 8 · ★★★ 10', () => {
-    expect([5, 6, 7, 8, 9, 10].map(saoTim)).toEqual([0, 1, 1, 2, 2, 3]);
-    expect(thieuSaoKe(7)).toEqual({ sao: 2, thieu: 1 });
-    expect(thieuSaoKe(10)).toBeNull();
+  it('★ 3 · ★★ 4 · ★★★ 5', () => {
+    expect([2, 3, 4, 5].map(saoTim)).toEqual([0, 1, 2, 3]);
+    expect(thieuSaoKe(2)).toEqual({ sao: 1, thieu: 1 });
+    expect(thieuSaoKe(5)).toBeNull();
   });
   it('màn có máy phải THẮNG máy; một mình chỉ cần ≥ 1★', () => {
     const mot = MAN_TIM[0]!, may = MAN_TIM[8]!;
-    expect(quaManTim(mot, 6, 'xong')).toBe(true);
-    expect(quaManTim(mot, 5, 'xong')).toBe(false);
-    expect(quaManTim(may, 10, 'thua')).toBe(false);
-    expect(quaManTim(may, 10, 'hoa')).toBe(false);
-    expect(quaManTim(may, 6, 'thang')).toBe(true);
+    expect(quaManTim(mot, 3, 'xong')).toBe(true);
+    expect(quaManTim(mot, 2, 'xong')).toBe(false);
+    expect(quaManTim(may, 5, 'thua')).toBe(false);
+    expect(quaManTim(may, 5, 'hoa')).toBe(false);
+    expect(quaManTim(may, 3, 'thang')).toBe(true);
   });
 });
 

@@ -39,7 +39,8 @@ export const TIM_THE_DO_KHO: readonly TimTheDoKho[] = ['de', 'vua', 'kho'];
 export const TIM_THE_X: Record<TimTheDoKho, number> = { de: 3, vua: 2, kho: 1 };
 /** Chọn khó thì có lợi — không thì ai cũng chọn Dễ. */
 export const TIM_THE_HE_SO_KHO: Record<TimTheDoKho, number> = { de: 1, vua: 1.25, kho: 1.5 };
-export const TIM_THE_SO_LUOT = 10;
+/** 28.11.2026: 10 → 5 lượt (chủ dự án: "10 lần hơi lâu"). */
+export const TIM_THE_SO_LUOT = 5;
 export const TIM_THE_CHON_SAN_MS = 2000;
 /** Nhịp úp bài trước khi hiện câu hỏi, và nhịp xem đáp án trước khi sang bàn mới. */
 export const TIM_THE_UP_MS = 800;

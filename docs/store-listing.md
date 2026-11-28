@@ -86,7 +86,7 @@ PLAY YOUR WAY
 NEW: FIND THE CARD
 • A ring of cards flips face-up for a few seconds — remember them before they turn over
 • The target card appears in the centre with a countdown ring: tap its match as fast as you can
-• 10 rounds, 3 to 7 cards, three speeds — the faster you answer correctly, the more you score
+• 5 rounds, 3 to 7 cards, three speeds — the faster you answer correctly, the more you score
 • Play solo, against the computer, or online with friends
 
 A DAILY BRAIN SCORE

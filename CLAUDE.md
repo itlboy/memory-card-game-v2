@@ -431,7 +431,7 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
   (`sfx.trongBat`, App đặt). Tiếng: `sfx.timGiua/timChon/timQuay/timDich/timHet/timTrong`. KHÔNG chữ nào trên bàn.
   **NGUYÊN TẮC: KHÔNG GÌ ĐƯỢC KÉO MẮT KHỎI BÀN** (chủ dự án 27.11.2026: "Ko nên làm gì gây sự mất tập trung"): màn chơi
   CHỈ có bàn thẻ + hàng người chơi — KHÔNG bảng thông báo, KHÔNG số giây nhảy; đúng/sai = viền thẻ + ✓/✕. Câu chữ chỉ còn
-  cho trình đọc màn hình. Thêm gì vào màn chơi thì hỏi: nó có bắt mắt rời bàn không? Ván = 10 lượt, KHÔNG đồng hồ cả ván,
+  cho trình đọc màn hình. Thêm gì vào màn chơi thì hỏi: nó có bắt mắt rời bàn không? Ván = 5 lượt (10 → 5 ngày 28.11.2026), KHÔNG đồng hồ cả ván,
   KHÔNG tim. Số thẻ TẠM chỉ 3·4·5·6·7, MẶC ĐỊNH 5 (27.11.2026 bỏ 12, 16 "không ai giải được", rồi 8, 9 "khó quá, người
   chơi nản"; cấu hình cũ về 5). Lựa chọn số thẻ + độ khó NHỚ ở `mm.timThe.chon`, CHUNG cho chơi đơn và chủ phòng online
   (chuyển phòng sang Tìm Thẻ / sửa Bàn chơi đều đọc + ghi). Server ép số thẻ lạ về mặc định (`timSoTheHopLe`). Độ khó x = giây
@@ -814,7 +814,7 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
   (nhánh `ht`: giờ p60, có tim p70). Vương miện = `laManChot` (màn cuối mỗi cỡ bàn: 63/67/71/75), KHÔNG theo `luat === 'trum'`.
   Danh hiệu campaign-65/70/75 tự sinh + `huyen-thoai` (3★ cả 15). Store vẫn ghi 60 màn tới lần nộp mô tả sau.
 - **CHIẾN DỊCH TÌM THẺ (đợt 3, 28.11.2026, duyệt: https://claude.ai/artifact/BZWf4m2Ma6Tp6rGvnBWJrV)**: `lib/chien-dich-tim.ts`
-  (30 màn `MAN_TIM`, 3 chặng × 10, trùm 10/20/30 luôn có máy). Sao theo lượt đúng ★6 ★★8 ★★★10; qua = ≥1★ và thắng máy nếu có.
+  (30 màn `MAN_TIM`, 3 chặng × 10, trùm 10/20/30 luôn có máy). Sao theo lượt đúng ★3 ★★4 ★★★5 (ván 5 lượt); qua = ≥1★ và thắng máy nếu có.
   Tiến độ `Save.timCD` (RIÊNG với `levels` — đừng gộp, `unlockedKey` đếm mọi mode ≠ campaign). Bản đồ `LevelMapTim.vue`, thanh
   Lật cặp | Tìm Thẻ ở bước level của Chiến dịch (nhớ `mm.kieuCD`). TimThe nhận prop `man`: tờ Trước khi chơi, ResultDialog
   `ghiChuSao`, `man-tiep`. Danh hiệu `tim-cd-10/20/30`, `tim-cd-sao` (90 sao). Tiến độ CHƯA đồng bộ tài khoản.

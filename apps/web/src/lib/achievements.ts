@@ -517,7 +517,7 @@ export function earnedTim(v: VanTim): string[] {
   const out = xetThongKe(v.thongKe);
   if (v.dung < 1) return [...new Set(out)];
   out.push('tim-dau');
-  const het = v.dung >= v.soLuot && v.soLuot >= 10;
+  const het = v.dung >= v.soLuot && v.soLuot >= 5;
   if (het && (TIM_CO_BAN as readonly number[]).includes(v.soThe)) out.push(`tim-10-${v.soThe}`);
   if (het && v.doKho === 'kho' && v.soThe >= 5) out.push('tim-nhanh');
   if (v.nhanhNhatMs != null && v.nhanhNhatMs > 0 && v.nhanhNhatMs < 1000) out.push('tim-phan-xa');
