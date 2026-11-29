@@ -10,6 +10,7 @@
 import { MOC_BAC_TRI_NHO, bacTriNho, chiSoTriNho, chiSoVan, coHoiNho, rongNhomTuoi, type ChangNho } from '@mm/engine';
 import { ref } from 'vue';
 import { mayUocLuong, ngayMay, store, type NgayTriNho } from './storage';
+import { ghiKhoanhKhac } from './xin-danh-gia';
 
 /** Bật = GHI nhật ký trí nhớ và HIỆN chỉ số. Trước 1.9.66 theo cờ debug; nay LUÔN bật — giữ làm công tắc để tắt nhanh nếu cần. */
 export const hienTriNho = ref(true);
@@ -197,6 +198,8 @@ export function ghiVanTriNho(
   store.ghiTriNho(p, soCap);
   const sau = chiSoHomNay();
   vuaDoi.value = { truoc: truoc.diem, sau: sau.diem, bacTruoc: truoc.bac, bacSau: sau.bac, van: chiSoVan(p.nhoTheo, p.quenTheo, p.mayTheo) };
+  // Lên bậc Chỉ số (hoặc lần đầu có bậc) — khoảnh khắc vui để xin đánh giá lúc về trang chủ (lib/xin-danh-gia, bản 2)
+  if (sau.bac !== null && (truoc.bac === null || sau.bac > truoc.bac)) ghiKhoanhKhac('len_bac');
   phienTriNho.value++;
 }
 

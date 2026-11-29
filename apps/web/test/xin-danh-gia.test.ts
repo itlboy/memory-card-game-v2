@@ -9,16 +9,27 @@ const T = 1_800_000_000_000;
 const doc = (f: string): string => readFileSync(resolve(process.cwd(), f), 'utf8');
 
 describe('xin đánh giá', () => {
-  it('luật: ≥ 3 ngày dùng, ≥ 5 ván, cách lần trước ≥ 120 ngày, tối đa 3 lần', () => {
-    expect(DK).toEqual({ ngayDung: 3, vanToiThieu: 5, cachNgay: 120, toiDa: 3 });
-    const mo = T - 4 * NGAY;
+  it('luật bản 2 (29.11.2026): (≥ 2 ngày + ≥ 5 ván) hoặc ≥ 15 ván; cách ≥ 45 ngày; tối đa 3 lần / 365 ngày', () => {
+    expect(DK).toEqual({ ngayDung: 2, vanToiThieu: 5, vanNhieu: 15, cachNgay: 45, toiDa: 3, cuaSoNgay: 365 });
+    const mo = T - 3 * NGAY;
     expect(duDieuKien(T, mo, 5, { lan: 0, luc: 0 })).toBe(true);
-    expect(duDieuKien(T, T - 2 * NGAY, 50, { lan: 0, luc: 0 }), 'mới dùng 2 ngày').toBe(false);
+    expect(duDieuKien(T, T - 1 * NGAY, 14, { lan: 0, luc: 0 }), 'mới 1 ngày, 14 ván').toBe(false);
+    expect(duDieuKien(T, T - 1 * NGAY, 15, { lan: 0, luc: 0 }), 'mới 1 ngày nhưng 15 ván').toBe(true);
     expect(duDieuKien(T, mo, 4, { lan: 0, luc: 0 }), 'mới 4 ván').toBe(false);
-    expect(duDieuKien(T, 0, 50, { lan: 0, luc: 0 }), 'không biết ngày bắt đầu').toBe(false);
-    expect(duDieuKien(T, mo, 50, { lan: 1, luc: T - 100 * NGAY }), 'mới hỏi 100 ngày trước').toBe(false);
-    expect(duDieuKien(T, mo, 50, { lan: 1, luc: T - 121 * NGAY })).toBe(true);
-    expect(duDieuKien(T, mo, 50, { lan: 3, luc: T - 400 * NGAY }), 'đã hỏi đủ 3 lần').toBe(false);
+    expect(duDieuKien(T, 0, 15, { lan: 0, luc: 0 }), 'không biết ngày bắt đầu nhưng đủ 15 ván').toBe(true);
+    expect(duDieuKien(T, mo, 50, { lan: 1, luc: T - 40 * NGAY }), 'mới hỏi 40 ngày trước').toBe(false);
+    expect(duDieuKien(T, mo, 50, { lan: 1, luc: T - 46 * NGAY })).toBe(true);
+    expect(duDieuKien(T, mo, 50, { lan: 3, luc: T - 50 * NGAY, ds: [T - 300 * NGAY, T - 200 * NGAY, T - 50 * NGAY] }), 'đủ 3 lần trong 365 ngày').toBe(false);
+    expect(duDieuKien(T, mo, 50, { lan: 3, luc: T - 50 * NGAY, ds: [T - 400 * NGAY, T - 200 * NGAY, T - 50 * NGAY] }), 'một lần đã quá 365 ngày').toBe(true);
+    expect(duDieuKien(T, mo, 50, { lan: 3, luc: T - 50 * NGAY }), 'bản lưu cũ: 3 lần coi như ở mốc gần nhất').toBe(false);
+  });
+
+  it('khoảnh khắc vui: phá kỷ lục, qua màn chốt, lên bậc Chỉ số', () => {
+    const app = doc('src/App.vue');
+    expect(app).toContain("if (isRecord.value) ghiKhoanhKhac('ky_luc');");
+    expect(app).toMatch(/laManChot\(campaignSpec\(levelId\.value\)\)\) ghiKhoanhKhac\('man_chot'\)/);
+    expect(app).toContain("if (kq.kyLucMoi) ghiKhoanhKhac('ky_luc');");
+    expect(doc('src/lib/tri-nho.ts')).toContain("ghiKhoanhKhac('len_bac')");
   });
 
   it('chỉ sau ván THẮNG, xin khi về trang chủ (không giữa ván); bản app chưa có plugin thì im lặng', () => {

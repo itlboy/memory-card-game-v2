@@ -5,7 +5,7 @@ import { skinVeMacDinh } from '@/lib/skin';
 import { datPingSo } from '@/lib/ping-so';
 import { MemoryGame, presetConfig, configFromOptions, isDraw, CAMPAIGN_LEVELS, LEVEL_KEYS } from '@mm/engine';
 import { baoTaiXong, batPhanTich, doiCaiDat, moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
-import { BOARD_SIZES, BOT_SPECS, OPTION_KEYS, Rng, xoayNguoiDau } from '@mm/engine';
+import { BOARD_SIZES, BOT_SPECS, OPTION_KEYS, Rng, campaignSpec, laManChot, xoayNguoiDau } from '@mm/engine';
 import type { BoardOptions, BotLevel, GameConfig, Mode, PlayerInit } from '@mm/engine';
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue';
 import KetCucFx from './components/KetCucFx.vue';
@@ -32,7 +32,7 @@ import { bocLungVan } from './lib/lung-la';
 import { canhNgauNhien, doiCanhNgauNhien } from './lib/canh';
 import { denGioDoi, ghiMocDoi } from './lib/ngau-nhien';
 import { tenBaiNhac } from './lib/ten-bai-nhac';
-import { boVuaThang, ghiVuaThang, thuXinDanhGia } from './lib/xin-danh-gia';
+import { boVuaThang, ghiKhoanhKhac, ghiVuaThang, thuXinDanhGia } from './lib/xin-danh-gia';
 import { lanX2, nenHoiNhac, vuaThang as vuaThangGv } from './lib/gio-vang';
 import { coChuong, gioVangBat } from './lib/thong-bao';
 import HoiNhacGioVang from './components/HoiNhacGioVang.vue';
@@ -962,6 +962,7 @@ function xongTimThe(kq: TimTheKetVan): void {
   const coXu = kq.doiThu !== 'easy';
   if (coXu) store.addScore(kq.diem);
   totalScore.value = store.totalScore();
+  if (kq.kyLucMoi) ghiKhoanhKhac('ky_luc');   // Tìm Thẻ một mình phá kỷ lục cũng là lúc vui (xin đánh giá bản 2)
   const tim = { dung: kq.dung };
   if (may) {
     const thang = kq.ketQua === 'thang';
@@ -1285,6 +1286,9 @@ watch(session.summary, (s) => {
       });
     store.ghiVanBoDem({ thang: s.status === 'won', hoanHao: s.status === 'won' && player.misses === 0 });
     if (s.status === 'won') ghiVuaThang();   // xin đánh giá lúc về trang chủ (lib/xin-danh-gia.ts)
+    // Khoảnh khắc vui hơn thắng thường (xin đánh giá bản 2): phá kỷ lục · qua màn CHỐT (vương miện) chiến dịch
+    if (isRecord.value) ghiKhoanhKhac('ky_luc');
+    if (s.status === 'won' && game.config.mode === 'campaign' && levelId.value && laManChot(campaignSpec(levelId.value))) ghiKhoanhKhac('man_chot');
     ghiVanTriNho(hienTriNho.value ? player : undefined, game.totalPairs);
     const dat = earned({
       summary: s,
