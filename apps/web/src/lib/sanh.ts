@@ -103,10 +103,10 @@ let henHet: ReturnType<typeof setTimeout> | undefined;
 let lui = 3_000;
 let daBatDau = false;
 
-// Nối khi bật MỘT trong hai: nhận lời mời hoặc gợi ý thi đấu (22.11.2026). Tắt "nhận lời mời" mà còn nối vì thi đấu
-// thì khai `nm=0` — server không đưa mình lên danh sách mời / bảng xếp hạng.
-const nenMo = (): boolean => (nhanLoiMoi.value || goiYThiDau.value)
-  && typeof document !== 'undefined' && document.visibilityState === 'visible';
+// Nối MỖI KHI app đang hiện (29.11.2026, chủ dự án: "Thống kê cả ng ko nhận lời mời"). Trước đó tắt cả "nhận lời mời"
+// lẫn gợi ý thi đấu là không nối → trang quản trị "Ai đang online" không thấy. Tắt "nhận lời mời" thì khai `nm=0` —
+// server không đưa mình lên danh sách mời / bảng xếp hạng, không gửi lời mời; admin hiện nhãn "không nhận mời".
+const nenMo = (): boolean => typeof document !== 'undefined' && document.visibilityState === 'visible';
 const guiGy = (): void => gui({ t: 'gy', bat: goiYThiDau.value, ...(maMayHienTai() ? { tb: maMayHienTai() } : {}) });
 const ttHienTai = (): 'chu' | 'choi' | 'phong' => (trongPhongOnline.value ? 'phong' : dangChoiOffline.value ? 'choi' : 'chu');
 

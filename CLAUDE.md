@@ -1840,7 +1840,7 @@ phòng chờ — trước đó bot đứng im từ ván thứ hai).
   xếp hạng hiện "Đang chơi". Sau `chao` app gửi lại `tt` (gửi lúc CONNECTING là rơi — chủ phòng từng thấy chính mình
   trong danh sách mời) và danh tính `{t:'ai', token|khach}` (KHÔNG trên URL); server xác minh qua `taiKhoan.aiTu`.
 - `/api/bxh`: mỗi dòng có `ol` gắn SAU cache (`dongCongKhai` → `sanh.trangThai`): `{sid, ban:false}` rảnh / `{ban:true}`.
-  Ai tắt "Nhận lời mời" thì không nối sảnh → không hiện online, không bị thách.
+  Ai tắt "Nhận lời mời" vẫn nối sảnh (từ 1.10.150, để admin "Ai đang online" thấy, nhãn "không nhận mời") nhưng khai `nm=0` → không lên danh sách mời / bảng xếp hạng, không bị thách.
 - BXH: chữ dòng 12,5px như tên trên bục, chấm online 6px, "Đang chơi" cam BÊN PHẢI tên (trong ô tên), nút "Thách"
   (thạch tím) ở người rảnh, không ở dòng mình, ẩn khi mình đang ở phòng online. Thách → App `thachDau` → OnlineScreen
   tạo phòng (CÔNG KHAI — chủ dự án) rồi `moiNguoi(..., thach=true)`; thẻ người nhận "X thách đấu bạn" + huy hiệu kiếm.

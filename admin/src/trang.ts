@@ -75,7 +75,7 @@ export const HTML = String.raw`<!doctype html>
     <div class="the-dau"><div class="tieu"><h2 class="ktieu">Ai đang online</h2></div><span class="phu-nho" id="aoLuc">từ sảnh máy chủ game</span></div>
     <div class="chips nho ao-loc" id="aoLoc"></div>
     <div class="ao-ds" id="aoDs"><span class="sk" style="height:54px"></span></div>
-    <p class="ghi-o">Chỉ thấy người đang MỞ app (vào nền là rời sảnh) và không tắt “Nhận lời mời chơi”. App bản cũ chỉ báo Trang chủ / Đang chơi / Online, không có xu.</p>
+    <p class="ghi-o">Chỉ thấy người đang MỞ app (vào nền là rời sảnh). Người tắt “Nhận lời mời chơi” có nhãn <b>không nhận mời</b> — từ app 1.10.150; bản cũ hơn tắt là không nối sảnh nên không thấy. App bản cũ chỉ báo Trang chủ / Đang chơi / Online, không có xu.</p>
     <p class="loi-o" id="loi-aionline" hidden></p>
   </section>
 
@@ -324,6 +324,7 @@ h1{margin:0;font:800 28px/1.1 'Baloo 2',sans-serif;color:#fff}
 .ao-ng{display:flex;align-items:center;gap:9px;min-width:0}.ao-av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:20px;flex:none;background:var(--o2)}
 .ao-ng b,.ao-nt b{display:block;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ao-h small{display:block;color:var(--mo);font-size:11.5px;font-weight:700}
 .ao-pr{font-size:10px;font-weight:900;padding:1px 6px;border-radius:6px;background:linear-gradient(#ffe066,#f6b91c);color:#5a3a00;margin-left:5px;vertical-align:1px}
+.ao-nm{font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(148,163,184,.18);color:#94a3b8;margin-left:5px;vertical-align:1px}
 .ao-hd{display:inline-block;padding:2px 9px;border-radius:9px;font-weight:900;font-size:12.5px;background:var(--o2);color:var(--mo)}
 .ao-hd.hd-online{background:rgba(34,197,94,.15);color:#22c55e}.ao-hd.hd-cd{background:rgba(234,179,8,.16);color:#eab308}.ao-hd.hd-nhanh{background:rgba(59,130,246,.15);color:#3b82f6}
 .ao-hd.hd-may{background:rgba(236,72,153,.15);color:#ec4899}.ao-hd.hd-tim{background:rgba(139,92,246,.16);color:#8b5cf6}.ao-hd.hd-mua{background:rgba(20,184,166,.15);color:#14b8a6}
@@ -1340,7 +1341,7 @@ export const JS = String.raw`
   function veAiOnline() {
     var g = aoDuLieu; if (!g) return;
     var luc = g.luc || Date.now(), ds = g.nguoi || [];
-    var dem = { tat: ds.length }, rows = ds.map(function (r) { var a = aoHd(r); dem[a[0]] = (dem[a[0]] || 0) + 1; var n = r.nt || 'khac'; dem['nt:' + n] = (dem['nt:' + n] || 0) + 1; return { r: r, a: a }; });
+    var dem = { tat: ds.length }, rows = ds.map(function (r) { var a = aoHd(r); dem[a[0]] = (dem[a[0]] || 0) + 1; var n = r.nt || 'khac'; dem['nt:' + n] = (dem['nt:' + n] || 0) + 1; if (r.nm === false) dem.nm0 = (dem.nm0 || 0) + 1; return { r: r, a: a }; });
     var loc = $('aoLoc'); loc.textContent = '';
     var nut = function (k, ten) {
       if (k !== 'tat' && !dem[k]) return;
@@ -1348,9 +1349,9 @@ export const JS = String.raw`
       b.appendChild(document.createTextNode(ten + ' ')); b.appendChild(el('b', null, so(dem[k] || 0)));
       b.onclick = function () { aoLoc = aoLoc === k ? 'tat' : k; veAiOnline(); }; loc.appendChild(b);
     };
-    nut('tat', 'Tất cả'); AO_NHOM.forEach(function (x) { nut(x[0], x[1]); }); ['ios', 'android', 'web'].forEach(function (n) { nut('nt:' + n, AO_NT[n]); });
+    nut('tat', 'Tất cả'); AO_NHOM.forEach(function (x) { nut(x[0], x[1]); }); ['ios', 'android', 'web'].forEach(function (n) { nut('nt:' + n, AO_NT[n]); }); nut('nm0', 'Không nhận mời');
     var hop = $('aoDs'); hop.textContent = '';
-    var hien = rows.filter(function (x) { return aoLoc === 'tat' || x.a[0] === aoLoc || ('nt:' + (x.r.nt || 'khac')) === aoLoc; });
+    var hien = rows.filter(function (x) { return aoLoc === 'tat' || x.a[0] === aoLoc || ('nt:' + (x.r.nt || 'khac')) === aoLoc || (aoLoc === 'nm0' && x.r.nm === false); });
     if (!hien.length) { hop.appendChild(el('div', 'ao-trong', ds.length ? 'Không ai khớp bộ lọc.' : 'Chưa có ai mở app lúc này.')); return; }
     var dau = el('div', 'ao-h dau-bang');
     ['Người chơi', 'Nền tảng', 'Đang làm gì', 'Xu', 'Danh hiệu', 'Chiến dịch', 'Online'].forEach(function (t) { dau.appendChild(el('span', null, t)); });
@@ -1361,6 +1362,7 @@ export const JS = String.raw`
       var ng = el('div', 'c-ng ao-ng'), av = el('span', 'ao-av', r.mat || '🙂'); if (r.mau) av.style.background = r.mau; ng.appendChild(av);
       var t1 = el('span'), b = el('b', null, r.ten || 'Khách');
       if (tk.pr) b.appendChild(el('span', 'ao-pr', 'PRO'));
+      if (r.nm === false) b.appendChild(el('span', 'ao-nm', 'không nhận mời'));
       var loaiTk = r.loaiTk === 'u' ? 'Google' : r.loaiTk === 'k' ? 'Khách' : 'chưa có mã';
       t1.appendChild(b); t1.appendChild(el('small', null, loaiTk));
       t1.appendChild(el('small', 'ao-meta', [loaiTk, AO_NT[r.nt] || r.nt, tk.ban, (r.nn || '').toUpperCase(), aoPhut(luc - r.luc), tk.dh != null ? 'DH ' + so(tk.dh) : '', tk.cd ? 'CD ' + tk.cd : ''].filter(Boolean).join(' · ')));
