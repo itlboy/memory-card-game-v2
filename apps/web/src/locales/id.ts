@@ -1099,6 +1099,8 @@ const id: TuDien = {
   'tn.nhom.vua': "Sedang",
   'tn.nhom.lon': "Besar",
   'tn.chuaDu': "Belum cukup untuk dinilai",
+  'tn.vanNay': 'Game ini: {n}',
+  'tn.themNhom': '+{n} grup papan lagi',
   'tn.hoi': "Apa itu Skor Memori?",
   'tn.giaiThich': "Setiap kali kamu membuka kartu yang pasangannya sudah pernah terlihat, itu satu uji memori: menemukan pasangannya berarti ingat, meleset berarti lupa. Makin lama sejak kamu melihatnya, makin tinggi nilainya (maks. 1.000). Satu permainan butuh minimal {n} uji agar bisa dinilai — papan kecil atau menang terlalu cepat belum cukup, coba papan yang lebih besar.",
   'pm.moTa': "Tema, suara, dan efek lebih indah, statistik tersimpan lebih lama.",

@@ -1631,6 +1631,7 @@ const hasNext = computed(() => {
 
   <ResultDialog
     v-if="session.summary.value && showResult"
+    @chi-so="showSoTriNho = true"
     :summary="session.summary.value"
     :is-record="isRecord"
     :star-misses="session.game.value?.config.starMisses"

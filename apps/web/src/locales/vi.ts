@@ -1110,6 +1110,8 @@ const vi = {
   'tn.nhom.vua': "Vừa",
   'tn.nhom.lon': "Lớn",
   'tn.chuaDu': "Chưa đủ để chấm",
+  'tn.vanNay': 'Ván này: {n}',
+  'tn.themNhom': '+{n} nhóm bàn nữa',
   'tn.hoi': "Chỉ số trí nhớ là gì?",
   'tn.giaiThich': "Mỗi lần bạn lật một thẻ mà thẻ cùng cặp đã từng lộ ra là một lần thử trí nhớ: lật đúng cặp là nhớ, lật sai là quên. Nhớ được từ càng lâu trước thì điểm càng cao (tối đa 1.000). Ván cần ít nhất {n} lần thử mới chấm được — bàn ít thẻ hoặc thắng quá nhanh thì chưa đủ, hãy chơi bàn nhiều thẻ hơn.",
   'pm.moTa': "Chủ đề, âm thanh và hiệu ứng đẹp hơn, thống kê lưu lâu hơn.",

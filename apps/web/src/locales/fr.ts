@@ -1102,6 +1102,8 @@ const fr: TuDien = {
   'tn.nhom.vua': "Moyen",
   'tn.nhom.lon': "Grand",
   'tn.chuaDu': "Pas assez pour noter",
+  'tn.vanNay': 'Cette partie : {n}',
+  'tn.themNhom': '+{n} groupe(s) de plateau',
   'tn.hoi': "Qu'est-ce que le score de mémoire ?",
   'tn.giaiThich': "Chaque fois que vous retournez une carte dont la paire a déjà été montrée, c'est un test de mémoire : trouver la paire compte comme retenu, la rater comme oublié. Plus c'était il y a longtemps, plus ça rapporte (1 000 max). Une partie doit compter au moins {n} tests pour être notée — les petits plateaux ou les victoires très rapides ne suffisent pas, essayez un plateau plus grand.",
   'pm.moTa': "De plus beaux thèmes, sons et effets, et des stats gardées plus longtemps.",

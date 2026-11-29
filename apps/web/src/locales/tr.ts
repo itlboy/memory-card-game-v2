@@ -1099,6 +1099,8 @@ const tr: TuDien = {
   'tn.nhom.vua': "Orta",
   'tn.nhom.lon': "Büyük",
   'tn.chuaDu': "Puanlamak için yetersiz",
+  'tn.vanNay': 'Bu oyun: {n}',
+  'tn.themNhom': '+{n} masa grubu daha',
   'tn.hoi': "Hafıza Puanı nedir?",
   'tn.giaiThich': "Eşi daha önce görünmüş bir kartı her çevirdiğinde bu bir hafıza testidir: eşini bulursan hatırlandı, kaçırırsan unutuldu sayılır. Üzerinden ne kadar zaman geçtiyse o kadar değerlidir (en fazla 1.000). Bir oyunun puanlanması için en az {n} test gerekir — küçük tahtalar veya çok hızlı galibiyetler yetmez, daha büyük bir tahta dene.",
   'pm.moTa': "Daha güzel temalar, ses ve efektler; daha uzun istatistik geçmişi.",

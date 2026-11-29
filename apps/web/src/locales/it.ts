@@ -1100,6 +1100,8 @@ const it: TuDien = {
   'tn.nhom.vua': "Medio",
   'tn.nhom.lon': "Grande",
   'tn.chuaDu': "Troppo poco per un punteggio",
+  'tn.vanNay': 'Questa partita: {n}',
+  'tn.themNhom': '+{n} gruppo/i di tavolo',
   'tn.hoi': "Cos'è il punteggio di memoria?",
   'tn.giaiThich': "Ogni volta che giri una carta la cui coppia è già stata mostrata è una prova di memoria: trovare la coppia conta come ricordata, sbagliare come dimenticata. Più tempo è passato, più vale (max 1.000). Una partita richiede almeno {n} prove per avere un punteggio: tabelloni piccoli o vittorie troppo rapide non bastano, prova un tabellone più grande.",
   'pm.moTa': "Temi, suoni ed effetti più belli, statistiche conservate più a lungo.",

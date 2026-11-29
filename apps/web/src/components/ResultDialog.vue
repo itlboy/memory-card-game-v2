@@ -16,7 +16,9 @@ import DongXu from './DongXu.vue';
 import Sao3D from './Sao3D.vue';
 import type { LoaiKetCuc } from '@/lib/ketcuc-fx';
 import { ChartColumn, ChevronDown, Flame, Hand, LogOut, Pointer, Settings2, Share, Timer, Zap } from 'lucide-vue-next';
-import { hienTriNho, vuaDoi } from '@/lib/tri-nho';
+import { chiSoHomNay, hienTriNho, vuaDoi } from '@/lib/tri-nho';
+import { MOC_BAC_TRI_NHO } from '@mm/engine';
+import HuyHieuBac from './HuyHieuBac.vue';
 import LuuChiaSe from './LuuChiaSe.vue';
 import { coChiaSeAnh, type NoiDungAnh } from '@/lib/anh-ket-qua';
 import { SITE_URL } from '@/lib/native';
@@ -97,7 +99,7 @@ const props = defineProps<{
   ghiChuSao?: string;
 }>();
 
-const emit = defineEmits<{ replay: []; next: []; menu: []; 'doi-ban': []; lobby: []; chinh: []; 'chinh-phuc': [Achievement] }>();
+const emit = defineEmits<{ replay: []; next: []; menu: []; 'doi-ban': []; lobby: []; chinh: []; 'chinh-phuc': [Achievement]; 'chi-so': [] }>();
 const primary = ref<HTMLButtonElement | null>(null);
 const shownStars = ref(0);
 /** Mốc của ngôi sao KẾ TIẾP — nói cho người chơi biết lần sau cần gì. */
@@ -208,6 +210,32 @@ const triNho = computed(() => {
   if (!hienTriNho.value || !props.soCap || chungMay.value || !v) return null;
   return { van: v.van };
 });
+
+/*
+ * THẺ CHỈ SỐ SAU VÁN (29.11.2026, mockup duyệt https://claude.ai/artifact/BZMwtR8dTmrkcy8S8e4Bzj bản gọn): ván này kéo Chỉ số trí
+ * nhớ chung đi đâu — huy hiệu bậc + trước → sau + ▲, thanh tiến độ trong bậc, "Ván này: N" (điểm RIÊNG ván, quyết định 25.11 giữ),
+ * còn bao nhiêu tới bậc kế. Bốn ca: tăng · LÊN BẬC (thẻ vàng rực) · không tăng (KHÔNG hiện mũi tên giảm, chỉ "＝") · chưa có Chỉ số
+ * (còn thiếu nhóm bàn). Bấm thẻ mở bảng Chỉ số. Ván không chấm / quá ít cơ hội nhớ → không có thẻ (giữ hàng "Chưa đủ để chấm").
+ */
+const phanBac = (d: number, b: number): number => {
+  const tu = MOC_BAC_TRI_NHO[b] ?? 0, den = MOC_BAC_TRI_NHO[b + 1] ?? 1000;
+  return Math.max(0, Math.min(100, ((d - tu) / (den - tu)) * 100));
+};
+const theCs = computed(() => {
+  const v = vuaDoi.value;
+  if (!triNho.value || !v || v.van === null) return null;
+  if (v.sau === null || v.bacSau === null) {
+    const du = chiSoHomNay().duNhom;
+    return { loai: 'cho' as const, van: v.van, du, thieu: du.filter((x) => !x).length };
+  }
+  const bac = v.bacSau, moc = MOC_BAC_TRI_NHO[bac + 1];
+  const chung = { van: v.van, bac, sau: v.sau, truoc: v.truoc, conKe: moc === undefined ? null : moc - v.sau,
+    tu: v.truoc !== null && v.bacTruoc === bac ? phanBac(v.truoc, bac) : 0, den: phanBac(v.sau, bac) };
+  if (v.bacTruoc === null || bac > v.bacTruoc) return { loai: 'len' as const, ...chung };
+  if (v.truoc !== null && v.sau > v.truoc) return { loai: 'tang' as const, ...chung };
+  return { loai: 'giu' as const, ...chung };
+});
+function moChiSo(): void { moChucNang('tri_nho_tu_ket_qua', {}, true); emit('chi-so'); }
 
 /**
  * Có chỗ cho nút "Cấp tiếp theo" hay không, và có bấm được hay không — hai
@@ -476,6 +504,33 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
         <small>{{ t('chung.diem') }}</small>
       </p>
 
+      <button v-if="theCs" class="the-cs thach" :class="theCs.loai" type="button" :aria-label="t('tn.ten')" @click="moChiSo">
+        <span v-if="theCs.loai === 'cho'" class="cs-khoa" aria-hidden="true"><ChartColumn :size="16" :stroke-width="2.8" /></span>
+        <HuyHieuBac v-else class="cs-hh" :bac="theCs.bac" />
+        <span class="cs-giua">
+          <template v-if="theCs.loai === 'cho'">
+            <span class="cs-d1"><b class="cs-moi nho">{{ t('tn.vanNay', { n: num(theCs.van) }) }}</b></span>
+            <span class="cs-cham" aria-hidden="true"><i v-for="(d, i) in theCs.du" :key="i" :class="{ du: d }" /></span>
+            <span class="cs-ke">{{ t('tn.themNhom', { n: theCs.thieu }) }}</span>
+          </template>
+          <template v-else>
+            <span class="cs-d1">
+              <template v-if="theCs.loai !== 'giu' && theCs.truoc !== null"><span class="cs-cu">{{ theCs.truoc }}</span><span class="cs-mui" aria-hidden="true">→</span></template>
+              <b class="cs-moi">{{ theCs.sau }}</b>
+              <span v-if="theCs.loai !== 'giu' && theCs.truoc !== null" class="cs-tang">▲{{ theCs.sau - theCs.truoc }}</span>
+              <span v-else-if="theCs.loai === 'giu'" class="cs-bang" aria-hidden="true">＝</span>
+            </span>
+            <span v-if="theCs.loai !== 'len'" class="cs-thanh" aria-hidden="true"><s :style="{ width: `${theCs.tu}%` }" /><u :style="{ '--tu': `${theCs.tu}%`, '--den': `${theCs.den}%` }" /></span>
+            <span class="cs-ke">
+              <span v-if="theCs.loai === 'len'" class="cs-bac-moi">★ {{ td(`tn.bac.${theCs.bac}`) }}</span>
+              <span>{{ t('tn.vanNay', { n: num(theCs.van) }) }}</span>
+              <span v-if="theCs.loai !== 'len' && theCs.conKe !== null" class="cs-toi">+{{ theCs.conKe }}<HuyHieuBac class="cs-mini" :bac="theCs.bac + 1" /></span>
+            </span>
+          </template>
+        </span>
+        <span class="cs-di" aria-hidden="true">›</span>
+      </button>
+
       <dl v-if="!multiplayer && !triNho" class="stats">
         <div v-if="summary.timeBonus"><dt>{{ t('kq.thuongGio') }}</dt><dd>+{{ summary.timeBonus }}</dd></div>
         <div><dt>{{ timThe ? t('tt.dungNhan') : t('kq.soLuot') }}</dt><dd>{{ timThe ? `${summary.moves}/${timThe}` : summary.moves }}</dd></div>
@@ -486,7 +541,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
            đường chấm dẫn mắt sang con số canh phải (chủ dự án 23.11.2026: "hiện thành hàng, có gì để dóng
            thẳng dễ nhìn"; bản thêm một ô rời bị chê "xấu và loạn"). Trí nhớ là hàng ĐẦU, tô xanh ngọc. -->
       <dl v-else-if="triNho" class="stats bang">
-        <div class="h-tn">
+        <div v-if="!theCs" class="h-tn">
           <ChartColumn :size="18" :stroke-width="2.4" aria-hidden="true" />
           <dt>{{ t('tn.ten') }}</dt>
           <i aria-hidden="true" />
@@ -1048,4 +1103,42 @@ h2 { margin: 0 0 4px; }
   .nut-ct, .nut-khoe { min-height: 36px; }
 }
 .ic-n { vertical-align: -3px; }
+.the-cs {
+  --cs: #0b7468; --cs-nen: #e3f7f3; --cs-mo: #6b7099; --cs-len: #12a150; --cs-len-nen: #e2f8ea;
+  position: relative; overflow: hidden; width: 100%; margin: 10px 0 12px; display: flex; align-items: center; gap: 8px;
+  padding: 5px 10px 5px 6px; border: 0; border-radius: 14px; text-align: left; cursor: pointer; color: inherit; font: inherit;
+  background: var(--cs-nen); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cs) 35%, transparent);
+}
+:global([data-theme='dark'] .the-cs) { --cs: #4fd6c4; --cs-nen: rgba(79, 214, 196, .14); --cs-mo: #b6b9e6; --cs-len: #5ff09a; --cs-len-nen: rgba(95, 240, 154, .14); }
+.cs-hh { flex: none; width: 36px !important; }
+.cs-khoa { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(#3fd0bd, #149384); }
+.cs-giua { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cs-d1 { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+.cs-cu { font: 800 12.5px var(--font-display); color: var(--cs-mo); }
+.cs-mui { color: var(--cs-mo); font-weight: 800; font-size: 12px; }
+.cs-moi { font: 900 17px/1 var(--font-display); }
+.cs-moi.nho { font-size: 14px; }
+.cs-tang { padding: 1px 6px; border-radius: 999px; font: 900 11.5px var(--font-display); color: var(--cs-len); background: var(--cs-len-nen); }
+.cs-bang { font: 900 13px var(--font-display); color: var(--cs-mo); }
+.cs-thanh { position: relative; height: 5px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--cs-mo) 22%, transparent); }
+.cs-thanh s, .cs-thanh u { position: absolute; inset: 0 auto 0 0; border-radius: 99px; text-decoration: none; }
+.cs-thanh s { background: color-mix(in srgb, var(--cs) 55%, transparent); }
+.cs-thanh u { background: linear-gradient(90deg, var(--cs), color-mix(in srgb, var(--cs) 60%, #fff)); animation: cs-day 1.2s .3s cubic-bezier(.3, .8, .3, 1) both; }
+@keyframes cs-day { from { width: var(--tu); } to { width: var(--den); } }
+.cs-ke { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; font: 700 10.5px var(--font-body); color: var(--cs-mo); white-space: nowrap; }
+.cs-toi { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; }
+.cs-mini { width: 14px !important; }
+.cs-cham { display: flex; gap: 5px; }
+.cs-cham i { width: 16px; height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--cs-mo) 25%, transparent); }
+.cs-cham i.du { background: var(--cs); }
+.cs-di { flex: none; color: var(--cs); opacity: .7; font: 900 18px/1 var(--font-display); }
+.the-cs.cho { background: color-mix(in srgb, var(--cs-mo) 10%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cs-mo) 25%, transparent); }
+/* LÊN BẬC: thẻ vàng rực + vệt sáng + huy hiệu nảy */
+.the-cs.len { background: linear-gradient(120deg, color-mix(in srgb, #ffcf3a 26%, transparent), color-mix(in srgb, #b59cff 22%, transparent)); box-shadow: inset 0 0 0 2px #ffcf3a, 0 0 18px rgba(255, 207, 58, .35); }
+.the-cs.len::after { content: ''; position: absolute; top: -40%; bottom: -40%; left: -40%; width: 30%; transform: rotate(20deg); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent); animation: cs-loe 2.6s ease-in-out infinite; pointer-events: none; }
+@keyframes cs-loe { 0% { left: -40%; } 60%, 100% { left: 130%; } }
+.the-cs.len .cs-hh { animation: cs-nay 1.6s cubic-bezier(.3, 1.6, .5, 1) infinite; }
+@keyframes cs-nay { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.18) rotate(-6deg); } 35% { transform: scale(.96) rotate(3deg); } }
+.cs-bac-moi { padding: 1px 7px; border-radius: 999px; font: 900 10.5px var(--font-display); color: #5a3a00; background: linear-gradient(#fff0a8, #ffc928); box-shadow: 0 2px 0 #c78400; }
+@media (prefers-reduced-motion: reduce) { .cs-thanh u, .the-cs.len::after, .the-cs.len .cs-hh { animation: none; } }
 </style>

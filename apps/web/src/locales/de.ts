@@ -1099,6 +1099,8 @@ const de: TuDien = {
   'tn.nhom.vua': "Mittel",
   'tn.nhom.lon': "Groß",
   'tn.chuaDu': "Zu wenig für eine Wertung",
+  'tn.vanNay': 'Dieses Spiel: {n}',
+  'tn.themNhom': '+{n} weitere Brettgruppe(n)',
   'tn.hoi': "Was ist der Gedächtniswert?",
   'tn.giaiThich': "Jedes Mal, wenn du eine Karte aufdeckst, deren Partner schon zu sehen war, ist das ein Gedächtnistest: Paar gefunden = gemerkt, verfehlt = vergessen. Je länger es her ist, desto mehr zählt es (max. 1.000). Eine Partie braucht mindestens {n} Tests für eine Wertung — kleine Felder oder sehr schnelle Siege reichen nicht, probiere ein größeres Feld.",
   'pm.moTa': "Schönere Themen, Klänge und Effekte, längere Statistik.",

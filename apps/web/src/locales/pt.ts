@@ -1098,6 +1098,8 @@ const pt: TuDien = {
   'tn.nhom.vua': "Médio",
   'tn.nhom.lon': "Grande",
   'tn.chuaDu': "Insuficiente para pontuar",
+  'tn.vanNay': 'Esta partida: {n}',
+  'tn.themNhom': '+{n} grupo(s) de tabuleiro',
   'tn.hoi': "O que é a pontuação de memória?",
   'tn.giaiThich': "Cada vez que você vira uma carta cujo par já foi mostrado, é um teste de memória: achar o par conta como lembrado; errar, como esquecido. Quanto mais tempo passou, mais vale (máx. 1.000). Uma partida precisa de pelo menos {n} testes para pontuar — tabuleiros pequenos ou vitórias muito rápidas não bastam; tente um tabuleiro maior.",
   'pm.moTa': "Temas, sons e efeitos mais bonitos, e estatísticas por mais tempo.",

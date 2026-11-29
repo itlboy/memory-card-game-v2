@@ -1098,6 +1098,8 @@ const en: TuDien = {
   'tn.nhom.vua': "Medium",
   'tn.nhom.lon': "Large",
   'tn.chuaDu': "Not enough to score",
+  'tn.vanNay': 'This game: {n}',
+  'tn.themNhom': '+{n} more board group(s)',
   'tn.hoi': "What is the Memory Score?",
   'tn.giaiThich': "Each time you flip a card whose match has already been shown, that's a memory test: finding the pair counts as remembered, missing it as forgotten. The longer ago you saw it, the more it's worth (up to 1,000). A game needs at least {n} tests to be scored — small boards or very quick wins don't have enough, so try a bigger board.",
   'pm.moTa': "Better themes, sound and effects, and longer stats history.",
