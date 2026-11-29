@@ -8,6 +8,21 @@ import { laFacebook, laNhung } from './lib/nen-fb';
 import { fbBatDau, fbKhoiDong, fbTienDo } from './lib/facebook';
 import { ganNutBackAndroid, ganVuotLuiIos } from './lib/nut-back';
 import { ganLinkMoi } from './lib/link-moi';
+/*
+ * TÁCH CODE (29.11.2026, chủ dự án: "file cập nhật có vẻ lớn quá… làm cẩn thận"): các màn ít mở (Online, Tìm Thẻ, Mưa Thẻ, Chỉ số,
+ * Premium, Debug, các hộp thoại…) là file riêng, nạp lúc mở (App.vue `defineAsyncComponent`). Nạp HỎNG (bản web cũ còn trong tab
+ * trong khi server/SW đã sang bản mới → tên file cũ không còn; rớt mạng giữa chừng) → TẢI LẠI TRANG MỘT LẦN để lấy bản khớp.
+ * Chặn lặp: lần tải lại trong 30 giây không tải lại nữa (lỗi thật thì để Vue báo, không quay vòng).
+ */
+window.addEventListener('vite:preloadError', (e) => {
+  try {
+    const luc = Number(sessionStorage.getItem('mm.taiLaiTach') || 0);
+    if (Date.now() - luc < 30_000) return;
+    sessionStorage.setItem('mm.taiLaiTach', String(Date.now()));
+  } catch { return; }
+  e.preventDefault();
+  location.reload();
+});
 import './styles/fonts';   // font đóng gói sẵn — xem styles/fonts.ts
 import './styles/global.css';
 import './styles/card-backs.css';

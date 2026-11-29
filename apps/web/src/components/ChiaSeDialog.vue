@@ -12,7 +12,7 @@ import { vChamNgoai } from '@/lib/cham-ngoai';
  */
 import { onMounted, onUnmounted, ref } from 'vue';
 import { Check, Copy, Link2, X } from 'lucide-vue-next';
-import QRCode from 'qrcode';
+
 import { t } from '@/lib/i18n';
 
 const props = defineProps<{ code: string; link: string; inviteText: string }>();
@@ -42,6 +42,7 @@ onMounted(async () => {
   try {
     // Màu lấy từ token thật để QR hợp với phần còn lại, và ĐỦ TƯƠNG PHẢN cho
     // máy quét: nền trắng đặc, không dùng nền trong suốt.
+    const QRCode = (await import('qrcode')).default;   // nạp lúc mở hộp (tách code 29.11.2026)
     await QRCode.toCanvas(canvas.value, props.link, {
       width: 200, margin: 1,
       color: { dark: '#1c1f36', light: '#ffffff' }

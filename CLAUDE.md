@@ -694,6 +694,16 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
 
 ## Kiến trúc
 
+- **TÁCH CODE (29.11.2026, chủ dự án: "file cập nhật lớn quá"):** file JS chính 857 → ~470 KB. (1) Màn/hộp thoại chỉ mở khi bấm
+  (Online, Tìm Thẻ, Mưa Thẻ, Chỉ số, Premium, Debug, Danh hiệu, Bảng xếp hạng, Luật chơi, Hồ sơ, Báo lỗi, chọn nền/nhạc/huy hiệu…)
+  là `defineAsyncComponent` ở App.vue — THÊM màn mới hiếm dùng thì làm y vậy, đừng `import X from` tĩnh (kéo về file chính).
+  (2) `vendor-*.js` = Vue + lucide (vite.config `manualChunks`) — không đổi giữa các bản, OTA chênh lệch bỏ qua. (3) Thư viện QR nạp
+  lúc vẽ. (4) App.vue chỉ cần `maPhongDangDo` → nằm ở lib/phien-online.ts (đừng import composables/useOnlineRoom từ App: kéo
+  95 KB code online). (5) Nạp file tách hỏng → `vite:preloadError` (main.ts) tải lại trang MỘT lần (chặn lặp 30 s). Test App:
+  `flush()` chờ `vi.dynamicImportSettled()`. Kiểm: scratchpad khoi-tach.mjs (mọi màn tách, có/không mạng).
+- **OTA không hạ cấp + bản thử TestFlight:** gói server cũ hơn `__APP_VERSION__` thì bỏ qua (lib/ota.ts). Bản thử từ nhánh:
+  `gh workflow run mobile.yml --ref <nhánh> -f phat_hanh=true -f chi_ios=true -f ban_thu=true` — chỉ iOS/TestFlight, app thử
+  TẮT OTA (`VITE_TAT_OTA=1`) nên phiên khác phát hành main cũng không đè.
 - `packages/engine`: luật chơi TS thuần, **tất định** — cấm `Date.now()` /
   `Math.random()` (có test grep chặn); mọi thời điểm qua tham số `now`, mọi
   ngẫu nhiên qua `seed`. Server (Durable Object) và client chạy CHUNG engine.

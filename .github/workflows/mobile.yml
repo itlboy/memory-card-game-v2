@@ -23,6 +23,17 @@ on:
         description: 'Đẩy lên store (Google Play + TestFlight)'
         type: boolean
         default: false
+      # BẢN THỬ (29.11.2026, tách code): chỉ dựng + đẩy TestFlight, không đụng Google Play; app thử TẮT cập nhật nóng
+      # (không tự tải bản trên server đè mất code đang thử). Chạy từ nhánh: gh workflow run mobile.yml --ref <nhánh>
+      #   -f phat_hanh=true -f chi_ios=true -f ban_thu=true
+      chi_ios:
+        description: 'Chỉ iOS (bỏ Android / Google Play)'
+        type: boolean
+        default: false
+      ban_thu:
+        description: 'Bản thử: tắt cập nhật nóng (OTA) trong app'
+        type: boolean
+        default: false
 
 # Build PHÁT HÀNH (main, tag, ô "Đẩy lên store") có nhóm riêng và KHÔNG bị huỷ ngang:
 # nhóm chung + cancel-in-progress từng để mỗi commit đẩy lên main giết luôn bản
@@ -42,6 +53,7 @@ env:
 jobs:
   android:
     name: Android
+    if: ${{ !inputs.chi_ios }}
     runs-on: ubuntu-latest
     env:
       CO_KHOA: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
@@ -164,6 +176,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Dựng web rồi chép vào project iOS
         working-directory: apps/web
+        env:
+          VITE_TAT_OTA: ${{ inputs.ban_thu && '1' || '' }}
         run: pnpm build:ios
       - name: Số phiên bản
         id: ver

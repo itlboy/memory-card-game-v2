@@ -47,6 +47,14 @@ describe('cập nhật nóng', () => {
     } finally { vi.useRealTimers(); m.datXongMs(0); }
   });
 
+  it('KHÔNG HẠ CẤP (29.11.2026): gói trên server cũ hơn bản đang chạy (vd bản TestFlight mới hơn OTA) → không tải', async () => {
+    manifest = { ...MOI, id: '0.0.1-cu' };
+    const { kiemOta, trangThaiOta } = await import('@/lib/ota');
+    await kiemOta();
+    expect(goi.download).not.toHaveBeenCalled();
+    expect(trangThaiOta.value.buoc).toBe('moiNhat');
+  });
+
   it('mở app ở TRANG CHỦ: tải xong là khởi động lại NGAY (không đếm 3·2·1), vẫn đặt dự phòng kill', async () => {
     manifest = MOI;
     history.replaceState(null, '', '/');

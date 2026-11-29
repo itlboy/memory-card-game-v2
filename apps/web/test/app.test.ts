@@ -22,6 +22,9 @@ const THEMES = {
 /** Chờ themes tải xong (fetch giả) rồi render lại. */
 async function flush(times = 4): Promise<void> {
   for (let i = 0; i < times; i++) { await nextTick(); await Promise.resolve(); }
+  // Màn tách file (App.vue `defineAsyncComponent`, 29.11.2026): chờ file nạp xong rồi cho Vue vẽ
+  await vi.dynamicImportSettled();
+  for (let i = 0; i < 2; i++) { await nextTick(); await Promise.resolve(); }
 }
 
 let wrapper: VueWrapper;
@@ -396,6 +399,9 @@ describe('màn online (điều hướng, không cần server)', () => {
       close(): void { /* noop */ }
       send(): void { /* noop */ }
     });
+    // Không có server: cú hỏi phòng TREO (không trả lỗi) — màn Online giờ nạp tách file, chờ lâu hơn vài nhịp, đủ để
+    // fetch thật của jsdom hỏng và chuyển sang "không có phòng" trước khi kịp kiểm màn "được mời" (29.11.2026)
+    vi.stubGlobal('fetch', () => new Promise(() => { /* treo */ }));
     history.replaceState(null, '', '/?room=123456');
     wrapper = mount(App, { attachTo: document.body });
     await flush();

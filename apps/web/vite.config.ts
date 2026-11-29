@@ -121,5 +121,17 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
   },
-  build: { target: 'es2022', ...(laNhung ? { outDir: laFb ? 'dist-fb' : 'dist-cong' } : {}) }
+  build: {
+    target: 'es2022', ...(laNhung ? { outDir: laFb ? 'dist-fb' : 'dist-cong' } : {}),
+    rollupOptions: {
+      output: {
+        // TÁCH CODE (29.11.2026): thư viện Vue + bộ icon gần như KHÔNG đổi giữa các bản → file riêng `vendor-*.js`, tên băm
+        // giữ nguyên qua các lần cập nhật nên OTA tải chênh lệch bỏ qua nó (trước đây nằm chung file chính, sửa 1 dòng là tải lại).
+        manualChunks(id: string): string | undefined {
+          if (/[\\/]node_modules[\\/](@vue|vue|lucide-vue-next)[\\/]/.test(id)) return 'vendor';
+          return undefined;
+        }
+      }
+    }
+  }
 });

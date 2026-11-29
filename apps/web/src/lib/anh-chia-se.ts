@@ -1,4 +1,5 @@
-import QRCode from 'qrcode';
+/* Thư viện QR (~70 KB) nạp LÚC VẼ ẢNH (moBut), không nằm trong file chính (tách code 29.11.2026) */
+let QRCode: typeof import('qrcode') | null = null;
 
 /*
  * ẢNH CHIA SẺ BẢN MỚI (26.11.2026, chủ dự án: "làm lại các trang chia sẻ cho thật tử tế và đẹp đẽ"; mockup
@@ -33,6 +34,7 @@ function bienFont(bien: string, duPhong: string): string {
 export interface But { c: CanvasRenderingContext2D; p: Bang; fD: string; fB: string }
 
 export async function moBut(): Promise<{ cv: HTMLCanvasElement; b: But }> {
+  try { QRCode ??= (await import('qrcode')).default as unknown as typeof import('qrcode'); } catch { /* không có QR thì ảnh vẫn vẽ, chỉ thiếu mã */ }
   try { await document.fonts?.ready; } catch { /* vẽ bằng font dự phòng */ }
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
@@ -157,6 +159,7 @@ export function veChan(b: But, tenApp: string, link: string): void {
   c.fillText(vua(c, link.replace(/^https?:\/\//, ''), w - 330), ix + 126, y + 112);
   // mã QR
   try {
+    if (!QRCode) throw new Error('chưa nạp QR');
     const qr = QRCode.create(link, { errorCorrectionLevel: 'M' });
     const n = qr.modules.size, co = 112, qx = x + w - co - 26, qy = y + (h - co) / 2;
     tron(c, qx - 6, qy - 6, co + 12, co + 12, 12); c.fillStyle = '#fff'; c.fill();

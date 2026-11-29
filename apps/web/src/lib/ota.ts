@@ -419,8 +419,10 @@ function baoOta(v: typeof trangThaiOta.value): void {
 }
 
 let dangKiem = false;
+/** Bản THỬ dựng từ nhánh (workflow mobile.yml `ban_thu`): không cập nhật nóng — giữ nguyên code đang thử. */
+const TAT_OTA = import.meta.env.VITE_TAT_OTA === '1';
 export async function kiemOta(): Promise<void> {
-  if (!laApp || dangKiem) return;
+  if (!laApp || dangKiem || TAT_OTA) return;
   baoVuaCapNhat();
   ganCham();
   dangKiem = true;
@@ -437,6 +439,8 @@ export async function kiemOta(): Promise<void> {
     const m = (typeof r.data === 'string' ? JSON.parse(r.data) : r.data) as Manifest | null;
     if (r.status !== 200 || !m?.id) { dat({ buoc: 'loi', loi: `manifest HTTP ${r.status}` }); return; }
     if (m.id === __OTA_ID__) { dat({ buoc: 'moiNhat', id: m.id }); return; }
+    // KHÔNG HẠ CẤP (29.11.2026): gói trên server CŨ HƠN bản đang chạy (bản app/TestFlight mới hơn OTA) → coi như mới nhất
+    if (/^\d+\.\d+\.\d+-/.test(m.id) && soSanhBan(m.id.split('-')[0]!, __APP_VERSION__) < 0) { dat({ buoc: 'moiNhat', id: __OTA_ID__ }); return; }
     apGap = laGap(__OTA_ID__, m.gapDuoi);
     const { App } = await import('@capacitor/app');
     if (soSanhBan((await App.getInfo()).version, m.minNative) < 0) { dat({ buoc: 'cuQua', id: m.id, ban: m.minNative }); return; }

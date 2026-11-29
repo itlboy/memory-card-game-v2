@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { maPhongDangDo } from '@/composables/useOnlineRoom';
+import { maPhongDangDo } from '@/lib/phien-online';
 import { boEmojiVeMacDinh } from '@/lib/emoji';
 import { skinVeMacDinh } from '@/lib/skin';
 import { datPingSo } from '@/lib/ping-so';
@@ -12,21 +12,21 @@ import KetCucFx from './components/KetCucFx.vue';
 import ConfirmDialog from './components/ConfirmDialog.vue';
 import GameScreen from './components/GameScreen.vue';
 import MenuScreen from './components/MenuScreen.vue';
-import OnlineScreen from './components/OnlineScreen.vue';
+const OnlineScreen = defineAsyncComponent(() => import('./components/OnlineScreen.vue'));
 import ResultDialog from './components/ResultDialog.vue';
-import RulesDialog from './components/RulesDialog.vue';
-import DebugDialog from './components/DebugDialog.vue';
+const RulesDialog = defineAsyncComponent(() => import('./components/RulesDialog.vue'));
+const DebugDialog = defineAsyncComponent(() => import('./components/DebugDialog.vue'));
 import { MUA_THE_MO } from './lib/mua-the';
-import MuaThe from './components/MuaThe.vue';
-import TimThe from './components/TimThe.vue';
+const MuaThe = defineAsyncComponent(() => import('./components/MuaThe.vue'));
+const TimThe = defineAsyncComponent(() => import('./components/TimThe.vue'));
 import { manTim, moToiTim } from './lib/chien-dich-tim';
 import { TIM_THE_MO, cheDoGa, dangTimOnline, docChon, luuChon, type TimTheChon, type TimTheKetVan } from './lib/tim-the';
-import SoTriNho from './components/SoTriNho.vue';
-import BangPremium from './components/BangPremium.vue';
+const SoTriNho = defineAsyncComponent(() => import('./components/SoTriNho.vue'));
+const BangPremium = defineAsyncComponent(() => import('./components/BangPremium.vue'));
 import LaRoi from './components/LaRoi.vue';
-import ChonHinhNen from './components/ChonHinhNen.vue';
-import ChonNhac from './components/ChonNhac.vue';
-import ChonHuyHieu from './components/ChonHuyHieu.vue';
+const ChonHinhNen = defineAsyncComponent(() => import('./components/ChonHinhNen.vue'));
+const ChonNhac = defineAsyncComponent(() => import('./components/ChonNhac.vue'));
+const ChonHuyHieu = defineAsyncComponent(() => import('./components/ChonHuyHieu.vue'));
 import GhepPremiumFx from './components/GhepPremiumFx.vue';
 import { bocLungVan } from './lib/lung-la';
 import { canhNgauNhien, doiCanhNgauNhien } from './lib/canh';
@@ -35,23 +35,26 @@ import { tenBaiNhac } from './lib/ten-bai-nhac';
 import { boVuaThang, ghiKhoanhKhac, ghiVuaThang, thuXinDanhGia } from './lib/xin-danh-gia';
 import { lanX2, nenHoiNhac, vuaThang as vuaThangGv } from './lib/gio-vang';
 import { coChuong, gioVangBat } from './lib/thong-bao';
-import HoiNhacGioVang from './components/HoiNhacGioVang.vue';
-import MatKhauDebug from './components/MatKhauDebug.vue';
+const HoiNhacGioVang = defineAsyncComponent(() => import('./components/HoiNhacGioVang.vue'));
+const MatKhauDebug = defineAsyncComponent(() => import('./components/MatKhauDebug.vue'));
 import SaoBang from './components/SaoBang.vue';
 import { dangDebug } from './lib/debug';
 import { canh } from './lib/canh';
-import HoSoDialog from './components/HoSoDialog.vue';
+const HoSoDialog = defineAsyncComponent(() => import('./components/HoSoDialog.vue'));
 import { laCong } from './lib/nen-fb';
 import { baoNoi } from './lib/dai-bao';
 import DaiBao from './components/DaiBao.vue';
-import BaoLoiDialog from './components/BaoLoiDialog.vue';
+const BaoLoiDialog = defineAsyncComponent(() => import('./components/BaoLoiDialog.vue'));
 import { ghiManGanNhat, type NoiBl } from './lib/bao-loi';
 import { guiHoSo } from '@/lib/taikhoan';
 import { canMoChao, hoSo, mauTaiMay, tenToi } from '@/lib/ho-so';
 import { ghiVanTriNho, hienTriNho } from './lib/tri-nho';
-import CaiAppDialog from './components/CaiAppDialog.vue';
+const CaiAppDialog = defineAsyncComponent(() => import('./components/CaiAppDialog.vue'));
 import { hienCai, moCai } from './lib/cai-app';
 import type { XemFx } from './components/DebugMenu.vue';
+import type OnlineScreenT from './components/OnlineScreen.vue';
+import type MuaTheT from './components/MuaThe.vue';
+import type TimTheT from './components/TimThe.vue';
 import { useBackCloser } from '@/composables/useBackGuard';
 import { ghiQuery, urlApp } from '@/lib/appUrl';
 import { laApp } from '@/lib/native';
@@ -86,7 +89,7 @@ const doNhip = ref(!!store.prefs().doNhip);
 watch(doNhip, (v) => store.savePrefs({ doNhip: v }));
 import TopBar from './components/TopBar.vue';
 import LoiMoi from './components/LoiMoi.vue';
-import ThiDau from './components/ThiDau.vue';
+const ThiDau = defineAsyncComponent(() => import('./components/ThiDau.vue'));
 import { baoLaiTk, batDauSanh, buocMenu, choiMotMinh, dangChoiOffline, datLayTk, hoatDong, nhanMoi, thachCho, trongPhongOnline, type HoatDong, type ThachDau } from './lib/sanh';
 import { goiDangCo } from './lib/premium';
 import { docKieu } from './lib/tim-the';
@@ -98,13 +101,13 @@ import {
   ACHIEVEMENTS, dhAn, dsHien, byId, daCo, dangKhoe, earned, earnedTim, vuaMo, goiY as chonGoiY, levelChoCells, moKhoa, napLaiDaCo, thongKeHienTai, xetThongKe,
   type Achievement
 } from './lib/achievements';
-import DanhHieuDialog from './components/DanhHieuDialog.vue';
+const DanhHieuDialog = defineAsyncComponent(() => import('./components/DanhHieuDialog.vue'));
 import MoKhoaFx from './components/MoKhoaFx.vue';
 import { HIEN_BANG_MS, chonCanh } from './lib/ketcuc-fx';
 import { DEFAULT_OPTIONS } from '@mm/engine';
-import TaiKhoanDialog from './components/TaiKhoanDialog.vue';
+const TaiKhoanDialog = defineAsyncComponent(() => import('./components/TaiKhoanDialog.vue'));
 import type { PhaKyLuc } from '@/lib/taikhoan';
-import BangXepHang from './components/BangXepHang.vue';
+const BangXepHang = defineAsyncComponent(() => import('./components/BangXepHang.vue'));
 import { me as taiKhoanMe, san as taiKhoanSan, taiKhoan } from './lib/taikhoan';
 import { sfx } from './lib/audio';
 import { rung } from './lib/rung';
@@ -230,8 +233,8 @@ const themes = ref<CardTheme[]>([]);
 /** 'mua-the' = chế độ thẻ rơi (components/MuaThe.vue) — ô ngang ở trang chủ + trang Debug; `?mua=1` trên URL. */
 /** 'tim-the' = Tìm Thẻ (components/TimThe.vue, 26.11.2026) — bước Thể loại + trang Debug; `?tim=1` trên URL. */
 const screen = ref<'menu' | 'game' | 'online' | 'mua-the' | 'tim-the'>('menu');
-const muaTheRef = ref<InstanceType<typeof MuaThe> | null>(null);
-const timTheRef = ref<InstanceType<typeof TimThe> | null>(null);
+const muaTheRef = ref<InstanceType<typeof MuaTheT> | null>(null);
+const timTheRef = ref<InstanceType<typeof TimTheT> | null>(null);
 /** Màn Chiến dịch Tìm Thẻ đang chơi (lib/chien-dich-tim); null = Tìm Thẻ thường (Chơi nhanh / Đấu máy / danh hiệu). */
 const timMan = ref<number | null>(null);
 watch(screen, (sc) => { if (sc !== 'tim-the') timMan.value = null; });
@@ -243,7 +246,7 @@ const dangChoiNen = computed(() => screen.value === 'game' || laManRieng() || da
   || (screen.value === 'online' && ['playing', 'ended', 'xem'].includes(String(hoatDong.value.o ?? ''))));
 const manRieng = (): { dangDo: () => boolean; tamDung: () => void; veLai: () => void } | null =>
   screen.value === 'mua-the' ? muaTheRef.value : screen.value === 'tim-the' ? timTheRef.value : null;
-const onlineRef = ref<InstanceType<typeof OnlineScreen> | null>(null);
+const onlineRef = ref<InstanceType<typeof OnlineScreenT> | null>(null);
 /**
  * VÁN ĐANG CHẠY (chưa có kết quả) — TopBar chỉ hoãn hỏi/diễn THỨ HẠNG trong lúc này. Hết ván (bảng kết quả đang hiện) là hỏi
  * hạng và cập nhật luôn, không chờ về trang chủ như trước (23.11.2026). Mưa Thẻ giữ cách cũ (không có cờ "đã xong" để đọc).

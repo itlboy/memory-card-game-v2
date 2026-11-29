@@ -30,7 +30,7 @@ describe('hộp chia sẻ phòng', () => {
   it('QR sinh TẠI CHỖ, không gọi dịch vụ ngoài', () => {
     // Link phòng là chuyện riêng của nhóm bạn — không có lý do gì để nó đi qua
     // máy chủ người khác chỉ để vẽ một hình vuông.
-    expect(hop).toMatch(/from 'qrcode'/);
+    expect(hop).toMatch(/from 'qrcode'|import\('qrcode'\)/);   // nạp lúc mở hộp (tách code 29.11.2026)
     expect(hop, 'không được nhúng ảnh QR từ dịch vụ ngoài')
       .not.toMatch(/api\.qrserver|chart\.googleapis|qrcode\.tec-it/);
   });

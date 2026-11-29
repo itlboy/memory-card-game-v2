@@ -35,6 +35,9 @@ async function passCountdown(): Promise<void> {
 
 async function flush(times = 4): Promise<void> {
   for (let i = 0; i < times; i++) { await nextTick(); await Promise.resolve(); }
+  // Màn tách file (App.vue `defineAsyncComponent`, 29.11.2026): chờ file nạp xong rồi cho Vue vẽ
+  await vi.dynamicImportSettled();
+  for (let i = 0; i < 2; i++) { await nextTick(); await Promise.resolve(); }
 }
 
 let wrapper: VueWrapper;

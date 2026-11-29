@@ -5,6 +5,8 @@ import { anhHopLe } from '@mm/engine';
 import type { BotLevel, DoiId } from '@mm/engine';
 import { me } from '@/lib/taikhoan';
 import { ghiUrl, urlApp } from '@/lib/appUrl';
+import { SESSION_KEY, docPhien, type StoredSession } from '@/lib/phien-online';
+export { maPhongDangDo } from '@/lib/phien-online';
 import type {
   ClientMsg, GameView, PublicEvent, PublicRoom, QuickEmoji, QuickSay, RoomConfig, RoomInfo, ServerMsg, TimView
 } from '@mm/engine';
@@ -50,15 +52,7 @@ const WS_SERVER = SERVER.replace(/^http/, 'ws');
 
 type Phase = 'idle' | 'connecting' | 'lobby' | 'playing' | 'ended' | 'error';
 
-interface StoredSession {
-  code: string; token: string; name: string; luc?: number;
-  /** Ảnh chụp phòng chờ lần cuối — để mở lại app là VẼ NGAY phòng chờ, không
-   *  qua màn "đang vào lại" (xem `resumeStored`). Chỉ dữ liệu công khai. */
-  phong?: RoomInfo; id?: string;
-  /** Bàn chơi lần cuối (view công khai, thẻ úp vẫn rỗng — NF-04) khi đang giữa ván. */
-  ban?: GameView;
-}
-const SESSION_KEY = 'mm.online';
+
 /**
  * RỜI PHÒNG CHƯA BÁO ĐƯỢC (18.10.2026, chủ dự án báo: thoát ra, vào lại vẫn thấy phòng mình,
  * vào thì "người kia rớt mạng" — chính là mình). Thoát lúc socket đã chết (màn lỗi sau khi mất
@@ -84,31 +78,8 @@ interface RoiCho { code: string; token: string; name: string; loai: 'cancel' | '
  * vẫn là bí mật riêng của người đó. Nó chỉ sống lâu hơn cái tab.
  */
 
-/**
- * Phiên cũ hơn ngần này thì bỏ.
- *
- * localStorage sống mãi, nên không có hạn thì hôm sau bấm "Chơi online" là bị
- * kéo thẳng vào cái phòng đã chết từ đời nào. 30 phút: rộng hơn nhiều so với
- * mọi mốc phía server (giữ chỗ 5 phút trong ván, 30 giây ở phòng chờ, phòng
- * rỗng sống 15 phút) nên không bao giờ cắt ngang một lần quay lại thật, mà vẫn
- * đủ ngắn để không ai bị lôi vào phòng của hôm qua.
- */
-const HAN_PHIEN_MS = 30 * 60 * 1000;
 
-/** Đọc phiên còn hạn; quá hạn thì dọn luôn và coi như không có. */
-function docPhien(): StoredSession | null {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const s = JSON.parse(raw) as StoredSession;
-    if (!s?.token || !s?.code) return null;
-    if (s.luc && Date.now() - s.luc > HAN_PHIEN_MS) {
-      localStorage.removeItem(SESSION_KEY);
-      return null;
-    }
-    return s;
-  } catch { return null; }
-}
+
 
 /** Danh sách phòng tải được lần gần nhất — sống qua các lần vào/ra màn online. */
 let dsDaTai: PublicRoom[] | null = null;
@@ -116,15 +87,6 @@ let dsDaTai: PublicRoom[] | null = null;
 let loiDsLienTiep = 0;
 const LOI_DS_SAU = 3;
 
-/**
- * Mã phòng của phiên online còn hạn, nếu có. App.vue dùng lúc KHỞI ĐỘNG: app bị
- * iOS/Android tắt hẳn khi nằm nền thì mở lại là mất `?room=` trên URL (WebView
- * nạp lại từ gốc), và bản cũ đưa chủ phòng về trang chủ — phòng vẫn sống ở
- * server nhưng người chơi thấy nó "biến mất".
- */
-export function maPhongDangDo(): string | null {
-  return docPhien()?.code ?? null;
-}
 
 /**
  * Rớt kết nối thì thử lại ĐỀU ĐẶN mỗi bấy nhiêu ms — không backoff.
