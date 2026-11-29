@@ -25,7 +25,7 @@ function doi(p: Partial<TimTheChon>): void {
 
 <template>
   <p class="nh-nhan">{{ t('tt.soThe') }}</p>
-  <span class="ranh c5" role="radiogroup" :aria-label="t('tt.soThe')">
+  <span class="ranh c6" role="radiogroup" :aria-label="t('tt.soThe')">
     <button
       v-for="n in TIM_THE_SO_THE" :key="n" class="nut-o thach th-nho th-chon" type="button" role="radio"
       :aria-checked="chon.soThe === n" :aria-label="t('tt.the', { n })" @click="doi({ soThe: n })"

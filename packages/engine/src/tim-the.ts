@@ -25,7 +25,7 @@ import type { BotLevel } from './bot.js';
 import { Rng } from './rng.js';
 import { comboMultiplier } from './scoring.js';
 
-export const TIM_THE_SO_THE = [3, 4, 5, 6, 7] as const;
+export const TIM_THE_SO_THE = [3, 4, 5, 6, 7, 8] as const;   // 8 thẻ từ 29.11.2026 (chủ dự án: "nâng max thẻ của tìm thẻ lên 8")
 /** Số thẻ MẶC ĐỊNH (chơi đơn lẫn phòng online khi chưa chọn) — 27.11.2026, chủ dự án: "mặc định chọn 5". */
 export const TIM_THE_SO_THE_MAC_DINH = 5;
 /** Phòng online chưa ai chọn số thẻ. */
