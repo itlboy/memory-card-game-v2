@@ -174,7 +174,8 @@
     radial-gradient(circle 32px at 84% var(--tam-troi), #fffbe8 92%, transparent),
     radial-gradient(circle 84px at 84% var(--tam-troi), rgba(255, 248, 214, .65) 40%, transparent);
   --nen-man: linear-gradient(#ff9fc0, #fff0d8);
-  --card-back: linear-gradient(155deg, #ff8fb6, #e0508a);
+  /* Lưng lá trên BÀN đậm hơn (29.11.2026, chủ dự án: "lá… màn sáng đậm hơn chút, giờ khá trùng màu nền") — cùng tông lá rơi (LaRoi.vue) */
+  --card-back: linear-gradient(155deg, #ec5f97, #b81f66);
   --quat-vien: 3px solid #fff;
 }
 /* ---------- HOA ANH ĐÀO · tối: đêm hội hoa — trời mận chín, trăng tròn, cành hoa sáng lên ---------- */
