@@ -73,6 +73,7 @@ const tr: TuDien = {
   'tb.skinPlus': "Premium — çok yakında",
   /* ---------- báo lỗi / góp ý (28.11.2026) ---------- */
   'tb.baoLoi': "Sorun bildir / Geri bildirim",
+  'tb.danhGia': "Flip Match'i değerlendir",
   'bl.tieuDe': "Sorun bildir",
   'bl.dong': "Kapat",
   'bl.loai': "Tür",

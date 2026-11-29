@@ -75,6 +75,7 @@ const vi = {
   'tb.skinPlus': "Gói Premium — sắp ra mắt",
   /* ---------- báo lỗi / góp ý (28.11.2026) ---------- */
   'tb.baoLoi': "Báo lỗi / Góp ý",
+  'tb.danhGia': "Đánh giá Lật Thẻ",
   'bl.tieuDe': "Báo lỗi / Góp ý",
   'bl.dong': "Đóng",
   'bl.loai': "Loại",

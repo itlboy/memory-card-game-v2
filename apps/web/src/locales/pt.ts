@@ -71,6 +71,7 @@ const pt: TuDien = {
   'tb.skinPlus': "Premium — em breve",
   /* ---------- báo lỗi / góp ý (28.11.2026) ---------- */
   'tb.baoLoi': "Relatar problema / Sugestões",
+  'tb.danhGia': "Avaliar Flip Match",
   'bl.tieuDe': "Relatar problema",
   'bl.dong': "Fechar",
   'bl.loai': "Tipo",

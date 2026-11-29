@@ -74,6 +74,7 @@ const it: TuDien = {
   'tb.skinPlus': "Premium — in arrivo",
   /* ---------- báo lỗi / góp ý (28.11.2026) ---------- */
   'tb.baoLoi': "Segnala un problema / Feedback",
+  'tb.danhGia': "Valuta Flip Match",
   'bl.tieuDe': "Segnala un problema",
   'bl.dong': "Chiudi",
   'bl.loai': "Tipo",

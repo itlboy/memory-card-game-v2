@@ -84,6 +84,7 @@ const ru: TuDien = {
   'tb.skinPlus': "Премиум — скоро",
   /* ---------- báo lỗi / góp ý (28.11.2026) ---------- */
   'tb.baoLoi': "Сообщить о проблеме / Отзыв",
+  'tb.danhGia': "Оценить Flip Match",
   'bl.tieuDe': "Сообщить о проблеме",
   'bl.dong': "Закрыть",
   'bl.loai': "Тип",

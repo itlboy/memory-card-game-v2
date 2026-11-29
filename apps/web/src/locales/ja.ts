@@ -70,6 +70,7 @@ const ja: TuDien = {
   'tb.skinPlus': "プレミアム — 近日公開",
   /* ---------- báo lỗi / góp ý (28.11.2026) ---------- */
   'tb.baoLoi': "不具合報告・ご意見",
+  'tb.danhGia': "Flip Matchを評価",
   'bl.tieuDe': "不具合を報告",
   'bl.dong': "閉じる",
   'bl.loai': "種類",

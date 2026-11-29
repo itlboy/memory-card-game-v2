@@ -70,6 +70,7 @@ const zh: TuDien = {
   'tb.skinPlus': "高级版 — 即将推出",
   /* ---------- báo lỗi / góp ý (28.11.2026) ---------- */
   'tb.baoLoi': "问题反馈 / 建议",
+  'tb.danhGia': "给 Flip Match 评分",
   'bl.tieuDe': "报告问题",
   'bl.dong': "关闭",
   'bl.loai': "类型",

@@ -5,8 +5,9 @@ import { daMuaPremium, hienPremium, huyHieu, huyHieuDangDeo, moiNangCap } from '
 import { canh, canhNgauNhien } from '@/lib/canh';
 import { tenBaiNhac } from '@/lib/ten-bai-nhac';
 import DauPremium from './DauPremium.vue';
-import { Award, Bell, Bug, ChevronLeft, ChevronRight, CircleCheck, Clock, Crown, Flame, HelpCircle, Image, Info, Languages, MailPlus, Menu, MessageSquareWarning, Music, Palette, Pencil, RefreshCw, Settings2, Shuffle, Smartphone, SmartphoneNfc, Swords, Trophy, UserRound, Volume1, Volume2, VolumeX, X } from 'lucide-vue-next';
-import { laApp } from '@/lib/native';
+import { Award, Bell, Bug, ChevronLeft, ChevronRight, CircleCheck, Clock, Crown, Flame, HelpCircle, Image, Info, Languages, MailPlus, Menu, MessageSquareWarning, Music, Star, Palette, Pencil, RefreshCw, Settings2, Shuffle, Smartphone, SmartphoneNfc, Swords, Trophy, UserRound, Volume1, Volume2, VolumeX, X } from 'lucide-vue-next';
+import { SITE_URL, laApp, nenApp } from '@/lib/native';
+import { STORE_APP } from '@/lib/goi-y-app';
 import { trangThaiOta } from '@/lib/ota';
 import { datNhanLoiMoi, nhanLoiMoi } from '@/lib/sanh';
 import { anKhach, conTheMay, khachDangAn } from '@/lib/taikhoan';
@@ -210,6 +211,9 @@ onMounted(() => { if (menuKhoiPhuc) { const m = menuKhoiPhuc; setTimeout(() => {
 const chonNN = ref(false);
 watch(open, (v) => { if (!v) { chonNN.value = false; trangCd.value = false; } else if (kiemCN.value !== 'dang') kiemCN.value = ''; });
 /** Đã có bản mới đang tải/chờ áp — chấm đỏ ở nút menu và nút Cập nhật. */
+/** Nút "Đánh giá Lật Thẻ": iOS mở thẳng ô viết đánh giá, Android trang app trên Play (Play không có link viết thẳng). */
+const LINK_DANH_GIA = nenApp === 'ios' ? `${STORE_APP.ios.url}?action=write-review`
+  : nenApp === 'android' ? STORE_APP.android.url : `${SITE_URL}/downloads.html`;
 const coBanMoi = computed(() => laApp && (trangThaiOta.value.buoc === 'tai' || trangThaiOta.value.buoc === 'choMoLai'));
 
 /*
@@ -584,6 +588,10 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
               <i v-if="coBanMoi" class="cham-do" aria-hidden="true" />
             </button>
           </div>
+          <!-- ĐÁNH GIÁ LẬT THẺ (29.11.2026, mockup duyệt): mở thẳng trang viết đánh giá trên store; bản web → trang tải app -->
+          <a class="item thach nut-bl nut-dg" role="menuitem" :href="LINK_DANH_GIA" target="_blank" rel="noopener" @click="moChucNang('danh_gia_nut', { nen: nenApp }); dong()">
+            <Star :size="20" aria-hidden="true" class="sao-dg" /><span>{{ t('tb.danhGia') }}</span>
+          </a>
           <!-- BÁO LỖI / GÓP Ý (28.11.2026, mockup duyệt): hàng riêng dưới "Luật chơi | Cập nhật" — không nút thường trực trên màn chơi -->
           <button class="item thach nut-bl" role="menuitem" type="button" @click="dong(); emit('bao-loi')">
             <MessageSquareWarning :size="20" aria-hidden="true" /><span>{{ t('tb.baoLoi') }}</span>
@@ -1003,6 +1011,8 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
  * theo chữ; nhãn Báo lỗi được xuống dòng; nhãn Giao diện nhường chỗ cho nút chọn (thiếu thì "…").
  */
 .mat { grid-template-columns: minmax(0, 1fr); }
+.nut-dg { text-decoration: none; color: inherit; }
+.nut-dg .sao-dg { color: #f5b301; fill: #f5c518; }
 .nut-bl > span { flex: 1; min-width: 0; white-space: normal; line-height: 1.2; padding-block: 6px; }
 .item.am > .cham-debug { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .nac button[aria-checked='true'] { background: var(--nhan-nen); color: var(--nhan-chu); }

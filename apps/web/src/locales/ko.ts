@@ -70,6 +70,7 @@ const ko: TuDien = {
   'tb.skinPlus': "프리미엄 — 곧 출시",
   /* ---------- báo lỗi / góp ý (28.11.2026) ---------- */
   'tb.baoLoi': "문제 신고 / 의견 보내기",
+  'tb.danhGia': "Flip Match 평가하기",
   'bl.tieuDe': "문제 신고",
   'bl.dong': "닫기",
   'bl.loai': "유형",

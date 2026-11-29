@@ -49,4 +49,12 @@ describe('xin đánh giá', () => {
     expect(doc('ios/App/CapApp-SPM/Package.swift')).toContain('CapacitorCommunityInAppReview');
     expect(doc('android/capacitor.settings.gradle')).toContain(':capacitor-community-in-app-review');
   });
+
+  it('nút "Đánh giá Lật Thẻ" trong menu ☰ (29.11.2026, mockup duyệt): iOS viết đánh giá, Android trang Play, web trang tải', () => {
+    const tb = doc('src/components/TopBar.vue');
+    expect(tb).toContain("`${STORE_APP.ios.url}?action=write-review`");
+    expect(tb).toContain("nenApp === 'android' ? STORE_APP.android.url : `${SITE_URL}/downloads.html`");
+    expect(tb).toMatch(/class="item thach nut-bl nut-dg" role="menuitem" :href="LINK_DANH_GIA"/);
+    expect(tb).toContain("moChucNang('danh_gia_nut'");
+  });
 });

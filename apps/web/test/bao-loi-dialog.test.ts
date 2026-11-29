@@ -76,6 +76,6 @@ describe('hộp báo lỗi', () => {
 
   it('menu có hàng "Báo lỗi / Góp ý" riêng, dưới hàng Luật chơi | Cập nhật', () => {
     const src = readFileSync(resolve(process.cwd(), 'src/components/TopBar.vue'), 'utf8');
-    expect(src).toMatch(/class="hang-cuoi"[\s\S]{0,2500}<\/div>\s*<!-- BÁO LỖI[\s\S]{0,300}emit\('bao-loi'\)/);
+    expect(src).toMatch(/class="hang-cuoi"[\s\S]{0,2500}<\/div>\s*<!-- ĐÁNH GIÁ LẬT THẺ[\s\S]{0,700}<\/a>\s*<!-- BÁO LỖI[\s\S]{0,300}emit\('bao-loi'\)/);
   });
 });

@@ -73,6 +73,7 @@ const id: TuDien = {
   'tb.skinPlus': "Premium — segera hadir",
   /* ---------- báo lỗi / góp ý (28.11.2026) ---------- */
   'tb.baoLoi': "Laporkan masalah / Masukan",
+  'tb.danhGia': "Beri nilai Flip Match",
   'bl.tieuDe': "Laporkan masalah",
   'bl.dong': "Tutup",
   'bl.loai': "Jenis",
