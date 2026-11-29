@@ -162,7 +162,7 @@ describe('thống kê trạng thái Premium mỗi lần mở app', () => {
     const s = readFileSync(resolve(process.cwd(), 'src/App.vue'), 'utf8');
     const khoi = s.slice(s.indexOf('function ghiTrangThaiPremium'), s.indexOf('onMounted(() => {\n  ghiTrangThaiPremium();'));
     expect(khoi).toContain("moChucNang('premium_trang_thai', {");
-    for (const k of ['co: daMuaPremium.value', 'chu_de: canh.value', 'nhac_premium:', 'nn_chu_de: canhNgauNhien.value', 'nn_nhac: nhacNgauNhien.value']) expect(khoi, k).toContain(k);
+    for (const k of ['co: daMuaPremium.value', 'chu_de: `${canh.value}|${dark.value ? \'toi\' : \'sang\'}', 'nhac_premium:', 'nn_chu_de: canhNgauNhien.value', 'nn_nhac: nhacNgauNhien.value']) expect(khoi, k).toContain(k);
     expect(khoi, 'motLan = true').toMatch(/\}, true\);/);
     expect(s).toContain('onMounted(() => {\n  ghiTrangThaiPremium();');
   });

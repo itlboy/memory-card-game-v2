@@ -67,6 +67,8 @@ let layTk: () => Record<string, string | number | boolean> = () => ({});
 /** App.vue đặt cách đọc số liệu tài khoản (xu, danh hiệu…) — để sanh.ts không phải nhập storage/premium/achievements. */
 export function datLayTk(f: () => Record<string, string | number | boolean>): void { layTk = f; }
 const guiHd = (): void => gui({ t: 'hd', hd: hoatDong.value, tk: layTk() });
+/** Gửi lại số liệu tài khoản (`tk`) khi đổi thứ không nằm trong `hoatDong` — vd chủ đề nền, sáng/tối. */
+export const baoLaiTk = (): void => guiHd();
 /** Kết nối sảnh đang mở (đã nhận `chao`) — để trừ chính mình khỏi "N người đang online". */
 export const dangNoiSanh = ref(false);
 /** `sid` server đặt cho kết nối sảnh của CHÍNH MÌNH (lời chào) — bảng mời nhận ra dòng "Bạn". */

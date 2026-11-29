@@ -184,13 +184,23 @@ const heat: LamO = async (_ga, kh, g, { o, R }) => {
   g.heat = h;
 };
 
+const TEN_CANH: Record<string, string> = { goc: 'Mặc định', 'thien-ha': 'Thiên hà', 'anh-dao': 'Anh đào' };
+/** `anh-dao|toi|nn` → "Anh đào · tối (ngẫu nhiên)"; giá trị cũ chỉ có tên chủ đề → "Anh đào". */
+export function tenHinhNen(k: string): string {
+  const [c = '', sang, nn] = k.split('|');
+  return (TEN_CANH[c] ?? c) + (sang === 'toi' ? ' · tối' : sang === 'sang' ? ' · sáng' : '') + (nn === 'nn' ? ' (ngẫu nhiên)' : '');
+}
+
 const choi: LamO = async (_ga, kh, g, { o, R }) => {
-  const [cheDo, soThe, theme, chucNang, banWeb] = await Promise.all([
+  const chuDeLoc = loc.va(loc.su_kien('mo_chuc_nang'), { filter: { fieldName: 'customEvent:chuc_nang', stringFilter: { matchType: 'EXACT', value: 'premium_trang_thai' } } });
+  const [cheDo, soThe, theme, chucNang, banWeb, chuDe] = await Promise.all([
     o('che_do', R(kh.ky, kh.gio, ['customEvent:che_do'], ['eventCount'], loc.su_kien('van_bat_dau'))),
     o('so_the', R(kh.ky, kh.gio, ['customEvent:so_the'], ['eventCount'], loc.su_kien('van_bat_dau'))),
     o('theme', R(kh.ky, kh.gio, ['customEvent:theme'], ['eventCount'], loc.su_kien('van_bat_dau'))),
     o('chuc_nang', R(kh.ky, kh.gio, ['customEvent:chuc_nang'], ['eventCount'], loc.su_kien('mo_chuc_nang'))),
-    o('ban_web', R(kh.ky, kh.gio, ['customUser:ban_web'], ['activeUsers']))
+    o('ban_web', R(kh.ky, kh.gio, ['customUser:ban_web'], ['activeUsers'])),
+    // HÌNH NỀN (29.11.2026): mỗi lần mở app ghi `premium_trang_thai` với chu_de = `anh-dao|toi|nn` (bản cũ: chỉ tên)
+    o('chu_de', R(kh.ky, kh.gio, ['customEvent:chu_de'], ['totalUsers'], chuDeLoc))
   ]);
   const ds: Record<string, Kv[]> = {};
   // Hậu tố cấp máy (dau_may_<cấp>, từ 1.10.152 cả online_may_<cấp> / tim_the_online_may_<cấp>) gộp về chế độ gốc —
@@ -202,6 +212,7 @@ const choi: LamO = async (_ga, kh, g, { o, R }) => {
   if (chucNang) ds.cach_vao = kv(chucNang).filter((x) => ['online_vao_link_moi', 'online_vao_ma', 'online_vao_phong_ds'].includes(x.k));
   // MỌI tính năng được đo (25.11.2026, chủ dự án: "update admin cho các thống kê vào đi") — cùng báo cáo, không thêm request GA
   if (chucNang) ds.tinh_nang = kv(chucNang).filter((x) => x.k && x.k !== '(not set)');
+  if (chuDe) ds.hinh_nen = kv(chuDe, tenHinhNen).filter((x) => x.k && x.k !== '(not set)');
   g.danhSach = ds;
 };
 

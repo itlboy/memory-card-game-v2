@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { anhEmoji } from '@/lib/emoji';
 import { HINH_TRANG_CHU } from '@/lib/hinh-trang-chu';
 import { LUNG } from '@/lib/lung-la';
@@ -36,11 +37,63 @@ const LA = [
   { x: 22, co: 78, rs: 12, ds: 3.9, tre: -1.5, mat: false }, { x: 52, co: 92, rs: 11, ds: 3.6, tre: -6.5, mat: true },
   { x: 76, co: 70, rs: 13, ds: 4.1, tre: -10, mat: false }, { x: 2, co: 64, rs: 12.5, ds: 4, tre: -8, mat: true }
 ];
+
+/*
+ * DỪNG ÊM (29.11.2026, chủ dự án: "lá ngừng rơi thì cho nó rơi hết rồi tạm dừng chứ đừng dừng đột ngột"). Trước đây App
+ * gỡ hẳn component khi vào ván → lá biến mất giữa trời. Nay App giữ component, chỉ bật `dung` (vào ván, Mưa/Tìm Thẻ, bàn
+ * online): KHÔNG thả lá mới, lá đang rơi RƠI NHANH DẦN (`playbackRate`, không nhảy vị trí) tới hết màn rồi NGHỈ ở mép trên
+ * (đầu vòng lặp, khuất màn) — tạm dừng animation, không tốn gì. Thôi `dung` → các lá đi tiếp từ mép trên, so le nhau.
+ * Lúc mở mà đã `dung` (vd mở app thẳng vào ván) → nghỉ luôn, không rơi đợt nào.
+ */
+const props = defineProps<{ dung?: boolean }>();
+const goc = ref<HTMLElement | null>(null);
+const nghi = ref<boolean[]>(LA.map(() => !!props.dung));
+const TANG_TOC = 3;
+let henDi: ReturnType<typeof setTimeout>[] = [];
+const hoatHoa = (i: number): Animation[] => {
+  const el = goc.value?.children[i] as HTMLElement | undefined;
+  return el && typeof el.getAnimations === 'function' ? el.getAnimations({ subtree: true }) : [];
+};
+function khiHetVong(i: number, e: AnimationEvent): void {
+  // Chỉ vòng RƠI của chính lá (lớp ngoài); vòng đưa/lật của lớp trong cũng nổi bọt lên đây (tên keyframe bị scoped đổi)
+  if (!props.dung || (e.target as HTMLElement) !== goc.value?.children[i]) return;
+  for (const a of hoatHoa(i)) { a.pause(); a.updatePlaybackRate?.(1); }
+  nghi.value[i] = true;
+}
+function dungLai(): void {
+  henDi.forEach(clearTimeout); henDi = [];
+  LA.forEach((_, i) => { if (!nghi.value[i]) for (const a of hoatHoa(i)) a.updatePlaybackRate ? a.updatePlaybackRate(TANG_TOC) : (a.playbackRate = TANG_TOC); });
+}
+function diTiep(): void {
+  henDi.forEach(clearTimeout); henDi = [];
+  LA.forEach((l, i) => {
+    for (const a of hoatHoa(i)) a.updatePlaybackRate ? a.updatePlaybackRate(1) : (a.playbackRate = 1);
+    if (!nghi.value[i]) return;
+    // So le: mỗi lá chờ một quãng ngẫu nhiên (≤ nửa vòng rơi của nó) rồi mới rơi, không ào xuống cùng lúc
+    henDi.push(setTimeout(() => { nghi.value[i] = false; for (const a of hoatHoa(i)) a.play(); }, Math.random() * l.rs * CHAM * 500));
+  });
+}
+watch(() => props.dung, (d) => { if (d) dungLai(); else diTiep(); });
+onMounted(() => {
+  if (!props.dung) return;
+  // Mở lúc đang dừng: đưa vòng RƠI về đầu (mép trên) rồi nghỉ — đi tiếp sau này lá vào từ trên, không hiện giữa trời
+  LA.forEach((_, i) => {
+    const el = goc.value?.children[i] as HTMLElement | undefined;
+    for (const a of hoatHoa(i)) {
+      if ((a as CSSAnimation & { effect: KeyframeEffect | null }).effect?.target === el) {
+        const tg = a.effect!.getTiming();
+        a.currentTime = Number(tg.delay ?? 0) + Number(tg.duration ?? 0);
+      }
+      a.pause();
+    }
+  });
+});
+onBeforeUnmount(() => henDi.forEach(clearTimeout));
 </script>
 
 <template>
-  <div class="la-roi" aria-hidden="true">
-    <span v-for="(l, i) in LA" :key="i" class="lr" :data-lung="LUNG_LA[i % LUNG_LA.length]" :style="{ left: `${l.x}%`, width: `${l.co * CO}px`, marginLeft: `${(-l.co * CO) / 2}px`, animationDuration: `${l.rs * CHAM}s`, animationDelay: `${l.tre * CHAM}s` }">
+  <div ref="goc" class="la-roi" aria-hidden="true">
+    <span v-for="(l, i) in LA" :key="i" class="lr" :class="{ nghi: nghi[i] }" :data-lung="LUNG_LA[i % LUNG_LA.length]" :style="{ left: `${l.x}%`, width: `${l.co * CO}px`, marginLeft: `${(-l.co * CO) / 2}px`, animationDuration: `${l.rs * CHAM}s`, animationDelay: `${l.tre * CHAM}s` }" @animationiteration="khiHetVong(i, $event)">
       <span class="lat" :class="{ nguoc: l.mat }" :style="{ animationDuration: `${l.ds * 2}s`, animationDelay: `${l.tre}s` }">
         <i class="mat"><img v-if="anhEmoji(HINH[i % HINH.length]!)" :src="anhEmoji(HINH[i % HINH.length]!)!" alt="" draggable="false"><template v-else>{{ HINH[i % HINH.length] }}</template></i>
         <i class="lung" />
@@ -65,6 +118,13 @@ const LA = [
   border: max(2px, 5cqw) solid #fff; transform: rotateY(180deg);
   background: var(--lung-hinh, none) center / var(--lung-co, 39.5%) auto no-repeat, linear-gradient(155deg, #ff9dc0, #e2558c);
 }
+/* Lá đang nghỉ (đứng ở mép trên, khuất màn): ẩn hẳn cho chắc — lúc mở app đã `dung` lá đứng giữa trời */
+.lr.nghi { visibility: hidden; }
+/* BẢN TỐI dịu hơn (29.11.2026, chủ dự án: "chọn tối hơi chói mắt"): mặt ngửa kem tối, lưng mận — không dùng filter
+   (làm tối cả hình, vệt trên iOS) */
+:root[data-theme='dark'] .lat .mat { border-color: #b4507f; background: radial-gradient(110% 80% at 50% 35%, #e6d9c4, #c9b28f 90%); }
+:root[data-theme='dark'] .lat .lung { border-color: #d9a0ba; background: var(--lung-hinh, none) center / var(--lung-co, 39.5%) auto no-repeat, linear-gradient(155deg, #b8487c, #6a1d4c); }
+:root[data-theme='dark'] .lat i { box-shadow: 0 3px 6px rgba(0, 0, 0, .35); }
 @keyframes lr-roi { from { transform: translateY(0); } to { transform: translateY(calc(100vh + 260px)); } }
 /* Đưa ngang + nghiêng + LẬT quanh trục dọc: đi từ gần ngửa hẳn tới gần úp hẳn rồi quay lại (alternate) */
 @keyframes lr-dua {

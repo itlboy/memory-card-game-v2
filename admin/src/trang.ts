@@ -654,7 +654,7 @@ export const JS = String.raw`
   // phan = ô ở server · khoa = khoá trong danhSach (quocGia: g.quocGia) · loi = khoá trong g.loi
   /* Ô danh sách thuộc tab nào (khoá DS → tab). Thiếu khoá thì về Tổng quan. */
   var TAB_DS = { quocGia: 'nguoi', nguon: 'nguoi', pheu: 'nguoi', dang_nhap: 'nguoi', chia_se: 'nguoi',
-    che_do: 'choi', so_the: 'choi', theme: 'choi', tinh_nang: 'choi', man_kho: 'choi',
+    che_do: 'choi', so_the: 'choi', theme: 'choi', hinh_nen: 'choi', tinh_nang: 'choi', man_kho: 'choi',
     cach_vao: 'online', roi_phong: 'online', ket_noi: 'online', su_co: 'online',
     loi_js: 'kythuat', ban_web: 'kythuat', ota: 'kythuat' };
   var DS = [
@@ -662,6 +662,7 @@ export const JS = String.raw`
     { phan: 'choi', khoa: 'che_do', tieu: 'Chế độ chơi', mau: '#86efac', ten: function (x) { return CHE_DO[x] || (x.indexOf('tim_the_may_') === 0 ? 'Tìm Thẻ · đấu máy ' + x.slice(12) : x); }, loi: 'che_do' },
     { phan: 'choi', khoa: 'so_the', tieu: 'Cỡ bàn hay chơi', mau: '#67e8f9', ten: function (x) { return x + ' thẻ'; }, loi: 'so_the' },
     { phan: 'choi', khoa: 'theme', tieu: 'Chủ đề hay chọn', mau: '#e3a6ff', ten: function (x) { return THEME[x] || x; }, loi: 'theme' },
+    { phan: 'choi', khoa: 'hinh_nen', tieu: 'Hình nền đang dùng (người)', mau: '#f9a8d4', ten: nguyen, loi: 'chu_de' },
     { phan: 'choi', khoa: 'cach_vao', tieu: 'Cách vào phòng online', mau: '#fca5a5', ten: function (x) { return CACH_VAO[x] || x; }, loi: 'chuc_nang' },
     { phan: 'choi', khoa: 'tinh_nang', tieu: 'Tính năng được dùng', mau: '#5eead4', ten: function (x) { return TINH_NANG[x] || x; }, loi: 'chuc_nang' },
     { phan: 'choi', khoa: 'ban_web', tieu: 'Phiên bản web', mau: '#8b7dff', ten: nguyen, loi: 'ban_web' },
@@ -1338,6 +1339,12 @@ export const JS = String.raw`
       default: return ['chu', 'Trang chủ', ''];
     }
   }
+  /** Chủ đề nền (app ≥ 1.10.153 gửi tk.cn / cnn / toi): "Anh đào · tối (ngẫu nhiên)". */
+  var AO_CANH = { goc: 'Mặc định', 'thien-ha': 'Thiên hà', 'anh-dao': 'Anh đào' };
+  function aoChuDe(tk) {
+    if (!tk.cn) return '';
+    return (AO_CANH[tk.cn] || tk.cn) + (tk.toi === true ? ' · tối' : tk.toi === false ? ' · sáng' : '') + (tk.cnn ? ' (ngẫu nhiên)' : '');
+  }
   function veAiOnline() {
     var g = aoDuLieu; if (!g) return;
     var luc = g.luc || Date.now(), ds = g.nguoi || [];
@@ -1365,7 +1372,7 @@ export const JS = String.raw`
       if (r.nm === false) b.appendChild(el('span', 'ao-nm', 'không nhận mời'));
       var loaiTk = r.loaiTk === 'u' ? 'Google' : r.loaiTk === 'k' ? 'Khách' : 'chưa có mã';
       t1.appendChild(b); t1.appendChild(el('small', null, loaiTk));
-      t1.appendChild(el('small', 'ao-meta', [loaiTk, AO_NT[r.nt] || r.nt, tk.ban, (r.nn || '').toUpperCase(), aoPhut(luc - r.luc), tk.dh != null ? 'DH ' + so(tk.dh) : '', tk.cd ? 'CD ' + tk.cd : ''].filter(Boolean).join(' · ')));
+      t1.appendChild(el('small', 'ao-meta', [loaiTk, AO_NT[r.nt] || r.nt, tk.ban, (r.nn || '').toUpperCase(), aoPhut(luc - r.luc), tk.dh != null ? 'DH ' + so(tk.dh) : '', tk.cd ? 'CD ' + tk.cd : '', aoChuDe(tk)].filter(Boolean).join(' · ')));
       ng.appendChild(t1); h.appendChild(ng);
       var nt = el('div', 'c-nt ao-nt'); nt.appendChild(el('b', null, AO_NT[r.nt] || r.nt || '–'));
       nt.appendChild(el('small', null, [tk.ban, (r.nn || '').toUpperCase(), r.nuoc].filter(Boolean).join(' · '))); h.appendChild(nt);

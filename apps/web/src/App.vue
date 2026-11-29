@@ -87,7 +87,7 @@ watch(doNhip, (v) => store.savePrefs({ doNhip: v }));
 import TopBar from './components/TopBar.vue';
 import LoiMoi from './components/LoiMoi.vue';
 import ThiDau from './components/ThiDau.vue';
-import { batDauSanh, buocMenu, choiMotMinh, dangChoiOffline, datLayTk, hoatDong, nhanMoi, thachCho, trongPhongOnline, type HoatDong, type ThachDau } from './lib/sanh';
+import { baoLaiTk, batDauSanh, buocMenu, choiMotMinh, dangChoiOffline, datLayTk, hoatDong, nhanMoi, thachCho, trongPhongOnline, type HoatDong, type ThachDau } from './lib/sanh';
 import { goiDangCo } from './lib/premium';
 import { docKieu } from './lib/tim-the';
 import { tongSaoTim } from './lib/chien-dich-tim';
@@ -238,6 +238,9 @@ watch(screen, (sc) => { if (sc !== 'tim-the') timMan.value = null; });
 function vaoManTim(id: number): void { timMan.value = id; nhoBuocTruoc(); screen.value = 'tim-the'; }
 /** Màn chơi RIÊNG ngoài bàn ghép cặp (Mưa Thẻ, Tìm Thẻ): cùng cách dừng / hỏi / thoát — một chỗ cho mọi lối. */
 const laManRieng = (sc: string = screen.value): boolean => sc === 'mua-the' || sc === 'tim-the';
+/** Đang ở BÀN CHƠI (ván offline, Mưa/Tìm Thẻ, bàn online đang chơi / xem / vừa xong) — nền thôi bay icon, thôi rơi lá. */
+const dangChoiNen = computed(() => screen.value === 'game' || laManRieng() || dangTimOnline.value
+  || (screen.value === 'online' && ['playing', 'ended', 'xem'].includes(String(hoatDong.value.o ?? ''))));
 const manRieng = (): { dangDo: () => boolean; tamDung: () => void; veLai: () => void } | null =>
   screen.value === 'mua-the' ? muaTheRef.value : screen.value === 'tim-the' ? timTheRef.value : null;
 const onlineRef = ref<InstanceType<typeof OnlineScreen> | null>(null);
@@ -282,8 +285,11 @@ watchEffect(() => {
 });
 datLayTk(() => ({
   xu: store.totalScore(), dh: store.achievements().length, cd: Math.max(0, store.unlockedLevel() - 1),
-  cdTim: tongSaoTim(store.timCD()), pr: daMuaPremium.value || !!goiDangCo.value, ban: __APP_VERSION__
+  cdTim: tongSaoTim(store.timCD()), pr: daMuaPremium.value || !!goiDangCo.value, ban: __APP_VERSION__,
+  // Chủ đề nền + có để ngẫu nhiên không + sáng/tối (29.11.2026, chủ dự án: "theo dõi cả theme… cho cả vào trạng thái online")
+  cn: canh.value, cnn: canhNgauNhien.value, toi: dark.value
 }));
+watch([canh, canhNgauNhien, dark], () => baoLaiTk());
 // MỘT người thật (một mình / đấu máy / Mưa Thẻ): thi đấu vẫn hỏi; chơi nhiều người cùng máy thì không
 watchEffect(() => {
   choiMotMinh.value = laManRieng()
@@ -853,7 +859,9 @@ const khiHienLai = (): void => { if (!document.hidden) doiNgauNhienNeuDenGio(); 
 function ghiTrangThaiPremium(): void {
   moChucNang('premium_trang_thai', {
     co: daMuaPremium.value,
-    chu_de: canh.value,
+    // GA chỉ có chiều `chu_de` (không thêm chiều mới được bằng tài khoản chỉ đọc) → gói cả sáng/tối + ngẫu nhiên vào:
+    // `anh-dao|toi|nn`. Admin tách lại (thongke.ts `hinh_nen`). Dữ liệu trước 29.11.2026 chỉ có tên chủ đề.
+    chu_de: `${canh.value}|${dark.value ? 'toi' : 'sang'}${canhNgauNhien.value ? '|nn' : ''}`,
     nhac: !nhacBat.value || soundLevel.value === 'off' ? 'off' : baiThat.value,
     nhac_premium: nhacBat.value && soundLevel.value !== 'off' && BAI_PREMIUM.has(baiThat.value),
     nn_chu_de: canhNgauNhien.value,
@@ -1375,9 +1383,10 @@ const hasNext = computed(() => {
 <template>
   <!-- Icon bay lơ lửng sau các màn menu — KHÔNG có trong lúc chơi (xem IconBay.vue) -->
   <!-- …kể cả Mưa Thẻ: icon bay giữa các lá đang rơi trông như một lá nữa -->
-  <IconBay v-if="screen !== 'game' && !laManRieng(screen) && !dangTimOnline" />
-  <!-- Lá bài rơi như cánh hoa — riêng hình nền Hoa anh đào (LaRoi.vue), cùng luật với icon bay: không có lúc đang chơi -->
-  <LaRoi v-if="canh === 'anh-dao' && screen !== 'game' && !laManRieng(screen)" />
+  <IconBay v-if="!dangChoiNen" />
+  <!-- Lá bài rơi như cánh hoa — riêng hình nền Hoa anh đào (LaRoi.vue), cùng luật với icon bay: không rơi lúc đang chơi
+       (kể cả bàn online). GIỮ component, chỉ bật `dung`: lá đang rơi rơi hết rồi nghỉ, không biến mất giữa trời -->
+  <LaRoi v-if="canh === 'anh-dao'" :dung="dangChoiNen" />
   <!-- Sao băng thưa: chỉ đi kèm hình nền hành tinh (Premium), không có lúc đang chơi Mưa Thẻ -->
   <!-- Hiệu ứng ghép cặp Premium (lib/hieu-ung-premium.ts) — lớp vẽ chung cho ván offline + online -->
   <GhepPremiumFx />
