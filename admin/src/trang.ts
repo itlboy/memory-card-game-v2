@@ -419,9 +419,14 @@ h1{margin:0;font:800 28px/1.1 'Baloo 2',sans-serif;color:#fff}
 /* ĐIỆN THOẠI (17.11.2026, chủ dự án: "trên mobile hơi xấu"): khoảng thời gian thành dải vuốt ngang
    một dòng, ô số 2 cột gọn, số trên chữ ở dải 30 phút. */
 @media (max-width:700px){
-  .khung{padding:14px 12px calc(96px + env(safe-area-inset-bottom,0px));gap:14px}
+  /* ĐÁY iPHONE (29.11.2026, chủ dự án: "menu bên dưới hay bị bấm vào Siri"): chạm hai lần sát mép đáy là iOS mở
+     "Type to Siri". Trang không có viewport-fit=cover nên env(safe-area-inset-bottom) thường = 0 → nút tab nằm ngay
+     vùng đó. Trên iOS luôn chừa tối thiểu 28px dưới thanh tab / bảng chọn kỳ, bất kể env trả gì. */
+  :root{--day:env(safe-area-inset-bottom,0px)}
+  @supports (-webkit-touch-callout:none){:root{--day:max(env(safe-area-inset-bottom,0px),28px)}}
+  .khung{padding:14px 12px calc(96px + var(--day));gap:14px}
   /* thanh tab cố định ở đáy */
-  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;border:0;border-top:2px solid var(--vien);background:var(--o);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px max(4px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-right,0px));box-shadow:0 -6px 18px rgba(0,0,0,.25)}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;border:0;border-top:2px solid var(--vien);background:var(--o);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px max(4px,env(safe-area-inset-left,0px)) calc(8px + var(--day)) max(4px,env(safe-area-inset-right,0px));box-shadow:0 -6px 18px rgba(0,0,0,.25)}
   .tab{flex-direction:column;justify-content:center;gap:3px;padding:6px 0;min-height:54px;font-size:9.5px;white-space:nowrap;border:0;border-radius:12px;top:0}
   .tab[aria-selected="true"]{background:rgba(106,92,255,.16);color:var(--tim2);border:0}
   .tab .so-tab{position:absolute;top:3px;left:calc(50% + 6px);font-size:9.5px;padding:0 5px}
@@ -458,7 +463,7 @@ h1{margin:0;font:800 28px/1.1 'Baloo 2',sans-serif;color:#fff}
   .ky-chon{display:none}
   .dieu-khien{display:none}
   body.mo-ky .nen-ky{display:block;position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.45)}
-  body.mo-ky .dieu-khien{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:45;overflow:visible;padding:16px max(14px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-right,0px));background:var(--o);border-top:2px solid var(--vien);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+  body.mo-ky .dieu-khien{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:45;overflow:visible;padding:16px max(14px,env(safe-area-inset-left,0px)) calc(20px + var(--day)) max(14px,env(safe-area-inset-right,0px));background:var(--o);border-top:2px solid var(--vien);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.4)}
   body.mo-ky .tam-tieu{display:block;grid-column:1/-1;margin:0 0 2px;font:800 16px 'Baloo 2',sans-serif;color:var(--chu)}
   body.mo-ky #khoang{display:contents}
   body.mo-ky .dieu-khien .chip{justify-content:center;width:100%;padding:0 6px}
