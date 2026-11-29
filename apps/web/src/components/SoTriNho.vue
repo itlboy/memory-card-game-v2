@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { vChamNgoai } from '@/lib/cham-ngoai';
+import HuyHieuBac from './HuyHieuBac.vue';
 import KhungBong from './KhungBong.vue';
 /**
  * CHỈ SỐ TRÍ NHỚ — màn GỌN (bản 4, 25.11.2026: mockup B duyệt https://claude.ai/artifact/MPUFzw758MSrAqUN4osP3t,
@@ -196,9 +197,9 @@ const coNhan = (k: string, i: number): boolean =>
         <!-- DẤU ? CẠNH HUY CHƯƠNG (27.11.2026, chủ dự án: "cho dấu hỏi cạnh huy chương, bấm vào bật tooltip nói cụ thể — giao diện đơn
              giản hơn"): chỉ khi chưa đủ 3 nhóm bàn; không còn khối thông báo -->
         <div class="huy-vung">
-        <div v-if="hien.diem !== null" class="huy-khung" :class="[`b${hien.bac}`, { tam: hien.tam }]">
-          <span class="duoi t" aria-hidden="true" /><span class="duoi p" aria-hidden="true" />
-          <span class="huy" :class="`b${hien.bac}`" role="img" :aria-label="`${num(hien.diem)} · ${tenBac(hien.bac!)}`"><b :class="{ dai: hien.diem >= 1000 }">{{ hien.diem }}</b></span>
+        <!-- HUY HIỆU 5 BẬC mỗi bậc một hình (29.11.2026, mockup duyệt https://claude.ai/artifact/11N8hVnFUiZpQTW5X7wuiq) -->
+        <div v-if="hien.diem !== null" class="huy-khung moi" :class="{ tam: hien.tam }" role="img" :aria-label="`${num(hien.diem)} · ${tenBac(hien.bac!)}`">
+          <HuyHieuBac class="hhb-to" :bac="hien.bac ?? 0" :diem="hien.diem" />
           <!-- KHÔNG ghi tên bậc dưới huy chương (27.11.2026, chủ dự án: "bỏ chữ bạc, vàng đi, dấu vạch là đủ") — thang 5 bậc ngay dưới đã đánh dấu -->
         </div>
         <div v-else class="huy-khung yeu"><span class="huy khoa" aria-hidden="true"><ChartColumn :size="30" :stroke-width="2.6" /></span></div>
@@ -461,6 +462,10 @@ const coNhan = (k: string, i: number): boolean =>
 .giai-tam b { font: 800 14px/1.2 var(--font-display); color: #c98a00; }
 /* Bạc màu: huy chương + thang bậc khi là điểm tạm */
 .huy-khung.tam { filter: grayscale(1) opacity(.62); }
+/* Huy hiệu mới: hình SVG riêng từng bậc, số đè giữa thân */
+.huy-khung.moi { width: 150px; height: 118px; display: grid; place-items: start center; }
+.huy-khung.moi::before { display: none; }
+.hhb-to { width: 112px; --co-so: 31px; margin-top: -2px; }
 .huy-khung.tam::before, .huy-khung.tam .huy::after { display: none; }
 .thang.tam { filter: grayscale(.85); opacity: .7; }
 </style>

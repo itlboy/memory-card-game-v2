@@ -9,6 +9,7 @@
  * Máy nào không chia sẻ được file (WebView Android trong app cũ) thì `coChiaSeAnh` = false
  * và nút ẩn đi; bản app có plugin chia sẻ sẽ bật lại (bản 1.6).
  */
+import { svgHuyHieu } from './huy-hieu-bac';
 import { laApp, nenApp } from './native';
 import { suKien } from './phan-tich';
 import { THE, W, moBut, raBlob, tron, veAvatar, veChan, veLogo, veNen, veO, veThe, veVien, vua, type But } from './anh-chia-se';
@@ -225,12 +226,15 @@ export async function veAnhTriNho(n: NoiDungTriNho): Promise<Blob> {
   c.textAlign = 'left'; c.fillStyle = p.chu; c.font = `800 42px ${fB}`; c.fillText(tieu, xt, y + 56);
   y += 110;
   // huy chương + bậc
+  // HUY HIỆU BẬC (29.11.2026): cùng hình SVG với bảng Chỉ số (lib/huy-hieu-bac), vẽ tĩnh; điểm đè giữa thân
   const mau = MAU_BAC[n.bac] ?? MAU_BAC[0]!, r = 88, hx = x0 + 110, hy = y + r;
-  c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.arc(hx, hy + 9, r, 0, Math.PI * 2); c.fill();
-  const g = c.createRadialGradient(hx - 30, hy - 32, 8, hx, hy, r); g.addColorStop(0, '#ffffff'); g.addColorStop(1, mau);
-  c.fillStyle = g; c.beginPath(); c.arc(hx, hy, r, 0, Math.PI * 2); c.fill();
-  c.lineWidth = 10; c.strokeStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(hx, hy, r - 7, 0, Math.PI * 2); c.stroke();
-  c.textAlign = 'center'; c.fillStyle = '#1d2a5a'; c.font = `900 ${n.diem >= 1000 ? 66 : 78}px ${fD}`; c.fillText(String(n.diem), hx, hy + 28);
+  const co = r * 2.3, anh = await anhSvg(svgHuyHieu(n.bac));
+  if (anh) c.drawImage(anh, hx - co / 2, hy - co * .46, co, co);
+  else { c.fillStyle = mau; c.beginPath(); c.arc(hx, hy, r, 0, Math.PI * 2); c.fill(); }
+  const SO = ['#4a2208', '#2b3346', '#5a3a00', '#12385a', '#ffffff'];
+  c.textAlign = 'center'; c.font = `900 ${n.diem >= 1000 ? 60 : 72}px ${fD}`;
+  if (n.bac >= 4) { c.lineWidth = 8; c.strokeStyle = '#1c3a8a'; c.strokeText(String(n.diem), hx, hy + 24); }
+  c.fillStyle = SO[n.bac] ?? '#1d2a5a'; c.fillText(String(n.diem), hx, hy + 24);
   const bx = hx + r + 40;
   c.font = `900 46px ${fD}`;
   const wb = Math.min(440, c.measureText(n.tenBac).width + 80);
@@ -275,4 +279,14 @@ export async function veAnhTriNho(n: NoiDungTriNho): Promise<Blob> {
   }
   veChan(b, n.tenApp, n.link.startsWith('http') ? n.link : `https://${n.link}`);
   return raBlob(cv);
+}
+
+/** Ảnh từ chuỗi SVG (huy hiệu bậc) cho canvas; lỗi → null (vẽ hình tròn dự phòng). */
+function anhSvg(svg: string): Promise<HTMLImageElement | null> {
+  return new Promise((ok) => {
+    const img = new Image();
+    img.onload = () => ok(img);
+    img.onerror = () => ok(null);
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" '))}`;
+  });
 }

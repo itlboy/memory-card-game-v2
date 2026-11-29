@@ -35,6 +35,7 @@ import ChonMucMay from './ChonMucMay.vue';
 import Sao3D from './Sao3D.vue';
 import { dangLuiBack, useBackCloser } from '@/composables/useBackGuard';
 import { ghiQuery, urlApp } from '@/lib/appUrl';
+import HuyHieuBac from './HuyHieuBac.vue';
 import { buocMenu } from '@/lib/sanh';
 import { sfx } from '@/lib/audio';
 import { skin } from '@/lib/skin';
@@ -723,7 +724,9 @@ const ICO3D = {
                 <circle v-for="(d, i) in tnNut.nhom" v-else :key="i" cx="23" cy="23" r="21" :class="d ? 'du' : 'nen'"
                   :stroke-dasharray="`${VONG / 3 - 6} ${VONG}`" :stroke-dashoffset="-(VONG / 3) * i - 3" />
               </svg>
-              <span class="xu"><ChartColumn :size="tnNut.bac === null ? 18 : 19" :stroke-width="3" /></span>
+              <!-- Có bậc: huy hiệu đúng hình bậc đó (29.11.2026, cùng bộ với bảng Chỉ số); chưa có: xu ngọc + biểu đồ như cũ -->
+              <HuyHieuBac v-if="tnNut.bac !== null" class="vtn-hh" :bac="tnNut.bac" />
+              <span v-else class="xu"><ChartColumn :size="18" :stroke-width="3" /></span>
             </span>
             <span class="vtn-chu"><small>{{ t('tn.ten') }}</small><b>{{ tnNut.diem !== null ? tnNut.diem : t('tn.conVan', { n: tnNut.conVan }) }}<span v-if="tnNut.bac !== null" class="vtn-bac">{{ td(`tn.bac.${tnNut.bac}`) }}</span></b></span>
             <span v-if="tnNut.lech" class="vtn-len" :class="{ giam: tnNut.lech < 0 }" aria-hidden="true">{{ tnNut.lech > 0 ? '▲' : '▼' }} {{ Math.abs(tnNut.lech) }}</span>
@@ -1400,6 +1403,8 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 @media (prefers-reduced-motion: reduce) { .vtn-hc .xu::after { animation: none; display: none; } }
 .vtn-hc.khoa .xu { background: linear-gradient(#3fd0bd, #149384 70%); color: #fff; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35), 0 0 10px rgba(63, 208, 189, .55); }
 .vtn-hc.khoa .xu svg { filter: none; }
+/* Huy hiệu bậc trong vòng tiến độ: thân ~ lòng vòng (r 21), trang trí lòi nhẹ ra ngoài là chủ ý */
+.vtn-hh { position: absolute; left: 50%; top: 50%; width: 40px; transform: translate(-50%, -46%); pointer-events: none; }
 .vtn-hc.khoa .xu::after { display: none; }
 .vtn-bac { margin-left: 5px; font: 800 11px/1 var(--font-body); color: var(--muted); }
 .vtn-chu { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
