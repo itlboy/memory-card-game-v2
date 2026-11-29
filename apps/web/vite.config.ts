@@ -127,8 +127,23 @@ export default defineConfig({
       output: {
         // TÁCH CODE (29.11.2026): thư viện Vue + bộ icon gần như KHÔNG đổi giữa các bản → file riêng `vendor-*.js`, tên băm
         // giữ nguyên qua các lần cập nhật nên OTA tải chênh lệch bỏ qua nó (trước đây nằm chung file chính, sửa 1 dòng là tải lại).
-        manualChunks(id: string): string | undefined {
+        manualChunks(id: string, { getModuleInfo }: { getModuleInfo: (id: string) => { isEntry: boolean; importers: readonly string[] } | null }): string | undefined {
           if (/[\\/]node_modules[\\/](@vue|vue|lucide-vue-next)[\\/]/.test(id)) return 'vendor';
+          // Chỉ gom vào tầng `lib` những module NẠP NGAY (có chuỗi import TĨNH tới entry) — module chỉ màn tách dùng
+          // (vd composables/useOnlineRoom) mà gom vào đây là bị kéo về nạp lúc mở app
+          const napNgay = (m: string, da = new Set<string>()): boolean => {
+            if (da.has(m)) return false;
+            da.add(m);
+            const info = getModuleInfo(m);
+            return !!info && (info.isEntry || info.importers.some((x) => napNgay(x, da)));
+          };
+          //   lib: lưu trữ, âm thanh, tài khoản, OTA, i18n… (lib/ + composables/) — KHÔNG import component (.vue)
+          if (/[\\/]apps[\\/]web[\\/]src[\\/](lib|composables)[\\/]/.test(id) && napNgay(id)) return 'lib';
+          // Tách file chính theo TẦNG (29.11.2026, chủ dự án: "tách luôn file chính đi"): tầng dưới ít đổi, không kéo tầng trên.
+          //   engine: luật chơi TS thuần (packages/engine) — không import gì của app
+          if (/[\\/]packages[\\/]engine[\\/]src[\\/]/.test(id)) return 'engine';
+          //   chu-vi: chữ tiếng Việt (ngôn ngữ mặc định, nạp ngay) — sửa chữ hay nhất, tách riêng để không kéo `lib`
+          if (/[\\/]apps[\\/]web[\\/]src[\\/]locales[\\/]vi\.ts$/.test(id)) return 'chu-vi';
           return undefined;
         }
       }

@@ -697,7 +697,11 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
 - **TÁCH CODE (29.11.2026, chủ dự án: "file cập nhật lớn quá"):** file JS chính 857 → ~470 KB. (1) Màn/hộp thoại chỉ mở khi bấm
   (Online, Tìm Thẻ, Mưa Thẻ, Chỉ số, Premium, Debug, Danh hiệu, Bảng xếp hạng, Luật chơi, Hồ sơ, Báo lỗi, chọn nền/nhạc/huy hiệu…)
   là `defineAsyncComponent` ở App.vue — THÊM màn mới hiếm dùng thì làm y vậy, đừng `import X from` tĩnh (kéo về file chính).
-  (2) `vendor-*.js` = Vue + lucide (vite.config `manualChunks`) — không đổi giữa các bản, OTA chênh lệch bỏ qua. (3) Thư viện QR nạp
+  (2) TẦNG file (vite.config `manualChunks`): `vendor` = Vue + lucide (gần như không đổi) · `engine` = packages/engine · `chu-vi` =
+  locales/vi.ts · `lib` = lib/ + composables/ CHỈ module nạp ngay (dò chuỗi import tĩnh tới entry — module chỉ màn tách dùng thì
+  để Rollup xếp, không kéo về) · còn lại = file chính (giao diện, ~190 KB). `lib` KHÔNG được import component .vue (chỉ
+  `import type`) — import thật là thành vòng lib ↔ file chính, lỗi thứ tự khởi tạo (trắng màn). Kiểm: lib chỉ import tĩnh
+  chu-vi/engine/vendor. (3) Thư viện QR nạp
   lúc vẽ. (4) App.vue chỉ cần `maPhongDangDo` → nằm ở lib/phien-online.ts (đừng import composables/useOnlineRoom từ App: kéo
   95 KB code online). (5) Nạp file tách hỏng → `vite:preloadError` (main.ts) tải lại trang MỘT lần (chặn lặp 30 s). Test App:
   `flush()` chờ `vi.dynamicImportSettled()`. Kiểm: scratchpad khoi-tach.mjs (mọi màn tách, có/không mạng).
