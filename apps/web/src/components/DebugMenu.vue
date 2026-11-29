@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { MOC_BAC_TRI_NHO, bacTriNho } from '@mm/engine';
+import { datDiemGia, diemGia } from '@/lib/tri-nho';
 import { Brain, CloudRain, Crown } from 'lucide-vue-next';
 /**
  * CÔNG CỤ CHẾ ĐỘ DEBUG — nằm NGAY TRONG menu Cài đặt (chủ dự án 16.10.2026; trước đó ở
@@ -72,6 +74,7 @@ function veMacDinh(): void {
   boEmojiVeMacDinh();
   skinVeMacDinh();
   datCanh('goc');
+  datDiemGia(null);
   emit('update:doNhip', false);
 }
 </script>
@@ -97,6 +100,18 @@ function veMacDinh(): void {
     </button>
 
     <!-- HÌNH NỀN PREMIUM đang thử (25.11.2026, lib/canh.ts) — đặt NGAY DƯỚI ba nút thử nghiệm: bản đầu nằm tận dưới công tắc, chủ dự án không tìm ra — chỉ có tác dụng với skin Kẹo -->
+    <!-- ĐIỂM CHỈ SỐ TRÍ NHỚ GIẢ (29.11.2026) — soi huy hiệu / thang bậc / nút trang chủ từng bậc mà không phải chơi -->
+    <section class="khay-nho dbg-khoi">
+      <h3>{{ t('tn.ten') }}<b v-if="diemGia !== null" class="dbg-gia">{{ diemGia }}</b></h3>
+      <div class="dbg-luoi nam">
+        <button v-for="(m, b) in MOC_BAC_TRI_NHO" :key="b" class="thach th-nho th-chon" type="button" :aria-pressed="diemGia !== null && bacTriNho(diemGia) === b" @click="datDiemGia(m + 100)">{{ td(`tn.bac.${b}`) }}</button>
+      </div>
+      <div class="dbg-keo">
+        <input type="range" min="0" max="1000" step="1" :value="diemGia ?? 500" :aria-label="t('tn.ten')" @input="datDiemGia(Number(($event.target as HTMLInputElement).value))">
+        <button class="thach th-nho" type="button" :disabled="diemGia === null" @click="datDiemGia(null)">{{ t('tb.amNgan.off') }}</button>
+      </div>
+    </section>
+
     <section class="khay-nho dbg-khoi">
       <h3>{{ t('pm.l.nen') }}</h3>
       <div class="dbg-luoi ba">
@@ -199,4 +214,9 @@ function veMacDinh(): void {
 .dbg-luoi .thach { min-height: 40px; padding: 6px 8px; font-size: 13px; white-space: normal; line-height: 1.2; }
 .dbg-dau { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px; }
 .dbg-dau .thach { min-height: 46px; }
+.dbg-luoi.nam { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.dbg-luoi.nam button { font-size: 11px; line-height: 1.1; padding-inline: 2px; white-space: normal; }
+.dbg-gia { margin-left: 8px; font: 900 15px var(--font-display); color: var(--accent); }
+.dbg-keo { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.dbg-keo input { flex: 1; min-width: 0; accent-color: var(--accent); }
 </style>

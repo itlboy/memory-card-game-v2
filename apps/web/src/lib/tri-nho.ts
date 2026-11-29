@@ -64,6 +64,20 @@ export interface ChiSo {
   tienBacTho: number;
 }
 
+/*
+ * ĐIỂM GIẢ CHO DEBUG (29.11.2026, chủ dự án: "chế độ debug chọn điểm chỉ số trí nhớ tùy ý để kiểm tra giao diện"). Menu debug đặt
+ * 0–1000 hoặc null (tắt). Lưu localStorage để mở lại app vẫn giữ; "Về mặc định" của menu debug xoá.
+ */
+const KHOA_GIA = 'mm.dbg.triNho';
+export const diemGia = ref<number | null>((() => {
+  try { const v = localStorage.getItem(KHOA_GIA); return v === null ? null : Math.max(0, Math.min(1000, Number(v) || 0)); } catch { return null; }
+})());
+export function datDiemGia(d: number | null): void {
+  diemGia.value = d === null ? null : Math.max(0, Math.min(1000, Math.round(d)));
+  try { if (d === null) localStorage.removeItem(KHOA_GIA); else localStorage.setItem(KHOA_GIA, String(diemGia.value)); } catch { /* bỏ qua */ }
+  phienTriNho.value++;
+}
+
 /** Gộp nhiều ngày thành chỉ số của một kỳ. Số liệu cũ không có phần ăn may thì ước lượng (`mayUocLuong`). */
 export function chiSo(cacNgay: readonly (NgayTriNho | undefined)[]): ChiSo {
   const nho = rongNhomTuoi(), quen = rongNhomTuoi(), may = rongNhomTuoi();
@@ -89,8 +103,11 @@ export function chiSo(cacNgay: readonly (NgayTriNho | undefined)[]): ChiSo {
     du += demNhom[i]!;
     if (du > 0) { duNhom[i] = true; du--; }
   }
-  const diemTho = coHoi > 0 ? k.diem : null;
-  const diem = coHoi >= MOC_CO_DIEM && duNhom.every(Boolean) ? k.diem : null;
+  // DEBUG: điểm giả (menu debug) đè lên MỌI kỳ — để soi giao diện từng bậc mà không phải chơi
+  const gia = diemGia.value;
+  if (gia !== null) duNhom.fill(true);
+  const diemTho = gia ?? (coHoi > 0 ? k.diem : null);
+  const diem = gia ?? (coHoi >= MOC_CO_DIEM && duNhom.every(Boolean) ? k.diem : null);
   const bac = diem === null ? null : bacTriNho(diem);
   const bacTho = diemTho === null ? null : bacTriNho(diemTho);
   const keTho = bacTho === null ? undefined : MOC_BAC_TRI_NHO[bacTho + 1];
