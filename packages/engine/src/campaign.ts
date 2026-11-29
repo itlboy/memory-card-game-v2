@@ -285,12 +285,14 @@ const DO_MAN: readonly (readonly [number, number | null, number, number, number?
   [24, null, 1, 0],   //  2 · 6 thẻ · trơn
   [15, null, 1, 0],   //  3 · 6 thẻ · nhanh
   [50, null, 1, 0],   //  4 · 12 thẻ · trơn
-  [30, null, 1, 0],   //  5 · 12 thẻ · xao
+  // 5·7·9·10 NỚI (29.11.2026, chủ dự án duyệt — GA 30 ngày: người qua 81/87/88/86%, mục tiêu ≥90%): màn đầu gặp luật mới phải nhẹ;
+  // xáo bài chỉ còn 1 lần (chủ dự án: "cho tất cả chỉ còn xáo 1 lần thôi")
+  [40, null, 1, 0, 1],   //  5 · 12 thẻ · xao
   [35, null, 1, 0],   //  6 · 12 thẻ · dacBiet
-  [26, null, 1, 0],   //  7 · 12 thẻ · xao+dacBiet
+  [34, null, 1, 0, 1],   //  7 · 12 thẻ · xao+dacBiet
   [70, null, 1, 0],   //  8 · 16 thẻ · trơn
-  [45, null, 1, 0],   //  9 · 16 thẻ · xao
-  [40, 3, 1, 0],   // 10 · 16 thẻ · mang
+  [52, null, 1, 0, 1],   //  9 · 16 thẻ · xao
+  [46, 4, 1, 0],   // 10 · 16 thẻ · mang
   [45, null, 1, 0],   // 11 · 16 thẻ · dacBiet
   [35, 4, 1, 0],   // 12 · 16 thẻ · xao+mang
   [85, null, 2, 0],   // 13 · 20 thẻ · trơn
