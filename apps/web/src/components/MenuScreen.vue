@@ -1354,7 +1354,7 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 .chi-bong { position: absolute; width: min(260px, calc(100% - 24px)); box-sizing: border-box; display: grid; gap: 4px; padding: 13px 14px 12px; text-align: left; isolation: isolate;
   --nen: var(--panel-solid, #fff); --vien: color-mix(in srgb, #f0b400 70%, transparent); color: var(--fg); filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .35)); font: 700 13.5px/1.45 var(--font-body); }
 .chi-bong b { font: 800 16px/1.25 var(--font-display); }
-.chi-bong button { justify-self: end; margin-top: 6px; min-height: 36px; padding: 0 18px; }
+.chi-bong button { justify-self: end; margin-top: 6px; min-height: 36px; padding: 0 18px; font: 800 var(--text-sm) var(--font-display); }   /* font Kẹo như mọi nút thạch (rà font 29.11.2026) */
 @media (prefers-reduced-motion: reduce) { .chi-lo { animation: none; } }
 .vpm-vm { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(180deg, #ffe08a, #f5b324); color: #5b3d00; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35); }
 /* LẮC NGAY TỪ LÚC MỞ APP (27.11.2026, chủ dự án: "mở app một lúc mới lắc, người dùng có khi chưa kịp nhìn"): nhịp lắc nằm ĐẦU

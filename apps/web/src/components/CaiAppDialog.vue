@@ -51,7 +51,7 @@ onUnmounted(() => document.removeEventListener('keydown', phim));
         <div v-if="trongAppKhac" class="bao khay-nho">
           <b>{{ t('cai.trongAppH') }}</b>
           <p>{{ t('cai.trongAppP') }}</p>
-          <button class="thach th-vang th-nho" type="button" @click="chep">{{ daChep ? t('cai.daChep') : t('cai.chep') }}</button>
+          <button class="thach th-vang th-nho nut-chep" type="button" @click="chep">{{ daChep ? t('cai.daChep') : t('cai.chep') }}</button>
         </div>
 
         <CaiAppBuoc />
@@ -95,4 +95,5 @@ h2 { flex: 1; margin: 0; font-family: var(--font-display); font-size: 21px; line
 .android .tay { right: 4px; top: calc(4px + env(safe-area-inset-top, 0px)); --huong: -1; }
 @keyframes nhun { 50% { transform: translateY(calc(8px * var(--huong, 1))); } }
 @media (prefers-reduced-motion: reduce) { .tay { animation: none; } }
+.nut-chep { font: 800 var(--text-sm) var(--font-display); }   /* rà font 29.11.2026 */
 </style>

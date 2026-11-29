@@ -475,6 +475,7 @@ function huy(): void { huyGoiThu(); buoc.value = 'chon'; bao.value = ''; }
 .pm-xong h3 { margin: 4px 0 0; font-size: var(--text-xl); }
 .pm-xong p { margin: 0 0 8px; color: var(--chu2); font-size: var(--text-md); line-height: 1.45; }
 .pm-xong .pm-mua { align-self: stretch; }
+.pm-mua { font-family: var(--font-display); }   /* rà font 29.11.2026 */
 @media (prefers-reduced-motion: reduce) { .pm-quay, .pm-xong-ic, .nghe .song u { animation: none; } .truot { transition: none; } }
 /* Máy thấp (iPhone SE 667): slide thấp lại và thu nhỏ, khoảng cách gọn — vừa một màn */
 @media (max-height: 700px) {

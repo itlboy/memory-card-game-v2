@@ -65,7 +65,7 @@ const conLai = computed(() => (m.value ? Math.max(0, m.value.het - Date.now()) :
 :global([data-theme='dark'] .loi-moi .lm-vach i) { background: #a99cff; }
 @keyframes lm-can { to { width: 0; } }
 .lm-nut { display: flex; gap: 8px; }
-.lm-nut button { flex: 1; min-height: 42px; font: 800 15px var(--font-body); border-radius: 12px; }
+.lm-nut button { flex: 1; min-height: 42px; font: 800 15px var(--font-display); border-radius: 12px; }   /* font Kẹo như mọi nút thạch (rà font 29.11.2026) */
 .lm-sau { background: rgba(106, 92, 255, .12); color: inherit; }
 .loi-moi-enter-active, .loi-moi-leave-active { transition: transform .24s cubic-bezier(.3, 1.4, .5, 1), opacity .18s; }
 .loi-moi-enter-from, .loi-moi-leave-to { transform: translateY(-18px); opacity: 0; }

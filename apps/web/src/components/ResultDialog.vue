@@ -984,7 +984,7 @@ h2 { margin: 0 0 4px; }
 .goi-y .di {
   position: relative; flex: 0 0 auto; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 0;
   background: var(--nhan-nen); color: var(--nhan-chu);
-  font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+  font: inherit; font-family: var(--font-display); font-size: 12px; font-weight: 800; cursor: pointer;
 }
 .goi-y .di::after { content: ''; position: absolute; inset: -6px -4px; }
 .row { display: flex; gap: 8px; margin-top: 18px; }
