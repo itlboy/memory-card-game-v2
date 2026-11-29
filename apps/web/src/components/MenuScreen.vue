@@ -47,7 +47,7 @@ import { clock } from '@/lib/format';
 import { chiSoHomNay, hienTriNho, phienTriNho, tienDoCoDiem, vanConThieu } from '@/lib/tri-nho';
 import LevelMap from './LevelMap.vue';
 import LevelMapTim from './LevelMapTim.vue';
-import { docKieuCD, luuKieuCD, moToiTim } from '@/lib/chien-dich-tim';
+import { SO_MAN_TIM, docKieuCD, luuKieuCD, moToiTim } from '@/lib/chien-dich-tim';
 import SizeGrid from './SizeGrid.vue';
 import ThemePicker from './ThemePicker.vue';
 import QuatLa from './QuatLa.vue';
@@ -433,7 +433,7 @@ function chonKieuCD(k: KieuChoi): void {
   moChucNang('kieu_choi', { kieu: k, man: 'chien_dich' });
 }
 const tienDoTim = store.timCD();
-const moToiTimCD = moToiTim(tienDoTim);
+const moToiTimCD = computed(() => (dangDebug.value ? SO_MAN_TIM : moToiTim(tienDoTim)));
 function choiManTim(id: number): void { sfx.select(); emit('tim-man', id); }
 function doiTim(c: TimTheChon): void { timChon.value = c; luuChon(c); }
 
@@ -626,8 +626,10 @@ const progress = computed(() => store.progress(props.mode));
  * họ muốn chọn bàn to nhỏ theo ý — bắt họ "cày" mở khoá là gò bó vô ích, mà máy
  * của ai mở tới đâu lại khác nhau nên còn thành tranh cãi chọn bàn nào.
  */
+// Debug bật: MỞ HẾT màn (29.11.2026, chủ dự án: "nếu là chế độ debug thì được chọn bất kỳ level nào chơi cũng được") — chỉ mở
+// để CHỌN, tiến độ thật của người chơi (sao, màn đã qua) không đổi
 const unlockedLevel = computed(() =>
-  isMulti.value || props.botLevel ? CAMPAIGN_LEVELS : store.unlockedLevel());
+  isMulti.value || props.botLevel || dangDebug.value ? CAMPAIGN_LEVELS : store.unlockedLevel());
 
 /** Bật/tắt một theme — luôn giữ ít nhất một theme được chọn. */
 function toggleTheme(id: string): void {

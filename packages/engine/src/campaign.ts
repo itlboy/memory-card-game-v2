@@ -279,7 +279,8 @@ export const giayXemTruoc = (pairs: number): number => Math.ceil(2 + (pairs * 2)
  * quên p85 (+1: hết tim mới thua). Sao: 2★ = trung vị quên người khá, 3★ = p25 người giỏi.
  * Đổi luật / bảng LUAT_THEO_CO / engine (FLIP_BACK_MS, thẻ đặc biệt) là SINH LẠI.
  */
-const DO_MAN: readonly (readonly [number, number | null, number, number])[] = [
+/** [giây, tim, 2★, 3★, số lần xáo riêng (tuỳ chọn — thiếu thì theo cỡ bàn `soLanXao`)] */
+const DO_MAN: readonly (readonly [number, number | null, number, number, number?])[] = [
   [16, null, 1, 0],   //  1 · 4 thẻ · trơn
   [24, null, 1, 0],   //  2 · 6 thẻ · trơn
   [15, null, 1, 0],   //  3 · 6 thẻ · nhanh
@@ -338,8 +339,9 @@ const DO_MAN: readonly (readonly [number, number | null, number, number])[] = [
   [320, null, 31, 8],   // 56 · 88 thẻ · xao
   [335, null, 32, 8],   // 57 · 88 thẻ · dacBiet
   [250, null, 31, 7],   // 58 · 88 thẻ · nhanh
-  [270, null, 33, 9],   // 59 · 88 thẻ · xao+dacBiet
-  [260, null, 31, 9],   // 60 · 88 thẻ · xao+dacBiet+nhanh
+  // 59–60 NỚI (29.11.2026, chủ dự án duyệt — GA 7 ngày: màn 59 41 lượt chỉ 1 lượt qua, màn 60 bỏ dở 75%): +50 giây, xáo 18 → 12
+  [320, null, 33, 9, 12],   // 59 · 88 thẻ · xao+dacBiet
+  [310, null, 31, 9, 12],   // 60 · 88 thẻ · xao+dacBiet+nhanh
   // — Chặng 5 · Huyền thoại (đích người khá qua ~55–65%: giờ p60, có tim p70) —
   [95, 10, 8, 2],   // 61 · 42 thẻ · xao+mang
   [100, 11, 8, 2],   // 62 · 42 thẻ · dacBiet+mang
@@ -369,7 +371,7 @@ export function campaignSpec(id: number): Level {
   const { bang, cacLuat } = MAN_PHANG[id - 1]!;
   const b = BOARDS[bang]!;
   const pairs = (b.cols * b.rows) / 2;
-  const [timeLimit, lives, s2, s3] = DO_MAN[id - 1] ?? [Math.ceil(b.gio * 1.8), null, b.sao[0], b.sao[1]];
+  const [timeLimit, lives, s2, s3, xaoRieng] = DO_MAN[id - 1] ?? [Math.ceil(b.gio * 1.8), null, b.sao[0], b.sao[1]];
   const luat: LuatMan = cacLuat.length === 0 ? 'tron' : cacLuat.length === 1 ? cacLuat[0]! : 'trum';
   return {
     id, cols: b.cols, rows: b.rows, pairs, timeLimit,
@@ -377,7 +379,7 @@ export function campaignSpec(id: number): Level {
     starMisses: [s2, s3],
     luat, cacLuat,
     lives: cacLuat.includes('mang') ? lives : null,
-    shuffleCount: cacLuat.includes('xao') ? soLanXao(pairs) : 0,
+    shuffleCount: cacLuat.includes('xao') ? (xaoRieng ?? soLanXao(pairs)) : 0,
     peekMs: cacLuat.includes('xemTruoc') ? giayXemTruoc(pairs) * 1000 : 0
   };
 }
