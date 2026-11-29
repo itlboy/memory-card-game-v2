@@ -4,7 +4,7 @@ import { matVaoPhong } from '@/lib/thidau';
 import { anhHopLe } from '@mm/engine';
 import type { BotLevel, DoiId } from '@mm/engine';
 import { me } from '@/lib/taikhoan';
-import { ghiUrl } from '@/lib/appUrl';
+import { ghiUrl, urlApp } from '@/lib/appUrl';
 import type {
   ClientMsg, GameView, PublicEvent, PublicRoom, QuickEmoji, QuickSay, RoomConfig, RoomInfo, ServerMsg, TimView
 } from '@mm/engine';
@@ -1596,7 +1596,7 @@ export function useOnlineRoom() {
   function endSession(): void {
     phase.value = 'ended';
     clearStored();
-    if (location.search.includes('room=')) ghiUrl(location.pathname);
+    if ((location.search + urlApp()).includes('room=')) ghiUrl(location.pathname);   // cả URL app đang nhớ (Back đã kéo location lùi)
   }
 
   /**

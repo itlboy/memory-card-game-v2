@@ -673,7 +673,9 @@ function persistGame(): void {
 
 function clearResume(): void {
   try { sessionStorage.removeItem(RESUME_KEY); } catch { /* bỏ qua */ }
-  if (location.search) setUrl(null);
+  // Xét cả URL APP ĐANG NHỚ (29.11.2026, chủ dự án: "bấm update ở trang chủ lại được đẩy về bàn chơi cũ"): thoát ván bằng
+  // Back/vuốt thì `location` đã lùi về mục cũ (sạch) → bản cũ bỏ qua, useBackGuard ghi lại `?playing=1` → cập nhật/F5 dựng lại ván
+  if (location.search || urlApp().includes('?')) setUrl(null);
 }
 
 /** F5 giữa ván: dựng lại đúng ván từ snapshot. Trả về true nếu khôi phục được. */
@@ -918,8 +920,9 @@ watch(screen, (sc, cu) => {
   // logo về trang chủ: lau ?mua=1. Thoát bằng nút trong màn thì `veBuocTruoc` đã ghi ?w=kieu — giữ nguyên
   // đọc `urlApp()` (URL app MUỐN), không `location`: Back của trình duyệt đã kéo location lùi về mục cũ, rồi
   // useBackGuard ghi lại urlApp() — đọc location là bỏ sót và ?mua=1 sống lại (đo được 28.10.2026)
-  else if (cu === 'mua-the' && sc === 'menu' && urlApp().includes('mua=1')) setUrl(null);
-  else if (cu === 'tim-the' && sc === 'menu' && urlApp().includes('tim=1')) setUrl(null);
+  // VỀ TRANG CHỦ từ BẤT KỲ màn nào (ván, Mưa/Tìm Thẻ, online): lau con trỏ màn đó khỏi URL app (29.11.2026 — trước chỉ lau
+  // mua/tim; về từ online / thoát ván bằng Back để sót `?online=1` / `?playing=1` → cập nhật/F5 mở lại màn cũ)
+  else if (sc === 'menu' && cu !== 'menu' && /(^|[?&])(playing|online|mua|tim|room)=/.test(urlApp())) setUrl(null);
 });
 
 /** Hết ván Mưa Thẻ: điểm vào TỔNG XU như mọi ván một mình (không ghi kỷ lục theo cỡ bàn — Mưa Thẻ có

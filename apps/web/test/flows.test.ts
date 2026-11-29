@@ -528,6 +528,20 @@ describe('F5 giữa ván (state trên URL + snapshot)', () => {
     expect(location.search).toBe('');
   });
 
+  it('thoát ván khi location đã bị Back kéo về mục cũ (sạch) → URL app vẫn lau ?playing=1 (29.11.2026)', async () => {
+    // Chủ dự án: "bấm update ở trang chủ lại được đẩy về bàn chơi cũ" — URL app còn ?playing=1 nên cập nhật/F5 dựng lại ván
+    await mountApp();
+    await pickMode('Cổ điển');
+    await start();
+    expect(urlApp()).toContain('playing=1');
+    history.replaceState(null, '', location.pathname);        // trình duyệt đã lùi về mục cũ, chưa có query
+    await wrapper.find('[aria-label$="Về trang chủ"]').trigger('click');
+    await flush();
+    await click('Thoát ván');
+    expect(urlApp()).not.toContain('playing=1');
+    expect(location.search).toBe('');
+  });
+
   it('reload giữa ván khôi phục đúng bàn: cặp đã ghép, điểm, số lượt', async () => {
     await mountApp();
     await pickMode('Cổ điển');

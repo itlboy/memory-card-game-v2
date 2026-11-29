@@ -11,7 +11,7 @@ import { Bell, BellRing, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, E
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useBackCloser } from '@/composables/useBackGuard';
 import { batChuong, coChuong, dangBat, tatChuong } from '@/lib/thong-bao';
-import { ghiUrl } from '@/lib/appUrl';
+import { ghiUrl, urlApp } from '@/lib/appUrl';
 import { CACH_MOI_LAI_MS, coSanh, soNguoiOnline, dsOnline, ghiDaThach, moiNguoi, thachCho, phongDay, xemPhong, type NguoiOnline } from '@/lib/sanh';
 import { gioVang } from '@/lib/gio-vang';
 import MoiOnline from './MoiOnline.vue';
@@ -98,7 +98,7 @@ watch(() => o.error.value, (e) => {
   if (!e || !props.joinCode || (o.phase.value !== 'idle' && o.phase.value !== 'error')) return;
   loiMoiHong.value = true;
   // Lau ?room= khỏi URL: giữ lại thì F5 lại lao vào đúng cái phòng chết đó.
-  if (location.search.includes('room=')) ghiUrl(location.pathname);
+  if ((location.search + urlApp()).includes('room=')) ghiUrl(location.pathname);   // cả URL app đang nhớ — xem clearResume ở App.vue
 });
 
 /** Vào bằng link mời VÀ lời mời còn dùng được. */
