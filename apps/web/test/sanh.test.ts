@@ -3,8 +3,8 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { AVATAR_HO_SO, MAU_HO_SO } from '@mm/engine';
-import { CACH_MOI_LAI_MS, HAN_MOI_MS, MOI_MOI_PHUT, moSanh, type Sanh, type XemPhong } from '../../node-server/src/sanh';
+import { AVATAR_HO_SO, MAU_HO_SO, type PublicRoom } from '@mm/engine';
+import { CACH_MOI_LAI_MS, HAN_MOI_MS, MOI_MOI_PHUT, NHIP_PHONG_MS, moSanh, type Sanh, type XemPhong } from '../../node-server/src/sanh';
 
 /**
  * SẢNH — mời người đang online vào phòng chờ (21.11.2026). Chạy server THẬT trên cổng tạm, máy giả nối
@@ -15,6 +15,8 @@ const doc = (p: string): string => readFileSync(new URL(p, ROOT), 'utf8');
 
 let gio = 1_000_000;
 let phong: Record<string, XemPhong>;
+let dsCongKhai: PublicRoom[] = [];
+let soLanDoc = 0;
 let sanh: Sanh;
 let server: Server;
 let goc = '';
@@ -22,11 +24,13 @@ const mo: WebSocket[] = [];
 
 beforeEach(async () => {
   gio = 1_000_000;
+  dsCongKhai = []; soLanDoc = 0;
   phong = {
     '482913': { status: 'lobby', hostToken: 'tok-chu', host: { ten: 'Hổ Con', mat: '🐯' }, nguoi: 2, toiDa: 4, soThe: 12 }
   };
   sanh = moSanh({
     xemPhong: (ma) => phong[ma] ?? null, avatars: ['🦊'], now: () => gio,
+    dsPhong: async () => { soLanDoc++; return dsCongKhai; },
     // Giả lớp tài khoản: phiên "phien-7" = tài khoản 7; mã khách hợp lệ = chuỗi dài ≥ 22
     xacDinh: (khach, token) => (token === 'phien-7' ? 'u:7' : typeof khach === 'string' && khach.length >= 22 ? `k:${khach}` : null)
   });
@@ -339,5 +343,30 @@ describe('"Ai đang online" cho trang quản trị (28.11.2026)', () => {
     a.ws.send(JSON.stringify({ t: 'ten', ten: 'Val2', mat: '<script>', mau: 'red' }));   // ngoài danh sách: giữ cái cũ
     await cho();
     expect(sanh.dsQuanTri()[0]).toMatchObject({ ten: 'Val2', mat, mau });
+  });
+});
+
+describe('danh sách phòng đẩy qua sảnh (29.11.2026)', () => {
+  const p1 = { code: '111111', ten: 'A', nguoi: 1, toiDa: 4, luc: 1 } as unknown as PublicRoom;
+  it('khai xemPhong → nhận ngay; đổi → nhận bản mới; không đổi → im; thôi xem → server thôi đọc', async () => {
+    dsCongKhai = [p1];
+    const a = await may('A');
+    const b = await may('B');                                   // không xem danh sách: không nhận gì
+    a.ws.send(JSON.stringify({ t: 'xemPhong', bat: true }));
+    await cho(150);
+    expect(a.tin.filter((m) => m.t === 'phong').at(-1)).toEqual({ t: 'phong', rooms: [p1] });
+    const p2 = { ...p1, code: '222222' } as PublicRoom;
+    dsCongKhai = [p1, p2];
+    await cho(NHIP_PHONG_MS + 200);
+    expect(a.tin.filter((m) => m.t === 'phong').at(-1)).toEqual({ t: 'phong', rooms: [p1, p2] });
+    const truoc = a.tin.filter((m) => m.t === 'phong').length;
+    await cho(NHIP_PHONG_MS + 200);
+    expect(a.tin.filter((m) => m.t === 'phong').length, 'không đổi thì không gửi lại').toBe(truoc);
+    expect(b.tin.some((m) => m.t === 'phong')).toBe(false);
+    a.ws.send(JSON.stringify({ t: 'xemPhong', bat: false }));
+    await cho(100);
+    const doc0 = soLanDoc;
+    await cho(NHIP_PHONG_MS + 200);
+    expect(soLanDoc, 'không ai xem thì không đọc sổ phòng').toBe(doc0);
   });
 });

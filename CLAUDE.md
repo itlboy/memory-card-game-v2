@@ -1178,7 +1178,9 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
   Online tạm giới hạn 4 NGƯỜI (`ROOM_LIMITS.maxPlayers`, chủ dự án 15.10.2026); phòng đầy
   rời danh sách; khán giả gặp phòng chờ còn chỗ thì tự vào làm người chơi.
 - **SỔ PHÒNG CÔNG KHAI (ON-10)**: màn "Chơi online" mở ra là thấy danh sách
-  phòng đang chờ (`GET /api/rooms/public`). Phòng mặc định CÔNG KHAI; chủ phòng
+  phòng đang chờ. REALTIME qua WebSocket sảnh từ 1.10.156 (29.11.2026): app khai `{ t: 'xemPhong', bat }`, pod giữ sảnh
+  đọc sổ phòng cả cụm mỗi `NHIP_PHONG_MS` (1 s) khi có người xem và đẩy `{ t: 'phong', rooms }` CHỈ khi đổi (`phongDay`
+  ở lib/sanh); `GET /api/rooms/public?v=2` mỗi 5 s chỉ còn là dự phòng khi mất sảnh / server cũ. Phòng mặc định CÔNG KHAI; chủ phòng
   tắt công tắc thì phòng ẩn khỏi danh sách nhưng vẫn vào được bằng mã 6 số —
   KHÔNG có mật khẩu riêng (mã phòng vốn đã là bí mật, thêm lớp nữa là bắt người
   chơi truyền tay hai thứ). Tên phòng LÀ tên chủ phòng, không có ô gõ tên.

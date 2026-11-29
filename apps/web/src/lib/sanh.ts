@@ -1,4 +1,5 @@
 import { computed, ref, watch } from 'vue';
+import type { PublicRoom } from '@mm/engine';
 import { SERVER_URL, nenApp } from './native';
 import { store } from './storage';
 import { danhTinhSanh, me } from './taikhoan';
@@ -140,8 +141,11 @@ function mo(): void {
       gui({ t: 'tt', tt: ttHienTai(), mot: choiMotMinh.value });
       gui({ t: 'ai', ...danhTinhSanh() });
       guiHd();
+      if (muonXemPhong) gui({ t: 'xemPhong', bat: true });   // nối lại giữa lúc đang xem danh sách: khai lại
       return;
     }
+    // Danh sách phòng server đẩy khi đổi (29.11.2026) — màn Online thôi hỏi định kỳ
+    if (m.t === 'phong' && Array.isArray(m.rooms)) { phongDay.value = { rooms: m.rooms as PublicRoom[], luc: Date.now() }; return; }
     // Số online server đẩy ngay khi có người vào / ra sảnh (28.11.2026) — không chờ lần hỏi 20 giây
     if (m.t === 'so') { ghiSoOnline(m.tong); return; }
     if (nhanTinThiDau(m)) return;
@@ -157,7 +161,7 @@ function mo(): void {
     }
   };
   s.onclose = () => {
-    if (ws === s) { ws = null; dangNoiSanh.value = false; quenThiDau(); }
+    if (ws === s) { ws = null; dangNoiSanh.value = false; phongDay.value = null; quenThiDau(); }
     // Server không có sảnh (bản Cloudflare) hay mất mạng: thử lại thưa dần, tối đa 60 giây/lần
     if (nenMo()) { henNoi = setTimeout(mo, lui); lui = Math.min(60_000, lui * 2); }
   };
@@ -166,10 +170,25 @@ function dong(): void {
   clearTimeout(henNoi);
   const s = ws; ws = null;
   dangNoiSanh.value = false;
+  phongDay.value = null;
   quenThiDau();
   try { s?.close(1000); } catch { /* đã đóng */ }
 }
 function canBang(): void { if (nenMo()) mo(); else dong(); }
+
+/*
+ * DANH SÁCH PHÒNG QUA SẢNH (29.11.2026): màn Online đang hiện danh sách thì `xemPhong(true)` → server đẩy `{ t: 'phong' }`
+ * mỗi khi danh sách đổi (sanh.ts phía server). `phongDay` = bản mới nhất; `null` = chưa có / mất sảnh → màn Online hỏi
+ * `/api/rooms/public` như cũ (dự phòng, và với server chưa có tính năng này).
+ */
+export const phongDay = ref<{ rooms: PublicRoom[]; luc: number } | null>(null);
+let muonXemPhong = false;
+export function xemPhong(bat: boolean): void {
+  if (muonXemPhong === bat) return;
+  muonXemPhong = bat;
+  if (!bat) phongDay.value = null;
+  gui({ t: 'xemPhong', bat });
+}
 
 /** Gọi MỘT lần lúc mở app (App.vue). Test không gọi → không có socket nào. */
 export function batDauSanh(): void {

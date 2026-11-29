@@ -1,4 +1,4 @@
-import { matHoSo, mauHoSo, tenAnToan } from '@mm/engine';
+import { matHoSo, mauHoSo, tenAnToan, type PublicRoom } from '@mm/engine';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { createHash, randomBytes } from 'node:crypto';
@@ -56,6 +56,8 @@ interface KetNoi extends NguoiSanh {
   nm: boolean;
   /** "Ai đang online" (quản trị, 28.11.2026): lúc nối, hoạt động app khai (`hd`) + lúc đổi, số liệu tài khoản (`tk`). */
   luc: number; hd: Record<string, string | number | boolean> | null; hdLuc: number; tk: Record<string, string | number | boolean> | null;
+  /** Đang mở danh sách phòng công khai (app gửi `{ t: 'xemPhong', bat }`) → nhận `{ t: 'phong', rooms }` mỗi khi đổi. */
+  xemPhong?: boolean;
 }
 /** Một dòng "Ai đang online" của trang quản trị — CHỈ API quản trị đọc. */
 export interface DongQuanTri {
@@ -125,6 +127,9 @@ const docTt = (v: unknown): TrangThai => (v === 'choi' || v === 'phong' ? v : 'c
 /** Tên ở sảnh (danh sách mời): bỏ ký tự điều khiển, cắt 16, tên bậy → "***" (ten-xau, 28.11.2026). */
 const tenSach = (v: unknown): string => tenAnToan(String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16));
 
+/** Nhịp đọc sổ phòng khi có người đang xem danh sách (ms). */
+export const NHIP_PHONG_MS = 1_000;
+
 export function moSanh(opts: {
   /** Nhiều pod: phòng có thể ở pod khác → được phép trả Promise. */
   xemPhong(ma: string): XemPhong | null | Promise<XemPhong | null>; avatars: readonly string[]; now?: () => number;
@@ -137,6 +142,8 @@ export function moSanh(opts: {
   /** Công tắc "Gợi ý thi đấu" đổi trên một máy có đăng ký thông báo đẩy. */
   datPushThiDau?(token: string, bat: boolean): void;
   baoChoThiDau?(ten: string): void;
+  /** Danh sách phòng công khai CẢ CỤM (bản `v=2`, có phòng đang chơi) — thiếu thì không đẩy danh sách phòng. */
+  dsPhong?(): Promise<PublicRoom[]>;
 }): Sanh {
   const now = opts.now ?? Date.now;
   const wss = new WebSocketServer({ noServer: true, maxPayload: 1024 });
@@ -184,6 +191,40 @@ export function moSanh(opts: {
    * `GOM_BAO_SO_MS` để một đợt nhiều người vào chỉ thành một tin). Lần hỏi 20 giây vẫn giữ làm dự phòng. Client cũ bỏ qua
    * tin lạ (`onmessage` chỉ xử lý `chao`/`moi`/thi đấu).
    */
+  /*
+   * DANH SÁCH PHÒNG ĐẨY QUA SẢNH (29.11.2026, chủ dự án: "phòng online vẫn dùng cơ chế load định kỳ cũ do trước dùng CF
+   * worker — chuyển sang websocket để load realtime"). App đang mở danh sách phòng thì khai `xemPhong`; còn ai xem thì mỗi
+   * `NHIP_PHONG_MS` server đọc sổ phòng CẢ CỤM (Redis — phòng nằm ở pod nào cũng thấy) và CHỈ gửi khi danh sách đổi. Không
+   * ai xem thì thôi đọc. App cũ không khai `xemPhong` → vẫn hỏi `/api/rooms/public` như trước.
+   */
+  let phongDaBao: PublicRoom[] | null = null;
+  let phongJson = '';
+  let nhipPhong2: ReturnType<typeof setInterval> | undefined;
+  let dangDocPhong = false;
+  async function docPhong(): Promise<void> {
+    if (!opts.dsPhong || dangDocPhong) return;
+    dangDocPhong = true;
+    try {
+      const ds = await opts.dsPhong();
+      const j = JSON.stringify(ds);
+      if (j === phongJson) return;
+      phongJson = j; phongDaBao = ds;
+      const tin = JSON.stringify({ t: 'phong', rooms: ds });
+      for (const k of ketNoi.values()) if (k.xemPhong) { try { k.ws.send(tin); } catch { /* đã đóng */ } }
+    } catch { /* Redis chập chờn: nhịp sau đọc lại */ } finally { dangDocPhong = false; }
+  }
+  function xetDayPhong(ngay = false): void {
+    const coNguoiXem = [...ketNoi.values()].some((k) => k.xemPhong);
+    if (coNguoiXem && !nhipPhong2) {
+      nhipPhong2 = setInterval(() => { void docPhong(); }, NHIP_PHONG_MS);
+      nhipPhong2.unref?.();
+    } else if (!coNguoiXem && nhipPhong2) {
+      clearInterval(nhipPhong2); nhipPhong2 = undefined;
+      phongDaBao = null; phongJson = '';   // lần sau có người xem: đọc lại từ đầu, gửi đủ
+    }
+    if (coNguoiXem && ngay) void docPhong();
+  }
+
   let henSo: ReturnType<typeof setTimeout> | undefined;
   let soDaBao = -1;
   function baoSo(): void {
@@ -214,7 +255,7 @@ export function moSanh(opts: {
     ketNoi.set(sid, k);
     ws.on('pong', () => { k.song = true; });
     // td.roi TRƯỚC khi gỡ khỏi `ketNoi`: thống kê còn tra được người này
-    ws.on('close', () => { td?.roi(k); ketNoi.delete(sid); if (k.ai && theoAi.get(k.ai) === sid) theoAi.delete(k.ai); baoSo(); });
+    ws.on('close', () => { td?.roi(k); ketNoi.delete(sid); xetDayPhong(); if (k.ai && theoAi.get(k.ai) === sid) theoAi.delete(k.ai); baoSo(); });
     ws.on('error', () => { /* close theo sau */ });
     ws.on('message', (raw) => {
       k.song = true;
@@ -241,6 +282,11 @@ export function moSanh(opts: {
         const hd = sachGoi(m.hd);
         if (JSON.stringify(hd) !== JSON.stringify(k.hd)) { k.hd = hd; k.hdLuc = now(); }
         k.tk = sachGoi(m.tk);
+      }
+      else if (m.t === 'xemPhong') {
+        k.xemPhong = m.bat === true;
+        if (k.xemPhong && phongDaBao !== null) gui(k, { t: 'phong', rooms: phongDaBao });   // có sẵn bản mới nhất: gửi ngay
+        xetDayPhong(true);
       }
       else if (m.t === 'tuChoi' && k.moi && m.id === k.moi.id) {
         tuChoi.set(`${k.moi.ma}:${sid}`, now() + KHOA_TU_CHOI_MS);
@@ -362,7 +408,7 @@ export function moSanh(opts: {
       for (const k of ketNoi.values()) { try { k.ws.close(1012, 'restart'); } catch { /* đã đóng */ } }
     },
     dong() {
-      clearInterval(nhipTim); clearInterval(nhipTd); td?.dong();
+      clearInterval(nhipTim); clearInterval(nhipTd); clearInterval(nhipPhong2); td?.dong();
       for (const k of ketNoi.values()) { try { k.ws.close(1012, 'restart'); } catch { /* đã đóng */ } }
     }
   };

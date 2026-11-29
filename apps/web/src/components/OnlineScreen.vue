@@ -12,7 +12,7 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, o
 import { useBackCloser } from '@/composables/useBackGuard';
 import { batChuong, coChuong, dangBat, tatChuong } from '@/lib/thong-bao';
 import { ghiUrl } from '@/lib/appUrl';
-import { CACH_MOI_LAI_MS, coSanh, soNguoiOnline, dsOnline, ghiDaThach, moiNguoi, thachCho, type NguoiOnline } from '@/lib/sanh';
+import { CACH_MOI_LAI_MS, coSanh, soNguoiOnline, dsOnline, ghiDaThach, moiNguoi, thachCho, phongDay, xemPhong, type NguoiOnline } from '@/lib/sanh';
 import { gioVang } from '@/lib/gio-vang';
 import MoiOnline from './MoiOnline.vue';
 import { t, td, ngonNgu } from '@/lib/i18n';
@@ -924,7 +924,8 @@ function chay(): void {
   nhip = setInterval(() => {
     if (demNguoc.value > 1) { demNguoc.value -= 1; return; }
     datLaiDem();
-    void o.taiPhongCongKhai();
+    // Server đang đẩy danh sách qua sảnh (lib/sanh `phongDay`) thì khỏi hỏi — chỉ hỏi khi mất sảnh / server cũ
+    if (!phongDay.value) void o.taiPhongCongKhai();
   }, 1000);
 }
 
@@ -947,9 +948,12 @@ function theoDoiHienThi(): void {
   }
 }
 
-watch(dangXemDanhSach, (co) => { if (co) chay(); else dung(); }, { immediate: true });
+watch(dangXemDanhSach, (co) => { xemPhong(co); if (co) chay(); else dung(); }, { immediate: true });
+// Danh sách REALTIME qua WebSocket sảnh (29.11.2026, chủ dự án: "chuyển sang websocket để load realtime") — phòng mới / đầy /
+// bắt đầu chơi hiện ngay (server đọc sổ phòng mỗi giây, chỉ gửi khi đổi), không chờ nhịp hỏi 5 giây.
+watch(phongDay, (p) => { if (p && dangXemDanhSach.value) o.apDungPhong(p.rooms); });
 onMounted(() => { document.addEventListener('visibilitychange', theoDoiHienThi); });
-onUnmounted(() => { dung(); document.removeEventListener('visibilitychange', theoDoiHienThi); });
+onUnmounted(() => { dung(); xemPhong(false); document.removeEventListener('visibilitychange', theoDoiHienThi); });
 const cfg = ref<RoomConfig>({ ...DEFAULT_ROOM_CONFIG, themeIds: [] });
 // Chỉnh bàn của phòng đang có: ở lobby, hoặc từ nút "Chỉnh bàn" ở màn kết quả (07.11.2026)
 const editingInLobby = computed(() => o.phase.value === 'lobby' || o.phase.value === 'ended');

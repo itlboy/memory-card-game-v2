@@ -270,6 +270,16 @@ export function useOnlineRoom() {
    * KHÔNG ném lỗi ra ngoài: danh sách hỏng thì màn online vẫn phải dùng được —
    * người chơi còn tạo phòng và nhập mã được như trước khi có tính năng này.
    */
+  /** Nhận một danh sách mới (hỏi HTTP, hoặc server đẩy qua sảnh — lib/sanh `phongDay`). */
+  function apDungPhong(moi: PublicRoom[]): void {
+    // Không đổi gì thì GIỮ NGUYÊN mảng cũ: khỏi vẽ lại danh sách.
+    if (JSON.stringify(moi) !== JSON.stringify(phongCongKhai.value)) phongCongKhai.value = moi;
+    dsDaTai = moi;
+    loiDsLienTiep = 0;
+    loiTaiPhong.value = false;
+    dangTaiPhong.value = false;
+  }
+
   async function taiPhongCongKhai(): Promise<void> {
     /*
      * LÀM MỚI LÀ VIỆC NGẦM (chủ dự án 15.10.2026: "tự động refresh ngầm, không
@@ -286,12 +296,7 @@ export function useOnlineRoom() {
       if (!res.ok) throw new Error(String(res.status));
       const data = (await res.json()) as { rooms?: PublicRoom[]; online?: number };
       ghiSoOnline(data.online);
-      const moi = data.rooms ?? [];
-      // Không đổi gì thì GIỮ NGUYÊN mảng cũ: khỏi vẽ lại danh sách mỗi 5 giây.
-      if (JSON.stringify(moi) !== JSON.stringify(phongCongKhai.value)) phongCongKhai.value = moi;
-      dsDaTai = moi;
-      loiDsLienTiep = 0;
-      loiTaiPhong.value = false;
+      apDungPhong(data.rooms ?? []);
     } catch {
       loiDsLienTiep++;
       if (dsDaTai === null || loiDsLienTiep >= LOI_DS_SAU) loiTaiPhong.value = true;
@@ -1967,7 +1972,7 @@ export function useOnlineRoom() {
     layToken: (): string => token,
     phase, error, phongDong, room, view, tim, timNhanLuc, myId, isHost, me, myTurn, reconnecting, coThuLai, spectator, hinhCuaBan,
     vaoChoi, chuyenXem,
-    phongCongKhai, dangTaiPhong, loiTaiPhong, taiPhongCongKhai,
+    phongCongKhai, dangTaiPhong, loiTaiPhong, taiPhongCongKhai, apDungPhong,
     wrongPair, giuMo, swapPair, lastGain, turnBanner, emojiBong, loiNoi, sendSay, turnTimeLeft, timeBonusFor, elapsed,
     peekLeft, revealingAll,
     /** Cửa DUY NHẤT lấy symbol để vẽ. Đừng đọc `predeal` từ ngoài — đọc trực
