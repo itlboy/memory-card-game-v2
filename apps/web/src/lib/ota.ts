@@ -422,7 +422,9 @@ let dangKiem = false;
 /** Bản THỬ dựng từ nhánh (workflow mobile.yml `ban_thu`): không cập nhật nóng — giữ nguyên code đang thử. */
 const TAT_OTA = import.meta.env.VITE_TAT_OTA === '1';
 export async function kiemOta(): Promise<void> {
-  if (!laApp || dangKiem || TAT_OTA) return;
+  if (!laApp || dangKiem) return;
+  // Bản thử: báo "đã mới nhất" thay vì im lặng — im lặng thì nút Cập nhật hiểu là mất mạng ("offline", TestFlight 29.11.2026)
+  if (TAT_OTA) { trangThaiOta.value = { buoc: 'moiNhat', id: __OTA_ID__ }; return; }
   baoVuaCapNhat();
   ganCham();
   dangKiem = true;
