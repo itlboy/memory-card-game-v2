@@ -580,7 +580,8 @@ export function useOnlineRoom() {
   }
   /** Hai ô vừa bị thẻ tráo đổi hoán chỗ — BoardGrid dùng để chạy hiệu ứng. */
   const swapPair = ref<{ a: number; b: number; key: number } | null>(null);
-  const lastGain = ref<{ amount: number; index: number; key: number } | null>(null);
+  /** Cặp vừa ghép (xem useGameSession) + người ghép — GhepFx bay điểm về đúng chip người đó. */
+  const lastGain = ref<{ amount: number; index: number; index2?: number; chuoi?: number; ai?: string; key: number } | null>(null);
   const turnBanner = ref<{ name: string; avatar: string; id?: string; frozen: string | null; key: number } | null>(null);
   /** Emoji mới nhất phóng to giữa bàn cho ấn tượng. */
   // `from` = id người gửi: EmojiBlast dùng nó để tìm chip của người đó và bay
@@ -1422,7 +1423,7 @@ export function useOnlineRoom() {
           sfx.match(Math.min(streak, 4));
           if (e.playerId === myId.value) rung.ghep(streak);
           else if (view.value?.nguoiLat !== undefined && laToi(e.playerId)) rung.ghep(streak);   // Đồng đội: cặp của ĐỘI mình
-          lastGain.value = { amount: e.gained, index: e.indices[1], key: (lastGain.value?.key ?? 0) + 1 };
+          lastGain.value = { amount: e.gained, index: e.indices[1], index2: e.indices[0], chuoi: (chuoiOnline.get(e.playerId) ?? 0) + 1, ai: e.playerId, key: (lastGain.value?.key ?? 0) + 1 };
           // Hiệu ứng Premium: cặp của MÌNH khi mình có Premium, cặp của NGƯỜI KHÁC khi server báo họ có (`pm`) — người chưa có
           // Premium nhìn thấy hiệu ứng của bạn chơi là biết có thứ này (chủ dự án duyệt 26.11.2026)
           {

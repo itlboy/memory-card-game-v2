@@ -844,11 +844,12 @@ const label = computed(() => {
   border-color: var(--ok);
   box-shadow: inset 0 0 0 2px var(--ok), 0 0 14px color-mix(in srgb, var(--ok) 45%, transparent);
 }
-/* Pop khi vừa ghép đúng */
-.card.done .inner { animation: pop .42s cubic-bezier(.3, 1.6, .5, 1); }
+/* Vừa ghép đúng: BÓP-NẢY như thạch (29.11.2026, hiệu ứng ăn bài "B + sao của A" — phần sao/viên điểm ở GhepFx.vue) */
+.card.done .inner { animation: pop .55s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes pop {
   0% { transform: rotateY(180deg) scale(1); }
-  45% { transform: rotateY(180deg) scale(1.14); }
+  25% { transform: rotateY(180deg) scale(1.2, .82); }
+  55% { transform: rotateY(180deg) scale(.9, 1.14); }
   100% { transform: rotateY(180deg) scale(1); }
 }
 

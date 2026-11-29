@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { isDraw, laBotId } from '@mm/engine';
+import GhepFx from './GhepFx.vue';
 import MatNguoi from './MatNguoi.vue';
 import DauPremium from './DauPremium.vue';
 import { taiKhoan } from '@/lib/taikhoan';
@@ -203,16 +204,11 @@ const locked = computed(() =>
  * thông báo cùng nằm trong dải (xem GameScreen.vue).
  */
 
-/** Vị trí "+điểm": tâm ô thẻ vừa ghép, tính theo % của lưới. */
-const gainStyle = computed(() => {
-  const g = o.lastGain.value;
-  const v = o.view.value;
-  if (!g || !v) return {};
-  return {
-    left: `${(((g.index % v.cols) + 0.5) / v.cols) * 100}%`,
-    top: `${((Math.floor(g.index / v.cols) + 0.5) / v.rows) * 100}%`
-  };
-});
+/** Đích của viên điểm: ô điểm của người vừa ghép trong dải người chơi (`data-pts-for`), không có thì viên điểm nổi lên rồi tan. */
+function dichDiem(): Element | null {
+  const ai = o.lastGain.value?.ai;
+  return ai ? document.querySelector(`[data-pts-for="${ai}"]`) : null;
+}
 
 /**
  * Đo chỗ trống thật, y như màn chơi đơn. Trước đây chỗ này tự tính bằng hằng số
@@ -529,9 +525,8 @@ function thanhVienCua(id: string): { mat?: string; anh?: string; ten: string } |
         :hinh-cua-ban="o.hinhCuaBan.value"
         @flip="o.flip"
       />
-      <span v-if="o.lastGain.value" :key="o.lastGain.value.key" class="gain" :style="gainStyle" aria-hidden="true">
-        +{{ o.lastGain.value.amount }}
-      </span>
+      <!-- Hiệu ứng ăn bài (GhepFx.vue): viên điểm bay về ô điểm của người vừa ghép trong dải người chơi -->
+      <GhepFx :gain="o.lastGain.value" :dich="dichDiem" />
 
     </div>
 
@@ -590,17 +585,7 @@ function thanhVienCua(id: string): { mat?: string; anh?: string; ten: string } |
 }
 .board-wrap :deep(.board) { width: var(--fit, 100%); }
 
-.gain {
-  position: absolute; transform: translate(-50%, -50%);
-  font-weight: 800; font-size: clamp(16px, 4vw, 24px); color: var(--gold);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, .35); pointer-events: none;
-  animation: rise 1s ease-out forwards;
-}
-@keyframes rise {
-  0% { opacity: 0; transform: translate(-50%, -30%) scale(.7); }
-  20% { opacity: 1; transform: translate(-50%, -60%) scale(1.1); }
-  100% { opacity: 0; transform: translate(-50%, -170%) scale(1); }
-}
+
 
 /* HÉ MỞ CẢ BÀN: cùng dáng với banner chuyển lượt (đều nổi trong .notice-bar),
    chỉ đổi viền sang màu cảnh báo — giống hệt .toast.peek ở GameScreen, để chơi

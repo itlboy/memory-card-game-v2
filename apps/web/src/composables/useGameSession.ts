@@ -47,7 +47,8 @@ export function useGameSession() {
   /** Vừa MẤT một mạng, kèm số mạng còn lại — để HUD giật và nói ra. */
   const lifeLost = ref<{ left: number; key: number } | null>(null);
   /** Điểm vừa ghi + vị trí thẻ, cho hiệu ứng "+120" bay lên. `key` để ép re-render. */
-  const lastGain = ref<{ amount: number; index: number; key: number } | null>(null);
+  /** Cặp vừa ghép: điểm + HAI lá (index2 = lá lật trước) + chuỗi cặp liền — GhepFx.vue vẽ hiệu ứng ăn bài. */
+  const lastGain = ref<{ amount: number; index: number; index2?: number; chuoi?: number; key: number } | null>(null);
   /** Banner "Đến lượt X" khi chuyển người chơi (multiplayer). */
   const turnBanner = ref<{ name: string; avatar: string; id?: string; frozen: string | null; key: number } | null>(null);
   let bannerTimer: ReturnType<typeof setTimeout> | undefined;
@@ -101,7 +102,7 @@ export function useGameSession() {
           sfx.match(streak);
           // Rung theo nước CỦA NGƯỜI — rung theo nước máy thì điện thoại rung suốt
           if (!laBot(e.playerId)) rung.ghep(streak);
-          lastGain.value = { amount: e.gained, index: e.indices[1], key: (lastGain.value?.key ?? 0) + 1 };
+          lastGain.value = { amount: e.gained, index: e.indices[1], index2: e.indices[0], chuoi: streak, key: (lastGain.value?.key ?? 0) + 1 };
           // Hiệu ứng Premium (lib/hieu-ung-premium.ts): chỉ cặp của NGƯỜI trên máy có Premium, không cho cặp của máy
           if (daMuaPremium.value && !laBot(e.playerId)) bungGhep(e.indices, streak);
           break;

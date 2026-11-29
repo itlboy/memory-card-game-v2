@@ -2,7 +2,7 @@
 import { tenNguoi } from '@/lib/ten';
 import { t, td } from '@/lib/i18n';
 import type { MemoryGame } from '@mm/engine';
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { clock, num } from '@/lib/format';
 import { useBoardFit } from '@/composables/useBoardFit';
 import BoardGrid from './BoardGrid.vue';
@@ -11,6 +11,7 @@ import TamDung from './TamDung.vue';
 import PlayerStrip from './PlayerStrip.vue';
 import { mauTaiMay } from '@/lib/ho-so';
 import MatBot from './MatBot.vue';
+import GhepFx from './GhepFx.vue';
 import OptionIcon from './OptionIcon.vue';
 import type { IconName } from './OptionIcon.vue';
 import { laBot, type useGameSession } from '@/composables/useGameSession';
@@ -44,53 +45,19 @@ const soloScore = computed(() => s.players.value[0]?.score ?? 0);
 const dsId = computed(() => s.players.value.map((p) => p.id));
 const mauLuot = computed(() => (s.turnBanner.value?.id ? mauTaiMay(s.turnBanner.value.id, dsId.value) : undefined));
 
-/** Điểm vừa cộng có phải combo không — combo mới có vòng sáng lan. */
-const gainHot = computed(() => s.combo.value >= 1.5);
-/** Đổi số này để con số Điểm ở HUD nảy đúng lúc điểm bay tới. */
+/** Đổi số này để con số Điểm ở HUD nảy đúng lúc viên điểm bay tới (GhepFx phát `capBen`). */
 const scoreBump = ref(0);
-const gainEl = ref<HTMLElement | null>(null);
-let bumpTimer: ReturnType<typeof setTimeout> | undefined;
+const gameEl = ref<HTMLElement | null>(null);
 
 /** Đích của điểm bay: ô "Điểm" ở HUD, hoặc ô điểm trong chip người đang chơi. */
 function scoreTarget(): Element | null {
-  const root = gainEl.value?.closest('.game');
+  const root = gameEl.value;
   if (!root) return null;
   const id = s.current.value?.id;
   return props.game.isMultiplayer && id
     ? root.querySelector(`[data-pts-for="${id}"]`)
     : root.querySelector('[data-score-target] b');
 }
-
-// Điểm phải BAY VỀ chỗ nó được ghi, không thì con số hiện lên rồi tan đi mà
-// người chơi không nối được với ô Điểm. Toạ độ đo thật vì HUD đổi bố cục
-// theo chế độ (multiplayer ẩn Điểm, Sinh tồn thêm Mạng…).
-watch(() => s.lastGain.value?.key, async (key) => {
-  if (!key) return;
-  clearTimeout(bumpTimer);
-  await nextTick();
-  const el = gainEl.value;
-  const target = scoreTarget();
-  if (!el || !target) return;
-  const from = el.getBoundingClientRect();
-  const to = target.getBoundingClientRect();
-  el.style.setProperty('--to-x', `${to.left + to.width / 2 - (from.left + from.width / 2)}px`);
-  el.style.setProperty('--to-y', `${to.top + to.height / 2 - (from.top + from.height / 2)}px`);
-  bumpTimer = setTimeout(() => { scoreBump.value++; }, 850);   // đúng lúc cập bến
-});
-
-/** Vị trí hiệu ứng "+điểm": tâm của ô thẻ vừa ghép, tính theo % của lưới. */
-const gainStyle = computed(() => {
-  const g = s.lastGain.value;
-  if (!g) return {};
-  const cols = props.game.config.cols;
-  const rows = props.game.config.rows;
-  const col = g.index % cols;
-  const row = Math.floor(g.index / cols);
-  return {
-    left: `${((col + 0.5) / cols) * 100}%`,
-    top: `${((row + 0.5) / rows) * 100}%`
-  };
-});
 // Nhiều người: mạng hiển thị trong chip từng người, không chiếm chỗ HUD
 const lives = computed(() =>
   props.game.config.lives == null || props.game.isMultiplayer
@@ -138,7 +105,7 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
 </script>
 
 <template>
-  <section class="game" :style="fitStyle">
+  <section ref="gameEl" class="game" :style="fitStyle">
     <HudBar
       :score="soloScore"
       :moves="s.moves.value"
@@ -232,23 +199,8 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
         :back="s.backStyle.value"
         @flip="s.flip"
       />
-      <template v-if="s.lastGain.value">
-        <span
-          ref="gainEl"
-          :key="s.lastGain.value.key"
-          class="gain"
-          :style="gainStyle"
-          aria-hidden="true"
-        >+{{ s.lastGain.value.amount }}</span>
-        <!-- Vòng sáng chỉ dành cho combo: thường xuyên quá thì hết đặc biệt -->
-        <span
-          v-if="gainHot"
-          :key="`ring-${s.lastGain.value.key}`"
-          class="gain-ring"
-          :style="gainStyle"
-          aria-hidden="true"
-        />
-      </template>
+      <!-- Hiệu ứng ăn bài: thạch nảy + chùm sao + viên điểm bay về ô Điểm (GhepFx.vue, mockup duyệt 29.11.2026) -->
+      <GhepFx :gain="s.lastGain.value" :dich="scoreTarget" @cap-ben="scoreBump++" />
 
       <!-- Đếm ngược trước ván: báo người đi đầu (multiplayer), hoặc báo
            trước khi cả bàn bật lên (Chớp nhoáng) -->
@@ -284,36 +236,7 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
   display: flex; align-items: center; justify-content: center;
 }
 .board-wrap :deep(.board) { width: var(--fit, 100%); }
-/* Số điểm bật lên ở tâm thẻ vừa ghép rồi BỊ HÚT về ô Điểm. Đích truyền vào
-   bằng --to-x/--to-y (đo bằng getBoundingClientRect) chứ không phải % cố định,
-   vì HUD đổi bố cục theo chế độ chơi. */
-.gain {
-  --to-x: 0px; --to-y: -120px;
-  position: absolute; transform: translate(-50%, -50%);
-  font-family: var(--font-display); font-weight: 800;
-  font-size: clamp(18px, 4.5vw, 26px); color: var(--gold);
-  text-shadow: 0 2px 10px rgba(217, 158, 0, .5);
-  pointer-events: none;
-  animation: gain-suck 1.05s cubic-bezier(.35, .05, .3, 1) forwards;
-}
-@keyframes gain-suck {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); }
-  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.35); }
-  45% { opacity: 1; transform: translate(calc(-50% + var(--to-x) * .18), calc(-50% + var(--to-y) * .18)) scale(1.2); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--to-x)), calc(-50% + var(--to-y))) scale(.45); }
-}
-/* Vòng sáng lan từ thẻ — chỉ khi đang có combo */
-.gain-ring {
-  position: absolute;
-  width: 70px; height: 70px; margin: -35px 0 0 -35px;
-  border: 3px solid var(--gold); border-radius: 50%;
-  pointer-events: none;
-  animation: gain-ring .7s ease-out forwards;
-}
-@keyframes gain-ring {
-  0% { opacity: .9; transform: scale(.4); }
-  100% { opacity: 0; transform: scale(2.6); }
-}
+
 
 /* Xem chú thích cùng khối trong OnlineGame: trùm qua mép 4px và KHÔNG tự bo
    góc, để khung app cắt — bo 18px trong khung bo 28px thì hở một vành mỏng. */
