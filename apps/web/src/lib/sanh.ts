@@ -2,7 +2,7 @@ import { computed, ref, watch } from 'vue';
 import type { PublicRoom } from '@mm/engine';
 import { SERVER_URL, nenApp } from './native';
 import { store } from './storage';
-import { danhTinhSanh, me } from './taikhoan';
+import { danhTinhSanh, maKhachTrenBang, me } from './taikhoan';
 import { ngonNgu } from './i18n';
 import { hoSo, tenToi } from './ho-so';
 import { maMayHienTai } from './thong-bao';
@@ -202,6 +202,8 @@ export function batDauSanh(): void {
   watch([trongPhongOnline, dangChoiOffline, choiMotMinh], () => gui({ t: 'tt', tt: ttHienTai(), mot: choiMotMinh.value }));
   // Đăng nhập / đăng xuất: danh tính trên bảng đổi theo
   watch(me, () => gui({ t: 'ai', ...danhTinhSanh() }));
+  // Khách vừa có mã trên bảng (sau ván có điểm đầu tiên) khi sảnh đã nối: khai lại, không thì hiện "chưa có mã"
+  watch(maKhachTrenBang, () => gui({ t: 'ai', ...danhTinhSanh() }));
   watch(hoatDong, guiHd, { deep: true });
   // Đổi tên / điền hồ sơ khi đang nối: báo server (lúc nối chỉ gửi một lần qua URL — người mới nối trước khi điền hồ sơ)
   watch([tenToi, hoSo], () => {

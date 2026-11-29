@@ -440,10 +440,16 @@ export async function guiKhach(): Promise<void> {
   try {
     await goi<{ ok: boolean }>('/api/khach', { method: 'POST', body });
     khachDaGui = body;
+    maKhachTrenBang.value = k.id;   // sảnh đã nối TRƯỚC khi có mã (ván thắng đầu) → lib/sanh.ts khai lại danh tính
     void capNhatMaGa();   // khách vừa có dòng trên bảng → có mã để gắn GA
   } catch { /* lần sau gửi tiếp — tổng điểm nên không mất gì */ }
 }
 let khachDaGui = '';
+/**
+ * Mã khách vừa có dòng trên bảng (29.11.2026): mã chỉ sinh sau ván có điểm đầu tiên, lúc đó sảnh thường đã nối và đã
+ * khai danh tính rỗng → admin "chưa có mã", lọc "đang online" trên bảng thiếu người này (ca Edyte Pierre hạng 91).
+ */
+export const maKhachTrenBang = ref<string | null>(null);
 
 /**
  * HỒ SƠ (25.11.2026): đẩy avatar + màu lên bảng xếp hạng — đăng nhập thì vào tài khoản, khách thì đi kèm lần gửi điểm.

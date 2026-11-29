@@ -58,3 +58,10 @@ describe('xin đánh giá', () => {
     expect(tb).toContain("moChucNang('danh_gia_nut'");
   });
 });
+
+describe('sảnh biết mã khách mới', () => {
+  it('khách có mã trên bảng SAU khi sảnh đã nối → khai lại danh tính (29.11.2026, admin "chưa có mã")', () => {
+    expect(doc('src/lib/taikhoan.ts')).toMatch(/khachDaGui = body;\s*maKhachTrenBang\.value = k\.id;/);
+    expect(doc('src/lib/sanh.ts')).toContain("watch(maKhachTrenBang, () => gui({ t: 'ai', ...danhTinhSanh() }));");
+  });
+});
