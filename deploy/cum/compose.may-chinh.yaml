@@ -109,8 +109,10 @@ services:
       - ./hook/token:/token:ro
       - ./hook/kich:/kich
 
-  # Phòng bot thường trực (phong-bot.ts) — client thường, server không biết là máy
+  # Phòng bot thường trực (phong-bot.ts) — ĐÃ BỎ 29.11.2026 (chủ dự án: người chơi dần biết là giả). Giữ khối này sau
+  # profile để thử tải / quay lui: chỉ chạy khi gọi đích danh `docker compose up -d --no-deps bot`.
   bot:
+    profiles: ["bot"]
     image: ghcr.io/itlboy/memory-card-game-v2/lat-the-server:latest
     restart: unless-stopped
     depends_on: [server]

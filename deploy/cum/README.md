@@ -5,7 +5,7 @@ Hạ tầng thật, bẫy đã gặp: `my-secrets/docs/services/latthe-tierhive.
 
 | File | Đặt ở | Ghi chú |
 |---|---|---|
-| `compose.may-chinh.yaml` | máy chính `/opt/latthe/compose.yaml` | DB, Redis, pod `server`, tunnel, hook, bot |
+| `compose.may-chinh.yaml` | máy chính `/opt/latthe/compose.yaml` | DB, Redis, pod `server`, tunnel, hook (`bot` đã bỏ 29.11.2026 — còn khối sau profile `bot`) |
 | `compose.may-phu.yaml` | mỗi máy phụ `/opt/latthe/compose.yaml` | pod `server3`, tunnel phụ, hook chuyển tiếp |
 | `env.mau` | `/opt/latthe/.env` (600) | biến bí mật + IP nội bộ |
 | `khoi-dong.sh` | `/opt/latthe/khoi-dong.sh` | xuất `bimat/*` thành biến môi trường, đợi DB, chạy server |

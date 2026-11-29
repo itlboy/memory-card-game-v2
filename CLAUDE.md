@@ -1961,6 +1961,9 @@ phòng chờ — trước đó bot đứng im từ ván thứ hai).
   bằng nhãn ảnh riêng trước. CHƯA thử dưới Bun: ảnh Alpine/musl thật, gửi push thật, đăng nhập Google/Apple, chạy dài ngày.
   Bun 1.1.9 không chạy nổi (thiếu `fs/promises.statfs`) — dùng bản mới. Smoke `smoke-noi-nhanh` + `smoke-chat-limit` đang hỏng SẴN (không
   đọc được `QUICK_SAYS`/`QUICK_EMOJIS` từ nguồn engine) — không liên quan runtime.
+- **ĐÃ TẮT 29.11.2026** (chủ dự án: "bỏ luôn đi" — người chơi dần biết phòng bot là giả; cũng KHÔNG làm bot giả người có hồ sơ/BXH).
+  Container `bot` đã xoá trên da-2, `cap-nhat.sh` không dựng lại, compose giữ khối sau `profiles: ["bot"]`. Sảnh nay chỉ có phòng người
+  thật — số phòng công khai có thể là 0. Code `phong-bot.ts` còn nguyên (thử tải `PHONG_THU=1`). Phần dưới là lịch sử:
 - **PHÒNG BOT THƯỜNG TRỰC (22.11.2026, chủ dự án) — `apps/node-server/src/phong-bot.ts`, MODULE RIÊNG, server KHÔNG biết gì về nó.**
   Mỗi bot là một kết nối WebSocket thường (như `tools/gia-nguoi.mjs`): bot đầu `POST /api/rooms` nên làm chủ phòng, bot hai vào
   sau. Vòng lặp: phòng chờ `CHO_MS` (30 s) → bốc mức máy (CHỈ gà mờ · gà cứng · báo đen — chủ dự án: mãnh hổ/rồng thần "khó quá"; biến `MUC`; hai bot lệch ≤ 1 cấp) + số thẻ (`THE_MIN`–`THE_MAX`, 12–59) →

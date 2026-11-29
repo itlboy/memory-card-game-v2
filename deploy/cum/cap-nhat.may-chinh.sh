@@ -75,7 +75,7 @@ else
   docker compose up -d --no-deps server
   doi_khoe server
 fi
-docker compose up -d --no-deps bot
+# 29.11.2026: phòng bot ĐÃ BỎ (chủ dự án) — không dựng lại bot khi cập nhật
 docker image prune -f >/dev/null
 
 # Máy phụ: mỗi dòng của /opt/latthe/may-phu là IP nội bộ một máy. Khoá /root/.ssh/cum_may_phu chỉ chạy được
