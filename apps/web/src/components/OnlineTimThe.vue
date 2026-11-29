@@ -26,7 +26,7 @@ import { taiKhoan } from '@/lib/taikhoan';
 import { tenNguoi } from '@/lib/ten';
 import { ghiVuaThang } from '@/lib/xin-danh-gia';
 import { earnedTim, moKhoa, thongKeHienTai } from '@/lib/achievements';
-import { moChucNang, suKien } from '@/lib/phan-tich';
+import { hauToMay, moChucNang, suKien } from '@/lib/phan-tich';
 import { dangTimOnline, tomTatTimThe } from '@/lib/tim-the';
 import BanVongTim from './BanVongTim.vue';
 import DemNguocPhu from './DemNguocPhu.vue';
@@ -326,7 +326,7 @@ function ketThuc(moi: TimView): void {
   fx.value = { loai: ketQua, seed: moi.van * 7919 + moi.soThe };
   hienKq.value = false; clearTimeout(henKq);
   henKq = setTimeout(() => { hienKq.value = true; }, HIEN_BANG_MS[chonCanh(ketQua)]);
-  suKien('van_ket_thuc', { che_do: 'tim_the_online', ket_qua: ketQua, so_the: moi.soThe, tuy_chon: moi.doKho, so_nguoi: moi.nguoi.length, diem: minh.diem });
+  suKien('van_ket_thuc', { che_do: 'tim_the_online' + hauToMay(moi.nguoi), ket_qua: ketQua, so_the: moi.soThe, tuy_chon: moi.doKho, so_nguoi: moi.nguoi.length, diem: minh.diem });
   // Phòng có MÁY: không xu, không lên sổ (cùng luật ván ghép cặp online — chống cày bằng máy dễ)
   if (coMay.value) return;
   store.addScore(minh.diem);   // giờ vàng ×2: nhân ở store.addScore

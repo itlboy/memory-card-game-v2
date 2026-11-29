@@ -59,7 +59,7 @@ import type { DoiId, OptLevel, OptionKey, RoomConfig } from '@mm/engine';
 import OptionIcon from './OptionIcon.vue';
 import type { IconName } from './OptionIcon.vue';
 import { useOnlineRoom } from '@/composables/useOnlineRoom';
-import { moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
+import { hauToMay, ketQuaTheoDiem, moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
 import { store } from '@/lib/storage';
 import { sfx } from '@/lib/audio';
 import { anhEmoji } from '@/lib/emoji';
@@ -156,7 +156,15 @@ watch(() => o.phase.value, (p, truoc) => {
   // Tìm Thẻ online: `che_do` riêng; `van_ket_thuc` do OnlineTimThe gửi (có điểm, kết quả, số thẻ, độ khó)
   const tim = o.room.value?.config.kieu === 'tim';
   if (p === 'playing' && truoc !== 'playing') suKien('van_bat_dau', { ...thamSoVanDau(), che_do: tim ? 'tim_the_online' : 'online', so_nguoi: soNguoi, ...(tim ? { so_the: o.room.value?.config.timSoThe, tuy_chon: o.room.value?.config.timDoKho } : {}) });
-  if (p === 'ended' && truoc === 'playing' && !tim) suKien('van_ket_thuc', { che_do: 'online', so_nguoi: soNguoi });
+  // 29.11.2026 (bảng "Độ khó"): thêm cấp máy mạnh nhất vào che_do + kết quả của mình (không tính phòng chia đội)
+  if (p === 'ended' && truoc === 'playing' && !tim) {
+    const ds = o.view.value?.players ?? [];
+    const doi = !!o.room.value?.config.doi;
+    suKien('van_ket_thuc', {
+      che_do: 'online' + hauToMay(ds), so_nguoi: soNguoi, so_the: o.view.value?.cards.length,
+      ket_qua: doi ? undefined : ketQuaTheoDiem(ds.map((n) => ({ id: n.id, diem: n.score })), o.myId.value)
+    });
+  }
 });
 
 watch(() => o.phase.value, (p) => {

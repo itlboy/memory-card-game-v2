@@ -536,7 +536,7 @@ export const JS = String.raw`
   var KHOANG = [['30m','30 phút'],['6h','6 giờ'],['24h','24 giờ'],['today','Hôm nay'],['yday','Hôm qua'],['7','7 ngày'],['30','30 ngày'],['90','90 ngày'],['all','Từ khi công khai']];
   var HAT = { '5m': '5 phút', '1h': 'Giờ', '1d': 'Ngày', '1w': 'Tuần' };
   var MAU = { web: '#67e8f9', ios: '#8b7dff', android: '#c026d3', cong: '#fbbf24', tat_ca: '#a99fff' };
-  var CHE_DO = { choi_nhanh: 'Chơi nhanh', chien_dich: 'Chiến dịch', dau_may: 'Đấu máy', online: 'Online', nhieu_nguoi: 'Nhiều người (một máy)', nhieu_nguoi_may: 'Nhiều người + máy', tim_the: 'Tìm Thẻ · một mình', tim_the_online: 'Tìm Thẻ · online' };
+  var CHE_DO = { choi_nhanh: 'Chơi nhanh', chien_dich: 'Chiến dịch', dau_may: 'Đấu máy', online: 'Online', nhieu_nguoi: 'Nhiều người (một máy)', nhieu_nguoi_may: 'Nhiều người + máy', tim_the: 'Tìm Thẻ · một mình', tim_the_may: 'Tìm Thẻ · đấu máy', tim_the_online: 'Tìm Thẻ · online' };
   // Tên dễ đọc của chuc_nang (app: moChucNang). Thêm tính năng mới ở app thì thêm một dòng ở đây; thiếu thì hiện tên thô.
   var TINH_NANG = {
     choi_nhanh: 'Chơi nhanh', dau_may: 'Đấu máy', chien_dich: 'Chiến dịch', chien_dich_choi_tiep: 'Chiến dịch · chơi tiếp',

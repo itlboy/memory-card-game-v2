@@ -1,3 +1,4 @@
+import { BOT_LEVELS, type BotLevel } from '@mm/engine';
 import { laApp, nenApp } from './native';
 import { laCong, tenCong } from './nen-fb';
 
@@ -240,4 +241,23 @@ export function ganBatLoi(): void {
     guiLoi('window', ev.error ?? ev.message, ev.filename ? `${ev.filename}:${ev.lineno}` : '');
   });
   window.addEventListener('unhandledrejection', (ev) => guiLoi('promise', ev.reason));
+}
+
+/**
+ * Hậu tố cấp MÁY MẠNH NHẤT trong phòng online cho `che_do` (29.11.2026, bảng "Độ khó" trên admin): `online_may_divine`,
+ * `tim_the_online_may_hard`… — tách được tỉ lệ người thắng từng cấp máy. Không có máy → ''.
+ */
+export function hauToMay(ds: readonly { may?: BotLevel }[]): string {
+  let cao = -1;
+  for (const n of ds) if (n.may) cao = Math.max(cao, BOT_LEVELS.indexOf(n.may));
+  return cao < 0 ? '' : `_may_${BOT_LEVELS[cao]}`;
+}
+
+/** Kết quả của mình theo điểm: cao nhất một mình = thang, đồng cao nhất = hoa, còn lại thua. */
+export function ketQuaTheoDiem(ds: readonly { id: string; diem: number }[], toi: string): 'thang' | 'thua' | 'hoa' | undefined {
+  const minh = ds.find((n) => n.id === toi);
+  if (!minh) return undefined;
+  const cao = Math.max(...ds.map((n) => n.diem));
+  if (minh.diem < cao) return 'thua';
+  return ds.filter((n) => n.diem === cao).length > 1 ? 'hoa' : 'thang';
 }

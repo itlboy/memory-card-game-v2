@@ -466,6 +466,12 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
 
 ## GOOGLE ANALYTICS 4 (15.10.2026, chủ dự án chốt: GA4, KHÔNG hộp hỏi cookie)
 
+- **ĐO ĐỘ KHÓ (29.11.2026):** `tools/do-kho.mjs` (chạy `secrets run google-analytics -- node tools/do-kho.mjs [ngày]`) đọc
+  `van_ket_thuc`/`van_bo_do` → % người thắng từng cấp máy (đấu máy, Tìm Thẻ, online có máy) và % người qua từng màn chiến
+  dịch, so với MỤC TIÊU bậc thang chủ dự án duyệt (Gà mờ 85–95 · Thường 60–70 · Khó 40–50 · Siêu khó 20–30 · Rồng thần
+  5–15; chiến dịch 10 màn đầu ≥90). Chỉ GA, KHÔNG lưu DB. Ván online gửi `che_do` = `online_may_<cấp>` /
+  `tim_the_online_may_<cấp>` (máy mạnh nhất phòng, `hauToMay`) + `ket_qua` của mình. Đổi tên `che_do` là vỡ công cụ này.
+
 - Một mã `G-MZ4MDWZRH3` (tài khoản GA "Cozy Pi" → thuộc tính "Flip Match") cho game web,
   app (qua phần web — tới app bằng cập nhật nóng), 4 trang công khai và `cozypi.com`.
 - **APP iOS ĐI ĐƯỜNG RIÊNG (1.8.1, 15.11.2026):** `gtag.js` HUỶ mọi sự kiện khi `location.protocol` khác

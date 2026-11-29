@@ -193,7 +193,9 @@ const choi: LamO = async (_ga, kh, g, { o, R }) => {
     o('ban_web', R(kh.ky, kh.gio, ['customUser:ban_web'], ['activeUsers']))
   ]);
   const ds: Record<string, Kv[]> = {};
-  if (cheDo) ds.che_do = kv(cheDo, (k) => (k.startsWith('dau_may') ? 'dau_may' : k));
+  // Hậu tố cấp máy (dau_may_<cấp>, từ 1.10.152 cả online_may_<cấp> / tim_the_online_may_<cấp>) gộp về chế độ gốc —
+  // tách theo cấp xem ở tools/do-kho.mjs
+  if (cheDo) ds.che_do = kv(cheDo, (k) => (k.startsWith('dau_may') ? 'dau_may' : k.startsWith('tim_the_may_') ? 'tim_the_may' : k.replace(/_may_[a-z]+$/, '')));
   if (soThe) ds.so_the = kv(soThe).slice(0, 6);
   if (theme) ds.theme = kv(theme, themeMoi).slice(0, 6);           // chuỗi "a,b" → tách đếm từng chủ đề
   if (banWeb) ds.ban_web = kv(banWeb).slice(0, 5);
