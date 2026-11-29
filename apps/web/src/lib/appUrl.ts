@@ -52,9 +52,12 @@ export function nhoTrang(): void {
   try {
     const tc = docTrangCuoi();
     const qNay = mongMuon.split('?')[1] ?? '';
-    // Dấu dự phòng: q lúc bấm (hoặc q đã ghi nếu địa chỉ vừa bị kéo về trống), đóng dấu thời điểm áp
+    // Dấu dự phòng: ĐÚNG trang đang đứng lúc bấm (URL app hiện tại), đóng dấu thời điểm áp.
+    // 29.11.2026 (chủ dự án: "khi bắt đầu cập nhật thì kiểm tra đang ở đâu, lưu lại rồi quay lại đó"): BỎ lấy `tc.q` khi URL trống —
+    // `mm.trangCuoi` có thể là trang của PHIÊN TRƯỚC (tắt app giữa ván → mở lại ở trang chủ, không ai ghi URL → vẫn còn
+    // `playing=1`). GA hôm đó: 32 lần áp gói ở trang chủ (`ota_ap_trong`) nhưng 7 lần mở lại bàn chơi (`ota_ve_theo_ban_playing_1`).
     if (!(tc?.ap && tc.ban === __APP_VERSION__ && Date.now() - tc.ap < HAN_NHO_MS)) {
-      localStorage.setItem(TRANG_CUOI, JSON.stringify({ q: qNay || (tc?.ban === __APP_VERSION__ ? tc.q : ''), ban: __APP_VERSION__, ap: Date.now(), ...(menuNho ? { menu: menuNho } : {}) }));
+      localStorage.setItem(TRANG_CUOI, JSON.stringify({ q: qNay, ban: __APP_VERSION__, ap: Date.now(), ...(menuNho ? { menu: menuNho } : {}) }));
     } else if (menuNho && !tc.menu) localStorage.setItem(TRANG_CUOI, JSON.stringify({ ...tc, menu: menuNho }));
     const q = mongMuon.split('?')[1] ?? '';
     // KHÔNG ghi đè dấu TỐT bằng địa chỉ trống (28.11.2026): TopBar nhớ trang NGAY lúc bấm "Cập nhật"; tới lúc áp gói (tải xong,
@@ -116,6 +119,9 @@ if (typeof location !== 'undefined') khoiPhucTrang();
 
 /** URL mà app ĐANG MUỐN hiển thị — nguồn duy nhất để khôi phục sau khi tự lùi. */
 let mongMuon = typeof location === 'undefined' ? '/' : location.pathname + location.search;
+// Mở app: `mm.trangCuoi` phải là trang của PHIÊN NÀY ngay từ đầu (29.11.2026) — mở ở trang chủ mà không ai ghi URL thì trang cũ
+// (vd `playing=1` của lần tắt app giữa ván) sống mãi và thành dấu khôi phục sai.
+if (typeof location !== 'undefined') ghiTrangCuoi(location.search.replace(/^\?/, ''));
 
 /** Ghi URL app (đường dẫn + query đầy đủ, ví dụ `/?playing=1`). */
 export function ghiUrl(url: string): void {

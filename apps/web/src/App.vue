@@ -788,6 +788,9 @@ onMounted(() => {
   // Khôi phục vị trí từ URL sau F5 / mở link mời
   const q = new URLSearchParams(location.search);
   const code = q.get('room');
+  // Mở app KHÔNG ở ván dở: bỏ snapshot ván cũ (29.11.2026, "bấm cập nhật lại về bàn chơi cũ") — snapshot sống trong
+  // sessionStorage qua cả lần nạp gói OTA; còn sót thì bất kỳ dấu khôi phục sai nào cũng dựng lại được bàn cũ.
+  if (q.get('playing') !== '1') { try { sessionStorage.removeItem(RESUME_KEY); } catch { /* bỏ qua */ } }
   if (code && /^\d{6}$/.test(code)) {
     // Online: giữ ?room=CODE trên URL suốt phiên — F5 quay lại đúng phòng
     joinCode.value = code;

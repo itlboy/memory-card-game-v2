@@ -140,6 +140,21 @@ describe('dự phòng theo phiên bản (28.11.2026: GA không có ota_ve_* nào
     expect(location.search).toBe('');
   });
 
+  it('29.11.2026: TẮT APP GIỮA VÁN, mở lại ở trang chủ rồi bấm Cập nhật → lên bản mới vẫn ở TRANG CHỦ (không về bàn cũ)', async () => {
+    // Chủ dự án: "bấm update ở trang chủ lại được đẩy về bàn chơi cũ". GA: ota_ap_trong × 32 nhưng ota_ve_theo_ban_playing_1 × 7.
+    const a = await nap();
+    a.ghiQuery('playing=1');                      // phiên trước: đang chơi thì app bị tắt hẳn
+    history.replaceState(null, '', '/');          // mở lại: WebView ở URL trần, trang chủ — không ai ghi URL
+    const b = await nap();
+    b.nhoTrang();                                 // bấm Cập nhật ở trang chủ
+    localStorage.removeItem('mm.otaTrang');
+    thanhBanCu();
+    history.replaceState(null, '', '/');
+    const c = await nap();
+    expect(location.search).toBe('');
+    expect(c.ketQuaVeTrang?.ket_qua ?? 'url_san').not.toBe('theo_ban');
+  });
+
   it('cùng phiên bản (cập nhật hỏng, mở lại app) → không kéo về trang cũ', async () => {
     const a = await nap();
     a.ghiQuery('w=nhanh');
