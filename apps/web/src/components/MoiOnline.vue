@@ -127,7 +127,8 @@ async function moi(n: NguoiOnline): Promise<void> {
 .mo-ten b { font-weight: 800; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mo-ten small { font-weight: 700; font-size: 12px; color: var(--muted); }
 .mo-ten small.loi { color: var(--bad); }
-.mo-nut { min-width: 104px; min-height: 34px; }
+/* Font Kẹo như mọi nút thạch (29.11.2026, chủ dự án: nút "invite" font chữ không đúng — trước rơi về font chữ thường) */
+.mo-nut { min-width: 104px; min-height: 34px; font: 800 var(--text-sm) var(--font-display); }
 .khong-moi { opacity: .72; }
 .khong-moi .song { background: #f0a816; }
 .mo-ban { color: var(--muted); font-weight: 700; }
