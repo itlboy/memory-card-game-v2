@@ -34,7 +34,7 @@ import MatBot from './MatBot.vue';
 import ChonMucMay from './ChonMucMay.vue';
 import Sao3D from './Sao3D.vue';
 import { dangLuiBack, useBackCloser } from '@/composables/useBackGuard';
-import { ghiQuery } from '@/lib/appUrl';
+import { ghiQuery, urlApp } from '@/lib/appUrl';
 import { buocMenu } from '@/lib/sanh';
 import { sfx } from '@/lib/audio';
 import { skin } from '@/lib/skin';
@@ -186,10 +186,15 @@ const step = ref<Step>(stepFromUrl());
 
 watch(step, (st) => {
   buocMenu.value = st === 'players' ? null : st;   // trang quản trị "Ai đang online" (lib/sanh)
-  // Chỉ đụng đúng param `w` — các con trỏ khác (?playing, ?online, ?room) là của App
+  // Chỉ đụng đúng param `w` — các con trỏ khác (?playing, ?online, ?room) là của App.
+  // Bước 1 xét cả URL APP ĐANG NHỚ (`urlApp`), không chỉ `location` (29.11.2026, chủ dự án: "đang ở trang chủ mà update lại vào trang
+  // cấu hình"): Back/vuốt lùi đưa `location` về mục lịch sử cũ — nếu chốt Back đặt từ trang chủ (đang mở mẹo/hộp thoại) thì
+  // mục đó KHÔNG có `w` → bước 1 (chỉ xét `location`) tưởng URL đã sạch, bỏ qua; useBackGuard thấy lệch lại ghi `?w=nhanh` cũ → trang chủ mà URL
+  // + `mm.trangCuoi` vẫn trỏ trang cấu hình → cập nhật / tải lại mở nhầm trang đó.
   const q = new URLSearchParams(location.search);
   if (st === 'players') {
-    if (!q.has('w')) return;   // về bước 1: URL sạch — thoát là mất, đúng chủ đích
+    // về bước 1: URL sạch — thoát là mất, đúng chủ đích. Sạch là sạch CẢ HAI: `location` lẫn URL app đang nhớ.
+    if (!q.has('w') && !new URLSearchParams(urlApp().split('?')[1] ?? '').has('w')) return;
     q.delete('w');
   } else {
     q.set('w', st);

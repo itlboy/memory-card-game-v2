@@ -5,6 +5,7 @@ import { mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import App from '@/App.vue';
+import { urlApp } from '@/lib/appUrl';
 import { TURN_LIMIT_SEC, BOARD_SIZES, BOT_SPECS, ROOM_LIMITS, FLIP_BACK_MS, levelSpec } from '@mm/engine';
 import { sfx } from '@/lib/audio';
 import { nhac } from '@/lib/nhac';
@@ -681,6 +682,19 @@ describe('F5 giữ bước wizard (?w= trên URL)', () => {
     await chonSoThe(16);                               // dải kéo ngang: bấm thẳng ô 16
     expect(location.search).toBe('?w=nhanh');
     expect(wrapper.text()).toContain('Bắt đầu — bàn 16 thẻ');
+  });
+
+  it('Back về trang chủ khi mục lịch sử cũ KHÔNG có ?w= (chốt đặt từ trang chủ) → URL app vẫn sạch (29.11.2026)', async () => {
+    // Chủ dự án: "đang ở trang chủ mà update lại vào trang cấu hình" — URL app còn ?w=nhanh nên cập nhật/F5 mở nhầm
+    await mountApp();
+    await click('Chơi nhanh'); await click('1 người chơi');
+    expect(location.search).toBe('?w=nhanh');
+    history.replaceState(null, '', location.pathname);       // trình duyệt lùi về mục cũ (trang chủ, chưa có ?w=)
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    await nextTick(); await nextTick(); await nextTick();
+    expect(wrapper.find('.step-body.home').exists()).toBe(true);
+    expect(urlApp()).not.toContain('w=');
+    expect(location.search).toBe('');
   });
 
   it('logo về trang chủ thì URL sạch và về bước 1 — mất trạng thái là chủ đích', async () => {
