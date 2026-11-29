@@ -1001,7 +1001,7 @@ h2 { margin: 0 0 4px; }
    lại" và "Về menu" trên dưới nó đều kéo hết bề ngang. */
 .to-lobby { display: block; width: 100%; margin-top: 8px; }
 /* Hàng phụ online: hai nút chia đôi, sát hàng "Chơi lại" như nút Về phòng chờ cũ */
-.row.hang-phu { margin-top: 8px; }
+.row.hang-phu { margin-top: 14px; }
 .row.hang-phu .btn { margin: 0; }
 .chinh-ban { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .chinh-ban:disabled { opacity: .45; cursor: not-allowed; }
@@ -1009,6 +1009,8 @@ h2 { margin: 0 0 4px; }
 /* Skin Kẹo tô chữ nút bằng `--bc` (!important) — đặt biến, không đặt `color` trần */
 .link.thoat { --bc: var(--bad); color: var(--bad); font-weight: 800; }
 .link { width: 100%; margin-top: 8px; border: 0; background: transparent; color: var(--muted); font-size: 13px; }
+/* "Đổi bàn" cách hàng nút chính xa hơn (29.11.2026, chủ dự án gửi ảnh: "hơi gần 2 nút trên") — thạch trắng ngay dưới đáy nút xanh trông dính */
+.link:not(.thoat) { margin-top: 16px; }
 
 /*
  * MÀN THẤP (iPhone SE: vùng web 553px). Đo thật: bảng cao 633px — kể cả trước
