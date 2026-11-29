@@ -1029,6 +1029,7 @@ const en: TuDien = {
   'bxh.thach': 'Challenge',
   'bxh.thachAria': 'Challenge {ten}',
   'bxh.dangChoi': 'Playing',
+  'bxh.khongNhanMoi': 'Not accepting invites',
   'bxh.dangOnline': '{n} online now',
   'bxh.ngoaiBang': "+{n} online not on the leaderboard yet",
   'menu.nOnline': "{n} online",

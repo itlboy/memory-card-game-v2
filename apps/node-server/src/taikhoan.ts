@@ -450,7 +450,7 @@ export interface TaiKhoan {
    */
   aiTu(khach: unknown, token: unknown): string | null;
   /** Gắn nguồn trạng thái online (sảnh) — mỗi dòng bảng xếp hạng mang `ol` khi người đó đang mở app. */
-  datOnline(f: (ai: string) => { sid?: string; ban: boolean } | null): void;
+  datOnline(f: (ai: string) => { sid?: string; ban: boolean; km?: true } | null): void;
   /** Sảnh đưa danh sách danh tính đang online (`u:<id>` / `k:<mã băm>`) — cho bộ lọc "người đang online" của bảng xếp hạng. */
   datDsOnline(f: () => string[]): void;
   /** Điểm TUẦN NÀY theo danh tính sảnh (`u:<id>` / `k:<mã băm>`) — thi đấu dùng để xếp người gần hạng nhau. */
@@ -648,7 +648,7 @@ export async function moTaiKhoan(
    * (mỗi lần đọc), nên chấm online luôn mới dù top giữ 30 giây. `ol.sid` = mã kết nối sảnh (ngẫu nhiên, đổi mỗi lần
    * nối lại — không phải định danh bền), chỉ có khi rảnh. Ai tắt "Nhận lời mời chơi" thì app không nối sảnh → không online.
    */
-  let online: ((ai: string) => { sid?: string; ban: boolean } | null) | null = null;
+  let online: ((ai: string) => { sid?: string; ban: boolean; km?: true } | null) | null = null;
   function dongCongKhai(r: Record<string, unknown>) {
     const khach = Number(r.la_khach) === 1, k = String(r.k);
     // Tài khoản đã đặt TÊN HỒ SƠ (25.11.2026) → hiện đúng tên đó; chưa đặt → tên Google rút gọn như cũ

@@ -1028,6 +1028,7 @@ const th: TuDien = {
   'bxh.thach': 'ท้าดวล',
   'bxh.thachAria': 'ท้าดวล {ten}',
   'bxh.dangChoi': 'กำลังเล่น',
+  'bxh.khongNhanMoi': 'ไม่รับคำเชิญ',
   'bxh.dangOnline': 'ออนไลน์ {n} คน',
   'bxh.ngoaiBang': "อีก {n} คนออนไลน์แต่ยังไม่มีในตารางอันดับ",
   'menu.nOnline': "ออนไลน์ {n}",

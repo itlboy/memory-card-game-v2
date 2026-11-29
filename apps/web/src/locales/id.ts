@@ -1030,6 +1030,7 @@ const id: TuDien = {
   'bxh.thach': 'Tantang',
   'bxh.thachAria': 'Tantang {ten}',
   'bxh.dangChoi': 'Sedang main',
+  'bxh.khongNhanMoi': 'Tidak menerima undangan',
   'bxh.dangOnline': '{n} sedang online',
   'bxh.ngoaiBang': "+{n} online belum ada di papan peringkat",
   'menu.nOnline': "{n} online",

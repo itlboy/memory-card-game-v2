@@ -1027,6 +1027,7 @@ const ja: TuDien = {
   'bxh.thach': '挑戦',
   'bxh.thachAria': '{ten}さんに挑戦',
   'bxh.dangChoi': 'プレイ中',
+  'bxh.khongNhanMoi': '招待を受け付けていません',
   'bxh.dangOnline': '{n}人がオンライン',
   'bxh.ngoaiBang': "ほか {n} 人がオンライン(ランキング未登録)",
   'menu.nOnline': "{n}人オンライン",

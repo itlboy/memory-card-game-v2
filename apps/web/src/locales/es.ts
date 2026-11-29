@@ -1029,6 +1029,7 @@ const es: TuDien = {
   'bxh.thach': 'Retar',
   'bxh.thachAria': 'Retar a {ten}',
   'bxh.dangChoi': 'Jugando',
+  'bxh.khongNhanMoi': 'No acepta invitaciones',
   'bxh.dangOnline': '{n} en línea ahora',
   'bxh.ngoaiBang': "+{n} en línea aún sin clasificación",
   'menu.nOnline': "{n} en línea",

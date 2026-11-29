@@ -1030,6 +1030,7 @@ const tr: TuDien = {
   'bxh.thach': 'Meydan oku',
   'bxh.thachAria': '{ten} kişisine meydan oku',
   'bxh.dangChoi': 'Oynuyor',
+  'bxh.khongNhanMoi': 'Davet kabul etmiyor',
   'bxh.dangOnline': '{n} kişi çevrimiçi',
   'bxh.ngoaiBang': "+{n} çevrimiçi oyuncu henüz sıralamada değil",
   'menu.nOnline': "{n} çevrim içi",

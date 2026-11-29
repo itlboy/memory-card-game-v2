@@ -1047,6 +1047,7 @@ const ru: TuDien = {
   'bxh.thach': 'Вызов',
   'bxh.thachAria': 'Бросить вызов {ten}',
   'bxh.dangChoi': 'Играет',
+  'bxh.khongNhanMoi': 'Не принимает приглашения',
   'bxh.dangOnline': '{n} онлайн',
   'bxh.ngoaiBang': "+{n} онлайн, ещё нет в рейтинге",
   'menu.nOnline': "{n} в сети",

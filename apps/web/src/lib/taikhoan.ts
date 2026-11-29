@@ -53,7 +53,7 @@ export interface DongBxh {
   /** Khách chưa đặt tên: số để hiện "Khách 4821". */
   khach?: number;
   /** Đang mở app (sảnh): `sid` khi rảnh — thách được; `ban` = đang ở phòng/ván online. Server cũ không gửi. */
-  ol?: { sid?: string; ban: boolean };
+  ol?: { sid?: string; ban: boolean; km?: true };
 }
 
 /** Nút "Phá" ở dòng kỷ lục (TaiKhoanDialog → App.vue): chế độ + màn/khoá cấp + số thẻ. */

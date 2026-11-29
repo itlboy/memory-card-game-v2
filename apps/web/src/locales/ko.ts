@@ -1027,6 +1027,7 @@ const ko: TuDien = {
   'bxh.thach': '도전',
   'bxh.thachAria': '{ten}님에게 도전',
   'bxh.dangChoi': '게임 중',
+  'bxh.khongNhanMoi': '초대 받지 않음',
   'bxh.dangOnline': '{n}명 온라인',
   'bxh.ngoaiBang': "+{n}명 온라인 중 (아직 순위 없음)",
   'menu.nOnline': "{n}명 접속",

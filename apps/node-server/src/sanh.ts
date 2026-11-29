@@ -342,7 +342,8 @@ export function moSanh(opts: {
       return true;
     },
     soKetNoi: () => ketNoi.size,
-    dsAi: () => [...theoAi.entries()].filter(([, sid]) => ketNoi.get(sid)?.nm).map(([ai]) => ai),
+    // Cả người tắt nhận lời mời (29.11.2026): vẫn lên tab Online của bảng xếp hạng, nhãn "không nhận lời mời", không nút Thách
+    dsAi: () => [...theoAi.keys()],
     dsQuanTri: () => [...ketNoi.values()].map((k) => ({
       sid: k.sid, ten: k.ten, mat: k.mat, ...(k.mau ? { mau: k.mau } : {}), tt: k.tt, nt: k.nt, nn: k.nn, nuoc: k.nuoc,
       loaiTk: k.ai?.startsWith('u:') ? 'u' as const : k.ai?.startsWith('k:') ? 'k' as const : null,
@@ -352,7 +353,9 @@ export function moSanh(opts: {
     trangThai(ai) {
       const sid = theoAi.get(ai);
       const k = sid ? ketNoi.get(sid) : undefined;
-      if (!k || !k.nm) return null;
+      if (!k) return null;
+      // Tắt nhận lời mời: KHÔNG trả sid (không ai thách được), gắn `km` để app hiện nhãn
+      if (!k.nm) return { ban: k.tt === 'phong', km: true };
       return k.tt === 'phong' ? { ban: true } : { sid: k.sid, ban: false };
     },
     xaKetNoi() {

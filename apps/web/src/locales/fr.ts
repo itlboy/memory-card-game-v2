@@ -1033,6 +1033,7 @@ const fr: TuDien = {
   'bxh.thach': 'Défier',
   'bxh.thachAria': 'Défier {ten}',
   'bxh.dangChoi': 'En partie',
+  'bxh.khongNhanMoi': "N'accepte pas les invitations",
   'bxh.dangOnline': '{n} en ligne',
   'bxh.ngoaiBang': "+{n} en ligne pas encore classés",
   'menu.nOnline': "{n} en ligne",

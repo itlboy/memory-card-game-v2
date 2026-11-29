@@ -1031,6 +1031,7 @@ const it: TuDien = {
   'bxh.thach': 'Sfida',
   'bxh.thachAria': 'Sfida {ten}',
   'bxh.dangChoi': 'In partita',
+  'bxh.khongNhanMoi': 'Non accetta inviti',
   'bxh.dangOnline': '{n} online ora',
   'bxh.ngoaiBang': "+{n} online non ancora in classifica",
   'menu.nOnline': "{n} online",

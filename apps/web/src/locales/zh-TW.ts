@@ -1030,6 +1030,7 @@ const zhTW: TuDien = {
   'bxh.thach': '挑戰',
   'bxh.thachAria': '挑戰 {ten}',
   'bxh.dangChoi': '遊戲中',
+  'bxh.khongNhanMoi': '不接受邀請',
   'bxh.dangOnline': '{n} 人在線上',
   'bxh.ngoaiBang': "另有 {n} 位在線玩家尚未上榜",
   'menu.nOnline': "{n} 人在線",

@@ -1041,6 +1041,7 @@ const vi = {
   'bxh.thach': 'Thách',
   'bxh.thachAria': 'Thách đấu {ten}',
   'bxh.dangChoi': 'Đang chơi',
+  'bxh.khongNhanMoi': 'Không nhận lời mời',
   'bxh.dangOnline': '{n} người đang online',
   'bxh.ngoaiBang': "+{n} người đang online chưa có trên bảng xếp hạng",
   'menu.nOnline': "{n} online",

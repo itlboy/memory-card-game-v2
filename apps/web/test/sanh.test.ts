@@ -48,8 +48,8 @@ afterEach(async () => {
 });
 
 /** Máy giả: nối sảnh, chờ `chao`, gom tin nhận được. */
-async function may(ten = '', tt = 'chu'): Promise<{ ws: WebSocket; sid: string; tin: Record<string, unknown>[] }> {
-  const ws = new WebSocket(`ws://${goc}/ws/sanh?ten=${encodeURIComponent(ten)}&tt=${tt}`);
+async function may(ten = '', tt = 'chu', them = ''): Promise<{ ws: WebSocket; sid: string; tin: Record<string, unknown>[] }> {
+  const ws = new WebSocket(`ws://${goc}/ws/sanh?ten=${encodeURIComponent(ten)}&tt=${tt}${them}`);
   mo.push(ws);
   const tin: Record<string, unknown>[] = [];
   const sid = await new Promise<string>((ok, hong) => {
@@ -163,6 +163,19 @@ describe('server: sanh.ts', () => {
     a.ws.send(JSON.stringify({ t: 'ai' }));
     await cho();
     expect(sanh.trangThai('u:7')).toBeNull();
+  });
+
+  it('tắt nhận lời mời (nm=0): vẫn lên tab Online của bảng (km, KHÔNG sid → không ai thách được), không lên danh sách mời (29.11.2026)', async () => {
+    const a = await may('A', 'chu', '&nm=0');
+    a.ws.send(JSON.stringify({ t: 'ai', token: 'phien-7' }));
+    await cho();
+    expect(sanh.dsAi()).toEqual(['u:7']);
+    expect(sanh.trangThai('u:7')).toEqual({ ban: false, km: true });
+    expect((await post('/api/sanh/ds', CHU)).j.ds).toEqual([]);
+    expect((await post('/api/sanh/moi', { ...CHU, sid: a.sid })).j.loi).toBe('khongCo');
+    a.ws.send(JSON.stringify({ t: 'tt', tt: 'phong' }));
+    await cho();
+    expect(sanh.trangThai('u:7')).toEqual({ ban: true, km: true });
   });
 
   it('khách: mã khách → `k:`; đóng app là hết online', async () => {

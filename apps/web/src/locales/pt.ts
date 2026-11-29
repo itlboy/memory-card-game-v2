@@ -1029,6 +1029,7 @@ const pt: TuDien = {
   'bxh.thach': 'Desafiar',
   'bxh.thachAria': 'Desafiar {ten}',
   'bxh.dangChoi': 'Jogando',
+  'bxh.khongNhanMoi': 'Não aceita convites',
   'bxh.dangOnline': '{n} online agora',
   'bxh.ngoaiBang': "+{n} online ainda fora do ranking",
   'menu.nOnline': "{n} online",
