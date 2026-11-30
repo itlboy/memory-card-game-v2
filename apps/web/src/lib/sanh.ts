@@ -83,20 +83,31 @@ export const sidToi = ref<string | null>(null);
  * (server đã đếm mình nhưng lời chào chưa về) thì không trừ, và mình bị đếm thành một người online tới lần hỏi kế.
  * Nay giữ số THÔ của server và trừ mình khi đang nối sảnh HOẶC đã nối lúc hỏi (vừa rớt sảnh thì số thô vẫn còn tính mình).
  */
-const soOnlineTho = ref(0);
+/* NHỚ SỐ LẦN TRƯỚC (01.12.2026, chủ dự án: "mở app số online hiện 1 rồi một lúc sau mới đúng"). Lưu số NGƯỜI KHÁC
+   (không phải số thô — số thô có thể đã gồm mình), dùng lại tới khi server gửi số mới; quá 6 giờ thì bỏ. */
+const KHOA_SO = 'mm.soOnline';
+function docSoNho(): number {
+  try { const o = JSON.parse(localStorage.getItem(KHOA_SO) ?? 'null') as { k?: number; luc?: number } | null;
+    return o && Number.isFinite(o.k) && Date.now() - Number(o.luc) < 6 * 3600_000 ? Math.max(0, Math.round(Number(o.k))) : 0; } catch { return 0; }
+}
+const soOnlineTho = ref(docSoNho());
 const noiLucHoi = ref(false);
+/** Đang hiện số nhớ (chưa có số thật) — số nhớ đã là "người khác", không trừ mình nữa. */
+const soTuBoNho = ref(soOnlineTho.value > 0);
 /**
  * TÍNH CẢ CHÍNH MÌNH (23.11.2026, chủ dự án: số ở phòng chờ và ở bảng xếp hạng "không nhất quán, bảng xếp hạng đang bỏ tôi,
  * cho thêm vào đi"). Trước đó con số này là "người KHÁC" nên một mình thì ô trang chủ trống trơn. Nay MỌI nơi (ô Chơi online,
  * đầu màn Chơi online, nút lọc ở bảng xếp hạng) cùng một nghĩa: số người đang online KỂ CẢ BẠN = người khác + 1.
  */
-export const soNguoiKhacOnline = computed(() => Math.max(0, soOnlineTho.value - (dangNoiSanh.value || noiLucHoi.value ? 1 : 0)));
+export const soNguoiKhacOnline = computed(() => Math.max(0, soOnlineTho.value - (!soTuBoNho.value && (dangNoiSanh.value || noiLucHoi.value) ? 1 : 0)));
 export const soNguoiOnline = computed(() => soNguoiKhacOnline.value + 1);
 export function ghiSoOnline(n: unknown): void {
   const so = Number(n);
   if (!Number.isFinite(so)) return;
   soOnlineTho.value = Math.max(0, Math.round(so));
   noiLucHoi.value = dangNoiSanh.value;
+  soTuBoNho.value = false;
+  try { localStorage.setItem(KHOA_SO, JSON.stringify({ k: soNguoiKhacOnline.value, luc: Date.now() })); } catch { /* bỏ qua */ }
 }
 
 const WS_SANH = `${SERVER_URL.replace(/^http/, 'ws')}/ws/sanh`;

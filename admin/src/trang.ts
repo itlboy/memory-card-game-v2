@@ -1374,6 +1374,8 @@ export const JS = String.raw`
       var h = el('div', 'ao-h');
       var ng = el('div', 'c-ng ao-ng'), av = el('span', 'ao-av', r.mat || '🙂'); if (r.mau) av.style.background = r.mau; ng.appendChild(av);
       var t1 = el('span'), b = el('b', null, r.ten || 'Khách');
+      /* cờ nước (01.12.2026, chủ dự án) — trước tên, rê chuột ra tên nước */
+      if (r.nuoc) { var cf = coNuoc(r.nuoc); cf.title = tenNuocVi(r.nuoc); cf.style.marginInlineEnd = '5px'; b.insertBefore(cf, b.firstChild); }
       if (tk.pr) b.appendChild(el('span', 'ao-pr', 'PRO'));
       if (r.nm === false) b.appendChild(el('span', 'ao-nm', 'không nhận mời'));
       var loaiTk = r.loaiTk === 'u' ? 'Google' : r.loaiTk === 'k' ? 'Khách' : 'chưa có mã';
@@ -1381,7 +1383,7 @@ export const JS = String.raw`
       t1.appendChild(el('small', 'ao-meta', [loaiTk, AO_NT[r.nt] || r.nt, tk.ban, (r.nn || '').toUpperCase(), aoPhut(luc - r.luc), tk.dh != null ? 'DH ' + so(tk.dh) : '', tk.cd ? 'CD ' + tk.cd : '', aoChuDe(tk)].filter(Boolean).join(' · ')));
       ng.appendChild(t1); h.appendChild(ng);
       var nt = el('div', 'c-nt ao-nt'); nt.appendChild(el('b', null, AO_NT[r.nt] || r.nt || '–'));
-      nt.appendChild(el('small', null, [tk.ban, (r.nn || '').toUpperCase(), r.nuoc].filter(Boolean).join(' · '))); h.appendChild(nt);
+      nt.appendChild(el('small', null, [tk.ban, (r.nn || '').toUpperCase(), r.nuoc ? co(r.nuoc) + ' ' + r.nuoc : ''].filter(Boolean).join(' · '))); h.appendChild(nt);
       var hd = el('div', 'c-hd'); hd.appendChild(el('span', 'ao-hd hd-' + a[0], a[1]));
       hd.appendChild(el('small', null, [a[2], r.hd ? 'đã ' + aoPhut(luc - r.hdLuc) : ''].filter(Boolean).join(' · '))); h.appendChild(hd);
       h.appendChild(el('div', 'c-xu ao-so', tk.xu == null ? '' : so(tk.xu)));
