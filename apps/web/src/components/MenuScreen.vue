@@ -16,7 +16,7 @@ const tr = t;
  */
 // dichGoiYTuyChon: lib/goi-y-tuy-chon.ts (dùng chung với OnlineScreen)
 import { BOARD_SIZES, BOT_SPECS, CAMPAIGN_LEVELS, LEVEL_KEYS, OPTION_KEYS, OPTION_LABELS, campaignSpec, levelSpec, optionSummary } from '@mm/engine';
-import { Bot, CalendarCheck, ChartColumn, ChevronLeft, Crown, Flame, Globe, Map, Play, Target, Users, X } from 'lucide-vue-next';
+import { Bot, CalendarCheck, ChartColumn, Check, ChevronLeft, Crown, Flame, Globe, Map, Play, Target, Timer, Users, X } from 'lucide-vue-next';
 import { dangDebug } from '@/lib/debug';
 /** Tìm Thẻ hiện trong luồng chơi khi đã mở cho mọi người, hoặc với người đang bật DEBUG (chủ dự án 26.11.2026:
  *  "chỉ có debuger mới chơi được", "ghép vào trong màn chơi luôn" — không chơi riêng ở trang Debug). */
@@ -29,7 +29,9 @@ import KhungBong from './KhungBong.vue';
 import { anGoiYApp, storeGoiY, tatGoiYApp } from '@/lib/goi-y-app';
 import { moChucNang, suKien } from '@/lib/phan-tich';
 import type { BoardOptions, BotLevel, Mode, OptLevel, OptionKey } from '@mm/engine';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { bayGio } from '@/lib/gio-may-chu';
+import { dinhDangCho } from '@/lib/thu-thach-ngay';
 import MatBot from './MatBot.vue';
 import ChonMucMay from './ChonMucMay.vue';
 import Sao3D from './Sao3D.vue';
@@ -87,7 +89,7 @@ const props = defineProps<{
   chuoiNgay?: number;
   manChienDich?: number;
   /** Ô THỬ THÁCH HÀNG NGÀY (chỉ debug — App chỉ truyền khi debug bật): cửa đang mở, số cửa, số cửa đã qua, tình trạng. */
-  thuThach?: { cua: number; soCua: number; qua: number; loai: 'choi' | 'cho' | 'xong' | 'het'; nhan: boolean } | null;
+  thuThach?: { cua: number; soCua: number; qua: number; loai: 'choi' | 'cho' | 'xong' | 'het'; nhan: boolean; bac: number; heSo: number; moi: boolean; moLuc: number | null; xu: number } | null;
 }>();
 
 const emit = defineEmits<{
@@ -129,6 +131,16 @@ const soPhongCho = useSoPhongCho();
 /** NHẮC trước khi hết quà (bảng Premium hứa "nhắc bạn trước khi hết quà", 26.11.2026): quà còn ≤ 3 ngày thì viên Premium đeo
  * chấm đỏ, chữ "Còn N ngày" — chấm đỏ cũng là thứ đã mời nhận quà, người chơi quen bấm vào. */
 const sapHetQua = computed(() => !!goiDangCo.value?.tang && ngayConLai() > 0 && ngayConLai() <= 3);
+/* Đếm ngược chờ lượt trên ô Thử thách (trang chủ gọn, chỉ debug): nhịp 1 giây CHỈ khi đang chờ */
+const nhipTT = ref(bayGio());
+let henTT: ReturnType<typeof setInterval> | undefined;
+watch(() => props.thuThach?.moLuc ?? null, (m) => {
+  clearInterval(henTT); henTT = undefined;
+  if (m) { nhipTT.value = bayGio(); henTT = setInterval(() => { nhipTT.value = bayGio(); }, 1000); }
+}, { immediate: true });
+onBeforeUnmount(() => clearInterval(henTT));
+const demTT = computed(() => dinhDangCho((props.thuThach?.moLuc ?? 0) - nhipTT.value));
+
 const chuVienPremium = computed(() => {
   if (conQuaTang.value) return t('pm.vien.tang');
   if (!daMuaPremium.value) return t('pm.nangCap');
@@ -710,7 +722,7 @@ const ICO3D = {
       <div v-if="step === 'players'" key="players" class="step-body home">
         <QuatLa :themes="themes" />
 
-        <div class="cd-khung">
+        <div class="cd-khung" :class="{ gon: !!thuThach }">
           <!-- CHỈ SỐ TRÍ NHỚ — nút tròn nổi NGAY TRÊN nút Chiến dịch, bên trái, chữ nằm ngang bên phải nút (25.11.2026, chủ dự án:
                "nút ở trang chủ cho xuống dưới, bên trên chiến dịch"; trước đó ở góc trái trên trời — mockup B 24.11). Bản 3 (25.11.2026,
                https://claude.ai/artifact/D1HPHCCMsVXdgzoFwRjjsu): nút HIỆN LUÔN CON SỐ, viền vàng = tiến độ tới bậc kế, góc có
@@ -789,18 +801,23 @@ const ICO3D = {
         </div>
 
         <!-- THỬ THÁCH HÀNG NGÀY (01.12.2026, chỉ debug): ô rộng NGAY DƯỚI ba ô chơi; thanh vạch = số cửa đã qua -->
-        <button v-if="thuThach" class="o-tt thach" type="button" @click="sfx.select(); emit('thu-thach')">
-          <span class="o-tt-ic" aria-hidden="true"><CalendarCheck :size="26" :stroke-width="2.4" /></span>
+        <!-- TRANG CHỦ GỌN (01.12.2026, mockup duyệt https://claude.ai/artifact/WPVw6FMtv11ZmNXbtthEFc — chỉ debug): ô vào ĐÚNG chỗ thanh
+             lối tắt "Khởi đầu" (ẩn khi có ô này); chấm đỏ = đề mới chưa chơi, chờ lượt thì đếm ngược ngay trên ô, xong thì nhạt đi. -->
+        <button v-if="thuThach" class="o-tt thach" :class="{ 'o-tt-xong': thuThach.loai === 'xong' && !thuThach.nhan }" type="button" @click="sfx.select(); moChucNang('thu_thach_o'); emit('thu-thach')">
+          <i v-if="thuThach.moi" class="o-tt-moi" aria-hidden="true" />
+          <span class="o-tt-ic" aria-hidden="true"><Check v-if="thuThach.loai === 'xong' && !thuThach.nhan" :size="24" :stroke-width="3" /><CalendarCheck v-else :size="24" :stroke-width="2.4" /></span>
           <span class="o-tt-chu">
-            <b>{{ t('ttn.ten') }}</b>
-            <small>{{ thuThach.loai === 'xong' ? (thuThach.nhan ? t('ttn.oNhan') : t('ttn.oXong', { n: thuThach.soCua })) : thuThach.loai === 'het' ? t('ttn.oHet') : t('ttn.oPhu', { a: thuThach.cua + 1, b: thuThach.soCua }) }}</small>
+            <b>{{ thuThach.loai === 'xong' && !thuThach.nhan && thuThach.xu > 0 ? `${t('ttn.ten')} · +${thuThach.xu}` : t('ttn.ten') }}</b>
+            <small>{{ td(`tn.bac.${thuThach.bac}`) }} · {{ thuThach.loai === 'xong' ? (thuThach.nhan ? t('ttn.oNhan', { h: thuThach.heSo }) : t('ttn.oXong', { n: thuThach.soCua })) : thuThach.loai === 'het' ? t('ttn.oHet') : `${t('ttn.cua', { n: thuThach.cua + 1 })}/${thuThach.soCua}` }}</small>
             <span class="o-tt-vach" aria-hidden="true"><i v-for="i in thuThach.soCua" :key="i" :class="{ ok: i <= thuThach.qua, hong: thuThach.loai === 'het' && i === thuThach.cua + 1 }" /></span>
           </span>
+          <span v-if="thuThach.moLuc" class="o-tt-dem"><Timer :size="15" :stroke-width="2.8" aria-hidden="true" />{{ demTT }}</span>
+          <span v-else-if="thuThach.loai === 'choi'" class="o-tt-x">×{{ thuThach.heSo }}</span>
         </button>
 
         <!-- DẢI LỐI TẮT (11.10.2026): việc hay làm nhất, một chạm -->
         <!-- Viên Sổ trí nhớ ghi TÊN TRANG, không kèm điểm: "Trí nhớ 639" bị chê "rất tối nghĩa" (23.11.2026) -->
-        <div v-if="goiY || (chuoiNgay ?? 0) > 1 || (manChienDich ?? 0) > 1" class="loi-tat">
+        <div v-if="!thuThach && (goiY || (chuoiNgay ?? 0) > 1 || (manChienDich ?? 0) > 1)" class="loi-tat">
           <span v-if="(chuoiNgay ?? 0) > 1" class="lt-chip lua thach th-vang" :title="t('menu.chuoiNgayTitle', { n: chuoiNgay ?? 0 })"><Flame :size="14" :stroke-width="2.6" aria-hidden="true" /> {{ t('menu.chuoiNgay', { n: chuoiNgay ?? 0 }) }}</span>
           <button v-if="(manChienDich ?? 0) > 1" class="lt-chip thach" type="button" @click="tiepChienDich">
             <Play :size="14" aria-hidden="true" /><span class="ten">{{ t('menu.man', { n: manChienDich ?? 1 }) }}</span>
@@ -1534,4 +1551,35 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 }
 .kieu-cd { margin: 0 0 10px; }
 .nut-kieu .moi-dan { position: absolute; top: -9px; right: 6px; font-size: 10.5px; padding: 1px 7px; text-shadow: none; }
+/* ===== TRANG CHỦ GỌN (01.12.2026, mockup duyệt WPVw6FMtv11ZmNXbtthEFc — chỉ debug: `.cd-khung.gon` khi có ô Thử thách) =====
+   Hai viên to Chỉ số trí nhớ / Premium → hai nút tròn nhỏ hai mép, số nhỏ dán dưới. Số liệu 29.11–01.12: viên trí nhớ 8 người
+   bấm, Premium 39, thanh "Khởi đầu" 13 (ẩn hẳn khi gọn). */
+.cd-khung.gon .vien-tn, .cd-khung.gon .vien-pm {
+  flex-direction: column; gap: 3px; padding: 0; background: none !important; box-shadow: none !important; border: 0 !important;
+  animation: none; max-width: none; bottom: calc(100% + 18px);
+}
+.cd-khung.gon .vien-pm { flex-direction: column-reverse; }
+/* nền thạch của viên cũ (keo-thach.css, selector :root[data-skin]) — tắt hẳn kể cả lớp giả, chỉ còn huy hiệu + nhãn số */
+:root[data-skin] .cd-khung.gon .vien-tn, :root[data-skin] .cd-khung.gon .vien-pm { background: none !important; box-shadow: none !important; border-color: transparent !important; filter: none !important; }
+:root[data-skin] .cd-khung.gon .vien-tn::before, :root[data-skin] .cd-khung.gon .vien-tn::after,
+:root[data-skin] .cd-khung.gon .vien-pm::before, :root[data-skin] .cd-khung.gon .vien-pm::after { display: none !important; }
+.cd-khung.gon .vtn-hc { margin: 0; }
+.cd-khung.gon .vtn-chu small, .cd-khung.gon .vtn-bac, .cd-khung.gon .vtn-len { display: none; }
+.cd-khung.gon .vtn-chu b {
+  font: 800 11px/1.3 var(--font-body, inherit); padding: 1px 7px; border-radius: 99px; background: #fff;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .12); color: #1d2a5c; max-width: 86px; overflow: hidden; text-overflow: ellipsis;
+}
+:root[data-theme='dark'] .cd-khung.gon .vtn-chu b { background: #262d5e; color: #eef1ff; box-shadow: 0 2px 0 #353d78; }
+.cd-khung.gon .vpm-vm {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #6a4300;
+  background: linear-gradient(#ffe07a, #f2b600); box-shadow: 0 4px 0 #b98400, inset 0 2px 0 rgba(255, 255, 255, .45);
+}
+.cd-khung.gon .vpm-vm svg { width: 22px; height: 22px; }
+.cd-khung.gon .vpm-cham { top: 0; inset-inline-end: 0; }
+.o-tt { position: relative; }
+.o-tt-moi { position: absolute; top: -4px; inset-inline-start: 40px; width: 12px; height: 12px; border-radius: 50%; background: #ef4b5f; box-shadow: 0 0 0 2.5px var(--surface, #fff); }
+.o-tt-x { flex: none; font: 900 16px var(--font-display); background: #ffc93c; color: #5a3a00; border-radius: 10px; padding: 2px 9px; box-shadow: 0 3px 0 #d99a00; }
+.o-tt-dem { flex: none; display: flex; align-items: center; gap: 4px; font: 900 16px var(--font-display); color: #ef4b5f; font-variant-numeric: tabular-nums; }
+.o-tt-xong { opacity: .75; }
+.o-tt-xong .o-tt-ic { background: #3fbf4a !important; color: #fff !important; box-shadow: 0 3px 0 #278a31 !important; }
 </style>

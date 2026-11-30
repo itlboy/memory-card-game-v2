@@ -494,7 +494,12 @@ const thuThachO = computed(() => {
   if (!debug.value) return null;
   const s = ttTrangThai.value;
   const tt = thuThach.tinhTrang(s, bayGio());
-  return { cua: Math.min(s.cua, thuThach.SO_CUA - 1), soCua: thuThach.SO_CUA, qua: s.cua, loai: tt.loai, nhan: thuThach.nhanDuoc(s) };
+  return {
+    cua: Math.min(s.cua, thuThach.SO_CUA - 1), soCua: thuThach.SO_CUA, qua: s.cua, loai: tt.loai, nhan: thuThach.nhanDuoc(s),
+    // trang chủ gọn (01.12.2026, mockup duyệt trang-chu-ttn.html): bậc, hệ số, chấm "mới", đếm ngược khi chờ lượt
+    bac: s.bac ?? 2, heSo: thuThach.heSoThuong(s), moi: s.cua === 0 && s.thua.length === 0 && !s.dang,
+    moLuc: tt.loai === 'cho' ? tt.moLuc : null, xu: thuThach.thuongCuoi(s)
+  };
 });
 function moThuThach(): void {
   ttTrangThai.value = thuThach.doc();

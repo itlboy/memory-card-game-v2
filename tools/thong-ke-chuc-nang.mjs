@@ -80,6 +80,11 @@ const BANG = [
   ['theme', 'Chủ đề thẻ', ['customEvent:theme'], ['eventCount', 'totalUsers'], suKienLa('van_bat_dau')],
   ['bo_do', 'Bỏ dở ván', ['customEvent:che_do', 'customEvent:cach'], ['eventCount', 'tien_do', 'giay_choi'], suKienLa('van_bo_do', 'mua_the_bo_do')],
   ['man', 'Chiến dịch theo màn', ['eventName', 'customEvent:man'], ['eventCount', 'totalUsers'], suKienLa('van_bat_dau', 'van_ket_thuc', 'van_bo_do')],
+  // 01.12.2026, chủ dự án: "trong chiến dịch cũng thống kê để xem độ khó" — qua/trượt từng màn (tham số `qua` của van_ket_thuc)
+  ['man_qua', 'Chiến dịch: qua / trượt theo màn', ['customEvent:man', 'customEvent:qua'], ['eventCount', 'totalUsers'], suKienLa('van_ket_thuc')],
+  // Thử thách hàng ngày (01.12.2026): thắng/thua theo bậc × cửa, và qua ở lượt thứ mấy — chỉnh số giây từng bậc
+  ['ttn', 'Thử thách: kết quả theo bậc × cửa', ['customEvent:bac', 'customEvent:cua', 'customEvent:ket_qua'], ['eventCount', 'totalUsers'], suKienLa('thu_thach_ngay')],
+  ['ttn_luot', 'Thử thách: lượt theo cửa', ['customEvent:cua', 'customEvent:luot', 'customEvent:ket_qua'], ['eventCount', 'totalUsers'], suKienLa('thu_thach_ngay')],
   ['ket_qua', 'Bấm gì sau khi xong ván', ['customEvent:hanh_dong'], ['eventCount', 'totalUsers'], suKienLa('ket_qua_chon')],
   ['cai_dat', 'Đổi cài đặt', ['customEvent:muc', 'customEvent:gia_tri'], ['eventCount', 'totalUsers'], suKienLa('doi_cai_dat')]
 ];
