@@ -166,6 +166,7 @@ onBeforeUnmount(() => { ro?.disconnect(); clearInterval(henVong); henQuay.forEac
         @pointerdown.prevent="cham(i)" @keydown.enter.prevent="cham(i)" @keydown.space.prevent="cham(i)"
       >
         <span class="inner">
+          <i class="canh-la c1" aria-hidden="true" /><i class="canh-la c2" aria-hidden="true" /><i class="canh-la c3" aria-hidden="true" /><i class="canh-la c4" aria-hidden="true" />
           <span class="face back" aria-hidden="true" />
           <span class="face front" :class="{ chu: laKyTuChu(hinh[i] ?? '') }" aria-hidden="true">
             <img v-if="hinh[i] && anhEmoji(hinh[i]!, undefined, coAnh)" class="emoji" :src="anhEmoji(hinh[i]!, undefined, coAnh)!" alt="" draggable="false">
@@ -233,7 +234,8 @@ onBeforeUnmount(() => { ro?.disconnect(); clearInterval(henVong); henQuay.forEac
 .inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3, 1.25, .5, 1); border-radius: inherit; }
 .card.lat .inner { transform: rotateY(180deg); }
 .face { position: absolute; inset: 0; box-sizing: border-box; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; }
-.face.front { transform: rotateY(180deg); }
+.face.back { transform: translateZ(var(--day-la)); }
+.face.front { transform: rotateY(180deg) translateZ(var(--day-la)); }
 .emoji { width: 62%; height: 62%; object-fit: contain; pointer-events: none; }
 .emoji.chu { width: auto; height: auto; font-size: min(48cqw, 58cqh); line-height: 1; }
 .front.chu { font-family: var(--font-display); font-weight: 800; color: #1d2a5a; }

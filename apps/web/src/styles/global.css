@@ -493,3 +493,15 @@ button {
   --font-body: 'Noto Naskh Arabic', 'Geeza Pro', 'Damascus', 'Segoe UI', system-ui, sans-serif;
   --font-display: 'Noto Naskh Arabic', 'Geeza Pro', 'Damascus', 'Segoe UI', system-ui, sans-serif;
 }
+
+/* ĐỘ DÀY LÁ BÀI (1.11, 30.11.2026, mockup duyệt https://claude.ai/artifact/Cs2UvaqYXzArJz4gGqsXZw): lá là khối mỏng 3D —
+   mặt lưng/mặt ngửa đẩy ra ±--day-la theo trục Z, giữa là 4 lớp "mép giấy" (.canh-la). NHÌN THẲNG không thấy gì thêm
+   (chủ dự án: "vẫn nhìn thẳng, viền trên dưới không dày"), chỉ lúc LẬT / RƠI XOAY mới lộ mép. Lớp mép nằm trong khoảng
+   ±0,75·d để không trùng mặt phẳng với hai mặt lá (nhấp nháy z-fighting). Dùng ở CardTile, LaRoi, MuaThe, BanVongTim. */
+:root { --day-la: 1.25px; --canh-la: #ebe5d8; }
+:root[data-theme='dark'] { --canh-la: #bdb5a8; }
+.canh-la { position: absolute; inset: 0; border-radius: inherit; background: var(--canh-la); pointer-events: none; }
+.canh-la.c1 { transform: translateZ(calc(var(--day-la) * -.75)); }
+.canh-la.c2 { transform: translateZ(calc(var(--day-la) * -.25)); }
+.canh-la.c3 { transform: translateZ(calc(var(--day-la) * .25)); }
+.canh-la.c4 { transform: translateZ(calc(var(--day-la) * .75)); }

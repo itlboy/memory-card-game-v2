@@ -247,6 +247,7 @@ defineExpose({
           @pointerdown.prevent="cham(l)"
         >
           <span class="inner">
+            <i class="canh-la c1" aria-hidden="true" /><i class="canh-la c2" aria-hidden="true" /><i class="canh-la c3" aria-hidden="true" /><i class="canh-la c4" aria-hidden="true" />
             <span class="face back" aria-hidden="true" />
             <span class="face front" :class="{ chu: laKyTuChu(l.sym) }" aria-hidden="true">
               <img v-if="anhEmoji(l.sym, undefined, coAnh)" class="emoji" :src="anhEmoji(l.sym, undefined, coAnh)!" alt="" draggable="false">
@@ -379,7 +380,8 @@ defineExpose({
 .inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .26s ease; border-radius: inherit; }
 .card.lat .inner { transform: rotateY(180deg); }
 .face { position: absolute; inset: 0; box-sizing: border-box; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; }
-.face.front { transform: rotateY(180deg); }
+.face.back { transform: translateZ(var(--day-la)); }
+.face.front { transform: rotateY(180deg) translateZ(var(--day-la)); }
 .emoji { width: 62%; height: 62%; object-fit: contain; pointer-events: none; }
 .emoji.chu { width: auto; height: auto; font-size: min(48cqw, 58cqh); line-height: 1; }
 /* Chữ/số: phông hiển thị nét đậm, màu mực — CÙNG thẻ chữ ở bàn chính (CardTile `.front.chu`) */

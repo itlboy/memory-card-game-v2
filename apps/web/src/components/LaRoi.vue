@@ -97,6 +97,7 @@ onBeforeUnmount(() => henDi.forEach(clearTimeout));
       <span class="lat" :class="{ nguoc: l.mat }" :style="{ animationDuration: `${l.ds * 2}s`, animationDelay: `${l.tre}s` }">
         <i class="mat"><img v-if="anhEmoji(HINH[i % HINH.length]!)" :src="anhEmoji(HINH[i % HINH.length]!)!" alt="" draggable="false"><template v-else>{{ HINH[i % HINH.length] }}</template></i>
         <i class="lung" />
+        <i class="canh-la lr-canh c1" aria-hidden="true" /><i class="canh-la lr-canh c2" aria-hidden="true" /><i class="canh-la lr-canh c3" aria-hidden="true" /><i class="canh-la lr-canh c4" aria-hidden="true" />
       </span>
     </span>
   </div>
@@ -106,21 +107,24 @@ onBeforeUnmount(() => henDi.forEach(clearTimeout));
 .la-roi { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
 .lr { container-type: inline-size; position: absolute; top: -130px; aspect-ratio: 3 / 4; animation: lr-roi linear infinite; }
 .lat { position: absolute; inset: 0; transform-style: preserve-3d; animation: lr-dua ease-in-out infinite alternate; }
-.lat i {
+.lat i:not(.canh-la) {
   position: absolute; inset: 0; display: grid; place-items: center; border-radius: 16%; box-shadow: 0 3px 8px rgba(110, 10, 50, .4);
   backface-visibility: hidden; -webkit-backface-visibility: hidden; font-style: normal; font-size: 55cqw; line-height: 1;
 }
 /* Mặt NGỬA: nền kem + viền như lá ngửa trong ván, hình chiếm ~60% bề ngang */
-.lat .mat { border: max(2px, 5cqw) solid #d93f7c; background: radial-gradient(110% 80% at 50% 35%, #fffdf2, #fff1c9 90%); }
+.lat .mat { transform: translateZ(var(--day-la)); border: max(2px, 5cqw) solid #d93f7c; background: radial-gradient(110% 80% at 50% 35%, #fffdf2, #fff1c9 90%); }
 .lat .mat img { width: 62cqw; height: 62cqw; }
 /* Mặt LƯNG: hồng trơn + một hình nhỏ của bộ Hoa anh đào, mỗi lá một hình (`data-lung`, hình ở keo-lung.css) */
 .lat .lung {
-  border: max(2px, 5cqw) solid #fff; transform: rotateY(180deg);
+  border: max(2px, 5cqw) solid #fff; transform: rotateY(180deg) translateZ(var(--day-la));
   /* Bản sáng ĐẬM hơn (29.11.2026, chủ dự án: "lá bài ở hoa anh đào màn sáng cũng đậm hơn chút, giờ khá trùng màu nền") */
   background: var(--lung-hinh, none) center / var(--lung-co, 39.5%) auto no-repeat, linear-gradient(155deg, #ec5f97, #b81f66);
 }
 /* Lá đang nghỉ (đứng ở mép trên, khuất màn): ẩn hẳn cho chắc — lúc mở app đã `dung` lá đứng giữa trời */
 .lr.nghi { visibility: hidden; }
+/* Mép lá rơi: bo theo góc lá (16%), màu mép giấy hồng nhạt hợp nền Hoa anh đào */
+.lat .lr-canh { border-radius: 16%; --canh-la: #f6dbe6; }
+:root[data-theme='dark'] .lat .lr-canh { --canh-la: #c9a3b6; }
 /* BẢN TỐI dịu hơn (29.11.2026, chủ dự án: "chọn tối hơi chói mắt"): mặt ngửa kem tối, lưng mận — không dùng filter
    (làm tối cả hình, vệt trên iOS) */
 :root[data-theme='dark'] .lat .mat { border-color: #b4507f; background: radial-gradient(110% 80% at 50% 35%, #e6d9c4, #c9b28f 90%); }

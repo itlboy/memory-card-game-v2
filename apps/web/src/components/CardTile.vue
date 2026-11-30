@@ -434,6 +434,7 @@ const label = computed(() => {
     @click="onClick"
   >
     <span class="inner">
+      <i class="canh-la c1" aria-hidden="true" /><i class="canh-la c2" aria-hidden="true" /><i class="canh-la c3" aria-hidden="true" /><i class="canh-la c4" aria-hidden="true" />
       <span class="face back" :class="lopMatSau" aria-hidden="true"></span>
       <span class="face front" :class="{ chu: laChu }" aria-hidden="true">
         <template v-if="anh">
@@ -810,7 +811,7 @@ const label = computed(() => {
  */
 .front.chu { font-family: var(--font-display); font-weight: 800; color: var(--fg); line-height: 1; }
 .back {
-  overflow: hidden;
+  overflow: hidden; transform: translateZ(var(--day-la));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3),
     inset 0 0 0 2px rgba(255, 255, 255, .12);
 }
@@ -836,7 +837,7 @@ const label = computed(() => {
     radial-gradient(circle at 50% 58%, var(--accent-soft), transparent 62%),
     var(--card-face-up);
   border: 1.5px solid var(--card-face-up-line);
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(var(--day-la));   /* độ dày lá (global.css .canh-la) */
   box-shadow: var(--inner-light);
 }
 .card.done { cursor: default; }
