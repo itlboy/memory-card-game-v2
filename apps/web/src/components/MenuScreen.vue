@@ -718,12 +718,10 @@ const ICO3D = {
                  vành tiến độ"): xu màu bậc khắc biểu tượng biểu đồ + quầng sáng + vệt sáng lướt + vòng tiến độ tới bậc kế; chưa có điểm
                  thì xu xanh ngọc, vòng chia 3 đoạn Nhỏ/Vừa/Lớn. Tên bậc nhỏ cạnh điểm. -->
             <span class="vtn-hc" :class="tnNut.bac === null ? 'khoa' : `b${tnNut.bac}`" aria-hidden="true">
-              <svg class="vtn-vong" viewBox="0 0 46 46">
-                <template v-if="tnNut.bac !== null">
-                  <circle cx="23" cy="23" r="21" class="nen" />
-                  <circle cx="23" cy="23" r="21" class="chay" :stroke-dasharray="`${VONG * tnNut.pt / 100} ${VONG}`" />
-                </template>
-                <circle v-for="(d, i) in tnNut.nhom" v-else :key="i" cx="23" cy="23" r="21" :class="d ? 'du' : 'nen'"
+              <!-- Có bậc: KHÔNG vòng tiến độ (30.11.2026, chủ dự án: "vòng vàng quanh huy chương nhìn như lỗi… bỏ đi") — tiến độ tới bậc
+                   kế xem trong bảng Chỉ số. Chưa có điểm: vẫn 3 đoạn Nhỏ/Vừa/Lớn (cho biết còn bàn nào phải chơi). -->
+              <svg v-if="tnNut.bac === null" class="vtn-vong" viewBox="0 0 46 46">
+                <circle v-for="(d, i) in tnNut.nhom" :key="i" cx="23" cy="23" r="21" :class="d ? 'du' : 'nen'"
                   :stroke-dasharray="`${VONG / 3 - 6} ${VONG}`" :stroke-dashoffset="-(VONG / 3) * i - 3" />
               </svg>
               <!-- Có bậc: huy hiệu đúng hình bậc đó (29.11.2026, cùng bộ với bảng Chỉ số); chưa có: xu ngọc + biểu đồ như cũ -->
@@ -1392,7 +1390,6 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 .vtn-vong { position: absolute; inset: 0; transform: rotate(-90deg); }
 .vtn-vong circle { fill: none; stroke-width: 3.5; stroke-linecap: round; }
 .vtn-vong .nen { stroke: color-mix(in srgb, var(--muted) 18%, transparent); }
-.vtn-vong .chay { stroke: var(--h2); }
 .vtn-vong .du { stroke: #2fb57a; }
 .vtn-hc .xu { position: absolute; inset: 5px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; color: var(--hc);
   /* CÙNG CÔNG THỨC với huy chương trong bảng Chỉ số (sáng giữa, viền màu bậc) — bản cũ tô dần về --h3 nên xu nhỏ trông TỐI
