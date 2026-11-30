@@ -488,6 +488,7 @@ const cs: TuDien = {
   'chung.capNhatXong': 'Aktualizace hotova!',
   'chung.daCapNhatBan': 'Aktualizováno na verzi {v}',
   'chung.banSo': 'Verze {v}',
+  'chung.quaCapNhat': 'Dárek za aktualizaci · Verze {v}',
   'tb.kiemCapNhat': "Zkontrolovat aktualizace",
   'tb.dangKiem': "Kontroluji",
   'tb.moiNhat': "Aktuální",

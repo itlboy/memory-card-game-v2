@@ -479,6 +479,7 @@ const tr: TuDien = {
   'chung.capNhatXong': 'Güncelleme tamam!',
   'chung.daCapNhatBan': '{v} sürümüne güncellendi',
   'chung.banSo': 'Sürüm {v}',
+  'chung.quaCapNhat': 'Güncelleme hediyesi · Sürüm {v}',
   'tb.kiemCapNhat': "Güncellemeleri denetle",
   'tb.dangKiem': "Denetleniyor",
   'tb.moiNhat': "Güncel",

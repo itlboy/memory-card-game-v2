@@ -479,6 +479,7 @@ const id: TuDien = {
   'chung.capNhatXong': 'Pembaruan selesai!',
   'chung.daCapNhatBan': 'Diperbarui ke versi {v}',
   'chung.banSo': 'Versi {v}',
+  'chung.quaCapNhat': 'Hadiah pembaruan · Versi {v}',
   'tb.kiemCapNhat': "Cek pembaruan",
   'tb.dangKiem': "Memeriksa",
   'tb.moiNhat': "Sudah terbaru",

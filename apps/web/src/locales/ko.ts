@@ -476,6 +476,7 @@ const ko: TuDien = {
   'chung.capNhatXong': '업데이트 완료!',
   'chung.daCapNhatBan': '버전 {v}(으)로 업데이트했어요',
   'chung.banSo': '버전 {v}',
+  'chung.quaCapNhat': '업데이트 선물 · 버전 {v}',
   'tb.kiemCapNhat': "업데이트 확인",
   'tb.dangKiem': "확인 중",
   'tb.moiNhat': "최신 버전",

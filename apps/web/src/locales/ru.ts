@@ -495,6 +495,7 @@ const ru: TuDien = {
   'chung.capNhatXong': 'Обновление готово!',
   'chung.daCapNhatBan': 'Обновлено до версии {v}',
   'chung.banSo': 'Версия {v}',
+  'chung.quaCapNhat': 'Подарок за обновление · Версия {v}',
   'tb.kiemCapNhat': "Проверить обновления",
   'tb.dangKiem': "Проверка",
   'tb.moiNhat': "Последняя версия",

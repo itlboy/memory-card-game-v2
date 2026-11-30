@@ -4,6 +4,7 @@ import { t, napTuDien, ngonNgu } from './i18n';
 import { sfx } from './audio';
 import { suKien } from './phan-tich';
 import { loaiTrang, nhoTrang } from './appUrl';
+import { store } from './storage';
 
 /**
  * CẬP NHẬT NÓNG (OTA) — app gói nhận bản web mới KHÔNG cần qua duyệt store
@@ -159,11 +160,21 @@ function hienManPhu(pct: number, vaoBody = false): void {
     el = document.createElement('div');
     el.className = 'man-cap-nhat';
     el.setAttribute('role', 'status');
-    el.innerHTML = '<div class="mcn-the"><b class="mcn-chu"></b><span class="mcn-thanh"><i></i>'
-      + '<span class="mcn-vong" aria-hidden="true"><i></i><i></i></span>'
-      + '<span class="mcn-dom" aria-hidden="true"><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b></span>'
-      + '<span class="mcn-xong" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
-      + '</span><span class="mcn-pct"></span></div>';
+    /*
+     * LÀN CHUYỂN DỮ LIỆU (1.11, 30.11.2026, mockup duyệt https://claude.ai/artifact/NYMXuU3mzo2iefmuqAama8): icon mây →
+     * 4 lá bài nhỏ bay ngang (lật mặt, có bóng đổ) → icon điện thoại nhún. Xong: lá mờ, ✓ nảy GIỮA LÀN, thanh đầy xanh —
+     * chiều cao ô KHÔNG đổi (chủ dự án). Icon nét kiểu Lucide, không emoji.
+     */
+    const la = ['🐼', '🍓', '🚀', '⭐'].map((e, i) => `<span class="mcn-bong" style="--d:${i * 0.4}s"></span><span class="mcn-la" style="--d:${i * 0.4}s;--e:'${e}'"></span>`).join('');
+    el.innerHTML = '<div class="mcn-the"><b class="mcn-chu"></b>'
+      + '<div class="mcn-lan" aria-hidden="true">'
+      + '<span class="mcn-dau"><svg viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span>'
+      + la
+      + '<span class="mcn-vong"><i></i><i></i></span>'
+      + '<span class="mcn-dom"><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b></span>'
+      + '<span class="mcn-xong"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
+      + '<span class="mcn-cuoi"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></span>'
+      + '</div><span class="mcn-thanh"><i></i></span><span class="mcn-pct"></span></div>';
     el.querySelector('.mcn-chu')!.textContent = t('chung.dangCapNhat');
     // Chặn chạm xuyên xuống trang chủ (màn phủ là để KHÔNG dùng được gì khác)
     for (const ev of ['pointerdown', 'click', 'touchstart'] as const) el.addEventListener(ev, (e) => { e.stopPropagation(); e.preventDefault(); }, { passive: false });
@@ -263,8 +274,65 @@ export function baoVuaCapNhat(): void {
   let vua: { cach?: string; id?: string } | null = null, truoc: string | null = null;
   try { vua = JSON.parse(localStorage.getItem(VUA_AP_KEY) ?? 'null'); localStorage.removeItem(VUA_AP_KEY); } catch { vua = null; }
   try { truoc = localStorage.getItem(DA_CHAY_KEY); localStorage.setItem(DA_CHAY_KEY, __OTA_ID__); } catch { truoc = null; }
-  if (vua?.id === __OTA_ID__ && vua.cach === 'phu') { void noiTiepPhu(); return; }
-  if ((truoc !== null && truoc !== __OTA_ID__) || vua?.id === __OTA_ID__) khiHien(baoDaCapNhat);
+  if (vua?.id === __OTA_ID__ && vua.cach === 'phu') { void noiTiepPhu().then(() => thuongCapNhat(banCua(__OTA_ID__))); return; }
+  if ((truoc !== null && truoc !== __OTA_ID__) || vua?.id === __OTA_ID__) khiHien(() => { void baoDaCapNhat().then(() => thuongCapNhat(banCua(__OTA_ID__))); });
+}
+
+/*
+ * QUÀ CẬP NHẬT (1.11, 30.11.2026, mockup duyệt https://claude.ai/artifact/NYMXuU3mzo2iefmuqAama8; chủ dự án: "bản nào cũng
+ * thưởng"): cập nhật xong (OTA hoặc bản store mới) → nhận xu = hai số đầu của bản ghép lại: 1.10.x → 110, 1.11.x → 111.
+ * Mỗi BẢN (x.y.z) một lần — sổ `mm.quaCapNhat`; lần cài đầu (chưa từng chạy bản nào) không có quà. Xu cộng thẳng
+ * (không nhân Giờ vàng). Hộp "Quà cập nhật · Bản x.y.z  +N" nảy giữa màn, xu bay vào ô xu ở thanh trên.
+ */
+const QUA_KEY = 'mm.quaCapNhat';
+export const banCua = (otaId: string): string => otaId.split('-')[0] ?? '';
+/** 1.11.0 → 111 · 1.9.66 → 109 · 2.0.1 → 200. Không đọc được → 0 (không thưởng). */
+export function xuCuaBan(ban: string): number {
+  const [a, b] = ban.split('.').map(Number);
+  return Number.isInteger(a) && Number.isInteger(b) && /^\d+\.\d+\.\d+$/.test(ban) ? a! * 100 + b! : 0;
+}
+export function thuongCapNhat(ban: string, nhanh = false): number {
+  const n = xuCuaBan(ban);
+  if (!n || typeof document === 'undefined') return 0;
+  let da: string[] = [];
+  try { da = JSON.parse(localStorage.getItem(QUA_KEY) ?? '[]') as string[]; } catch { da = []; }
+  if (!Array.isArray(da)) da = [];
+  if (da.includes(ban)) return 0;
+  try { localStorage.setItem(QUA_KEY, JSON.stringify([...da, ban].slice(-50))); } catch { return 0; }   // không ghi được sổ → không phát (tránh nhận lặp)
+  let daCong = false;
+  const cong = (): void => {
+    if (daCong) return;
+    daCong = true;
+    store.addScore(n, false);
+    suKien('qua_cap_nhat', { ban, xu: n });
+  };
+  const it = nhanh || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const hop = document.createElement('div');
+  hop.className = 'qua-cap-nhat';
+  hop.setAttribute('role', 'status');
+  hop.innerHTML = '<small></small><strong><i class="qcn-xu" aria-hidden="true"></i><span></span></strong>';
+  hop.querySelector('small')!.textContent = t('chung.quaCapNhat', { v: ban });
+  hop.querySelector('strong span')!.textContent = `+${n}`;
+  document.body.appendChild(hop);
+  if (it) { cong(); setTimeout(() => hop.remove(), 1800); return n; }
+  setTimeout(() => {
+    const dich = document.querySelector<HTMLElement>('.xu-wrap .total');
+    const tu = hop.querySelector<HTMLElement>('.qcn-xu')?.getBoundingClientRect();
+    const den = dich?.getBoundingClientRect();
+    if (!tu || !den || den.width === 0) { cong(); return; }
+    for (let i = 0; i < 6; i++) {
+      const c = document.createElement('i');
+      c.className = 'qcn-bay';
+      c.style.left = `${tu.left + tu.width / 2 - 9}px`; c.style.top = `${tu.top + tu.height / 2 - 9}px`;
+      document.body.appendChild(c);
+      setTimeout(() => { c.style.left = `${den.left + 14}px`; c.style.top = `${den.top + den.height / 2 - 9}px`; c.style.opacity = '0'; }, 40 + i * 70);
+      setTimeout(() => c.remove(), 1000 + i * 70);
+    }
+    setTimeout(cong, 800);
+  }, 900);
+  setTimeout(cong, 2400);                // lưới an toàn: ô xu không có / hiệu ứng hỏng vẫn được cộng
+  setTimeout(() => hop.remove(), 2600);
+  return n;
 }
 function khiHien(f: () => void): void {
   if (document.visibilityState === 'visible') { f(); return; }

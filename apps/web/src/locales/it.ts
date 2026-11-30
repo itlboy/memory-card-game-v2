@@ -480,6 +480,7 @@ const it: TuDien = {
   'chung.capNhatXong': 'Aggiornamento completato!',
   'chung.daCapNhatBan': 'Aggiornato alla versione {v}',
   'chung.banSo': 'Versione {v}',
+  'chung.quaCapNhat': 'Regalo aggiornamento · Versione {v}',
   'tb.kiemCapNhat': "Cerca aggiornamenti",
   'tb.dangKiem': "Verifica in corso",
   'tb.moiNhat': "Aggiornato",

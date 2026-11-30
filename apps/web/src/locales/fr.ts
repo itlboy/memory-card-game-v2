@@ -482,6 +482,7 @@ const fr: TuDien = {
   'chung.capNhatXong': 'Mise à jour terminée !',
   'chung.daCapNhatBan': 'Mis à jour vers la version {v}',
   'chung.banSo': 'Version {v}',
+  'chung.quaCapNhat': 'Cadeau de mise à jour · Version {v}',
   'tb.kiemCapNhat': "Rechercher une mise à jour",
   'tb.dangKiem': "Vérification",
   'tb.moiNhat': "À jour",

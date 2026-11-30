@@ -491,6 +491,7 @@ const ro: TuDien = {
   'chung.capNhatXong': 'Actualizare încheiată!',
   'chung.daCapNhatBan': 'Actualizat la versiunea {v}',
   'chung.banSo': 'Versiunea {v}',
+  'chung.quaCapNhat': 'Cadou de actualizare · Versiunea {v}',
   'tb.kiemCapNhat': 'Caută actualizări',
   'tb.dangKiem': 'Se verifică',
   'tb.moiNhat': 'La zi',

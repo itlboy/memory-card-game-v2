@@ -483,6 +483,7 @@ const hu: TuDien = {
   'chung.capNhatXong': 'Frissítés kész!',
   'chung.daCapNhatBan': 'Frissítve erre: {v}',
   'chung.banSo': 'Verzió: {v}',
+  'chung.quaCapNhat': 'Frissítési ajándék · Verzió {v}',
   'tb.kiemCapNhat': "Frissítések keresése",
   'tb.dangKiem': "Keresés",
   'tb.moiNhat': "Naprakész",

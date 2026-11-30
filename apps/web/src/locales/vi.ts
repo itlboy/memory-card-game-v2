@@ -483,6 +483,7 @@ const vi = {
   'chung.capNhatXong': 'Cập nhật xong!',
   'chung.daCapNhatBan': 'Đã cập nhật bản {v}',
   'chung.banSo': 'Bản {v}',
+  'chung.quaCapNhat': 'Quà cập nhật · Bản {v}',
   'tb.kiemCapNhat': "Kiểm tra cập nhật",
   'tb.dangKiem': "Đang kiểm tra",
   'tb.moiNhat': "Mới nhất",

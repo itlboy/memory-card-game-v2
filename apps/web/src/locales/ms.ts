@@ -477,6 +477,7 @@ const ms: TuDien = {
   'chung.capNhatXong': 'Kemas kini selesai!',
   'chung.daCapNhatBan': 'Dikemas kini ke versi {v}',
   'chung.banSo': 'Versi {v}',
+  'chung.quaCapNhat': 'Hadiah kemas kini · Versi {v}',
   'tb.kiemCapNhat': "Semak kemas kini",
   'tb.dangKiem': "Menyemak",
   'tb.moiNhat': "Terkini",

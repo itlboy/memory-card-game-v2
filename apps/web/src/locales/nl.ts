@@ -478,6 +478,7 @@ const nl: TuDien = {
   'chung.capNhatXong': 'Bijgewerkt!',
   'chung.daCapNhatBan': 'Bijgewerkt naar versie {v}',
   'chung.banSo': 'Versie {v}',
+  'chung.quaCapNhat': 'Update-cadeau · Versie {v}',
   'tb.kiemCapNhat': "Zoek naar updates",
   'tb.dangKiem': "Controleren",
   'tb.moiNhat': "Up-to-date",

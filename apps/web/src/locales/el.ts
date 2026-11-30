@@ -480,6 +480,7 @@ const el: TuDien = {
   'chung.capNhatXong': 'Η ενημέρωση ολοκληρώθηκε!',
   'chung.daCapNhatBan': 'Ενημερώθηκε στην έκδοση {v}',
   'chung.banSo': 'Έκδοση {v}',
+  'chung.quaCapNhat': 'Δώρο ενημέρωσης · Έκδοση {v}',
   'tb.kiemCapNhat': "Έλεγχος ενημερώσεων",
   'tb.dangKiem': "Έλεγχος",
   'tb.moiNhat': "Ενημερωμένο",

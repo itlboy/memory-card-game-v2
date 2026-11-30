@@ -384,15 +384,43 @@ button {
 .mcn-pct { min-height: 1.25em; line-height: 1.25; font-family: var(--font-display); font-weight: 800; font-variant-numeric: tabular-nums; opacity: .8; }
 /* CẬP NHẬT XONG (mockup duyệt 17.11.2026, lib/ota.ts `baoXong`): thanh xanh → co thành dấu ✓ tròn
    nảy ra (thạch xanh), hai vòng sáng + đốm vàng; hàng thanh giãn cao để dấu ✓ không đè chữ. */
-/* Ô GIỮ NGUYÊN CHIỀU CAO (28.11.2026, chủ dự án: "ô báo cập nhật thay đổi chiều cao khi thành công"): hàng thanh luôn chiếm 46px —
-   lúc tải thanh 12px + lề 17px mỗi bên; xong thì lề về 0, thanh lên 46px. Tổng không đổi nên ô không nhảy. */
-.mcn-thanh { position: relative; margin-block: 17px; transition: height .35s cubic-bezier(.5, 0, .5, 1), margin .35s cubic-bezier(.5, 0, .5, 1), background-color .2s; }
-.mcn-thanh > i { transition: width .3s ease, background-color .3s, transform .3s cubic-bezier(.5, 0, .5, 1), opacity .2s .1s; }
+/* Ô GIỮ NGUYÊN CHIỀU CAO (28.11.2026, chủ dự án: "ô báo cập nhật thay đổi chiều cao khi thành công"). Từ 1.11 dấu ✓ nằm
+   GIỮA LÀN lá bài bay (cao cố định 56px), thanh luôn 12px — xong chỉ đầy + đổi xanh, không đổi kích thước gì. */
+.mcn-thanh { position: relative; transition: background-color .2s; }
+.mcn-thanh > i { transition: width .3s ease, background-color .3s; }
 .mcn-vong, .mcn-dom, .mcn-xong { display: none; }
 .man-cap-nhat.xanh .mcn-thanh > i { background: #46ad22; }
-.man-cap-nhat.xong .mcn-thanh { height: 46px; margin-block: 0; overflow: visible; background: transparent; }
-.man-cap-nhat.xong .mcn-thanh > i { transform: scaleX(0); opacity: 0; visibility: hidden; transition: transform .3s cubic-bezier(.5, 0, .5, 1), opacity .2s .1s, visibility 0s .35s; }
-.man-cap-nhat.xong :is(.mcn-vong, .mcn-dom, .mcn-xong) { display: block; position: absolute; left: 50%; top: 50%; }
+/* Làn lá bài bay (1.11, mockup duyệt 30.11.2026): mây → lá → điện thoại; xong thì ✓ ở GIỮA LÀN, ô không đổi cao */
+.mcn-lan { position: relative; width: 100%; height: 56px; display: flex; align-items: center; justify-content: space-between; direction: ltr; }
+.mcn-dau, .mcn-cuoi {
+  position: relative; z-index: 2; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--nhan-nen, #5b6cff); transition: opacity .3s;
+}
+.mcn-dau svg, .mcn-cuoi svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mcn-cuoi { animation: mcn-nhan 1.6s ease-in-out infinite; }
+.mcn-la {
+  position: absolute; z-index: 1; left: 34px; top: 50%; width: 16px; height: 23px; margin-top: -11.5px; border-radius: 4px;
+  transform-style: preserve-3d; opacity: 0; animation: mcn-bay 1.6s cubic-bezier(.45, .05, .55, .95) var(--d) infinite;
+}
+.mcn-la::before, .mcn-la::after { content: ''; position: absolute; inset: 0; border-radius: 4px; backface-visibility: hidden; }
+.mcn-la::before { border: 1px solid #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .25); background: radial-gradient(circle, #ffd23f 0 2px, transparent 2.5px), linear-gradient(160deg, #3a55d6, #1a2a8a); }
+.mcn-la::after { content: var(--e); background: #fff; border: 1px solid #e3e7f5; transform: rotateY(180deg); font-size: 10px; line-height: 21px; text-align: center; }
+.mcn-bong {
+  position: absolute; z-index: 0; left: 34px; top: 50%; width: 16px; height: 5px; margin-top: 12px; border-radius: 50%;
+  background: rgba(10, 14, 40, .28); filter: blur(1.5px); opacity: 0; animation: mcn-bong 1.6s cubic-bezier(.45, .05, .55, .95) var(--d) infinite;
+}
+[data-theme='dark'] .mcn-bong { background: rgba(0, 0, 0, .55); }
+@keyframes mcn-bay {
+  0% { left: 34px; opacity: 0; transform: rotateY(0) scale(.7); } 12% { opacity: 1; }
+  50% { transform: translateY(-10px) rotateY(180deg) scale(1); } 88% { opacity: 1; }
+  100% { left: calc(100% - 50px); opacity: 0; transform: rotateY(360deg) scale(.7); }
+}
+@keyframes mcn-bong { 0% { left: 34px; opacity: 0; transform: scaleX(.7); } 12% { opacity: 1; } 50% { opacity: .55; transform: scaleX(.55); } 88% { opacity: 1; } 100% { left: calc(100% - 50px); opacity: 0; transform: scaleX(.7); } }
+@keyframes mcn-nhan { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.1); } }
+.man-cap-nhat.xong :is(.mcn-la, .mcn-bong) { animation: none; opacity: 0; transition: opacity .25s; }
+.man-cap-nhat.xong .mcn-cuoi { animation: none; }
+.man-cap-nhat.xong .mcn-thanh > i { width: 100% !important; }
+.man-cap-nhat.xong :is(.mcn-vong, .mcn-dom, .mcn-xong) { display: block; position: absolute; left: 50%; top: 50%; z-index: 3; }
 .mcn-xong {
   width: 42px; height: 42px; margin: -21px 0 0 -21px; box-sizing: border-box; border-radius: 50%;
   background: linear-gradient(#7fdc4f 20%, #3fae2b); border: 2px solid #2d8a1e;
@@ -419,6 +447,8 @@ button {
 @keyframes mcn-doi { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) {
   .man-cap-nhat.xong :is(.mcn-vong, .mcn-dom) { display: none; }
+  :is(.mcn-la, .mcn-bong, .mcn-cuoi) { animation: none !important; }
+  .mcn-la { opacity: 1; left: calc(50% - 8px); }
   .man-cap-nhat.xong :is(.mcn-xong, .mcn-chu, .mcn-pct) { animation: none; }
   .mcn-thanh, .mcn-thanh > i { transition: none !important; }
 }
@@ -468,3 +498,15 @@ button {
   --font-body: 'Noto Naskh Arabic', 'Geeza Pro', 'Damascus', 'Segoe UI', system-ui, sans-serif;
   --font-display: 'Noto Naskh Arabic', 'Geeza Pro', 'Damascus', 'Segoe UI', system-ui, sans-serif;
 }
+
+/* QUÀ CẬP NHẬT (1.11, lib/ota.ts `thuongCapNhat`, mockup duyệt 30.11.2026): hộp nảy giữa màn + xu bay vào ô xu */
+.qua-cap-nhat {
+  position: fixed; z-index: 9001; left: 50%; top: 42%; translate: -50% -50%; display: grid; justify-items: center; gap: 4px;
+  padding: 14px 22px; border-radius: 20px; background: var(--panel-solid); color: var(--fg); box-shadow: var(--elev-3, 0 14px 30px rgba(0, 0, 0, .3));
+  white-space: nowrap; pointer-events: none; animation: mcn-bat .45s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+.qua-cap-nhat small { font: 700 13px/1.3 var(--font-body); opacity: .75; }
+.qua-cap-nhat strong { display: flex; align-items: center; gap: 8px; font: 900 30px/1.1 var(--font-display); color: #e8a200; font-variant-numeric: tabular-nums; }
+.qcn-xu, .qcn-bay { display: block; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe680, #f5b301 60%, #c98a00); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .15); }
+.qcn-xu { width: 28px; height: 28px; }
+.qcn-bay { position: fixed; z-index: 9002; pointer-events: none; transition: left .7s cubic-bezier(.5, 0, .3, 1), top .7s cubic-bezier(.6, -.3, .4, 1), opacity .2s .62s; }
