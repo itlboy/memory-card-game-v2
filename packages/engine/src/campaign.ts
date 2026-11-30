@@ -292,9 +292,9 @@ const DO_MAN: readonly (readonly [number, number | null, number, number, number?
   [34, null, 1, 0, 1],   //  7 · 12 thẻ · xao+dacBiet
   [70, null, 1, 0],   //  8 · 16 thẻ · trơn
   [52, null, 1, 0, 1],   //  9 · 16 thẻ · xao
-  [46, 4, 1, 0],   // 10 · 16 thẻ · mang
+  [55, 5, 1, 0],   // 10 · 16 thẻ · mang — 01.12: GA sau nới 29.11 vẫn thắng 2/7 lượt (trước đó 46s 4 tim)
   [45, null, 1, 0],   // 11 · 16 thẻ · dacBiet
-  [35, 4, 1, 0],   // 12 · 16 thẻ · xao+mang
+  [50, 6, 1, 0, 3],   // 12 · 16 thẻ · xao+mang — 01.12: GA 31%/lượt, cửa ải nhắm 50–60% (trước 35s 4 tim xáo 4)
   [85, null, 2, 0],   // 13 · 20 thẻ · trơn
   [55, null, 2, 0],   // 14 · 20 thẻ · xao
   [50, 4, 2, 0],   // 15 · 20 thẻ · mang
