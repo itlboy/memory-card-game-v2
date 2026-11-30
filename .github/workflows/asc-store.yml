@@ -1,7 +1,7 @@
 # ĐIỀN TRANG APP STORE từ CI — không cần file .p8 trên máy ai cả.
 #
 # Dùng chính bộ secret ASC_* mà mobile.yml dùng để đẩy TestFlight. Chạy tay:
-#   gh workflow run asc-store.yml --ref main            (chụp lại ảnh 15 ngôn ngữ)
+#   gh workflow run asc-store.yml --ref main            (chụp lại ảnh 28 ngôn ngữ)
 #   gh workflow run asc-store.yml --ref main -f chup_anh=false   (chỉ cập nhật chữ)
 # Nội dung lấy từ docs/store-listing.md (một nguồn duy nhất). Ảnh chụp từ bản web
 # Cloudflare đang chạy, nên deploy web trước rồi mới chạy cái này.
@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       chup_anh:
-        description: Chụp lại ảnh store cho 15 ngôn ngữ
+        description: Chụp lại ảnh store cho 28 ngôn ngữ
         type: boolean
         default: true
       nop_duyet:
@@ -22,7 +22,7 @@ on:
         type: boolean
         default: false
       chup_ipad:
-        description: Chụp ảnh iPad 13" (2064×2752) cho 15 ngôn ngữ
+        description: Chụp ảnh iPad 13" (2064×2752) cho 28 ngôn ngữ
         type: boolean
         default: true
       may_chu:
@@ -36,7 +36,47 @@ permissions:
   contents: read
 
 jobs:
+  # 28 ngôn ngữ (1.11, 30.11.2026) × iPhone + iPad ~ 4–5 giờ nếu chạy nối — chia 7 job song song, mỗi job 4 ngôn ngữ
+  chup:
+    if: inputs.chup_anh || inputs.chup_ipad
+    runs-on: macos-26
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        nhom: ["en vi es pt", "fr de ja ko", "zh ru id th", "it tr zh-TW nl", "sv pl cs ro", "hu el uk ar", "he ur hi ms"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Chụp ảnh iPhone (${{ matrix.nhom }})
+        if: inputs.chup_anh
+        env:
+          # Bộ v2 (màn thật trong khung máy + chữ quảng cáo) — CÙNG bộ với Google Play. 10 ảnh, iPhone 1290×2796.
+          KICHBAN: ${{ github.workspace }}/tools/chup-store-v2.mjs
+        run: |
+          for L in ${{ matrix.nhom }}; do
+            node tools/chup-store.mjs "${{ inputs.may_chu }}" "anh/$L" "$L"
+          done
+      - name: Chụp ảnh iPad 13" (${{ matrix.nhom }})
+        if: inputs.chup_ipad
+        env:
+          KICHBAN: ${{ github.workspace }}/tools/chup-store-v2.mjs
+        run: |
+          for L in ${{ matrix.nhom }}; do
+            KHUNG=ipad node tools/chup-store.mjs "${{ inputs.may_chu }}" "anh/$L-ipad" "$L"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: anh-store-${{ strategy.job-index }}
+          path: anh/
   dien:
+    needs: chup
+    if: always() && (needs.chup.result == 'success' || needs.chup.result == 'skipped')
     runs-on: macos-26
     timeout-minutes: 120
     steps:
@@ -47,30 +87,12 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Chụp ảnh store (15 ngôn ngữ)
-        if: inputs.chup_anh
-        env:
-          # Bộ v2 (màn thật trong khung máy + chữ quảng cáo) — CÙNG bộ với Google Play (09.11.2026:
-          # chủ dự án thấy ảnh iPhone vẫn là ảnh trần cũ). Ảnh iPhone 1290×2796 (màn app chụp ở cỡ iPhone 15 Pro Max 430×932, 28.11.2026), đủ 10 ảnh.
-          KICHBAN: ${{ github.workspace }}/tools/chup-store-v2.mjs
-        run: |
-          for L in en vi es pt fr de ja ko zh ru id th it tr zh-TW; do
-            node tools/chup-store.mjs "${{ inputs.may_chu }}" "anh/$L" "$L"
-          done
-      - name: Chụp ảnh iPad 13" (15 ngôn ngữ)
-        if: inputs.chup_ipad
-        env:
-          # Bộ v2 cho cả iPad (28.11.2026): kịch bản cũ chup-store-kichban.mjs viết cho giao diện cũ — hỏng ở nút "30 cards"
-          KICHBAN: ${{ github.workspace }}/tools/chup-store-v2.mjs
-        run: |
-          for L in en vi es pt fr de ja ko zh ru id th it tr zh-TW; do
-            KHUNG=ipad node tools/chup-store.mjs "${{ inputs.may_chu }}" "anh/$L-ipad" "$L"
-          done
-      - uses: actions/upload-artifact@v7
+      - uses: actions/download-artifact@v7
         if: inputs.chup_anh || inputs.chup_ipad
         with:
-          name: anh-store
-          path: anh/
+          pattern: anh-store-*
+          path: anh
+          merge-multiple: true
       - name: Điền App Store Connect
         env:
           KEY_B64: ${{ secrets.ASC_KEY_P8_BASE64 }}

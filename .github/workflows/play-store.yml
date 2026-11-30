@@ -2,7 +2,7 @@
 #
 # Dùng secret PLAY_SERVICE_ACCOUNT_JSON (service account có quyền "Quản lý trang
 # thông tin cửa hàng" trên Play Console). Chạy tay:
-#   gh workflow run play-store.yml --ref main                  (chụp lại ảnh 15 ngôn ngữ)
+#   gh workflow run play-store.yml --ref main                  (chụp lại ảnh 28 ngôn ngữ)
 #   gh workflow run play-store.yml --ref main -f chup_anh=false (chỉ cập nhật chữ)
 # Nội dung lấy từ docs/store-listing.md — CÙNG nguồn với App Store.
 #
@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       chup_anh:
-        description: Chụp lại ảnh store cho 15 ngôn ngữ
+        description: Chụp lại ảnh store cho 28 ngôn ngữ
         type: boolean
         default: true
       may_chu:
@@ -27,7 +27,42 @@ permissions:
   contents: read
 
 jobs:
+  # 28 ngôn ngữ (1.11): chia 7 job song song, mỗi job 4 ngôn ngữ — rồi một job gom ảnh + điền Play
+  chup:
+    if: inputs.chup_anh
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        nhom: ["en vi es pt", "fr de ja ko", "zh ru id th", "it tr zh-TW nl", "sv pl cs ro", "hu el uk ar", "he ur hi ms"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Font Nhật/Hàn/Trung/Thái + Ả Rập/Do Thái/Hindi/Urdu (Naskh)/Hy Lạp + emoji giao diện
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-core fonts-noto-color-emoji fonts-thai-tlwg >/dev/null
+      - name: Chụp ảnh Play (${{ matrix.nhom }}, khung Android)
+        env:
+          KHUNG: android
+          # Bộ v2: màn thật + chữ quảng cáo (tools/anh-store-chu.mjs); ra 10 ảnh, Play lấy 8 đầu
+          KICHBAN: ${{ github.workspace }}/tools/chup-store-v2.mjs
+          CHROME: /usr/bin/google-chrome
+        run: |
+          for L in ${{ matrix.nhom }}; do
+            node tools/chup-store.mjs "${{ inputs.may_chu }}" "anh/$L" "$L"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: anh-play-${{ strategy.job-index }}
+          path: anh/
   dien:
+    needs: chup
+    if: always() && (needs.chup.result == 'success' || needs.chup.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -38,25 +73,12 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Font cho chữ Nhật/Hàn/Trung/Thái + emoji giao diện
-        if: inputs.chup_anh
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji fonts-thai-tlwg >/dev/null
-      - name: Chụp ảnh Play (15 ngôn ngữ, khung Android)
-        if: inputs.chup_anh
-        env:
-          KHUNG: android
-          # Bộ v2: màn thật + chữ quảng cáo (tools/anh-store-chu.mjs); ra 10 ảnh (máy trọn, có cảnh 2 người), Play lấy 8 đầu
-          KICHBAN: ${{ github.workspace }}/tools/chup-store-v2.mjs
-          CHROME: /usr/bin/google-chrome
-        run: |
-          for L in en vi es pt fr de ja ko zh ru id th it tr zh-TW; do
-            node tools/chup-store.mjs "${{ inputs.may_chu }}" "anh/$L" "$L"
-          done
-      - uses: actions/upload-artifact@v7
+      - uses: actions/download-artifact@v7
         if: inputs.chup_anh
         with:
-          name: anh-play
-          path: anh/
+          pattern: anh-play-*
+          path: anh
+          merge-multiple: true
       - name: Điền Google Play
         env:
           SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
