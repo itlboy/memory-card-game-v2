@@ -350,7 +350,7 @@ const coNhan = (k: string, i: number): boolean =>
 .doan i:first-child { border-radius: 6px 0 0 6px; }
 .doan i:last-child { border-radius: 0 6px 6px 0; }
 .doan u { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--h2); }
-.doan s { position: absolute; top: -5px; width: 4px; height: 22px; margin-left: -2px; border-radius: 2px; background: var(--fg); box-shadow: 0 0 0 2px var(--panel-solid, #fff); }
+.doan s { position: absolute; top: -5px; width: 4px; height: 22px; margin-inline-start: -2px; border-radius: 2px; background: var(--fg); box-shadow: 0 0 0 2px var(--panel-solid, #fff); }
 .ten5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
 .ten5 span { font-size: 10.5px; font-weight: 800; line-height: 1.2; text-align: center; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ten5 span.day { color: var(--fg); font-weight: 900; }
@@ -413,8 +413,8 @@ const coNhan = (k: string, i: number): boolean =>
 .luyen::after { content: ""; position: absolute; top: -30%; bottom: -30%; left: -40%; width: 22%; transform: rotate(20deg); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent); animation: loe-nut 4.2s ease-in-out infinite; pointer-events: none; }
 @keyframes loe-nut { 0%, 65% { left: -40%; } 90%, 100% { left: 130%; } }
 .luyen .pl { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #2f8a17; background: radial-gradient(circle at 35% 30%, #fff, #e6f8da 70%); box-shadow: 0 2px 0 rgba(0, 0, 0, .15), inset 0 0 0 2px rgba(255, 255, 255, .8); }
-.luyen .pl svg { margin-left: 3px; }
-.luyen .ch { position: relative; flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.luyen .pl svg { margin-inline-start: 3px; }
+.luyen .ch { position: relative; flex: 1; min-width: 0; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .luyen .ban { position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 12px; font: 800 13px/1 var(--font-body); text-shadow: none; color: #2a6a12; background: rgba(255, 255, 255, .85); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .08); }
 .luyen .ban i { width: 14px; height: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; }
 .luyen .ban i b { background: #4fae2b; border-radius: 1.5px; }
@@ -456,7 +456,7 @@ const coNhan = (k: string, i: number): boolean =>
 /* Nút ? TRUNG TÍNH, nhỏ (27.11.2026, chủ dự án: vàng "nổi bật quá", "cho nhỏ hơn chút") — cùng kiểu thạch với nút đóng */
 .hoi-vung { position: absolute; top: 6px; left: calc(50% + 50px); z-index: 6; }
 .hoi-tam { width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; font: 800 13px/1 var(--font-display); color: var(--muted); }
-.giai-tam { position: absolute; top: calc(100% + 16px); right: -22px; width: min(260px, 74vw); box-sizing: border-box; display: grid; gap: 4px; padding: 11px 14px; text-align: left;
+.giai-tam { position: absolute; top: calc(100% + 16px); right: -22px; width: min(260px, 74vw); box-sizing: border-box; display: grid; gap: 4px; padding: 11px 14px; text-align: start;
   --nen: var(--panel-solid, #fff); --vien: color-mix(in srgb, #f0b400 70%, transparent); color: var(--fg);
   filter: drop-shadow(0 6px 12px rgba(10, 20, 60, .28)); font: 700 12.5px/1.45 var(--font-body); isolation: isolate; }
 .giai-tam b { font: 800 14px/1.2 var(--font-display); color: #c98a00; }

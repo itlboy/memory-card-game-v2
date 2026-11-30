@@ -32,7 +32,8 @@ const DAU_VIET = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹê
  * (á é ó ê ô ã ç…: "Memória" bị báo là tiếng Việt — agent dịch phát hiện). Chữ
  * Việt chỉ mang dấu sắc/huyền vẫn bị phép so "giống hệt bản tiếng Việt" bắt.
  */
-const DAU_VIET_RIENG = /[ăằắẳẵặảạầấẩẫậẻẽẹềếểễệỉĩịỏọồốổỗộơờớởỡợủũụưừứửữựỳỷỹỵđ]/i;
+// Bỏ "ă" (1.11): tiếng Rumani dùng ă (Câștigă, Mutări) — mọi chữ còn lại vẫn chỉ tiếng Việt có
+const DAU_VIET_RIENG = /[ằắẳẵặảạầấẩẫậẻẽẹềếểễệỉĩịỏọồốổỗộơờớởỡợủũụưừứửữựỳỷỹỵđ]/i;
 /** Cụm CỐ Ý giống nhau ở mọi ngôn ngữ: tên ngôn ngữ trong ô chọn, từ mượn. Tên app KHÔNG còn ở đây:
  *  bản English là "Flip Match" (chủ dự án chốt 12.10.2026). */
 const GIONG_NHAU = new Set(['Flip Match', 'Tiếng Việt', 'English', 'VI', 'EN', 'Menu', 'Online', 'GAME', 'OVER', 'GAME OVER', 'Combo',
@@ -200,7 +201,17 @@ const DONG_NGUYEN: Partial<Record<NgonNgu, readonly string[]>> = {
   en: ['Neon', 'Premium', '1 online'],   // tên skin (13.10.2026) + tab theme Premium (14.10.2026): tiếng Việt cũng gọi y vậy
   id: ['Solo', 'Normal', 'Level 2', 'Level 3', 'Bom', 'Neon', 'Premium', 'Bot', '1 online'],   // "Bom" trùng cả tiếng Việt lẫn Indonesia
   it: ['Auto', 'Menu', 'Account', 'Neon', 'Premium', 'offline', 'Bot', '1 online'],   // từ mượn thông dụng trong tiếng Ý (15.10.2026)
-  tr: ['Neon', 'Premium', 'Bot']   // 'Bot' = nút Người/Máy ở bước tên; 'solo' = chữ nhỏ dưới ô "1" (es/pt/fr viết y vậy)
+  tr: ['Neon', 'Premium', 'Bot'],   // 'Bot' = nút Người/Máy ở bước tên; 'solo' = chữ nhỏ dưới ô "1" (es/pt/fr viết y vậy)
+  nl: ['Auto', 'Solo', 'solo', 'Menu', 'Account', 'Online', 'online', 'Offline', 'offline', 'Premium', 'Bot', 'Lobby', 'Host', 'Later', 'OPEN', 'Records', 'Emoji', 'Avatar', 'Badge', 'App', 'Privacy', 'Extra emoji', 'Emoji & badges', '1 online', 'Level 2', 'Level 3', 'Team 1', 'Team 2', 'Bom', 'Neon'],
+  sv: ['Auto', 'Solo', 'solo', 'Online', 'online', 'Offline', 'offline', 'Premium', 'Bot', 'Lobby', 'Normal', 'Silver', 'Legend', 'Version', 'Vibration', 'Emoji', 'Avatar', 'App', 'Bomb', 'Boss', 'Wow!', 'Extra emoji', '1 online', 'Neon'],
+  pl: ['Auto', 'Menu', 'Premium', 'Solo', 'solo', 'Start', 'Boss', 'Stop', 'online', '1 online'],
+  cs: ['Auto', 'Premium', 'offline', 'Emoji', 'Boss', 'Avatar', '1 online'],
+  ro: ['Normal', 'Secret', 'Online', 'online', 'offline', '1 online', 'Premium', 'Bot', 'Avatar'],
+  hu: ['Premium', 'Online', 'online', 'Offline', 'offline', 'Emoji', '1 online'],
+  el: ['Premium', 'Online', 'online', '1 online', 'Emoji', 'Avatar', 'Android', 'iPhone / iPad'],
+  ms: ['Menu', 'Auto', 'Solo', 'solo', 'Premium', 'Bot', 'Emoji', 'iPhone / iPad', 'Android', 'Avatar', 'Platinum', '1 online'],
+  ar: ['Premium'],
+  he: ['Premium']   // tên gói giữ chữ Latin trong bản RTL
 };
 
 /** Mọi ngôn ngữ trừ tiếng Việt (bản gốc). */

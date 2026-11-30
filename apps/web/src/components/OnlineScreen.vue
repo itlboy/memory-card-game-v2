@@ -1749,7 +1749,7 @@ function openCfgWizard(): void {
 .rooms > li { flex-shrink: 0; }
 .room {
   width: 100%; display: flex; align-items: center; gap: 11px;
-  min-height: 64px; padding: 9px 11px; text-align: left;
+  min-height: 64px; padding: 9px 11px; text-align: start;
   border: 2px solid var(--line); border-radius: var(--r-md); background: var(--panel-soft);
   color: var(--fg); font: inherit;
 }
@@ -1818,7 +1818,7 @@ function openCfgWizard(): void {
    dưới màn. Nay biểu tượng nhỏ bên trái, tiêu đề + một dòng chữ bên phải, cao theo nội dung. */
 .empty {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; row-gap: 2px;
-  padding: 10px 14px; text-align: left;
+  padding: 10px 14px; text-align: start;
   border: 2px dashed var(--line-strong); border-radius: var(--r-md); background: var(--panel-soft);
 }
 .empty .art {
@@ -1929,7 +1929,7 @@ input:focus { outline: none; border-color: var(--accent); }
      sinh vòng lặp): máy 320×568 ô chỉ cao 68px, padding cố định 12px ăn hết chỗ
      của chú thích. */
   padding: clamp(4px, 1.5vh, 12px) 18px;
-  flex-direction: row; gap: 14px; text-align: left; align-items: center;
+  flex-direction: row; gap: 14px; text-align: start; align-items: center;
 }
 /* Màn entry (chọn Tạo phòng / Vào phòng): .options.loose là con trực tiếp của
    panel nên phải tự giãn, không thì 2 ô nổi trên với khoảng trống dưới */
@@ -1938,7 +1938,7 @@ input:focus { outline: none; border-color: var(--accent); }
 .options.loose > .option:not(.wide) {
   display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto;
   column-gap: 14px; row-gap: 2px; align-items: center; align-content: center;
-  justify-items: start; text-align: left;
+  justify-items: start; text-align: start;
 }
 .options.loose > .option:not(.wide) > .opt-icon { grid-row: span 2; }
 /* LUÔN 3 cột — cột app cố định 440px, không đổi theo breakpoint */
@@ -2000,10 +2000,10 @@ input:focus { outline: none; border-color: var(--accent); }
   font-family: var(--font-display); font-weight: 800; font-size: var(--text-sm); color: var(--muted);
 }
 /* Vạch màu bên trái CHỈ khi đội có từ 2 người — nhìn là biết ai chung đội với ai */
-.lobby-list li.vd-1, .lobby-list li.toi.vd-1 { border-left: 6px solid #ff8a3d; }
-.lobby-list li.vd-2, .lobby-list li.toi.vd-2 { border-left: 6px solid #3d9bff; }
-.lobby-list li.vd-3, .lobby-list li.toi.vd-3 { border-left: 6px solid #3fbf6b; }
-.lobby-list li.vd-4, .lobby-list li.toi.vd-4 { border-left: 6px solid #a66bff; }
+.lobby-list li.vd-1, .lobby-list li.toi.vd-1 { border-inline-start: 6px solid #ff8a3d; }
+.lobby-list li.vd-2, .lobby-list li.toi.vd-2 { border-inline-start: 6px solid #3d9bff; }
+.lobby-list li.vd-3, .lobby-list li.toi.vd-3 { border-inline-start: 6px solid #3fbf6b; }
+.lobby-list li.vd-4, .lobby-list li.toi.vd-4 { border-inline-start: 6px solid #a66bff; }
 .chip-doi {
   position: relative; flex: none; min-height: 30px; min-width: 0; padding: 0 9px;
   font-family: var(--font-display); font-weight: 800; font-size: var(--text-xs); white-space: nowrap;
@@ -2011,7 +2011,7 @@ input:focus { outline: none; border-color: var(--accent); }
 .chip-doi::after { content: ''; position: absolute; inset: -7px -2px; }
 .chip-doi { min-width: 66px; justify-content: center; }   /* "Đội 1" và "Đội 3" rộng bằng nhau → thẳng cột */
 /* Chấm màu đội trước chữ — nền thạch nuốt mất màu viền nên phải có dấu riêng */
-.chip-doi::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; background: var(--mau); }
+.chip-doi::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-inline-end: 5px; border-radius: 50%; background: var(--mau); }
 .chip-doi.d-1 { --mau: #ff8a3d; } .chip-doi.d-2 { --mau: #3d9bff; }
 .chip-doi.d-3 { --mau: #3fbf6b; } .chip-doi.d-4 { --mau: #a66bff; }
 .chip-doi:disabled { cursor: default; opacity: 1; }
@@ -2041,7 +2041,7 @@ input:focus { outline: none; border-color: var(--accent); }
 .nut-sua {
   position: relative; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
-  width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; margin-left: -2px;
+  width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; margin-inline-start: -2px;
   border: 0; border-radius: 8px; background: transparent; color: var(--muted);
 }
 /* Vùng chạm 44px mà KHÔNG phình cái nút — phình là hàng người chơi cao thêm và
@@ -2049,7 +2049,7 @@ input:focus { outline: none; border-color: var(--accent); }
 .nut-sua::after { content: ''; position: absolute; inset: -9px; }
 /* Tên của mình LÀ nút đổi tên (14.11.2026) — rộng theo chữ, bút nhỏ bên trong */
 .nut-sua.ten-toi {
-  width: auto; height: 32px; min-width: 0; max-width: 100%; margin-left: 0; padding: 0 8px; gap: 5px;
+  width: auto; height: 32px; min-width: 0; max-width: 100%; margin-inline-start: 0; padding: 0 8px; gap: 5px;
   color: var(--fg); font-size: inherit;
 }
 .nut-sua.ten-toi b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2141,7 +2141,7 @@ input:focus { outline: none; border-color: var(--accent); }
 .cho-chu.dang-thach { display: flex; align-items: center; gap: 6px; min-width: 0; color: #5a48d8; font-weight: 800; }
 :global([data-theme='dark'] .cho-chu.dang-thach) { color: #c4b9ff; }
 .dang-thach .dt-chu { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dt-vach { flex: none; width: 54px; height: 4px; border-radius: 4px; margin-left: auto; background: rgba(106, 92, 255, .2); overflow: hidden; }
+.dt-vach { flex: none; width: 54px; height: 4px; border-radius: 4px; margin-inline-start: auto; background: rgba(106, 92, 255, .2); overflow: hidden; }
 .dt-vach b { display: block; height: 100%; width: 100%; border-radius: 4px; background: #6a5cff; animation: dt-can linear forwards; }
 @keyframes dt-can { to { width: 0; } }
 @media (prefers-reduced-motion: reduce) { .dt-vach b { animation: none; } }
@@ -2257,7 +2257,7 @@ input:focus { outline: none; border-color: var(--accent); }
 .opt-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
 .opt-name { font-family: var(--font-display); font-weight: 800; font-size: var(--text-md); }
 .opt-hint {
-  margin-left: auto; font-size: var(--text-xs); color: var(--muted);
+  margin-inline-start: auto; font-size: var(--text-xs); color: var(--muted);
   font-variant-numeric: tabular-nums; white-space: nowrap;
   max-width: 45%; overflow: hidden; text-overflow: ellipsis;
 }
@@ -2307,7 +2307,7 @@ input:focus { outline: none; border-color: var(--accent); }
 .btn-primary .quay {
   display: inline-block;
   width: 16px; height: 16px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
   vertical-align: -2px;
   border: 2px solid rgb(255 255 255 / 35%);
   border-top-color: #fff;

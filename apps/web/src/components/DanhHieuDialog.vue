@@ -211,7 +211,7 @@ section h3 + .vach { margin: 0 2px 12px; }
 .muc { margin-top: 16px; }
 .gan { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
 .dong-gan {
-  width: 100%; display: flex; gap: 12px; align-items: center; padding: 9px 12px; border-radius: 16px; text-align: left;
+  width: 100%; display: flex; gap: 12px; align-items: center; padding: 9px 12px; border-radius: 16px; text-align: start;
   background: color-mix(in srgb, var(--fg) 5%, transparent); border: 2px solid color-mix(in srgb, var(--fg) 9%, transparent);
   color: var(--fg); font: inherit; cursor: pointer;
 }
@@ -251,7 +251,7 @@ section h3 + .vach { margin: 0 2px 12px; }
   margin-top: 10px; padding: 3px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
   background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--fg);
 }
-.tien { width: 100%; margin-top: 16px; text-align: left; font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tien { width: 100%; margin-top: 16px; text-align: start; font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .nut-di { width: 100%; margin-top: 18px; min-height: 52px; border-radius: 18px; font: 800 19px var(--font-display); }
 .khoa-theme, .da-co { margin-top: 16px !important; font-weight: 700; }
 .da-co { color: var(--ok-solid, #2f8a16) !important; }

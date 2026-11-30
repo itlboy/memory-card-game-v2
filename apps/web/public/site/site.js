@@ -16,7 +16,10 @@
     ['en', 'English'], ['es', 'Español'], ['pt', 'Português (Brasil)'], ['fr', 'Français'],
     ['de', 'Deutsch'], ['it', 'Italiano'], ['tr', 'Türkçe'], ['ja', '日本語'], ['ko', '한국어'],
     ['zh', '简体中文'], ['zh-TW', '繁體中文'], ['ru', 'Русский'],
-    ['id', 'Bahasa Indonesia'], ['th', 'ไทย'], ['vi', 'Tiếng Việt']
+    ['id', 'Bahasa Indonesia'], ['th', 'ไทย'],
+    ['nl', 'Nederlands'], ['sv', 'Svenska'], ['pl', 'Polski'], ['cs', 'Čeština'], ['ro', 'Română'],
+    ['hu', 'Magyar'], ['el', 'Ελληνικά'], ['uk', 'Українська'], ['ar', 'العربية'], ['he', 'עברית'],
+    ['ur', 'اردو'], ['hi', 'हिन्दी'], ['ms', 'Bahasa Melayu'], ['vi', 'Tiếng Việt']
   ];
   const IDS = LANGS.map((l) => l[0]);
 
@@ -44,7 +47,8 @@
       const tag = String(l).toLowerCase();
       // Trung PHỒN THỂ: Đài Loan / Hồng Kông / Macao / "Hant" — trước khi cắt về "zh"
       if (/^zh-(hant|tw|hk|mo)\b/.test(tag)) return 'zh-TW';
-      const ma = tag.split('-')[0];
+      const goc = tag.split('-')[0];
+      const ma = goc === 'iw' ? 'he' : goc === 'in' ? 'id' : goc;   // mã cũ: Do Thái "iw", Indonesia "in"
       if (IDS.includes(ma)) return ma;
     }
     return 'en';

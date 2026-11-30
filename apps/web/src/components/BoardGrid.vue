@@ -156,6 +156,8 @@ defineExpose({
 
 <style scoped>
 .board {
+  /* RTL (1.11): bàn thẻ GIỮ trái-sang-phải — online hai máy khác ngôn ngữ phải thấy cùng vị trí thẻ */
+  direction: ltr;
   /* --card-gap do useBoardFit đặt: cỡ bàn được tính với đúng khe hở này. */
   display: grid; gap: var(--card-gap, 8px); width: 100%; touch-action: manipulation;
   /* CHIỀU CAO DO KHUNG QUYẾT ĐỊNH, KHÔNG DO SỐ ĐO CỦA JS.

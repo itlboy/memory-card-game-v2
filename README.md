@@ -3,10 +3,10 @@
 Game rèn luyện trí nhớ chạy trên trình duyệt và trong app iOS + Android (Capacitor).
 Chơi một mình, nhiều người chung máy, đấu máy 5 mức, hoặc phòng online bằng mã 6 số — ván
 nhiều người (chung máy lẫn online) cho máy vào chơi cùng, tổng tối đa 4
-(có nói nhanh bằng 12 câu có sẵn); 12 theme lớn (~1.360 icon, tất cả miễn phí), 15 ngôn ngữ,
+(có nói nhanh bằng 12 câu có sẵn); 12 theme lớn (~1.360 icon, tất cả miễn phí), 28 ngôn ngữ (từ 1.11; 3 viết phải-sang-trái),
 tài khoản Google/Apple, 93 danh hiệu, hiệu ứng thắng/thua/hoà có thú tự vẽ (gấu trúc · sư tử · chuột) + tiếng + rung.
 Giao diện Kẹo 3D nổi khối, chế độ sáng / tối (tự theo máy).
-Trang công khai (giới thiệu, có gì mới, hỗ trợ, quyền riêng tư) 15 ngôn ngữ, dựng sẵn cho SEO.
+Trang công khai (giới thiệu, có gì mới, hỗ trợ, quyền riêng tư) 28 ngôn ngữ, dựng sẵn cho SEO.
 
 **Bản đồ tài liệu: [`docs/ban-do.md`](docs/ban-do.md)** — mọi con số/địa chỉ công khai, nguồn
 gốc trong code và mọi chỗ nhắc lại; đổi một thứ thì theo bản đồ đổi cho đồng nhất.

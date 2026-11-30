@@ -665,7 +665,7 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
   </header>
   <!-- BẢNG CHỌN NGÔN NGỮ (17.10.2026, chủ dự án: <select> gốc mở danh sách hệ điều hành "dài quá";
        bản đổi ruột menu thì "ẩn menu dưới không hợp lý" + ô hẹp vỡ chữ). Hộp RIÊNG nổi giữa cột,
-       menu vẫn mở phía sau. Lưới 3×5 = đúng 15 ngôn ngữ, tròn hàng, không cuộn. Tên viết bằng CHÍNH
+       menu vẫn mở phía sau. Lưới 4×7 = đúng 28 ngôn ngữ (1.11), tròn hàng, không cuộn. Tên viết bằng CHÍNH
        ngôn ngữ đó; KHÔNG cờ (cờ Đài Loan cho zh-TW bị luật 4+ cấm). Teleport vào #app: header có
        backdrop-filter nên `fixed` bên trong bị nhốt theo header. role=dialog + aria-modal để cập
        nhật nóng không tải lại giữa lúc đang chọn (lib/ota.ts). -->
@@ -732,7 +732,7 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
    xanh mỗi 1 giây. Phép đo ẩn tên (doTen) trừ sẵn DEN_RONG cho nó; tên bị ẩn thì
    chấm đứng cạnh logo, vẫn thấy. */
 .den-debug {
-  flex: 0 0 auto; width: 10px; height: 10px; margin-left: -3px; border-radius: 50%;
+  flex: 0 0 auto; width: 10px; height: 10px; margin-inline-start: -3px; border-radius: 50%;
   border: 1.5px solid #fff; background: #ffcc00; box-sizing: border-box;
   animation: den-debug 2s steps(1, end) infinite;
 }
@@ -750,7 +750,7 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
    hơn là huy hiệu điểm phải gọn lại (xem numShort). */
 .an-ten .name { position: absolute; visibility: hidden; pointer-events: none; }
 /* Chật: mỗi từ một dòng ("Flip / Match"), cỡ do doTen() đặt — xem HAI_DONG_TRAN */
-.hai-dong .name { white-space: normal; width: min-content; line-height: 1; text-align: left; }
+.hai-dong .name { white-space: normal; width: min-content; line-height: 1; text-align: start; }
 .name {
   flex-shrink: 0;
   font-size: calc(1em * var(--ten-co, 1));   /* thu cả chữ đều tay — không cắt chữ nào */
@@ -810,7 +810,7 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
 }
 .nhan-gv svg { flex: none; color: #7a3a00; }
 .hg {
-  display: inline-flex; align-items: center; gap: 2px; margin-left: 1px; padding: 1px 6px 1px 4px;
+  display: inline-flex; align-items: center; gap: 2px; margin-inline-start: 1px; padding: 1px 6px 1px 4px;
   border-radius: var(--r-full); background: #fff1c7; color: #8a5a00;
   font: 800 12px var(--font-display); font-variant-numeric: tabular-nums;
 }
@@ -897,7 +897,7 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
 .menu-btn.in { border-color: var(--accent); }
 /* Thả xuống dưới nút, canh phải; z trên bàn thẻ và dưới hộp thoại (20) */
 .menu {
-  position: absolute; top: calc(100% + 6px); right: 0; z-index: 15;
+  position: absolute; top: calc(100% + 6px); inset-inline-end: 0; z-index: 15;
   min-width: 200px; padding: 6px; border-radius: 14px;
   background: var(--panel-solid); border: 1px solid var(--line);
   box-shadow: 0 14px 40px rgba(0, 0, 0, .28);
@@ -906,7 +906,7 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
 .item {
   display: flex; align-items: center; gap: 10px;
   min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px;
-  background: none; color: var(--fg); font: inherit; font-weight: 700; text-align: left;
+  background: none; color: var(--fg); font: inherit; font-weight: 700; text-align: start;
   cursor: pointer; white-space: nowrap;
 }
 .menu { min-width: 236px; }
@@ -942,12 +942,12 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
    trắng; dòng cài đặt có công tắc/nấc giữ nền phẳng — chính công tắc/nấc đã nổi khối. */
 .item.thach { border-radius: 14px; margin: 2px 0 6px; }
 .ba-ht { flex: none !important; display: inline-flex; }
-.ba-ht i { width: 26px; height: 26px; margin-left: -7px; border-radius: 50%; background: #1a1a4a center / 118% no-repeat; box-shadow: 0 0 0 2px var(--panel-solid, #fff); }
+.ba-ht i { width: 26px; height: 26px; margin-inline-start: -7px; border-radius: 50%; background: #1a1a4a center / 118% no-repeat; box-shadow: 0 0 0 2px var(--panel-solid, #fff); }
 .ba-ht i.th { background: var(--ht-sao-tho) center / 120% no-repeat, linear-gradient(#030719, #153a8c); }
 .ba-ht i.ad { background: var(--ht-anh-dao); background-size: 64%, cover; background-position: center; background-repeat: no-repeat; }
-.item.nut-nen { width: 100%; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; }
+.item.nut-nen { width: 100%; border: 0; background: none; color: inherit; cursor: pointer; text-align: start; }
 .vm-nho { flex: none; color: #d99a00; }
-.kiem-cn .kq-cn { margin-left: auto; font-size: 12px; font-weight: 700; opacity: .7; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kiem-cn .kq-cn { margin-inline-start: auto; font-size: 12px; font-weight: 700; opacity: .7; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .kiem-cn .kq-cn.moiNhat { color: #15803d; opacity: 1; }
 .kiem-cn .cham { display: inline-flex; gap: 3px; }
 .kiem-cn .cham i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: cham-nhay 1s ease-in-out infinite; }
@@ -983,10 +983,10 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
   border: 1px solid var(--line); border-radius: 50%; background: var(--panel-soft); color: var(--fg); cursor: pointer;
 }
 .nn-dong::after { content: ''; position: absolute; inset: -4px; }
-.bang-nn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bang-nn { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .o-nn {
   min-height: 46px; padding: 3px 4px; border: 1px solid var(--line); border-radius: 14px;
-  background: var(--panel-soft); color: var(--fg); font: inherit; font-size: 14px; font-weight: 800;
+  background: var(--panel-soft); color: var(--fg); font: inherit; font-size: 13px; font-weight: 800;
   /* chỉ xuống dòng ở KHOẢNG TRẮNG — bẻ giữa từ ra "Françai-s" (đã chụp thấy) */
   line-height: 1.15; text-align: center; overflow-wrap: normal; word-break: keep-all; hyphens: none; cursor: pointer;
 }
@@ -1064,7 +1064,7 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
 .nut-cn { position: relative; }
 .nut-cn.dang svg { animation: cn-quay .8s linear infinite; }
 .bong-cn {
-  position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 2; display: inline-flex; align-items: center; gap: 5px;
+  position: absolute; inset-inline-end: 0; bottom: calc(100% + 8px); z-index: 2; display: inline-flex; align-items: center; gap: 5px;
   width: max-content; max-width: 250px; padding: 7px 11px; border-radius: 12px; white-space: normal;
   background: #1d2a5a; color: #fff; font-size: 13px; font-weight: 800; line-height: 1.25; box-shadow: 0 6px 16px rgba(0, 0, 0, .25);
   pointer-events: none; animation: bong-hien .18s ease-out;
@@ -1088,6 +1088,6 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
   .nut-cn.dang svg { animation: none; }
   .cd-vao-enter-active, .cd-vao-leave-active, .cd-ra-enter-active, .cd-ra-leave-active { transition: none; }
 }
-.kq-ban { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.kq-ban { margin-inline-start: auto; font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .item:disabled { opacity: .6; cursor: default; }
 </style>

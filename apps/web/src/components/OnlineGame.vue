@@ -628,9 +628,9 @@ function thanhVienCua(id: string): { mat?: string; anh?: string; ten: string } |
 }
 .turn-banner.hurt b { color: var(--bad); }
 @keyframes hp-shake {
-  0%, 100% { margin-left: 0; }
-  25% { margin-left: -5px; }
-  60% { margin-left: 4px; }
+  0%, 100% { margin-inline-start: 0; }
+  25% { margin-inline-start: -5px; }
+  60% { margin-inline-start: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .turn-banner.hurt { animation: none; } }
 .turn-banner b { color: var(--accent); }

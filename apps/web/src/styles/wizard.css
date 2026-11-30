@@ -105,7 +105,7 @@
    .option đẩy cụm icon+chữ vào giữa nên icon mỗi ô lệch một chỗ tuỳ độ dài chữ
    (đo được 20px đến 57px giữa các chế độ) — nhìn như xếp so le. */
 .option.wide {
-  flex-direction: row; text-align: left; gap: 14px;
+  flex-direction: row; text-align: start; gap: 14px;
   justify-content: flex-start;
 }
 .option.wide .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
@@ -184,7 +184,7 @@ section.panel { will-change: opacity; }
 .nh-o small { font-size: clamp(11px, min(14cqw, 20cqh), 14px); font-weight: 700; letter-spacing: .2px; }
 .nh-dong {
   flex: none; min-height: 46px; height: 48px; width: 100%;
-  display: flex; align-items: center; gap: 10px; padding: 0 14px; text-align: left;
+  display: flex; align-items: center; gap: 10px; padding: 0 14px; text-align: start;
   font: inherit; color: var(--fg); cursor: pointer;
 }
 .nh-dong.nh-ten { flex-basis: 48px; max-height: 56px; }
@@ -192,8 +192,8 @@ section.panel { will-change: opacity; }
 .nh-chu strong { font-family: var(--font-display); font-weight: 800; font-size: var(--text-md, 16px); }
 .nh-chu small { font-size: var(--text-xs, 13px); font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nh-hinh { flex: none; display: flex; }
-.nh-hinh img { width: 26px; height: 26px; margin-left: -6px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .2)); }
-.nh-hinh img:first-child { margin-left: 0; }
+.nh-hinh img { width: 26px; height: 26px; margin-inline-start: -6px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .2)); }
+.nh-hinh img:first-child { margin-inline-start: 0; }
 .nh-mui { flex: none; color: var(--muted); }
 .nh-sua { flex: none; font-family: var(--font-display); font-weight: 800; color: var(--accent); }
 
@@ -225,6 +225,6 @@ section.panel { will-change: opacity; }
 /* Dòng Bộ thẻ / Luật bàn GỌN MỘT HÀNG (28.11.2026, chủ dự án: "phần chọn theme cũng cho nhỏ lại"): nhãn trái, tóm tắt phải. */
 .nh-dong .nh-chu { flex-direction: row; align-items: baseline; gap: 8px; }
 .nh-dong .nh-chu strong { flex: none; }
-.nh-dong .nh-chu small { flex: 1; min-width: 0; text-align: right; }
+.nh-dong .nh-chu small { flex: 1; min-width: 0; text-align: end; }
 .nh-dong .nh-hinh img { width: 22px; height: 22px; }
 .nh-dong .opt-ico { width: 24px; height: 24px; }

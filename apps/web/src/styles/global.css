@@ -252,7 +252,7 @@ button {
   flex: 1 1 130px; min-height: 44px;
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
   padding: var(--sp-2) var(--sp-3);
-  text-align: left;
+  text-align: start;
   border: 2px solid var(--line);
   border-radius: var(--r-md);
   background: var(--panel-soft);
@@ -456,3 +456,15 @@ button {
    bằng phần ô thò ra ngoài mặt để ô không dính mép chip và tên. */
 .pchip .vong-mau, .player .vong-mau, .turn-chip .vong-mau, .mini .vong-mau { margin-inline: .2em; }
 .pchip .vong-mau::before, .player .vong-mau::before, .turn-chip .vong-mau::before, .mini .vong-mau::before { width: 1.5em; height: 1.5em; border-radius: 26%; }
+
+/* RTL (1.11, ar/he/ur): icon CHỈ HƯỚNG lật gương (‹ › ← → của Lucide). Icon không chỉ hướng giữ nguyên. */
+[dir='rtl'] .lucide-chevron-left, [dir='rtl'] .lucide-chevron-right,
+[dir='rtl'] .lucide-chevrons-left, [dir='rtl'] .lucide-chevrons-right,
+[dir='rtl'] .lucide-arrow-left, [dir='rtl'] .lucide-arrow-right,
+[dir='rtl'] .lucide-undo-2, [dir='rtl'] .lucide-log-out { transform: scaleX(-1); }
+/* Urdu (1.11): chữ Nastaliq (mặc định của máy) cao gấp rưỡi — dòng trong viên/nút đè nhau (chụp soát 30.11.2026).
+   Giao diện dùng kiểu Naskh gọn hơn, máy nào cũng có; vẫn là chữ Urdu, chỉ khác nét. */
+:root:lang(ur), :root:lang(ur-PK), :root[data-skin]:lang(ur), :root[data-skin]:lang(ur-PK) {
+  --font-body: 'Noto Naskh Arabic', 'Geeza Pro', 'Damascus', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Noto Naskh Arabic', 'Geeza Pro', 'Damascus', 'Segoe UI', system-ui, sans-serif;
+}

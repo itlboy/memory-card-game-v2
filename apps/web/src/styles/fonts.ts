@@ -14,6 +14,11 @@ import '@fontsource/baloo-2/vietnamese-700.css';
 import '@fontsource/baloo-2/latin-800.css';
 import '@fontsource/baloo-2/latin-ext-800.css';
 import '@fontsource/baloo-2/vietnamese-800.css';
+// Hindi (1.11, 30.11.2026): Baloo 2 vốn là font Devanagari — unicode-range nên chỉ tải khi có chữ Hindi.
+// Ả Rập · Do Thái · Urdu (Nastaliq) · Hy Lạp: dùng font hệ thống của iOS/Android (không nhét font lớn vào gói OTA).
+import '@fontsource/baloo-2/devanagari-600.css';
+import '@fontsource/baloo-2/devanagari-700.css';
+import '@fontsource/baloo-2/devanagari-800.css';
 import '@fontsource/nunito/latin-400.css';
 import '@fontsource/nunito/latin-ext-400.css';
 import '@fontsource/nunito/vietnamese-400.css';

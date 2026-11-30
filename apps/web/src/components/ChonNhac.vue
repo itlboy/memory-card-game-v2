@@ -92,7 +92,7 @@ function chon(b: 'off' | 'nn' | BaiNhac): void {
 .cn-ds { display: flex; flex-direction: column; gap: 10px; }
 .cn-tren { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .cn-luoi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px 8px; }
-.dong { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 50px; padding: 6px 9px 6px 7px; border-radius: 16px; color: inherit; cursor: pointer; text-align: left; }
+.dong { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 50px; padding: 6px 9px 6px 7px; border-radius: 16px; color: inherit; cursor: pointer; text-align: start; }
 .dong b { flex: 1; min-width: 0; font: 800 14.5px/1.2 var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Ô bài: biểu tượng trên, tên dưới (tối đa hai dòng), vương miện góc phải, dấu ✓ góc trái — y cách xếp của ô hình nền */
 .o-bai { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 92px; padding: 11px 5px 8px; border-radius: 16px; color: inherit; cursor: pointer; text-align: center; }

@@ -164,7 +164,7 @@
 .fx-thang.fx-vang-khoi { filter: drop-shadow(0 6px 0 #7a4b00) drop-shadow(0 0 40px rgba(255, 215, 106, .85)); }
 .fx-vuong-mien {
   /* Vương miện cắm lên ĐẦU GẤU TRÚC (thú nay đứng trên chữ) */
-  position: absolute; left: 50%; top: -38%; width: 80px; margin-left: -40px; text-align: center;
+  position: absolute; left: 50%; top: -38%; width: 80px; margin-inline-start: -40px; text-align: center;
   font-size: 56px; line-height: 1; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .45));
   animation: fx-mien-roi .7s .45s cubic-bezier(.5, 0, .7, 1) both;
 }

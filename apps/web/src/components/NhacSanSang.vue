@@ -60,7 +60,7 @@ const ten = (): string => (props.chua.length === 1 ? tenNguoi(props.chua[0]!) : 
 .nhac-mat { font-size: 24px; width: 30px; display: grid; place-items: center; }
 .nhac-mat :deep(img) { width: 30px; height: 30px; border-radius: 50%; }
 .nhac-ng b { font-family: var(--font-display); font-size: 17px; }
-.nhac-ng small { margin-left: auto; font-weight: 800; font-size: 12.5px; color: #8a4a00; }
+.nhac-ng small { margin-inline-start: auto; font-weight: 800; font-size: 12.5px; color: #8a4a00; }
 .nhac-hang { display: flex; gap: 10px; margin-top: 2px; }
 .nhac-nut { flex: 1; min-height: 52px; font: 800 18px var(--font-display); border-radius: 18px; }
 .nhac-ghi { margin: 0; text-align: center; font-size: 12.5px; color: var(--muted); }

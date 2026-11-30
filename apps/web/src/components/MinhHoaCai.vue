@@ -113,7 +113,7 @@ const nutCai = computed(() => nhan('cai.a4', /class="xanh-chu">([^<]*)</));
 @keyframes dap { 50% { box-shadow: 0 0 0 5px rgba(10, 132, 255, .35); } }
 
 /* Ngón tay 👆: đầu ngón ở GIỮA mép trên ảnh → đặt `top` = điểm chạm */
-.tay { position: absolute; width: 40px; height: 40px; margin-left: -20px; pointer-events: none; animation: cham 1.4s ease-in-out infinite; }
+.tay { position: absolute; width: 40px; height: 40px; margin-inline-start: -20px; pointer-events: none; animation: cham 1.4s ease-in-out infinite; }
 @keyframes cham { 0%, 100% { transform: translateY(6px); } 45% { transform: translateY(0) scale(.92); } }
 
 /* —— iOS —— */
@@ -149,7 +149,7 @@ const nutCai = computed(() => nhan('cai.a4', /class="xanh-chu">([^<]*)</));
 
 /* —— Android (Chrome) —— */
 .ad-thanh { position: absolute; left: 0; right: 0; top: 0; height: 50px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; background: #fff; }
-.ad-thanh .dc { text-align: left; background: #eef0f4; border-radius: 20px; color: #444; }
+.ad-thanh .dc { text-align: start; background: #eef0f4; border-radius: 20px; color: #444; }
 .ba-cham-doc { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; font-size: 20px; font-weight: 700; color: #444; }
 .tay-a2 { left: calc(100% - 23px); top: 42px; }
 .ad-menu { position: absolute; right: 6px; top: 8px; width: 72%; padding: 4px 0; border-radius: 10px; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); }

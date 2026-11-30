@@ -1,8 +1,8 @@
 # Store listing — Flip Match (Lật Thẻ)
 
-Bản chép-dán cho App Store Connect và Google Play Console — 15 ngôn ngữ, ngôn ngữ chính
+Bản chép-dán cho App Store Connect và Google Play Console — 28 ngôn ngữ, ngôn ngữ chính
 English (U.S.); App Store có thêm 2 bản địa phương `en-GB` (English (U.K.)) và `es-MX` (Español (México)), Google Play không dùng (30.11.2026). `tools/asc-store.mjs` và `tools/play-store.mjs` đọc thẳng file này. Con số
-trong mô tả (75 màn, 15 ngôn ngữ, …; bộ hình KHÔNG ghi số — "rất nhiều theme, icon 3D đẹp", chủ dự án 04.11.2026) theo [`ban-do.md`](ban-do.md). Số ký tự đã đếm (giới hạn ghi trong ngoặc);
+trong mô tả (75 màn, 28 ngôn ngữ, …; bộ hình KHÔNG ghi số — "rất nhiều theme, icon 3D đẹp", chủ dự án 04.11.2026) theo [`ban-do.md`](ban-do.md). Số ký tự đã đếm (giới hạn ghi trong ngoặc);
 sửa nội dung thì chạy `python3 tools/dem-ky-tu-store.py` để soát lại.
 
 Đổi luật chơi hay thêm tính năng thì sửa cả file này — cùng lý do với
@@ -101,7 +101,7 @@ MAKE THE BOARD YOURS
 • Glossy 3D candy look with light and dark mode
 
 KEEP COMING BACK
-• 100+ achievements to unlock
+• 200+ achievements to unlock
 • Records for every board size
 • Optional Sign in with Apple or Google to sync progress across devices and climb the leaderboard
 
@@ -110,7 +110,7 @@ MADE TO FEEL GOOD
 • Pause anytime — the clock stops and the board hides until you're back
 • Satisfying win effects and sounds
 • Works offline — no connection needed for solo, bot or same-device games
-• 15 languages
+• 28 languages
 • No ads. No in-app purchases.
 
 GREAT FOR
@@ -178,7 +178,7 @@ BÀN CHƠI CỦA RIÊNG BẠN
 • Giao diện kẹo 3D bóng bẩy, có chế độ sáng và tối
 
 MUỐN CHƠI MÃI
-• Hơn 100 danh hiệu để chinh phục
+• Hơn 200 danh hiệu để chinh phục
 • Kỷ lục riêng cho từng cỡ bàn
 • Đăng nhập Apple hoặc Google (tuỳ chọn) để đồng bộ giữa các máy và lên bảng xếp hạng
 
@@ -187,7 +187,7 @@ CHƠI LÀ SƯỚNG
 • Tạm dừng bất cứ lúc nào — đồng hồ đứng, bàn được che cho tới khi bạn quay lại
 • Hiệu ứng và âm thanh thắng ván đã tai đã mắt
 • Chơi không cần mạng — một mình, đấu máy, chung máy đều chạy offline
-• 15 ngôn ngữ
+• 28 ngôn ngữ
 • Không quảng cáo. Không mua trong app.
 
 PHÙ HỢP CHO
@@ -260,7 +260,7 @@ UN TABLERO A TU MEDIDA
 • Estilo dulce en 3D con modo claro y oscuro
 
 SIEMPRE HAY UN MOTIVO PARA VOLVER
-• Más de 100 logros por desbloquear
+• Más de 200 logros por desbloquear
 • Récords para cada tamaño de tablero
 • Inicia sesión con Apple o Google (opcional) para sincronizar tu progreso entre dispositivos y subir en la clasificación
 
@@ -269,7 +269,7 @@ HECHO PARA DISFRUTAR
 • Pausa cuando quieras: el reloj se detiene y el tablero se oculta hasta que vuelvas
 • Efectos y sonidos de victoria muy satisfactorios
 • Funciona sin conexión: no necesitas internet para jugar solo, contra el bot o en el mismo dispositivo
-• 15 idiomas
+• 28 idiomas
 • Sin anuncios. Sin compras dentro de la app.
 
 IDEAL PARA
@@ -337,7 +337,7 @@ UM TABULEIRO DO SEU JEITO
 • Visual doce em 3D com modo claro e escuro
 
 SEMPRE TEM MOTIVO PARA VOLTAR
-• Mais de 100 conquistas para desbloquear
+• Mais de 200 conquistas para desbloquear
 • Recordes para cada tamanho de tabuleiro
 • Entre com Apple ou Google (opcional) para sincronizar o progresso entre aparelhos e subir no ranking
 
@@ -346,7 +346,7 @@ FEITO PARA SER GOSTOSO DE JOGAR
 • Pause quando quiser — o relógio para e o tabuleiro fica escondido até você voltar
 • Efeitos e sons de vitória caprichados
 • Funciona offline — sem internet para jogar sozinho, contra o bot ou no mesmo aparelho
-• 15 idiomas
+• 28 idiomas
 • Sem anúncios. Sem compras no app.
 
 PERFEITO PARA
@@ -414,7 +414,7 @@ UN PLATEAU À VOTRE IMAGE
 • Style bonbon en 3D avec mode clair et sombre
 
 TOUJOURS UNE RAISON DE REVENIR
-• Plus de 100 succès à débloquer
+• Plus de 200 succès à débloquer
 • Des records pour chaque taille de plateau
 • Connexion avec Apple ou Google (facultative) pour synchroniser votre progression entre appareils et grimper au classement
 
@@ -423,7 +423,7 @@ UN VRAI PLAISIR À JOUER
 • Pause à tout moment — le chrono s'arrête et le plateau se cache jusqu'à votre retour
 • Des effets et des sons de victoire jubilatoires
 • Fonctionne hors ligne — pas besoin de connexion en solo, contre le bot ou sur le même appareil
-• 15 langues
+• 28 langues
 • Sans pub. Sans achats intégrés.
 
 IDÉAL POUR
@@ -496,7 +496,7 @@ DEIN SPIELFELD, DEINE REGELN
 • Glänzender 3D-Bonbon-Look mit hellem und dunklem Modus
 
 IMMER WIEDER GERN
-• Über 100 Erfolge zum Freischalten
+• Über 200 Erfolge zum Freischalten
 • Rekorde für jede Spielfeldgröße
 • Optional mit Apple oder Google anmelden, um den Fortschritt geräteübergreifend zu synchronisieren und in der Bestenliste aufzusteigen
 
@@ -505,7 +505,7 @@ EINFACH SCHÖN ZU SPIELEN
 • Jederzeit pausieren – die Uhr stoppt und das Spielfeld bleibt verdeckt, bis du zurück bist
 • Befriedigende Sieg-Effekte und Sounds
 • Funktioniert offline – allein, gegen den Bot oder am selben Gerät ganz ohne Internet
-• 15 Sprachen
+• 28 Sprachen
 • Keine Werbung. Keine In-App-Käufe.
 
 PERFEKT FÜR
@@ -578,7 +578,7 @@ Flip Match は、おなじみの神経衰弱をひとりでも友達とでもサ
 • つやつや3Dのキャンディデザイン、ライト／ダークモード対応
 
 何度でも遊びたくなる
-• 100以上の実績を解除しよう
+• 200以上の実績を解除しよう
 • 盤面サイズごとの自己記録
 • Apple または Google でサインイン（任意）すれば、機種をまたいで進行を同期してランキングにも参加
 
@@ -587,7 +587,7 @@ Flip Match は、おなじみの神経衰弱をひとりでも友達とでもサ
 • いつでも一時停止 ― 時計が止まり、戻るまで盤面は隠れたまま
 • 爽快な勝利演出とサウンド
 • オフラインOK ― ひとり、CPU対戦、1台でのプレイは通信不要
-• 15言語に対応
+• 28言語に対応
 • 広告なし。アプリ内課金なし。
 
 こんな方におすすめ
@@ -660,7 +660,7 @@ Flip Match는 클래식 카드 짝맞추기 게임을 혼자서도, 친구와도
 • 반짝이는 3D 캔디 디자인, 라이트·다크 모드 지원
 
 자꾸 생각나는 게임
-• 잠금 해제할 수 있는 100개 이상의 업적
+• 잠금 해제할 수 있는 200개 이상의 업적
 • 판 크기별 개인 기록
 • Apple 또는 Google 로그인(선택)으로 기기 간 진행 상황 동기화 및 랭킹 도전
 
@@ -669,7 +669,7 @@ Flip Match는 클래식 카드 짝맞추기 게임을 혼자서도, 친구와도
 • 언제든 일시정지 — 시계가 멈추고 돌아올 때까지 판이 가려져요
 • 짜릿한 승리 효과와 사운드
 • 오프라인 지원 — 혼자, 봇 대결, 한 기기 플레이는 인터넷 없이도 OK
-• 15개 언어 지원
+• 28개 언어 지원
 • 광고 없음. 인앱 결제 없음.
 
 이런 분께 추천해요
@@ -742,7 +742,7 @@ Flip Match 是经典的翻牌记忆游戏，全新打造，一个人玩或和朋
 • 亮泽的 3D 糖果风格，支持浅色和深色模式
 
 越玩越上瘾
-• 100 多个成就等你解锁
+• 200 多个成就等你解锁
 • 每种牌桌尺寸都有独立纪录
 • 可选使用 Apple 或 Google 登录，跨设备同步进度并冲击排行榜
 
@@ -751,7 +751,7 @@ Flip Match 是经典的翻牌记忆游戏，全新打造，一个人玩或和朋
 • 随时暂停 — 时钟停止，牌桌隐藏，等你回来再继续
 • 爽快的胜利特效和音效
 • 支持离线 — 单人、人机对战和同屏多人都无需联网
-• 支持 15 种语言
+• 支持 28 种语言
 • 无广告。无内购。
 
 适合人群
@@ -824,7 +824,7 @@ Flip Match — классическая игра на память с карто
 • Яркое 3D-оформление в стиле конфет со светлой и тёмной темой
 
 ХОЧЕТСЯ ВОЗВРАЩАТЬСЯ
-• Более 100 достижений
+• Более 200 достижений
 • Рекорды для каждого размера поля
 • Вход через Apple или Google (по желанию), чтобы синхронизировать прогресс между устройствами и подниматься в рейтинге
 
@@ -833,7 +833,7 @@ Flip Match — классическая игра на память с карто
 • Пауза в любой момент — часы останавливаются, а поле скрыто, пока ты не вернёшься
 • Эффектные победные анимации и звуки
 • Работает без интернета — в одиночку, против бота и на одном устройстве
-• 15 языков
+• 28 языков
 • Без рекламы. Без встроенных покупок.
 
 ОТЛИЧНО ПОДХОДИТ ДЛЯ
@@ -901,7 +901,7 @@ PAPAN SESUAI SELERAMU
 • Tampilan permen 3D yang mengilap, dengan mode terang dan gelap
 
 BIKIN BALIK LAGI
-• Lebih dari 100 pencapaian untuk dibuka
+• Lebih dari 200 pencapaian untuk dibuka
 • Rekor untuk setiap ukuran papan
 • Masuk dengan Apple atau Google (opsional) untuk sinkronkan progres antar perangkat dan naik di papan peringkat
 
@@ -910,7 +910,7 @@ ASYIK DIMAINKAN
 • Jeda kapan saja — waktu berhenti dan papan tertutup sampai kamu kembali
 • Efek dan suara kemenangan yang memuaskan
 • Bisa offline — main sendiri, lawan bot, atau satu perangkat tanpa internet
-• 15 bahasa
+• 28 bahasa
 • Tanpa iklan. Tanpa pembelian dalam aplikasi.
 
 COCOK UNTUK
@@ -983,7 +983,7 @@ Flip Match คือเกมเปิดไพ่จับคู่ฝึกค
 • ดีไซน์ลูกกวาด 3D สดใส พร้อมโหมดสว่างและมืด
 
 เล่นแล้วอยากกลับมาอีก
-• ความสำเร็จให้ปลดล็อกกว่า 100 รายการ
+• ความสำเร็จให้ปลดล็อกกว่า 200 รายการ
 • สถิติแยกสำหรับกระดานทุกขนาด
 • ลงชื่อเข้าใช้ด้วย Apple หรือ Google (ไม่บังคับ) เพื่อซิงค์ความคืบหน้าข้ามอุปกรณ์และไต่อันดับ
 
@@ -992,7 +992,7 @@ Flip Match คือเกมเปิดไพ่จับคู่ฝึกค
 • หยุดพักได้ทุกเมื่อ — นาฬิกาหยุด และกระดานถูกซ่อนจนกว่าคุณจะกลับมา
 • เอฟเฟกต์และเสียงฉลองชัยชนะสุดสะใจ
 • เล่นออฟไลน์ได้ — เล่นคนเดียว ท้าบอท หรือเล่นในเครื่องเดียวกันโดยไม่ต้องใช้เน็ต
-• รองรับ 15 ภาษา
+• รองรับ 28 ภาษา
 • ไม่มีโฆษณา ไม่มีการซื้อในแอป
 
 เหมาะสำหรับ
@@ -1065,7 +1065,7 @@ UN TABELLONE TUTTO TUO
 • Stile caramella in 3D con modalità chiara e scura
 
 SEMPRE UN MOTIVO PER TORNARE
-• Oltre 100 obiettivi da sbloccare
+• Oltre 200 obiettivi da sbloccare
 • Record per ogni dimensione del tabellone
 • Accesso facoltativo con Apple o Google per sincronizzare i progressi tra i dispositivi e scalare la classifica
 
@@ -1074,7 +1074,7 @@ FATTO PER FARTI STARE BENE
 • Pausa quando vuoi: il cronometro si ferma e il tabellone si nasconde finché non torni
 • Effetti e suoni di vittoria appaganti
 • Funziona offline: niente connessione per le partite da solo, contro il bot o sullo stesso dispositivo
-• 15 lingue
+• 28 lingue
 • Niente pubblicità. Nessun acquisto in-app.
 
 PERFETTO PER
@@ -1142,7 +1142,7 @@ TAHTAN, KURALLARIN
 • Parlak 3D şeker görünümü, açık ve koyu mod
 
 HEP GERİ DÖN
-• Açılacak 100'den fazla başarım
+• Açılacak 200'den fazla başarım
 • Her tahta boyutu için rekorlar
 • İlerlemeni cihazlar arasında eşitlemek ve liderlik tablosunda yükselmek için isteğe bağlı Apple ya da Google ile giriş
 
@@ -1151,7 +1151,7 @@ HEP GERİ DÖN
 • İstediğin an duraklat — sen dönene kadar saat durur, tahta gizlenir
 • Tatmin edici zafer efektleri ve sesleri
 • Çevrim dışı çalışır — tek başına, bota karşı ya da aynı cihazdaki oyunlar için internet gerekmez
-• 15 dil
+• 28 dil
 • Reklam yok. Uygulama içi satın alma yok.
 
 KİMLER İÇİN
@@ -1224,7 +1224,7 @@ Flip Match 是經典的記憶翻牌遊戲，全新打造，一個人玩或和朋
 • 亮澤的 3D 糖果風格，支援淺色與深色模式
 
 越玩越想玩
-• 100 多項成就等你解鎖
+• 200 多項成就等你解鎖
 • 每種牌桌大小都有獨立紀錄
 • 可選擇使用 Apple 或 Google 登入，跨裝置同步進度並挑戰排行榜
 
@@ -1233,7 +1233,7 @@ Flip Match 是經典的記憶翻牌遊戲，全新打造，一個人玩或和朋
 • 隨時暫停 — 時鐘停止、牌桌隱藏，等你回來再繼續
 • 爽快的勝利特效和音效
 • 支援離線 — 單人、對戰電腦和同一支手機輪流玩都不需要連網
-• 支援 15 種語言
+• 支援 28 種語言
 • 沒有廣告。沒有 App 內購買。
 
 適合誰玩
@@ -1308,7 +1308,7 @@ MAKE THE BOARD YOURS
 • Glossy 3D candy look with light and dark mode
 
 KEEP COMING BACK
-• 100+ achievements to unlock
+• 200+ achievements to unlock
 • Records for every board size
 • Optional Sign in with Apple or Google to sync progress across devices and climb the leaderboard
 
@@ -1317,7 +1317,7 @@ MADE TO FEEL GOOD
 • Pause anytime — the clock stops and the board hides until you're back
 • Satisfying win effects and sounds
 • Works offline — no connection needed for solo, bot or same-device games
-• 15 languages
+• 28 languages
 • No ads. No in-app purchases.
 
 GREAT FOR
@@ -1392,7 +1392,7 @@ UN TABLERO A TU MEDIDA
 • Estilo dulce en 3D con modo claro y oscuro
 
 SIEMPRE HAY UN MOTIVO PARA VOLVER
-• Más de 100 logros por desbloquear
+• Más de 200 logros por desbloquear
 • Récords para cada tamaño de tablero
 • Inicia sesión con Apple o Google (opcional) para sincronizar tu progreso entre dispositivos y subir en la clasificación
 
@@ -1401,7 +1401,7 @@ HECHO PARA DISFRUTAR
 • Pausa cuando quieras: el reloj se detiene y el tablero se oculta hasta que vuelvas
 • Efectos y sonidos de victoria muy satisfactorios
 • Funciona sin conexión: no necesitas internet para jugar solo, contra el bot o en el mismo dispositivo
-• 15 idiomas
+• 28 idiomas
 • Sin anuncios. Sin compras dentro de la app.
 
 IDEAL PARA
@@ -1409,6 +1409,1074 @@ IDEAL PARA
 • Niños, padres y abuelos — fácil de aprender, divertido a cualquier edad
 • Noches de juego en familia — un memorama de parejas para todos
 ```
+
+## Nederlands
+
+**Name** (30) — App Store. KHÔNG "Memory" (nhãn hiệu Ravensburger, ở NL "memory" là tên trò chơi phổ biến nhất nhưng vẫn là nhãn hiệu)
+```
+Flip Match: Paren zoeken
+```
+
+**Play title** (30) — Google Play (khác Name: phủ thêm từ khoá "geheugenspel")
+```
+Flip Match: Geheugenspel
+```
+
+**Subtitle** (30) — App Store
+```
+Kaartspel met vrienden online
+```
+
+**Promotional text** (170) — App Store
+```
+Speel online met tot 4 vrienden – iPhone en Android aan dezelfde tafel. Of probeer Zoek de kaart: onthoud een kring kaarten en tik snel het paar. Ook solo en tegen bot.
+```
+
+**Keywords** (100) — App Store, phẩy không cách, không lặp từ trong Name
+```
+geheugenspel,breintraining,kaartspel,concentratie,kinderen,familie,offline,puzzel,2 spelers,brein
+```
+
+**Short description** (80) — Google Play
+```
+Klassiek geheugenspel: draai kaarten, vind paren. Solo, tegen bot of online
+```
+
+**Description** (4000) — cả hai store
+```
+Flip Match is het klassieke geheugenspel met kaarten, opnieuw gemaakt voor snel plezier alleen of met vrienden.
+
+Draai twee kaarten om. Hetzelfde plaatje? Een paar! Verschillend? Onthoud waar ze lagen en probeer het opnieuw. Speel het bord leeg in zo weinig zetten als je kunt.
+
+SPEEL ZOALS JIJ WILT
+• Solo — verbeter je eigen beste tijd en aantal zetten
+• Tegen de computer — vijf niveaus, van Wiebelkuiken tot Godendraak
+• Op één toestel — geef de telefoon door, tot 4 spelers
+• Online kamers — maak een kamer, deel de 6-cijferige code of link, tot 4 spelers
+• Teams en bots — kies hetzelfde teamnummer om samen te spelen, of vul lege plekken met bots
+• Campagne — een tocht van 75 levels waarin elke etappe een eigen twist heeft
+
+NIEUW: ZOEK DE KAART
+• Een kring kaarten ligt een paar seconden open — onthoud ze voordat ze omdraaien
+• De gezochte kaart verschijnt in het midden met een aftelring: tik zo snel mogelijk op het paar
+• 5 rondes, 3 tot 8 kaarten, drie snelheden — hoe sneller je goed antwoordt, hoe meer punten
+• Speel solo, tegen de computer of online met vrienden
+
+EEN DAGELIJKSE GEHEUGENSCORE
+• Speel elke dag een paar kleine, middelgrote en grote borden voor je score van de dag
+• Klim door de rangen: Brons, Zilver, Goud, Platina en Diamant
+• Een grafiek volgt je score dag na dag, zodat je je geheugen over weken en maanden ziet groeien
+
+MAAK HET BORD VAN JOU
+• 12 bordgroottes, van een opwarmertje met 4 kaarten tot een keiharde uitdaging met 88 kaarten
+• 5 optionele regels, elk met 4 standen: klok, levens, vooraf kijken, schudden en speciale kaarten
+• Veel kaartthema’s met prachtige 3D-iconen: dieren, eten, vlaggen, cijfers en meer
+• Glanzende 3D-snoeplook met lichte en donkere modus
+
+BLIJF TERUGKOMEN
+• Meer dan 100 prestaties om te ontgrendelen
+• Records voor elke bordgrootte
+• Optioneel inloggen met Apple of Google om je voortgang te synchroniseren en op de ranglijst te klimmen
+
+GEMAAKT OM FIJN TE VOELEN
+• Soepel omdraaiende kaarten met haptische feedback
+• Pauzeer wanneer je wilt — de klok stopt en het bord verdwijnt tot je terug bent
+• Heerlijke effecten en geluiden als je wint
+• Werkt offline — geen verbinding nodig voor solo, tegen de bot of op één toestel
+• 28 talen
+• Geen reclame. Geen in-app-aankopen.
+
+IDEAAL VOOR
+• Breintraining — een korte dagelijkse workout voor geheugen en concentratie
+• Kinderen, ouders en grootouders — makkelijk te leren, leuk op elke leeftijd
+• Spelletjesavond met het gezin — een paren-zoekspel dat iedereen samen kan spelen
+```
+
+## Svenska
+
+**Name** (30) — App Store. KHÔNG "Memory" (nhãn hiệu Ravensburger)
+```
+Flip Match: Hitta paren
+```
+
+**Play title** (30) — Google Play (khác Name: phủ thêm từ khoá "minnesspel")
+```
+Flip Match: Minnesspel
+```
+
+**Subtitle** (30) — App Store
+```
+Kortspel online med vänner
+```
+
+**Promotional text** (170) — App Store
+```
+Spela online med upp till 4 vänner – iPhone och Android vid samma bord. Eller testa Hitta kortet: minns en ring av kort och tryck snabbt på paret. Även solo och mot bot.
+```
+
+**Keywords** (100) — App Store, phẩy không cách, không lặp từ trong Name
+```
+minnesspel,hjärngympa,kortspel,koncentration,barn,familj,offline,pussel,2 spelare,minne,hjärna
+```
+
+**Short description** (80) — Google Play
+```
+Klassiskt minnesspel: vänd kort, hitta par. Solo, mot bot eller online
+```
+
+**Description** (4000) — cả hai store
+```
+Flip Match är det klassiska minnesspelet med kort, nygjort för snabb underhållning på egen hand eller med vänner.
+
+Vänd två kort. Samma bild? Ett par! Olika? Kom ihåg var de låg och försök igen. Töm brädet på så få drag som möjligt.
+
+SPELA SOM DU VILL
+• Solo — slå din egen bästa tid och ditt eget dragrekord
+• Mot datorn — fem nivåer, från Vinglig kyckling till Gudadrake
+• På samma enhet — skicka runt telefonen, upp till 4 spelare
+• Onlinerum — skapa ett rum, dela den 6-siffriga koden eller länken, upp till 4 spelare
+• Lag och botar — välj samma lagnummer för att spela ihop, eller fyll tomma platser med botar
+• Kampanj — en resa genom 75 nivåer där varje etapp har sin egen twist
+
+NYTT: HITTA KORTET
+• En ring av kort visas i några sekunder — minns dem innan de vänds
+• Målkortet dyker upp i mitten med en nedräkningsring: tryck på paret så snabbt du kan
+• 5 omgångar, 3 till 8 kort, tre tempon — ju snabbare du svarar rätt, desto mer poäng
+• Spela solo, mot datorn eller online med vänner
+
+DAGLIGA MINNESPOÄNG
+• Spela några små, mellanstora och stora brädor varje dag för att få dagens poäng
+• Klättra genom rangerna: Brons, Silver, Guld, Platina och Diamant
+• Ett diagram följer dina poäng dag för dag, så att du ser minnet bli bättre över veckor och månader
+
+GÖR BRÄDET TILL DITT
+• 12 brädstorlekar, från en uppvärmning med 4 kort till en tuff utmaning med 88 kort
+• 5 valfria regler med 4 nivåer var: klocka, liv, förhandstitt, blandning och specialkort
+• Massor av korttema med snygga 3D-ikoner: djur, mat, flaggor, siffror med mera
+• Glansig 3D-godislook med ljust och mörkt läge
+
+FÅR DIG ATT KOMMA TILLBAKA
+• Över 100 prestationer att låsa upp
+• Rekord för varje brädstorlek
+• Valfri inloggning med Apple eller Google för att synka framsteg mellan enheter och klättra på topplistan
+
+GJORT FÖR ATT KÄNNAS SKÖNT
+• Mjuka kortvändningar med haptisk återkoppling
+• Pausa när du vill — klockan stannar och brädet döljs tills du är tillbaka
+• Härliga vinsteffekter och ljud
+• Funkar offline — ingen anslutning behövs för solo, mot bot eller på samma enhet
+• 28 språk
+• Ingen reklam. Inga köp i appen.
+
+PERFEKT FÖR
+• Hjärngympa — ett kort dagligt pass för minne och koncentration
+• Barn, föräldrar och mor- och farföräldrar — lätt att lära sig, kul i alla åldrar
+• Spelkväll med familjen — ett parspel som alla kan spela tillsammans
+```
+
+## Polski
+
+**Name** (30) — App Store
+```
+Flip Match: znajdź pary
+```
+
+**Play title** (30) — Google Play
+```
+Flip Match: znajdź pary
+```
+
+**Subtitle** (30) — App Store
+```
+Pary online ze znajomymi
+```
+
+**Promotional text** (170) — App Store
+```
+Graj online z maks. 4 osobami — iPhone i Android przy jednym stole. Albo spróbuj Znajdź kartę: zapamiętaj krąg kart i szybko stuknij parę. Jest też solo i bot.
+```
+
+**Keywords** (100) — App Store
+```
+pamięć,karty,memory,mózg,trening,koncentracja,dla dzieci,rodzinna,dla dwojga,offline,łamigłówka
+```
+
+**Short description** (80) — Google Play
+```
+Klasyczna gra pamięciowa: odkrywaj karty, szukaj par. Solo, z botem lub online
+```
+
+**Description** (4000) — cả hai store
+```
+Flip Match to klasyczna karciana gra pamięciowa, stworzona do szybkiej zabawy w pojedynkę lub ze znajomymi.
+
+Odwróć dwie karty. Ten sam obrazek? Masz parę! Różne? Zapamiętaj, gdzie leżą, i spróbuj jeszcze raz. Wyczyść planszę w jak najmniejszej liczbie ruchów.
+
+GRAJ PO SWOJEMU
+• Solo — pobij własny rekord czasu i ruchów
+• Z botem — pięć poziomów, od Chwiejnego Kurczaka po Boskiego Smoka
+• Jedno urządzenie — podawajcie sobie telefon, do 4 graczy
+• Pokoje online — załóż pokój, udostępnij 6-cyfrowy kod lub link, do 4 graczy
+• Drużyny i boty — wybierzcie ten sam numer drużyny, by grać razem, albo zapełnijcie wolne miejsca botami
+• Kampania — wyprawa przez 75 poziomów, w której każdy etap ma własny haczyk
+
+NOWOŚĆ: ZNAJDŹ KARTĘ
+• Krąg kart odsłania się na kilka sekund — zapamiętaj je, zanim się odwrócą
+• Na środku pojawia się karta-cel z odliczającym pierścieniem: jak najszybciej stuknij jej parę
+• 5 rund, od 3 do 8 kart, trzy prędkości — im szybciej odpowiesz dobrze, tym więcej punktów
+• Graj solo, z komputerem albo online ze znajomymi
+
+CODZIENNY WYNIK PAMIĘCI
+• Zagraj każdego dnia kilka małych, średnich i dużych plansz, by poznać swój wynik dnia
+• Zdobywaj kolejne rangi: Brąz, Srebro, Złoto, Platyna i Diament
+• Wykres pokazuje wynik dzień po dniu — zobacz, jak Twoja pamięć rośnie z tygodnia na tydzień i z miesiąca na miesiąc
+
+PLANSZA NA TWOJĄ MIARĘ
+• 12 rozmiarów planszy, od rozgrzewki na 4 karty po brutalne wyzwanie na 88
+• 5 opcjonalnych zasad, każda z 4 poziomami: czas, życia, podgląd, tasowanie i karty specjalne
+• Mnóstwo motywów kart z pięknymi ikonami 3D: zwierzęta, jedzenie, flagi, liczby i nie tylko
+• Błyszczący, cukierkowy styl 3D z trybem jasnym i ciemnym
+
+WRACAJ PO WIĘCEJ
+• Ponad 200 osiągnięć do zdobycia
+• Rekordy dla każdego rozmiaru planszy
+• Opcjonalne logowanie przez Apple lub Google, by synchronizować postępy między urządzeniami i wspinać się w rankingu
+
+PRZYJEMNOŚĆ Z GRY
+• Płynne odwracanie kart z wibracjami
+• Pauza w każdej chwili — zegar staje, a plansza się chowa, aż wrócisz
+• Efektowne animacje i dźwięki zwycięstwa
+• Działa offline — gra solo, z botem i na jednym urządzeniu nie wymaga internetu
+• 28 języków
+• Bez reklam. Bez zakupów w aplikacji.
+
+ŚWIETNA DLA
+• Treningu mózgu — krótkie codzienne ćwiczenie pamięci i koncentracji
+• Dzieci, rodziców i dziadków — łatwo się nauczyć, frajda w każdym wieku
+• Rodzinnych wieczorów — gra w pary, w którą wszyscy mogą grać razem
+```
+
+## Čeština
+
+**Name** (30) — App Store. KHÔNG chữ "Memory"
+```
+Flip Match: Pexeso s kartami
+```
+
+**Play title** (30) — Google Play. Cũng KHÔNG "Memory"
+```
+Flip Match: Pexeso s kartami
+```
+
+**Subtitle** (30) — App Store
+```
+Hledej páry online s přáteli
+```
+
+**Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
+```
+Hraj online až se 4 přáteli – iPhone i Android u jednoho stolu. Nebo zkus Najdi kartu: zapamatuj si kruh karet a rychle klepni na pár. Hraj i sólo a s robotem.
+```
+
+**Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
+```
+paměť,hra,mozek,trénink,páry,karty,děti,rodina,dva hráči,multiplayer,offline,soustředění,hádanky
+```
+
+**Short description** (80) — Google Play
+```
+Klasické pexeso: otáčej karty a hledej páry. Sólo, s robotem i online s přáteli
+```
+
+**Description** (4000) — cả hai store
+```
+Flip Match je klasické pexeso v novém kabátě – na rychlou zábavu o samotě i s přáteli.
+
+Otoč dvě karty. Stejný obrázek? Máš pár. Jiný? Zapamatuj si, kde byly, a zkus to znovu. Vyčisti plochu na co nejméně tahů.
+
+HRAJ PO SVÉM
+• Sólo – překonávej svůj nejlepší čas a počet tahů
+• Proti robotovi – pět úrovní, od Kuřátka Motovidla po Božského draka
+• Na jednom zařízení – předávejte si telefon, až 4 hráči
+• Online místnosti – založ místnost, pošli šestimístný kód nebo odkaz, až 4 hráči
+• Týmy a roboti – stejné číslo týmu znamená hrát spolu, prázdná místa obsadí roboti
+• Kampaň – cesta 75 úrovněmi, kde má každá etapa svůj háček
+
+NOVINKA: NAJDI KARTU
+• Kruh karet se na pár sekund otočí lícem nahoru – zapamatuj si je, než se otočí zpět
+• Hledaná karta se objeví uprostřed s odpočtem: klepni na její pár co nejrychleji
+• 5 kol, 3 až 8 karet, tři rychlosti – čím rychleji odpovíš správně, tím víc bodů
+• Hraj sólo, proti počítači nebo online s přáteli
+
+DENNÍ SKÓRE PAMĚTI
+• Zahraj si každý den pár malých, středních a velkých ploch a získej skóre dne
+• Stoupej po stupních: Bronz, Stříbro, Zlato, Platina a Diamant
+• Graf sleduje tvé skóre den po dni, takže uvidíš, jak se ti paměť zlepšuje za týdny i měsíce
+
+PLOCHA PODLE TEBE
+• 12 velikostí plochy, od rozehřívacích 4 karet po drsných 88
+• 5 volitelných pravidel, každé se 4 úrovněmi: čas, životy, náhled, míchání a speciální karty
+• Spousta motivů karet s krásnými 3D ikonami: zvířata, jídlo, vlajky, čísla a další
+• Lesklý 3D bonbonový vzhled se světlým i tmavým režimem
+
+DŮVODY SE VRACET
+• Přes 100 úspěchů k odemčení
+• Rekordy pro každou velikost plochy
+• Nepovinné přihlášení přes Apple nebo Google – synchronizace postupu mezi zařízeními a žebříček
+
+PŘÍJEMNÉ HRANÍ
+• Plynulé otáčení karet s hmatovou odezvou
+• Pauza kdykoli – čas se zastaví a plocha se skryje, dokud se nevrátíš
+• Parádní efekty a zvuky při výhře
+• Funguje offline – sólo, robot i hra na jednom zařízení bez připojení
+• 28 jazyků
+• Bez reklam. Bez nákupů v aplikaci.
+
+SKVĚLÉ PRO
+• Trénink mozku – rychlé denní cvičení paměti a soustředění
+• Děti, rodiče i prarodiče – snadno se naučí, baví v každém věku
+• Rodinné hraní – pexeso, které si zahrají všichni společně
+```
+
+## Română
+
+**Name** (30) — App Store. KHÔNG chữ "Memory"
+```
+Flip Match: Joc de perechi
+```
+
+**Play title** (30) — Google Play. Cũng KHÔNG "Memory"
+```
+Flip Match: Joc de perechi
+```
+
+**Subtitle** (30) — App Store
+```
+Perechi online cu prietenii
+```
+
+**Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
+```
+Joacă online cu până la 4 prieteni — iPhone și Android la aceeași masă. Sau joacă Găsește cartea: reții un cerc de cărți, atingi rapid perechea. Și singur sau cu botul.
+```
+
+**Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
+```
+memorie,cărți,creier,minte,atenție,concentrare,logică,copii,familie,2 jucători,multiplayer,offline
+```
+
+**Short description** (80) — Google Play
+```
+Joc clasic de memorie: întoarce cărți, găsește perechi. Singur, cu botul, online
+```
+
+**Description** (4000) — cả hai store
+```
+Flip Match este clasicul joc de memorie cu cărți, refăcut pentru distracție rapidă, singur sau cu prietenii.
+
+Întoarce două cărți. Aceeași imagine? E o pereche. Diferite? Ține minte unde erau și încearcă din nou. Golește tabla din cât mai puține mutări.
+
+JOACĂ CUM ÎȚI PLACE
+• Singur — bate-ți propriul record de timp și de mutări
+• Contra botului — cinci niveluri, de la Puiul Buimac la Dragonul Divin
+• Pe același dispozitiv — dați telefonul din mână în mână, până la 4 jucători
+• Camere online — creează o cameră, trimite codul din 6 cifre sau linkul, până la 4 jucători
+• Echipe și boți — alegeți același număr de echipă ca să jucați împreună sau umpleți locurile libere cu boți
+• Campanie — o călătorie de 75 de niveluri, fiecare etapă cu surpriza ei
+
+NOU: GĂSEȘTE CARTEA
+• Un cerc de cărți stă cu fața în sus câteva secunde — reține-le înainte să se întoarcă
+• Cartea căutată apare în centru, cu un cerc de numărătoare inversă: atinge-i perechea cât poți de repede
+• 5 runde, de la 3 la 8 cărți, trei viteze — cu cât răspunzi corect mai repede, cu atât iei mai multe puncte
+• Joacă singur, contra calculatorului sau online cu prietenii
+
+UN SCOR ZILNIC PENTRU MINTE
+• Joacă în fiecare zi câteva table mici, medii și mari ca să primești scorul zilei
+• Urcă pe trepte: Bronz, Argint, Aur, Platină și Diamant
+• Un grafic îți urmărește scorul zi de zi, ca să vezi cum ți se îmbunătățește memoria în săptămâni și luni
+
+TABLA TA, REGULILE TALE
+• 12 mărimi de tablă, de la o încălzire cu 4 cărți la o provocare dură cu 88 de cărți
+• 5 reguli opționale, fiecare cu 4 trepte: cronometru, vieți, previzualizare, amestecare și cărți speciale
+• Multe teme de cărți cu pictograme 3D frumoase: animale, mâncare, steaguri, cifre și altele
+• Aspect 3D lucios, ca de bomboane, cu mod luminos și întunecat
+
+MOTIVE SĂ REVII
+• Peste 100 de realizări de deblocat
+• Recorduri pentru fiecare mărime de tablă
+• Conectare opțională cu Apple sau Google, ca să-ți sincronizezi progresul pe dispozitive și să urci în clasament
+
+FĂCUT SĂ FIE PLĂCUT
+• Cărți care se întorc lin, cu vibrații discrete
+• Pauză oricând — ceasul se oprește și tabla se ascunde până revii
+• Efecte și sunete de victorie pe cinste
+• Merge offline — nu ai nevoie de internet pentru jocul singur, cu botul sau pe același dispozitiv
+• 28 limbi
+• Fără reclame. Fără achiziții în aplicație.
+
+POTRIVIT PENTRU
+• Antrenamentul minții — un exercițiu zilnic rapid pentru memorie și concentrare
+• Copii, părinți și bunici — ușor de învățat, distractiv la orice vârstă
+• Seara de jocuri în familie — un joc cu perechi pe care îl pot juca toți împreună
+```
+
+## Magyar
+
+**Name** (30) — App Store
+```
+Flip Match: Párkereső játék
+```
+
+**Play title** (30) — Google Play
+```
+Flip Match: Párkereső játék
+```
+
+**Subtitle** (30) — App Store
+```
+Párkeresés online barátokkal
+```
+
+**Promotional text** (170) — App Store
+```
+Játssz online akár 4 baráttal — iPhone és Android egy asztalnál. Vagy próbáld a Kártyakeresőt: jegyezd meg a kört, és koppints a párra. Egyedül és gép ellen is.
+```
+
+**Keywords** (100) — App Store
+```
+memória,memóriajáték,agytorna,kártyajáték,kártya,pár,teszt,többjátékos,család,gyerek,offline,logika
+```
+
+**Short description** (80) — Google Play
+```
+Klasszikus párkereső: fordíts kártyát, keress párt. Egyedül, gép ellen, online
+```
+
+**Description** (4000) — cả hai store
+```
+A Flip Match a klasszikus párkereső kártyajáték, újragondolva gyors szórakozásra egyedül vagy barátokkal.
+
+Fordíts fel két kártyát. Ugyanaz a kép? Megvan a pár. Különböző? Jegyezd meg, hol voltak, és próbáld újra. Pucold ki a táblát a lehető legkevesebb lépésből.
+
+JÁTSSZ, AHOGY SZERETSZ
+• Egyedül — döntsd meg a saját idő- és lépésrekordodat
+• Gép ellen — öt szint, a Totyogó Csibétől az Isteni Sárkányig
+• Egy eszközön — adjátok körbe a telefont, legfeljebb 4 játékos
+• Online szobák — hozz létre szobát, oszd meg a 6 jegyű kódot vagy a linket, legfeljebb 4 játékos
+• Csapatok és gépek — azonos csapatszámmal együtt játszotok, az üres helyekre gépet tehetsz
+• Kampány — 75 pályás kaland, minden szakasznak saját csavarja van
+
+ÚJ: KÁRTYAKERESŐ
+• Egy kártyakör néhány másodpercre felfordul — jegyezd meg, mielőtt lefordulnak
+• Középen megjelenik a keresett kártya visszaszámláló gyűrűvel: koppints a párjára, amilyen gyorsan csak tudsz
+• 5 kör, 3–8 kártya, három tempó — minél gyorsabban válaszolsz jól, annál több pont jár
+• Játszhatsz egyedül, a gép ellen vagy online a barátaiddal
+
+NAPI MEMÓRIAPONT
+• Játssz naponta néhány kicsi, közepes és nagy táblát, és megkapod a napi pontszámodat
+• Lépj feljebb a fokozatokon: Bronz, Ezüst, Arany, Platina és Gyémánt
+• Egy grafikon napról napra mutatja a pontszámodat, így hetek és hónapok alatt láthatod, hogyan fejlődik a memóriád
+
+ALAKÍTSD A SAJÁT TÁBLÁDAT
+• 12 táblaméret, a 4 kártyás bemelegítéstől a kemény 88 kártyás kihívásig
+• 5 választható szabály, mindegyik 4 fokozattal: időzítő, életek, előnézet, keverés és különleges lapok
+• Rengeteg kártyatéma gyönyörű 3D ikonokkal: állatok, ételek, zászlók, számok és még sok más
+• Fényes 3D cukorka-stílus világos és sötét móddal
+
+MINDIG VAN MIÉRT VISSZATÉRNI
+• Több mint 100 megszerezhető eredmény
+• Rekordok minden táblaméretre
+• Nem kötelező bejelentkezés Apple- vagy Google-fiókkal: szinkronizálás az eszközeid között és ranglista
+
+JÓ ÉRZÉS JÁTSZANI
+• Sima kártyafordítás, finom rezgéssel
+• Bármikor szüneteltetheted — az óra megáll, a tábla elrejtőzik, amíg vissza nem jössz
+• Látványos győzelmi effektek és hangok
+• Offline is működik — egyéni, gép elleni és egy eszközös játékhoz nem kell internet
+• 28 nyelv
+• Nincs reklám. Nincsenek alkalmazáson belüli vásárlások.
+
+KINEK AJÁNLJUK?
+• Agytornához — gyors napi edzés a memóriának és a koncentrációnak
+• Gyerekeknek, szülőknek és nagyszülőknek — könnyű megtanulni, bármely korban szórakoztató
+• Családi játékestékre — párkereső játék, amelyet mindenki együtt játszhat
+```
+
+## Ελληνικά
+
+**Name** (30) — App Store
+```
+Flip Match: Βρες τα ζευγάρια
+```
+
+**Play title** (30) — Google Play
+```
+Flip Match: Βρες τα ζευγάρια
+```
+
+**Subtitle** (30) — App Store
+```
+Ζευγάρια online με φίλους
+```
+
+**Promotional text** (170) — App Store
+```
+Παίξε online με έως 4 φίλους — iPhone και Android στο ίδιο τραπέζι. Ή δοκίμασε το «Βρες την κάρτα»: θυμήσου τον κύκλο, πάτα γρήγορα το ταίρι. Και σόλο ή με μποτ.
+```
+
+**Keywords** (100) — App Store
+```
+μνήμη,παιχνίδι μνήμης,κάρτες,μυαλό,εγκέφαλος,2 παίκτες,οικογένεια,παιδιά,συγκέντρωση,offline,παζλ
+```
+
+**Short description** (80) — Google Play
+```
+Κλασικό παιχνίδι μνήμης: γύρνα κάρτες, βρες ζευγάρια. Μόνος, με μποτ ή online
+```
+
+**Description** (4000) — cả hai store
+```
+Το Flip Match είναι το κλασικό παιχνίδι μνήμης με κάρτες, φτιαγμένο από την αρχή για γρήγορη διασκέδαση μόνος ή με φίλους.
+
+Γύρνα δύο κάρτες. Ίδια εικόνα; Ζευγάρι! Διαφορετική; Θυμήσου πού ήταν και δοκίμασε ξανά. Καθάρισε το ταμπλό με όσο λιγότερες κινήσεις μπορείς.
+
+ΠΑΙΞΕ ΟΠΩΣ ΘΕΣ
+• Σόλο — σπάσε το δικό σου ρεκόρ χρόνου και κινήσεων
+• Εναντίον μποτ — πέντε επίπεδα, από το Κοτοπουλάκι μέχρι τον Θεϊκό Δράκο
+• Ίδια συσκευή — δώσε το κινητό στον επόμενο, έως 4 παίκτες
+• Online δωμάτια — φτιάξε δωμάτιο, μοιράσου τον εξαψήφιο κωδικό ή τον σύνδεσμο, έως 4 παίκτες
+• Ομάδες και μποτ — διαλέξτε τον ίδιο αριθμό ομάδας για να παίξετε μαζί, ή γέμισε τις άδειες θέσεις με μποτ
+• Καμπάνια — ένα ταξίδι 75 πιστών όπου κάθε στάδιο έχει τη δική του έκπληξη
+
+ΝΕΟ: ΒΡΕΣ ΤΗΝ ΚΑΡΤΑ
+• Ένας κύκλος από κάρτες ανοίγει για λίγα δευτερόλεπτα — θυμήσου τες πριν γυρίσουν
+• Η κάρτα-στόχος εμφανίζεται στο κέντρο με κύκλο αντίστροφης μέτρησης: πάτα το ταίρι της όσο πιο γρήγορα μπορείς
+• 5 γύροι, 3 έως 8 κάρτες, τρεις ταχύτητες — όσο πιο γρήγορα απαντάς σωστά, τόσο περισσότερους πόντους παίρνεις
+• Παίξε σόλο, εναντίον του υπολογιστή ή online με φίλους
+
+ΚΑΘΗΜΕΡΙΝΟ ΣΚΟΡ ΜΝΗΜΗΣ
+• Παίξε μερικά μικρά, μεσαία και μεγάλα ταμπλό κάθε μέρα για να πάρεις το σκορ της ημέρας
+• Ανέβα επίπεδα: Χάλκινο, Ασημένιο, Χρυσό, Πλατινένιο και Διαμαντένιο
+• Ένα διάγραμμα δείχνει το σκορ σου μέρα με τη μέρα, για να βλέπεις τη μνήμη σου να βελτιώνεται μέσα σε εβδομάδες και μήνες
+
+ΦΤΙΑΞΕ ΤΟ ΤΑΜΠΛΟ ΟΠΩΣ ΤΟ ΘΕΛΕΙΣ
+• 12 μεγέθη ταμπλό, από ζέσταμα με 4 κάρτες μέχρι σκληρή πρόκληση με 88 κάρτες
+• 5 προαιρετικοί κανόνες με 4 επίπεδα ο καθένας: χρόνος, ζωές, ματιά, ανακάτεμα και ειδικές κάρτες
+• Πολλά θέματα καρτών με όμορφα 3D εικονίδια: ζώα, φαγητό, σημαίες, αριθμοί και άλλα
+• Γυαλιστερή 3D εμφάνιση καραμέλας με φωτεινή και σκοτεινή λειτουργία
+
+ΘΑ ΘΕΛΕΙΣ ΝΑ ΞΑΝΑΓΥΡΙΖΕΙΣ
+• Πάνω από 100 επιτεύγματα για ξεκλείδωμα
+• Ρεκόρ για κάθε μέγεθος ταμπλό
+• Προαιρετική σύνδεση με Apple ή Google για συγχρονισμό της προόδου σε όλες τις συσκευές και άνοδο στην κατάταξη
+
+ΦΤΙΑΓΜΕΝΟ ΓΙΑ ΝΑ ΣΕ ΚΑΝΕΙ ΝΑ ΝΙΩΘΕΙΣ ΩΡΑΙΑ
+• Ομαλό γύρισμα καρτών με απτική απόκριση
+• Παύση όποτε θες — το ρολόι σταματά και το ταμπλό κρύβεται μέχρι να επιστρέψεις
+• Ικανοποιητικά εφέ και ήχοι νίκης
+• Παίζει offline — δεν χρειάζεται σύνδεση για σόλο, μποτ ή παιχνίδια στην ίδια συσκευή
+• 28 γλώσσες
+• Χωρίς διαφημίσεις. Χωρίς αγορές μέσα στην εφαρμογή.
+
+ΙΔΑΝΙΚΟ ΓΙΑ
+• Εξάσκηση του μυαλού — μια γρήγορη καθημερινή γυμναστική για τη μνήμη και τη συγκέντρωση
+• Παιδιά, γονείς και παππούδες — μαθαίνεται εύκολα, διασκεδαστικό σε κάθε ηλικία
+• Οικογενειακές βραδιές — ένα παιχνίδι ζευγαριών που μπορούν να παίξουν όλοι μαζί
+```
+
+## Українська
+
+**Name** (30) — App Store
+```
+Flip Match: знайди пару
+```
+
+**Play title** (30) — Google Play
+```
+Flip Match: знайди пару
+```
+
+**Subtitle** (30) — App Store
+```
+Пари онлайн із друзями
+```
+
+**Promotional text** (170) — App Store
+```
+Грай онлайн до 4 гравців — iPhone і Android за одним столом. Або спробуй «Знайди картку»: запам’ятай коло карток і швидко торкнись пари. Є соло й бот.
+```
+
+**Keywords** (100) — App Store
+```
+пам'ять,картки,мозок,тренування,уважність,для дітей,сімейна,на двох,мультиплеєр,офлайн,головоломка
+```
+
+**Short description** (80) — Google Play
+```
+Класична гра на пам’ять: перевертай картки, шукай пари. Соло, з ботом чи онлайн
+```
+
+**Description** (4000) — cả hai store
+```
+Flip Match — класична карткова гра на пам’ять, створена для швидкої розваги наодинці чи з друзями.
+
+Переверни дві картки. Однакові картинки? Це пара! Різні? Запам’ятай, де вони лежать, і спробуй ще. Очисть поле за якомога менше ходів.
+
+ГРАЙ ЯК ХОЧЕШ
+• Соло — побий власний рекорд часу й ходів
+• Проти бота — п’ять рівнів, від Курчати-незграби до Божественного дракона
+• Один пристрій — передавайте телефон по колу, до 4 гравців
+• Онлайн-кімнати — створи кімнату, поділися 6-значним кодом або посиланням, до 4 гравців
+• Команди й боти — виберіть однаковий номер команди, щоб грати разом, або заповніть вільні місця ботами
+• Кампанія — подорож на 75 рівнів, де кожен етап має свою родзинку
+
+НОВЕ: ЗНАЙДИ КАРТКУ
+• Коло карток відкривається на кілька секунд — запам’ятай їх, поки вони не перевернулися
+• У центрі з’являється картка-ціль із кільцем відліку: якнайшвидше торкнись її пари
+• 5 раундів, від 3 до 8 карток, три швидкості — що швидше правильна відповідь, то більше очок
+• Грай сам, проти комп’ютера або онлайн із друзями
+
+ЩОДЕННИЙ ПОКАЗНИК ПАМ’ЯТІ
+• Зіграй кілька малих, середніх і великих полів за день — і отримай свій показник дня
+• Підіймайся рангами: Бронза, Срібло, Золото, Платина й Діамант
+• Графік показує результат день за днем — дивись, як пам’ять покращується тижнями й місяцями
+
+НАЛАШТУЙ ПОЛЕ ПІД СЕБЕ
+• 12 розмірів поля, від розминки на 4 картки до жорсткого виклику на 88
+• 5 додаткових правил, кожне з 4 рівнями: таймер, життя, попередній показ, перемішування та спецкартки
+• Безліч тем карток із гарними 3D-іконками: тварини, їжа, прапори, числа й інше
+• Глянцевий 3D-стиль «цукерка» зі світлою й темною темою
+
+ПОВЕРТАЙСЯ ЗНОВУ
+• Понад 200 досягнень
+• Рекорди для кожного розміру поля
+• Вхід через Apple або Google за бажанням — щоб синхронізувати прогрес між пристроями й підійматися в таблиці лідерів
+
+ПРИЄМНО ГРАТИ
+• Плавне перевертання карток із тактильним відгуком
+• Пауза будь-коли — годинник зупиняється, а поле ховається, доки ти не повернешся
+• Яскраві ефекти й звуки перемоги
+• Працює офлайн — для соло, гри з ботом і на одному пристрої інтернет не потрібен
+• 28 мов
+• Без реклами. Без покупок у застосунку.
+
+ІДЕАЛЬНО ДЛЯ
+• Тренування мозку — коротка щоденна зарядка для пам’яті й уважності
+• Дітей, батьків, бабусь і дідусів — легко навчитися, цікаво в будь-якому віці
+• Сімейного вечора — гра в пари, у яку можуть грати всі разом
+```
+
+## اردو
+
+**Name** (30) — App Store. KHÔNG chữ "Memory"/phiên âm (Apple 5.2.1)
+```
+Flip Match: کارڈ جوڑنے کا کھیل
+```
+
+**Play title** (30) — Google Play. Cũng KHÔNG "Memory"
+```
+Flip Match: کارڈ جوڑنے کا کھیل
+```
+
+**Subtitle** (30) — App Store
+```
+دوستوں سے آن لائن جوڑے ملائیں
+```
+
+**Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
+```
+4 دوستوں تک آن لائن کھیلیں — iPhone اور Android ایک ہی میز پر۔ یا کارڈ ڈھونڈیں آزمائیں: کارڈز کا دائرہ یاد کریں، پھر جوڑا تیزی سے ٹیپ کریں۔ اکیلے اور بوٹ سے بھی۔
+```
+
+**Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
+```
+یادداشت,دماغ,ذہنی,پزل,گیم,بچوں,فیملی,دو کھلاڑی,ملٹی پلیئر,آف لائن,توجہ,memory,brain
+```
+
+**Short description** (80) — Google Play
+```
+کلاسک یادداشت گیم: کارڈ پلٹیں، جوڑے ڈھونڈیں۔ اکیلے، بوٹ سے یا دوستوں کے ساتھ
+```
+
+**Description** (4000) — cả hai store
+```
+Flip Match یادداشت کا کلاسک کارڈ گیم ہے، جو اکیلے یا دوستوں کے ساتھ فوری تفریح کے لیے نئے سرے سے بنایا گیا ہے۔
+
+دو کارڈ پلٹیں۔ ایک جیسی تصویر؟ جوڑا بن گیا۔ مختلف؟ یاد رکھیں وہ کہاں تھے اور پھر کوشش کریں۔ کم سے کم چالوں میں بورڈ صاف کریں۔
+
+اپنے انداز میں کھیلیں
+• اکیلے — اپنا بہترین وقت اور چالوں کا ریکارڈ توڑیں
+• بوٹ سے مقابلہ — پانچ درجے، لڑکھڑاتے چوزے سے آسمانی ڈریگن تک
+• ایک ہی ڈیوائس — فون ایک دوسرے کو دیں، زیادہ سے زیادہ 4 کھلاڑی
+• آن لائن کمرے — کمرہ بنائیں، 6 ہندسوں کا کوڈ یا لنک شیئر کریں، زیادہ سے زیادہ 4 کھلاڑی
+• ٹیمیں اور بوٹس — ساتھ کھیلنے کے لیے ایک ہی ٹیم نمبر چنیں، یا خالی جگہیں بوٹس سے بھریں
+• مہم — 75 لیولز کا سفر جس کے ہر مرحلے کا اپنا انداز ہے
+
+نیا: کارڈ ڈھونڈیں
+• کارڈز کا ایک دائرہ چند سیکنڈ کے لیے سیدھا ہوتا ہے — الٹنے سے پہلے انہیں یاد کر لیں
+• مطلوبہ کارڈ بیچ میں الٹی گنتی کے دائرے کے ساتھ آتا ہے: جتنی جلدی ہو سکے اس کا جوڑا ٹیپ کریں
+• 5 راؤنڈ، 3 سے 8 کارڈ، تین رفتاریں — جتنا تیز درست جواب، اتنے زیادہ پوائنٹس
+• اکیلے، کمپیوٹر کے خلاف یا دوستوں کے ساتھ آن لائن کھیلیں
+
+روزانہ دماغی اسکور
+• دن کا اسکور پانے کے لیے روزانہ چند چھوٹے، درمیانے اور بڑے بورڈ کھیلیں
+• درجے چڑھیں: کانسی، چاندی، سونا، پلاٹینم اور ہیرا
+• ایک چارٹ روز بروز آپ کا اسکور دکھاتا ہے، تاکہ آپ ہفتوں اور مہینوں میں اپنی یادداشت بہتر ہوتی دیکھ سکیں
+
+بورڈ اپنی مرضی کا بنائیں
+• 12 بورڈ سائز، 4 کارڈ کی ہلکی پھلکی شروعات سے 88 کارڈ کے سخت چیلنج تک
+• 5 اختیاری اصول، ہر ایک کے 4 درجے: ٹائمر، جانیں، پیش نظارہ، ردوبدل اور خاص کارڈ
+• خوبصورت 3D آئیکنز کے ساتھ بہت سی کارڈ تھیمز: جانور، کھانے، جھنڈے، اعداد اور بہت کچھ
+• چمکدار 3D کینڈی انداز، روشن اور تاریک موڈ کے ساتھ
+
+بار بار لوٹ کر آئیں
+• کھولنے کے لیے 100+ کامیابیاں
+• ہر بورڈ سائز کے ریکارڈ
+• اختیاری طور پر Apple یا Google سے سائن ان کریں تاکہ پیش رفت ہر ڈیوائس پر ساتھ رہے اور لیڈر بورڈ پر آگے بڑھیں
+
+دل خوش کرنے کے لیے بنایا گیا
+• ہموار کارڈ پلٹنا، ہلکی وائبریشن کے ساتھ
+• کبھی بھی وقفہ — گھڑی رک جاتی ہے اور واپسی تک بورڈ چھپ جاتا ہے
+• جیت کے مزیدار اثرات اور آوازیں
+• آف لائن چلتا ہے — اکیلے، بوٹ یا ایک ڈیوائس والے کھیل کے لیے انٹرنیٹ ضروری نہیں
+• 28 زبانیں
+• کوئی اشتہار نہیں۔ ایپ کے اندر کوئی خریداری نہیں۔
+
+کس کے لیے بہترین
+• دماغی ورزش — یادداشت اور توجہ کے لیے روزانہ کی مختصر مشق
+• بچے، والدین اور دادا دادی — سیکھنا آسان، ہر عمر میں مزہ
+• گھر والوں کی گیم نائٹ — جوڑے ملانے کا کھیل جو سب مل کر کھیل سکیں
+```
+
+## हिन्दी
+
+**Name** (30) — App Store
+```
+Flip Match: जोड़ी मिलाओ गेम
+```
+
+**Play title** (30) — Google Play
+```
+Flip Match: जोड़ी मिलाओ गेम
+```
+
+**Subtitle** (30) — App Store
+```
+दोस्तों संग ऑनलाइन जोड़ी खेल
+```
+
+**Promotional text** (170) — App Store
+```
+4 दोस्तों तक के साथ ऑनलाइन खेलें — iPhone और Android एक ही टेबल पर। या कार्ड ढूँढो आज़माएँ: कार्डों का घेरा याद करें, फिर जल्दी जोड़ी टैप करें। अकेले और बॉट से भी।
+```
+
+**Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
+```
+याददाश्त,दिमाग,मेमोरी,कार्ड,पहेली,परिवार,बच्चे,2 खिलाड़ी,ऑफ़लाइन,ब्रेन,टेस्ट,ध्यान,memory
+```
+
+**Short description** (80) — Google Play
+```
+क्लासिक याददाश्त गेम: कार्ड पलटें, जोड़ी ढूँढें। अकेले, बॉट से या ऑनलाइन
+```
+
+**Description** (4000) — cả hai store
+```
+Flip Match क्लासिक याददाश्त कार्ड गेम है, जिसे अकेले या दोस्तों के साथ झटपट मज़े के लिए नए सिरे से बनाया गया है।
+
+दो कार्ड पलटें। एक जैसा चित्र? जोड़ी बन गई। अलग? याद रखें वे कहाँ थे और फिर कोशिश करें। जितनी कम चालों में हो सके, बोर्ड साफ़ करें।
+
+अपने तरीके से खेलें
+• अकेले — अपना सबसे अच्छा समय और चालों का रिकॉर्ड तोड़ें
+• बॉट से मुकाबला — पाँच स्तर, डगमग चूज़े से दिव्य ड्रैगन तक
+• एक ही डिवाइस — फ़ोन घुमाते रहें, 4 खिलाड़ी तक
+• ऑनलाइन रूम — रूम बनाएँ, 6 अंकों का कोड या लिंक शेयर करें, 4 खिलाड़ी तक
+• टीम और बॉट — साथ खेलने के लिए एक ही टीम नंबर चुनें, या खाली जगहें बॉट से भरें
+• कैंपेन — 75 लेवल का सफ़र, जहाँ हर चरण में नया मोड़ है
+
+नया: कार्ड ढूँढो
+• कार्डों का एक घेरा कुछ सेकंड के लिए खुलता है — उलटने से पहले उन्हें याद कर लें
+• बीच में उल्टी गिनती वाले घेरे के साथ लक्ष्य कार्ड आता है: उसकी जोड़ी जितनी जल्दी हो सके टैप करें
+• 5 राउंड, 3 से 8 कार्ड, तीन रफ़्तार — जितनी जल्दी सही जवाब, उतने ज़्यादा अंक
+• अकेले, कंप्यूटर से या दोस्तों के साथ ऑनलाइन खेलें
+
+रोज़ का दिमागी स्कोर
+• उस दिन का स्कोर पाने के लिए रोज़ कुछ छोटे, मध्यम और बड़े बोर्ड खेलें
+• स्तरों पर चढ़ें: कांस्य, रजत, स्वर्ण, प्लैटिनम और हीरा
+• एक चार्ट दिन-ब-दिन आपका स्कोर दिखाता है, ताकि आप हफ़्तों और महीनों में अपनी याददाश्त बेहतर होते देख सकें
+
+बोर्ड आपकी मर्ज़ी का
+• 12 बोर्ड आकार, 4 कार्ड के वॉर्म-अप से 88 कार्ड की कड़ी चुनौती तक
+• 5 वैकल्पिक नियम, हर एक के 4 स्तर: टाइमर, जानें, झलक, फेंटना और ख़ास कार्ड
+• सुंदर 3D आइकन वाली ढेरों कार्ड थीम: जानवर, खाना, झंडे, अंक और भी बहुत कुछ
+• लाइट और डार्क मोड के साथ चमकदार 3D कैंडी लुक
+
+बार-बार लौटने की वजह
+• खोलने के लिए 100+ उपलब्धियाँ
+• हर बोर्ड आकार के रिकॉर्ड
+• डिवाइसों में प्रगति सिंक करने और लीडरबोर्ड पर चढ़ने के लिए Apple या Google से वैकल्पिक साइन इन
+
+खेलने में मज़ेदार
+• हैप्टिक फ़ीडबैक के साथ स्मूद कार्ड पलट
+• कभी भी रोकें — घड़ी रुक जाती है और आपके लौटने तक बोर्ड छिपा रहता है
+• जीत के शानदार इफ़ेक्ट और आवाज़ें
+• ऑफ़लाइन चलता है — अकेले, बॉट या एक डिवाइस वाले गेम के लिए इंटरनेट नहीं चाहिए
+• 28 भाषाएँ
+• कोई विज्ञापन नहीं। कोई इन-ऐप ख़रीदारी नहीं।
+
+किसके लिए बढ़िया
+• ब्रेन ट्रेनिंग — याददाश्त और ध्यान के लिए रोज़ की छोटी कसरत
+• बच्चे, माता-पिता और दादा-दादी — सीखने में आसान, हर उम्र में मज़ेदार
+• परिवार की गेम नाइट — जोड़ी मिलाने वाला गेम जिसे सब साथ खेल सकें
+```
+
+## Bahasa Melayu
+
+**Name** (30) — App Store
+```
+Flip Match: Permainan Kad
+```
+
+**Play title** (30) — Google Play
+```
+Flip Match: Permainan Kad
+```
+
+**Subtitle** (30) — App Store
+```
+Cari Pasangan, Main Online
+```
+
+**Promotional text** (170) — App Store
+```
+Main online dengan hingga 4 kawan — iPhone dan Android di meja sama. Atau cuba Cari Kad: ingat bulatan kad, lalu ketik pasangannya pantas. Ada solo dan lawan bot.
+```
+
+**Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
+```
+ingatan,memori,otak,minda,pasangan,padan,2 pemain,keluarga,kanak-kanak,tumpuan,luar talian,teka
+```
+
+**Short description** (80) — Google Play
+```
+Permainan ingatan klasik: terbalik kad, cari pasangan. Solo, lawan bot, online
+```
+
+**Description** (4000) — cả hai store
+```
+Flip Match ialah permainan kad ingatan klasik, dibina semula untuk keseronokan pantas seorang diri atau bersama kawan.
+
+Terbalikkan dua kad. Gambar sama? Itu pasangan. Berbeza? Ingat kedudukannya dan cuba lagi. Selesaikan papan dengan langkah sesedikit mungkin.
+
+MAIN IKUT CARA ANDA
+• Solo — pecahkan rekod masa dan langkah terbaik anda
+• Lawan bot — lima tahap, dari Anak Ayam Lembik hingga Naga Sakti
+• Satu peranti — bergilir guna telefon, sehingga 4 pemain
+• Bilik online — cipta bilik, kongsi kod 6 digit atau pautan, sehingga 4 pemain
+• Pasukan dan bot — pilih nombor pasukan yang sama untuk main bersama, atau isi tempat kosong dengan bot
+• Kempen — perjalanan 75 tahap, setiap peringkat ada kejutan tersendiri
+
+BAHARU: CARI KAD
+• Sebulatan kad terbuka selama beberapa saat — ingat semuanya sebelum ia tertutup
+• Kad sasaran muncul di tengah dengan gelang kiraan detik: ketik pasangannya secepat mungkin
+• 5 pusingan, 3 hingga 8 kad, tiga kelajuan — semakin cepat anda betul, semakin tinggi skor
+• Main solo, lawan komputer, atau online dengan kawan
+
+SKOR OTAK HARIAN
+• Main beberapa papan kecil, sederhana dan besar setiap hari untuk dapat skor hari itu
+• Naik tahap: Gangsa, Perak, Emas, Platinum dan Berlian
+• Carta menjejak skor anda hari demi hari, supaya anda nampak ingatan anda bertambah baik dari minggu ke bulan
+
+PAPAN IKUT CITA RASA ANDA
+• 12 saiz papan, dari 4 kad untuk memanaskan badan hingga cabaran sengit 88 kad
+• 5 peraturan pilihan, setiap satu ada 4 tahap: pemasa, nyawa, pratonton, kocok dan kad khas
+• Banyak tema kad dengan ikon 3D yang cantik: haiwan, makanan, bendera, nombor dan banyak lagi
+• Rupa gula-gula 3D berkilat dengan mod cerah dan gelap
+
+SENTIASA MAHU KEMBALI
+• Lebih 100 pencapaian untuk dibuka
+• Rekod untuk setiap saiz papan
+• Log masuk dengan Apple atau Google (pilihan) untuk menyegerakkan kemajuan antara peranti dan mendaki papan pendahulu
+
+DIBUAT UNTUK RASA SERONOK
+• Terbalikan kad yang lancar dengan maklum balas getaran
+• Jeda bila-bila masa — jam berhenti dan papan disembunyikan sehingga anda kembali
+• Kesan dan bunyi kemenangan yang memuaskan
+• Boleh main luar talian — tak perlu sambungan untuk solo, lawan bot atau satu peranti
+• 28 bahasa
+• Tanpa iklan. Tanpa pembelian dalam aplikasi.
+
+SESUAI UNTUK
+• Latihan otak — senaman harian yang pantas untuk ingatan dan tumpuan
+• Kanak-kanak, ibu bapa dan datuk nenek — mudah dipelajari, seronok pada sebarang umur
+• Malam permainan keluarga — permainan mencari pasangan yang semua boleh main bersama
+```
+
+## العربية
+
+**Name** (30) — App Store. KHÔNG chữ "Memory"
+```
+Flip Match: لعبة الذاكرة
+```
+
+**Play title** (30) — Google Play. Cũng KHÔNG "Memory"
+```
+Flip Match: لعبة الذاكرة
+```
+
+**Subtitle** (30) — App Store
+```
+طابق الأزواج أونلاين مع رفاقك
+```
+
+**Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
+```
+العب أونلاين مع حتى 4 أصدقاء — iPhone وAndroid على الطاولة نفسها. أو جرّب «ابحث عن البطاقة»: احفظ الحلقة ثم اضغط الشبيهة بسرعة. وفردي وضد الروبوت.
+```
+
+**Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
+```
+بطاقات,أزواج,مطابقة,تطابق,ذكاء,تركيز,عقل,ألغاز,أطفال,عائلة,صور,تدريب,لاعبين,بدون نت,حفظ
+```
+
+**Short description** (80) — Google Play
+```
+لعبة ذاكرة كلاسيكية: اقلب البطاقات وطابق الأزواج. وحدك أو ضد الروبوت أو أونلاين
+```
+
+**Description** (4000) — cả hai store
+```
+Flip Match هي لعبة بطاقات الذاكرة الكلاسيكية، بحلّة جديدة لمتعة سريعة وحدك أو مع أصدقائك.
+
+اقلب بطاقتين. الصورة نفسها؟ تطابق! مختلفتان؟ تذكّر مكانهما وحاول مجددًا. أفرغ اللوحة بأقل عدد ممكن من الحركات.
+
+العب على طريقتك
+• فردي — حطّم أفضل وقت وأقل عدد حركات لديك
+• ضد الروبوت — خمسة مستويات، من الكتكوت المترنّح إلى التنين الأسطوري
+• جهاز واحد — مرّروا الهاتف بينكم، حتى 4 لاعبين
+• غرف أونلاين — أنشئ غرفة وشارك الرمز المكوّن من 6 أرقام أو الرابط، حتى 4 لاعبين
+• فرق وروبوتات — اختاروا رقم الفريق نفسه لتلعبوا معًا، أو املأ المقاعد الفارغة بالروبوتات
+• المغامرة — رحلة من 75 مرحلة، لكل فصل فيها مفاجأته الخاصة
+
+جديد: ابحث عن البطاقة
+• تنكشف حلقة من البطاقات لبضع ثوانٍ — احفظها قبل أن تنقلب
+• تظهر البطاقة المطلوبة في الوسط مع حلقة عدّ تنازلي: اضغط شبيهتها بأسرع ما يمكن
+• 5 جولات، من 3 إلى 8 بطاقات، وثلاث سرعات — كلما أجبت أسرع بشكل صحيح زادت نقاطك
+• العب وحدك، أو ضد الكمبيوتر، أو أونلاين مع أصدقائك
+
+مؤشر ذاكرة يومي
+• العب بضع لوحات صغيرة ومتوسطة وكبيرة كل يوم لتحصل على مؤشر يومك
+• اصعد الفئات: برونزي، فضي، ذهبي، بلاتيني، ماسي
+• رسم بياني يتابع مؤشرك يومًا بيوم، لترى ذاكرتك تتحسن على مدى الأسابيع والأشهر
+
+اللوحة كما تريدها
+• 12 حجمًا للوحة، من إحماء بـ4 بطاقات إلى تحدٍّ قاسٍ بـ88 بطاقة
+• 5 قواعد اختيارية، لكل منها 4 مستويات: المؤقت والأرواح والمعاينة والخلط والبطاقات الخاصة
+• سمات بطاقات كثيرة بأيقونات ثلاثية الأبعاد جميلة: حيوانات وطعام وأعلام وأرقام والمزيد
+• مظهر حلوى لامع ثلاثي الأبعاد بوضعين فاتح وداكن
+
+ستعود إليها كل يوم
+• أكثر من 100 إنجاز لتفتحها
+• أرقام قياسية لكل حجم لوحة
+• تسجيل دخول اختياري باستخدام Apple أو Google لمزامنة تقدّمك بين الأجهزة والصعود في لوحة المتصدرين
+
+صُمّمت لتمنحك شعورًا رائعًا
+• قلب بطاقات سلس مع اهتزاز لطيف
+• أوقف اللعب متى شئت — يتوقف الوقت وتختفي اللوحة حتى تعود
+• مؤثرات وأصوات فوز ممتعة
+• تعمل دون إنترنت — لا حاجة إلى اتصال في اللعب الفردي وضد الروبوت وعلى جهاز واحد
+• 28 لغة
+• بلا إعلانات. بلا مشتريات داخل التطبيق.
+
+مثالية لـ
+• تدريب الدماغ — تمرين يومي سريع للذاكرة والتركيز
+• الأطفال والآباء والأجداد — سهلة التعلّم وممتعة في كل الأعمار
+• سهرات العائلة — لعبة مطابقة أزواج يلعبها الجميع معًا
+```
+
+## עברית
+
+**Name** (30) — App Store. KHÔNG chữ "Memory"
+```
+Flip Match: משחק זיכרון בקלפים
+```
+
+**Play title** (30) — Google Play. Cũng KHÔNG "Memory"
+```
+Flip Match: משחק זיכרון בקלפים
+```
+
+**Subtitle** (30) — App Store
+```
+מוצאים זוגות אונליין עם חברים
+```
+
+**Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
+```
+משחקים אונליין עם עד 4 חברים — iPhone ו־Android ליד אותו שולחן. או "מצאו את הקלף": זוכרים טבעת קלפים ומקישים מהר על התואם. יש גם סולו ונגד בוט.
+```
+
+**Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
+```
+זכרון,קלפים,התאמה,זוג,אימון,מוח,ריכוז,חשיבה,פאזל,ילדים,משפחה,מרובה משתתפים,שניים,אופליין,מבחן
+```
+
+**Short description** (80) — Google Play
+```
+משחק זיכרון קלאסי: הופכים קלפים, מוצאים זוגות. סולו, נגד בוט או אונליין
+```
+
+**Description** (4000) — cả hai store
+```
+Flip Match הוא משחק הזיכרון הקלאסי בקלפים, בגרסה חדשה לכיף מהיר — לבד או עם חברים.
+
+הופכים שני קלפים. אותה תמונה? זה זוג. תמונות שונות? זוכרים איפה הן היו ומנסים שוב. מנקים את הלוח בכמה שפחות מהלכים.
+
+לשחק איך שרוצים
+• סולו — שוברים את השיא האישי בזמן ובמהלכים
+• נגד בוט — חמש רמות, מהאפרוח המתנדנד ועד הדרקון האלוהי
+• מכשיר אחד — מעבירים את הטלפון, עד 4 שחקנים
+• חדרי אונליין — פותחים חדר, משתפים את הקוד בן 6 הספרות או קישור, עד 4 שחקנים
+• קבוצות ובוטים — בוחרים אותו מספר קבוצה כדי לשחק יחד, או ממלאים מקומות פנויים בבוטים
+• מסע — מסע של 75 שלבים, ולכל שלב טוויסט משלו
+
+חדש: מצאו את הקלף
+• טבעת קלפים נחשפת לכמה שניות — זוכרים אותם לפני שהם מתהפכים
+• קלף המטרה מופיע במרכז עם טבעת ספירה לאחור: מקישים על התואם הכי מהר שאפשר
+• 5 סבבים, 3 עד 8 קלפים, שלוש מהירויות — ככל שעונים נכון מהר יותר, הניקוד גבוה יותר
+• משחקים סולו, נגד המחשב או אונליין עם חברים
+
+ציון זיכרון יומי
+• משחקים כמה לוחות קטנים, בינוניים וגדולים בכל יום ומקבלים את הציון של היום
+• מטפסים בדרגות: ארד, כסף, זהב, פלטינה ויהלום
+• גרף עוקב אחרי הציון יום אחרי יום, כדי לראות איך הזיכרון משתפר לאורך שבועות וחודשים
+
+הלוח שלכם, החוקים שלכם
+• 12 גדלי לוח, מחימום של 4 קלפים ועד אתגר אכזרי של 88 קלפים
+• 5 חוקים לבחירה, לכל אחד 4 רמות: שעון, חיים, הצצה, ערבוב וקלפים מיוחדים
+• המון נושאי קלפים עם אייקונים יפים בתלת־ממד: חיות, אוכל, דגלים, מספרים ועוד
+• מראה סוכריה מבריק בתלת־ממד, עם מצב בהיר וכהה
+
+סיבות לחזור
+• יותר מ־100 הישגים לפתוח
+• שיאים לכל גודל לוח
+• התחברות עם Apple או Google (רשות) כדי לסנכרן התקדמות בין מכשירים ולטפס בטבלת המובילים
+
+נעים לשחק
+• היפוכי קלפים חלקים עם משוב רטט
+• השהיה בכל רגע — השעון נעצר והלוח מוסתר עד שחוזרים
+• אפקטים וצלילי ניצחון מספקים
+• עובד בלי חיבור — לא צריך אינטרנט למשחק סולו, נגד בוט או על מכשיר אחד
+• 28 שפות
+• בלי פרסומות. בלי רכישות בתוך האפליקציה.
+
+מושלם ל...
+• אימון מוח — אימון יומי קצר לזיכרון ולריכוז
+• ילדים, הורים, סבים וסבתות — קל ללמוד, כיף בכל גיל
+• ערב משחקים משפחתי — משחק התאמת זוגות שכולם יכולים לשחק יחד
+```
+
+Số ký tự (đếm bằng script, xem cuối file): xem mục "Đếm".
 
 ## App Review
 

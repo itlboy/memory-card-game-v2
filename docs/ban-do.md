@@ -20,7 +20,7 @@ khuôn dựng các ngôn ngữ khác); `store` = `docs/store-listing.md` (15 m�
 
 | Sự thật | Nguồn gốc | Nhắc lại ở | Kiểm tra |
 |---|---|---|---|
-| **75 màn Chiến dịch** (60 + chặng 5 Huyền thoại 61–75 từ 28.11.2026, `HUYEN_THOAI`; store còn ghi "60" tới lần nộp sau) (+ 30 màn Chiến dịch Tìm Thẻ từ 28.11.2026, `MAN_TIM` — `apps/web/src/lib/chien-dich-tim.ts`, trang công khai chưa nhắc), 12 cỡ bàn, số màn theo độ sâu (1·2·4·5·5·6·6·6·6·6·6·7) | `LUAT_THEO_CO`, `BOARDS` — `packages/engine/src/campaign.ts` | trang `about.lead`, `f1.p`, `about.desc`, `g10` (chú thích ảnh), `changes` (r4) · site-i18n cùng khoá · store (mô tả) · app: `menu.chienDichMo`, `lc.chienDichB` (tự) · CLAUDE.md mục Chiến dịch | `campaign.test.ts` |
+| **75 màn Chiến dịch** (60 + chặng 5 Huyền thoại 61–75 từ 28.11.2026, `HUYEN_THOAI`; store ghi 75 từ 1.11) (+ 30 màn Chiến dịch Tìm Thẻ từ 28.11.2026, `MAN_TIM` — `apps/web/src/lib/chien-dich-tim.ts`, llms.txt + store nhắc từ 1.11), 12 cỡ bàn, số màn theo độ sâu (1·2·4·5·5·6·6·6·6·6·6·7) | `LUAT_THEO_CO`, `BOARDS` — `packages/engine/src/campaign.ts` | trang `about.lead`, `f1.p`, `about.desc`, `g10` (chú thích ảnh), `changes` (r4) · site-i18n cùng khoá · store (mô tả) · app: `menu.chienDichMo`, `lc.chienDichB` (tự) · CLAUDE.md mục Chiến dịch | `campaign.test.ts` |
 | **12 cỡ bàn, 4 → 88 thẻ** | `BOARDS` (campaign.ts) | trang `f1.p`, `g5` · site-i18n · store | `campaign.test.ts`, `board-fit.test.ts` |
 | **Sao = số lần quên**, mốc theo cỡ bàn, **sao thứ 4** = không quên | `sao` trong `BOARDS`, `starsByMisses`, `summary.hoanHao` | trang `f1.p`, `q4/a4`, r4 · site-i18n · store · RulesDialog (`lc.chienDich` cả 15 từ điển) · CLAUDE.md | `quen.test.ts` |
 | **Giờ / tim / mốc sao Chiến dịch** = bảng đo `DO_MAN` (sinh bằng mô phỏng, không sửa tay) | `DO_MAN` (campaign.ts) ← `test/do-chien-dich.test.ts` | CLAUDE.md | `campaign.test.ts` |
@@ -30,8 +30,8 @@ khuôn dựng các ngôn ngữ khác); `store` = `docs/store-listing.md` (15 m�
 | **Chung máy tối đa 4 người** | wizard bước `count` (CLAUDE.md) | trang `f4.h/p` · site-i18n · store | `app.test.ts` |
 | **Máy chơi cùng ván nhiều người** (1.6.0) — tổng người + máy ≤ 4, cả chung máy lẫn online, mỗi máy 5 mức | `ROOM_LIMITS.maxPlayers` + `laBotId` (engine `online.ts`) · `useGameSession.setBots` · `room.ts` (`t:'bot'`) | Có gì mới `r9`/`r10` · README · CLAUDE.md | `flows.test.ts` (máy chơi cùng) · `tools/smoke-may-online.mjs` |
 | **12 bộ hình (~1.360 icon), TẤT CẢ miễn phí** (gộp từ 72 ngày 04.11.2026; Premium làm sau) — ảnh store ghi "12 theme · 1.300+ icon", mô tả store/trang giới thiệu "rất nhiều theme, icon 3D đẹp" | `apps/web/public/data/themes.json` (+ bản sao `apps/server/src/themes.ts`), `banPremium` | trang `f5.h/p`, `about.desc` · site-i18n · store · README | `themes.test.ts`, `emoji-vector` |
-| **Hơn 190 danh hiệu** (190 cố định từ 28.11.2026 tối gồm 27 Tìm Thẻ, trước đó 163 rồi 93; cộng mốc động không trần `DAY_DONG`/`mocDong`; trang công khai + llms.txt còn ghi "hơn 90", store "100+") | `ACHIEVEMENTS` / `dsHien` — `apps/web/src/lib/achievements.ts` | trang `f6.p` · site-i18n · store ("100+") · README · CLAUDE.md (con số chính xác) | `achievements.test.ts`, `moc-dong.test.ts` |
-| **15 ngôn ngữ** | `NGON_NGU` — `apps/web/src/lib/i18n.ts` | xem **docs/ngon-ngu.md** (14 chỗ) · trang `about.b5`, `a5`, `about.desc` · store · README | `i18n*.test.ts`, `site-i18n.test.ts`, `pnpm do:ngon-ngu` |
+| **Hơn 200 danh hiệu** (203 cố định ở 1.11 — 30.11.2026; 190 từ 28.11 tối gồm 27 Tìm Thẻ, trước đó 163 rồi 93; cộng mốc động không trần `DAY_DONG`/`mocDong`; trang công khai, llms.txt, press, store ghi "200+" từ 1.11) | `ACHIEVEMENTS` / `dsHien` — `apps/web/src/lib/achievements.ts` | trang `f6.p` · site-i18n · store ("100+") · README · CLAUDE.md (con số chính xác) | `achievements.test.ts`, `moc-dong.test.ts` |
+| **28 ngôn ngữ** (1.11, 30.11.2026; 3 viết phải-sang-trái ar/he/ur) | `NGON_NGU` — `apps/web/src/lib/i18n.ts` | xem **docs/ngon-ngu.md** (14 chỗ) · trang `about.b5`, `a5`, `about.desc` · store · README | `i18n*.test.ts`, `site-i18n.test.ts`, `pnpm do:ngon-ngu` |
 | **3 skin miễn phí** (Kẹo · Neon · Gỗ) + 2 premium (Đêm Sao · Kẹo Bông, dùng font Kẹo) | `lib/skin.ts`, `styles/skins/*.css`, `banPremium` | trang r2 (lịch sử) · `tb.skin.*` 15 từ điển · CLAUDE.md mục SKIN | `skin.test.ts`, `tuong-phan.test.ts`, `pnpm do:tuong-phan`, `pnpm do:safari` |
 | **12 câu nói nhanh**, không chat tự do | `QUICK_SAYS` (engine) | trang `f3.p`, privacy `pv.s2b` · site-i18n · store · privacy (Messaging = Yes) | `smoke-noi-nhanh.mjs` |
 | **Miễn phí, không quảng cáo, 4+** | quyết định chủ dự án (CLAUDE.md "APP LÀ 4+") | trang `about.b1`, `about.b4`, `q1/a1` · site-i18n · store (Price, Age rating) | — |
@@ -44,7 +44,7 @@ khuôn dựng các ngôn ngữ khác); `store` = `docs/store-listing.md` (15 m�
 | **Tên app**: Flip Match (en) / Lật Thẻ (vi) | `tb.thuongHieu` + `chung.tieuDeTrang` (từ điển) | iOS `ios/App/App/*.lproj/InfoPlist.strings` · trang (`brand` chỉ ở vi) · store (Name) · `index.html` og (tĩnh, tiếng Việt) |
 | **Email hỗ trợ** `support@cozypi.com` | Cloudflare Email Routing (catch-all → Gmail) | trang (bọc `<!--email_off-->`) · privacy · store (App Review contact) · repo `itlboy/cozypi-site` |
 | **Tên miền** — xem bảng **TÊN MIỀN** ngay dưới | `deploy/k8s/thebai.yaml`, Cloudflare Workers Routes | `tools/dung-trang-cong-khai.mjs` (`SITE`) · `apps/web/src/lib/native.ts` (`SITE_URL`, `SERVER_URL`) · `apps/web/package.json` (`build:*`) · `tools/dong-goi-ota.mjs` · store URLs · CLAUDE.md |
-| **`llms.txt`** (tóm tắt sự thật cho AI search — ChatGPT/Claude/Perplexity/Gemini) | `apps/web/public/llms.txt` | nhắc lại MỌI con số ở bảng trên (75 màn, 12 cỡ bàn, 12 bộ hình, 100+ danh hiệu, 15 ngôn ngữ, 4 người, 4+) — đổi số là sửa cả file này |
+| **`llms.txt`** (tóm tắt sự thật cho AI search — ChatGPT/Claude/Perplexity/Gemini) | `apps/web/public/llms.txt` | nhắc lại MỌI con số ở bảng trên (75 màn, 12 cỡ bàn, 12 bộ hình, 200+ danh hiệu, 28 ngôn ngữ, 4 người, 4+) — đổi số là sửa cả file này |
 | **IndexNow** (báo Bing/Yandex/Naver mỗi lần release) | `tools/indexnow.mjs` + khoá `apps/web/public/<32 hex>.txt` | `pnpm release` gọi cuối |
 | **Trang chơi theo ngôn ngữ** `/` (vi) · `/<mã>/` (14 thứ tiếng) | `tools/dung-trang-cong-khai.mjs` + `game.*` ở `site-i18n` | `lib/i18n.ts` (`duongChoi`) · sitemap · **docs/seo.md** |
 | **Trang công khai** `/about.html` `/changes.html` `/support.html` `/privacy.html` (+ `/<mã>/…`) | `apps/web/public/*.html` | store (Marketing/Support/Privacy URL) · thẻ Flip Match ở `cozypi.com` · xem **docs/trang-cong-khai.md** |
@@ -76,7 +76,7 @@ trạng thái riêng trong `site.css` (`img[src*="02-win"]`).
 |---|---|---|
 | `pnpm do:safari [url]` | WebKit (Safari/iPhone) | viền/bóng bị khung cắt, nút lòi khỏi màn, trang cuộn — 3 cỡ iPhone × 5 skin × 9 màn |
 | `pnpm do:tuong-phan [url]` | Chrome | chữ khó đọc (tương phản) — 5 skin × sáng/tối |
-| `pnpm do:ngon-ngu` | Chrome | chữ tràn nút ở 15 ngôn ngữ trên iPhone SE |
+| `pnpm do:ngon-ngu` | Chrome | chữ tràn nút ở 28 ngôn ngữ trên iPhone SE |
 | `pnpm do:menu` | Chrome | menu thả xuống bị đè, bảng kết quả, khung màn đang rời |
 | `pnpm do:fx` | Chrome | cảnh kết ván tràn khỏi cột game trên máy tính |
 
@@ -89,7 +89,7 @@ iPhone. Lỗi lớp GPU (ô trắng khi thiếu bộ nhớ) thì không công c�
 - **`docs/ngon-ngu.md`** — thêm/bớt/đổi một ngôn ngữ: đủ 14 chỗ phải đổi + kiểm tra.
 - **`docs/trang-cong-khai.md`** — 4 trang công khai, dựng theo ngôn ngữ, SEO, Google Search Console, nhật ký phiên bản.
 - **`docs/i18n-style.md`** — bảng thuật ngữ + văn phong dịch.
-- **`docs/store-listing.md`** — chữ trang App Store / Google Play 15 ngôn ngữ (công cụ `tools/asc-store.mjs`, `tools/play-store.mjs` đọc thẳng file này).
+- **`docs/store-listing.md`** — chữ trang App Store / Google Play 28 ngôn ngữ (+6 bản App Store dùng lại bản dịch) (công cụ `tools/asc-store.mjs`, `tools/play-store.mjs` đọc thẳng file này).
 - **`docs/mobile-ci.md`** — build + ký + phát hành app iOS/Android qua GitHub Actions.
 - **`README.md`** — giới thiệu nhanh + nhật ký thay đổi kỹ thuật.
 

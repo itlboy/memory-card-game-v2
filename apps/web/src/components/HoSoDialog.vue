@@ -40,7 +40,8 @@ const trang = Array.from({ length: soTrang }, (_, k) => AVATAR_HO_SO.slice(k * M
 const cotLe = coCotLe ? AVATAR_HO_SO.slice(soTrang * MOI) : [];
 const truot = ref<HTMLElement | null>(null);
 const trangHien = ref(0);
-const cuonToiDa = (): number => (truot.value ? truot.value.scrollWidth - truot.value.clientWidth : 0);
+// RTL (1.11): scrollLeft chạy 0 → ÂM, `buoc` cũng âm (offsetLeft giảm dần) — mốc cuối phải cùng dấu
+const cuonToiDa = (): number => (truot.value ? (truot.value.scrollWidth - truot.value.clientWidth) * (getComputedStyle(truot.value).direction === 'rtl' ? -1 : 1) : 0);
 const buoc = (): number => {
   const el = truot.value;
   const ls = el?.children;
@@ -196,7 +197,7 @@ function dong(): void { if (props.kieu === 'sua') emit('xong'); }
 .luoi { flex: 0 0 88%; scroll-snap-align: start; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
 /* Cột lẻ: rộng đúng MỘT ô của trang (6 ô + 5 khe 5px trong 88%), kéo sát lại cho khe bằng khe ô; hít mép PHẢI */
 .luoi.truoc-le { scroll-snap-align: none; }
-.luoi.le { flex: 0 0 calc((88% - 25px) / 6); grid-template-columns: 1fr; align-content: start; margin-left: -3px; scroll-snap-align: end; }
+.luoi.le { flex: 0 0 calc((88% - 25px) / 6); grid-template-columns: 1fr; align-content: start; margin-inline-start: -3px; scroll-snap-align: end; }
 .o-av { aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border-radius: 11px; display: grid; place-items: center; font-size: 22px; line-height: 1; cursor: pointer;
   background: color-mix(in srgb, var(--fg) 6%, transparent); border: 2px solid transparent; }
 .o-av.chon { border-color: var(--m); background: color-mix(in srgb, var(--m) 22%, transparent); box-shadow: 0 3px 0 color-mix(in srgb, var(--m) 55%, #000); }
@@ -215,7 +216,7 @@ function dong(): void { if (props.kieu === 'sua') emit('xong'); }
   background: var(--c); box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 55%, #000); }
 .o-mau.chon { outline: 3px solid var(--fg); outline-offset: 2px; }
 
-.hs-tk { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 14px; text-align: left; cursor: pointer; color: var(--fg); }
+.hs-tk { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 14px; text-align: start; cursor: pointer; color: var(--fg); }
 .hs-tk-anh { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: none; }
 .hs-tk-chu { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .hs-tk-chu b { font: 800 15px/1.2 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

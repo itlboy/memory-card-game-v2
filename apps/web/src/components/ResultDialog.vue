@@ -701,7 +701,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
   background: var(--panel-soft); border: 2px solid var(--line);
 }
 .cl-dai.roi { display: block; text-align: center; font-weight: 800; font-size: var(--text-sm); color: #33405f; background: #f1f3f8; border-color: #b9c2d6; }
-.btn-primary .cl-ic { vertical-align: -3px; margin-right: 7px; }
+.btn-primary .cl-ic { vertical-align: -3px; margin-inline-end: 7px; }
 .btn-primary.cl-da:disabled { opacity: 1; --nhan-nen: #e9f8e3; --nhan-chu: #185c2a; border: 2px solid #7cc65f; }
 :root[data-skin='keo'] .btn-primary.cl-da:disabled { --b1: #f1fbec; --b2: #e3f7da; --b3: #9fd487; --b4: #f1fbec; --bc: #185c2a; --th-chu: none; }
 .overlay {
@@ -810,13 +810,13 @@ h2 { margin: 0 0 4px; }
    rồng vàng) cao hơn emoji vài px → cả cột đó tụt xuống, số và biểu tượng chơi lại lệch hàng. */
 .xep { display: flex; justify-content: center; align-items: center; height: calc(var(--mat) * 1.2); overflow: visible; }
 .xep .mat { position: relative; font-size: var(--mat); line-height: 1; }
-.xep .mat + .mat { margin-left: calc(var(--mat) * -.35); }
+.xep .mat + .mat { margin-inline-start: calc(var(--mat) * -.35); }
 /* Có Ô MÀU hồ sơ (`.vong-mau`, global.css — ô = 1,7em): thu chữ lại để cả ô vừa đúng chiều cao hàng (1,2 × --mat), không
    thì ô tràn xuống che TÊN người chơi (soát ảnh 25.11.2026). Hai thành viên đội đứng cạnh nhau, không chồng ô lên nhau. */
 .xep .mat.vong-mau { font-size: calc(var(--mat) * .68); }
 /* Ô màu cao gần kín hàng → tên dính sát đáy ô (chủ dự án gửi ảnh 25.11.2026: "chữ sát avatar quá"): chừa khoảng thở. */
 .cot:has(.vong-mau) .xep { margin-bottom: 7px; }
-.xep .mat.vong-mau + .mat.vong-mau { margin-left: calc(var(--mat) * .56); }
+.xep .mat.vong-mau + .mat.vong-mau { margin-inline-start: calc(var(--mat) * .56); }
 /* Dấu ✓ trên mặt đã BỎ (19.11.2026, chủ dự án: "thừa") — hàng biểu tượng chơi lại dưới tỷ số nói thay */
 .cot .ten {
   max-width: 100%; font-family: var(--font-display); font-weight: 700; font-size: 15px;
@@ -829,7 +829,7 @@ h2 { margin: 0 0 4px; }
 .loat.rat-chat .ten { font-size: 12.5px; }
 .loat.rat-chat .dm { font-size: 11px; letter-spacing: -.2px; }
 .ten.chay {
-  text-overflow: clip; text-align: left;
+  text-overflow: clip; text-align: start;
   /* hai mép mờ dần: thấy rõ là chữ đang chạy, không phải bị cắt */
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 6px, #000 calc(100% - 6px), transparent);
   mask-image: linear-gradient(90deg, transparent, #000 6px, #000 calc(100% - 6px), transparent);
@@ -919,14 +919,14 @@ h2 { margin: 0 0 4px; }
 .stats.bang svg { color: var(--muted); }
 .stats.bang i { align-self: end; margin-bottom: 11px; border-bottom: 2px dotted color-mix(in srgb, var(--muted) 45%, transparent); }
 .stats.bang dt { font-size: 14px; white-space: nowrap; }
-.stats.bang dd { font-size: 16px; font-weight: 800; text-align: right; white-space: nowrap; }
-.stats.bang dd small { margin-right: 8px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.stats.bang dd { font-size: 16px; font-weight: 800; text-align: end; white-space: nowrap; }
+.stats.bang dd small { margin-inline-end: 8px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
 .stats.bang dd.chua { font-size: 13px; font-weight: 700; color: var(--muted); }
 .stats.bang .h-tn svg, .stats.bang .h-tn dt, .stats.bang .h-tn dd { color: #0b7468; }
 .stats.bang .h-tn dt { font-weight: 800; }
 /* Nút THẠCH nhỏ tròn (luật dự án: không nút phẳng mới) */
 .tn-hoi.thach {
-  display: inline-grid; place-items: center; width: 24px; min-width: 24px; height: 24px; min-height: 0; margin-left: 7px; padding: 0; border-radius: 50%;
+  display: inline-grid; place-items: center; width: 24px; min-width: 24px; height: 24px; min-height: 0; margin-inline-start: 7px; padding: 0; border-radius: 50%;
   font: 900 13px/1 var(--font-body); position: relative;
 }
 .tn-hoi::after { content: ""; position: absolute; inset: -10px; }   /* vùng chạm ≥ 40px */
@@ -950,7 +950,7 @@ h2 { margin: 0 0 4px; }
    khung và mọi con số bên phải dính/tràn mép (soát ảnh 25.11.2026). Đường chấm nhường chỗ trước. */
 .stats.bang .h-tn { grid-template-columns: 18px minmax(0, auto) minmax(0, 1fr) auto; }
 .stats.bang .h-tn dt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.ky-luc { margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: #ffd36b; color: #6b4a00; font: 900 10.5px/1.3 var(--font-body); font-style: normal; vertical-align: 1px; }
+.ky-luc { margin-inline-start: 6px; padding: 2px 7px; border-radius: 999px; background: #ffd36b; color: #6b4a00; font: 900 10.5px/1.3 var(--font-body); font-style: normal; vertical-align: 1px; }
 :global([data-theme='dark'] .stats.bang .h-tn svg), :global([data-theme='dark'] .stats.bang .h-tn dt),
 :global([data-theme='dark'] .stats.bang .h-tn dd) { color: #6fe0d0; }
 .stats { margin: 0; display: grid; gap: 6px; }
@@ -977,9 +977,9 @@ h2 { margin: 0 0 4px; }
 }
 .ranking.khay-nho li:last-child { border-bottom: 0; }
 .mat-ct { grid-row: span 2; display: flex; font-size: 28px; line-height: 1; }
-.mat-ct span + span { margin-left: -10px; }
+.mat-ct span + span { margin-inline-start: -10px; }
 .mat-ct span.vong-mau { font-size: 19px; margin: 0 7px; align-self: center; }
-.mat-ct span.vong-mau + span.vong-mau { margin-left: 12px; }
+.mat-ct span.vong-mau + span.vong-mau { margin-inline-start: 12px; }
 .ranking li > .ten-dong {
   font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg);
   /* Một dòng, dài quá thì "…" — tên đầy đủ đã thấy ở phòng chờ */
@@ -1106,7 +1106,7 @@ h2 { margin: 0 0 4px; }
 .the-cs {
   --cs: #0b7468; --cs-nen: #e3f7f3; --cs-mo: #6b7099; --cs-len: #12a150; --cs-len-nen: #e2f8ea;
   position: relative; overflow: hidden; width: 100%; margin: 10px 0 12px; display: flex; align-items: center; gap: 8px;
-  padding: 5px 10px 5px 6px; border: 0; border-radius: 14px; text-align: left; cursor: pointer; color: inherit; font: inherit;
+  padding: 5px 10px 5px 6px; border: 0; border-radius: 14px; text-align: start; cursor: pointer; color: inherit; font: inherit;
   background: var(--cs-nen); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cs) 35%, transparent);
 }
 :global([data-theme='dark'] .the-cs) { --cs: #4fd6c4; --cs-nen: rgba(79, 214, 196, .14); --cs-mo: #b6b9e6; --cs-len: #5ff09a; --cs-len-nen: rgba(95, 240, 154, .14); }

@@ -37,17 +37,36 @@ export const NGON_NGU = [
   { id: 'fr', ten: 'Français', bcp: 'fr-FR' },
   { id: 'de', ten: 'Deutsch', bcp: 'de-DE' },
   { id: 'it', ten: 'Italiano', bcp: 'it-IT' },
+  { id: 'nl', ten: 'Nederlands', bcp: 'nl-NL' },
+  { id: 'sv', ten: 'Svenska', bcp: 'sv-SE' },
+  { id: 'pl', ten: 'Polski', bcp: 'pl-PL' },
+  { id: 'cs', ten: 'Čeština', bcp: 'cs-CZ' },
+  { id: 'ro', ten: 'Română', bcp: 'ro-RO' },
+  { id: 'hu', ten: 'Magyar', bcp: 'hu-HU' },
+  { id: 'el', ten: 'Ελληνικά', bcp: 'el-GR' },
   { id: 'tr', ten: 'Türkçe', bcp: 'tr-TR' },
+  { id: 'uk', ten: 'Українська', bcp: 'uk-UA' },
+  { id: 'ru', ten: 'Русский', bcp: 'ru-RU' },
+  { id: 'ar', ten: 'العربية', bcp: 'ar' },
+  { id: 'he', ten: 'עברית', bcp: 'he-IL' },
+  { id: 'ur', ten: 'اردو', bcp: 'ur-PK' },
+  { id: 'hi', ten: 'हिन्दी', bcp: 'hi-IN' },
+  { id: 'ms', ten: 'Bahasa Melayu', bcp: 'ms-MY' },
+  { id: 'id', ten: 'Bahasa Indonesia', bcp: 'id-ID' },
+  { id: 'th', ten: 'ไทย', bcp: 'th-TH' },
   { id: 'ja', ten: '日本語', bcp: 'ja-JP' },
   { id: 'ko', ten: '한국어', bcp: 'ko-KR' },
   { id: 'zh', ten: '简体中文', bcp: 'zh-CN' },
   { id: 'zh-TW', ten: '繁體中文', bcp: 'zh-TW' },
-  { id: 'ru', ten: 'Русский', bcp: 'ru-RU' },
-  { id: 'id', ten: 'Bahasa Indonesia', bcp: 'id-ID' },
-  { id: 'th', ten: 'ไทย', bcp: 'th-TH' },
   { id: 'vi', ten: 'Tiếng Việt', bcp: 'vi-VN' }
 ] as const;
 export type NgonNgu = (typeof NGON_NGU)[number]['id'];
+/**
+ * VIẾT PHẢI-SANG-TRÁI (1.11, 30.11.2026: thêm Ả Rập, Do Thái, Urdu). `<html dir="rtl">` đảo cả giao diện — CSS dùng
+ * thuộc tính LOGIC (inline-start/end), chỗ nào cố ý giữ chiều (bàn thẻ, đồng hồ, hiệu ứng bay) thì khai `direction: ltr` tại chỗ.
+ */
+export const RTL: ReadonlySet<string> = new Set(['ar', 'he', 'ur']);
+export const laRtl = (l: string): boolean => RTL.has(l);
 const LA_NGON_NGU = (x: unknown): x is NgonNgu => NGON_NGU.some((l) => l.id === x);
 /** Mã BCP-47 của ngôn ngữ đang chọn — cho `Intl.NumberFormat`. */
 export const bcp = (): string => NGON_NGU.find((l) => l.id === ngonNgu.value)?.bcp ?? 'vi-VN';
@@ -132,7 +151,7 @@ export function theoMay(ds: readonly string[]): NgonNgu {
     // Trung PHỒN THỂ (Đài Loan, Hồng Kông, Macao, "Hant") — xét trước khi cắt về "zh"
     if (/^zh[-_](hant|tw|hk|mo)\b/i.test(tag)) return 'zh-TW';
     const goc = tag.toLowerCase().split(/[-_]/)[0];
-    const ma = goc === 'in' ? 'id' : goc;   // Android cũ báo tiếng Indonesia là "in"
+    const ma = goc === 'in' ? 'id' : goc === 'iw' ? 'he' : goc;   // Android cũ báo tiếng Indonesia là "in", Do Thái là "iw"
     if (LA_NGON_NGU(ma)) return ma;
   }
   return 'en';
@@ -156,6 +175,7 @@ watch(ngonNgu, (l, cu) => {
   }
   if (typeof document !== 'undefined') {
     document.documentElement.lang = l;
+    document.documentElement.dir = laRtl(l) ? 'rtl' : 'ltr';
     // Tiêu đề tab theo ngôn ngữ. Lần đầu ở ĐÚNG trang chơi của ngôn ngữ thì GIỮ tiêu đề trong HTML:
     // đó là tiêu đề SEO dựng sẵn (game.title), và Google đọc tiêu đề SAU khi JS chạy.
     if (doiTieuDe || cu !== undefined || laApp) void napTuDien(l).then(() => { if (ngonNgu.value === l) document.title = t('chung.tieuDeTrang'); });

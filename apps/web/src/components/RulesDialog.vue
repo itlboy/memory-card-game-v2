@@ -237,7 +237,7 @@ const POWERS = computed((): readonly { icon: IconName; name: string; text: strin
 .rules-body h3:first-child { margin-top: 0; }
 .lead { margin: 0; font-size: var(--text-md); line-height: 1.5; }
 .plain, .items { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
-.plain li { font-size: var(--text-md); line-height: 1.45; padding-left: 14px; position: relative; }
+.plain li { font-size: var(--text-md); line-height: 1.45; padding-inline-start: 14px; position: relative; }
 .plain li::before { content: '·'; position: absolute; left: 3px; color: var(--accent); font-weight: 800; }
 /* align-items: flex-start + nhích 2px: icon là ô vuông 22px, canh giữa theo
    dòng đầu thì nó trôi xuống giữa đoạn khi chữ dài hai ba dòng. */

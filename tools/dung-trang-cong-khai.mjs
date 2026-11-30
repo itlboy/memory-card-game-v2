@@ -123,7 +123,7 @@ for (const trang of TRANG) {
     let html = ganPhienBan(t ? apDung(mau, t) : mau);
     const moTa = (t && t[`${trang}.desc`]) || mau.match(/<meta name="description" content="([^"]*)"/)[1];
     html = html
-      .replace('<html lang="en">', `<html lang="${LANGS.find((x) => x.id === lang).bcp}">`)
+      .replace('<html lang="en">', `<html lang="${LANGS.find((x) => x.id === lang).bcp}"${['ar', 'he', 'ur'].includes(lang) ? ' dir="rtl"' : ''}>`)
       .replace(/<title>[^<]*<\/title>/, `<title>${esc(tieuDe(trang, t, lang))}</title>`)
       .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escAttr(moTa)}">`)
       .replace(/\n<meta property="og:[^>]*>/g, '')
@@ -188,7 +188,7 @@ for (const { id: lang, bcp } of LANGS) {
   if (lang !== 'vi' && !chunk) throw new Error(`${lang}: không thấy chunk từ điển trong dist/assets`);
   const napTruoc = chunk ? `<link rel="modulepreload" crossorigin href="/assets/${chunk}">\n` : '';
   let html = mauChoi
-    .replace(/<html lang="[^"]*">/, `<html lang="${bcp}">`)
+    .replace(/<html lang="[^"]*">/, `<html lang="${bcp}"${['ar', 'he', 'ur'].includes(lang) ? ' dir="rtl"' : ''}>`)
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(tieu)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escAttr(moTa)}">`)
     .replace(/<meta property="og:locale" content="[^"]*">/, og)

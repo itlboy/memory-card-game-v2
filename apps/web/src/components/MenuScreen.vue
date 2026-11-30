@@ -1110,7 +1110,7 @@ section.panel { display: flex; flex-direction: column; min-height: 0; }
 .name-row.la-may { border-color: var(--accent); }
 .may-ten {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
-  padding: 4px 10px 4px 6px; text-align: left; min-height: 44px; border-radius: 14px;
+  padding: 4px 10px 4px 6px; text-align: start; min-height: 44px; border-radius: 14px;
 }
 .may-mat { width: 32px; height: 32px; flex: none; display: grid; place-items: center; font-size: 24px; }
 .may-mat :deep(img), .may-mat :deep(svg) { width: 100%; height: 100%; }
@@ -1147,7 +1147,7 @@ section.panel { display: flex; flex-direction: column; min-height: 0; }
   display: grid; grid-template-columns: auto 1fr;
   grid-template-rows: auto auto;
   column-gap: 14px; row-gap: 2px; align-items: center; align-content: center;
-  text-align: left; justify-items: start;
+  text-align: start; justify-items: start;
 }
 .options.loose .option.big .opt-icon { grid-row: span 2; flex-shrink: 0; }
 .options.loose .option.big strong, .options.loose .option.big small { display: block; }
@@ -1252,7 +1252,7 @@ section.panel.khung-vao { animation: khung-vao .14s ease; }
   display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 9px 12px;
   border-radius: var(--r-md); border: 2px solid color-mix(in srgb, var(--accent) 30%, var(--line));
   background: color-mix(in srgb, var(--accent) 9%, var(--panel-solid)); color: var(--fg);
-  font-size: var(--text-sm); line-height: 1.35; text-align: left;
+  font-size: var(--text-sm); line-height: 1.35; text-align: start;
 }
 .luat-man.trum { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); background: color-mix(in srgb, var(--gold) 12%, var(--panel-solid)); }
 .luat-man b { display: block; font-family: var(--font-display); font-weight: 800; }
@@ -1293,7 +1293,7 @@ section.panel.khung-vao { animation: khung-vao .14s ease; }
 .opt-name { font-family: var(--font-display); font-weight: 800; font-size: var(--text-md); }
 /* Giá trị THẬT của cấp đang chọn. tabular-nums để số không nhảy khi đổi mức. */
 .opt-hint {
-  margin-left: auto; font-size: var(--text-xs); color: var(--muted);
+  margin-inline-start: auto; font-size: var(--text-xs); color: var(--muted);
   font-variant-numeric: tabular-nums; white-space: nowrap;
   max-width: 45%; overflow: hidden; text-overflow: ellipsis;
 }
@@ -1339,13 +1339,13 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
   /* +22px chứ không +12px: nhãn "Màn N" dán lệch LÊN TRÊN mép nút Chiến dịch 12px (keo-thach.css) — viên Premium ở bên phải
      từng đè lên nó (chủ dự án báo kèm ảnh 26.11.2026). Hai viên cùng một mốc cho thẳng hàng. */
   position: absolute; left: 4px; bottom: calc(100% + 22px); z-index: 2; display: flex; align-items: center; gap: 8px;
-  min-height: 0; padding: 5px 14px 5px 6px; border-radius: 999px; text-align: left; cursor: pointer; overflow: visible;
+  min-height: 0; padding: 5px 14px 5px 6px; border-radius: 999px; text-align: start; cursor: pointer; overflow: visible;
 }
 /* Viên Premium: soi gương của viên trí nhớ — bám mép PHẢI, chữ canh phải, vương miện vàng ở cuối. `max-width` để hai viên
    không bao giờ đè nhau trên máy hẹp (SE 375) hay ngôn ngữ chữ dài: chữ dài thì cắt bằng dấu ba chấm. */
 .vien-pm {
   position: absolute; right: 4px; bottom: calc(100% + 22px); z-index: 2; display: flex; align-items: center; gap: 8px;
-  max-width: 52%; min-height: 0; padding: 5px 6px 5px 14px; border-radius: 999px; text-align: right; cursor: pointer; overflow: visible;
+  max-width: 52%; min-height: 0; padding: 5px 6px 5px 14px; border-radius: 999px; text-align: end; cursor: pointer; overflow: visible;
 }
 .vien-pm .vtn-chu { align-items: flex-end; }
 /* KHÔNG LÀM DỊU Ở MÀN TỐI (28.11.2026, chủ dự án: "vàng ở chỉ số trí nhớ trông rất tối, không sáng như vàng ở Premium"):
@@ -1356,7 +1356,7 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 .chi-pm { position: absolute; inset: 0; z-index: 70; }
 .chi-lo { position: absolute; border-radius: 999px; box-shadow: 0 0 0 4px #ffd34d, 0 0 0 9999px rgba(8, 10, 30, .6), 0 0 24px 6px rgba(255, 211, 77, .8); animation: chi-nhip 1.4s ease-in-out infinite; }
 @keyframes chi-nhip { 50% { box-shadow: 0 0 0 7px #ffd34d, 0 0 0 9999px rgba(8, 10, 30, .6), 0 0 34px 10px rgba(255, 211, 77, .9); } }
-.chi-bong { position: absolute; width: min(260px, calc(100% - 24px)); box-sizing: border-box; display: grid; gap: 4px; padding: 13px 14px 12px; text-align: left; isolation: isolate;
+.chi-bong { position: absolute; width: min(260px, calc(100% - 24px)); box-sizing: border-box; display: grid; gap: 4px; padding: 13px 14px 12px; text-align: start; isolation: isolate;
   --nen: var(--panel-solid, #fff); --vien: color-mix(in srgb, #f0b400 70%, transparent); color: var(--fg); filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .35)); font: 700 13.5px/1.45 var(--font-body); }
 .chi-bong b { font: 800 16px/1.25 var(--font-display); }
 .chi-bong button { justify-self: end; margin-top: 6px; min-height: 36px; padding: 0 18px; font: 800 var(--text-sm) var(--font-display); }   /* font Kẹo như mọi nút thạch (rà font 29.11.2026) */
@@ -1408,13 +1408,13 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 /* Huy hiệu bậc trong vòng tiến độ: thân ~ lòng vòng (r 21), trang trí lòi nhẹ ra ngoài là chủ ý */
 .vtn-hh { position: absolute; left: 50%; top: 50%; width: 40px; transform: translate(-50%, -46%); pointer-events: none; }
 .vtn-hc.khoa .xu::after { display: none; }
-.vtn-bac { margin-left: 5px; font: 800 11px/1 var(--font-body); color: var(--muted); }
+.vtn-bac { margin-inline-start: 5px; font: 800 11px/1 var(--font-body); color: var(--muted); }
 .vtn-chu { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .vtn-chu small { font-size: 10.5px; font-weight: 800; line-height: 1.1; color: var(--muted); white-space: nowrap; }
 .vtn-chu b { font: 800 19px/1 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vtn-hc.khoa + .vtn-chu b { font-size: 14px; line-height: 1.25; }
 /* Bong bóng nằm TRONG viên, sau chữ (bản đầu dán ở góc trên phải thì đè lên chữ "nhớ" — soát ảnh 25.11.2026) */
-.vtn-len { flex: none; align-self: center; margin-left: 2px; white-space: nowrap; padding: 4px 7px 3px; border-radius: 999px;
+.vtn-len { flex: none; align-self: center; margin-inline-start: 2px; white-space: nowrap; padding: 4px 7px 3px; border-radius: 999px;
   font: 800 11.5px/1 var(--font-display); color: #fff; background: #1f9a3a; }
 .vtn-len.giam { background: #5c6187; }
 .home .loi-tat { margin: 0; }
@@ -1441,7 +1441,7 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
   border: 2px solid transparent; border-radius: 20px; color: #fff; cursor: pointer;
   font: inherit; transition: transform .15s ease, box-shadow .15s ease;
 }
-.o-chien-dich { flex: none; display: flex; align-items: center; gap: 12px; min-height: clamp(84px, 11vh, 120px); padding: 0 18px; text-align: left; }
+.o-chien-dich { flex: none; display: flex; align-items: center; gap: 12px; min-height: clamp(84px, 11vh, 120px); padding: 0 18px; text-align: start; }
 .o-chien-dich strong { flex: 1; font-family: var(--font-display); font-size: 28px; line-height: 1.1; }
 .o-chien-dich .man {
   flex: none; padding: 6px 12px; border-radius: 14px; font-weight: 800; font-size: 14px;

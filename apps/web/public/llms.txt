@@ -7,12 +7,12 @@
 - Price: free. No ads. No in-app purchases.
 - Platforms: web browser (desktop and mobile), iOS app, Android app.
 - Play online in the browser: https://flipmatch.cozypi.com/en/
-- Modes: solo; vs computer (5 difficulty levels); local multiplayer on one device (up to 4 players); online rooms with friends (up to 4 players, 6-digit room code or invite link, no account needed); a 75-level campaign (the final Legendary chapter stacks several rules per level).
+- Modes: solo; vs computer (5 difficulty levels); local multiplayer on one device (up to 4 players); online rooms with friends (up to 4 players, 6-digit room code or invite link, no account needed); a 75-level campaign (the final Legendary chapter stacks several rules per level); Find the Card mode with its own 30-level campaign.
 - Boards: 12 sizes, from 4 cards to 88 cards.
 - Optional rules (each with 4 settings): Time, Lives, Preview, Shuffle, Special Cards.
 - 12 card themes with 1,300+ pictures: animals, food, flags, letters and numbers and more, drawn as 3D emoji.
-- More than 90 achievements; personal records for every board size.
-- 15 languages: English, Vietnamese, Spanish, Portuguese (Brazil), French, German, Italian, Turkish, Japanese, Korean, Simplified Chinese, Traditional Chinese, Russian, Indonesian, Thai.
+- More than 200 achievements; personal records for every board size.
+- 28 languages: English, Vietnamese, Spanish, Portuguese (Brazil), French, German, Italian, Dutch, Swedish, Polish, Czech, Romanian, Hungarian, Greek, Turkish, Ukrainian, Russian, Arabic, Hebrew, Urdu, Hindi, Malay, Indonesian, Thai, Japanese, Korean, Simplified Chinese, Traditional Chinese.
 - Light and dark mode. Works offline for solo, vs-computer and same-device games.
 - Online chat is limited to emoji and 12 preset phrases; there is no free-text chat.
 - Age rating: 4+ / Everyone.
@@ -20,11 +20,11 @@
 
 ## Pages
 
-- [About Flip Match](https://flipmatch.cozypi.com/about): features and screenshots (available in 15 languages, e.g. /vi/about, /ja/about)
+- [About Flip Match](https://flipmatch.cozypi.com/about): features and screenshots (available in 28 languages, e.g. /vi/about, /ja/about)
 - [What's new](https://flipmatch.cozypi.com/changes): release notes
 - [Support](https://flipmatch.cozypi.com/support): help and contact (support@cozypi.com)
 - [Privacy policy](https://flipmatch.cozypi.com/privacy)
-- [Play in English](https://flipmatch.cozypi.com/en/) · [Chơi bằng tiếng Việt](https://flipmatch.cozypi.com/) · other languages at /es/ /pt/ /fr/ /de/ /it/ /tr/ /ja/ /ko/ /zh/ /zh-TW/ /ru/ /id/ /th/
+- [Play in English](https://flipmatch.cozypi.com/en/) · [Chơi bằng tiếng Việt](https://flipmatch.cozypi.com/) · other languages at /es/ /pt/ /fr/ /de/ /it/ /tr/ /ja/ /ko/ /zh/ /zh-TW/ /ru/ /id/ /th/ /nl/ /sv/ /pl/ /cs/ /ro/ /hu/ /el/ /uk/ /ar/ /he/ /ur/ /hi/ /ms/
 
 ## Studio
 

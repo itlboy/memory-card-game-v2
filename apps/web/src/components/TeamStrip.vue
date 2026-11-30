@@ -87,7 +87,7 @@ const con = computed(() => {
 .m.vang { opacity: .28; filter: grayscale(1); }
 .ai { min-width: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mang { font-size: 11px; flex: none; }
-.diem { margin-left: auto; font-size: 18px; font-variant-numeric: tabular-nums; flex: none; }
+.diem { margin-inline-start: auto; font-size: 18px; font-variant-numeric: tabular-nums; flex: none; }
 .gio { position: absolute; left: 0; bottom: 0; height: 4px; background: #ffc83d; transition: width .25s linear; }
 .gio.gap { background: #ff5a5a; }
 </style>

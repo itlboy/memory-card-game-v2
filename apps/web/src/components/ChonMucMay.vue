@@ -52,7 +52,7 @@ function chon(l: BotLevel): void { sfx.select(); emit('chon', l); }
 }
 .muc-tieu { margin: 0 4px 2px; font-family: var(--font-display); font-weight: 900; font-size: var(--text-lg); }
 .muc-bang .option {
-  min-height: 56px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 8px 14px;
+  min-height: 56px; display: flex; align-items: center; gap: 12px; text-align: start; padding: 8px 14px;
 }
 .muc-bang .option .text { display: flex; flex-direction: column; min-width: 0; }
 .muc-bang .bot-face { font-size: 36px; line-height: 1; flex: none; }

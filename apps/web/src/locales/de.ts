@@ -585,7 +585,7 @@ const de: TuDien = {
   'menu.nhanh.boThe': 'Kartenthemen',
   'menu.nhanh.tatCaBo': 'Alle {n} Themen',
   'menu.nhanh.soBo': '{n} gewählt',
-  'menu.nhanh.luat': 'Spielregeln',
+  'menu.nhanh.luat': 'Regeln',
   'menu.nhanh.luatThuong': 'Klassisch — ohne Zeit und Leben',
   'menu.nhanh.doi': 'Ändern',
   'menu.nhanh.xong': 'Fertig',

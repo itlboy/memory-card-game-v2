@@ -462,7 +462,7 @@ defineExpose({
 .tr-chip { margin: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
 .tr-chip span { padding: 4px 12px; border-radius: 999px; background: var(--panel-soft); font-weight: 800; font-size: 14px; }
 .tr-luat {
-  margin: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; font-size: 14px;
+  margin: 0; display: flex; align-items: center; gap: 10px; text-align: start; padding: 10px 12px; font-size: 14px;
   border-radius: var(--r-md, 16px); border: 2px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background: var(--panel-soft);
 }
 .tr-mat { width: 44px; height: 44px; flex: none; font-size: 32px; display: grid; place-items: center; }

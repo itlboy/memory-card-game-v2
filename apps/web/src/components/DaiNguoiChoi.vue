@@ -243,7 +243,7 @@ watch(() => props.nguoi.length, () => { moBang.value = false; });
 /* Sắp hết giờ: nhấp nháy NGAY TRONG chip lượt — đồng hồ đã ở chỗ mắt đang nhìn */
 .turn-chip .sub .urgent { animation: clock-pulse .5s steps(2) infinite; }
 .turn-chip .pts {
-  margin-left: 2px; font-family: var(--font-display); font-size: 17px; font-weight: 800;
+  margin-inline-start: 2px; font-family: var(--font-display); font-size: 17px; font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 .turn-chip .plus10 { color: #fff; }
@@ -529,7 +529,7 @@ watch(() => props.nguoi.length, () => { moBang.value = false; });
  * ĐIỂM KHÔNG BAO GIỜ BỊ ĐẨY RA NGOÀI.
  *
  * Điểm lên 4 chữ số là chip vỡ: mọi thứ trong chip đều `nowrap`, tên lại có sàn
- * `min-width`, và chip không cắt phần thừa — mà `.pts` có `margin-left: auto`
+ * `min-width`, và chip không cắt phần thừa — mà `.pts` có `margin-inline-start: auto`
  * nên nó đứng cuối hàng và chính nó bị đẩy ra. Đo trên iPhone 15 Pro Max (vùng
  * web 430): 3 người, điểm 1280 thì điểm nằm ở x=443, tức NGOÀI màn hình; người
  * chơi đã báo. Ba chốt dưới đây, đừng gỡ cái nào:
@@ -541,7 +541,7 @@ watch(() => props.nguoi.length, () => { moBang.value = false; });
  * nên mọi phép đo phải thử tới đó. Có `test/diem-trong-chip.test.ts` canh.
  */
 .pchip .pts {
-  margin-left: auto; flex: none;
+  margin-inline-start: auto; flex: none;
   font-family: var(--font-display); font-size: 16px; font-weight: 800;
   letter-spacing: -.01em; font-variant-numeric: tabular-nums;
 }

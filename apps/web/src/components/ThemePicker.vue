@@ -206,7 +206,7 @@ function cham(x: CardTheme): void {
 .tp-hop { position: relative; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 10px; }
 .tp-dong { position: absolute; top: 10px; right: 10px; min-width: 44px; min-height: 44px; padding: 0; }
 .tp-nhan { margin: 0; display: inline-flex; align-items: center; gap: 4px; color: #c98a00; font-size: var(--text-sm); font-weight: 800; }
-.tp-hop h2 { margin: 0; padding-right: 48px; font-size: var(--text-xl); }
+.tp-hop h2 { margin: 0; padding-inline-end: 48px; font-size: var(--text-xl); }
 /* Đủ bộ 24 hình, 6 cột: người chơi thấy hết thứ mình sẽ mua */
 .tp-bo {
   display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;

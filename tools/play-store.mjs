@@ -67,6 +67,10 @@ const NGON_NGU = [
   ['ja-JP', '日本語', 'ja'], ['ko-KR', '한국어', 'ko'], ['zh-CN', '简体中文', 'zh'],
   ['ru-RU', 'Русский', 'ru'], ['id', 'Bahasa Indonesia', 'id'], ['th', 'ไทย', 'th'],
   ['it-IT', 'Italiano', 'it'], ['tr-TR', 'Türkçe', 'tr'], ['zh-TW', '繁體中文', 'zh-TW'],
+  // 1.11 (30.11.2026): 13 ngôn ngữ mới — mã Google Play (Do Thái là iw-IL)
+  ['nl-NL', 'Nederlands', 'nl'], ['sv-SE', 'Svenska', 'sv'], ['pl-PL', 'Polski', 'pl'], ['cs-CZ', 'Čeština', 'cs'],
+  ['ro', 'Română', 'ro'], ['hu-HU', 'Magyar', 'hu'], ['el-GR', 'Ελληνικά', 'el'], ['uk', 'Українська', 'uk'],
+  ['ar', 'العربية', 'ar'], ['iw-IL', 'עברית', 'he'], ['ur', 'اردو', 'ur'], ['hi-IN', 'हिन्दी', 'hi'], ['ms-MY', 'Bahasa Melayu', 'ms'],
 ];
 
 const edit = await api('POST', '/edits', {});

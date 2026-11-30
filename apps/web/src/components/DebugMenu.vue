@@ -176,7 +176,7 @@ function veMacDinh(): void {
 .dbg-khoi { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 18px; background: var(--panel-soft); border: 1px solid var(--line); }
 .dbg-khoi h3 { margin: 0 0 2px; font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 
-.dbg-thu { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 10px 14px; text-align: left; border-radius: 20px; }
+.dbg-thu { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 10px 14px; text-align: start; border-radius: 20px; }
 .dbg-thu-ic { flex: none; width: 52px; height: 52px; display: grid; place-items: center; font-size: 34px; border-radius: 16px; background: rgba(255, 255, 255, .28); }
 .dbg-thu-chu { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
 .dbg-thu-chu small { font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
@@ -199,7 +199,7 @@ function veMacDinh(): void {
 .dbg-cong {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px;
   padding: 0 2px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--fg);
-  font: inherit; font-size: 14.5px; font-weight: 700; text-align: left; white-space: normal; cursor: pointer;
+  font: inherit; font-size: 14.5px; font-weight: 700; text-align: start; white-space: normal; cursor: pointer;
 }
 .dbg-khoi h3 + .dbg-cong { border-top: 0; }
 .sw { position: relative; flex: 0 0 auto; width: 38px; height: 22px; border-radius: 999px; background: var(--line); }
@@ -216,7 +216,7 @@ function veMacDinh(): void {
 .dbg-dau .thach { min-height: 46px; }
 .dbg-luoi.nam { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .dbg-luoi.nam button { font-size: 11px; line-height: 1.1; padding-inline: 2px; white-space: normal; }
-.dbg-gia { margin-left: 8px; font: 900 15px var(--font-display); color: var(--accent); }
+.dbg-gia { margin-inline-start: 8px; font: 900 15px var(--font-display); color: var(--accent); }
 .dbg-keo { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .dbg-keo input { flex: 1; min-width: 0; accent-color: var(--accent); }
 </style>

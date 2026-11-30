@@ -92,6 +92,25 @@ const NGON_NGU = [
   // Chưa có trên ASC thì vòng dưới tự POST appInfoLocalization + appStoreVersionLocalization.
   { locale: 'es-MX', noiDung: phan('Español (México)'), anh: 'es' },
   { locale: 'en-GB', noiDung: phan('English (U.K.)'), anh: 'en' },
+  // Bản store dùng lại bản dịch sẵn có (marketing 30.11.2026, Việc 2c)
+  { locale: 'en-AU', noiDung: phan('English (U.K.)'), anh: 'en' },
+  { locale: 'en-CA', noiDung: phan('English (U.S.)'), anh: 'en' },
+  { locale: 'fr-CA', noiDung: phan('Français'), anh: 'fr' },
+  { locale: 'pt-PT', noiDung: phan('Português (Brasil)'), anh: 'pt' },
+  // 13 ngôn ngữ mới trong game (1.11, 30.11.2026) — mã App Store theo docs/ngon-ngu.md
+  { locale: 'nl-NL', noiDung: phan('Nederlands'), anh: 'nl' },
+  { locale: 'sv', noiDung: phan('Svenska'), anh: 'sv' },
+  { locale: 'pl', noiDung: phan('Polski'), anh: 'pl' },
+  { locale: 'cs', noiDung: phan('Čeština'), anh: 'cs' },
+  { locale: 'ro', noiDung: phan('Română'), anh: 'ro' },
+  { locale: 'hu', noiDung: phan('Magyar'), anh: 'hu' },
+  { locale: 'el', noiDung: phan('Ελληνικά'), anh: 'el' },
+  { locale: 'uk', noiDung: phan('Українська'), anh: 'uk' },
+  { locale: 'ar-SA', noiDung: phan('العربية'), anh: 'ar' },
+  { locale: 'he', noiDung: phan('עברית'), anh: 'he' },
+  { locale: 'ur-PK', noiDung: phan('اردو'), anh: 'ur' },
+  { locale: 'hi', noiDung: phan('हिन्दी'), anh: 'hi' },
+  { locale: 'ms', noiDung: phan('Bahasa Melayu'), anh: 'ms' },
 ];
 
 // ── App + appInfo đang soạn + phiên bản đang soạn ──

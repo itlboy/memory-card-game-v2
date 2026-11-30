@@ -102,7 +102,7 @@ function chonNgauNhien(): void {
 .anh.anh-dao .l1 { left: 10%; bottom: 0; width: 80%; aspect-ratio: 2 / 1; background: linear-gradient(#d98ab6, rgba(246, 195, 216, 0)); clip-path: polygon(0 100%, 30% 40%, 43% 15%, 50% 11%, 57% 15%, 70% 40%, 100% 100%); }
 .anh.anh-dao .l2 { left: 14%; top: 22%; width: 22%; aspect-ratio: 3 / 4; border-radius: 16%; border: 2px solid #fff; background: linear-gradient(155deg, #ff9dc0, #e2558c); rotate: -22deg; }
 .anh.anh-dao .l3 { left: 56%; top: 46%; width: 16%; aspect-ratio: 3 / 4; border-radius: 16%; border: 2px solid #fff; background: linear-gradient(155deg, #ff9dc0, #e2558c); rotate: 26deg; opacity: .85; }
-.nn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 7px 12px 7px 8px; border-radius: 16px; color: inherit; cursor: pointer; text-align: left; }
+.nn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 7px 12px 7px 8px; border-radius: 16px; color: inherit; cursor: pointer; text-align: start; }
 .nn.chon { outline: 2.5px solid var(--vang); outline-offset: 1px; }
 .nn-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #7a5af0; color: #fff; }
 .nn-chu { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }

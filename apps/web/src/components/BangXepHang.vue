@@ -435,7 +435,7 @@ async function luuTen(): Promise<void> {
 .ten { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bxh small { color: var(--muted); font-size: 12px; white-space: nowrap; }
 /* Số điểm: Baloo 2 + chữ số đều bề ngang, cột cố định canh phải — 980 và 12.450 thẳng mép */
-.so { font-family: var(--font-display); font-weight: 800; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; text-align: right; white-space: nowrap; color: var(--diem); }
+.so { font-family: var(--font-display); font-weight: 800; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; text-align: end; white-space: nowrap; color: var(--diem); }
 /* ĐIỂM VÀNG, TÊN MÀU CHỮ (20.11.2026, chủ dự án: "màu điểm và màu tên khác nhau") — bỏ viên xu từng dòng cho gọn */
 .panel { --diem: #b97800; --ol: #22a55a; --ol-ban: #e08a12; }
 :global([data-theme='dark'] .panel) { --ol: #3ccf75; --ol-ban: #f2a23a; }
@@ -451,9 +451,9 @@ async function luuTen(): Promise<void> {
 .ten .tt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ten .nhan-ban, .ten .dang-choi { flex: none; }
 /* "Đang chơi" ngay BÊN PHẢI tên (chủ dự án duyệt mockup) — tên dài thì tên bị cắt, chữ này giữ nguyên */
-.ten .dang-choi { margin-left: 6px; font-size: 10.5px; font-weight: 700; color: var(--ol-ban); white-space: nowrap; }
+.ten .dang-choi { margin-inline-start: 6px; font-size: 10.5px; font-weight: 700; color: var(--ol-ban); white-space: nowrap; }
 /* Tắt "Nhận lời mời" (29.11.2026): vẫn hiện online nhưng không nút Thách. Chữ xám, nhường tên (co trước tên 100 lần) — chật thì cắt "…" */
-.ten .khong-moi { margin-left: 6px; flex: 0 100 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.ten .khong-moi { margin-inline-start: 6px; flex: 0 100 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 /* Dòng cuối khi lọc online: người đang online mà chưa có dòng trên bảng */
 .bxh li.ngoai-bang { display: block; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); background: none; box-shadow: none; padding: 8px 6px; }
 /* Chấm online NHỎ (6px — chủ dự án: "biểu tượng online nên nhỏ hơn") ở góc dưới phải mặt thú */
@@ -483,7 +483,7 @@ async function luuTen(): Promise<void> {
 @media (prefers-reduced-motion: reduce) { .bxh li.toi.nhay { animation: none; } }
 .ke .so { font-size: 13px; }
 .xu {
-  display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-left: 4px; vertical-align: -1px;
+  display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-inline-start: 4px; vertical-align: -1px;
   background: radial-gradient(circle at 35% 30%, #ffe58a, #f2b400 60%, #c98a00); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .2);
 }
 
@@ -517,7 +517,7 @@ async function luuTen(): Promise<void> {
 .buc { transition: opacity .2s ease; }
 .nhan-ban {
   font-style: normal; font-size: 11px; font-weight: 800; color: var(--ban-chu); background: var(--ban-nen);
-  border-radius: 8px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px;
+  border-radius: 8px; padding: 1px 6px; margin-inline-start: 6px; vertical-align: 1px;
 }
 
 .ghim { margin-top: 8px; display: grid; gap: 4px; }
@@ -547,7 +547,7 @@ async function luuTen(): Promise<void> {
 .xuong li { min-height: 36px; box-sizing: border-box; }
 .xuong .o { display: block; height: 14px; border-radius: 7px; background: color-mix(in srgb, var(--fg) 12%, transparent); animation: nhap 1.1s ease-in-out infinite alternate; }
 .xuong .mat-o { width: 22px; height: 22px; border-radius: 50%; flex: none; }
-.xuong .so-o { width: 58px; margin-left: auto; flex: none; }
+.xuong .so-o { width: 58px; margin-inline-start: auto; flex: none; }
 @keyframes nhap { to { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .xuong .o { animation: none; } }
 .cham { text-align: center; color: var(--muted); font-weight: 800; letter-spacing: 4px; line-height: 1; }

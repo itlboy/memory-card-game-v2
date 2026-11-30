@@ -71,8 +71,8 @@ describe('đổi ngôn ngữ', () => {
     expect(theoMay(['zh-Hans-VN'])).toBe('zh');
     expect(theoMay(['pt-BR'])).toBe('pt');
     expect(theoMay(['in-ID'])).toBe('id');          // Android cũ
-    expect(theoMay(['sv-SE', 'vi-VN'])).toBe('vi'); // ngôn ngữ đầu không có → lấy cái sau
-    expect(theoMay(['sv-SE'])).toBe('en');
+    expect(theoMay(['fi-FI', 'vi-VN'])).toBe('vi'); // ngôn ngữ đầu không có → lấy cái sau
+    expect(theoMay(['fi-FI'])).toBe('en');
   });
   it('mọi ngôn ngữ trong danh sách chọn đều có từ điển', () => {
     expect(Object.keys(TU_DIEN).length).toBeGreaterThanOrEqual(12);

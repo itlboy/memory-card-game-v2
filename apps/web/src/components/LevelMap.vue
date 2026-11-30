@@ -218,7 +218,7 @@ watch(nextLevel, scrollToActive);
 }
 .need-theme {
   display: inline-flex; align-items: center; gap: 4px;
-  color: var(--warn); font-weight: 700; margin-left: auto;
+  color: var(--warn); font-weight: 700; margin-inline-start: auto;
 }
 
 /* ---------- ô một cấp ---------- */

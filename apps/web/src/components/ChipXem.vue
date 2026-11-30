@@ -66,7 +66,7 @@ const tenNgan = computed(() => {
   width: 22px; height: 22px; border-radius: 50%; background: var(--panel-soft, #eef4fd); border: 2px solid var(--panel-solid, #fff);
   display: grid; place-items: center; font-size: 13px; line-height: 1; overflow: hidden;
 }
-.mn + .mn { margin-left: -8px; }
+.mn + .mn { margin-inline-start: -8px; }
 .mn :deep(img) { width: 100%; height: 100%; object-fit: cover; }
 .ten-xem { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .xem-phu {
@@ -83,7 +83,7 @@ const tenNgan = computed(() => {
   border: 2px solid var(--line); background: var(--panel-soft);
 }
 .xem-ng b { font-family: var(--font-display); font-size: 17px; }
-.xem-ng small { margin-left: auto; font-weight: 800; color: var(--muted); }
+.xem-ng small { margin-inline-start: auto; font-weight: 800; color: var(--muted); }
 .mn.to { width: 36px; height: 36px; font-size: 21px; margin: 0; }
 /* Ô màu hồ sơ: vuông bo góc, tô đặc, phẳng (`.vong-mau` ở global.css) */
 .mn.co-mau { border-radius: 30%; background: var(--m); }

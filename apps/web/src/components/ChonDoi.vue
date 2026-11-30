@@ -48,7 +48,7 @@ function chon(d: DoiId): void { sfx.select(); emit('chon', d); }
 .doi-goi-y { grid-column: 1 / -1; margin: 0 4px 2px; font-size: var(--text-sm); color: var(--muted); }
 .o-doi {
   min-height: 64px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
-  gap: 2px; padding: 8px 14px; text-align: left; border-left: 8px solid var(--mau);
+  gap: 2px; padding: 8px 14px; text-align: start; border-inline-start: 8px solid var(--mau);
 }
 .o-doi b { font-family: var(--font-display); font-weight: 900; font-size: var(--text-md, 16px); }
 .o-doi small { max-width: 100%; font-size: var(--text-xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

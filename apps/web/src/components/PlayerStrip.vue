@@ -278,12 +278,12 @@ watch(() => props.players.length, () => { moBang.value = false; });
 
 /*
  * ĐIỂM KHÔNG BAO GIỜ BỊ ĐẨY RA NGOÀI — xem chú thích đầy đủ ở OnlineGame.vue.
- * Tóm tắt: `.pts` có `margin-left: auto` nên nó đứng cuối hàng, mà mọi thứ
+ * Tóm tắt: `.pts` có `margin-inline-start: auto` nên nó đứng cuối hàng, mà mọi thứ
  * khác trong chip đều `nowrap`; thiếu `flex-shrink: 0` và `overflow: hidden`
  * là điểm 4 chữ số văng ra NGOÀI MÀN HÌNH (đo được trên iPhone 15 Pro Max).
  */
 .pts {
-  margin-left: auto; flex: none;
+  margin-inline-start: auto; flex: none;
   font-family: var(--font-display); font-size: 16px; font-weight: 800;
   letter-spacing: -.01em; font-variant-numeric: tabular-nums;
 }
@@ -378,7 +378,7 @@ watch(() => props.players.length, () => { moBang.value = false; });
 /* Sắp hết giờ: nhấp nháy NGAY TRONG chip lượt — đồng hồ đã ở chỗ mắt đang nhìn */
 .turn-chip .sub .urgent { animation: clock-pulse .5s steps(2) infinite; }
 .turn-chip .pts {
-  margin-left: 2px; font-family: var(--font-display); font-size: 17px; font-weight: 800;
+  margin-inline-start: 2px; font-family: var(--font-display); font-size: 17px; font-weight: 800;
 }
 .turn-chip .plus10 { color: #fff; }
 

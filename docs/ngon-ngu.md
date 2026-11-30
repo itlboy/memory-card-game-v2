@@ -1,7 +1,12 @@
 # Ngôn ngữ — thêm, bớt, đổi
 
-Flip Match có **15 ngôn ngữ** (15.10.2026): en · es · pt · fr · de · it · tr · ja · ko · zh ·
-zh-TW · ru · id · th · vi. Nguồn gốc duy nhất: `NGON_NGU` trong `apps/web/src/lib/i18n.ts`
+Flip Match có **28 ngôn ngữ** (1.11, 30.11.2026; 15 ngôn ngữ từ 15.10.2026): en · es · pt · fr · de · it · nl ·
+sv · pl · cs · ro · hu · el · tr · uk · ru · ar · he · ur · hi · ms · id · th · ja · ko · zh · zh-TW · vi.
+Ba ngôn ngữ **viết phải-sang-trái** (ar · he · ur): `RTL` trong `lib/i18n.ts` đặt `<html dir="rtl">`; CSS dùng thuộc
+tính logic (`margin-inline-start`, `text-align: start`…), bàn thẻ giữ `direction: ltr` (online hai máy khác ngôn ngữ
+thấy cùng vị trí thẻ). Thêm CSS mới: KHÔNG viết `margin-left`/`padding-right`/`text-align: left` — dùng bản logic.
+Font: Hindi dùng Baloo 2 Devanagari (styles/fonts.ts); Ả Rập, Do Thái, Urdu, Hy Lạp dùng font hệ thống.
+App Store có thêm 6 bản dùng lại bản dịch: es-MX, en-GB, en-AU, en-CA, fr-CA, pt-PT (tools/asc-store.mjs). Nguồn gốc duy nhất: `NGON_NGU` trong `apps/web/src/lib/i18n.ts`
 (thứ tự = thứ tự trong menu: English đầu, Tiếng Việt cuối). Xem bức tranh chung ở
 [`docs/ban-do.md`](ban-do.md).
 
@@ -30,6 +35,19 @@ Mỗi hệ gọi cùng một ngôn ngữ bằng mã khác nhau — sai mã là �
 | Bahasa Indonesia | `id` | id-ID | id | id | id | Bahasa Indonesia |
 | ไทย | `th` | th-TH | th | th | th | ไทย |
 | Tiếng Việt | `vi` | vi-VN | vi | vi | vi | Tiếng Việt |
+| Nederlands | `nl` | nl-NL | nl | nl-NL | nl-NL | Nederlands |
+| Svenska | `sv` | sv-SE | sv | sv | sv-SE | Svenska |
+| Polski | `pl` | pl-PL | pl | pl | pl-PL | Polski |
+| Čeština | `cs` | cs-CZ | cs | cs | cs-CZ | Čeština |
+| Română | `ro` | ro-RO | ro | ro | ro | Română |
+| Magyar | `hu` | hu-HU | hu | hu | hu-HU | Magyar |
+| Ελληνικά | `el` | el-GR | el | el | el-GR | Ελληνικά |
+| Українська | `uk` | uk-UA | uk | uk | uk | Українська |
+| العربية (RTL) | `ar` | ar | ar | ar-SA | ar | العربية |
+| עברית (RTL) | `he` | he-IL | he | he | iw-IL | עברית |
+| اردو (RTL) | `ur` | ur-PK | ur | ur-PK | ur | اردو |
+| हिन्दी | `hi` | hi-IN | hi | hi | hi-IN | हिन्दी |
+| Bahasa Melayu | `ms` | ms-MY | ms | ms | ms-MY | Bahasa Melayu |
 
 Trung **phồn thể** được nhận ra từ thẻ máy `zh-Hant*`, `zh-TW`, `zh-HK`, `zh-MO` — xét
 TRƯỚC khi cắt thẻ về `zh` (ở `theoMay` của app và `trinhDuyet` của `site.js`).
@@ -68,6 +86,6 @@ Làm ngược 14 bước. Đừng bỏ thư mục lproj/locale trước khi bả
 
 ## Đổi một chữ
 
-Sửa khoá ở **cả 15** từ điển (`locales/*.ts`) — `vi.ts` là bản GỐC, giữ đúng từng chữ (test
+Sửa khoá ở **cả 28** từ điển (`locales/*.ts`) — `vi.ts` là bản GỐC, giữ đúng từng chữ (test
 giao diện đọc tiếng Việt). Chữ trên trang công khai: sửa `public/*.html` (tiếng Anh) và 14
 file `site-i18n/*.json`. Chữ store: `docs/store-listing.md` rồi chạy công cụ store.

@@ -352,7 +352,7 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
 /* Đồng hồ đếm giây còn lại của lúc hé mở — cùng dòng với thông báo, không đẩy
    bố cục; số cố định bề rộng để 3s→2s không làm dòng chữ nhảy qua nhảy lại. */
 .peek-clock {
-  display: inline-block; min-width: 2.2em; margin-left: 4px;
+  display: inline-block; min-width: 2.2em; margin-inline-start: 4px;
   padding: 1px 7px; border-radius: var(--r-full);
   background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn);
   font-variant-numeric: tabular-nums;
@@ -366,9 +366,9 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
 }
 .toast.hurt b { color: var(--bad); }
 @keyframes hp-shake {
-  0%, 100% { margin-left: 0; }
-  25% { margin-left: -5px; }
-  60% { margin-left: 4px; }
+  0%, 100% { margin-inline-start: 0; }
+  25% { margin-inline-start: -5px; }
+  60% { margin-inline-start: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .toast.hurt { animation: none; } }
 .toast-enter-active { animation: toast-in .32s cubic-bezier(.3, 1.5, .5, 1); }

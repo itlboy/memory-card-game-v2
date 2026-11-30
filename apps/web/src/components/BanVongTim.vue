@@ -212,8 +212,8 @@ onBeforeUnmount(() => { ro?.disconnect(); clearInterval(henVong); henQuay.forEac
 }
 .meo-bong b { display: block; margin-bottom: 2px; font: 800 16px/1.25 var(--font-display); }
 .meo-bong::after {
-  content: ''; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px; margin-left: -8px; background: inherit;
-  border-right: 2px solid var(--vien); border-bottom: 2px solid var(--vien); transform: rotate(45deg);
+  content: ''; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px; margin-inline-start: -8px; background: inherit;
+  border-inline-end: 2px solid var(--vien); border-bottom: 2px solid var(--vien); transform: rotate(45deg);
 }
 @keyframes meo-vao { from { opacity: 0; transform: translate(-50%, calc(-100% + 8px)); } }
 .giua.meo-vien::after {
