@@ -25,6 +25,9 @@ on:
         description: Chụp ảnh iPad 13" (2064×2752) cho 28 ngôn ngữ
         type: boolean
         default: true
+      anh_tu_run:
+        description: 'Dùng lại ảnh đã chụp ở lượt chạy này (run id) — bỏ qua bước chụp'
+        default: ''
       may_chu:
         description: Bản web để chụp
         # thebai2 (Cloudflare) chứ không flipmatch.cozypi.com: Worker lên bản mới NGAY
@@ -34,11 +37,12 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   # 28 ngôn ngữ (1.11, 30.11.2026) × iPhone + iPad ~ 4–5 giờ nếu chạy nối — chia 7 job song song, mỗi job 4 ngôn ngữ
   chup:
-    if: inputs.chup_anh || inputs.chup_ipad
+    if: (inputs.chup_anh || inputs.chup_ipad) && inputs.anh_tu_run == ''
     runs-on: macos-26
     timeout-minutes: 120
     strategy:
@@ -88,11 +92,19 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v7
-        if: inputs.chup_anh || inputs.chup_ipad
+        if: (inputs.chup_anh || inputs.chup_ipad) && inputs.anh_tu_run == ''
         with:
           pattern: anh-store-*
           path: anh
           merge-multiple: true
+      - uses: actions/download-artifact@v7
+        if: inputs.anh_tu_run != ''
+        with:
+          pattern: anh-store-*
+          path: anh
+          merge-multiple: true
+          run-id: ${{ inputs.anh_tu_run }}
+          github-token: ${{ github.token }}
       - name: Điền App Store Connect
         env:
           KEY_B64: ${{ secrets.ASC_KEY_P8_BASE64 }}

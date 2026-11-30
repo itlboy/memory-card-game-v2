@@ -170,13 +170,23 @@ await api('PATCH', `/v1/appInfos/${appInfo.id}`, {
 console.log('✓ Danh mục Games / Puzzle, Board');
 
 const infoLocs = (await api('GET', `/v1/appInfos/${appInfo.id}/appInfoLocalizations?limit=50`)).data;
+const boQua = [];
 
 for (const { locale, noiDung: n, anh } of NGON_NGU) {
   // Tên + phụ đề + privacy URL (cấp app)
   const infoAttr = { name: n.Name, subtitle: n.Subtitle, privacyPolicyUrl: URLS.privacy };
   const il = infoLocs.find((l) => l.attributes.locale === locale);
-  if (il) await api('PATCH', `/v1/appInfoLocalizations/${il.id}`, { data: { type: 'appInfoLocalizations', id: il.id, attributes: infoAttr } });
-  else await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale, ...infoAttr }, relationships: { appInfo: { data: { type: 'appInfos', id: appInfo.id } } } } });
+  // TÊN TRÙNG ở store khác (30.11.2026: es-MX "Flip Match: Juego de Memoria" đã có tài khoản khác giữ ở Mexico) →
+  // Apple trả 409 DUPLICATE.DIFFERENT_ACCOUNT. Báo rồi BỎ QUA ngôn ngữ đó, không làm hỏng cả lượt (các ngôn ngữ sau vẫn điền).
+  try {
+    if (il) await api('PATCH', `/v1/appInfoLocalizations/${il.id}`, { data: { type: 'appInfoLocalizations', id: il.id, attributes: infoAttr } });
+    else await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale, ...infoAttr }, relationships: { appInfo: { data: { type: 'appInfos', id: appInfo.id } } } } });
+  } catch (e) {
+    if (!/DUPLICATE/.test(String(e))) throw e;
+    console.log(`✗ ${locale}: tên "${n.Name}" đã có app khác dùng ở store này — đổi Name trong docs/store-listing.md rồi chạy lại. Bỏ qua ${locale}.`);
+    boQua.push(locale);
+    continue;
+  }
 
   // Mô tả + từ khoá + promo + URL (cấp phiên bản)
   const verAttr = { description: n.Description, keywords: n.Keywords, promotionalText: n['Promotional text'], supportUrl: URLS.support, marketingUrl: URLS.marketing };
@@ -197,6 +207,7 @@ for (const { locale, noiDung: n, anh } of NGON_NGU) {
   await dayAnh(locale, vl, join(thuMucAnh, anh), 'APP_IPHONE_67');
   await dayAnh(locale, vl, join(thuMucAnh, `${anh}-ipad`), 'APP_IPAD_PRO_3GEN_129');
 }
+if (boQua.length) console.log(`⚠ Bỏ qua ${boQua.length} ngôn ngữ vì tên trùng: ${boQua.join(', ')}`);
 
 async function dayAnh(locale, vl, dir, loai) {
   const files = existsSync(dir) ? readdirSync(dir).filter((f) => /^\d.*\.png$/.test(f)).sort() : [];

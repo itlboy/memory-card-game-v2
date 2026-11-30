@@ -1328,11 +1328,13 @@ GREAT FOR
 
 ## Español (México)
 
+> Tên RIÊNG (30.11.2026): "Flip Match: Juego de Memoria" đã có app của tài khoản khác giữ ở store Mexico (Apple 409). "Memorama" = cách người Mexico gọi game lật thẻ.
+
 Chép từ Español, đổi vài chữ cho giọng Mexico (celular, ustedes, cuenta regresiva). Chỉ App Store (`es-MX`); Google Play không dùng mục này.
 
 **Name** (30)
 ```
-Flip Match: Juego de Memoria
+Flip Match: Memorama de Pares
 ```
 
 **Subtitle** (30)
