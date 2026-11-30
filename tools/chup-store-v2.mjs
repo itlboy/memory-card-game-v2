@@ -15,18 +15,19 @@ import { CHU } from './anh-store-chu.mjs';
 
 /** Thứ tự = thứ tự trên store. `may`: màu nền khung [trên, dưới]; `dam`: nền sáng → chữ đậm. */
 const CANH = [
-  // 28.11.2026: thêm Tìm Thẻ + Chỉ số trí nhớ (chủ dự án: "nhớ cho cả phần tìm thẻ và chỉ số trí nhớ"), lên ĐẦU vì Play chỉ lấy
-  // 8 ảnh đầu; bỏ "sáng/tối" (nen) và "4–88 thẻ" (coBan) cho vừa trần 10 ảnh của App Store.
-  { id: 'choi', mau: ['#5ec8ff', '#1f72e8'] },
-  { id: 'timThe', mau: ['#5ee0c0', '#13917a'] },
-  { id: 'triNho', mau: ['#ffcf5a', '#f29b00'], dam: true },
-  { id: 'online', mau: ['#5fd4ff', '#0d93c9'] },
-  { id: 'thang', mau: ['#ffb347', '#ff6a3d'] },
-  { id: 'haiNguoi', mau: ['#ff9a8b', '#e8445a'] },   // điểm khác game khác: chơi chung một máy
-  { id: 'may', mau: ['#ff8fb8', '#e0457e'] },
-  { id: 'chienDich', mau: ['#b388ff', '#6b3fd6'] },
-  { id: 'boHinh', mau: ['#4fe0b0', '#14a37a'] },     // thứ 9, 10: Play bỏ, App Store giữ
-  { id: 'danhHieu', mau: ['#ffe066', '#ffb300'], dam: true },
+  // 1.11 (30.11.2026, chủ dự án duyệt danh sách): ảnh ĐẦU = online 4 người (đề xuất marketing — đối thủ online lớn nhất chỉ 2 người,
+  // chỉ iOS); xen kẽ SÁNG/TỐI và các chủ đề (Thiên hà, Hoa anh đào) để thấy app có nhiều giao diện. `nen`: 'toi' | 'sang',
+  // `canh`: chủ đề (lib/canh.ts). Ảnh 7 + 10 ghép BA máy.
+  { id: 'onlineDau', mau: ['#5fd4ff', '#0d93c9'], nen: 'sang', canh: 'thien-ha' },
+  { id: 'choi', mau: ['#ff9ec7', '#d6427f'], nen: 'toi', canh: 'anh-dao' },
+  { id: 'timThe', mau: ['#5ee0c0', '#13917a'], nen: 'sang', canh: 'goc' },
+  { id: 'chienDich', mau: ['#b388ff', '#4b2bb0'], nen: 'toi', canh: 'thien-ha' },
+  { id: 'may', mau: ['#ff8fb8', '#e0457e'], nen: 'sang', canh: 'anh-dao' },
+  { id: 'triNho', mau: ['#ffcf5a', '#f29b00'], dam: true, nen: 'toi', canh: 'goc' },
+  { id: 'giaoDien', mau: ['#7aa8ff', '#2b3f9e'] },          // 3 máy: sáng · tối · chủ đề khác
+  { id: 'boHinh', mau: ['#4fe0b0', '#14a37a'], nen: 'sang', canh: 'goc' },
+  { id: 'danhHieu', mau: ['#ffe066', '#ffb300'], dam: true, nen: 'toi', canh: 'thien-ha' },
+  { id: 'ngonNgu', mau: ['#ffa36b', '#e8553a'] },           // 3 máy: ar · ja · hi
 ];
 
 function nhan(lang) {
@@ -39,7 +40,7 @@ function nhan(lang) {
     luat: g('menu.nhanh.luat'), boThe: g('menu.nhanh.boThe'), xong: g('menu.nhanh.xong'), sua: g('menu.nhanh.sua'), thongTha: g('opt.time.1'),
     // Nút bắt đầu Tìm Thẻ là khoá RIÊNG (`tt.batDau`: "Empezar — {n} cartas"), khác `menu.batDau` ("Jugar") — tiếng Việt trùng chữ nên trước không thấy
     ttBatDau: g('tt.batDau').split('{n}')[0].replace(/[\s—·:：-]+$/u, ''),
-    tt: g('tt.ten'), tn: g('tn.ten') };
+    tt: g('tt.ten'), tn: g('tn.ten'), thuong: g('menu.kieu.thuong') };
 }
 const bamThe = (js, i) => js(`document.querySelectorAll('button.card')[${i}].click(); true`);
 async function cacCap(js) {
@@ -52,7 +53,7 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 /** Khung ghép: đơn vị vw/vh = khung store, nên một khuôn dùng cho mọi cỡ. */
 function khuon(c, chu, anh, lang) {
   const [to, phu] = chu;
-  const doi = anh.length === 2;
+  const doi = anh.length >= 2, ba = anh.length === 3;
   // MÀN MÁY như iPhone 15 Pro Max thật (28.11.2026): app đã chừa 59pt trên / 34pt dưới (chup-store ép vùng an toàn) — vẽ
   // giờ 9:41 + sóng/wifi/pin + đảo động vào khoảng trên, vạch vuốt ở đáy. Màu chữ theo độ sáng nền (script cuối khuôn).
   const SB = '<span class="bieu"><svg viewBox="0 0 17 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 2.6c2.4 0 4.6.9 6.2 2.5l1.2-1.2A10.4 10.4 0 0 0 8 .9 10.4 10.4 0 0 0 .6 3.9l1.2 1.2A8.7 8.7 0 0 1 8 2.6Zm0 3.4c1.5 0 2.9.6 3.9 1.6l1.2-1.2A7.1 7.1 0 0 0 8 4.3a7.1 7.1 0 0 0-5.1 2.1l1.2 1.2c1-1 2.4-1.6 3.9-1.6Zm0 3.4c.6 0 1.1.2 1.5.6L8 11.5 6.5 10c.4-.4.9-.6 1.5-.6Z"/></svg><svg viewBox="0 0 28 13"><rect x=".5" y=".5" width="24" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="21" height="9" rx="2"/><path d="M26 4.5v4a2 2 0 0 0 0-4Z" opacity=".45"/></svg></span>';
@@ -64,7 +65,7 @@ function khuon(c, chu, anh, lang) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@900&family=Be+Vietnam+Pro:wght@700&display=swap">
 <style>
 html,body{margin:0;width:100vw;height:100vh;overflow:hidden}
-body{position:relative;background:${doi ? `linear-gradient(105deg,${c.mau[0]} 0 50%,${c.mau[1]} 50% 100%)` : `radial-gradient(120% 70% at 50% 0%,${c.mau[0]},${c.mau[1]})`}}
+body{position:relative;background:${doi && !ba ? `linear-gradient(105deg,${c.mau[0]} 0 50%,${c.mau[1]} 50% 100%)` : `radial-gradient(120% 70% at 50% 0%,${c.mau[0]},${c.mau[1]})`}}
 .cap{position:absolute;inset:6vw 7vw auto;text-align:center;color:${c.dam ? '#2a1a00' : '#fff'};font:900 9.6vw/1.05 Grandstander,'Noto Sans CJK SC','Noto Sans Thai',sans-serif;text-wrap:balance;text-shadow:0 .6vw 0 ${c.dam ? 'rgb(255 255 255/.35)' : 'rgb(0 0 0/.18)'}}
 .cap{word-break:auto-phrase}/* tiếng Nhật ngắt theo cụm, không giữa từ */:lang(ko) .cap{word-break:keep-all}
 .cap small{display:block;font:700 4.6vw/1.25 'Be Vietnam Pro','Noto Sans CJK SC','Noto Sans Thai',sans-serif;margin-top:2.4vw;text-shadow:none}
@@ -79,12 +80,19 @@ body{position:relative;background:${doi ? `linear-gradient(105deg,${c.mau[0]} 0 
 .bieu{position:absolute;right:calc(var(--k)*30);top:calc(var(--k)*23);display:flex;align-items:center;gap:calc(var(--k)*6)}
 .bieu svg{height:calc(var(--k)*12);width:auto;fill:currentColor}.bieu svg:last-child{height:calc(var(--k)*13)}
 .vuot{position:absolute;left:50%;bottom:calc(var(--k)*8);width:calc(var(--k)*134);height:calc(var(--k)*5);translate:-50% 0;border-radius:99px;background:currentColor}
-.may-0,.may-1{position:absolute}.may-0 img,.may-1 img{display:block;width:100%}
+.may-0,.may-1,.may-2{position:absolute}.may-0 img,.may-1 img,.may-2 img{display:block;width:100%}
+/* BA MÁY (1.11: ảnh giao diện sáng/tối/chủ đề + ảnh 28 ngôn ngữ): máy giữa nổi lên trên, hai bên nghiêng */
+.ba .may-0,.ba .may-1,.ba .may-2{width:46%;border-radius:4.4vw;padding:1.8vw}
+.ba .may-0 img,.ba .may-1 img,.ba .may-2 img{border-radius:3vw}
+/* máy giữa to + nổi trước; hai bên nép sau, mép ngoài vừa chạm lề — không bị cắt, không trống đáy */
+.ba .may-0{left:26%;top:29%;transform:translateX(-50%) rotate(-6deg)}
+.ba .may-1{left:50%;top:25%;width:56%;transform:translateX(-50%);z-index:2;box-shadow:0 3vw 8vw rgb(0 0 0/.45)}
+.ba .may-2{left:74%;top:29%;transform:translateX(-50%) rotate(6deg)}
 .may-0,.may-1{width:58%;top:27%;border-radius:5vw;padding:2vw}
 .may-0 img,.may-1 img{border-radius:3.4vw}
 .may-0{left:32%;transform:translateX(-50%) rotate(-6deg)}
 .may-1{left:68%;top:33%;transform:translateX(-50%) rotate(6deg)}
-</style></head><body${doi ? '' : ' class="mot"'}><div class="cap">${esc(to)}<small>${esc(phu)}</small></div>${than}<script>
+</style></head><body${doi ? (ba ? ' class="ba"' : '') : ' class="mot"'}><div class="cap">${esc(to)}<small>${esc(phu)}</small></div>${than}<script>
 /* Màn máy: --h = chiều cao ảnh hiển thị (mọi kích thước đảo động / chữ tính theo pt × h/932); màu chữ thanh trạng thái theo
    độ sáng nền app ở dải trên (đen trên nền sáng, trắng trên nền tối). */
 for(const m of document.querySelectorAll('.man')){const i=m.querySelector('img');const lam=()=>{m.style.setProperty('--h',i.clientHeight+'px');try{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(Math.round(i.naturalWidth*.06),Math.round(i.naturalHeight*30/932),Math.round(i.naturalWidth*.1),4).data;let s=0;for(let k=0;k<d.length;k+=4)s+=.2126*d[k]+.7152*d[k+1]+.0722*d[k+2];if(s/(d.length/4)<140)m.classList.add('sang');}catch(e){}};i.complete?lam():i.addEventListener('load',lam);}
@@ -104,82 +112,89 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
   const chupTho = async (k) => { tho[k] = [...(tho[k] ?? []), (await goi('Page.captureScreenshot', { format: 'png' })).result.data]; };
   /** Huy hiệu mở khoá đang bay (MoKhoaFx `.mk-huy`) — chờ xong mới bấm tiếp. `.mk-fx` LUÔN có trên trang (khung hạt), đừng chờ nó. */
   const choMoKhoa = async () => { for (let i = 0; i < 40 && await js(`!!document.querySelector('.mk-huy, .mo-khoa-toast')`); i++) await cho(1000); };
-  const trangChu = async () => { await js(`location.href = location.origin + '/?lang=${lang}'; true`); await cho(2200); await choMoKhoa(); };
+  const trangChu = async () => { await js(`localStorage.removeItem('mm.online'); location.href = location.origin + '/?lang=${lang}'; true`); await cho(2200); await choMoKhoa(); };
   // Người chơi ĐÃ CÓ hồ sơ (bỏ màn chào đặt tên) + đã nhận quà Premium (không bật bảng Premium, không đổi nền ngẫu nhiên)
   // + đã xem mẹo lần đầu Tìm Thẻ (không để bong bóng mẹo lọt vào ảnh store)
-  await js(`(() => { localStorage.setItem('mm.anCai', '1'); localStorage.setItem('mm.premium.tang', '1'); localStorage.setItem('mm.meo.timThe', '1'); const s = JSON.parse(localStorage.getItem('mm.v2') || '{}');
-    s.prefs = { ...(s.prefs || {}), themes: ['animals'] }; s.names = [${JSON.stringify(chu.ten[0])}]; s.hoSo = { mat: '🦊', mau: '#ff9a1f', xong: true };
+  await js(`(() => { localStorage.setItem('mm.anCai', '1'); localStorage.setItem('mm.premium.tang', String(Date.now())); localStorage.setItem('mm.premium.goi', JSON.stringify({ goi: 'thang', tu: Date.now(), het: Date.now() + 30 * 864e5, tang: true })); localStorage.setItem('mm.premium.chiNut', '1'); localStorage.setItem('mm.canh.nn', '0'); localStorage.setItem('mm.meo.timThe', '1'); const s = JSON.parse(localStorage.getItem('mm.v2') || '{}');
+    s.prefs = { ...(s.prefs || {}), themes: ['animals'] }; s.names = [${JSON.stringify(chu.ten[0])}]; s.totalScore = 12480; s.hoSo = { mat: '🦊', mau: '#ff9a1f', xong: true };
     localStorage.setItem('mm.v2', JSON.stringify(s)); location.reload(); return true; })()`);
   await cho(2200);
 
-  // Ván 20 thẻ bộ Động vật, có đồng hồ: chụp lúc 6/10 cặp + một lá vừa mở, rồi cảnh thắng
-  await bam(L.nhanh); await cho(700);
+  /** Giao diện của cảnh: sáng/tối (giả lập theo máy — app để "Tự động") + chủ đề (lib/canh.ts, Premium đã bật ở trên). */
+  const giaoDien = async (nen, canh) => {
+    await goi('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: nen === 'toi' ? 'dark' : 'light' }] });
+    await js(`(() => { ${canh && canh !== 'goc' ? `localStorage.setItem('mm.canh', '${canh}')` : "localStorage.removeItem('mm.canh')"}; localStorage.setItem('mm.canh.nn', '0'); return true; })()`);
+  };
+  const theo = async (id) => { const c = CANH.find((x) => x.id === id); await giaoDien(c.nen, c.canh); };
+
+  // 1. ONLINE 4 NGƯỜI (ảnh đầu, đề xuất marketing): máy này tạo phòng, 3 trình duyệt phụ vào bằng link mời ?room=… → phòng chờ đủ 4.
+  //    Chạy với server RIÊNG (pnpm node:dev hoặc thebai2) — đừng chụp trên server thật, người chơi thấy phòng lạ.
+  await theo('onlineDau');
+  await trangChu(); await bam(L.online); await cho(1500);
+  await js(`document.querySelector('.tao-phong')?.click(); true`); await cho(2500);
+  const ma = await js(`new URLSearchParams(location.search).get('room')`);
+  if (!ma) throw new Error('không tạo được phòng online (server có API không?)');
+  const { chromium } = await import('playwright');
+  const phu = await chromium.launch({ executablePath: process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+  try {
+    const goc = await js('location.origin');
+    const KHACH = [['Mia', '🐼', '#3fbf4a'], ['Leo', '🦁', '#ff9a1f'], ['Kai', '🐙', '#5b6cff']];
+    for (const [ten, mat, mau] of KHACH) {
+      const ctx = await phu.newContext({ viewport: { width: 390, height: 844 } });
+      await ctx.addInitScript((h) => { localStorage.setItem('mm.v2', JSON.stringify({ names: [h.ten], hoSo: { mat: h.mat, mau: h.mau, xong: true } }));
+        localStorage.setItem('mm.premium.tang', String(Date.now())); localStorage.setItem('mm.premium.chiNut', '1'); localStorage.setItem('mm.anCai', '1'); }, { ten, mat, mau });
+      const pg = await ctx.newPage();
+      await pg.goto(`${goc}/?room=${ma}&lang=en`); await pg.waitForTimeout(2500);   // khách chơi tiếng Anh — chỉ máy chủ phòng lọt vào ảnh
+      try { await pg.click('.nut-san', { timeout: 3000 }); } catch { /* đã sẵn sàng */ }   // ba khách bấm "Sẵn sàng" → phòng chờ có dấu tay xanh
+    }
+    // Dải báo (DaiBao: "X đã vào", "mọi người sẵn sàng") nằm ngay dưới đảo động — ẩn hẳn cho ảnh store
+    await cho(2500); await js(`(() => { const st = document.createElement('style'); st.textContent = '.dai-bao{display:none!important}'; document.head.appendChild(st); return true; })()`);
+    await cho(400); await chupTho('onlineDau');
+  } finally { await phu.close(); }
+  // Rời phòng hẳn: xoá phiên online (lib/phien-online `mm.online`) — không thì mọi lần về trang chủ app lại mở phòng
+  // Lúc rời trang app ghi lại phiên — nên sang trang TĨNH cùng tên miền (không chạy app) rồi mới xoá
+  await js(`location.href = location.origin + '/privacy.html'; true`); await cho(1500);
+  await js(`(() => { localStorage.removeItem('mm.online'); localStorage.removeItem('mm.roiPhongCho'); return true; })()`);
+
+  // 2. ĐANG CHƠI (Hoa anh đào, tối): ván 20 thẻ có đồng hồ — chụp lúc 6/10 cặp + một lá vừa mở (hiệu ứng ăn cặp + lửa chuỗi)
+  await theo('choi');
+  await trangChu(); await bam(L.nhanh); await cho(700);
+  await bam(L.thuong); await cho(400);
   await batDongHo20();
   await bam(L.batDau); await cho(3200);
   const cap = await cacCap(js);
-  for (const [a, b] of cap.slice(0, 6)) { await bamThe(js, a); await cho(450); await bamThe(js, b); await cho(900); }
-  await bamThe(js, cap[6][0]); await cho(250);
+  for (const [a, b] of cap.slice(0, 6)) { await bamThe(js, a); await cho(450); await bamThe(js, b); await cho(700); }
+  await cho(2600);   // viên "Chuỗi N" tắt hẳn — không che đồng hồ / điểm trên HUD
+  await bamThe(js, cap[6][0]); await cho(350);
   await chupTho('choi');
-  await cho(500); await bamThe(js, cap[6][1]); await cho(900);
-  for (const [a, b] of cap.slice(7)) { await bamThe(js, a); await cho(450); await bamThe(js, b); await cho(450); }
-  await cho(1050); await chupTho('thang');   // trước HIEN_BANG_MS: thú + chữ, chưa có bảng
-  await cho(6000);
-  await choMoKhoa();
 
-  // Ván 2 người cùng máy: mỗi người ghép 2 cặp (người 1 trượt một lần để sang lượt) → hoà điểm,
-  // chụp lúc người 1 vừa mở một lá. Tên ở anh-store-chu.mjs (`ten`), ngắn vì ô tên cắt chữ dài.
-  await trangChu(); await bam(L.nhanh); await cho(600);
-  // ô "2 người" = nút ngay sau "Một mình" (menu.soNguoi.n là HÀM số nhiều ở ru/… nên không bấm theo chữ)
-  // Nút "1 + menu.nhanh.motMinh" ("1allein") — KHÔNG phải menu.soNguoi.1 ("Solo", màn khác): CI 28.11.2026 hỏng ở tiếng Đức
-  // vì chỉ trùng chữ ở vài ngôn ngữ. So TRỌN chữ nút (bỏ khoảng trắng) để nhãn ngắn như "tek" không khớp nhầm. Thử lại ~6 s.
-  for (let lan = 0; ; lan++) {
-    const duoc = await js(`(() => { const o=[...document.querySelectorAll('button')].filter(e=>e.offsetParent); const i=o.findIndex(e=>e.textContent.replace(/\\s+/g,'').toLowerCase()===${JSON.stringify('1' + L.motMinh.replace(/\s+/g, '').toLowerCase())}); if (i < 0) return false; o[i+1].click(); return true; })()`);
-    if (duoc) break;
-    if (lan >= 12) throw new Error('không thấy nút Một mình — trên màn: ' + await js(`JSON.stringify([...document.querySelectorAll('button')].filter(e=>e.offsetParent).map(e=>e.textContent.trim().slice(0,30)))`));
-    await cho(500);
-  }
-  await cho(700);
-  // Tên hai người: bước phụ "Tên … Sửa" → ô nhập → Tiếp tục
-  await bam(L.sua); await cho(700);
-  await js(`(() => { const t = ${JSON.stringify(chu.ten)}; [...document.querySelectorAll('input')].filter(e=>e.offsetParent).forEach((e, i) => { if (t[i] === undefined) return; e.value = t[i]; e.dispatchEvent(new Event('input', { bubbles: true })); }); return true; })()`);
-  await cho(300); await bam(L.tiepTuc); await cho(700);
-  await batDongHo20();
-  await bam(L.batDau); await cho(3200);
-  { const c2 = await cacCap(js);
-    const ghep = async ([a, b]) => { await bamThe(js, a); await cho(450); await bamThe(js, b); await cho(1000); };
-    await ghep(c2[0]); await ghep(c2[1]); await ghep([c2[3][0], c2[4][0]]); await cho(1500);
-    await ghep(c2[3]); await ghep(c2[4]); await bamThe(js, c2[5][0]); await cho(400); }
-  await chupTho('haiNguoi');
-
-  await trangChu(); await bam(L.may); await cho(900); await chupTho('may');
+  // 3. TÌM THẺ (sáng, nền gốc): đếm 3-2-1 + nhìn 5 thẻ + úp + lật thẻ giữa → chụp khi thẻ giữa đã ngửa
+  await theo('timThe');
   await trangChu(); await bam(L.nhanh); await cho(900);
-  await bamDung('30'); await cho(400); await bam(L.boThe); await cho(900); await chupTho('boHinh');
-  await trangChu(); await bam(L.online); await cho(2500); await chupTho('online');
-  await trangChu();
-  await js(`[...document.querySelectorAll('button')].find(e => e.offsetParent && /^\\s*\\d+\\s*\\/\\s*\\d+\\s*$/.test(e.textContent)).click(); true`);
-  await cho(1500); await chupTho('danhHieu');
+  await bam(L.tt); await cho(700);
+  await bam(L.ttBatDau); await cho(14700); await chupTho('timThe');
 
-  // Chiến dịch: tiến độ dựng sẵn 12 màn (sao đủ kiểu) để bản đồ không trơn — chỉ là ảnh minh hoạ
+  // 4. CHIẾN DỊCH (Thiên hà, tối): tiến độ dựng sẵn 12 màn để bản đồ không trơn — ảnh minh hoạ
+  await theo('chienDich');
   const sao = [3, 3, 4, 2, 3, 3, 4, 3, 2, 3, 3, 4];
   await js(`(() => { const s = JSON.parse(localStorage.getItem('mm.v2') || '{}'); s.levels = s.levels || {};
     ${JSON.stringify(sao)}.forEach((n, i) => s.levels['campaign:' + (i + 1)] = { stars: Math.min(n, 3), score: 400 + i * 90, ...(n === 4 ? { hh: true } : {}) });
     localStorage.setItem('mm.v2', JSON.stringify(s)); return true; })()`);
   await trangChu(); await bam(L.cd); await cho(2000); await chupTho('chienDich');
 
-  // TÌM THẺ (bàn vòng tròn): đếm 3-2-1 (3 s) + nhìn 5 thẻ mức Vừa (10 s — 2 s/thẻ từ 28.11.2026) + úp (0,8 s) + lật thẻ giữa (0,6 s) → chụp khi thẻ giữa
-  // đã ngửa, vạch giờ đang chạy, quầng sáng đang quét vòng
-  await trangChu(); await bam(L.nhanh); await cho(900);
-  await bam(L.tt); await cho(700);
-  await bam(L.ttBatDau); await cho(14700); await chupTho('timThe');
+  // 5. ĐẤU MÁY (Hoa anh đào, sáng)
+  await theo('may');
+  await trangChu(); await bam(L.may); await cho(900);
+  await bam(L.thuong); await cho(500);   // màn đấu máy cũng nhớ kiểu chơi trước (Tìm Thẻ) — về Cổ điển
+  await chupTho('may');
 
-  // CHỈ SỐ TRÍ NHỚ: dựng 28 ngày nhật ký đi lên dần (3 cỡ bàn/ngày: nhỏ 14, vừa 22, lớn 36 thẻ) để biểu đồ có đường — ảnh minh hoạ
+  // 6. CHỈ SỐ TRÍ NHỚ (tối): 28 ngày nhật ký đi lên dần, đủ 5 cột — ảnh minh hoạ
+  await theo('triNho');
   await js(`(() => { const s = JSON.parse(localStorage.getItem('mm.v2') || '{}'); const tn = {}; const nay = new Date();
     for (let d = 27; d >= 0; d--) {
       const t = new Date(nay); t.setDate(nay.getDate() - d);
       const k = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
       const p = Math.min(1, Math.max(0, (27 - d) / 27 + 0.05 * Math.sin(d * 1.7)));
-      // ĐỦ 5 cột (28.11.2026: cột 2–3 lượt / 16+ lượt để 0 thì ảnh store hiện "0/5" trông như lỗi) và đi lên RÕ — đầu kỳ yếu
-      // hẳn (~30%) để đường "theo thời gian" có dốc, không phẳng lì
       const nho = (a) => [Math.round(a * (0.45 + 0.5 * p)), Math.round(a * (0.4 + 0.5 * p)), Math.round(a * (0.3 + 0.55 * p)), Math.round(a * (0.2 + 0.55 * p)), Math.round(a * (0.1 + 0.5 * p))];
       const quen = (a) => [Math.round(a * (0.55 - 0.5 * p)), Math.round(a * (0.6 - 0.5 * p)), Math.round(a * (0.7 - 0.55 * p)), Math.round(a * (0.8 - 0.55 * p)), Math.round(a * (0.9 - 0.5 * p))];
       tn[k] = { ban: { 7: { van: 2, nho: nho(6), quen: quen(6), may: [0.4, 0.3, 0.5, 0.2, 0.1] }, 11: { van: 2, nho: nho(9), quen: quen(9), may: [0.5, 0.4, 0.6, 0.3, 0.15] },
@@ -187,6 +202,32 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
     }
     s.triNho = tn; localStorage.setItem('mm.v2', JSON.stringify(s)); return true; })()`);
   await trangChu(); await bam(L.tn); await cho(1800); await chupTho('triNho');
+
+  // 7. GIAO DIỆN: cùng trang chủ ở ba kiểu — sáng nền gốc · tối Thiên hà · sáng Hoa anh đào
+  for (const [nen, canh] of [['sang', 'goc'], ['toi', 'thien-ha'], ['sang', 'anh-dao']]) {
+    await giaoDien(nen, canh); await trangChu(); await cho(600); await chupTho('giaoDien');
+  }
+
+  // 8. BỘ HÌNH (sáng)
+  await theo('boHinh');
+  await trangChu(); await bam(L.nhanh); await cho(900);
+  await bam(L.thuong); await cho(500);   // màn Chơi nhanh nhớ kiểu chơi lần trước (Tìm Thẻ ở cảnh 3) — về Cổ điển
+  await bamDung('30'); await cho(400); await bam(L.boThe); await cho(900); await chupTho('boHinh');
+
+  // 9. DANH HIỆU (Thiên hà, tối): dựng sẵn ~30 danh hiệu đã đạt (id viết tay trong achievements.ts) — trang có huy chương, không "0/213"
+  await theo('danhHieu');
+  { const ids = [...readFileSync(new URL('../apps/web/src/lib/achievements.ts', import.meta.url), 'utf8').matchAll(/id: '([a-z0-9-]+)'/g)].map((m) => m[1]).slice(0, 30);
+    await js(`(() => { const s = JSON.parse(localStorage.getItem('mm.v2') || '{}'); s.achievements = ${JSON.stringify(ids)}; localStorage.setItem('mm.v2', JSON.stringify(s)); return true; })()`); }
+  await trangChu();
+  await js(`[...document.querySelectorAll('button')].find(e => e.offsetParent && /^\\s*\\d+\\s*\\/\\s*\\d+\\s*$/.test(e.textContent)).click(); true`);
+  await cho(1500); await chupTho('danhHieu');
+
+  // 10. 28 NGÔN NGỮ: trang chủ tiếng Ả Rập (phải-sang-trái) · Nhật · Hindi — cùng một ảnh cho mọi bản store
+  await giaoDien('sang', 'goc');
+  for (const l of ['ar', 'ja', 'hi']) {
+    await js(`location.href = location.origin + '/?lang=${l}'; true`); await cho(2600); await chupTho('ngonNgu');
+  }
+  await js(`localStorage.setItem('mm.lang', '${lang}'); true`);
 
   // Ghép: thay cả tài liệu bằng khuôn rồi chụp đúng khung — đổi sang cỡ KHUNG ẢNH RA (màn app đã chụp ở cỡ iPhone 15 Pro Max)
   await doiKhung();
