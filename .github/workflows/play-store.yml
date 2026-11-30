@@ -54,7 +54,7 @@ jobs:
           CHROME: /usr/bin/google-chrome
         run: |
           for L in ${{ matrix.nhom }}; do
-            node tools/chup-store.mjs "${{ inputs.may_chu }}" "anh/$L" "$L"
+            node tools/chup-store.mjs "${{ inputs.may_chu }}" "anh/$L" "$L" || node tools/chup-store.mjs "${{ inputs.may_chu }}" "anh/$L" "$L"   # thử lại 1 lần
           done
       - uses: actions/upload-artifact@v7
         with:

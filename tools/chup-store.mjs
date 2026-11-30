@@ -33,7 +33,8 @@ const chrome = moChrome(CHROME, [`--remote-debugging-port=${PORT}`, '--headless=
   '--no-sandbox', `--user-data-dir=${PROFILE}`, 'about:blank'], PROFILE);
 export const cho = (ms) => new Promise((r) => setTimeout(r, ms));
 let targets;
-for (let i = 0; i < 40; i++) { try { targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json(); break; } catch { await cho(250); } }
+// Chrome trên máy CI có lúc khởi động >10 s (30.11.2026: hỏng nhóm hu/el/uk/ar) — chờ tới 30 s
+for (let i = 0; i < 120 && !targets?.some?.((t) => t.type === 'page'); i++) { try { targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json(); } catch { /* chưa lên */ } if (!targets?.some?.((t) => t.type === 'page')) await cho(250); }
 const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
 await new Promise((r) => ws.once('open', r));
 let id = 0; const dang = new Map();
