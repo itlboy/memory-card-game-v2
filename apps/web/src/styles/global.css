@@ -394,7 +394,7 @@ button {
 .mcn-lan { position: relative; width: 100%; height: 56px; display: flex; align-items: center; justify-content: space-between; direction: ltr; }
 .mcn-dau, .mcn-cuoi {
   position: relative; z-index: 2; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
-  background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--nhan-nen, #5b6cff); transition: opacity .3s;
+  background: #eaf0ff; color: #3d63e6; transition: opacity .3s;   /* xanh CỐ ĐỊNH (chủ dự án 30.11.2026) — không theo màu nhấn chủ đề (Hoa anh đào ra đỏ) */
 }
 .mcn-dau svg, .mcn-cuoi svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .mcn-cuoi { animation: mcn-nhan 1.6s ease-in-out infinite; }
@@ -410,6 +410,7 @@ button {
   background: rgba(10, 14, 40, .28); filter: blur(1.5px); opacity: 0; animation: mcn-bong 1.6s cubic-bezier(.45, .05, .55, .95) var(--d) infinite;
 }
 [data-theme='dark'] .mcn-bong { background: rgba(0, 0, 0, .55); }
+[data-theme='dark'] :is(.mcn-dau, .mcn-cuoi) { background: #24305e; color: #8fa8ff; }
 @keyframes mcn-bay {
   0% { left: 34px; opacity: 0; transform: rotateY(0) scale(.7); } 12% { opacity: 1; }
   50% { transform: translateY(-10px) rotateY(180deg) scale(1); } 88% { opacity: 1; }
