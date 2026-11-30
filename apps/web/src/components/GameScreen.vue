@@ -15,6 +15,10 @@ import GhepFx from './GhepFx.vue';
 import OptionIcon from './OptionIcon.vue';
 import type { IconName } from './OptionIcon.vue';
 import { laBot, type useGameSession } from '@/composables/useGameSession';
+import { CalendarCheck } from 'lucide-vue-next';
+import EmojiBlast from './EmojiBlast.vue';
+import EmojiDock from './EmojiDock.vue';
+import { botChatBat } from '@/lib/bot-chat';
 
 const props = defineProps<{
   session: ReturnType<typeof useGameSession>;
@@ -22,6 +26,8 @@ const props = defineProps<{
   levelId?: number;
   /** Số ván thắng của từng người trong loạt (theo tên). */
   seriesWins?: Record<string, number>;
+  /** Dòng trên HUD — Thử thách hàng ngày: "Cửa 2/4 · lượt 1/4". */
+  nhanTren?: string;
 }>();
 
 const emit = defineEmits<{ quit: []; 'choi-lai': [] }>();
@@ -31,6 +37,13 @@ const board = ref<InstanceType<typeof BoardGrid> | null>(null);
 onMounted(() => board.value?.focusFirst());
 
 const s = props.session;
+/*
+ * MÁY THẢ EMOJI (01.12.2026, đề xuất "Bot biết chat" chủ dự án duyệt): ván có máy dùng lại bong bóng chat online
+ * (EmojiBlast, neo `data-chip-for` ở PlayerStrip) + thanh emoji đáy màn (EmojiDock) để người chơi trêu/khen lại máy.
+ * Tắt "Máy thả emoji" ở Cài đặt thì ẩn cả thanh. Hết ván thì ẩn thanh (bảng kết quả offline không chừa chỗ cho nó).
+ */
+const coChat = computed(() => botChatBat.value && Object.keys(s.bots.value).length > 0);
+onUnmounted(() => s.chat.datLai());
 /* Rời app (chuyển tab, khoá máy, nghe điện thoại) thì TỰ tạm dừng: quay lại
    không thấy đã thua vì hết giờ lúc mình không nhìn. */
 const anTrang = (): void => { if (document.hidden) s.pause(); };
@@ -106,6 +119,7 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
 
 <template>
   <section ref="gameEl" class="game" :style="fitStyle">
+    <p v-if="nhanTren" class="nhan-tren khay-nho khay-noi"><CalendarCheck :size="16" :stroke-width="2.6" aria-hidden="true" />{{ nhanTren }}</p>
     <HudBar
       :score="soloScore"
       :moves="s.moves.value"
@@ -226,10 +240,23 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
       :tien-do="s.totalPairs.value ? s.matchedCount.value / s.totalPairs.value : 0"
       @tiep="s.resume()" @thoat="emit('quit')"
     />
+
+    <template v-if="coChat">
+      <EmojiBlast :o="s.chat" />
+      <template v-if="!s.summary.value">
+        <EmojiDock :o="s.chat.thanh" />
+        <div class="eb-cho" aria-hidden="true" />
+      </template>
+    </template>
   </section>
 </template>
 
 <style scoped>
+.nhan-tren {
+  flex: none; align-self: center; margin: 0; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 99px;
+  font-family: var(--font-display); font-weight: 800; font-size: 14px;
+}
+.nhan-tren svg { color: #d99a00; }
 .game { display: flex; flex-direction: column; gap: 10px; height: 100%; position: relative; }
 .board-wrap {
   position: relative; flex: 1; min-height: 0;

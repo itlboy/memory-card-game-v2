@@ -1,7 +1,7 @@
 import { CARD_BACKS_DUNG, MemoryGame, ROOM_LIMITS, isDraw } from '@mm/engine';
 import type { Card, GameConfig, GameEvent, Player, Summary } from '@mm/engine';
 import { computed, onScopeDispose, ref, shallowRef } from 'vue';
-import { botPick, botRng, botThinkMs, createBotMemory, observe, publicView } from '@mm/engine';
+import { TheoDoiBotChat, botPick, botRng, botThinkMs, createBotMemory, observe, publicView } from '@mm/engine';
 import type { BotLevel, BotMemory } from '@mm/engine';
 import { sfx } from '@/lib/audio';
 import { tenNguoi } from '@/lib/ten';
@@ -9,6 +9,7 @@ import { rung } from '@/lib/rung';
 import { daMuaPremium } from '@/lib/premium';
 import { bungGhep } from '@/lib/hieu-ung-premium';
 import type { LoaiKetCuc } from '@/lib/ketcuc-fx';
+import { useBotChat } from './useBotChat';
 
 /** Mã người chơi của máy trong ván đấu máy — nhận ra ván đấu máy bằng mã này trong danh sách người chơi. */
 export const BOT_ID = 'bot';
@@ -73,6 +74,7 @@ export function useGameSession() {
   const bump = (): void => { rev.value++; };
 
   function handle(events: GameEvent[]): void {
+    nghePhanUngMay(events);
     let frozenId: string | null = null;
     let turnId: string | null = null;
     for (const e of events) {
@@ -228,6 +230,61 @@ export function useGameSession() {
     if (events.length) bump();
   }
 
+  /* ---------- máy thả emoji (01.12.2026 — composables/useBotChat, engine bot-chat.ts) ---------- */
+
+  const chat = useBotChat({
+    may: () => bots.value,
+    toi: () => game.value?.players.find((p) => !laBot(p.id))?.id ?? 'p1',
+    tenCua: (id) => tenNguoi(game.value?.players.find((p) => p.id === id) ?? null),
+    cheDo: 'dau_may'
+  });
+  let theoDoi = new TheoDoiBotChat();
+  /** Người (không phải máy) đang tới lượt mà không chạm gì: mốc chạm cuối + đã nhắc trong lượt này chưa. */
+  let lucCham = 0;
+  let daNhacIm = false;
+  const NGUOI_IM_MS = 10_000;
+
+  /**
+   * Đọc lô sự kiện TRƯỚC khi lượt đổi: `flip`/`miss` không mang playerId, người đang đi là người lật (lượt chỉ đổi ở
+   * lô sau — resolvePending). Chỉ chạy khi có máy ngồi bàn.
+   */
+  function nghePhanUngMay(events: GameEvent[]): void {
+    const g = game.value;
+    if (!g || !coMay() || !events.length) return;
+    if (events.some((e) => e.type === 'flip' || e.type === 'turn')) { lucCham = clockNow(); daNhacIm = false; }
+    if (events.some((e) => e.type === 'power' && e.power === 'eye')) theoDoi.loHet(g.cards.length);
+    const viec = theoDoi.xuLy(events, {
+      nguoiDi: g.current.id,
+      laMay: (id) => !!bots.value[id],
+      laDoi: (i) => {
+        const c = g.cards[i];
+        if (!c || c.blank) return null;
+        return g.cards.find((x) => x.index !== i && !x.blank && x.pairId === c.pairId)?.index ?? null;
+      },
+      nguoi: g.players.map((p) => ({ id: p.id, pairs: p.pairs })),
+      conCap: g.totalPairs - g.matched.size
+    });
+    for (const v of viec) chat.noi(v);
+  }
+
+  /** Người im quá `NGUOI_IM_MS` trong lượt của mình (đề xuất mục 14) — nhắc một lần mỗi lượt. */
+  function xemNguoiIm(g: MemoryGame): void {
+    if (daNhacIm || g.status !== 'playing' || bots.value[g.current.id] || g.dangTamDung) return;
+    if (now.value - lucCham < NGUOI_IM_MS) return;
+    daNhacIm = true;
+    chat.noi({ tinh: 'nguoiIm' });
+  }
+
+  /** Ván mới có máy: quên chuyện ván cũ, máy có thể chào lúc đếm ngược. */
+  function batDauChat(g: MemoryGame, chao: boolean): void {
+    chat.datLai();
+    theoDoi = new TheoDoiBotChat();
+    lucCham = clockNow();
+    daNhacIm = false;
+    if ((g.config.peekMs ?? 0) > 0) theoDoi.loHet(g.cards.length);
+    if (chao && coMay()) chat.noi({ tinh: 'chao' });
+  }
+
   /* ---------- đối thủ máy ---------- */
 
   /**
@@ -350,7 +407,7 @@ export function useGameSession() {
       // Nhìn bàn MỖI KHUNG, không phải chỉ lúc tới lượt mình: thẻ người chơi
       // lật rồi úp lại sẽ không bao giờ vào ký ức bot nếu chỉ nhìn theo lượt —
       // bot hoá ra mù trước mọi nước của đối thủ, chơi như đánh một mình.
-      if (coMay()) { botWatch(); botTurn(); }
+      if (coMay()) { botWatch(); botTurn(); xemNguoiIm(g); }
       // Tick cảnh báo mỗi giây trong 10 giây cuối
       const left = g.timeLeft(now.value);
       if (left !== null && left > 0 && left <= 10) {
@@ -386,6 +443,7 @@ export function useGameSession() {
     stopBot();
     botMems = {};
     botRandom = botRng(config.seed);
+    batDauChat(g, true);
     pickBack();
     // Đếm ngược trước khi ván chạy. Multiplayer cần để người đi đầu không bị
     // động; Chớp nhoáng cần vì cả bàn bật lên rồi úp lại chỉ trong 4 giây —
@@ -440,6 +498,8 @@ export function useGameSession() {
 
   function stop(): void {
     stopBot();
+    // Thoát ván: huỷ emoji máy đang chờ gửi. Hết ván thì KHÔNG gọi stop — lời thắng/thua của máy vẫn hiện trên bảng kết quả.
+    if (!game.value?.finished) chat.datLai();
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
   }
@@ -459,6 +519,7 @@ export function useGameSession() {
     turnBanner.value = null;
     lastTickSecond = -1;
     now.value = clockNow();
+    batDauChat(g, false);
     bump();
     if (!g.finished) raf = requestAnimationFrame(loop);
   }
@@ -562,7 +623,7 @@ export function useGameSession() {
       && summary.value.ranking.filter((p) => !laBot(p.id)).length === 1 ? loaiKetCuc.value : undefined);
 
   return {
-    game, start, flip, stop, adopt, paused, pause, resume, setBot, setBots, bots, botLevel, botThinking, botTurnNow, thang, loaiKetCuc, minhKetCuc,
+    game, start, flip, stop, chat, adopt, paused, pause, resume, setBot, setBots, bots, botLevel, botThinking, botTurnNow, thang, loaiKetCuc, minhKetCuc,
     cards, players, current, faceUp, matchedSet, wrongPair, vuaMo, lastPower, swapPair, lastGain, lifeGain, lifeLost, turnBanner, timeBonusFor,
     matchedCount, totalPairs, combo, revealingAll, peekLeft, status, locked,
     elapsed, timeLeft, movesLeft, moves, summary, turnTimeLeft, countdownLeft, backStyle

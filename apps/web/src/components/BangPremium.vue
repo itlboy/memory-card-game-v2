@@ -341,7 +341,7 @@ function huy(): void { huyGoiThu(); buoc.value = 'chon'; bao.value = ''; }
 .pm-anh { position: relative; height: 262px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .truot { position: absolute; inset: 0; display: flex; transition: transform .5s cubic-bezier(.3, .8, .3, 1); direction: ltr; }
 /* RTL (1.11): băng trượt giữ thứ tự trái→phải cho khớp translateX âm; chữ trong từng slide vẫn theo chiều trang */
-:global([dir='rtl']) .truot > * { direction: rtl; }
+[dir='rtl'] .truot > * { direction: rtl; }
 .slide { position: relative; flex: 0 0 100%; height: 100%; }
 .sao { position: absolute; inset: 0; background:
   radial-gradient(circle 2px at 18% 30%, #ffd34d 95%, transparent), radial-gradient(circle 1.5px at 84% 22%, #ffd34d 95%, transparent),

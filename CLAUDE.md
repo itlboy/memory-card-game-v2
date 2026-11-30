@@ -928,6 +928,19 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
   vào tài khoản lần hai. Nay nhận ra "cùng ván" bằng mã phòng + moves/seconds/điểm từng người, nhớ ở
   localStorage `mm.vanDaXem` (10 ván gần nhất — app bị đóng hẳn ở nền thì mount lại từ đầu): đã xem thì
   hiện thẳng bảng kết quả, không KetCucFx, không ghi sổ.
+- **MÁY BIẾT CHAT BẰNG EMOJI (01.12.2026, đề xuất "Bot biết chat" chủ dự án duyệt — 20 tình huống, tính cách theo cấp)**:
+  logic THUẦN ở engine `bot-chat.ts` (`BOT_CHAT_EMOJI` từng cấp, `botChat`/`chonLoiBot`, `TheoDoiBotChat` đọc GameEvent → tình
+  huống: ăn may = 2 lá CHƯA TỪNG LỘ, máy quên, người cướp cặp, chuỗi, sát nút…; test `engine/test/bot-chat.test.ts`). Luật: ≤1
+  emoji/8 s mỗi máy, 30–45% mỗi tình huống (Gà mờ nhiều nhất, Rồng thần ít nhất), đáp emoji người ~60% sau 1–2 s, không lặp
+  liền, trễ 0,6–1,5 s; CHỈ emoji thường (test canh không premium). Máy vẫn mang nhãn/mặt máy — KHÔNG giả người.
+  · Đấu máy offline: `useGameSession` → `composables/useBotChat.ts` (cùng dạng `emojiBong` của online) → `EmojiBlast` neo
+    `data-chip-for` (PlayerStrip nay có) + `EmojiDock` đáy màn để người trêu/khen lại (thanh `spectator: true` CHỈ để ẩn nút
+    nói nhanh); hết ván ẩn thanh. Tìm Thẻ với máy: chỉ bong bóng, KHÔNG thêm thanh (màn chỉ có bàn thẻ).
+  · Online: máy trong phòng (room.ts `mayChat`/`ngheMay`) gửi ĐÚNG tin `emoji` như người, thêm `tinh` (app cũ bỏ qua).
+    `phong-bot.ts` (bot giả người, đã tắt) KHÔNG được gắn.
+  · Công tắc Cài đặt "Máy thả emoji" (`lib/bot-chat.ts`, `mm.botChat`) — tắt là máy im mọi nơi (online lọc ở client).
+  · GA: `bot_chat` {muc, tinh_huong, che_do: dau_may|tim_the|online}; `bot_chat_dap` khi người gửi emoji ≤5 s sau đó (+ giay).
+    `tinh_huong` CHƯA đăng ký custom dimension.
 - **BẢNG EMOJI (nút ＋) LÀ KHUNG NHỎ (14.11.2026, chủ dự án: "đè lên màn chơi")**: neo góc trái trên nút ＋,
   rộng ≤292px, cao ≤30vh, 8 cột; KHÔNG có nhóm "Hay dùng" (trùng hàng ngoài). Đừng trải lại hết bề ngang.
 - **HẾT VÁN MÀ CẢ PHÒNG RA NGOÀI APP → PHÒNG CÒN (09.11.2026)**: trước đây ván xong + 0 socket là xoá
@@ -2354,3 +2367,28 @@ phòng chờ — trước đó bot đứng im từ ván thứ hai).
   nền xám bị chê "xấu quá"): nhãn trắng nổi khối lệch mép trên, nghiêng 4°, CÙNG KIỂU nhãn "Màn N". Chỉ hiện số người online (khoá
   `menu.nOnline`); chấm xanh nhịp khi có phòng đang chờ. Số phòng chờ / đang chơi chỉ còn trong aria-label và trong màn online.
   "1 online" là từ đồng nguyên ở en/pt/de/it/id (bảng `DONG_NGUYEN` của test i18n-man-hinh).
+
+## THỬ THÁCH HÀNG NGÀY (01.12.2026) — THỬ NGHIỆM, CHỈ KHI DEBUG BẬT
+
+- Luật thuần ở `lib/thu-thach-ngay.ts` (test `test/thu-thach-ngay.test.ts`): `SO_CUA` (3|4, mặc định 4), `BANG_CUA` (6/8/10/12 lá,
+  12/16/20/24 giây, xáo 1..4 lần). Ván chạy bằng ENGINE THƯỜNG (`cauHinhCua` → `mode: 'classic'` + `timeLimit` + `shuffleCount`),
+  seed theo NGÀY MÁY + số cửa (cả thế giới cùng bàn). 4 lượt/cửa: 1–2 liền, 3 và 4 chờ `CHO_MS` 30 phút sau lượt trượt trước.
+- Lưu localStorage `mm.thuThach` theo ngày; `dang` = lượt đang chơi — tắt app / bỏ ngang / ↻ giữa ván đều tính TRƯỢT (`donLuotDo`).
+- App rẽ nhánh kết ván khi `ttDang`: xu cửa GIỮ LẠI (không `addScore`, không bảng kết quả, không danh hiệu/kỷ lục), hết cảnh
+  kết ván thì về màn lộ trình `ThuThachNgay.vue`. Qua hết → nút nhận tổng ×3 (`store.addScore`, giờ vàng vẫn nhân).
+- Ô vào: `.o-tt` NGAY DƯỚI ba ô chơi ở trang chủ, chỉ khi `debug`. GA: `thu_thach_ngay` {cua, luot, ket_qua thang|thua|bo, giay},
+  `thu_thach_nhan` {xu}, `mo_chuc_nang` thu_thach_ngay, `van_bat_dau` che_do=thu_thach_ngay. Mở cho mọi người: bỏ điều kiện
+  `debug` ở `thuThachO` + `v-if` của ThuThachNgay trong App.vue, đăng ký custom dimension `cua`, `luot`.
+
+## Trang Debug làm lại (01.12.2026, mockup duyệt https://claude.ai/artifact/272QARDH7niwF2ekab2UKg)
+Chủ dự án: 5 mục gập cũ "vẫn hơi rối", rồi "mọi nút đều dạng nhỏ, đừng cho to quá". `DebugMenu.vue`, từ trên xuống:
+phiên bản + cập nhật nóng (luôn thấy) · khay **Đang bật trên máy này** (mỗi công tắc thử là một viên, × tắt riêng; "Tắt hết" =
+Về mặc định cũ, chỉ hiện khi có gì bật) · **Mở nhanh** 4 nút thạch nhỏ (Mưa Thẻ, Chỉ số trí nhớ, Premium, **Hộp đánh giá**) ·
+5 mục gập theo VIỆC (Giả lập tài khoản · Xem thử cảnh kết ván · Giao diện thử nghiệm · Đo hiệu năng · Phiên bản chi tiết) ·
+nút đỏ Tắt chế độ debug. Mọi nút cỡ nhỏ (30–38px). Chữ `dbg.*` ở các ngôn ngữ khác tiếng Việt để tiếng Anh (trang chỉ chủ dự án dùng).
+- **Hộp đánh giá** = `thuHopDanhGia()` (lib/xin-danh-gia.ts): gọi THẲNG hộp chấm sao của hệ điều hành, bỏ qua điều kiện, KHÔNG
+  ghi `mm.danhGia`, KHÔNG gửi GA. iOS/Google vẫn tự quyết có hiện: TestFlight không bao giờ hiện, Android phải cài từ Play.
+- **BẪY `:global()` trong `<style scoped>`**: Vue biên dịch `:global(x) .y {…}` thành `x {…}` — NUỐT phần `.y`. Từng có
+  `:global(:root[data-theme='dark']) .nhom3 .n.da { color }` (SoTriNho) ra `:root[data-theme=dark]{color:#5fe0a6}` = đổi màu chữ
+  gốc cả trang khi tối. Muốn khớp tổ tiên thì viết THẲNG `:root[data-theme='dark'] .y` / `[dir='rtl'] .y` (scoped gắn attr vào
+  phần tử cuối nên vẫn đúng), hoặc đặt ở khối `<style>` không scoped như DebugMenu. Soát: `grep -nE "^:global\([^)]*\) " src/components/*.vue`.

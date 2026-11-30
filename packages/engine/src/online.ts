@@ -797,8 +797,9 @@ export type ServerMsg =
   | { t: 'tim'; view: TimView }
   | { t: 'countdown'; endsInMs: number; firstId: string; firstName: string }
   | { t: 'events'; events: PublicEvent[]; view: GameView | WireView }
-  /** `ten`: chỉ có khi NGƯỜI XEM gửi (`from` = `xem:<tên>`, không ứng với người chơi nào) — client hiện tên này. App cũ bỏ qua. */
-  | { t: 'emoji'; from: string; emoji: QuickEmoji; ten?: string }
+  /** `ten`: chỉ có khi NGƯỜI XEM gửi (`from` = `xem:<tên>`, không ứng với người chơi nào) — client hiện tên này. App cũ bỏ qua.
+   *  `tinh`: chỉ có khi MÁY gửi (bot-chat.ts, 01.12.2026) — tình huống máy phản ứng, client chỉ dùng để đo GA. App cũ bỏ qua. */
+  | { t: 'emoji'; from: string; emoji: QuickEmoji; ten?: string; tinh?: string }
   | { t: 'say'; from: string; id: QuickSay }
   /** ĐỒNG ĐỘI: đồng đội chỉ một lá úp — server CHỈ gửi cho đồng đội của `from` (đội kia không nhận). */
   | { t: 'chi'; from: string; index: number }

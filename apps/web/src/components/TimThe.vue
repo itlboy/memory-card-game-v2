@@ -41,6 +41,9 @@ import TamDung from './TamDung.vue';
 import BanVongTim from './BanVongTim.vue';
 import DemNguocPhu from './DemNguocPhu.vue';
 import { Check, Ellipsis, Pause, TimerOff, X, Zap } from 'lucide-vue-next';
+import EmojiBlast from './EmojiBlast.vue';
+import { useBotChat } from '@/composables/useBotChat';
+import { botChatBat } from '@/lib/bot-chat';
 
 const props = defineProps<{
   /** Hình của bộ thẻ người chơi đang chọn (đã loại trùng). Thiếu thì dùng bộ dự phòng. */
@@ -60,6 +63,18 @@ const MAY = 'bot';
 const DU_PHONG = ['🐶', '🐱', '🦊', '🐼', '🐸', '🐵', '🦁', '🐷', '🐰', '🐨', '🐯', '🐮', '🐙', '🦄', '🐻', '🐔', '🦉', '🐢'];
 
 const chon = ref<TimTheChon>(props.man ? chonCuaMan(props.man) : docChon());
+
+/*
+ * MÁY THẢ EMOJI (01.12.2026, đề xuất "Bot biết chat"): chỉ bong bóng của máy (EmojiBlast neo `data-chip-for` ở hàng
+ * người chơi) — KHÔNG thêm thanh emoji: màn Tìm Thẻ cố ý chỉ có bàn thẻ (chủ dự án: "mất tập trung"). Máy nói lúc chào,
+ * lúc lật đáp án (đúng/nhanh hơn · sai) và hết ván.
+ */
+const chat = useBotChat({
+  may: () => { const v = van.value?.nguoi.find((p) => p.may); return v?.may ? { [v.id]: v.may } : {}; },
+  toi: () => TOI,
+  tenCua: (id) => van.value?.nguoi.find((p) => p.id === id)?.ten ?? '',
+  cheDo: 'tim_the'
+});
 const kyLuc = ref(docKyLuc(chon.value.soThe, chon.value.doKho));
 
 const giayGon = (ms: number): string => (ms / 1000).toLocaleString(bcp(), { maximumFractionDigits: 1 });
@@ -242,6 +257,8 @@ function batDau(): void {
   van.value = v;
   tVan = 0; ketVan.value = null; diemHien.value = 0; clearTimeout(henBay);
   buoc.value = 'choi';
+  chat.datLai();
+  chat.noi({ tinh: 'chao' });
   luotMoi(v);
   emit('bat-dau', { ...c });
 }
@@ -267,6 +284,9 @@ function chot(v: VanTimThe): void {
   // Chốt điểm của máy sau tiếng của mình một nhịp
   const may = tatCa.find((k) => k.id !== TOI);
   if (may) setTimeout(() => { if (may.ketCuc === 'dung') sfx.timChotDung(1); else sfx.timChotSai(); }, 420);
+  // Máy đúng mà nhanh hơn (hoặc mình không đúng) → khoe; máy chọn sai → tự trách. Hết giờ chưa chọn: im.
+  if (may?.ketCuc === 'dung' && (may.nhanhNhat || kq?.ketCuc !== 'dung')) chat.noi({ tinh: 'timNhanh', bot: may.id });
+  else if (may?.ketCuc === 'sai') chat.noi({ tinh: 'timSai', bot: may.id });
   ketToi.value = kq;
   if (kq?.ketCuc === 'dung' && kq.viTri != null) void bayDiem(kq.viTri, kq.diem, kq.ms ?? 0);
   vaoNhip('dap-an');
@@ -280,6 +300,7 @@ function ketThuc(v: VanTimThe): void {
   const p = v.nguoi.find((x) => x.id === TOI)!;
   const may = v.nguoi.find((x) => x.id === MAY);
   const ketQua = !may ? 'xong' : p.diem > may.diem ? 'thang' : p.diem < may.diem ? 'thua' : 'hoa';
+  if (may) chat.noi({ tinh: ketQua === 'thang' ? 'mayThua' : ketQua === 'thua' ? 'mayThang' : 'hoa', bot: may.id });
   const kyLucMoi = !may && p.diem > 0 && ghiKyLuc(c.soThe, c.doKho, p.diem);
   if (kyLucMoi) kyLuc.value = p.diem;
   const kq: TimTheKetVan = {
@@ -369,7 +390,7 @@ defineExpose({
     </div>
 
     <div v-if="nhieu" class="tt-nguoi">
-      <div v-for="p in nguoiHien" :key="p.id" class="khay-nho ng" :class="{ toi: p.id === TOI }">
+      <div v-for="p in nguoiHien" :key="p.id" class="khay-nho ng" :class="{ toi: p.id === TOI }" :data-chip-for="p.id">
         <span class="av" :style="{ background: p.mau }">
           <MatBot :mat="p.mat" />
           <span v-if="p.tt" :key="p.tt" class="huy" :class="p.tt" :aria-label="p.tt === 'da' ? t('tt.daChon') : undefined"><component :is="ICON_TT[p.tt]" :size="11" :stroke-width="3.2" aria-hidden="true" /></span>
@@ -433,6 +454,7 @@ defineExpose({
     </div>
 
     <DemNguocPhu v-if="buoc === 'choi' && nhip === 'cho' && demSo > 0" :n="demSo" :tam="tamDem" />
+    <EmojiBlast v-if="nhieu && botChatBat" :o="chat" />
     <Teleport to="#app" :disabled="!coApp">
       <KetCucFx v-if="buoc === 'cuoi' && fx" :loai="fx.loai" :ky-luc="fx.kyLuc" :seed="fx.seed" />
     </Teleport>

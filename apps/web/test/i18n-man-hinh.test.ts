@@ -192,16 +192,17 @@ function soSanh(lang: string, viMan: Record<string, string[]>, enMan: Record<str
  * English dài bị bỏ quên vẫn đỏ. Đã rà tay từng mục (12.10.2026). "Auto" (nút Giao diện Tự động,
  * 17.10.2026): es/pt/fr/de/it viết y vậy.
  */
+/* 'Emoji' (01.12.2026): nhãn nút ＋ của thanh emoji — ván đấu máy nay có thanh emoji (máy biết chat); es/pt/fr/de/en/id/it/tr gọi y vậy */
 /* '1 online' (26.11.2026): nhãn "● N online" trên ô Chơi online — en/pt/de/it/id viết y như tiếng Việt */
 const DONG_NGUYEN: Partial<Record<NgonNgu, readonly string[]>> = {
-  es: ['Auto', 'Solo', 'Normal', 'pts', '999.999k pts', 'Premium', 'solo', 'Bot'],
-  pt: ['Auto', 'Solo', 'Normal', 'pts', '999.999k pts', 'Bronze', 'Neon', 'Premium', 'solo', 'Bot', '1 online'],
-  fr: ['Auto', 'Solo', 'Normal', 'Long', 'Score', 'pts', '999.999k pts', '220 points', '100 points', 'Secret', 'Bronze', 'Double', 'Style', 'Pause', 'Premium', 'solo', 'Bot'],
-  de: ['Auto', 'Solo', 'Normal', 'Level 3', 'Lvl', 'Bronze', 'Gold', 'Neon', 'Pause', 'Premium', 'Bot', '1 online'],
-  en: ['Neon', 'Premium', '1 online'],   // tên skin (13.10.2026) + tab theme Premium (14.10.2026): tiếng Việt cũng gọi y vậy
-  id: ['Solo', 'Normal', 'Level 2', 'Level 3', 'Bom', 'Neon', 'Premium', 'Bot', '1 online'],   // "Bom" trùng cả tiếng Việt lẫn Indonesia
-  it: ['Auto', 'Menu', 'Account', 'Neon', 'Premium', 'offline', 'Bot', '1 online'],   // từ mượn thông dụng trong tiếng Ý (15.10.2026)
-  tr: ['Neon', 'Premium', 'Bot'],   // 'Bot' = nút Người/Máy ở bước tên; 'solo' = chữ nhỏ dưới ô "1" (es/pt/fr viết y vậy)
+  es: ['Emoji', 'Auto', 'Solo', 'Normal', 'pts', '999.999k pts', 'Premium', 'solo', 'Bot'],
+  pt: ['Emoji', 'Auto', 'Solo', 'Normal', 'pts', '999.999k pts', 'Bronze', 'Neon', 'Premium', 'solo', 'Bot', '1 online'],
+  fr: ['Emoji', 'Auto', 'Solo', 'Normal', 'Long', 'Score', 'pts', '999.999k pts', '220 points', '100 points', 'Secret', 'Bronze', 'Double', 'Style', 'Pause', 'Premium', 'solo', 'Bot'],
+  de: ['Emoji', 'Auto', 'Solo', 'Normal', 'Level 3', 'Lvl', 'Bronze', 'Gold', 'Neon', 'Pause', 'Premium', 'Bot', '1 online'],
+  en: ['Emoji', 'Neon', 'Premium', '1 online'],   // tên skin (13.10.2026) + tab theme Premium (14.10.2026): tiếng Việt cũng gọi y vậy
+  id: ['Emoji', 'Solo', 'Normal', 'Level 2', 'Level 3', 'Bom', 'Neon', 'Premium', 'Bot', '1 online'],   // "Bom" trùng cả tiếng Việt lẫn Indonesia
+  it: ['Emoji', 'Auto', 'Menu', 'Account', 'Neon', 'Premium', 'offline', 'Bot', '1 online'],   // từ mượn thông dụng trong tiếng Ý (15.10.2026)
+  tr: ['Emoji', 'Neon', 'Premium', 'Bot'],   // 'Bot' = nút Người/Máy ở bước tên; 'solo' = chữ nhỏ dưới ô "1" (es/pt/fr viết y vậy)
   nl: ['Auto', 'Solo', 'solo', 'Menu', 'Account', 'Online', 'online', 'Offline', 'offline', 'Premium', 'Bot', 'Lobby', 'Host', 'Later', 'OPEN', 'Records', 'Emoji', 'Avatar', 'Badge', 'App', 'Privacy', 'Extra emoji', 'Emoji & badges', '1 online', 'Level 2', 'Level 3', 'Team 1', 'Team 2', 'Bom', 'Neon'],
   sv: ['Auto', 'Solo', 'solo', 'Online', 'online', 'Offline', 'offline', 'Premium', 'Bot', 'Lobby', 'Normal', 'Silver', 'Legend', 'Version', 'Vibration', 'Emoji', 'Avatar', 'App', 'Bomb', 'Boss', 'Wow!', 'Extra emoji', '1 online', 'Neon'],
   pl: ['Auto', 'Menu', 'Premium', 'Solo', 'solo', 'Start', 'Boss', 'Stop', 'online', '1 online'],

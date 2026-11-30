@@ -5,6 +5,11 @@ export {
   botPick, botRng, botThinkMs, createBotMemory, halfLifeMoves, observe, specFrom
 } from './bot.js';
 export type { BotLevel, BotMemory, BotSpec } from './bot.js';
+export {
+  BOT_CHAT_CACH_MS, BOT_CHAT_EMOJI, BOT_CHAT_TI_LE, BOT_CHAT_TI_LE_CHAO, BOT_CHAT_TI_LE_DAP, BOT_CHAT_TRE, BOT_CHAT_TRE_DAP, EMOJI_KHEN, EMOJI_TREU,
+  TheoDoiBotChat, botChat, chonLoiBot, taoBotChatNho, tinhCuaEmojiNguoi
+} from './bot-chat.js';
+export type { BotChatBan, BotChatNho, BotChatTinh, BotChatViec, LoiBot } from './bot-chat.js';
 export { buildDeck } from './deck.js';
 export { THEME_GOP, doiDanhHieu, doiThemeIds, themeMoi } from './theme-gop.js';
 export { xoayNguoiDau } from './xoay.js';

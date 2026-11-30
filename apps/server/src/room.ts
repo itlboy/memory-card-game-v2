@@ -16,8 +16,8 @@ const timSoTheHopLe = (n: number | undefined): number => ((TIM_THE_SO_THE as rea
 
 /** Các số thẻ có thật, tăng dần (4 … 88) — thang để lượt CHỌN SỐ THẺ lấy bậc trên / bậc dưới. */
 const BAC_THE: readonly number[] = [...new Set(BOARD_SIZES.map((b) => b.pairs * 2))].sort((x, y) => x - y);
-import { BOT_LEVELS, BOT_SPECS, DOI_IDS, botPick, botRng, botThinkMs, createBotMemory, observe } from '@mm/engine';
-import type { BotLevel, BotMemory, DoiId, PlayerInit } from '@mm/engine';
+import { BOT_LEVELS, BOT_SPECS, DOI_IDS, TheoDoiBotChat, botPick, botRng, botThinkMs, chonLoiBot, createBotMemory, observe, tinhCuaEmojiNguoi } from '@mm/engine';
+import type { BotChatNho, BotChatViec, BotLevel, BotMemory, DoiId, PlayerInit } from '@mm/engine';
 import { soPhongTuBinding, type SoPhong } from './sophong.js';
 
 export interface Env {
@@ -321,6 +321,48 @@ export class RoomDO extends DurableObject<Env> {
   private botRandom = botRng(crypto.getRandomValues(new Uint32Array(1))[0]!);
   private botHen = 0;
   private botHenCho = '';
+  /*
+   * MÁY THẢ EMOJI (01.12.2026, đề xuất "Bot biết chat" chủ dự án duyệt; logic ở engine bot-chat.ts): máy gửi ĐÚNG tin
+   * `emoji` như người (from = mã máy) → client cũ lẫn mới vẽ bong bóng ở chip máy, không cần đổi gì. Chỉ trong bộ nhớ:
+   * DO ngủ đông thì mất lời đang chờ — không sao. Ván đồng đội không chat (máy cùng đội người, "đối thủ" không rõ ràng).
+   */
+  /** null = ván không dựng trong tiến trình này (khôi phục sau khởi động lại / ngủ đông): coi mọi lá đã lộ, khỏi báo "ăn may" oan. */
+  private botChatDoi: TheoDoiBotChat | null = null;
+  private botChatNho: Record<string, BotChatNho> = {};
+
+  private mayChat(viec: BotChatViec): void {
+    if (!this.room || this.game?.vanDoi) return;
+    const may: Record<string, BotLevel> = {};
+    for (const p of this.room.players) if (p.may) may[p.id] = p.may;
+    if (!Object.keys(may).length) return;
+    const loi = chonLoiBot(viec, may, this.botChatNho, Math.random, Date.now());
+    if (!loi) return;
+    setTimeout(() => {
+      if (!this.room?.players.some((p) => p.id === loi.bot && p.may)) return;   // máy đã bị bỏ khỏi phòng
+      this.broadcast({ t: 'emoji', from: loi.bot, emoji: loi.emoji, tinh: viec.tinh });
+    }, loi.treMs);
+  }
+
+  /** Đọc lô sự kiện ván ghép cặp → tình huống máy có thể nói (TRƯỚC khi lượt đổi: flip/miss không mang playerId). */
+  private ngheMay(events: GameEvent[]): void {
+    const g = this.game;
+    if (!g || !this.room?.players.some((p) => p.may) || g.vanDoi) return;
+    if (!this.botChatDoi) { this.botChatDoi = new TheoDoiBotChat(); this.botChatDoi.loHet(g.cards.length); }
+    if (events.some((e) => e.type === 'power' && e.power === 'eye')) this.botChatDoi.loHet(g.cards.length);
+    const may = new Set(this.room.players.filter((p) => p.may).map((p) => p.id));
+    const viec = this.botChatDoi.xuLy(events, {
+      nguoiDi: g.current.id,
+      laMay: (id) => may.has(id),
+      laDoi: (i) => {
+        const c = g.cards[i];
+        if (!c || c.blank) return null;
+        return g.cards.find((x) => x.index !== i && !x.blank && x.pairId === c.pairId)?.index ?? null;
+      },
+      nguoi: g.players.map((p) => ({ id: p.id, pairs: p.pairs })),
+      conCap: g.totalPairs - g.matched.size
+    });
+    for (const v of viec) this.mayChat(v);
+  }
 
   /* ---------- nạp / lưu ---------- */
 
@@ -1283,6 +1325,7 @@ export class RoomDO extends DurableObject<Env> {
         if (!(QUICK_EMOJIS as readonly string[]).includes(msg.emoji)) return;   // ON-08: danh sách đóng
         if (!this.allowEmoji(player.id)) return;   // vượt hạn mức thì nuốt êm
         this.broadcast({ t: 'emoji', from: player.id, emoji: msg.emoji as QuickEmoji });
+        if (!player.may) this.mayChat({ tinh: tinhCuaEmojiNguoi(msg.emoji) });   // máy trong phòng có thể đáp lại
         return;
       }
 
@@ -1820,6 +1863,7 @@ export class RoomDO extends DurableObject<Env> {
     // (ROOM_LIMITS.countdownMs) để người đi đầu không bị động
     this.tim = null;
     this.prepareGame();
+    this.mayChat({ tinh: 'chao' });
     this.room.status = 'countdown';
     this.room.countdownEnd = Date.now() + ROOM_LIMITS.countdownMs;
     await this.save();
@@ -1962,6 +2006,8 @@ export class RoomDO extends DurableObject<Env> {
     this.game = new MemoryGame(cfg);
     this.botMems.clear();
     this.botHen = 0;
+    this.botChatDoi = new TheoDoiBotChat();
+    if ((cfg.peekMs ?? 0) > 0) this.botChatDoi.loHet(this.game.cards.length);
   }
 
   /** Phát sự kiện + view mới cho cả phòng, cập nhật trạng thái phòng nếu ván xong. */
@@ -1980,6 +2026,7 @@ export class RoomDO extends DurableObject<Env> {
       if (this.room.thiDau) this.ghiTd('td_van', { viec: 'xong', nguoi: this.room.players.length, giay: Math.round((Date.now() - (this.tdBatDau || Date.now())) / 1000), roi: this.game.players.filter((p) => p.forfeited).length });
     }
     this.quanSatMay();   // máy NHÌN mọi lá vừa mở (của cả người lẫn máy) — như người ngồi cùng bàn
+    this.ngheMay(events);
     if (save) await this.save();
     this.broadcast({ t: 'events', events: publicEvents(this.game, events), view: this.view() });
     if (this.room.status === 'ended') this.broadcast({ t: 'room', room: this.roomInfo() });

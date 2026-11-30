@@ -449,7 +449,7 @@ const coNhan = (k: string, i: number): boolean =>
 /* Nút CHƠI là nút thạch: nhãn font Kẹo như mọi nút màu (rà font 29.11.2026); nhãn ✓ / xám và dòng số thẻ giữ font chữ thường */
 .nhom3 .n.choi .t1 { font-family: var(--font-display); }
 .nhom3 .n.da { color: #1f9e6a; background: color-mix(in srgb, #2fb57a 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #2fb57a 40%, transparent); }
-:global(:root[data-theme='dark']) .nhom3 .n.da { color: #5fe0a6; }
+:root[data-theme='dark'] .nhom3 .n.da { color: #5fe0a6; }
 .nhom3 .n.cu { color: var(--muted); background: var(--o); box-shadow: inset 0 0 0 1.5px var(--ray); }
 /* Thông báo điểm chưa đáng tin */
 .huy-vung { position: relative; display: grid; justify-items: center; }

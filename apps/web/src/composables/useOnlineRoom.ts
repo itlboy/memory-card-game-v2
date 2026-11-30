@@ -2,7 +2,7 @@ import { ROOM_LIMITS, isDraw, unpackView } from '@mm/engine';
 import { ghiSoOnline } from '@/lib/sanh';
 import { matVaoPhong } from '@/lib/thidau';
 import { anhHopLe } from '@mm/engine';
-import type { BotLevel, DoiId } from '@mm/engine';
+import type { BotChatTinh, BotLevel, DoiId } from '@mm/engine';
 import { me } from '@/lib/taikhoan';
 import { ghiUrl, urlApp } from '@/lib/appUrl';
 import { SESSION_KEY, docPhien, type StoredSession } from '@/lib/phien-online';
@@ -14,6 +14,7 @@ import { computed, onScopeDispose, ref, shallowRef, nextTick, watch } from 'vue'
 import { CARD_BACKS } from '@mm/engine';
 import { sfx } from '@/lib/audio';
 import { moChucNang, suKien } from '@/lib/phan-tich';
+import { botChatBat, ghiBotNoi, ghiNguoiGui } from '@/lib/bot-chat';
 import { batDauDemCham, chupNhatKy } from '@/lib/nhat-ky-may';
 import { nenApp } from '@/lib/native';
 import { rung } from '@/lib/rung';
@@ -1101,6 +1102,8 @@ export function useOnlineRoom() {
   }
 
   function handle(msg: ServerMsg): void {
+    // MÁY THẢ EMOJI (bot-chat, 01.12.2026): tắt "Máy thả emoji" ở Cài đặt là máy trong phòng im trên máy mình
+    if (msg.t === 'emoji' && !botChatBat.value && room.value?.players.some((p) => p.id === msg.from && p.may)) return;
     switch (msg.t) {
       case 'welcome':
         myId.value = msg.playerId;
@@ -1276,6 +1279,7 @@ export function useOnlineRoom() {
 
       case 'emoji': {
         const sender = room.value?.players.find((p) => p.id === msg.from);
+        if (sender?.may && msg.tinh) ghiBotNoi(sender.may, msg.tinh as BotChatTinh, 'online');
         const moi = {
           from: msg.from,
           name: msg.ten ?? tenHien(msg.from),   // `ten`: emoji của người xem (không có chip)
@@ -1911,6 +1915,7 @@ export function useOnlineRoom() {
     emojiSentAt.push(Date.now());
     send({ t: 'emoji', emoji });
     refreshEmojiQuota();
+    ghiNguoiGui();   // đáp lại máy trong 5 giây → GA bot_chat_dap
     moChucNang('online_emoji', {}, true);   // chỉ đếm lần đầu mỗi phiên — bấm liên tục là nhiễu
     // Kêu NGAY lúc bấm (tiếng bấm mặc định tự im); server dội về thì không kêu lại
     sfx.select();
