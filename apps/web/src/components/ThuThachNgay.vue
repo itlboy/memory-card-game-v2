@@ -108,7 +108,7 @@ function bamChinh(): void {
         <span class="ttn-ic" aria-hidden="true"><CalendarCheck :size="22" :stroke-width="2.5" /></span>
         <div class="ttn-tde">
           <h2 id="ttnTitle">{{ t('ttn.ten') }}</h2>
-          <span>{{ t('tn.bac.' + (s.bac ?? 2)) }} · {{ xongHet ? t('ttn.hoanThanh') : t('ttn.con', { t: conNgay }) }}</span>
+          <span>{{ t(`tn.bac.${(s.bac ?? 2) as 0 | 1 | 2 | 3 | 4}`) }} · {{ xongHet ? t('ttn.hoanThanh') : t('ttn.con', { t: conNgay }) }}</span>
         </div>
         <button class="btn ttn-dong" type="button" :aria-label="t('dhd.dong')" @click="emit('close')"><X :size="20" /></button>
       </header>
