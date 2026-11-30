@@ -39,7 +39,6 @@ function nhan(lang) {
     // Màn Chơi nhanh MỘT MÀN (16.11.2026): Bộ thẻ / Luật bàn / Tên là bước phụ, thoát bằng "Xong"
     luat: g('menu.nhanh.luat'), boThe: g('menu.nhanh.boThe'), xong: g('menu.nhanh.xong'), sua: g('menu.nhanh.sua'), thongTha: g('opt.time.1'),
     // Nút bắt đầu Tìm Thẻ là khoá RIÊNG (`tt.batDau`: "Empezar — {n} cartas"), khác `menu.batDau` ("Jugar") — tiếng Việt trùng chữ nên trước không thấy
-    ttBatDau: g('tt.batDau').split('{n}')[0].replace(/[\s—·:：-]+$/u, ''),
     tt: g('tt.ten'), tn: g('tn.ten'), thuong: g('menu.kieu.thuong') };
 }
 const bamThe = (js, i) => js(`document.querySelectorAll('button.card')[${i}].click(); true`);
@@ -172,7 +171,8 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
   await theo('timThe');
   await trangChu(); await bam(L.nhanh); await cho(900);
   await bam(L.tt); await cho(700);
-  await bam(L.ttBatDau); await cho(14700); await chupTho('timThe');
+  // Nút bắt đầu Tìm Thẻ bấm theo CLASS: `tt.batDau` là hàm số nhiều ở ar/cs/pl/ro/uk (CI 30.11.2026 hỏng nhóm sv/pl/cs/ro)
+  await js(`document.querySelector('.nh-bat-dau').click(); true`); await cho(14700); await chupTho('timThe');
 
   // 4. CHIẾN DỊCH (Thiên hà, tối): tiến độ dựng sẵn 12 màn để bản đồ không trơn — ảnh minh hoạ
   await theo('chienDich');
