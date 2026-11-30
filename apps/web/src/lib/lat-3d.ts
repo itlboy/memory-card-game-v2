@@ -118,6 +118,38 @@ function toGradient(g: CanvasRenderingContext2D, css: string, w: number, h: numb
   return true;
 }
 
+/**
+ * "radial-gradient(110% 80% at 50% 35%, rgb(..), rgb(..) 85%)" → tô elip lên canvas (30.11.2026: mặt ngửa dùng dải TRÒN —
+ * trước chỉ đọc dải thẳng nên mặt ngửa 3D rơi về nền trắng, giao diện tối lộ rõ "mặt bị trắng một lúc").
+ */
+function toRadial(g: CanvasRenderingContext2D, css: string, w: number, h: number): boolean {
+  const m = css.match(/radial-gradient\((.*)\)\s*$/);
+  if (!m) return false;
+  const phan = tachLop(m[1]!);
+  let rx = w * 0.71, ry = h * 0.71, cx = w / 2, cy = h / 2;
+  if (!/^(rgba?\(|#)/i.test(phan[0]!)) {
+    const dau = phan.shift()!;
+    const [hinh = '', tam = ''] = dau.split(/\s+at\s+/);
+    const kt = hinh.trim().split(/\s+/).filter((x) => /^[\d.]+(%|px)$/.test(x));
+    const doi = (x: string, goc: number): number => (x.endsWith('%') ? (parseFloat(x) / 100) * goc : parseFloat(x));
+    if (kt[0]) { rx = doi(kt[0], w); ry = kt[1] ? doi(kt[1], h) : rx; }
+    const [tx = '50%', ty = '50%'] = tam.trim().split(/\s+/);
+    if (tam) { cx = doi(tx, w); cy = doi(ty, h); }
+  }
+  g.save();
+  g.translate(cx, cy);
+  g.scale(1, ry / rx);
+  const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+  phan.forEach((p, i) => {
+    const mm = p.match(/^(rgba?\([^)]*\)|#[0-9a-f]+|[a-z]+)\s*([\d.]+%)?/i);
+    if (mm) gr.addColorStop(mm[2] ? Math.min(1, parseFloat(mm[2]) / 100) : i / Math.max(1, phan.length - 1), mm[1]!);
+  });
+  g.fillStyle = gr;
+  g.fillRect(-cx, -cy * (rx / ry), w, h * (rx / ry));
+  g.restore();
+  return true;
+}
+
 const anhCache = new Map<string, Promise<HTMLImageElement | null>>();
 function napAnh(url: string): Promise<HTMLImageElement | null> {
   if (!anhCache.has(url)) anhCache.set(url, new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; }));
@@ -151,6 +183,7 @@ async function veNen(g: CanvasRenderingContext2D, cs: CSSStyleDeclaration, w: nu
   for (let i = anhs.length - 1; i >= 0; i--) {
     const l = anhs[i]!;
     if (/^linear-gradient/.test(l)) { toGradient(g, l, w, h); continue; }
+    if (/^radial-gradient/.test(l)) { toRadial(g, l, w, h); continue; }
     const url = l.match(/^url\("?(.*?)"?\)$/)?.[1];
     if (!url) continue;
     const anh = await napAnh(url);
@@ -172,7 +205,9 @@ async function chepMat(mat: HTMLElement, w: number, h: number): Promise<THREE.Ca
   const cs = getComputedStyle(mat);
   const r = parseFloat(cs.borderTopLeftRadius) || 12;
   boGoc(g, 0, 0, w, h, r); g.clip();
-  g.fillStyle = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? cs.backgroundColor : '#fff';
+  // Màu nền dự phòng: màu nền thật, không có thì màu ĐẦU TIÊN trong dải nền — KHÔNG trắng (giao diện tối lộ ngay)
+  const mauDau = cs.backgroundImage.match(/rgba?\([^)]*\)/)?.[0];
+  g.fillStyle = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? cs.backgroundColor : (mauDau ?? '#fff');
   g.fillRect(0, 0, w, h);
   await veNen(g, cs, w, h);
   // Hoạ tiết mặt lưng ở ::before (card-backs.css: ảnh nền SVG 100% × 100%, mờ 92%)
