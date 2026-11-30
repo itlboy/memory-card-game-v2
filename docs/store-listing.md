@@ -1598,7 +1598,7 @@ Graj online z maks. 4 osobami — iPhone i Android przy jednym stole. Albo spró
 
 **Keywords** (100) — App Store
 ```
-pamięć,karty,memory,mózg,trening,koncentracja,dla dzieci,rodzinna,dla dwojga,offline,łamigłówka
+pamięć,karty,pary,mózg,trening,koncentracja,dla dzieci,rodzinna,dla dwojga,offline,łamigłówka
 ```
 
 **Short description** (80) — Google Play
@@ -2090,7 +2090,7 @@ Flip Match: کارڈ جوڑنے کا کھیل
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
 ```
-یادداشت,دماغ,ذہنی,پزل,گیم,بچوں,فیملی,دو کھلاڑی,ملٹی پلیئر,آف لائن,توجہ,memory,brain
+یادداشت,دماغ,ذہنی,پزل,گیم,بچوں,فیملی,دو کھلاڑی,ملٹی پلیئر,آف لائن,توجہ,brain
 ```
 
 **Short description** (80) — Google Play
@@ -2172,7 +2172,7 @@ Flip Match: जोड़ी मिलाओ गेम
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
 ```
-याददाश्त,दिमाग,मेमोरी,कार्ड,पहेली,परिवार,बच्चे,2 खिलाड़ी,ऑफ़लाइन,ब्रेन,टेस्ट,ध्यान,memory
+याददाश्त,दिमाग,मेमोरी,कार्ड,पहेली,परिवार,बच्चे,2 खिलाड़ी,ऑफ़लाइन,ब्रेन,टेस्ट,ध्यान
 ```
 
 **Short description** (80) — Google Play
