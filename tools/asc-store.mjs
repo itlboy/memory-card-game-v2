@@ -119,7 +119,9 @@ if (!app) throw new Error(`Chưa có app ${BUNDLE_ID} trên App Store Connect`);
 console.log(`App: ${app.attributes.name} (${app.id})`);
 const SUA_DUOC = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'WAITING_FOR_REVIEW', 'INVALID_BINARY'];
 // Phiên bản hiển thị khớp package.json, bản quyền
-const pkgVer = JSON.parse(readFileSync(new URL('../apps/web/package.json', import.meta.url), 'utf8')).version;
+// BAN_STORE (30.11.2026): số bản NATIVE đang nộp, khi main đã nâng tiếp cho OTA (vd. build 921 là 1.11.1, main 1.11.2).
+// Không đặt thì như cũ: lấy package.json. Thay cho việc chạy trên tag (tag cũ thì chữ store cũ).
+const pkgVer = process.env.BAN_STORE || JSON.parse(readFileSync(new URL('../apps/web/package.json', import.meta.url), 'utf8')).version;
 // NỘP BẢN MỚI khi bản cũ còn trong hàng duyệt (17.11.2026: 1.8.8 đang IN_REVIEW, chủ dự án muốn nộp
 // 1.8.15 — "cần huỷ gì cứ huỷ"): Apple chỉ cho MỘT phiên bản đang bay, nên rút lượt nộp cũ trước. Phiên
 // bản cũ về DEVELOPER_REJECTED (sửa được) và bên dưới đổi số của nó thành pkgVer. Bản cũ xếp lại CUỐI hàng.

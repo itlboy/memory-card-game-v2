@@ -25,6 +25,9 @@ on:
         description: Chụp ảnh iPad 13" (2064×2752) cho 28 ngôn ngữ
         type: boolean
         default: true
+      ban_store:
+        description: 'Số bản native trên store (vd 1.11.1) khi main đã nâng số cho OTA — để trống = package.json'
+        default: ''
       anh_tu_run:
         description: 'Dùng lại ảnh đã chụp ở lượt chạy này (run id) — bỏ qua bước chụp'
         default: ''
@@ -112,6 +115,7 @@ jobs:
           ISS: ${{ secrets.ASC_ISSUER_ID }}
           ASC_REVIEW_PHONE: ${{ secrets.ASC_REVIEW_PHONE }}
           NOP_DUYET: ${{ inputs.nop_duyet && '1' || '' }}
+          BAN_STORE: ${{ inputs.ban_store }}
         run: |
           echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/AuthKey_$KID.p8"
           node tools/asc-store.mjs "$RUNNER_TEMP/AuthKey_$KID.p8" "$ISS" anh
