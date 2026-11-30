@@ -289,7 +289,7 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
   background: linear-gradient(#a3ec72, #46ad22); border: 2px solid #33861a; color: #fff;
   box-shadow: 0 4px 0 #23600f, 0 10px 28px rgba(0, 0, 0, .35);
 }
-.countdown .first b {
+.countdown .first, .countdown .first b {
   color: #fff;
   /* Font tiêu đề của game (15.11.2026, chủ dự án) — trước đây rơi về font thân bài */
   font-family: var(--font-display); font-weight: 800; letter-spacing: .01em;
