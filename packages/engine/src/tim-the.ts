@@ -102,7 +102,7 @@ export function timTheDiem(cfg: TimTheConfig, chuoi: number, msChon: number): nu
 export const TIM_THE_MAY_NHO: Record<BotLevel, number> = { easy: 2, normal: 3, hard: 5, insane: 8, divine: 11 };
 /** Máy chọn sau bao nhiêu PHẦN giờ chọn (khoảng, rút ngẫu nhiên) — mức cao thì nhanh tay hơn. */
 export const TIM_THE_MAY_NHIP: Record<BotLevel, readonly [number, number]> = {
-  easy: [0.6, 0.95], normal: [0.5, 0.85], hard: [0.4, 0.7], insane: [0.3, 0.55], divine: [0.2, 0.45]
+  easy: [0.6, 0.95], normal: [0.5, 0.85], hard: [0.32, 0.58], insane: [0.25, 0.5], divine: [0.1, 0.3]   // 01.12.2026: Báo đen + Rồng thần nhanh tay hơn (chủ dự án)
 };
 /** Giờ xem ngắn thì máy cũng nhớ kém đi — không thì mức Khó máy mạnh lên so với người. */
 export const TIM_THE_MAY_HE_SO: Record<TimTheDoKho, number> = { de: 1, vua: 0.85, kho: 0.7 };
