@@ -24,6 +24,7 @@ import { TIM_THE_MO, cheDoGa, dangTimOnline, docChon, luuChon, type TimTheChon, 
 const SoTriNho = defineAsyncComponent(() => import('./components/SoTriNho.vue'));
 const ThuThachNgay = defineAsyncComponent(() => import('./components/ThuThachNgay.vue'));
 import * as thuThach from './lib/thu-thach-ngay';
+import { bayGio, dongBoGio } from './lib/gio-may-chu';
 const BangPremium = defineAsyncComponent(() => import('./components/BangPremium.vue'));
 import LaRoi from './components/LaRoi.vue';
 const ChonHinhNen = defineAsyncComponent(() => import('./components/ChonHinhNen.vue'));
@@ -490,7 +491,7 @@ useBackCloser(31, () => showThuThach.value, () => { showThuThach.value = false; 
 const thuThachO = computed(() => {
   if (!debug.value) return null;
   const s = ttTrangThai.value;
-  const tt = thuThach.tinhTrang(s, Date.now());
+  const tt = thuThach.tinhTrang(s, bayGio());
   return { cua: Math.min(s.cua, thuThach.SO_CUA - 1), soCua: thuThach.SO_CUA, qua: s.cua, loai: tt.loai, nhan: thuThach.nhanDuoc(s) };
 });
 function moThuThach(): void {
@@ -523,7 +524,7 @@ function ghiLuotThuThach(thang: boolean, xu: number, cach: 'thang' | 'thua' | 'b
   const d = ttDang.value;
   if (!d) return;
   ttDang.value = null;
-  const s = thuThach.ghiKetQua(thuThach.doc(), thang, xu, Date.now());
+  const s = thuThach.ghiKetQua(thuThach.doc(), thang, xu, bayGio());
   thuThach.luu(s);
   ttTrangThai.value = s;
   ttVuaXong.value = thang ? 'thang' : 'thua';
@@ -577,6 +578,7 @@ useBackCloser(30, () => showBxh.value, () => { showBxh.value = false; });
 // Dò server có tài khoản không + nạp hồ sơ nếu còn phiên. Lỗi gì cũng nuốt
 // trong đó — đây là lớp phủ, không được chặn trang chủ.
 onMounted(() => {
+  void dongBoGio();   // giờ máy chủ cho Thử thách hàng ngày (lib/gio-may-chu.ts)
   // Người mới chưa có tên → tên ngẫu nhiên "Sóc Đỏ Nhỏ" (lib/ten-ngau-nhien.ts); có server thì tránh tên đã dùng
   void taiKhoan.khoiDong().finally(() => {
     void ganTenNeuChua(ngonNgu.value, taiKhoan.san.value ? taiKhoan.tenTrong : undefined);

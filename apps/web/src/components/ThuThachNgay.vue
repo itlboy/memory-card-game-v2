@@ -6,6 +6,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { CalendarCheck, Check, Lock, Play, Shuffle, Timer, Trophy, X } from 'lucide-vue-next';
 import { t } from '@/lib/i18n';
+import { bayGio } from '@/lib/gio-may-chu';
 import { num } from '@/lib/format';
 import DongXu from './DongXu.vue';
 import {
@@ -22,9 +23,9 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ close: []; vao: []; nhan: [] }>();
 
-const bay = ref(Date.now());
+const bay = ref(bayGio());
 let hen: ReturnType<typeof setInterval> | undefined;
-onMounted(() => { hen = setInterval(() => { bay.value = Date.now(); }, 1000); });
+onMounted(() => { hen = setInterval(() => { bay.value = bayGio(); }, 1000); });
 onUnmounted(() => clearInterval(hen));
 
 const s = computed(() => props.trangThai);

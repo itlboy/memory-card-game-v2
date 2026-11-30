@@ -8,6 +8,7 @@
  *
  * File này THUẦN (không import Vue/app), trừ đọc/ghi localStorage — có test `test/thu-thach-ngay.test.ts`.
  */
+import { bayGio, conToi0hVN, ngayVN } from './gio-may-chu';
 import type { GameConfig } from '@mm/engine';
 
 /** Số cửa mỗi ngày: 3 hoặc 4 (bỏ cửa cuối khi 3). */
@@ -21,10 +22,11 @@ export const HE_SO_THUONG = 3;
 export interface Cua { the: number; cols: number; rows: number; giay: number; xao: number }
 /** Bàn từng cửa — số giây đo lại bằng tools/do-kho.mjs trước khi mở cho mọi người. */
 export const BANG_CUA: readonly Cua[] = [
-  { the: 6, cols: 2, rows: 3, giay: 12, xao: 1 },
-  { the: 8, cols: 2, rows: 4, giay: 16, xao: 2 },
-  { the: 10, cols: 2, rows: 5, giay: 20, xao: 3 },
-  { the: 12, cols: 3, rows: 4, giay: 24, xao: 4 }
+  /* 01.12.2026 chủ dự án: "hơi khó quá, nhất là màn 4" — nới giờ, cửa sau thêm giây mỗi cặp bù cho lần xáo (6 → 8 giây/cặp) */
+  { the: 6, cols: 2, rows: 3, giay: 18, xao: 1 },
+  { the: 8, cols: 2, rows: 4, giay: 26, xao: 2 },
+  { the: 10, cols: 2, rows: 5, giay: 36, xao: 3 },
+  { the: 12, cols: 3, rows: 4, giay: 48, xao: 4 }
 ];
 export const cacCua = (n: number = SO_CUA): readonly Cua[] => BANG_CUA.slice(0, n);
 
@@ -47,9 +49,8 @@ export interface TrangThaiTT {
   dang?: { cua: number; luc: number } | null;
 }
 
-export function ngayDiaPhuong(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+/** Ngày của đề — theo giờ VN, mốc lấy từ giờ máy chủ (lib/gio-may-chu.ts; 01.12.2026, thay cho ngày theo đồng hồ máy). */
+export function ngayDiaPhuong(d: Date): string { return ngayVN(d.getTime()); }
 
 /** Seed bàn của một cửa trong ngày — cả thế giới cùng ngày ra cùng bàn (FNV-1a 32 bit). */
 export function seedCua(ngay: string, cua: number): number {
@@ -117,11 +118,8 @@ export function cauHinhCua(cua: number, ngay: string, symbols: readonly string[]
   };
 }
 
-/** ms còn tới 0:00 hôm sau (giờ máy). */
-export function conToiMai(now: Date): number {
-  const mai = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  return mai.getTime() - now.getTime();
-}
+/** ms còn tới đề mới (0:00 giờ VN). */
+export function conToiMai(now: Date): number { return conToi0hVN(now.getTime()); }
 /** 29:41 / 1:02:03 */
 export function dinhDangCho(ms: number): string {
   const g = Math.max(0, Math.ceil(ms / 1000));
@@ -133,7 +131,7 @@ export function dinhDangCho(ms: number): string {
 /* ---------- lưu (localStorage, theo ngày) ---------- */
 export const KHOA = 'mm.thuThach';
 
-export function doc(now: Date = new Date()): TrangThaiTT {
+export function doc(now: Date = new Date(bayGio())): TrangThaiTT {
   const ngay = ngayDiaPhuong(now);
   try {
     const tho = JSON.parse(localStorage.getItem(KHOA) ?? 'null') as Partial<TrangThaiTT> | null;

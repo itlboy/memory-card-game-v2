@@ -667,6 +667,9 @@ const server = createServer((req: IncomingMessage, res: ServerResponse) => {
    * cùng lý do như bản Cloudflare (xem apps/server/src/index.ts), và hai tầng
    * HTTP này có test canh phải khớp nhau.
    */
+  // Giờ máy chủ (01.12.2026) — Thử thách hàng ngày lấy NGÀY theo giờ này, không theo đồng hồ máy người chơi
+  if (url.pathname === '/api/gio' && req.method === 'GET') { json(res, { gio: Date.now() }); return; }
+
   if (url.pathname === '/api/rooms/public' && req.method === 'GET') {
     // Phòng ĐANG CHƠI chỉ cho client khai `?v=2` (client cũ vẽ nó như phòng còn chỗ) — PublicRoom.dangChoi
     const v2 = url.searchParams.get('v') === '2';
