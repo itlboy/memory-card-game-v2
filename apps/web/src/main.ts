@@ -85,6 +85,7 @@ void fbKhoiDong().then(() => napTuDien(ngonNgu.value)).finally(() => {
   // Lỗi trong component Vue không tới window.onerror — báo riêng, vẫn in ra console như mặc định
   app.config.errorHandler = (err, _vm, info) => { guiLoi('vue', err, info); console.error(err); };
   app.mount('#app');
+  napSanFont();
   // Hai rAF = sau khi trình duyệt THẬT SỰ vẽ khung đầu, mới bỏ màn chờ của Facebook
   if (laFacebook) requestAnimationFrame(() => requestAnimationFrame(() => void fbBatDau()));
 });
@@ -110,4 +111,26 @@ if (laApp) {
       .then(({ SplashScreen }) => SplashScreen.hide({ fadeOutDuration: 300 }))
       .catch(() => { /* không có plugin (web) — bỏ qua */ });
   }));
+}
+
+/*
+ * NẠP SẴN FONT lúc rảnh (30.11.2026, chủ dự án: "bấm vào menu lần đầu chiều rộng có thay đổi chút"). Trình duyệt chỉ tải một
+ * độ đậm khi có chữ đầu tiên dùng nó: menu ☰ dùng Be Vietnam Pro 600 + Nunito 700 mà trang chủ chưa dùng → lần mở đầu chữ
+ * vẽ bằng font dự phòng rồi đổi sang font thật, menu (rộng theo chữ) nhích bề ngang. Đo 30.11: lần mở đầu tải 8 file font,
+ * lần sau 0. Nạp trước mọi độ đậm đang khai trong styles/fonts.ts cho bảng chữ Latin/Việt/Cyrillic — file nằm sẵn trong
+ * gói app nên không tốn mạng; mẫu chữ chỉ chạm các unicode-range cần, KHÔNG kéo Devanagari/CJK.
+ */
+function napSanFont(): void {
+  if (typeof document === 'undefined' || !document.fonts?.load) return;
+  const chay = (): void => {
+    const MAU = 'AaĐđẞßŁłИи';
+    const DS = [
+      ...[400, 500, 600, 700, 800].map((w) => `${w} 16px "Be Vietnam Pro"`),
+      ...[700, 800, 900].map((w) => `${w} 16px Grandstander`),
+      '400 16px Nunito', '700 16px Nunito'
+    ];
+    for (const f of DS) void document.fonts.load(f, MAU).catch(() => { /* font không khai: bỏ qua */ });
+  };
+  const ric = (globalThis as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+  if (ric) ric(chay, { timeout: 2500 }); else setTimeout(chay, 1200);
 }
