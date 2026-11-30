@@ -161,10 +161,10 @@ function hienManPhu(pct: number, vaoBody = false): void {
     el.setAttribute('role', 'status');
     /*
      * LÀN CHUYỂN DỮ LIỆU (1.11, 30.11.2026, mockup duyệt https://claude.ai/artifact/NYMXuU3mzo2iefmuqAama8): icon mây →
-     * 4 lá bài nhỏ bay ngang (lật mặt, có bóng đổ) → icon điện thoại nhún. Xong: lá mờ, ✓ nảy GIỮA LÀN, thanh đầy xanh —
+     * 4 lá bài nhỏ bay ngang (lật mặt; bỏ bóng đổ 30.11.2026 — nền tối trông như vệt đen lỗi) → icon điện thoại nhún. Xong: lá mờ, ✓ nảy GIỮA LÀN, thanh đầy xanh —
      * chiều cao ô KHÔNG đổi (chủ dự án). Icon nét kiểu Lucide, không emoji.
      */
-    const la = ['🐼', '🍓', '🚀', '⭐'].map((e, i) => `<span class="mcn-bong" style="--d:${i * 0.4}s"></span><span class="mcn-la" style="--d:${i * 0.4}s;--e:'${e}'"></span>`).join('');
+    const la = ['🐼', '🍓', '🚀', '⭐'].map((e, i) => `<span class="mcn-la" style="--d:${i * 0.4}s;--e:'${e}'"></span>`).join('');
     el.innerHTML = '<div class="mcn-the"><b class="mcn-chu"></b>'
       + '<div class="mcn-lan" aria-hidden="true">'
       + '<span class="mcn-dau"><svg viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span>'
