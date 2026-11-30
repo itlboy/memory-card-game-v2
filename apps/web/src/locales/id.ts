@@ -429,7 +429,7 @@ const id: TuDien = {
   'ctd.chang.3': "Mata Elang",
   'ctd.moTa.1': "3 – 5 kartu · kenali kecepatannya",
   'ctd.moTa.2': "5 – 7 kartu · hadapi Macan Kumbang",
-  'ctd.moTa.3': "6 – 7 kartu mode Cepat · Harimau Ganas, Naga Dewa",
+  'ctd.moTa.3': "6 – 8 kartu mode Cepat · Harimau Ganas, Naga Dewa",
   'ctd.dauMay': "Lawan bot",
   'ctd.man': "Level {n}",
   'ctd.luot': "{n} ronde",

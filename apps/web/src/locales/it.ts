@@ -430,7 +430,7 @@ const it: TuDien = {
   'ctd.chang.3': "Occhio d’aquila",
   'ctd.moTa.1': "3 – 5 carte · prendi confidenza con le velocità",
   'ctd.moTa.2': "5 – 7 carte · affronta Pantera Nera",
-  'ctd.moTa.3': "6 – 7 carte su Veloce · Tigre Feroce, Drago Divino",
+  'ctd.moTa.3': "6 – 8 carte su Veloce · Tigre Feroce, Drago Divino",
   'ctd.dauMay': "Contro il bot",
   'ctd.man': "Livello {n}",
   'ctd.luot': "{n} turni",

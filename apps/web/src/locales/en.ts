@@ -428,7 +428,7 @@ const en: TuDien = {
   'ctd.chang.3': "Eagle Eyes",
   'ctd.moTa.1': "3 – 5 cards · get used to the speeds",
   'ctd.moTa.2': "5 – 7 cards · meet Black Panther",
-  'ctd.moTa.3': "6 – 7 cards on Fast · Fierce Tiger, Divine Dragon",
+  'ctd.moTa.3': "6 – 8 cards on Fast · Fierce Tiger, Divine Dragon",
   'ctd.dauMay': "Vs. bot",
   'ctd.man': "Level {n}",
   'ctd.luot': "{n} rounds",

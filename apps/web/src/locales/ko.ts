@@ -426,7 +426,7 @@ const ko: TuDien = {
   'ctd.chang.3': "매의 눈",
   'ctd.moTa.1': "3 – 5장 · 속도에 익숙해지기",
   'ctd.moTa.2': "5 – 7장 · 흑표범 등장",
-  'ctd.moTa.3': "6 – 7장 빠름 · 맹호, 신룡",
+  'ctd.moTa.3': "6 – 8장 빠름 · 맹호, 신룡",
   'ctd.dauMay': "컴퓨터 대전",
   'ctd.man': "레벨 {n}",
   'ctd.luot': "{n}라운드",

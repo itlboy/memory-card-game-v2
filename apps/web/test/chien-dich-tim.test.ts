@@ -11,7 +11,7 @@ describe('30 màn, 3 chặng', () => {
     expect(SO_MAN_TIM).toBe(30);
     expect(CHANG_TIM.map((c) => [c.from, c.to])).toEqual([[1, 10], [11, 20], [21, 30]]);
     expect(MAN_TIM.filter((m) => m.trum).map((m) => m.id)).toEqual([10, 20, 30]);
-    for (const m of MAN_TIM) expect(m.soThe).toBeGreaterThanOrEqual(3), expect(m.soThe).toBeLessThanOrEqual(7);
+    for (const m of MAN_TIM) expect(m.soThe).toBeGreaterThanOrEqual(3), expect(m.soThe).toBeLessThanOrEqual(8);
     expect(MAN_TIM.every((m) => !m.trum || m.may)).toBe(true);   // trùm luôn có máy
   });
 });
@@ -56,5 +56,12 @@ describe('tiến độ + danh hiệu', () => {
       expect(byId(id)!.name).not.toMatch(/^dh\./);
       expect(iconCua(byId(id)!).chu).not.toBe('🏅');
     }
+  });
+});
+
+describe('chiến dịch Tìm Thẻ 1.11', () => {
+  it('chặng 3 có bàn 8 thẻ: màn 23, 25, 28 và trùm 30 (30.11.2026, chủ dự án duyệt)', () => {
+    expect([23, 25, 28, 30].map((i) => MAN_TIM[i - 1]!.soThe)).toEqual([8, 8, 8, 8]);
+    expect(MAN_TIM[29]!.trum && MAN_TIM[29]!.may).toBe('divine');
   });
 });

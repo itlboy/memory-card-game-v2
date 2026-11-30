@@ -426,7 +426,7 @@ const ja: TuDien = {
   'ctd.chang.3': "鷹の目",
   'ctd.moTa.1': "3〜5枚 · スピードに慣れよう",
   'ctd.moTa.2': "5〜7枚 · 黒ヒョウ登場",
-  'ctd.moTa.3': "6〜7枚・はやい · 猛虎、神龍",
+  'ctd.moTa.3': "6〜8枚・はやい · 猛虎、神龍",
   'ctd.dauMay': "CPU対戦",
   'ctd.man': "ステージ{n}",
   'ctd.luot': "{n}ラウンド",

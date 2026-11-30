@@ -427,7 +427,7 @@ const es: TuDien = {
   'ctd.chang.3': "Ojo de águila",
   'ctd.moTa.1': "3 – 5 cartas · conoce las velocidades",
   'ctd.moTa.2': "5 – 7 cartas · enfréntate a Pantera Negra",
-  'ctd.moTa.3': "6 – 7 cartas en Rápida · Tigre Feroz, Dragón Divino",
+  'ctd.moTa.3': "6 – 8 cartas en Rápida · Tigre Feroz, Dragón Divino",
   'ctd.dauMay': "Vs. máquina",
   'ctd.man': "Nivel {n}",
   'ctd.luot': "{n} rondas",

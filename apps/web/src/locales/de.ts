@@ -429,7 +429,7 @@ const de: TuDien = {
   'ctd.chang.3': "Adlerblick",
   'ctd.moTa.1': "3 – 5 Karten · Tempo kennenlernen",
   'ctd.moTa.2': "5 – 7 Karten · triff den Schwarzen Panther",
-  'ctd.moTa.3': "6 – 7 Karten auf Schnell · Wilder Tiger, Götterdrache",
+  'ctd.moTa.3': "6 – 8 Karten auf Schnell · Wilder Tiger, Götterdrache",
   'ctd.dauMay': "Gegen Bot",
   'ctd.man': "Level {n}",
   'ctd.luot': "{n} Runden",

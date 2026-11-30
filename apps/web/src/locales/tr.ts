@@ -429,7 +429,7 @@ const tr: TuDien = {
   'ctd.chang.3': "Kartal Gözü",
   'ctd.moTa.1': "3 – 5 kart · hızlara alış",
   'ctd.moTa.2': "5 – 7 kart · Kara Panter'le tanış",
-  'ctd.moTa.3': "Hızlı'da 6 – 7 kart · Vahşi Kaplan, İlahi Ejderha",
+  'ctd.moTa.3': "Hızlı'da 6 – 8 kart · Vahşi Kaplan, İlahi Ejderha",
   'ctd.dauMay': "Bota karşı",
   'ctd.man': "Seviye {n}",
   'ctd.luot': "{n} tur",

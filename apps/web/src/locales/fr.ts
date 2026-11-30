@@ -432,7 +432,7 @@ const fr: TuDien = {
   'ctd.chang.3': "Œil de lynx",
   'ctd.moTa.1': "3 – 5 cartes · découvre les vitesses",
   'ctd.moTa.2': "5 – 7 cartes · affronte Panthère Noire",
-  'ctd.moTa.3': "6 – 7 cartes en Rapide · Tigre Féroce, Dragon Divin",
+  'ctd.moTa.3': "6 – 8 cartes en Rapide · Tigre Féroce, Dragon Divin",
   'ctd.dauMay': "Contre l’ordi",
   'ctd.man': "Niveau {n}",
   'ctd.luot': "{n} manches",

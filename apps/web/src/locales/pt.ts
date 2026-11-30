@@ -427,7 +427,7 @@ const pt: TuDien = {
   'ctd.chang.3': "Olho de águia",
   'ctd.moTa.1': "3 – 5 cartas · pegue o jeito das velocidades",
   'ctd.moTa.2': "5 – 7 cartas · encare a Pantera Negra",
-  'ctd.moTa.3': "6 – 7 cartas na Rápida · Tigre Feroz, Dragão Divino",
+  'ctd.moTa.3': "6 – 8 cartas na Rápida · Tigre Feroz, Dragão Divino",
   'ctd.dauMay': "Vs. máquina",
   'ctd.man': "Nível {n}",
   'ctd.luot': "{n} rodadas",

@@ -426,7 +426,7 @@ const zh: TuDien = {
   'ctd.chang.3': "火眼金睛",
   'ctd.moTa.1': "3 – 5 张 · 熟悉速度",
   'ctd.moTa.2': "5 – 7 张 · 迎战黑豹",
-  'ctd.moTa.3': "6 – 7 张 · 快速 · 猛虎、神龙",
+  'ctd.moTa.3': "6 – 8 张 · 快速 · 猛虎、神龙",
   'ctd.dauMay': "人机对战",
   'ctd.man': "第 {n} 关",
   'ctd.luot': "{n} 轮",

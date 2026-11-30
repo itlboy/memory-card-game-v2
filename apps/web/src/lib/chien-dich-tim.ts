@@ -18,8 +18,8 @@ export const MAN_TIM: readonly ManTim[] = [
   M(3, 'de'), M(3, 'vua'), M(3, 'kho'), M(4, 'de'), M(4, 'vua'), M(4, 'kho'), M(5, 'de'), M(5, 'vua'), M(4, 'vua', 'normal'), M(5, 'vua', 'normal', true),
   // Chặng 2 · Mắt sáng — 5 → 7 thẻ, gặp Báo đen
   M(5, 'kho'), M(6, 'de'), M(6, 'vua'), M(5, 'vua', 'hard'), M(6, 'kho'), M(6, 'vua', 'hard'), M(7, 'de'), M(7, 'vua'), M(6, 'kho', 'hard'), M(7, 'vua', 'insane', true),
-  // Chặng 3 · Mắt thần — 6 → 7 thẻ Nhanh, Mãnh hổ và Rồng thần
-  M(7, 'kho'), M(6, 'kho', 'insane'), M(7, 'kho'), M(7, 'vua', 'insane'), M(7, 'kho'), M(6, 'kho', 'divine'), M(7, 'kho', 'insane'), M(7, 'kho'), M(7, 'kho', 'divine'), M(7, 'kho', 'divine', true)
+  // Chặng 3 · Mắt thần — 6 → 8 thẻ Nhanh, Mãnh hổ và Rồng thần (1.11, 30.11.2026: màn 23/25/28 + trùm 30 lên 8 thẻ)
+  M(7, 'kho'), M(6, 'kho', 'insane'), M(8, 'kho'), M(7, 'vua', 'insane'), M(8, 'kho'), M(6, 'kho', 'divine'), M(7, 'kho', 'insane'), M(8, 'kho'), M(7, 'kho', 'divine'), M(8, 'kho', 'divine', true)
 ].map((m, i) => ({ id: i + 1, ...m }));
 
 export const SO_MAN_TIM = MAN_TIM.length;

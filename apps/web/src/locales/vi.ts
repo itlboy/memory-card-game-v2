@@ -433,7 +433,7 @@ const vi = {
   'ctd.chang.3': "Mắt thần",
   'ctd.moTa.1': "3 – 5 thẻ · làm quen tốc độ",
   'ctd.moTa.2': "5 – 7 thẻ · gặp Bot báo đen",
-  'ctd.moTa.3': "6 – 7 thẻ Nhanh · Mãnh hổ, Rồng thần",
+  'ctd.moTa.3': "6 – 8 thẻ Nhanh · Mãnh hổ, Rồng thần",
   'ctd.dauMay': "Đấu máy",
   'ctd.man': "Màn {n}",
   'ctd.luot': "{n} lượt",
