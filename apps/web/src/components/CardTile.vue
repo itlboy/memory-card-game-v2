@@ -6,6 +6,7 @@ import { DEAL_ANIM_MS, DEAL_SETTLE_MS } from '@/lib/timing';
 import OptionIcon from './OptionIcon.vue';
 import type { IconName } from './OptionIcon.vue';
 import { anhDaSan, anhEmoji, laKyTuChu } from '@/lib/emoji';
+import { dungLat3D } from '@/lib/lat-3d-bat';
 
 const props = defineProps<{
   card: Card;
@@ -123,6 +124,9 @@ const POWER_ICON: Record<string, IconName> = { bomb: 'bomb', swap: 'swap', x2: '
  * (Thấy rõ nhất khi F5 giữa ván: cả bàn loé một nhịp.)
  */
 const flipAnim = ref<'up' | 'down' | 'tail' | null>(null);
+/** Lá đang lật bằng three.js (lib/lat-3d) — `.inner` ẩn trong lúc đó. */
+const an3d = ref(false);
+const laEl = ref<HTMLElement | null>(null);
 
 /*
  * ĐÃ THỬ RỒI BỎ: cắt cú lắc 2,2 giây ở bàn ≥56 thẻ.
@@ -176,6 +180,19 @@ watch(() => props.faceUp, (up, was) => {
     return;
   }
   if (props.pending) return;
+  // LẬT 3D (thử, chỉ debug — lib/lat-3d-bat): ẩn `.inner`, three.js vẽ cú lật đúng chỗ rồi trả lại lá HTML. Không lắc
+  // (`flipAnim` để trống) — bật lại animation sau đó sẽ không chạy lại vì class lắc không đổi.
+  if (dungLat3D() && laEl.value) {
+    const el = laEl.value;
+    an3d.value = true;
+    flipAnim.value = null;
+    clearTimeout(flipTimer);
+    void import('@/lib/lat-3d')
+      .then(async (m) => { if (m.coTheLat3D()) await m.lat3D(el, up); })
+      .catch(() => { /* hỏng: hiện lại lá HTML ngay */ })
+      .finally(() => { an3d.value = false; });
+    return;
+  }
   flipAnim.value = up ? 'up' : 'down';
   clearTimeout(flipTimer);
   flipTimer = setTimeout(() => { flipAnim.value = null; }, FLIP_WOBBLE_MS);
@@ -405,12 +422,13 @@ const label = computed(() => {
   <span v-if="card.blank" class="card blank" aria-hidden="true" />
   <button
     v-else
+    ref="laEl"
     class="card"
     :class="{ up: faceUp, done: matched, wrong: lacSai, peek: peeking, swapping: !!swapFrom, pending, dealt,
       'wob-up': dealt && flipAnim === 'up', 'wob-down': dealt && flipAnim === 'down',
       'wob-tail': dealt && flipAnim === 'tail',
       'wob-hover': hoverWob, nhan, loe, settled, 'ban-lon': banLon,
-      'loe-doi': loeDoi, 'giu-dau': giuDau }"
+      'loe-doi': loeDoi, 'giu-dau': giuDau, an3d }"
     :style="{
       '--wob': card.index % 2 ? 1 : -1,
       ...(swapFrom ? {
@@ -683,6 +701,8 @@ const label = computed(() => {
 }
 
 .card.up .inner, .card.done .inner { transform: rotateY(180deg); }
+/* Lật 3D (thử): lá HTML ẩn, không chuyển tiếp/animation — three.js vẽ cú lật đè đúng chỗ (lib/lat-3d) */
+.card.an3d .inner { visibility: hidden; transition: none !important; animation: none !important; }
 
 /**
  * Lắc nhẹ lúc thẻ vừa lật xong: nó đi QUÁ mốc một chút rồi đảo chiều, biên độ

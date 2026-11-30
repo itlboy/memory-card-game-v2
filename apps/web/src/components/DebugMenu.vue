@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { MOC_BAC_TRI_NHO, bacTriNho } from '@mm/engine';
 import { datDiemGia, diemGia } from '@/lib/tri-nho';
+import { lat3dBat } from '@/lib/lat-3d-bat';
 import { Brain, CloudRain, Crown } from 'lucide-vue-next';
 /**
  * CÔNG CỤ CHẾ ĐỘ DEBUG — nằm NGAY TRONG menu Cài đặt (chủ dự án 16.10.2026; trước đó ở
@@ -75,92 +76,98 @@ function veMacDinh(): void {
   skinVeMacDinh();
   datCanh('goc');
   datDiemGia(null);
+  lat3dBat.value = false;
   emit('update:doNhip', false);
 }
 </script>
 
 <template>
+  <!-- DỌN THÀNH MỤC CON (30.11.2026, chủ dự án: "nhiều cấu hình quá… cho vào thành submenu"): 5 mục gập/mở, mở mục này tự đóng
+       mục kia (`name` chung của <details>); dòng tiêu đề có tóm tắt trạng thái để khỏi phải mở. -->
   <div class="dbg" role="group" :aria-label="t('tb.debug')">
-    <!-- Thử nghiệm đứng ĐẦU: thứ chủ dự án mở trang này để chơi -->
-    <button class="thach th-troi dbg-thu" type="button" @click="emit('mua-the')">
-      <span class="dbg-thu-ic" aria-hidden="true"><CloudRain :size="28" :stroke-width="2.3" /></span>
-      <span class="dbg-thu-chu"><small>{{ t('mt.thuNghiem') }}</small><b>{{ t('mt.ten') }}</b><span>{{ t('mt.moTa') }}</span></span>
-      <span class="dbg-thu-mui" aria-hidden="true">›</span>
-    </button>
-    <button class="thach th-ngoc dbg-thu" type="button" @click="emit('so-tri-nho')">
-      <span class="dbg-thu-ic" aria-hidden="true"><Brain :size="28" :stroke-width="2.3" /></span>
-      <span class="dbg-thu-chu"><small>{{ t('mt.thuNghiem') }}</small><b>{{ t('tn.ten') }}</b><span>{{ t('tn.nhoBaoLau') }}</span></span>
-      <span class="dbg-thu-mui" aria-hidden="true">›</span>
-    </button>
-    <!-- BẢNG PREMIUM (25.11.2026) — chỉ có cửa vào ở đây cho tới khi bán thật -->
-    <button class="thach th-vang dbg-thu" type="button" @click="emit('premium')">
-      <span class="dbg-thu-ic" aria-hidden="true"><Crown :size="28" :stroke-width="2.3" /></span>
-      <span class="dbg-thu-chu"><small>{{ t('mt.thuNghiem') }}</small><b>{{ t('tp.premium') }}</b><span>{{ t('pm.dbg') }}</span></span>
-      <span class="dbg-thu-mui" aria-hidden="true">›</span>
-    </button>
+    <details class="dbg-nhom" name="dbg">
+      <summary><span>{{ t('dbg.nhomThu') }}</span><small>{{ t('dbg.soMan', { n: 3 }) }}</small><i aria-hidden="true">›</i></summary>
+      <div class="dbg-than">
+        <button data-phang class="dbg-dong" type="button" @click="emit('mua-the')"><CloudRain :size="20" :stroke-width="2.3" aria-hidden="true" /><span>{{ t('mt.ten') }}</span><i aria-hidden="true">›</i></button>
+        <button data-phang class="dbg-dong" type="button" @click="emit('so-tri-nho')"><Brain :size="20" :stroke-width="2.3" aria-hidden="true" /><span>{{ t('tn.ten') }}</span><i aria-hidden="true">›</i></button>
+        <!-- BẢNG PREMIUM (25.11.2026) — chỉ có cửa vào ở đây cho tới khi bán thật -->
+        <button data-phang class="dbg-dong" type="button" @click="emit('premium')"><Crown :size="20" :stroke-width="2.3" aria-hidden="true" /><span>{{ t('tp.premium') }}</span><i aria-hidden="true">›</i></button>
+      </div>
+    </details>
 
-    <!-- HÌNH NỀN PREMIUM đang thử (25.11.2026, lib/canh.ts) — đặt NGAY DƯỚI ba nút thử nghiệm: bản đầu nằm tận dưới công tắc, chủ dự án không tìm ra — chỉ có tác dụng với skin Kẹo -->
-    <!-- ĐIỂM CHỈ SỐ TRÍ NHỚ GIẢ (29.11.2026) — soi huy hiệu / thang bậc / nút trang chủ từng bậc mà không phải chơi -->
-    <section class="khay-nho dbg-khoi">
-      <h3>{{ t('tn.ten') }}<b v-if="diemGia !== null" class="dbg-gia">{{ diemGia }}</b></h3>
-      <div class="dbg-luoi nam">
-        <button v-for="(m, b) in MOC_BAC_TRI_NHO" :key="b" class="thach th-nho th-chon" type="button" :aria-pressed="diemGia !== null && bacTriNho(diemGia) === b" @click="datDiemGia(m + 100)">{{ td(`tn.bac.${b}`) }}</button>
+    <details class="dbg-nhom" name="dbg">
+      <summary><span>{{ t('dbg.nhomGiaoDien') }}</span><small>{{ lat3dBat ? t('dbg.lat3dBat') : td(`pm.nen.${canh}`) }}</small><i aria-hidden="true">›</i></summary>
+      <div class="dbg-than">
+        <!-- LẬT 3D (THỬ, 30.11.2026): lá đang lật vẽ bằng three.js (lib/lat-3d) — chỉ trong debug -->
+        <button data-phang class="dbg-cong" type="button" role="menuitemcheckbox" :aria-checked="lat3dBat" @click="lat3dBat = !lat3dBat">
+          <span>{{ t('dbg.lat3d') }}</span><i class="sw" :class="{ bat: lat3dBat }" aria-hidden="true" />
+        </button>
+        <button data-phang class="dbg-cong" type="button" role="menuitem" @click="doiBoEmojiThu()">
+          <span>{{ t('lc.boEmoji', { ten: tenBoEmoji }) }}</span><i class="doi" aria-hidden="true">↻</i>
+        </button>
+        <!-- HÌNH NỀN PREMIUM đang thử (lib/canh.ts) — chỉ có tác dụng với skin Kẹo -->
+        <p class="dbg-nho">{{ t('pm.l.nen') }}</p>
+        <div class="dbg-luoi ba">
+          <button v-for="c in CANH" :key="c" class="thach th-nho th-chon" type="button" :aria-pressed="canh === c" @click="datCanh(c)">{{ td(`pm.nen.${c}`) }}</button>
+        </div>
+        <p class="dbg-nho">{{ t('lc.xemThu') }}</p>
+        <div class="dbg-luoi">
+          <button v-for="x in XEM_THU" :key="x.ten" class="thach th-nho" type="button" @click="emit('xem-fx', x.fx)">{{ x.ten }}</button>
+        </div>
       </div>
-      <div class="dbg-keo">
-        <input type="range" min="0" max="1000" step="1" :value="diemGia ?? 500" :aria-label="t('tn.ten')" @input="datDiemGia(Number(($event.target as HTMLInputElement).value))">
-        <button class="thach th-nho" type="button" :disabled="diemGia === null" @click="datDiemGia(null)">{{ t('tb.amNgan.off') }}</button>
-      </div>
-    </section>
+    </details>
 
-    <section class="khay-nho dbg-khoi">
-      <h3>{{ t('pm.l.nen') }}</h3>
-      <div class="dbg-luoi ba">
-        <button v-for="c in CANH" :key="c" class="thach th-nho th-chon" type="button" :aria-pressed="canh === c" @click="datCanh(c)">{{ td(`pm.nen.${c}`) }}</button>
+    <details class="dbg-nhom" name="dbg">
+      <summary><span>{{ t('dbg.nhomGia') }}</span><small>{{ [diemGia !== null ? t('dbg.chiSo', { n: diemGia }) : '', daMuaPremium ? t('tp.premium') : ''].filter(Boolean).join(' · ') || t('dbg.tat') }}</small><i aria-hidden="true">›</i></summary>
+      <div class="dbg-than">
+        <button data-phang class="dbg-cong" type="button" role="menuitemcheckbox" :aria-checked="daMuaPremium" @click="datPremiumThu(!daMuaPremium)">
+          <span>{{ t('lc.premiumThu') }}</span><i class="sw" :class="{ bat: daMuaPremium }" aria-hidden="true" />
+        </button>
+        <!-- ĐIỂM CHỈ SỐ TRÍ NHỚ GIẢ (29.11.2026) — soi huy hiệu / thang bậc / nút trang chủ từng bậc mà không phải chơi -->
+        <p class="dbg-nho">{{ t('tn.ten') }}<b v-if="diemGia !== null" class="dbg-gia">{{ diemGia }}</b></p>
+        <div class="dbg-luoi nam">
+          <button v-for="(m, b) in MOC_BAC_TRI_NHO" :key="b" class="thach th-nho th-chon" type="button" :aria-pressed="diemGia !== null && bacTriNho(diemGia) === b" @click="datDiemGia(m + 100)">{{ td(`tn.bac.${b}`) }}</button>
+        </div>
+        <div class="dbg-keo">
+          <input type="range" min="0" max="1000" step="1" :value="diemGia ?? 500" :aria-label="t('tn.ten')" @input="datDiemGia(Number(($event.target as HTMLInputElement).value))">
+          <button class="thach th-nho" type="button" :disabled="diemGia === null" @click="datDiemGia(null)">{{ t('tb.amNgan.off') }}</button>
+        </div>
       </div>
-    </section>
+    </details>
 
-    <section class="khay-nho dbg-khoi">
-      <h3>{{ t('dbg.phienBan') }}</h3>
-      <p class="dbg-ban">
-        <b>v{{ version }}</b> · {{ builtAt }} <span>({{ ago }})</span>
-        <template v-if="native"><br>{{ t('lc.banApp', { ban: native }) }}</template>
-        <template v-if="nguon"><br><b class="nguon">{{ nguon }}</b></template>
-        <br><span class="ota">{{ otaId }}</span>
-        <!-- Chẩn đoán GA (15.11.2026): `call` > 0 mà `net` = 0 là sự kiện không rời máy -->
-        <br><span class="ota">{{ chanDoanGa() }}</span>
-      </p>
-      <div class="dbg-ota" :class="trangThaiOta.buoc" role="status">
-        <i aria-hidden="true" />
-        <span>{{ t('ota.tieuDe') }}: {{ chuOta }}<template v-if="trangThaiOta.id && trangThaiOta.buoc !== 'moiNhat'"><br><span class="ota">{{ trangThaiOta.id }}</span></template></span>
+    <details class="dbg-nhom" name="dbg">
+      <summary><span>{{ t('dbg.nhomDo') }}</span><small>{{ [props.doNhip ? t('dbg.nhip') : '', pingSo ? t('dbg.ping') : ''].filter(Boolean).join(' · ') || t('dbg.tat') }}</small><i aria-hidden="true">›</i></summary>
+      <div class="dbg-than">
+        <button data-phang class="dbg-cong" type="button" role="menuitemcheckbox" :aria-checked="props.doNhip" @click="emit('update:doNhip', !props.doNhip)">
+          <span>{{ t('lc.doNhip') }}</span><i class="sw" :class="{ bat: props.doNhip }" aria-hidden="true" />
+        </button>
+        <button data-phang class="dbg-cong" type="button" role="menuitemcheckbox" :aria-checked="pingSo" @click="datPingSo(!pingSo)">
+          <span>{{ t('lc.pingSo') }}</span><i class="sw" :class="{ bat: pingSo }" aria-hidden="true" />
+        </button>
       </div>
-      <div v-if="trangThaiOta.buoc !== 'web' && trangThaiOta.buoc !== 'kiem' && trangThaiOta.buoc !== 'tai'" class="dbg-hang-nut">
-        <button class="thach th-nho" type="button" @click="kiemOta()">{{ t('ota.kiemLai') }}</button>
-        <button v-if="trangThaiOta.buoc === 'choMoLai'" class="thach th-nho th-xanh" type="button" @click="apOtaNgay()">{{ t('ota.apNgay') }}</button>
-      </div>
-    </section>
+    </details>
 
-    <section class="khay-nho dbg-khoi">
-      <h3>{{ t('dbg.congTac') }}</h3>
-      <button data-phang class="dbg-cong" type="button" role="menuitemcheckbox" :aria-checked="daMuaPremium" @click="datPremiumThu(!daMuaPremium)">
-        <span>{{ t('lc.premiumThu') }}</span><i class="sw" :class="{ bat: daMuaPremium }" aria-hidden="true" />
-      </button>
-      <button data-phang class="dbg-cong" type="button" role="menuitemcheckbox" :aria-checked="props.doNhip" @click="emit('update:doNhip', !props.doNhip)">
-        <span>{{ t('lc.doNhip') }}</span><i class="sw" :class="{ bat: props.doNhip }" aria-hidden="true" />
-      </button>
-      <button data-phang class="dbg-cong" type="button" role="menuitemcheckbox" :aria-checked="pingSo" @click="datPingSo(!pingSo)">
-        <span>{{ t('lc.pingSo') }}</span><i class="sw" :class="{ bat: pingSo }" aria-hidden="true" />
-      </button>
-      <button data-phang class="dbg-cong" type="button" role="menuitem" @click="doiBoEmojiThu()">
-        <span>{{ t('lc.boEmoji', { ten: tenBoEmoji }) }}</span><i class="doi" aria-hidden="true">↻</i>
-      </button>
-    </section>
-
-    <section class="khay-nho dbg-khoi">
-      <h3>{{ t('lc.xemThu') }}</h3>
-      <div class="dbg-luoi">
-        <button v-for="x in XEM_THU" :key="x.ten" class="thach th-nho" type="button" @click="emit('xem-fx', x.fx)">{{ x.ten }}</button>
+    <details class="dbg-nhom" name="dbg">
+      <summary><span>{{ t('dbg.phienBan') }}</span><small>v{{ version }}</small><i aria-hidden="true">›</i></summary>
+      <div class="dbg-than">
+        <p class="dbg-ban">
+          <b>v{{ version }}</b> · {{ builtAt }} <span>({{ ago }})</span>
+          <template v-if="native"><br>{{ t('lc.banApp', { ban: native }) }}</template>
+          <template v-if="nguon"><br><b class="nguon">{{ nguon }}</b></template>
+          <br><span class="ota">{{ otaId }}</span>
+          <!-- Chẩn đoán GA (15.11.2026): `call` > 0 mà `net` = 0 là sự kiện không rời máy -->
+          <br><span class="ota">{{ chanDoanGa() }}</span>
+        </p>
+        <div class="dbg-ota" :class="trangThaiOta.buoc" role="status">
+          <i aria-hidden="true" />
+          <span>{{ t('ota.tieuDe') }}: {{ chuOta }}<template v-if="trangThaiOta.id && trangThaiOta.buoc !== 'moiNhat'"><br><span class="ota">{{ trangThaiOta.id }}</span></template></span>
+        </div>
+        <div v-if="trangThaiOta.buoc !== 'web' && trangThaiOta.buoc !== 'kiem' && trangThaiOta.buoc !== 'tai'" class="dbg-hang-nut">
+          <button class="thach th-nho" type="button" @click="kiemOta()">{{ t('ota.kiemLai') }}</button>
+          <button v-if="trangThaiOta.buoc === 'choMoLai'" class="thach th-nho th-xanh" type="button" @click="apOtaNgay()">{{ t('ota.apNgay') }}</button>
+        </div>
       </div>
-    </section>
+    </details>
 
     <div class="dbg-dau">
       <button class="thach" type="button" @click="veMacDinh">{{ t('tb.debugMacDinh') }}</button>
@@ -219,4 +226,22 @@ function veMacDinh(): void {
 .dbg-gia { margin-inline-start: 8px; font: 900 15px var(--font-display); color: var(--accent); }
 .dbg-keo { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .dbg-keo input { flex: 1; min-width: 0; accent-color: var(--accent); }
+
+/* MỤC CON gập/mở (30.11.2026) */
+.dbg { gap: 8px; }
+.dbg-nhom { border-radius: 16px; background: var(--panel-soft); border: 1px solid var(--line); overflow: hidden; }
+.dbg-nhom > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; cursor: pointer; font-weight: 800; font-size: 15px; }
+.dbg-nhom > summary::-webkit-details-marker { display: none; }
+.dbg-nhom > summary > span { flex: 1; min-width: 0; }
+.dbg-nhom > summary > small { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 700; color: var(--muted); }
+.dbg-nhom > summary > i { flex: none; font-style: normal; font-size: 20px; font-weight: 900; color: var(--muted); transition: transform .15s; }
+.dbg-nhom[open] > summary > i { transform: rotate(90deg); }
+.dbg-than { display: flex; flex-direction: column; gap: 6px; padding: 0 14px 12px; }
+.dbg-nho { margin: 6px 0 0; font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.dbg-dong { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 2px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--fg); font: inherit; font-size: 15px; font-weight: 700; text-align: start; cursor: pointer; }
+.dbg-than > .dbg-dong:first-child, .dbg-than > .dbg-cong:first-child { border-top: 0; }
+.dbg-dong > span { flex: 1; }
+.dbg-dong > i { font-style: normal; font-size: 20px; font-weight: 900; color: var(--muted); }
+:global([dir='rtl']) .dbg-nhom > summary > i, :global([dir='rtl']) .dbg-dong > i { transform: scaleX(-1); }
+:global([dir='rtl']) .dbg-nhom[open] > summary > i { transform: rotate(90deg); }
 </style>
