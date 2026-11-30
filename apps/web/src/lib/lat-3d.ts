@@ -72,8 +72,14 @@ function coKhung(): void {
   const w = innerWidth, h = innerHeight;
   renderer!.setSize(w, h, false);
   cam.aspect = w / h;
-  cam.position.set(0, 0, (h / 2) / Math.tan(THREE.MathUtils.degToRad(17.5)));
+  const d = (h / 2) / Math.tan(THREE.MathUtils.degToRad(17.5));
+  cam.position.set(0, 0, d);
   cam.lookAt(0, 0, 0);
+  // TẦM NHÌN ÔM SÁT MẶT BÀN (30.11.2026, chủ dự án: "nháy nháy nhằng nhằng như ti vi đời cũ"): near 1 / far 6000 làm bộ
+  // đệm chiều sâu ở khoảng cách ~1300px chỉ phân biệt được ~0,1 đơn vị, mà mặt hình cách mặt khối 0,02 → GPU điện thoại
+  // lúc vẽ mặt này lúc vẽ mặt kia (z-fighting). Lá chỉ nhấc tối đa ~20px nên ±300 quanh mặt bàn là thừa.
+  cam.near = Math.max(1, d - 300);
+  cam.far = d + 300;
   cam.updateProjectionMatrix();
   const toi = document.documentElement.dataset.theme === 'dark';
   matCanh.color.set(toi ? 0xbdb5a8 : 0xebe5d8);
@@ -200,6 +206,11 @@ async function chepMat(mat: HTMLElement, w: number, h: number): Promise<THREE.Ca
   return t;
 }
 
+/** Vật liệu mặt lá: không chiếu đèn + ưu tiên chiều sâu (polygonOffset) — luôn thắng mặt khối ngay dưới, không nháy. */
+function matMat(map: THREE.Texture): THREE.MeshBasicMaterial {
+  return new THREE.MeshBasicMaterial({ map, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+}
+
 function hinhBo(W: number, H: number, R: number): THREE.Shape {
   const s = new THREE.Shape();
   s.moveTo(-W / 2 + R, -H / 2); s.lineTo(W / 2 - R, -H / 2); s.quadraticCurveTo(W / 2, -H / 2, W / 2, -H / 2 + R);
@@ -232,9 +243,9 @@ export async function lat3D(la: HTMLElement, lenNgua: boolean): Promise<void> {
   const than = new THREE.Mesh(new THREE.ExtrudeGeometry(hinh, { depth: DAY, bevelEnabled: true, bevelThickness: vat, bevelSize: vat, bevelSegments: 2, curveSegments: 10 }), matCanh);
   than.position.z = -DAY / 2; than.castShadow = true;
   const gL = new THREE.ShapeGeometry(hinh, 10); uv(gL);
-  const mL = new THREE.Mesh(gL, new THREE.MeshBasicMaterial({ map: tL })); mL.position.z = DAY / 2 + vat + 0.02;
+  const mL = new THREE.Mesh(gL, matMat(tL)); mL.position.z = DAY / 2 + vat + 0.12;
   const gN = new THREE.ShapeGeometry(hinh, 10); uv(gN);
-  const mN = new THREE.Mesh(gN, new THREE.MeshBasicMaterial({ map: tN })); mN.rotation.y = Math.PI; mN.position.z = -DAY / 2 - vat - 0.02;
+  const mN = new THREE.Mesh(gN, matMat(tN)); mN.rotation.y = Math.PI; mN.position.z = -DAY / 2 - vat - 0.12;
   const nhom = new THREE.Group();
   nhom.add(than, mL, mN);
   nhom.position.set(q.left + W / 2 - innerWidth / 2, -(q.top + H / 2 - innerHeight / 2), 0);
