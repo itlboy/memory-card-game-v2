@@ -24,28 +24,28 @@ export const HE_SO_BAC: readonly number[] = [2, 2, 3, 3, 4];
 export const BAC_CU = 2;
 
 export interface Cua { the: number; cols: number; rows: number; giay: number; xao: number }
-/** Bàn từng cửa — số giây đo lại bằng tools/do-kho.mjs trước khi mở cho mọi người. */
-export const BANG_CUA: readonly Cua[] = [
-  /* 01.12.2026 chủ dự án: "hơi khó quá, nhất là màn 4" — nới giờ, cửa sau thêm giây mỗi cặp bù cho lần xáo (6 → 8 giây/cặp) */
-  { the: 6, cols: 2, rows: 3, giay: 18, xao: 1 },
-  { the: 8, cols: 2, rows: 4, giay: 26, xao: 2 },
-  { the: 10, cols: 2, rows: 5, giay: 36, xao: 3 },
-  { the: 12, cols: 3, rows: 4, giay: 48, xao: 4 }
-];
+/*
+ * SỐ THẺ 6 → 12 → 16 → 20 (01.12.2026 chủ dự án: "không dùng các số thẻ lạ làm xấu bàn chơi") — đúng các bàn vuông vắn
+ * của chiến dịch. Số giây = `gio` đo của chiến dịch (6:13 · 12:26 · 16:36 · 20:51 giây, người khá, không xáo) × hệ số theo
+ * bậc (Đồng ~1,9 → Kim cương ~1,1–1,25) + bù xáo. Đo lại bằng GA bảng `ttn` trước khi mở cho mọi người.
+ */
+const BAN: Record<number, [number, number]> = { 6: [2, 3], 12: [3, 4], 16: [4, 4], 20: [4, 5] };
+const o = (the: number, giay: number, xao: number): Cua => {
+  const [cols, rows] = BAN[the]!;
+  return { the, cols, rows, giay, xao };
+};
+/** Bàn từng cửa của bậc Vàng (bậc giữa, cũng là bậc của trạng thái cũ). */
+export const BANG_CUA: readonly Cua[] = [o(6, 18, 1), o(12, 40, 2), o(16, 56, 2), o(20, 78, 3)];
 /*
  * ĐỀ THEO BẬC TRÍ NHỚ (01.12.2026, chủ dự án: "thử thách cũng cần phù hợp trình độ mỗi người"; "chúng ta tự xếp là tốt nhất,
  * không cho người chơi chọn"). Mỗi ngày 5 đề, cùng bậc thì cùng đề. Bậc chốt lúc mở thử thách đầu ngày, giữ tới hết ngày.
  */
-const o = (the: number, giay: number, xao: number): Cua => {
-  const [cols, rows] = ({ 6: [2, 3], 8: [2, 4], 10: [2, 5], 12: [3, 4], 14: [2, 7] } as Record<number, [number, number]>)[the]!;
-  return { the, cols, rows, giay, xao };
-};
 export const BANG_BAC: readonly (readonly Cua[])[] = [
-  [o(6, 24, 0), o(8, 34, 1), o(10, 44, 1), o(10, 50, 2)],   // Đồng
-  [o(6, 20, 1), o(8, 30, 1), o(10, 40, 2), o(12, 52, 2)],   // Bạc
-  BANG_CUA.map((c, i) => (i === 3 ? { ...c, xao: 3 } : c)), // Vàng
-  [o(6, 16, 1), o(8, 24, 2), o(10, 32, 3), o(12, 44, 4)],   // Bạch kim
-  [o(8, 20, 1), o(10, 28, 2), o(12, 36, 3), o(14, 45, 4)]   // Kim cương
+  [o(6, 24, 0), o(12, 50, 1), o(16, 70, 1), o(20, 95, 1)],  // Đồng
+  [o(6, 20, 1), o(12, 44, 1), o(16, 62, 2), o(20, 86, 2)],  // Bạc
+  BANG_CUA,                                                  // Vàng
+  [o(6, 16, 1), o(12, 36, 2), o(16, 50, 3), o(20, 70, 3)],  // Bạch kim
+  [o(6, 16, 1), o(12, 32, 2), o(16, 46, 3), o(20, 64, 4)]   // Kim cương
 ];
 const kepBac = (b: number | undefined): number => Math.min(4, Math.max(0, Math.round(b ?? BAC_CU)));
 export const cacCua = (n: number = SO_CUA, bac: number = BAC_CU): readonly Cua[] => BANG_BAC[kepBac(bac)]!.slice(0, n);

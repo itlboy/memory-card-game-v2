@@ -948,6 +948,7 @@ const vi = {
   'dbg.tatMuc': "Tắt {ten}",
   'dbg.moNhanh': "Mở nhanh",
   'dbg.hopDanhGia': "Hộp đánh giá",
+  'dbg.laiThuThach': "Chơi lại thử thách",
   'dbg.hopKhongCo': "Chỉ app iOS/Android mới gọi được hộp đánh giá.",
   'dbg.hopDaGoi': "Đã gọi hộp. Không thấy là máy đang chặn (TestFlight, cài ngoài Play, quá số lần).",
   'dbg.nhomGiaLap': "Giả lập tài khoản",

@@ -10,7 +10,7 @@ describe('lib/thu-thach-ngay.ts', () => {
   const PHUT = 60_000;
 
   it('cửa x: bàn tăng dần, xáo x lần; 3 cửa thì bỏ cửa cuối', () => {
-    expect(BANG_CUA.map((c) => [c.the, c.giay, c.xao])).toEqual([[6, 18, 1], [8, 26, 2], [10, 36, 3], [12, 48, 4]]);
+    expect(BANG_CUA.map((c) => [c.the, c.giay, c.xao])).toEqual([[6, 18, 1], [12, 40, 2], [16, 56, 2], [20, 78, 3]]);
     for (const c of BANG_CUA) expect(c.cols * c.rows).toBe(c.the);
     expect(cacCua(3)).toHaveLength(3);
     expect(cacCua(4)).toHaveLength(4);
@@ -18,7 +18,7 @@ describe('lib/thu-thach-ngay.ts', () => {
 
   it('cấu hình ván dùng engine thường: Cổ điển, giờ + số lần xáo của cửa, seed theo ngày', () => {
     const cfg = cauHinhCua(1, '2026-12-01', ['a', 'b', 'c', 'd', 'e']);
-    expect(cfg).toMatchObject({ mode: 'classic', cols: 2, rows: 4, pairs: 4, timeLimit: 26, shuffleCount: 2 });
+    expect(cfg).toMatchObject({ mode: 'classic', cols: 3, rows: 4, pairs: 6, timeLimit: 40, shuffleCount: 2 });
     expect(cfg.seed).toBe(seedCua('2026-12-01', 1));
     expect(seedCua('2026-12-01', 1)).toBe(seedCua('2026-12-01', 1));
     expect(seedCua('2026-12-01', 1)).not.toBe(seedCua('2026-12-02', 1));

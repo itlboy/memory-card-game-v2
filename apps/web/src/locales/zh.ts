@@ -934,6 +934,7 @@ const zh: TuDien = {
   'dbg.tatMuc': "Turn off {ten}",
   'dbg.moNhanh': "Quick open",
   'dbg.hopDanhGia': "Review prompt",
+  'dbg.laiThuThach': "Replay daily challenge",
   'dbg.hopKhongCo': "Only the iOS/Android app can show the review prompt.",
   'dbg.hopDaGoi': "Prompt requested. If nothing shows, the OS is blocking it (TestFlight, not installed from Play, or limit reached).",
   'dbg.nhomGiaLap': "Fake account",

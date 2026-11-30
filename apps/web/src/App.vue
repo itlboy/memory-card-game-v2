@@ -501,6 +501,11 @@ const thuThachO = computed(() => {
     moLuc: tt.loai === 'cho' ? tt.moLuc : null, xu: thuThach.thuongCuoi(s)
   };
 });
+/** Debug: xoá lượt hôm nay rồi mở lại từ cửa 1 — bậc chốt lại theo Chỉ số / điểm giả đang đặt. */
+function laiThuThach(): void {
+  try { localStorage.removeItem(thuThach.KHOA); } catch { /* không ghi được thì thôi */ }
+  moThuThach();
+}
 function moThuThach(): void {
   ttTrangThai.value = thuThach.doc();
   ttVuaXong.value = null;
@@ -1673,6 +1678,7 @@ const hasNext = computed(() => {
   <DebugDialog
     v-if="showDebug && debug" :do-nhip="doNhip"
     @close="showDebug = false"
+    @lai-thu-thach="showDebug = false; laiThuThach()"
     @update:do-nhip="doNhip = $event"
     @xem-fx="(fx: XemFx) => { showDebug = false; xemThuFx(fx); }"
     @mua-the="showDebug = false; nhoBuocTruoc(); screen = 'mua-the'"
