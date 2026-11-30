@@ -74,3 +74,17 @@ export async function thuXinDanhGia(bayGio = Date.now()): Promise<boolean> {
     return true;
   } catch { return false; }
 }
+
+/**
+ * THỬ HỘP ĐÁNH GIÁ (01.12.2026, chủ dự án: "tôi muốn test thử hộp đó") — nút "Hộp đánh giá" ở trang debug. Gọi THẲNG hộp của
+ * hệ điều hành: bỏ qua mọi điều kiện ở trên, KHÔNG ghi `mm.danhGia` (không ăn lượt xin của người chơi thật), KHÔNG gửi GA.
+ * iOS/Google vẫn tự quyết có hiện hay không (TestFlight không bao giờ hiện, Android cài ngoài Play không hiện, quá số lần).
+ */
+export async function thuHopDanhGia(): Promise<'da-goi' | 'khong-co'> {
+  if (!coPlugin()) return 'khong-co';
+  try {
+    const { InAppReview } = await import('@capacitor-community/in-app-review');
+    await InAppReview.requestReview();
+    return 'da-goi';
+  } catch { return 'khong-co'; }
+}

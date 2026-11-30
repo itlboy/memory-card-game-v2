@@ -78,17 +78,37 @@ describe('chế độ debug trong menu Cài đặt', () => {
     bat.unmount();
   });
 
-  it('bảng đo fps là công tắc riêng; "Về mặc định" tắt hết công tắc thử, "Tắt" tắt debug', async () => {
+  it('bảng đo fps là công tắc riêng; "Tắt hết" tắt mọi công tắc thử, nút đỏ tắt debug', async () => {
     datPingSo(true);
     const w = mount(DebugMenu, { props: { doNhip: false } });
     const fps = w.findAll('.dbg-cong').find((b) => /fps/i.test(b.text()))!;
     expect(fps.attributes('aria-checked')).toBe('false');
     await fps.trigger('click');
     expect(w.emitted('update:doNhip')).toEqual([[true]]);
-    await w.findAll('.dbg-dau button')[0]!.trigger('click');
+    await w.find('.dbg-tat-het').trigger('click');
     expect(pingSo.value).toBe(false);
     expect(w.emitted('update:doNhip')!.at(-1)).toEqual([false]);
-    await w.findAll('.dbg-dau button')[1]!.trigger('click');
+    await w.find('.dbg-tat').trigger('click');
     expect(w.emitted('tat')).toHaveLength(1);
+  });
+
+  it('khay "Đang bật": mỗi công tắc thử là một viên, bấm viên là tắt riêng nó; không gì bật thì ẩn "Tắt hết"', async () => {
+    datPingSo(true);
+    const w = mount(DebugMenu, { props: { doNhip: false } });
+    const vien = w.findAll('.dbg-chip');
+    expect(vien.map((v) => v.text())).toContain('ping');
+    await vien.find((v) => v.text() === 'ping')!.trigger('click');
+    expect(pingSo.value).toBe(false);
+    expect(w.find('.dbg-chip').exists()).toBe(false);
+    expect(w.find('.dbg-tat-het').exists()).toBe(false);
+    expect(w.find('.dbg-trong').exists()).toBe(true);
+  });
+
+  it('nút "Hộp đánh giá" trên web báo không gọi được (chỉ app có hộp), không ghi lượt xin', async () => {
+    const w = mount(DebugMenu, { props: { doNhip: false } });
+    await w.find('.dbg-hop').trigger('click');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(w.find('.dbg-tb').exists()).toBe(true);
+    expect(localStorage.getItem('mm.danhGia')).toBeNull();
   });
 });
