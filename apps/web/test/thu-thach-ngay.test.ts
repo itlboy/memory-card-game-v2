@@ -88,13 +88,13 @@ describe('lib/thu-thach-ngay.ts', () => {
   });
 
   it('lưu theo ngày: hôm sau đọc ra thử thách mới', () => {
-    const hom = new Date(2026, 11, 1, 23, 50);
+    const hom = new Date(Date.UTC(2026, 11, 1, 16, 50));   // 23:50 giờ VN — ngày tính theo giờ VN, CI chạy UTC
     let s = ghiKetQua(moi(ngayDiaPhuong(hom)), true, 40, hom.getTime());
     luu(s);
     expect(doc(hom).xu).toEqual([40]);
-    expect(doc(new Date(2026, 11, 2, 0, 1))).toEqual(moi('2026-12-02'));
+    expect(doc(new Date(Date.UTC(2026, 11, 1, 17, 1)))).toEqual(moi('2026-12-02', 0));   // 00:01 giờ VN
     localStorage.setItem(KHOA, '{hỏng');
-    expect(doc(hom)).toEqual(moi('2026-12-01'));
+    expect(doc(hom)).toEqual(moi('2026-12-01', 0));
     s = moi('x');
   });
 
@@ -112,5 +112,23 @@ describe('ngày theo giờ VN (giờ máy chủ)', () => {
     expect(ngayVN(ms)).toBe('2026-11-30');
     expect(conToi0hVN(ms)).toBe(30 * 60_000);
     expect(ngayVN(ms + 31 * 60_000)).toBe('2026-12-01');
+  });
+});
+
+describe('đề theo bậc trí nhớ', () => {
+  it('5 bậc × 4 cửa, bàn kín, hệ số thưởng tăng theo bậc', async () => {
+    const m = await import('@/lib/thu-thach-ngay');
+    expect(m.BANG_BAC).toHaveLength(5);
+    for (const b of m.BANG_BAC) { expect(b).toHaveLength(4); for (const c of b) expect(c.cols * c.rows).toBe(c.the); }
+    expect(m.thuongCuoi({ ...m.moi('2026-12-01', 4), cua: 4, xu: [10, 10, 10, 10] })).toBe(160);
+    expect(m.thuongCuoi({ ...m.moi('2026-12-01', 0), cua: 4, xu: [10, 10, 10, 10] })).toBe(80);
+  });
+  it('cùng ngày khác bậc → khác bàn; ngày mới chốt bậc từ layBac', async () => {
+    const m = await import('@/lib/thu-thach-ngay');
+    expect(m.seedCua('2026-12-01', 0, 1)).not.toBe(m.seedCua('2026-12-01', 0, 3));
+    localStorage.removeItem(m.KHOA); m.datLayBac(() => 4);
+    expect(m.doc(new Date(Date.UTC(2026, 11, 5, 3))).bac).toBe(4);
+    m.datLayBac(() => 1);   // lên/xuống bậc giữa ngày không đổi đề
+    expect(m.doc(new Date(Date.UTC(2026, 11, 5, 5))).bac).toBe(4);
   });
 });

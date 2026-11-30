@@ -18,6 +18,10 @@ export const LUOT_TOI_DA = 4;
 export const LUOT_LIEN = 2;
 export const CHO_MS = 30 * 60 * 1000;
 export const HE_SO_THUONG = 3;
+/** Hệ số thưởng theo bậc trí nhớ Đồng → Kim cương (01.12.2026, mockup ttn-bac.html). */
+export const HE_SO_BAC: readonly number[] = [2, 2, 3, 3, 4];
+/** Bậc khi trạng thái cũ chưa ghi bậc (bản 1.11.15–16 dùng đúng bảng Vàng). */
+export const BAC_CU = 2;
 
 export interface Cua { the: number; cols: number; rows: number; giay: number; xao: number }
 /** Bàn từng cửa — số giây đo lại bằng tools/do-kho.mjs trước khi mở cho mọi người. */
@@ -28,7 +32,27 @@ export const BANG_CUA: readonly Cua[] = [
   { the: 10, cols: 2, rows: 5, giay: 36, xao: 3 },
   { the: 12, cols: 3, rows: 4, giay: 48, xao: 4 }
 ];
-export const cacCua = (n: number = SO_CUA): readonly Cua[] => BANG_CUA.slice(0, n);
+/*
+ * ĐỀ THEO BẬC TRÍ NHỚ (01.12.2026, chủ dự án: "thử thách cũng cần phù hợp trình độ mỗi người"; "chúng ta tự xếp là tốt nhất,
+ * không cho người chơi chọn"). Mỗi ngày 5 đề, cùng bậc thì cùng đề. Bậc chốt lúc mở thử thách đầu ngày, giữ tới hết ngày.
+ */
+const o = (the: number, giay: number, xao: number): Cua => {
+  const [cols, rows] = ({ 6: [2, 3], 8: [2, 4], 10: [2, 5], 12: [3, 4], 14: [2, 7] } as Record<number, [number, number]>)[the]!;
+  return { the, cols, rows, giay, xao };
+};
+export const BANG_BAC: readonly (readonly Cua[])[] = [
+  [o(6, 24, 0), o(8, 34, 1), o(10, 44, 1), o(10, 50, 2)],   // Đồng
+  [o(6, 20, 1), o(8, 30, 1), o(10, 40, 2), o(12, 52, 2)],   // Bạc
+  BANG_CUA.map((c, i) => (i === 3 ? { ...c, xao: 3 } : c)), // Vàng
+  [o(6, 16, 1), o(8, 24, 2), o(10, 32, 3), o(12, 44, 4)],   // Bạch kim
+  [o(8, 20, 1), o(10, 28, 2), o(12, 36, 3), o(14, 45, 4)]   // Kim cương
+];
+const kepBac = (b: number | undefined): number => Math.min(4, Math.max(0, Math.round(b ?? BAC_CU)));
+export const cacCua = (n: number = SO_CUA, bac: number = BAC_CU): readonly Cua[] => BANG_BAC[kepBac(bac)]!.slice(0, n);
+export const heSoThuong = (s: Pick<TrangThaiTT, 'bac'>): number => HE_SO_BAC[kepBac(s.bac)]!;
+/** Bậc trí nhớ hiện tại — App.vue cắm vào (lib giữ thuần, không đọc store). Mặc định Đồng. */
+let layBac: () => number = () => 0;
+export function datLayBac(f: () => number): void { layBac = f; }
 
 export interface TrangThaiTT {
   /** Ngày địa phương YYYY-MM-DD. */
@@ -43,6 +67,8 @@ export interface TrangThaiTT {
   luotQua: number[];
   /** Trượt cả 4 lượt ở một cửa → hết thử thách hôm nay. */
   het: boolean;
+  /** Bậc trí nhớ 0–4 chốt đầu ngày (thiếu = bản cũ → BAC_CU). */
+  bac?: number;
   /** Đã nhận thưởng ×3. */
   daNhan: boolean;
   /** Lượt đang chơi dở (mở app lại mà còn dấu này = tính là trượt). */
@@ -52,14 +78,14 @@ export interface TrangThaiTT {
 /** Ngày của đề — theo giờ VN, mốc lấy từ giờ máy chủ (lib/gio-may-chu.ts; 01.12.2026, thay cho ngày theo đồng hồ máy). */
 export function ngayDiaPhuong(d: Date): string { return ngayVN(d.getTime()); }
 
-/** Seed bàn của một cửa trong ngày — cả thế giới cùng ngày ra cùng bàn (FNV-1a 32 bit). */
-export function seedCua(ngay: string, cua: number): number {
+/** Seed bàn của một cửa trong ngày — cùng ngày + cùng bậc ra cùng bàn (FNV-1a 32 bit). */
+export function seedCua(ngay: string, cua: number, bac: number = BAC_CU): number {
   let h = 0x811c9dc5;
-  for (const c of `ttn:${ngay}:${cua}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  for (const c of `ttn:${ngay}:${kepBac(bac)}:${cua}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
   return h >>> 0;
 }
 
-export const moi = (ngay: string): TrangThaiTT => ({ ngay, cua: 0, thua: [], xu: [], luotQua: [], het: false, daNhan: false, dang: null });
+export const moi = (ngay: string, bac: number = BAC_CU): TrangThaiTT => ({ ngay, bac: kepBac(bac), cua: 0, thua: [], xu: [], luotQua: [], het: false, daNhan: false, dang: null });
 
 export type TinhTrang =
   | { loai: 'choi'; cua: number; luot: number }
@@ -103,18 +129,18 @@ export function donLuotDo(s: TrangThaiTT, soCua: number = SO_CUA): TrangThaiTT {
 }
 
 export const tongXu = (s: TrangThaiTT): number => s.xu.reduce((a, b) => a + b, 0);
-/** Thưởng cuối: tổng ×3 khi qua hết; trượt hẳn thì 0. */
+/** Thưởng cuối: tổng × hệ số của bậc khi qua hết; trượt hẳn thì 0. */
 export const thuongCuoi = (s: TrangThaiTT, soCua: number = SO_CUA): number =>
-  !s.het && s.cua >= soCua ? tongXu(s) * HE_SO_THUONG : 0;
+  !s.het && s.cua >= soCua ? tongXu(s) * heSoThuong(s) : 0;
 export const nhanDuoc = (s: TrangThaiTT, soCua: number = SO_CUA): boolean => !s.daNhan && thuongCuoi(s, soCua) > 0;
 export const daNhanThuong = (s: TrangThaiTT): TrangThaiTT => ({ ...s, daNhan: true });
 
 /** Cấu hình ván của một cửa: bàn Cổ điển, giờ gấp, xáo x lần — chạy bằng engine như mọi ván offline. */
-export function cauHinhCua(cua: number, ngay: string, symbols: readonly string[]): GameConfig {
-  const c = BANG_CUA[cua]!;
+export function cauHinhCua(cua: number, ngay: string, symbols: readonly string[], bac: number = BAC_CU): GameConfig {
+  const c = BANG_BAC[kepBac(bac)]![cua]!;
   return {
     mode: 'classic', cols: c.cols, rows: c.rows, pairs: c.the / 2, symbols,
-    seed: seedCua(ngay, cua), timeLimit: c.giay, shuffleCount: c.xao
+    seed: seedCua(ngay, cua, bac), timeLimit: c.giay, shuffleCount: c.xao
   };
 }
 
@@ -139,7 +165,12 @@ export function doc(now: Date = new Date(bayGio())): TrangThaiTT {
       return { ...moi(ngay), ...tho, luotQua: Array.isArray(tho.luotQua) ? tho.luotQua : [] };
     }
   } catch { /* hỏng thì làm lại */ }
-  return moi(ngay);
+  // Ngày mới: chốt bậc NGAY và lưu — lên bậc giữa ngày không đổi đề đang chơi
+  let bac = 0;
+  try { bac = layBac(); } catch { /* chưa có số liệu → Đồng */ }
+  const s = moi(ngay, bac);
+  luu(s);
+  return s;
 }
 export function luu(s: TrangThaiTT): void {
   try { localStorage.setItem(KHOA, JSON.stringify(s)); } catch { /* chế độ riêng tư: chỉ không nhớ */ }

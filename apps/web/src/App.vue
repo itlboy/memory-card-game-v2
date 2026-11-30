@@ -25,6 +25,8 @@ const SoTriNho = defineAsyncComponent(() => import('./components/SoTriNho.vue'))
 const ThuThachNgay = defineAsyncComponent(() => import('./components/ThuThachNgay.vue'));
 import * as thuThach from './lib/thu-thach-ngay';
 import { bayGio, dongBoGio } from './lib/gio-may-chu';
+// Bậc trí nhớ cho Thử thách hàng ngày: chỉ số chính thức → điểm tạm → Đồng (01.12.2026, chủ dự án: tự xếp, không cho chọn)
+thuThach.datLayBac(() => { const c = chiSoHomNay(); return c.bac ?? c.bacTho ?? 0; });
 const BangPremium = defineAsyncComponent(() => import('./components/BangPremium.vue'));
 import LaRoi from './components/LaRoi.vue';
 const ChonHinhNen = defineAsyncComponent(() => import('./components/ChonHinhNen.vue'));
@@ -51,7 +53,7 @@ const BaoLoiDialog = defineAsyncComponent(() => import('./components/BaoLoiDialo
 import { ghiManGanNhat, type NoiBl } from './lib/bao-loi';
 import { guiHoSo } from '@/lib/taikhoan';
 import { canMoChao, hoSo, mauTaiMay, tenToi } from '@/lib/ho-so';
-import { ghiVanTriNho, hienTriNho } from './lib/tri-nho';
+import { chiSoHomNay, ghiVanTriNho, hienTriNho } from './lib/tri-nho';
 const CaiAppDialog = defineAsyncComponent(() => import('./components/CaiAppDialog.vue'));
 import { hienCai, moCai } from './lib/cai-app';
 import type { XemFx } from './components/DebugMenu.vue';
@@ -506,7 +508,7 @@ function vaoCuaThuThach(): void {
   const tt = thuThach.tinhTrang(s, now);
   if (tt.loai !== 'choi') return;
   try {
-    const cfg = thuThach.cauHinhCua(tt.cua, s.ngay, symbols.value);
+    const cfg = thuThach.cauHinhCua(tt.cua, s.ngay, symbols.value, s.bac);
     s = thuThach.batDau(s, now);
     thuThach.luu(s);
     ttTrangThai.value = s;
@@ -529,7 +531,7 @@ function ghiLuotThuThach(thang: boolean, xu: number, cach: 'thang' | 'thua' | 'b
   ttTrangThai.value = s;
   ttVuaXong.value = thang ? 'thang' : 'thua';
   ttXuVua.value = thang ? xu : 0;
-  suKien('thu_thach_ngay', { cua: d.cua + 1, luot: d.luot, ket_qua: cach, giay, het: s.het || undefined, xong: s.cua >= thuThach.SO_CUA || undefined });
+  suKien('thu_thach_ngay', { bac: s.bac ?? 2, cua: d.cua + 1, luot: d.luot, ket_qua: cach, giay, het: s.het || undefined, xong: s.cua >= thuThach.SO_CUA || undefined });
 }
 function veLoTrinhThuThach(): void {
   session.stop();

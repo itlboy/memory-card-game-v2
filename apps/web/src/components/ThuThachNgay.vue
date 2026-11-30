@@ -10,7 +10,7 @@ import { bayGio } from '@/lib/gio-may-chu';
 import { num } from '@/lib/format';
 import DongXu from './DongXu.vue';
 import {
-  HE_SO_THUONG, LUOT_LIEN, LUOT_TOI_DA, SO_CUA, cacCua, conToiMai, dinhDangCho, nhanDuoc, thuongCuoi, tinhTrang, tongXu,
+  heSoThuong, LUOT_LIEN, LUOT_TOI_DA, SO_CUA, cacCua, conToiMai, dinhDangCho, nhanDuoc, thuongCuoi, tinhTrang, tongXu,
   type TrangThaiTT
 } from '@/lib/thu-thach-ngay';
 
@@ -29,7 +29,7 @@ onMounted(() => { hen = setInterval(() => { bay.value = bayGio(); }, 1000); });
 onUnmounted(() => clearInterval(hen));
 
 const s = computed(() => props.trangThai);
-const ds = cacCua();
+const ds = computed(() => cacCua(SO_CUA, s.value.bac));
 const tt = computed(() => tinhTrang(s.value, bay.value));
 const conNgay = computed(() => dinhDangCho(conToiMai(new Date(bay.value))));
 const xongHet = computed(() => tt.value.loai === 'xong');
@@ -64,7 +64,7 @@ function tenCua(i: number): string {
 
 /** Đường chấm nối các cửa — zigzag trái/phải, vẽ trên khung 100×100 co giãn. */
 const duong = computed(() => {
-  const n = ds.length;
+  const n = ds.value.length;
   const y = (i: number): number => ((i + 0.5) / n) * 100;
   const x = (i: number): number => (i % 2 === 0 ? 16 : 84);
   let d = `M${x(0)} ${y(0)}`;
@@ -108,13 +108,13 @@ function bamChinh(): void {
         <span class="ttn-ic" aria-hidden="true"><CalendarCheck :size="22" :stroke-width="2.5" /></span>
         <div class="ttn-tde">
           <h2 id="ttnTitle">{{ t('ttn.ten') }}</h2>
-          <span>{{ xongHet ? t('ttn.hoanThanh') : t('ttn.con', { t: conNgay }) }}</span>
+          <span>{{ t('tn.bac.' + (s.bac ?? 2)) }} · {{ xongHet ? t('ttn.hoanThanh') : t('ttn.con', { t: conNgay }) }}</span>
         </div>
         <button class="btn ttn-dong" type="button" :aria-label="t('dhd.dong')" @click="emit('close')"><X :size="20" /></button>
       </header>
 
       <div class="ttn-thuong khay-nho khay-noi">
-        <span class="x3">×{{ HE_SO_THUONG }}</span>
+        <span class="x3">×{{ heSoThuong(s) }}</span>
         <p>{{ t('ttn.thuong', { n: SO_CUA }) }}<br><b>{{ t('ttn.thuong2') }}</b></p>
         <span v-if="tongXu(s) > 0" class="giu"><DongXu :size="16" />{{ num(tongXu(s)) }}</span>
       </div>
@@ -192,7 +192,7 @@ function bamChinh(): void {
             </div>
             <div class="tong">
               <span class="cu">{{ t('ttn.xu', { n: num(tongXu(s)) }) }}</span>
-              <span class="x3 nho">×{{ HE_SO_THUONG }}</span>
+              <span class="x3 nho">×{{ heSoThuong(s) }}</span>
               <span class="moi"><DongXu :size="24" />{{ num(thuong) }}</span>
             </div>
             <button class="nut-to thach th-to th-xanh" type="button" @click="emit('nhan')">{{ t('ttn.nhan', { n: num(thuong) }) }}</button>
