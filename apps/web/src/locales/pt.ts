@@ -1094,6 +1094,7 @@ const pt: TuDien = {
   'td.batDau': "Começa em",
   'td.dangVao': "Entrando no tabuleiro…",
   'cd.goiYTd': "Sugerir partidas",
+  'cd.botChat': 'Emojis da máquina',
   'cd.goiYTdMo': "Perguntar quando houver 2 ou mais jogadores online",
   'cd.moi': "NOVO",
   'or.dong.thiDau': "A partida terminou por falta de jogadores.",

@@ -1094,6 +1094,7 @@ const sv: TuDien = {
   'td.batDau': "Börjar om",
   'td.dangVao': "Går till brädet…",
   'cd.goiYTd': "Matchförslag",
+  'cd.botChat': 'Emoji från datorn',
   'cd.goiYTdMo': "Fråga när 2 eller fler spelare är online",
   'cd.moi': "NYTT",
   'or.dong.thiDau': "Matchen avslutades eftersom det var för få spelare.",

@@ -1095,6 +1095,7 @@ const id: TuDien = {
   'td.batDau': "Mulai dalam",
   'td.dangVao': "Masuk ke papan…",
   'cd.goiYTd': "Saran pertandingan",
+  'cd.botChat': 'Emoji dari komputer',
   'cd.goiYTdMo': "Tanya saat ada 2 pemain atau lebih yang online",
   'cd.moi': "BARU",
   'or.dong.thiDau': "Pertandingan berakhir karena pemain tidak cukup.",

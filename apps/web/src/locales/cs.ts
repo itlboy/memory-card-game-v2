@@ -1104,6 +1104,7 @@ const cs: TuDien = {
   'td.batDau': "Začíná za",
   'td.dangVao': "Vstupuji na plochu…",
   'cd.goiYTd': "Návrhy zápasů",
+  'cd.botChat': 'Emoji od počítače',
   'cd.goiYTdMo': "Zeptat se, když jsou online 2 a více hráčů",
   'cd.moi': "NOVÉ",
   'or.dong.thiDau': "Zápas skončil, protože nebylo dost hráčů.",

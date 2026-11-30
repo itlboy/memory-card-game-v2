@@ -5,7 +5,7 @@ import { daMuaPremium, hienPremium, huyHieu, huyHieuDangDeo, moiNangCap } from '
 import { canh, canhNgauNhien } from '@/lib/canh';
 import { tenBaiNhac } from '@/lib/ten-bai-nhac';
 import DauPremium from './DauPremium.vue';
-import { Award, Bell, Bug, ChevronLeft, ChevronRight, CircleCheck, Clock, Crown, Flame, HelpCircle, Image, Info, Languages, MailPlus, Menu, MessageSquareWarning, Music, Star, Palette, Pencil, RefreshCw, Settings2, Shuffle, Smartphone, SmartphoneNfc, Swords, Trophy, UserRound, Volume1, Volume2, VolumeX, X } from 'lucide-vue-next';
+import { Award, Bell, Bot, Bug, ChevronLeft, ChevronRight, CircleCheck, Clock, Crown, Flame, HelpCircle, Image, Info, Languages, MailPlus, Menu, MessageSquareWarning, Music, Star, Palette, Pencil, RefreshCw, Settings2, Shuffle, Smartphone, SmartphoneNfc, Swords, Trophy, UserRound, Volume1, Volume2, VolumeX, X } from 'lucide-vue-next';
 import { SITE_URL, laApp, nenApp } from '@/lib/native';
 import { STORE_APP } from '@/lib/goi-y-app';
 import { trangThaiOta } from '@/lib/ota';
@@ -14,6 +14,7 @@ import { anKhach, conTheMay, khachDangAn } from '@/lib/taikhoan';
 import { store } from '@/lib/storage';
 import { moChucNang, suKien } from '@/lib/phan-tich';
 import { coThiDau, datGoiYThiDau, goiYThiDau } from '@/lib/thidau';
+import { botChatBat, datBotChat } from '@/lib/bot-chat';
 import { batChuong, batGioVang, coChuong, dangBat, gioVangBat, tatChuong, tatGioVang } from '@/lib/thong-bao';
 import { moCai, nenMoiCai } from '@/lib/cai-app';
 import { coNenToi, skin } from '@/lib/skin';
@@ -643,6 +644,10 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
           <!-- Gợi ý thi đấu (lib/thidau.ts) — tắt là không nhận thẻ hỏi "Thi đấu online?" lẫn tin đẩy thi đấu -->
           <button data-phang v-if="coThiDau" class="item cong-tac" role="switch" type="button" :aria-checked="goiYThiDau" @click="datGoiYThiDau(!goiYThiDau)">
             <Swords :size="20" /><span>{{ t('cd.goiYTd') }}</span><i class="sw" :class="{ bat: goiYThiDau }" aria-hidden="true" />
+          </button>
+          <!-- Máy thả emoji (lib/bot-chat.ts, 01.12.2026) — tắt là máy im ở mọi ván (đấu máy, Tìm Thẻ, máy trong phòng online) -->
+          <button data-phang class="item cong-tac" role="switch" type="button" :aria-checked="botChatBat" @click="datBotChat(!botChatBat)">
+            <Bot :size="20" /><span>{{ t('cd.botChat') }}</span><i class="sw" :class="{ bat: botChatBat }" aria-hidden="true" />
           </button>
           <!-- Báo khi có phòng: CÙNG công tắc với chuông ở màn Online (lib/thong-bao.ts) — chỉ app có push.
                Chỉ hiện dòng nhỏ khi vừa bấm (bật/bị chặn/lỗi), bình thường không chú thích. -->

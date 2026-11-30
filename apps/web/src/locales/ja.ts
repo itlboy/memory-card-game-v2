@@ -1092,6 +1092,7 @@ const ja: TuDien = {
   'td.batDau': "開始まで",
   'td.dangVao': "ボードに入っています…",
   'cd.goiYTd': "対戦のお誘い",
+  'cd.botChat': 'コンピューターの絵文字',
   'cd.goiYTdMo': "2人以上がオンラインのときに尋ねる",
   'cd.moi': "NEW",
   'or.dong.thiDau': "人数が足りないため対戦は終了しました。",

@@ -76,6 +76,7 @@ watch(() => props.players.length, () => { moBang.value = false; });
         v-for="(p, i) in players"
         :key="p.id"
         class="player panel"
+        :data-chip-for="p.id"
         :class="{ active: p.id === currentId, frozen: p.frozenTurns > 0, 'co-loat': !!tySo }"
         :aria-current="p.id === currentId ? 'true' : undefined"
       >
@@ -114,7 +115,7 @@ watch(() => props.players.length, () => { moBang.value = false; });
 
     <!-- TỪ 5 NGƯỜI: chip lượt + hàng avatar -->
     <div v-else class="strip gon" :aria-label="t('ps.nguoiChoi')">
-      <div class="turn-chip" :class="{ frozen: nguoiDangDi.frozenTurns > 0 }" aria-current="true">
+      <div class="turn-chip" :class="{ frozen: nguoiDangDi.frozenTurns > 0 }" :data-chip-for="nguoiDangDi.id" aria-current="true">
         <span class="avatar vong-mau" :style="{ '--m': mauCua(nguoiDangDi, players.indexOf(nguoiDangDi)) }" aria-hidden="true"><MatBot :mat="avatarOf(nguoiDangDi, players.indexOf(nguoiDangDi))" /></span>
         <span class="tb">
           <b class="name">{{ tenNguoi(nguoiDangDi) }}</b>
@@ -135,7 +136,7 @@ watch(() => props.players.length, () => { moBang.value = false; });
       <ul class="rest">
         <li
           v-for="({ p, i }, k) in nhungNguoiKhac" :key="p.id"
-          class="mini" :class="{ next: k === 0, frozen: p.frozenTurns > 0 }"
+          class="mini" :class="{ next: k === 0, frozen: p.frozenTurns > 0 }" :data-chip-for="p.id"
           :title="t('ps.diemCua', { ten: tenNguoi(p), n: p.score })"
         >
           <span class="avatar vong-mau" :style="{ '--m': mauCua(p, i) }" aria-hidden="true"><MatBot :mat="avatarOf(p, i)" /></span>

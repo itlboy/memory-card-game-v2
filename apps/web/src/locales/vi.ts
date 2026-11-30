@@ -1106,6 +1106,7 @@ const vi = {
   'td.batDau': "Bắt đầu sau",
   'td.dangVao': "Đang vào bàn…",
   'cd.goiYTd': "Gợi ý thi đấu",
+  'cd.botChat': 'Máy thả emoji',
   'cd.goiYTdMo': "Hỏi khi có từ 2 người online",
   'cd.moi': "MỚI",
   'or.dong.thiDau': "Trận đã kết thúc vì không đủ người.",

@@ -1095,6 +1095,7 @@ const tr: TuDien = {
   'td.batDau': "Başlamasına",
   'td.dangVao': "Masaya giriliyor…",
   'cd.goiYTd': "Maç önerileri",
+  'cd.botChat': 'Bilgisayardan emoji',
   'cd.goiYTdMo': "2 veya daha fazla oyuncu çevrimiçiyken sor",
   'cd.moi': "YENİ",
   'or.dong.thiDau': "Yeterli oyuncu olmadığı için maç sona erdi.",

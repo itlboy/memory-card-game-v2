@@ -1099,6 +1099,7 @@ const hu: TuDien = {
   'td.batDau': "Indulás",
   'td.dangVao': "Belépés a táblára…",
   'cd.goiYTd': "Meccsajánlatok",
+  'cd.botChat': 'Gépi emoji csevegés',
   'cd.goiYTdMo': "Kérdezzen, ha legalább 2 játékos online",
   'cd.moi': "ÚJ",
   'or.dong.thiDau': "A meccs véget ért, mert nem volt elég játékos.",

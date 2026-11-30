@@ -1094,6 +1094,7 @@ const nl: TuDien = {
   'td.batDau': "Start over",
   'td.dangVao': "Naar het bord…",
   'cd.goiYTd': "Wedstrijdvoorstellen",
+  'cd.botChat': 'Emoji van de computer',
   'cd.goiYTdMo': "Vragen als 2 of meer spelers online zijn",
   'cd.moi': "NIEUW",
   'or.dong.thiDau': "De wedstrijd is gestopt omdat er te weinig spelers waren.",

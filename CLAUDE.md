@@ -928,6 +928,19 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
   vào tài khoản lần hai. Nay nhận ra "cùng ván" bằng mã phòng + moves/seconds/điểm từng người, nhớ ở
   localStorage `mm.vanDaXem` (10 ván gần nhất — app bị đóng hẳn ở nền thì mount lại từ đầu): đã xem thì
   hiện thẳng bảng kết quả, không KetCucFx, không ghi sổ.
+- **MÁY BIẾT CHAT BẰNG EMOJI (01.12.2026, đề xuất "Bot biết chat" chủ dự án duyệt — 20 tình huống, tính cách theo cấp)**:
+  logic THUẦN ở engine `bot-chat.ts` (`BOT_CHAT_EMOJI` từng cấp, `botChat`/`chonLoiBot`, `TheoDoiBotChat` đọc GameEvent → tình
+  huống: ăn may = 2 lá CHƯA TỪNG LỘ, máy quên, người cướp cặp, chuỗi, sát nút…; test `engine/test/bot-chat.test.ts`). Luật: ≤1
+  emoji/8 s mỗi máy, 30–45% mỗi tình huống (Gà mờ nhiều nhất, Rồng thần ít nhất), đáp emoji người ~60% sau 1–2 s, không lặp
+  liền, trễ 0,6–1,5 s; CHỈ emoji thường (test canh không premium). Máy vẫn mang nhãn/mặt máy — KHÔNG giả người.
+  · Đấu máy offline: `useGameSession` → `composables/useBotChat.ts` (cùng dạng `emojiBong` của online) → `EmojiBlast` neo
+    `data-chip-for` (PlayerStrip nay có) + `EmojiDock` đáy màn để người trêu/khen lại (thanh `spectator: true` CHỈ để ẩn nút
+    nói nhanh); hết ván ẩn thanh. Tìm Thẻ với máy: chỉ bong bóng, KHÔNG thêm thanh (màn chỉ có bàn thẻ).
+  · Online: máy trong phòng (room.ts `mayChat`/`ngheMay`) gửi ĐÚNG tin `emoji` như người, thêm `tinh` (app cũ bỏ qua).
+    `phong-bot.ts` (bot giả người, đã tắt) KHÔNG được gắn.
+  · Công tắc Cài đặt "Máy thả emoji" (`lib/bot-chat.ts`, `mm.botChat`) — tắt là máy im mọi nơi (online lọc ở client).
+  · GA: `bot_chat` {muc, tinh_huong, che_do: dau_may|tim_the|online}; `bot_chat_dap` khi người gửi emoji ≤5 s sau đó (+ giay).
+    `tinh_huong` CHƯA đăng ký custom dimension.
 - **BẢNG EMOJI (nút ＋) LÀ KHUNG NHỎ (14.11.2026, chủ dự án: "đè lên màn chơi")**: neo góc trái trên nút ＋,
   rộng ≤292px, cao ≤30vh, 8 cột; KHÔNG có nhóm "Hay dùng" (trùng hàng ngoài). Đừng trải lại hết bề ngang.
 - **HẾT VÁN MÀ CẢ PHÒNG RA NGOÀI APP → PHÒNG CÒN (09.11.2026)**: trước đây ván xong + 0 socket là xoá

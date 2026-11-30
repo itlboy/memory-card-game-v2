@@ -1092,6 +1092,7 @@ const ko: TuDien = {
   'td.batDau': "시작까지",
   'td.dangVao': "보드에 들어가는 중…",
   'cd.goiYTd': "대전 제안",
+  'cd.botChat': '컴퓨터 이모지 채팅',
   'cd.goiYTdMo': "2명 이상 접속 중일 때 묻기",
   'cd.moi': "NEW",
   'or.dong.thiDau': "인원이 부족해 대전이 종료됐어요.",

@@ -1095,6 +1095,7 @@ const zhTW: TuDien = {
   'td.batDau': "即將開始",
   'td.dangVao': "正在進入牌桌…",
   'cd.goiYTd': "對戰提醒",
+  'cd.botChat': '電腦表情聊天',
   'cd.goiYTdMo': "有 2 人或以上在線時詢問",
   'cd.moi': "新",
   'or.dong.thiDau': "因人數不足，對戰已結束。",

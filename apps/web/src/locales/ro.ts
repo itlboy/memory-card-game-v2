@@ -1107,6 +1107,7 @@ const ro: TuDien = {
   'td.batDau': 'Începe în',
   'td.dangVao': 'Se intră pe tablă…',
   'cd.goiYTd': 'Sugestii de meci',
+  'cd.botChat': 'Emoji de la calculator',
   'cd.goiYTdMo': 'Întreabă când sunt 2 sau mai mulți jucători online',
   'cd.moi': 'NOU',
   'or.dong.thiDau': 'Meciul s-a încheiat pentru că nu erau destui jucători.',

@@ -1093,6 +1093,7 @@ const ms: TuDien = {
   'td.batDau': "Bermula dalam",
   'td.dangVao': "Memasuki papan…",
   'cd.goiYTd': "Cadangan perlawanan",
+  'cd.botChat': 'Emoji daripada komputer',
   'cd.goiYTdMo': "Tanya apabila 2 pemain atau lebih dalam talian",
   'cd.moi': "BAHARU",
   'or.dong.thiDau': "Perlawanan tamat kerana pemain tidak cukup.",

@@ -1095,6 +1095,7 @@ const de: TuDien = {
   'td.batDau': "Start in",
   'td.dangVao': "Feld wird geöffnet…",
   'cd.goiYTd': "Match-Vorschläge",
+  'cd.botChat': 'Computer-Emoji-Chat',
   'cd.goiYTdMo': "Fragen, wenn 2 oder mehr Spieler online sind",
   'cd.moi': "NEU",
   'or.dong.thiDau': "Das Match wurde beendet, weil nicht genug Spieler da waren.",
