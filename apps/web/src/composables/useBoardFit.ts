@@ -52,20 +52,25 @@ export function gapFor(availW: number): number {
 
 export function computeFit(
   availW: number, availH: number, cols: number, rows: number
-): { aspect: number; width: number; height: number; gap: number } {
+): { aspect: number; width: number; height: number; gap: number; rowGap: number } {
   const gap = gapFor(availW);
   const cellW = (availW - gap * (cols - 1)) / cols;
   const cellH = (availH - gap * (rows - 1)) / rows;
   // Ưu tiên lấp cả hai chiều; kẹp trong khoảng dáng thẻ chấp nhận được
   const aspect = Math.min(tranTyLe(cols, rows), Math.max(MIN_ASPECT, cellW / cellH));
   const cardH = Math.min(cellH, cellW / aspect);
+  /* KHE HÀNG GIÃN THEO CHỖ DƯ (01.12.2026, chủ dự án: "bàn 2 hàng hai hàng sát nhau, trên dưới thừa nhiều chỗ").
+     Lá bị bề NGANG giới hạn (dáng đã kẹp MAX_ASPECT) thì chiều dọc còn dư: chia đều dư đó cho các khe giữa hàng
+     và hai mép (rows + 1 phần), trần 30% chiều cao lá để bàn không loãng. Lá giữ nguyên cỡ. */
+  const du = rows > 1 ? Math.max(0, availH - (cardH * rows + gap * (rows - 1))) : 0;
+  const rowGap = Math.floor(gap + Math.min(du / (rows + 1), cardH * 0.3));
   return {
-    aspect, gap,
+    aspect, gap, rowGap,
     width: Math.floor(cardH * aspect * cols + gap * (cols - 1)),
     /* Chiều cao ĐI THEO bề rộng, cùng một phép tính. Có nó thì bàn cao đúng cỡ
        thẻ đã chọn: còn dư chỗ thì để dư, chứ không kéo lá dài ra cho kín khung
        (đã xảy ra — máy tính bàn 16 thẻ ra lá cao ngoằng, khe 6px trông bé xíu). */
-    height: Math.floor(cardH * rows + gap * (rows - 1))
+    height: Math.floor(cardH * rows + rowGap * (rows - 1))
   };
 }
 
@@ -105,6 +110,7 @@ export function useBoardFit(size: () => { cols: number; rows: number } | null): 
   const boardWidth = ref<number | null>(null);
   const boardHeight = ref<number | null>(null);
   const boardGap = ref(8);
+  const boardRowGap = ref(8);
   const xoay = ref(false);
 
   function measure(): void {
@@ -121,6 +127,7 @@ export function useBoardFit(size: () => { cols: number; rows: number } | null): 
     boardWidth.value = fit.width;
     boardHeight.value = fit.height;
     boardGap.value = fit.gap;
+    boardRowGap.value = fit.rowGap;
   }
 
   let ro: ResizeObserver | undefined;
@@ -143,7 +150,8 @@ export function useBoardFit(size: () => { cols: number; rows: number } | null): 
     /* Khe hở PHẢI do JS quyết định, không phải media query theo viewport: trên
        iPhone 15 Pro Max viewport 430px (CSS lấy 8px) mà khung bàn chỉ 406px
        (JS lấy 6px) — bàn 88 thẻ tính theo 6px rồi vẽ bằng 8px là tràn ra ngoài. */
-    '--card-gap': `${boardGap.value}px`
+    '--card-gap': `${boardGap.value}px`,
+    '--card-row-gap': `${boardRowGap.value}px`
   }));
 
   return { wrap, fitStyle, xoay };

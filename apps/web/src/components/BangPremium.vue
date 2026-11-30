@@ -358,7 +358,7 @@ function huy(): void { huyGoiThu(); buoc.value = 'chon'; bao.value = ''; }
   background: var(--lung-hinh) center / var(--lung-co) auto no-repeat, var(--nen-la); }
 .la.th { --nen-la: linear-gradient(155deg, #2a4fd0, #0a1650 70%); --vien-la: #cfe6ff; }
 .la.ad { --nen-la: linear-gradient(155deg, #ff8fb6, #e0508a); --vien-la: #fff; }
-:global([data-theme='dark'] .pm .la.ad) { --nen-la: linear-gradient(155deg, #d8478a, #7a1f5c); --vien-la: #ffd3e3; }
+:global([data-theme='dark'] .pm .la.ad) { --nen-la: linear-gradient(155deg, #b8326f, #5a1442); --vien-la: #ffd3e3; }
 .e-pm { left: 50%; top: 66px; transform: translateX(-50%); display: grid; grid-template-columns: repeat(4, 52px); gap: 10px; }
 .e-pm span { position: relative; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-size: 30px; background: var(--o); border: 1px solid var(--o-vien); box-shadow: 0 4px 10px rgba(20, 20, 60, .12); }
 .e-pm span i { position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(#ffe08a, #f5b324); color: #5b3d00; }

@@ -159,7 +159,7 @@ defineExpose({
   /* RTL (1.11): bàn thẻ GIỮ trái-sang-phải — online hai máy khác ngôn ngữ phải thấy cùng vị trí thẻ */
   direction: ltr;
   /* --card-gap do useBoardFit đặt: cỡ bàn được tính với đúng khe hở này. */
-  display: grid; gap: var(--card-gap, 8px); width: 100%; touch-action: manipulation;
+  display: grid; column-gap: var(--card-gap, 8px); row-gap: var(--card-row-gap, var(--card-gap, 8px)); width: 100%; touch-action: manipulation;
   /* CHIỀU CAO DO KHUNG QUYẾT ĐỊNH, KHÔNG DO SỐ ĐO CỦA JS.
      computeFit tính chiều cao thẻ vừa KHÍT chỗ trống — không chừa lấy một px —
      nên chỉ cần số đo lệch một nhịp là bàn tràn ra ngoài khung: đo xong rồi

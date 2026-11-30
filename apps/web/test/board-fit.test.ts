@@ -174,3 +174,15 @@ describe('xoay bàn khi khung nằm ngang (iPhone Duo, 17.11.2026)', () => {
     expect(nenXoay(520, 500, 4, 5)).toBe(false);
   });
 });
+
+describe('khe hàng giãn theo chỗ dư (01.12.2026)', () => {
+  it('bàn 2 hàng trên khung cao: khe hàng rộng hơn khe cột, bàn không tràn khung', () => {
+    const f = computeFit(360, 560, 4, 2);
+    expect(f.rowGap).toBeGreaterThan(f.gap);
+    expect(f.height).toBeLessThanOrEqual(560);
+  });
+  it('bàn đã kín chiều cao: khe hàng giữ như khe cột', () => {
+    const f = computeFit(360, 300, 4, 4);
+    expect(f.rowGap).toBe(f.gap);
+  });
+});

@@ -213,7 +213,7 @@
     radial-gradient(circle 1.5px at 78% 78%, #ffe9f2 95%, transparent),
     radial-gradient(circle 1px at 62% 88%, #ffe9f2 95%, transparent);
   --nen-man: linear-gradient(#170a2c, #6a2a5c);
-  --card-back: linear-gradient(155deg, #d8478a, #7a1f5c);
+  --card-back: linear-gradient(155deg, #b8326f, #5a1442); /* 01.12: tối hơn để hình lưng sáng nổi lên (chủ dự án: "icon khó nhìn") */
   --quat-vien: 3px solid #ffc4da;
 }
 /* HOA ANH ĐÀO KHÔNG CÓ BA LÁ TO (26.11.2026, chủ dự án chọn hướng 2): thay bằng lá bài RƠI to và nhiều hơn (LaRoi.vue).
