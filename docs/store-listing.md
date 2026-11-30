@@ -1,8 +1,8 @@
 # Store listing — Flip Match (Lật Thẻ)
 
 Bản chép-dán cho App Store Connect và Google Play Console — 15 ngôn ngữ, ngôn ngữ chính
-English (U.S.). `tools/asc-store.mjs` và `tools/play-store.mjs` đọc thẳng file này. Con số
-trong mô tả (60 màn, 15 ngôn ngữ, …; bộ hình KHÔNG ghi số — "rất nhiều theme, icon 3D đẹp", chủ dự án 04.11.2026) theo [`ban-do.md`](ban-do.md). Số ký tự đã đếm (giới hạn ghi trong ngoặc);
+English (U.S.); App Store có thêm 2 bản địa phương `en-GB` (English (U.K.)) và `es-MX` (Español (México)), Google Play không dùng (30.11.2026). `tools/asc-store.mjs` và `tools/play-store.mjs` đọc thẳng file này. Con số
+trong mô tả (75 màn, 15 ngôn ngữ, …; bộ hình KHÔNG ghi số — "rất nhiều theme, icon 3D đẹp", chủ dự án 04.11.2026) theo [`ban-do.md`](ban-do.md). Số ký tự đã đếm (giới hạn ghi trong ngoặc);
 sửa nội dung thì chạy `python3 tools/dem-ky-tu-store.py` để soát lại.
 
 Đổi luật chơi hay thêm tính năng thì sửa cả file này — cùng lý do với
@@ -56,12 +56,12 @@ Find Pairs Online with Friends
 
 **Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
 ```
-Flip cards, match pairs, train your memory. New: Find the Card — remember a ring of cards, then tap the match fast. Play solo, vs a bot, or online with friends.
+Play online with up to 4 friends — iPhone and Android at the same table. Or try Find the Card: remember a ring of cards, then tap the match fast. Solo and vs bot too.
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
 ```
-concentration,memory,brain,training,puzzle,kids,family,multiplayer,offline,tiles,picture,remember
+memory,brain,test,multiplayer,2 player,party,family,kids,adults,concentration,offline,puzzle
 ```
 
 **Short description** (80) — Google Play
@@ -81,11 +81,11 @@ PLAY YOUR WAY
 • Same device — pass the phone around, up to 4 players
 • Online rooms — create a room, share the 6-digit code or link, up to 4 players
 • Teams and bots — pick the same team number to play together, or fill empty seats with bots
-• Campaign — a 60-level journey where every stage has its own twist
+• Campaign — a 75-level journey where every stage has its own twist
 
 NEW: FIND THE CARD
 • A ring of cards flips face-up for a few seconds — remember them before they turn over
-• The target card appears in the centre with a countdown ring: tap its match as fast as you can
+• The target card appears in the center with a countdown ring: tap its match as fast as you can
 • 5 rounds, 3 to 8 cards, three speeds — the faster you answer correctly, the more you score
 • Play solo, against the computer, or online with friends
 
@@ -133,7 +133,7 @@ Ghép cặp với bạn bè, đấu máy
 
 **Promotional text** (170)
 ```
-Lật thẻ, ghép cặp, rèn trí nhớ. Mới: Tìm Thẻ — nhớ vòng thẻ rồi chạm thật nhanh vào thẻ giống. Chơi một mình, đấu máy, chuyền máy hoặc online với bạn bè.
+Chơi online tối đa 4 người, iPhone và Android chung một bàn. Thử thêm Tìm Thẻ: nhớ vòng thẻ rồi chạm thật nhanh vào thẻ giống. Chơi một mình hay đấu máy cũng được.
 ```
 
 **Keywords** (100)
@@ -158,7 +158,7 @@ CHƠI THEO CÁCH CỦA BẠN
 • Chung một máy — chuyền điện thoại, tối đa 4 người
 • Phòng online — tạo phòng, gửi mã 6 số hoặc link, tối đa 4 người
 • Đội và máy — chọn cùng số đội để chơi chung, hoặc thêm máy vào chỗ trống
-• Chiến dịch — hành trình 60 màn, màn nào cũng có luật riêng
+• Chiến dịch — hành trình 75 màn, màn nào cũng có luật riêng
 
 MỚI: TÌM THẺ
 • Các thẻ quanh vòng tròn lật ngửa vài giây — nhớ thật nhanh trước khi chúng úp lại
@@ -215,7 +215,7 @@ Flip Match: Memorama Parejas
 
 **Promotional text** (170)
 ```
-Voltea cartas, encuentra parejas y entrena tu memoria. Nuevo: Encuentra la carta, recuerda un círculo de cartas y toca la igual. Solo, contra un bot u online.
+Juega online hasta 4 personas, iPhone y Android en la misma mesa. Prueba también Encuentra la carta: memoriza un círculo de cartas y toca la igual. Solo o contra un bot.
 ```
 
 **Keywords** (100)
@@ -240,7 +240,7 @@ JUEGA A TU MANERA
 • Mismo dispositivo: pasa el móvil, hasta 4 jugadores
 • Salas online: crea una sala, comparte el código de 6 dígitos o el enlace, hasta 4 jugadores
 • Equipos y bots: elegid el mismo número de equipo para jugar juntos o llenad los huecos con bots
-• Campaña: un viaje de 60 niveles, cada uno con su propio giro
+• Campaña: un viaje de 75 niveles, cada uno con su propio giro
 
 NUEVO: ENCUENTRA LA CARTA
 • Las cartas de un círculo se muestran boca arriba unos segundos: memorízalas antes de que se volteen
@@ -292,7 +292,7 @@ Encontre os pares com amigos
 
 **Promotional text** (170)
 ```
-Vire cartas, ache os pares e treine a memória. Novo: Ache a carta — lembre um círculo de cartas e toque na igual bem rápido. Sozinho, contra o bot ou online.
+Jogue online com até 4 pessoas, iPhone e Android na mesma mesa. Experimente também Ache a carta: lembre um círculo de cartas e toque na igual. Sozinho ou contra o bot.
 ```
 
 **Keywords** (100)
@@ -317,7 +317,7 @@ JOGUE DO SEU JEITO
 • Mesmo aparelho — passe o celular, até 4 jogadores
 • Salas online — crie uma sala, compartilhe o código de 6 dígitos ou o link, até 4 jogadores
 • Equipes e bots — escolham o mesmo número de equipe para jogar juntos ou completem as vagas com bots
-• Campanha — uma jornada de 60 fases, cada uma com uma regra diferente
+• Campanha — uma jornada de 75 fases, cada uma com uma regra diferente
 
 NOVO: ACHE A CARTA
 • As cartas em círculo ficam viradas para cima por alguns segundos — memorize antes que se escondam
@@ -369,7 +369,7 @@ Trouvez les paires entre amis
 
 **Promotional text** (170)
 ```
-Retournez les cartes, trouvez les paires, musclez votre mémoire. Nouveau : Trouve la carte, retenez un cercle de cartes et touchez la bonne. Solo, bot ou en ligne.
+Jouez en ligne jusqu'à 4, iPhone et Android à la même table. Essayez aussi Trouve la carte : retenez un cercle de cartes et touchez la bonne. Seul ou contre un bot.
 ```
 
 **Keywords** (100)
@@ -394,7 +394,7 @@ JOUEZ COMME VOUS VOULEZ
 • Sur le même appareil — passez-vous le téléphone, jusqu'à 4 joueurs
 • Salons en ligne — créez un salon, partagez le code à 6 chiffres ou le lien, jusqu'à 4 joueurs
 • Équipes et bots — choisissez le même numéro d'équipe pour jouer ensemble, ou complétez avec des bots
-• Campagne — un parcours de 60 niveaux, chacune avec sa propre surprise
+• Campagne — un parcours de 75 niveaux, chacune avec sa propre surprise
 
 NOUVEAU : TROUVE LA CARTE
 • Les cartes disposées en cercle se dévoilent quelques secondes — mémorisez-les avant qu'elles se retournent
@@ -451,7 +451,7 @@ Flip Match: Memo Paare finden
 
 **Promotional text** (170)
 ```
-Karten umdrehen, Paare finden, Gedächtnis trainieren. Neu: Karte finden – Kartenkreis merken, dann blitzschnell die gleiche antippen. Allein, gegen Bot oder online.
+Online mit bis zu 4 Spielern – iPhone und Android am selben Tisch. Dazu Karte finden: Kartenkreis merken, dann schnell die gleiche antippen. Auch allein oder gegen Bot.
 ```
 
 **Keywords** (100)
@@ -476,7 +476,7 @@ SPIEL, WIE DU WILLST
 • Am selben Gerät – reich das Handy weiter, bis zu 4 Spieler
 • Online-Räume – Raum erstellen, 6-stelligen Code oder Link teilen, bis zu 4 Spieler
 • Teams und Bots – gleiche Teamnummer wählen und zusammen spielen oder freie Plätze mit Bots füllen
-• Kampagne – eine Reise über 60 Level, jede mit eigenem Kniff
+• Kampagne – eine Reise über 75 Level, jede mit eigenem Kniff
 
 NEU: KARTE FINDEN
 • Die Karten im Kreis liegen ein paar Sekunden offen – merk sie dir, bevor sie sich umdrehen
@@ -533,7 +533,7 @@ Flip Match: 神経衰弱 脳トレ
 
 **Promotional text** (170)
 ```
-カードをめくって同じ絵をそろえよう。新モード「カードさがし」は、円に並んだカードを覚えて同じカードをすばやくタップ。ひとりでも、CPU対戦でも、友達とオンラインでも。
+オンラインで最大4人対戦。iPhoneとAndroidが同じテーブルで遊べます。「カードさがし」では円に並んだカードを覚えて、同じカードをすばやくタップ。ひとりでもCPU対戦でも。
 ```
 
 **Keywords** (100)
@@ -558,7 +558,7 @@ Flip Match は、おなじみの神経衰弱をひとりでも友達とでもサ
 • 1台でみんなで ― スマホを回して最大4人
 • オンラインルーム ― ルームを作って6桁のコードやリンクを送るだけ、最大4人
 • チームとボット ― 同じチーム番号を選べば一緒にプレイ、空いた席はボットで埋められます
-• キャンペーン ― ステージごとに違うルールが待つ全60ステージの冒険
+• キャンペーン ― ステージごとに違うルールが待つ全75ステージの冒険
 
 新モード「カードさがし」
 • 円に並んだカードが数秒だけ表に ― 裏返る前に覚えよう
@@ -615,7 +615,7 @@ Flip Match: 같은그림찾기 짝맞추기
 
 **Promotional text** (170)
 ```
-카드를 뒤집어 같은 그림을 찾고 기억력을 키우세요. 새 모드 ‘카드 찾기’: 둥글게 놓인 카드를 외우고 같은 카드를 빠르게 탭! 혼자서, 봇과 대결, 친구와 온라인으로.
+온라인으로 최대 4명이 함께! iPhone과 Android가 한 테이블에서 대결해요. ‘카드 찾기’ 모드: 둥글게 놓인 카드를 외우고 같은 카드를 빠르게 탭. 혼자서, 봇과 대결도 가능해요.
 ```
 
 **Keywords** (100)
@@ -640,7 +640,7 @@ Flip Match는 클래식 카드 짝맞추기 게임을 혼자서도, 친구와도
 • 한 기기로 함께 — 폰을 돌려 가며 최대 4명
 • 온라인 방 — 방을 만들고 6자리 코드나 링크만 보내면 끝, 최대 4명
 • 팀과 봇 — 같은 팀 번호를 고르면 함께 플레이, 빈자리는 봇으로 채우기
-• 캠페인 — 스테이지마다 새로운 규칙이 기다리는 60스테이지 여정
+• 캠페인 — 스테이지마다 새로운 규칙이 기다리는 75스테이지 여정
 
 새 모드: 카드 찾기
 • 원 모양으로 놓인 카드가 몇 초 동안 앞면을 보여 줘요 — 뒤집히기 전에 기억하세요
@@ -697,7 +697,7 @@ Flip Match: 记忆翻牌配对
 
 **Promotional text** (170)
 ```
-翻开卡牌，找出相同的一对，锻炼记忆力。新模式“找卡片”：记住一圈卡牌，再飞快点出相同的那张。单人、对战电脑，或和好友在线玩。
+在线最多 4 人同桌，iPhone 和 Android 一起玩。还有“找卡片”模式：记住一圈卡牌，再飞快点出相同的那张。也可以单人玩或对战电脑。
 ```
 
 **Keywords** (100)
@@ -722,7 +722,7 @@ Flip Match 是经典的翻牌记忆游戏，全新打造，一个人玩或和朋
 • 同屏多人 — 一台手机轮流玩，最多 4 人
 • 在线房间 — 创建房间，分享 6 位房间号或链接，最多 4 人
 • 组队与机器人 — 选同一队号即可同队，空位可加机器人
-• 战役 — 60 关的冒险旅程，每一关都有独特玩法
+• 战役 — 75 关的冒险旅程，每一关都有独特玩法
 
 新模式：找卡片
 • 围成一圈的卡牌翻开几秒钟 — 在它们盖上之前记住
@@ -779,7 +779,7 @@ Flip Match: Найди пару
 
 **Promotional text** (170)
 ```
-Переворачивай карточки, находи пары, тренируй память. Новинка: «Найди карту» — запомни круг карточек и быстро найди нужную. Один, против бота или онлайн.
+Онлайн до 4 игроков: iPhone и Android за одним столом. А в режиме «Найди карту» запомни круг карточек и быстро найди нужную. Можно и одному, и против бота.
 ```
 
 **Keywords** (100)
@@ -804,7 +804,7 @@ Flip Match — классическая игра на память с карто
 • На одном устройстве — передавай телефон по кругу, до 4 игроков
 • Онлайн-комнаты — создай комнату, поделись 6-значным кодом или ссылкой, до 4 игроков
 • Команды и боты — выберите одинаковый номер команды, чтобы играть вместе, или добавьте ботов на свободные места
-• Кампания — путешествие из 60 уровней, и в каждом своя особенность
+• Кампания — путешествие из 75 уровней, и в каждом своя особенность
 
 НОВОЕ: НАЙДИ КАРТУ
 • Карточки по кругу открываются на несколько секунд — запомни их, пока они не перевернулись
@@ -856,7 +856,7 @@ Cocokkan gambar & asah otak
 
 **Promotional text** (170)
 ```
-Balik kartu, cari pasangannya, latih ingatanmu. Baru: Cari Kartu — hafalkan lingkaran kartu lalu ketuk yang sama secepatnya. Main sendiri, lawan bot, atau online.
+Main online sampai 4 orang, iPhone dan Android di satu meja. Coba juga Cari Kartu: hafalkan lingkaran kartu lalu ketuk yang sama secepatnya. Bisa sendiri atau lawan bot.
 ```
 
 **Keywords** (100)
@@ -881,7 +881,7 @@ MAIN SESUKAMU
 • Satu perangkat — gantian pegang HP, sampai 4 pemain
 • Room online — buat room, bagikan kode 6 digit atau link, sampai 4 pemain
 • Tim dan bot — pilih nomor tim yang sama untuk main bersama, atau isi kursi kosong dengan bot
-• Kampanye — petualangan 60 level, tiap tahap punya aturan unik
+• Kampanye — petualangan 75 level, tiap tahap punya aturan unik
 
 BARU: CARI KARTU
 • Kartu yang tersusun melingkar terbuka beberapa detik — hafalkan sebelum tertutup lagi
@@ -938,12 +938,12 @@ Flip Match เกมจับคู่ภาพความจำ
 
 **Promotional text** (170)
 ```
-เปิดไพ่ จับคู่ภาพเหมือน ฝึกความจำ ใหม่! โหมดหาการ์ด จำการ์ดรอบวงแล้วแตะใบที่เหมือนให้เร็วที่สุด เล่นคนเดียว ท้าบอท หรือออนไลน์กับเพื่อน
+เล่นออนไลน์ได้สูงสุด 4 คน iPhone กับ Android เล่นโต๊ะเดียวกันได้ ลองโหมดหาการ์ด จำการ์ดรอบวงแล้วแตะใบที่เหมือนให้เร็วที่สุด เล่นคนเดียวหรือท้าบอทก็ได้
 ```
 
 **Keywords** (100)
 ```
-จับคู่,การ์ด,ไพ่,ความจำ,จำภาพ,สมาธิ,ปริศนา,เด็ก,ครอบครัว,เพื่อน,หลายคน,ออนไลน์,ออฟไลน์,ไม่มีโฆษณา
+จับคู่,การ์ด,ไพ่,ความจำ,จำภาพ,สมาธิ,ปริศนา,เด็ก,ครอบครัว,เพื่อน,หลายคน,ออนไลน์,ไม่ใช้เน็ต,สนุก
 ```
 
 **Short description** (80) — Google Play
@@ -963,7 +963,7 @@ Flip Match คือเกมเปิดไพ่จับคู่ฝึกค
 • เครื่องเดียวกัน — ส่งโทรศัพท์ต่อกัน สูงสุด 4 คน
 • ห้องออนไลน์ — สร้างห้อง แชร์รหัส 6 หลักหรือลิงก์ สูงสุด 4 คน
 • ทีมและบอท — เลือกเลขทีมเดียวกันเพื่อเล่นด้วยกัน หรือเติมที่ว่างด้วยบอท
-• แคมเปญ — การผจญภัย 60 ด่าน แต่ละด่านมีกติกาเฉพาะ
+• แคมเปญ — การผจญภัย 75 ด่าน แต่ละด่านมีกติกาเฉพาะ
 
 ใหม่! โหมดหาการ์ด
 • การ์ดที่วางเป็นวงกลมจะเปิดหน้าให้ดูไม่กี่วินาที — จำให้ได้ก่อนจะคว่ำลง
@@ -1020,7 +1020,7 @@ Flip Match: Memoria e Coppie
 
 **Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
 ```
-Gira le carte, trova le coppie, allena la memoria. Novità: Trova la carta, ricorda un cerchio di carte e tocca quella uguale. Da solo, contro il bot o online.
+Gioca online fino a 4 persone, iPhone e Android allo stesso tavolo. Prova Trova la carta: ricorda un cerchio di carte e tocca quella uguale. Da solo o contro il bot.
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -1045,7 +1045,7 @@ GIOCA COME VUOI
 • Stesso dispositivo: passa il telefono, fino a 4 giocatori
 • Stanze online: crea una stanza, condividi il codice di 6 cifre o il link, fino a 4 giocatori
 • Squadre e bot: scegliete lo stesso numero di squadra per giocare insieme o riempite i posti con i bot
-• Campagna: un viaggio di 60 livelli, ognuna con la sua sorpresa
+• Campagna: un viaggio di 75 livelli, ognuna con la sua sorpresa
 
 NOVITÀ: TROVA LA CARTA
 • Le carte disposte in cerchio restano scoperte per qualche secondo: memorizzale prima che si girino
@@ -1097,7 +1097,7 @@ Kartları eşleştir, eşini bul
 
 **Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
 ```
-Kartları çevir, çiftleri bul, hafızanı çalıştır. Yeni: Kartı Bul — çemberdeki kartları aklında tut, aynısına hızla dokun. Tek başına, bota karşı ya da çevrim içi oyna.
+Çevrim içi 4 kişiye kadar oyna, iPhone ve Android aynı masada. Kartı Bul'u da dene: çemberdeki kartları aklında tut, aynısına hızla dokun. Tek başına ya da bota karşı.
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -1122,7 +1122,7 @@ Flip Match, klasik hafıza kartı oyununun tek başına ya da arkadaşlarla hız
 • Aynı cihazda — telefonu elden ele dolaştır, en fazla 4 oyuncu
 • Çevrim içi odalar — oda kur, 6 haneli kodu ya da bağlantıyı paylaş, en fazla 4 oyuncu
 • Takımlar ve botlar — birlikte oynamak için aynı takım numarasını seçin ya da boş yerleri botlarla doldurun
-• Kampanya — her aşamanın kendine özgü bir sürprizi olduğu 60 seviyelik bir yolculuk
+• Kampanya — her aşamanın kendine özgü bir sürprizi olduğu 75 seviyelik bir yolculuk
 
 YENİ: KARTI BUL
 • Çember şeklinde dizilen kartlar birkaç saniye açık kalır — kapanmadan önce aklında tut
@@ -1179,7 +1179,7 @@ Flip Match：記憶翻牌配對
 
 **Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
 ```
-翻開卡牌、找出相同的一對，訓練記憶力！新模式「找卡片」：記住一圈卡牌，再飛快點出相同的那張。單人、對戰電腦，或和好友線上玩。
+線上最多 4 人同桌，iPhone 和 Android 一起玩！還有「找卡片」模式：記住一圈卡牌，再飛快點出相同的那張。也能單人玩或對戰電腦。
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -1204,7 +1204,7 @@ Flip Match 是經典的記憶翻牌遊戲，全新打造，一個人玩或和朋
 • 同一支手機 — 輪流傳手機，最多 4 人
 • 線上房間 — 建立房間，分享 6 位數房號或連結，最多 4 人
 • 組隊與機器人 — 選同一隊號即可同隊，空位可加機器人
-• 闖關模式 — 60 關的冒險旅程，每一關都有獨特玩法
+• 闖關模式 — 75 關的冒險旅程，每一關都有獨特玩法
 
 新模式：找卡片
 • 圍成一圈的卡牌翻開幾秒鐘 — 在蓋上之前記住它們
@@ -1240,6 +1240,174 @@ Flip Match 是經典的記憶翻牌遊戲，全新打造，一個人玩或和朋
 • 大腦訓練 —— 每天鍛鍊記憶力與專注力
 • 孩子、父母和長輩 —— 規則簡單，老少咸宜
 • 家庭遊戲時光 —— 全家一起玩的翻牌配對遊戲
+```
+
+## English (U.K.)
+
+Chép từ English (U.S.), chính tả Anh-Anh (centre). Chỉ App Store (`en-GB`); Google Play không dùng mục này.
+
+**Name** (30) — App Store. KHÔNG chữ "Memory": Apple từ chối 1.3.0 (27.10.2026, Guideline 5.2.1 — nhãn hiệu Ravensburger)
+```
+Flip Match: Matching Card Game
+```
+
+**Play title** (30) — Google Play. Cũng KHÔNG "Memory" (đổi lúc lên production 02.11.2026, cho khớp App Store)
+```
+Flip Match: Matching Card Game
+```
+
+**Subtitle** (30) — App Store
+```
+Find Pairs Online with Friends
+```
+
+**Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
+```
+Play online with up to 4 friends — iPhone and Android at the same table. Or try Find the Card: remember a ring of cards, then tap the match fast. Solo and vs bot too.
+```
+
+**Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
+```
+memory,brain,test,multiplayer,2 player,party,family,kids,adults,concentration,offline,puzzle
+```
+
+**Short description** (80) — Google Play
+```
+Classic memory game: flip cards, find pairs. Solo, vs bot or online with friends
+```
+
+**Description** (4000) — cả hai store
+```
+Flip Match is the classic memory card game, rebuilt for quick fun alone or with friends.
+
+Flip two cards. Same picture? It's a match. Different? Remember where they were and try again. Clear the board in as few moves as you can.
+
+PLAY YOUR WAY
+• Solo — beat your own best time and move count
+• Versus bot — five levels, from Wobbly Chick to Divine Dragon
+• Same device — pass the phone around, up to 4 players
+• Online rooms — create a room, share the 6-digit code or link, up to 4 players
+• Teams and bots — pick the same team number to play together, or fill empty seats with bots
+• Campaign — a 75-level journey where every stage has its own twist
+
+NEW: FIND THE CARD
+• A ring of cards flips face-up for a few seconds — remember them before they turn over
+• The target card appears in the centre with a countdown ring: tap its match as fast as you can
+• 5 rounds, 3 to 8 cards, three speeds — the faster you answer correctly, the more you score
+• Play solo, against the computer, or online with friends
+
+A DAILY BRAIN SCORE
+• Play a few small, medium and large boards each day to get your score for the day
+• Climb the tiers: Bronze, Silver, Gold, Platinum and Diamond
+• A chart tracks your score day by day, so you can watch your memory improve over weeks and months
+
+MAKE THE BOARD YOURS
+• 12 board sizes, from a 4-card warm-up to a brutal 88-card challenge
+• 5 optional rules, each with 4 levels: timer, lives, peek, shuffle and special cards
+• Lots of card themes with beautiful 3D icons: animals, food, flags, numbers and more
+• Glossy 3D candy look with light and dark mode
+
+KEEP COMING BACK
+• 100+ achievements to unlock
+• Records for every board size
+• Optional Sign in with Apple or Google to sync progress across devices and climb the leaderboard
+
+MADE TO FEEL GOOD
+• Smooth card flips with haptic feedback
+• Pause anytime — the clock stops and the board hides until you're back
+• Satisfying win effects and sounds
+• Works offline — no connection needed for solo, bot or same-device games
+• 15 languages
+• No ads. No in-app purchases.
+
+GREAT FOR
+• Brain training — a quick daily workout for memory and concentration
+• Kids, parents and grandparents — easy to learn, fun at any age
+• Family game night — a matching pairs game everyone can play together
+```
+
+## Español (México)
+
+Chép từ Español, đổi vài chữ cho giọng Mexico (celular, ustedes, cuenta regresiva). Chỉ App Store (`es-MX`); Google Play không dùng mục này.
+
+**Name** (30)
+```
+Flip Match: Juego de Memoria
+```
+
+**Subtitle** (30)
+```
+Memorama de parejas con amigos
+```
+
+**Play title** (30) — Google Play (khác Name: phủ thêm từ khoá Play)
+```
+Flip Match: Memorama Parejas
+```
+
+**Promotional text** (170)
+```
+Juega online hasta 4 personas, iPhone y Android en la misma mesa. Prueba también Encuentra la carta: memoriza un círculo de cartas y toca la igual. Solo o contra un bot.
+```
+
+**Keywords** (100)
+```
+memotest,cartas,concentración,cerebro,niños,familia,multijugador,online,offline,memorizar,juegos
+```
+
+**Short description** (80) — Google Play
+```
+Memorama clásico: voltea cartas y encuentra parejas. Solo, vs bot u online
+```
+
+**Description** (4000)
+```
+Flip Match es el clásico juego de memoria con cartas, renovado para echar una partida rápida solo o con amigos.
+
+Voltea dos cartas. ¿Mismo dibujo? ¡Pareja! ¿Distinto? Recuerda dónde estaban y vuelve a intentarlo. Limpia el tablero con el menor número de movimientos posible.
+
+JUEGA A TU MANERA
+• Solo: supera tu mejor tiempo y tu récord de movimientos
+• Contra el bot: cinco niveles, del Pollito Torpe al Dragón Divino
+• Mismo dispositivo: pasa el celular, hasta 4 jugadores
+• Salas online: crea una sala, comparte el código de 6 dígitos o el enlace, hasta 4 jugadores
+• Equipos y bots: elijan el mismo número de equipo para jugar juntos o llenen los lugares vacíos con bots
+• Campaña: un viaje de 75 niveles, cada uno con su propio giro
+
+NUEVO: ENCUENTRA LA CARTA
+• Las cartas de un círculo se muestran boca arriba unos segundos: memorízalas antes de que se volteen
+• La carta objetivo aparece en el centro con un anillo de cuenta regresiva: toca la igual lo más rápido que puedas
+• 5 rondas, de 3 a 8 cartas y tres velocidades: cuanto antes aciertes, más puntos
+• Juega solo, contra la máquina u online con amigos
+
+TU PROGRESO DÍA A DÍA
+• Juega unos tableros pequeños, medianos y grandes cada día y obtén tu puntuación diaria
+• Sube de rango: Bronce, Plata, Oro, Platino y Diamante
+• Un gráfico día a día te muestra cómo mejora tu memoria semana tras semana y mes a mes
+
+UN TABLERO A TU MEDIDA
+• 12 tamaños de tablero, desde un calentamiento de 4 cartas hasta un desafío brutal de 88
+• 5 reglas opcionales con 4 niveles cada una: tiempo, vidas, vistazo, barajar y cartas especiales
+• Muchísimos temas con preciosos iconos 3D: animales, comida, banderas, números y mucho más
+• Estilo dulce en 3D con modo claro y oscuro
+
+SIEMPRE HAY UN MOTIVO PARA VOLVER
+• Más de 100 logros por desbloquear
+• Récords para cada tamaño de tablero
+• Inicia sesión con Apple o Google (opcional) para sincronizar tu progreso entre dispositivos y subir en la clasificación
+
+HECHO PARA DISFRUTAR
+• Volteos suaves con respuesta háptica
+• Pausa cuando quieras: el reloj se detiene y el tablero se oculta hasta que vuelvas
+• Efectos y sonidos de victoria muy satisfactorios
+• Funciona sin conexión: no necesitas internet para jugar solo, contra el bot o en el mismo dispositivo
+• 15 idiomas
+• Sin anuncios. Sin compras dentro de la app.
+
+IDEAL PARA
+• Entrenar la mente — un ejercicio diario de memoria y concentración
+• Niños, padres y abuelos — fácil de aprender, divertido a cualquier edad
+• Noches de juego en familia — un memorama de parejas para todos
 ```
 
 ## App Review

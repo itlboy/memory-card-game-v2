@@ -88,6 +88,10 @@ const NGON_NGU = [
   { locale: 'it', noiDung: phan('Italiano'), anh: 'it' },
   { locale: 'tr', noiDung: phan('Türkçe'), anh: 'tr' },
   { locale: 'zh-Hant', noiDung: phan('繁體中文'), anh: 'zh-TW' },
+  // Thêm 30.11.2026 — bản địa phương chỉ App Store (Play không dùng): chữ riêng, ảnh + "Có gì mới" dùng chung es/en.
+  // Chưa có trên ASC thì vòng dưới tự POST appInfoLocalization + appStoreVersionLocalization.
+  { locale: 'es-MX', noiDung: phan('Español (México)'), anh: 'es' },
+  { locale: 'en-GB', noiDung: phan('English (U.K.)'), anh: 'en' },
 ];
 
 // ── App + appInfo đang soạn + phiên bản đang soạn ──
