@@ -2354,3 +2354,15 @@ phòng chờ — trước đó bot đứng im từ ván thứ hai).
   nền xám bị chê "xấu quá"): nhãn trắng nổi khối lệch mép trên, nghiêng 4°, CÙNG KIỂU nhãn "Màn N". Chỉ hiện số người online (khoá
   `menu.nOnline`); chấm xanh nhịp khi có phòng đang chờ. Số phòng chờ / đang chơi chỉ còn trong aria-label và trong màn online.
   "1 online" là từ đồng nguyên ở en/pt/de/it/id (bảng `DONG_NGUYEN` của test i18n-man-hinh).
+
+## THỬ THÁCH HÀNG NGÀY (01.12.2026) — THỬ NGHIỆM, CHỈ KHI DEBUG BẬT
+
+- Luật thuần ở `lib/thu-thach-ngay.ts` (test `test/thu-thach-ngay.test.ts`): `SO_CUA` (3|4, mặc định 4), `BANG_CUA` (6/8/10/12 lá,
+  12/16/20/24 giây, xáo 1..4 lần). Ván chạy bằng ENGINE THƯỜNG (`cauHinhCua` → `mode: 'classic'` + `timeLimit` + `shuffleCount`),
+  seed theo NGÀY MÁY + số cửa (cả thế giới cùng bàn). 4 lượt/cửa: 1–2 liền, 3 và 4 chờ `CHO_MS` 30 phút sau lượt trượt trước.
+- Lưu localStorage `mm.thuThach` theo ngày; `dang` = lượt đang chơi — tắt app / bỏ ngang / ↻ giữa ván đều tính TRƯỢT (`donLuotDo`).
+- App rẽ nhánh kết ván khi `ttDang`: xu cửa GIỮ LẠI (không `addScore`, không bảng kết quả, không danh hiệu/kỷ lục), hết cảnh
+  kết ván thì về màn lộ trình `ThuThachNgay.vue`. Qua hết → nút nhận tổng ×3 (`store.addScore`, giờ vàng vẫn nhân).
+- Ô vào: `.o-tt` NGAY DƯỚI ba ô chơi ở trang chủ, chỉ khi `debug`. GA: `thu_thach_ngay` {cua, luot, ket_qua thang|thua|bo, giay},
+  `thu_thach_nhan` {xu}, `mo_chuc_nang` thu_thach_ngay, `van_bat_dau` che_do=thu_thach_ngay. Mở cho mọi người: bỏ điều kiện
+  `debug` ở `thuThachO` + `v-if` của ThuThachNgay trong App.vue, đăng ký custom dimension `cua`, `luot`.

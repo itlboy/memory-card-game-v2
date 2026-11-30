@@ -16,7 +16,7 @@ const tr = t;
  */
 // dichGoiYTuyChon: lib/goi-y-tuy-chon.ts (dùng chung với OnlineScreen)
 import { BOARD_SIZES, BOT_SPECS, CAMPAIGN_LEVELS, LEVEL_KEYS, OPTION_KEYS, OPTION_LABELS, campaignSpec, levelSpec, optionSummary } from '@mm/engine';
-import { Bot, ChartColumn, ChevronLeft, Crown, Flame, Globe, Map, Play, Target, Users, X } from 'lucide-vue-next';
+import { Bot, CalendarCheck, ChartColumn, ChevronLeft, Crown, Flame, Globe, Map, Play, Target, Users, X } from 'lucide-vue-next';
 import { dangDebug } from '@/lib/debug';
 /** Tìm Thẻ hiện trong luồng chơi khi đã mở cho mọi người, hoặc với người đang bật DEBUG (chủ dự án 26.11.2026:
  *  "chỉ có debuger mới chơi được", "ghép vào trong màn chơi luôn" — không chơi riêng ở trang Debug). */
@@ -86,6 +86,8 @@ const props = defineProps<{
   goiY?: { id: string; name: string } | null;
   chuoiNgay?: number;
   manChienDich?: number;
+  /** Ô THỬ THÁCH HÀNG NGÀY (chỉ debug — App chỉ truyền khi debug bật): cửa đang mở, số cửa, số cửa đã qua, tình trạng. */
+  thuThach?: { cua: number; soCua: number; qua: number; loai: 'choi' | 'cho' | 'xong' | 'het'; nhan: boolean } | null;
 }>();
 
 const emit = defineEmits<{
@@ -105,6 +107,8 @@ const emit = defineEmits<{
   'chinh-phuc': [string];
   /** Mở Sổ trí nhớ (thử nghiệm — viên chỉ hiện khi debug bật). */
   'so-tri-nho': [];
+  /** Mở màn Thử thách hàng ngày (chỉ debug). */
+  'thu-thach': [];
   /** Chạm mặt trời/trăng ở trang chủ — tính năng ẨN đổi sáng ↔ tối (18.10.2026). */
   'doi-nen': [];
 }>();
@@ -784,6 +788,16 @@ const ICO3D = {
           </button>
         </div>
 
+        <!-- THỬ THÁCH HÀNG NGÀY (01.12.2026, chỉ debug): ô rộng NGAY DƯỚI ba ô chơi; thanh vạch = số cửa đã qua -->
+        <button v-if="thuThach" class="o-tt thach" type="button" @click="sfx.select(); emit('thu-thach')">
+          <span class="o-tt-ic" aria-hidden="true"><CalendarCheck :size="26" :stroke-width="2.4" /></span>
+          <span class="o-tt-chu">
+            <b>{{ t('ttn.ten') }}</b>
+            <small>{{ thuThach.loai === 'xong' ? (thuThach.nhan ? t('ttn.oNhan') : t('ttn.oXong', { n: thuThach.soCua })) : thuThach.loai === 'het' ? t('ttn.oHet') : t('ttn.oPhu', { a: thuThach.cua + 1, b: thuThach.soCua }) }}</small>
+            <span class="o-tt-vach" aria-hidden="true"><i v-for="i in thuThach.soCua" :key="i" :class="{ ok: i <= thuThach.qua, hong: thuThach.loai === 'het' && i === thuThach.cua + 1 }" /></span>
+          </span>
+        </button>
+
         <!-- DẢI LỐI TẮT (11.10.2026): việc hay làm nhất, một chạm -->
         <!-- Viên Sổ trí nhớ ghi TÊN TRANG, không kèm điểm: "Trí nhớ 639" bị chê "rất tối nghĩa" (23.11.2026) -->
         <div v-if="goiY || (chuoiNgay ?? 0) > 1 || (manChienDich ?? 0) > 1" class="loi-tat">
@@ -1448,6 +1462,18 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
      trắng như mockup đã duyệt (keo.css). */
   background: var(--nhan-nen); color: var(--nhan-chu); border: var(--quat-vien, 0);
 }
+.o-tt { flex: none; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border-radius: 22px; text-align: start; min-height: 0; }
+.o-tt-ic {
+  width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; flex: none; color: #5a3a00;
+  background: #ffc93c; box-shadow: 0 4px 0 #d99a00, inset 0 2px 0 rgba(255, 255, 255, .45);
+}
+.o-tt-chu { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.o-tt-chu b { font-family: var(--font-display); font-weight: 900; font-size: 17px; line-height: 1.15; }
+.o-tt-chu small { font-size: 12px; font-weight: 600; color: var(--muted); }
+.o-tt-vach { display: flex; gap: 4px; margin-top: 5px; }
+.o-tt-vach i { width: 22px; height: 6px; border-radius: 9px; background: var(--line); }
+.o-tt-vach i.ok { background: #3fbf4a; }
+.o-tt-vach i.hong { background: #ef4b5f; }
 .ba-o { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; height: clamp(88px, 15vh, 150px); }
 .o-vuong { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px 4px; min-width: 0; }
 .o-vuong strong { font-family: var(--font-display); font-size: 15px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
