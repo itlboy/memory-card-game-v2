@@ -913,8 +913,11 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
 /* Nhãn dài (tiếng Nga "Оформление · Светлый · Тёмный") làm menu nở quá mép trái màn SE (lố 5px, do:ngon-ngu
    18.10.2026): trần bề ngang = màn trừ lề hai bên. */
 .menu { max-width: calc(100vw - 24px); }
-/* Khung chứa menu chỉ rộng bằng nút ☰ (44px): không có max-content thì menu co về min-content và cắt mất phải */
-.menu { width: max-content; }
+/* Khung chứa menu chỉ rộng bằng nút ☰ (44px): không có bề ngang riêng thì menu co về min-content và cắt mất phải.
+   BỀ NGANG CỐ ĐỊNH (30.11.2026, chủ dự án: "mở menu lần đầu chiều rộng thay đổi chút", vẫn bị sau khi nạp sẵn font): trước dùng
+   max-content — chữ/hình nào hiện muộn (font, ảnh) là menu nhích theo. Nay rộng cố định = màn trừ lề, trần 352px (đủ mọi ngôn
+   ngữ đã đo 320–430px), nội dung đổi gì khung cũng đứng yên. Trang Cài đặt vẫn khoá đúng bề ngang này (`rongMenu`). */
+.menu { width: min(352px, calc(100vw - 24px)); }
 /* Khối debug làm menu dài ra: cuộn TRONG menu, không bao giờ lòi khỏi màn */
 .menu { max-height: calc(var(--app-h, 100dvh) - 90px); overflow-y: auto; overscroll-behavior: contain; }
 .nhom, .cham-debug { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
