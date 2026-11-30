@@ -2379,3 +2379,16 @@ phòng chờ — trước đó bot đứng im từ ván thứ hai).
 - Ô vào: `.o-tt` NGAY DƯỚI ba ô chơi ở trang chủ, chỉ khi `debug`. GA: `thu_thach_ngay` {cua, luot, ket_qua thang|thua|bo, giay},
   `thu_thach_nhan` {xu}, `mo_chuc_nang` thu_thach_ngay, `van_bat_dau` che_do=thu_thach_ngay. Mở cho mọi người: bỏ điều kiện
   `debug` ở `thuThachO` + `v-if` của ThuThachNgay trong App.vue, đăng ký custom dimension `cua`, `luot`.
+
+## Trang Debug làm lại (01.12.2026, mockup duyệt https://claude.ai/artifact/272QARDH7niwF2ekab2UKg)
+Chủ dự án: 5 mục gập cũ "vẫn hơi rối", rồi "mọi nút đều dạng nhỏ, đừng cho to quá". `DebugMenu.vue`, từ trên xuống:
+phiên bản + cập nhật nóng (luôn thấy) · khay **Đang bật trên máy này** (mỗi công tắc thử là một viên, × tắt riêng; "Tắt hết" =
+Về mặc định cũ, chỉ hiện khi có gì bật) · **Mở nhanh** 4 nút thạch nhỏ (Mưa Thẻ, Chỉ số trí nhớ, Premium, **Hộp đánh giá**) ·
+5 mục gập theo VIỆC (Giả lập tài khoản · Xem thử cảnh kết ván · Giao diện thử nghiệm · Đo hiệu năng · Phiên bản chi tiết) ·
+nút đỏ Tắt chế độ debug. Mọi nút cỡ nhỏ (30–38px). Chữ `dbg.*` ở các ngôn ngữ khác tiếng Việt để tiếng Anh (trang chỉ chủ dự án dùng).
+- **Hộp đánh giá** = `thuHopDanhGia()` (lib/xin-danh-gia.ts): gọi THẲNG hộp chấm sao của hệ điều hành, bỏ qua điều kiện, KHÔNG
+  ghi `mm.danhGia`, KHÔNG gửi GA. iOS/Google vẫn tự quyết có hiện: TestFlight không bao giờ hiện, Android phải cài từ Play.
+- **BẪY `:global()` trong `<style scoped>`**: Vue biên dịch `:global(x) .y {…}` thành `x {…}` — NUỐT phần `.y`. Từng có
+  `:global(:root[data-theme='dark']) .nhom3 .n.da { color }` (SoTriNho) ra `:root[data-theme=dark]{color:#5fe0a6}` = đổi màu chữ
+  gốc cả trang khi tối. Muốn khớp tổ tiên thì viết THẲNG `:root[data-theme='dark'] .y` / `[dir='rtl'] .y` (scoped gắn attr vào
+  phần tử cuối nên vẫn đúng), hoặc đặt ở khối `<style>` không scoped như DebugMenu. Soát: `grep -nE "^:global\([^)]*\) " src/components/*.vue`.

@@ -64,6 +64,11 @@ export function boEmojiVeMacDinh(): void {
   boEmojiThu.value = null;
   try { localStorage.removeItem(KHOA_BO); } catch { /* bỏ qua */ }
 }
+/** Chọn hẳn một bộ (trang debug: hai nút chọn, 01.12.2026) và nhớ ở máy này. */
+export function datBoEmojiThu(b: BoEmoji): void {
+  boEmojiThu.value = b;
+  try { localStorage.setItem(KHOA_BO, b); } catch { /* bỏ qua */ }
+}
 /** Xoay vòng sang bộ kế tiếp và nhớ ở máy này. */
 export function doiBoEmojiThu(): void {
   const i = BO_EMOJI.indexOf(boEmojiHien());
