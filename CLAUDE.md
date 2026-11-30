@@ -497,12 +497,16 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
   theo dõi BIẾN trạng thái: screen, showRules…; MenuScreen: chế độ; OnlineScreen: tạo/vào phòng, mời,
   chép mã; emoji/nói nhanh chỉ lần đầu mỗi phiên) · `buoc_menu` {buoc, nhanh} — phễu wizard · `van_bat_dau`
   /`van_ket_thuc` (thêm `so_nguoi`, `theme`, `tuy_chon`; online `che_do: online`) · `van_bo_do` {cach,
-  tien_do %, giay} · `ket_qua_chon` {hanh_dong} · `doi_cai_dat` {muc, gia_tri}. Tên chức năng CỐ ĐỊNH —
+  tien_do %, giay} · `van_ket_thuc` thua thêm {ly_do: het_gio|het_tim|het_luot|dau_hang} (01.12.2026; chiều `ly_do` đã đăng ký từ 17.11) · `ket_qua_chon` {hanh_dong} · `doi_cai_dat` {muc, gia_tri}. Tên chức năng CỐ ĐỊNH —
   đổi là đứt số liệu cũ. Tham số mới phải đăng ký custom dimension trong GA mới lọc được — KHÔNG tính
   ngược, số liệu chỉ có từ ngày đăng ký. Đã đăng ký 14.11.2026 (Admin → Định nghĩa tuỳ chỉnh): phạm vi
   sự kiện buoc cach che_do chuc_nang danh_hieu gia_tri hanh_dong hoan_hao ket_qua man muc nhanh sao
   so_nguoi so_the theme tuy_chon; phạm vi người dùng nen_tang ban_web; chỉ số giay_choi (giay, Giây)
   và tien_do. Thêm tham số mới thì đăng ký luôn trong cùng lần sửa.
+- **CHIẾN DỊCH: `NOI_THEO_SO_DO` ghi đè `DO_MAN`** (campaign.ts, 01.12.2026): mô phỏng hứa ~90%/lượt màn một luật, người thật
+  chỉ 31–40% ở màn 5/10/12 (Xáo, Mạng bàn 12–16 thẻ) → nới giờ/tim/xáo bằng bảng riêng theo số GA. Sinh lại DO_MAN
+  KHÔNG xoá bảng này; chỉnh độ khó theo người thật thì sửa ở đó, ghi nguồn số. Đọc số: GA `van_ket_thuc`/`van_bo_do`
+  lọc `che_do=chien_dich` theo `man` (+ `ly_do`).
 - **SỰ KIỆN ĐỂ TÌM VÌ SAO NGƯỜI MỚI BỎ ĐI (17.11.2026, chủ dự án duyệt 9 mục)** — số GA 28 ngày: ~1/3 người
   mới không chơi ván nào, ~18% quay lại. `tai_xong` {man_hinh, lan_dau, ms_toi_menu} (App.vue onMounted, hai
   rAF) · `van_bat_dau` ván ĐẦU phiên thêm {van_dau_phien, ms_tu_mo, lan_dau} (`thamSoVanDau`) · `loi_js` {noi:

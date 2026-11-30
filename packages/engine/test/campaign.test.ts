@@ -159,6 +159,13 @@ describe('Campaign (SP-03)', () => {
     expect(s.stars).toBe(3);
   });
 
+  it('màn 5, 10, 12 nới theo số đo người thật (01.12.2026)', () => {
+    const pick = (id: number) => { const l = campaignSpec(id); return [l.timeLimit, l.lives, l.shuffleCount]; };
+    expect(pick(5)).toEqual([45, null, 2]);
+    expect(pick(10)).toEqual([55, 5, 0]);
+    expect(pick(12)).toEqual([50, 6, 3]);
+  });
+
   it('màn không tồn tại thì báo lỗi', () => {
     expect(() => campaignSpec(0)).toThrow();
     expect(() => campaignSpec(CAMPAIGN_LEVELS + 1)).toThrow();

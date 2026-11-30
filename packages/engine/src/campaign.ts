@@ -362,6 +362,19 @@ const DO_MAN: readonly (readonly [number, number | null, number, number])[] = [
  * Màn Chiến dịch: cỡ bàn + luật từ MAN_PHANG, con số từ DO_MAN. Bàn 4 thẻ (2 cặp) không
  * bao giờ có luật thẻ đặc biệt — buildDeck cần ≥3 cặp (bảng LUAT_THEO_CO đã tránh; test canh).
  */
+/**
+ * NỚI THEO SỐ ĐO NGƯỜI THẬT — ghi đè DO_MAN (bảng sinh bằng mô phỏng), để sinh lại bảng
+ * không xoá mất. 01.12.2026, chủ dự án duyệt mockup: GA 15–30.11 cho thấy chặng Nhập môn
+ * rơi người ở ba màn Xáo/Mạng — màn 5 thắng 39%/lượt (13/62 người chưa qua), màn 10 40%
+ * (7/31), màn 12 31% (7/25). Mô phỏng hứa ~90% (một luật) / ~70% (trùm) — người thật kém xa.
+ * Đích: màn thường ~70%/lượt, màn 12 là cửa ải 50–60%. Đo lại 1–2 ngày rồi chỉnh tiếp.
+ */
+const NOI_THEO_SO_DO: Readonly<Record<number, { gio?: number; tim?: number; xao?: number }>> = {
+  5: { gio: 45, xao: 2 },             // 12 thẻ · xao: 30 giây, 3 lần xáo
+  10: { gio: 55, tim: 5 },            // 16 thẻ · mang: 40 giây, 3 tim
+  12: { gio: 50, tim: 6, xao: 3 }     // 16 thẻ · xao+mang: 35 giây, 4 tim, 4 lần xáo
+};
+
 export function campaignSpec(id: number): Level {
   if (!Number.isInteger(id) || id < 1 || id > CAMPAIGN_LEVELS) {
     throw new Error(`Màn ${id} không tồn tại`);
@@ -369,7 +382,10 @@ export function campaignSpec(id: number): Level {
   const { bang, cacLuat } = MAN_PHANG[id - 1]!;
   const b = BOARDS[bang]!;
   const pairs = (b.cols * b.rows) / 2;
-  const [timeLimit, lives, s2, s3] = DO_MAN[id - 1] ?? [Math.ceil(b.gio * 1.8), null, b.sao[0], b.sao[1]];
+  const [gioDo, timDo, s2, s3] = DO_MAN[id - 1] ?? [Math.ceil(b.gio * 1.8), null, b.sao[0], b.sao[1]];
+  const noi = NOI_THEO_SO_DO[id];
+  const timeLimit = noi?.gio ?? gioDo;
+  const lives = noi?.tim ?? timDo;
   const luat: LuatMan = cacLuat.length === 0 ? 'tron' : cacLuat.length === 1 ? cacLuat[0]! : 'trum';
   return {
     id, cols: b.cols, rows: b.rows, pairs, timeLimit,
@@ -377,7 +393,7 @@ export function campaignSpec(id: number): Level {
     starMisses: [s2, s3],
     luat, cacLuat,
     lives: cacLuat.includes('mang') ? lives : null,
-    shuffleCount: cacLuat.includes('xao') ? soLanXao(pairs) : 0,
+    shuffleCount: cacLuat.includes('xao') ? (noi?.xao ?? soLanXao(pairs)) : 0,
     peekMs: cacLuat.includes('xemTruoc') ? giayXemTruoc(pairs) * 1000 : 0
   };
 }

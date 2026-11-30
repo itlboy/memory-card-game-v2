@@ -1266,7 +1266,9 @@ watch(session.summary, (s) => {
   suKien('van_ket_thuc', {
     che_do: kieuVan(), ket_qua: session.loaiKetCuc.value, so_the: game.cards.length,
     man: game.config.mode === 'campaign' ? (levelId.value ?? undefined) : undefined,
-    sao: s.stars, hoan_hao: !!s.hoanHao, giay: s.seconds
+    sao: s.stars, hoan_hao: !!s.hoanHao, giay: s.seconds,
+    // 01.12.2026: thua vì đâu (het_gio | het_tim | het_luot | dau_hang) — chỉnh độ khó Chiến dịch theo đúng thứ gắt
+    ly_do: s.status === 'lost' ? ({ timeout: 'het_gio', 'no-lives': 'het_tim', 'no-moves': 'het_luot', forfeit: 'dau_hang' } as const)[s.reason as 'timeout'] : undefined
   });
   if (!game.isMultiplayer) {
     const id = levelId.value ?? level.value;
