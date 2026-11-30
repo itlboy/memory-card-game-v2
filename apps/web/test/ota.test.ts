@@ -66,8 +66,11 @@ describe('cập nhật nóng', () => {
     const phu = document.querySelector('.man-cap-nhat');
     expect(phu?.classList.contains('xong')).toBe(true);
     expect(phu?.querySelector('.mcn-chu')?.textContent).toBe('Cập nhật xong!');
-    expect(phu?.querySelector('.mcn-pct')?.textContent).toBe('Bản moi');
+    expect(phu?.querySelector('.mcn-pct')?.textContent, 'không ghi số bản (30.11.2026)').toBe('');
     expect(phu?.querySelector('.mcn-xong')).not.toBeNull();
+    // Làn lá bài bay (1.11, mockup duyệt): mây → 4 lá → điện thoại, ✓ nằm giữa làn
+    expect(phu?.querySelectorAll('.mcn-lan .mcn-la')).toHaveLength(4);
+    expect(phu?.querySelector('.mcn-lan .mcn-xong')).not.toBeNull();
     expect(document.querySelector('.bcn-so'), 'không còn đếm 3·2·1').toBeNull();
   });
 

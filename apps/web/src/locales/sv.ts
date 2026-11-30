@@ -478,7 +478,6 @@ const sv: TuDien = {
   'chung.capNhatXong': 'Uppdaterat!',
   'chung.daCapNhatBan': 'Uppdaterad till version {v}',
   'chung.banSo': 'Version {v}',
-  'chung.quaCapNhat': 'Uppdateringsgåva · Version {v}',
   'tb.kiemCapNhat': "Sök efter uppdateringar",
   'tb.dangKiem': "Kontrollerar",
   'tb.moiNhat': "Senaste versionen",

@@ -479,7 +479,6 @@ const zhTW: TuDien = {
   'chung.capNhatXong': '更新完成！',
   'chung.daCapNhatBan': '已更新到版本 {v}',
   'chung.banSo': '版本 {v}',
-  'chung.quaCapNhat': '更新禮物 · 版本 {v}',
   'tb.kiemCapNhat': "檢查更新",
   'tb.dangKiem': "正在檢查",
   'tb.moiNhat': "已是最新",

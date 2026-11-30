@@ -478,7 +478,6 @@ const ur: TuDien = {
   'chung.capNhatXong': 'اپڈیٹ مکمل!',
   'chung.daCapNhatBan': 'ورژن {v} پر اپڈیٹ ہو گیا',
   'chung.banSo': 'ورژن {v}',
-  'chung.quaCapNhat': 'اپڈیٹ کا تحفہ · ورژن \u2066{v}\u2069',
   'tb.kiemCapNhat': "اپڈیٹ چیک کریں",
   'tb.dangKiem': "جانچ ہو رہی ہے",
   'tb.moiNhat': "تازہ ترین",

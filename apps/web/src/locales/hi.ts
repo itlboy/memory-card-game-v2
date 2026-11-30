@@ -476,7 +476,6 @@ const hi: TuDien = {
   'chung.capNhatXong': "अपडेट पूरा!",
   'chung.daCapNhatBan': "वर्ज़न {v} पर अपडेट हुआ",
   'chung.banSo': "वर्ज़न {v}",
-  'chung.quaCapNhat': 'अपडेट का तोहफ़ा · वर्ज़न {v}',
   'tb.kiemCapNhat': "अपडेट जाँचें",
   'tb.dangKiem': "जाँच रहे हैं",
   'tb.moiNhat': "नवीनतम",

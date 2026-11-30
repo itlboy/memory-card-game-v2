@@ -4,7 +4,6 @@ import { t, napTuDien, ngonNgu } from './i18n';
 import { sfx } from './audio';
 import { suKien } from './phan-tich';
 import { loaiTrang, nhoTrang } from './appUrl';
-import { store } from './storage';
 
 /**
  * CẬP NHẬT NÓNG (OTA) — app gói nhận bản web mới KHÔNG cần qua duyệt store
@@ -197,16 +196,16 @@ export const XONG_MS = 1500;
 let xongMs = XONG_MS;
 /** Chỉ cho test: rút thời gian giữ màn "Cập nhật xong" (đồng hồ giả của test khác không chờ được). */
 export function datXongMs(ms: number): void { xongMs = ms; }
-async function baoXong(banId = trangThaiOta.value.id ?? ''): Promise<void> {
+async function baoXong(): Promise<void> {
   const el = document.querySelector<HTMLElement>('.man-cap-nhat');
   if (!el) return;
   const it = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cho = (ms: number): Promise<void> | void => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : undefined);
   el.classList.add('xanh');
   await cho(it ? 0 : Math.min(250, xongMs));
-  const ban = banId.split('-')[0];
+  // Không ghi số bản (chủ dự án 30.11.2026: "bỏ thông tin bản bao nhiêu") — dòng % để trống, ô giữ nguyên cao
   el.querySelector('.mcn-chu')!.textContent = t('chung.capNhatXong');
-  el.querySelector('.mcn-pct')!.textContent = ban ? t('chung.banSo', { v: ban }) : '';
+  el.querySelector('.mcn-pct')!.textContent = '';
   el.classList.add('xong');
   sfx.star(3);
   await cho(it ? Math.min(700, xongMs) : xongMs - Math.min(250, xongMs));
@@ -274,66 +273,10 @@ export function baoVuaCapNhat(): void {
   let vua: { cach?: string; id?: string } | null = null, truoc: string | null = null;
   try { vua = JSON.parse(localStorage.getItem(VUA_AP_KEY) ?? 'null'); localStorage.removeItem(VUA_AP_KEY); } catch { vua = null; }
   try { truoc = localStorage.getItem(DA_CHAY_KEY); localStorage.setItem(DA_CHAY_KEY, __OTA_ID__); } catch { truoc = null; }
-  if (vua?.id === __OTA_ID__ && vua.cach === 'phu') { void noiTiepPhu().then(() => thuongCapNhat(banCua(__OTA_ID__))); return; }
-  if ((truoc !== null && truoc !== __OTA_ID__) || vua?.id === __OTA_ID__) khiHien(() => { void baoDaCapNhat().then(() => thuongCapNhat(banCua(__OTA_ID__))); });
+  if (vua?.id === __OTA_ID__ && vua.cach === 'phu') { void noiTiepPhu(); return; }
+  if ((truoc !== null && truoc !== __OTA_ID__) || vua?.id === __OTA_ID__) khiHien(baoDaCapNhat);
 }
 
-/*
- * QUÀ CẬP NHẬT (1.11, 30.11.2026, mockup duyệt https://claude.ai/artifact/NYMXuU3mzo2iefmuqAama8; chủ dự án: "bản nào cũng
- * thưởng"): cập nhật xong (OTA hoặc bản store mới) → nhận xu = hai số đầu của bản ghép lại: 1.10.x → 110, 1.11.x → 111.
- * Mỗi BẢN (x.y.z) một lần — sổ `mm.quaCapNhat`; lần cài đầu (chưa từng chạy bản nào) không có quà. Xu cộng thẳng
- * (không nhân Giờ vàng). Hộp "Quà cập nhật · Bản x.y.z  +N" nảy giữa màn, xu bay vào ô xu ở thanh trên.
- */
-const QUA_KEY = 'mm.quaCapNhat';
-export const banCua = (otaId: string): string => otaId.split('-')[0] ?? '';
-/** 1.11.0 → 111 · 1.9.66 → 109 · 2.0.1 → 200. Không đọc được → 0 (không thưởng). */
-export function xuCuaBan(ban: string): number {
-  const [a, b] = ban.split('.').map(Number);
-  return Number.isInteger(a) && Number.isInteger(b) && /^\d+\.\d+\.\d+$/.test(ban) ? a! * 100 + b! : 0;
-}
-export function thuongCapNhat(ban: string, nhanh = false): number {
-  const n = xuCuaBan(ban);
-  if (!n || typeof document === 'undefined') return 0;
-  let da: string[] = [];
-  try { da = JSON.parse(localStorage.getItem(QUA_KEY) ?? '[]') as string[]; } catch { da = []; }
-  if (!Array.isArray(da)) da = [];
-  if (da.includes(ban)) return 0;
-  try { localStorage.setItem(QUA_KEY, JSON.stringify([...da, ban].slice(-50))); } catch { return 0; }   // không ghi được sổ → không phát (tránh nhận lặp)
-  let daCong = false;
-  const cong = (): void => {
-    if (daCong) return;
-    daCong = true;
-    store.addScore(n, false);
-    suKien('qua_cap_nhat', { ban, xu: n });
-  };
-  const it = nhanh || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const hop = document.createElement('div');
-  hop.className = 'qua-cap-nhat';
-  hop.setAttribute('role', 'status');
-  hop.innerHTML = '<small></small><strong><i class="qcn-xu" aria-hidden="true"></i><span></span></strong>';
-  hop.querySelector('small')!.textContent = t('chung.quaCapNhat', { v: ban });
-  hop.querySelector('strong span')!.textContent = `+${n}`;
-  document.body.appendChild(hop);
-  if (it) { cong(); setTimeout(() => hop.remove(), 1800); return n; }
-  setTimeout(() => {
-    const dich = document.querySelector<HTMLElement>('.xu-wrap .total');
-    const tu = hop.querySelector<HTMLElement>('.qcn-xu')?.getBoundingClientRect();
-    const den = dich?.getBoundingClientRect();
-    if (!tu || !den || den.width === 0) { cong(); return; }
-    for (let i = 0; i < 6; i++) {
-      const c = document.createElement('i');
-      c.className = 'qcn-bay';
-      c.style.left = `${tu.left + tu.width / 2 - 9}px`; c.style.top = `${tu.top + tu.height / 2 - 9}px`;
-      document.body.appendChild(c);
-      setTimeout(() => { c.style.left = `${den.left + 14}px`; c.style.top = `${den.top + den.height / 2 - 9}px`; c.style.opacity = '0'; }, 40 + i * 70);
-      setTimeout(() => c.remove(), 1000 + i * 70);
-    }
-    setTimeout(cong, 800);
-  }, 900);
-  setTimeout(cong, 2400);                // lưới an toàn: ô xu không có / hiệu ứng hỏng vẫn được cộng
-  setTimeout(() => hop.remove(), 2600);
-  return n;
-}
 function khiHien(f: () => void): void {
   if (document.visibilityState === 'visible') { f(); return; }
   const nghe = (): void => { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', nghe); f(); } };
@@ -344,7 +287,7 @@ async function noiTiepPhu(): Promise<void> {
   await napTuDien(ngonNgu.value).catch(() => undefined);
   document.querySelector('.man-cap-nhat .mcn-chu')!.textContent = t('chung.dangCapNhat');
   hienManPhu(100, true);
-  await baoXong(__OTA_ID__);
+  await baoXong();
   anManPhu();
 }
 async function baoDaCapNhat(): Promise<void> {

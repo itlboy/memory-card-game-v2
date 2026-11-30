@@ -501,7 +501,6 @@ const uk: TuDien = {
   'chung.capNhatXong': 'Оновлення готове!',
   'chung.daCapNhatBan': 'Оновлено до версії {v}',
   'chung.banSo': 'Версія {v}',
-  'chung.quaCapNhat': 'Подарунок за оновлення · Версія {v}',
   'tb.kiemCapNhat': "Перевірити оновлення",
   'tb.dangKiem': "Перевірка",
   'tb.moiNhat': "Остання версія",

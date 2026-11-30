@@ -510,7 +510,6 @@ const ar: TuDien = {
   'chung.capNhatXong': 'اكتمل التحديث!',
   'chung.daCapNhatBan': 'تم التحديث إلى الإصدار {v}',
   'chung.banSo': 'الإصدار {v}',
-  'chung.quaCapNhat': 'هدية التحديث · الإصدار \u2066{v}\u2069',
   'tb.kiemCapNhat': "البحث عن تحديثات",
   'tb.dangKiem': "جارٍ التحقق",
   'tb.moiNhat': "محدَّث",

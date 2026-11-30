@@ -499,15 +499,3 @@ button {
   --font-body: 'Noto Naskh Arabic', 'Geeza Pro', 'Damascus', 'Segoe UI', system-ui, sans-serif;
   --font-display: 'Noto Naskh Arabic', 'Geeza Pro', 'Damascus', 'Segoe UI', system-ui, sans-serif;
 }
-
-/* QUÀ CẬP NHẬT (1.11, lib/ota.ts `thuongCapNhat`, mockup duyệt 30.11.2026): hộp nảy giữa màn + xu bay vào ô xu */
-.qua-cap-nhat {
-  position: fixed; z-index: 9001; left: 50%; top: 42%; translate: -50% -50%; display: grid; justify-items: center; gap: 4px;
-  padding: 14px 22px; border-radius: 20px; background: var(--panel-solid); color: var(--fg); box-shadow: var(--elev-3, 0 14px 30px rgba(0, 0, 0, .3));
-  white-space: nowrap; pointer-events: none; animation: mcn-bat .45s cubic-bezier(.3, 1.6, .5, 1) both;
-}
-.qua-cap-nhat small { font: 700 13px/1.3 var(--font-body); opacity: .75; }
-.qua-cap-nhat strong { display: flex; align-items: center; gap: 8px; font: 900 30px/1.1 var(--font-display); color: #e8a200; font-variant-numeric: tabular-nums; }
-.qcn-xu, .qcn-bay { display: block; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe680, #f5b301 60%, #c98a00); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .15); }
-.qcn-xu { width: 28px; height: 28px; }
-.qcn-bay { position: fixed; z-index: 9002; pointer-events: none; transition: left .7s cubic-bezier(.5, 0, .3, 1), top .7s cubic-bezier(.6, -.3, .4, 1), opacity .2s .62s; }

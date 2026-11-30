@@ -476,7 +476,6 @@ const ja: TuDien = {
   'chung.capNhatXong': 'アップデート完了！',
   'chung.daCapNhatBan': 'バージョン {v} に更新しました',
   'chung.banSo': 'バージョン {v}',
-  'chung.quaCapNhat': 'アップデートのプレゼント · バージョン {v}',
   'tb.kiemCapNhat': "アップデートを確認",
   'tb.dangKiem': "確認中",
   'tb.moiNhat': "最新です",

@@ -490,7 +490,6 @@ const he: TuDien = {
   'chung.capNhatXong': 'העדכון הושלם!',
   'chung.daCapNhatBan': 'עודכן לגרסה {v}',
   'chung.banSo': 'גרסה {v}',
-  'chung.quaCapNhat': 'מתנת עדכון · גרסה \u2066{v}\u2069',
   'tb.kiemCapNhat': 'בדיקת עדכונים',
   'tb.dangKiem': 'בבדיקה',
   'tb.moiNhat': 'מעודכן',

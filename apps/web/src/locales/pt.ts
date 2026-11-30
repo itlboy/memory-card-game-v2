@@ -477,7 +477,6 @@ const pt: TuDien = {
   'chung.capNhatXong': 'Atualização concluída!',
   'chung.daCapNhatBan': 'Atualizado para a versão {v}',
   'chung.banSo': 'Versão {v}',
-  'chung.quaCapNhat': 'Presente da atualização · Versão {v}',
   'tb.kiemCapNhat': "Verificar atualizações",
   'tb.dangKiem': "Verificando",
   'tb.moiNhat': "Atualizado",
