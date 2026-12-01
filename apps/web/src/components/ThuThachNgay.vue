@@ -7,16 +7,17 @@
  * Debug: nút ↺ cạnh tiêu đề chơi lại hôm nay từ cửa 1 (dùng `laiThuThach()` của App, chuỗi ngày không đổi).
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue';
-import { Check, Crown, Heart, Lock, Play, RotateCcw, Share2, Timer, X } from 'lucide-vue-next';
-import { t, td } from '@/lib/i18n';
+import { Check, Coins, Crown, Heart, Lock, Play, RotateCcw, Share2, Timer, X } from 'lucide-vue-next';
+import { bcp, t, td } from '@/lib/i18n';
 import { bayGio } from '@/lib/gio-may-chu';
 import { num } from '@/lib/format';
 import { SITE_URL } from '@/lib/native';
 import { chiaSeChu } from '@/lib/anh-ket-qua';
 import DongXu from './DongXu.vue';
 import IconLuat from './IconLuat.vue';
+import DauDebug from './DauDebug.vue';
 import {
-  EMOJI_LUAT, LUOT_LIEN, LUOT_TOI_DA, SO_CUA, VAI, cacCua, cacLuatNgay, chuChiaSe, conToiMai, dinhDangCho, heSoThuong,
+  EMOJI_LUAT, GIA_BO_CHO, LUOT_LIEN, heSoLuot, thieuXuBoCho, LUOT_TOI_DA, SO_CUA, VAI, cacCua, cacLuatNgay, chuChiaSe, conToiMai, dinhDangCho, heSoThuong,
   gioCua, luatCua, luatNgay, ngayMai, nhanDuoc, oKetQua, soThuThach, thuongCuoi, timCua, tinhTrang, tongXu,
   type LuatNgay, type TrangThaiTT
 } from '@/lib/thu-thach-ngay';
@@ -33,8 +34,10 @@ const props = defineProps<{
   mocVua?: { n: number; x: number } | null;
   /** Debug bật — hiện nút ↺ chơi lại hôm nay. */
   debug?: boolean;
+  /** Xu đang có — nút bỏ chờ (GIA_BO_CHO). */
+  xu?: number;
 }>();
-const emit = defineEmits<{ close: []; vao: []; nhan: []; 'da-xem': []; lai: [] }>();
+const emit = defineEmits<{ close: []; vao: []; nhan: []; 'da-xem': []; lai: []; 'bo-cho': [] }>();
 
 const bay = ref(bayGio());
 let hen: ReturnType<typeof setInterval> | undefined;
@@ -65,7 +68,36 @@ const moTaNgan = computed(() => {
   return t('ttn.ngan.trum', { a: tenLuat(a!), b: tenLuat(b!) });
 });
 const huyHieu = (i: number): readonly LuatNgay[] => luatCua(i, s.value.ngay).filter((l) => l !== 'thep');
-const tim = (i: number): number | null => timCua(i, s.value.ngay, bac.value);
+/**
+ * THANG LƯỢT (01.12.2026): mỗi cửa 4 lượt, lượt 1 khó nhất. Cửa đang mở hiện giờ + tim của LƯỢT KẾ TIẾP; cửa đã qua hiện
+ * lượt đã qua; cửa khoá hiện lượt 1.
+ */
+function luotHien(i: number): number {
+  if (i < s.value.cua) return Math.max(0, (s.value.luotQua[i] ?? 1) - 1);
+  if (i === s.value.cua) return Math.min(LUOT_TOI_DA - 1, s.value.thua.length);
+  return 0;
+}
+const tim = (i: number): number | null => timCua(i, s.value.ngay, bac.value, luotHien(i));
+const gio = (i: number): number => gioCua(i, s.value.ngay, bac.value, luotHien(i));
+/** "Lượt 2: +12 giây, +1 tim" — lượt kế tiếp ở cửa đang mở dễ hơn lượt vừa trượt bao nhiêu. */
+const deHon = computed(() => {
+  const i = s.value.cua, l = s.value.thua.length;
+  if (l <= 0 || l >= LUOT_TOI_DA || s.value.het) return '';
+  const g = gioCua(i, s.value.ngay, bac.value, l) - gioCua(i, s.value.ngay, bac.value, l - 1);
+  const ta = timCua(i, s.value.ngay, bac.value, l), tb = timCua(i, s.value.ngay, bac.value, l - 1);
+  const phan: string[] = [];
+  if (g > 0) phan.push(t('ttn.themGiay', { n: g }));
+  if (ta === null && tb !== null) phan.push(t('ttn.khongDemTim'));
+  else if (ta !== null && tb !== null && ta > tb) phan.push(t('ttn.themTim', { n: ta - tb }));
+  return t('ttn.luotDeHon', { l: l + 1, ds: phan.length ? phan.join(', ') : t('ttn.itXao') });
+});
+/** Gợi ý dưới nút chính: lượt đang tới + hệ số thưởng của lượt. */
+const goiYLuot = computed(() => {
+  const x = tt.value;
+  if (x.loai !== 'choi' && x.loai !== 'cho') return '';
+  return x.luot === 1 ? t('ttn.luot1Kho') : t('ttn.luotThuong', { l: x.luot, h: heSoLuot(x.luot - 1).toLocaleString(bcp()) });
+});
+const thieuXu = computed(() => thieuXuBoCho(props.xu ?? 0));
 /** "2 và 4" — số cửa (1-based) nối bằng "và" của ngôn ngữ. */
 function noiCua(cua: number[]): string {
   const n = cua.map((c) => String(c + 1));
@@ -88,7 +120,7 @@ function loaiCua(i: number): Loai {
 }
 function dongPhu(i: number): string {
   const c = ds.value[i]!;
-  const phan = [t('ttn.la', { n: c.the }), i === 0 ? t('ttn.banTron') : t('ttn.giay', { n: gioCua(i, s.value.ngay, bac.value) })];
+  const phan = [t('ttn.la', { n: c.the }), t('ttn.giay', { n: gio(i) })];
   const l = loaiCua(i);
   if (l === 'xong') phan.push(t('ttn.qua1', { n: s.value.luotQua[i] ?? 1 }));
   else if (l === 'dang' || l === 'cho') phan.push(t('ttn.luot', { n: `${s.value.thua.length + 1}/${LUOT_TOI_DA}` }));
@@ -153,7 +185,7 @@ async function khoe(): Promise<void> {
             <span v-if="chuoi" class="lua" :aria-label="t('ttn.chuoi', { n: chuoi })"><IconLuat luat="lua" :co="18" />{{ chuoi }}</span>
           </span>
         </div>
-        <button v-if="debug" class="btn nut-dbg" type="button" :aria-label="t('dbg.laiThuThach')" :title="t('dbg.laiThuThach')" @click="emit('lai')"><RotateCcw :size="16" :stroke-width="2.6" /></button>
+        <button v-if="debug" class="btn nut-dbg co-dau-debug" type="button" :aria-label="t('dbg.laiThuThach')" :title="t('dbg.laiThuThach')" @click="emit('lai')"><RotateCcw :size="16" :stroke-width="2.6" /><DauDebug /></button>
         <button class="btn ttn-dong" type="button" :aria-label="t('dhd.dong')" @click="emit('close')"><X :size="20" /></button>
       </header>
 
@@ -193,7 +225,11 @@ async function khoe(): Promise<void> {
             {{ nutChinh.chu }}
           </button>
         </div>
-        <p class="ghi" role="status">{{ bao || (xongHet || tt.loai === 'het' ? maiLuat : t('ttn.ghiLien')) }}</p>
+        <!-- bỏ chờ bằng xu: hàng riêng dưới nút đếm ngược (không che đồng hồ, không chật ở 360px) -->
+        <template v-if="tt.loai === 'cho'"><button class="nut-to thach bo-cho" :class="thieuXu > 0 ? 'tat' : 'th-vang'" type="button" :disabled="thieuXu > 0" @click="emit('bo-cho')">
+            <Coins :size="18" aria-hidden="true" />{{ t('ttn.boCho', { n: num(GIA_BO_CHO) }) }}
+          </button></template>
+        <p class="ghi" role="status">{{ bao || (xongHet || tt.loai === 'het' ? maiLuat : tt.loai === 'cho' && thieuXu > 0 ? t('ttn.thieuXu', { n: num(thieuXu) }) : goiYLuot || t('ttn.ghiLien')) }}</p>
       </div>
 
       <!-- TẤM: giới thiệu luật · trượt · hết lượt · qua cửa · hoàn thành -->
@@ -220,6 +256,7 @@ async function khoe(): Promise<void> {
               <div class="dem">{{ choCon }}</div>
             </template>
             <p v-else>{{ t('ttn.conLuotNgay', { n: conLuot }) }}</p>
+            <p v-if="deHon" class="de-hon">{{ deHon }}</p>
             <div class="luot giua" aria-hidden="true">
               <span v-for="k in LUOT_TOI_DA" :key="k" :class="k <= s.thua.length ? 'da' : k > LUOT_LIEN ? 'gio' : ''" />
             </div>
@@ -227,11 +264,16 @@ async function khoe(): Promise<void> {
               <button class="nut-to thach th-troi" type="button" @click="anTam = true">{{ t('ttn.veLoTrinh') }}</button>
               <button v-if="!choCon" class="nut-to thach th-xanh" type="button" @click="emit('vao')">{{ t('ttn.choiLai') }}</button>
             </div>
+            <template v-if="choCon"><button class="nut-to thach bo-cho" :class="thieuXu > 0 ? 'tat' : 'th-vang'" type="button" :disabled="thieuXu > 0" @click="emit('bo-cho')">
+            <Coins :size="18" aria-hidden="true" />{{ t('ttn.boCho', { n: num(GIA_BO_CHO) }) }}
+          </button></template>
+            <p v-if="choCon && thieuXu > 0" class="ghi">{{ t('ttn.thieuXu', { n: num(thieuXu) }) }}</p>
           </template>
           <template v-else-if="tam === 'qua'">
             <div class="bieu xanh" aria-hidden="true"><Check :size="30" :stroke-width="3.2" /></div>
             <h3>{{ t('ttn.quaTieuDe', { n: s.cua }) }}</h3>
             <p>{{ t('ttn.quaThan', { x: num(xuVua ?? 0), h: heSoThuong(s) }) }}</p>
+            <p class="de-hon">{{ t('ttn.quaLuot', { l: s.luotQua[s.luotQua.length - 1] ?? 1, h: heSoLuot((s.luotQua[s.luotQua.length - 1] ?? 1) - 1).toLocaleString(bcp()) }) }}</p>
             <p v-if="mocVua" class="moc"><IconLuat luat="lua" :co="22" />{{ t('ttn.mocChuoi', { n: mocVua.n, x: num(mocVua.x) }) }}</p>
             <div class="hai">
               <button class="nut-to thach th-troi" type="button" @click="anTam = true">{{ t('ttn.veLoTrinh') }}</button>
@@ -402,4 +444,8 @@ async function khoe(): Promise<void> {
 .tong .cu { color: var(--muted); font-size: 14px; }
 .tong .moi { font-family: var(--font-display); font-weight: 900; font-size: 28px; display: flex; align-items: center; gap: 6px; }
 .hop .ghi { margin-top: 10px; }
+/* lượt sau dễ hơn bao nhiêu / qua ở lượt mấy — chữ nhấn, không phải hộp riêng */
+.bo-cho { font-size: 15px; padding: 9px 12px; }
+.hop .bo-cho { margin-top: 10px; }
+.hop p.de-hon { color: var(--fg); font-weight: 800; }
 </style>

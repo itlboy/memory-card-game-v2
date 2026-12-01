@@ -28,6 +28,7 @@ import { GIA_TAM, NGAY_DUNG_THU, NGAY_TANG, huyHieu, conDungThu, conQuaTang, cua
 import { canh, canhNgauNhien } from '@/lib/canh';
 import { SITE_URL, nenApp } from '@/lib/native';
 import { tn } from '@/lib/nen-fb';
+import DauDebug from './DauDebug.vue';
 
 /** `nhacHien`: chữ hiện ở dòng cài đặt "Nhạc nền" (Tắt · Ngẫu nhiên · tên bài) — trạng thái nhạc nằm ở App.vue. */
 /** `nhacDang`: bài đang phát ở trang chủ (null = nhạc tắt) — nghe thử ở slide Nhạc xong thì trả lại đúng bài này. */
@@ -300,7 +301,7 @@ function huy(): void { huyGoiThu(); buoc.value = 'chon'; bao.value = ''; }
           <!-- "Quản lý gói" CHỈ khi gói mua qua cửa hàng THẬT (chủ dự án 26.11.2026: "quản lý gói chưa có thì nên tắt đi") -->
           <a v-if="cuaHangThat && daMuaPremium && goiDangCo && !goiDangCo.tang && !goiDangCo.vinhVien" :href="LINK_QUAN_LY" target="_blank" rel="noopener">{{ t('pm.quanLy') }}</a>
           <button v-if="!daMuaPremium && !conQuaTang && coMua" data-phang type="button" :disabled="buoc === 'dang'" @click="khoiPhuc">{{ t('pm.khoiPhuc') }}</button>
-          <button v-if="daMuaPremium && !cuaHangThat && dangDebug" data-phang type="button" @click="huy">{{ t('pm.tat') }}</button>
+          <button v-if="daMuaPremium && !cuaHangThat && dangDebug" data-phang class="co-dau-debug" type="button" @click="huy">{{ t('pm.tat') }}<DauDebug /></button>
           <a :href="LINK_DIEU_KHOAN" target="_blank" rel="noopener">{{ t('pm.dieuKhoan') }}</a>
           <a :href="LINK_RIENG_TU" target="_blank" rel="noopener">{{ t('pm.riengTu') }}</a>
         </nav>

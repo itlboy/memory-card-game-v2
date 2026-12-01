@@ -88,6 +88,9 @@ const BANG = [
   ['ttn_luot', 'Thử thách: lượt theo cửa', ['customEvent:cua', 'customEvent:luot', 'customEvent:ket_qua'], ['eventCount', 'totalUsers'], suKienLa('thu_thach_ngay')],
   // Luật của ngày (01.12.2026): luật nào khó/dễ — bảng riêng để khi chưa đăng ký dimension `luat` thì chỉ bảng này báo lỗi
   ['ttn_luat', 'Thử thách: kết quả theo luật × cửa', ['customEvent:luat', 'customEvent:cua', 'customEvent:ket_qua'], ['eventCount', 'totalUsers'], suKienLa('thu_thach_ngay')],
+  // Chờ lượt (01.12.2026): 'cho' bắt đầu chờ · 'bo_cho' trả xu · 'quay_lai' chờ xong rồi vào chơi → % quay lại sau chờ
+  // = quay_lai / cho (chủ dự án rút còn 15 phút hoặc bỏ chờ nếu < ~30%)
+  ['ttn_cho', 'Thử thách: chờ lượt / bỏ chờ / quay lại', ['customEvent:cua', 'customEvent:luot', 'customEvent:cach'], ['eventCount', 'totalUsers'], suKienLa('thu_thach_cho')],
   ['ket_qua', 'Bấm gì sau khi xong ván', ['customEvent:hanh_dong'], ['eventCount', 'totalUsers'], suKienLa('ket_qua_chon')],
   ['cai_dat', 'Đổi cài đặt', ['customEvent:muc', 'customEvent:gia_tri'], ['eventCount', 'totalUsers'], suKienLa('doi_cai_dat')]
 ];

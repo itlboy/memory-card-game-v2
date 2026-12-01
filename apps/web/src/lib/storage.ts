@@ -90,6 +90,9 @@ interface Save {
   /** Chiến dịch TÌM THẺ (lib/chien-dich-tim.ts, 28.11.2026): tiến độ theo số màn — riêng với `levels` để không lẫn thang Lật cặp. */
   timCD?: Record<string, LevelProgress>;
   totalScore?: number;
+  /** Tổng xu đã TIÊU trên máy này (bỏ chờ Thử thách…). Server giữ GREATEST(total_score) nên không biết chuyện tiêu —
+   *  `keoVeMay` (taikhoan.ts) trừ số này trước khi so, không thì lần đồng bộ sau hoàn lại đúng số xu vừa tiêu. */
+  xuDaTieu?: number;
   achievements?: string[];
   names?: string[];
   /** Định danh BỀN của trình duyệt này — xem `clientId()`. */
@@ -345,6 +348,19 @@ export const store = {
     write(s);
     diemVuaCong.value++;
   },
+
+  /** Tiêu xu (01.12.2026, bỏ chờ Thử thách) — đủ thì trừ và trả true, thiếu thì không đổi gì và trả false. */
+  tieuXu(n: number): boolean {
+    const x = Math.max(0, Math.round(n));
+    const s = read();
+    if (x <= 0 || (s.totalScore ?? 0) < x) return false;
+    s.totalScore = (s.totalScore ?? 0) - x;
+    s.xuDaTieu = (s.xuDaTieu ?? 0) + x;
+    write(s);
+    diemVuaCong.value++;
+    return true;
+  },
+  xuDaTieu(): number { return read().xuDaTieu ?? 0; },
 
   /** Danh hiệu theme cũ (`theme-cats`…) đọc ra thành danh hiệu của nhóm mới (`theme-animals`). */
   achievements(): string[] { return [...new Set((read().achievements ?? []).map(doiDanhHieu))]; },

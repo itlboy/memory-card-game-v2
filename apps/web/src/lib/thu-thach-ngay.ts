@@ -20,6 +20,15 @@ export const LUOT_TOI_DA = 4;
 export const LUOT_LIEN = 2;
 export const CHO_MS = 30 * 60 * 1000;
 export const HE_SO_THUONG = 3;
+/**
+ * THANG ĐỘ KHÓ THEO LƯỢT (01.12.2026, chủ dự án: "các lần sẽ là các mức khó khác nhau, càng về sau càng dễ hơn … lần 1 sẽ
+ * khó cực hạn"). Thưởng giảm theo lượt qua: xu cửa × hệ số này TRƯỚC khi cộng dồn (hệ số bậc khi nhận tổng giữ nguyên).
+ */
+export const HE_SO_LUOT: readonly number[] = [2, 1.5, 1.2, 1];
+/** Mục tiêu p1 theo lượt (máy chuẩn của bậc, 1 ván) — như nhau ở mọi cửa. Ngày May mắn +15 (tối đa 95). */
+export const MUC_TIEU_LUOT: readonly number[] = [10, 30, 55, 80];
+const kepLuot = (l: number | undefined): number => Math.min(LUOT_TOI_DA - 1, Math.max(0, Math.round(l ?? 0)));
+export const heSoLuot = (luot: number): number => HE_SO_LUOT[kepLuot(luot)]!;
 /** Hệ số thưởng theo bậc trí nhớ Đồng → Kim cương (01.12.2026, mockup ttn-bac.html). */
 export const HE_SO_BAC: readonly number[] = [2, 2, 3, 3, 4];
 /** Bậc khi trạng thái cũ chưa ghi bậc (bản 1.11.15–16 dùng đúng bảng Vàng). */
@@ -46,6 +55,7 @@ const o = (the: number, giay: number, xao: number): Cua => {
  * trọn ngày ~45%. Bảng dưới là kết quả DÒ của công cụ đó (trung bình 7 luật): Đồng–Vàng khó bằng TIM (giờ rộng, khác nhau theo
  * bậc cho người thật), Bạch kim/Kim cương 1 tim + giờ gắt (máy giỏi gần như không quên — chỉ giờ làm khó được). Giờ ghi ở đây
  * là giờ GỐC; mỗi cặp ghép đúng engine cộng thêm 2 giây (MATCH_TIME_BONUS_MS). Đổi số → chạy lại công cụ đo.
+ * Từ THANG LƯỢT (01.12.2026) bảng này chỉ còn là giờ THAM CHIẾU của bộ dò + bàn (số lá); giờ/tim/xáo thật ở thu-thach-do-kho.ts.
  */
 export const BANG_BAC: readonly (readonly Cua[])[] = [
   [o(6, 14, 0), o(12, 50, 0), o(16, 70, 0), o(20, 95, 0)],  // Đồng
@@ -86,6 +96,8 @@ export interface TrangThaiTT {
   quen?: number;
   /** Đã xem hộp giới thiệu luật của ngày. */
   daGioiThieu?: boolean;
+  /** Lượt (1-based) của cửa đang mở đã BỎ CHỜ bằng xu — mở ngay, không chờ 30 phút. */
+  boCho?: number | null;
 }
 
 /** Ngày của đề — theo giờ VN, mốc lấy từ giờ máy chủ (lib/gio-may-chu.ts; 01.12.2026, thay cho ngày theo đồng hồ máy). */
@@ -111,7 +123,7 @@ export function tinhTrang(s: TrangThaiTT, now: number, soCua: number = SO_CUA): 
   if (s.het) return { loai: 'het', cua: s.cua };
   if (s.cua >= soCua) return { loai: 'xong' };
   const luot = s.thua.length + 1;
-  if (luot > LUOT_LIEN) {
+  if (luot > LUOT_LIEN && s.boCho !== luot) {
     const moLuc = s.thua[s.thua.length - 1]! + CHO_MS;
     if (now < moLuc) return { loai: 'cho', cua: s.cua, luot, moLuc };
   }
@@ -130,10 +142,32 @@ export function ghiKetQua(s: TrangThaiTT, thang: boolean, xu: number, now: numbe
   if (s.het || s.cua >= soCua) return { ...s, dang: null };
   const q = { quen: (s.quen ?? 0) + Math.max(0, Math.round(quen)) };
   if (thang) {
-    return { ...s, ...q, cua: s.cua + 1, thua: [], xu: [...s.xu, Math.max(0, Math.round(xu))], luotQua: [...s.luotQua, s.thua.length + 1], dang: null };
+    // xu cửa × hệ số của lượt qua (lượt 1 ×2 … lượt 4 ×1)
+    const x = Math.max(0, Math.round(xu * heSoLuot(s.thua.length)));
+    return { ...s, ...q, cua: s.cua + 1, thua: [], xu: [...s.xu, x], luotQua: [...s.luotQua, s.thua.length + 1], dang: null, boCho: null };
   }
   const thua = [...s.thua, now];
   return { ...s, ...q, thua, het: thua.length >= LUOT_TOI_DA, dang: null };
+}
+
+/* ---------- BỎ CHỜ BẰNG XU + BÁO KHI LƯỢT MỞ (01.12.2026, chủ dự án duyệt) ---------- */
+/** Giá bỏ chờ 30 phút. Trừ qua `store.tieuXu` (sổ xu đã tiêu, xem storage.ts). */
+export const GIA_BO_CHO = 200;
+/** Bỏ chờ lượt đang chờ (đủ xu thì App trừ xu rồi gọi). Không đang chờ → trả nguyên. */
+export function boCho(s: TrangThaiTT, now: number, soCua: number = SO_CUA): TrangThaiTT {
+  const tt = tinhTrang(s, now, soCua);
+  return tt.loai === 'cho' ? { ...s, boCho: tt.luot } : s;
+}
+/** Thiếu bao nhiêu xu để bỏ chờ (0 = đủ). */
+export const thieuXuBoCho = (xu: number): number => Math.max(0, GIA_BO_CHO - Math.max(0, xu));
+/**
+ * Thông báo cần hẹn lúc này: đang chờ lượt và lượt mở TRƯỚC 0:00 giờ VN (qua ngày là đề mới, lượt cũ hết nghĩa) → hẹn;
+ * còn lại (đã vào chơi, đã bỏ chờ, qua ngày, xong/hết) → null = huỷ hẹn cũ.
+ */
+export function henCanCo(s: TrangThaiTT, now: number, soCua: number = SO_CUA): { cua: number; luot: number; moLuc: number; khoa: string } | null {
+  const tt = tinhTrang(s, now, soCua);
+  if (tt.loai !== 'cho' || s.ngay !== ngayVN(now) || tt.moLuc >= now + conToi0hVN(now)) return null;
+  return { cua: tt.cua, luot: tt.luot, moLuc: tt.moLuc, khoa: `${s.ngay}:${tt.cua}:${tt.luot}:${tt.moLuc}` };
 }
 
 /** Lượt dở còn treo (app bị tắt giữa ván) → tính là trượt, mốc = lúc bắt đầu. */
@@ -150,17 +184,18 @@ export const nhanDuoc = (s: TrangThaiTT, soCua: number = SO_CUA): boolean => !s.
 export const daNhanThuong = (s: TrangThaiTT): TrangThaiTT => ({ ...s, daNhan: true });
 
 /**
- * Cấu hình ván của một cửa: bàn Cổ điển + giờ của BANG_BAC, rồi LUẬT CỦA NGÀY theo vai cửa (xem `luatCua`, `timCua`).
- * Chạy bằng engine như mọi ván offline — luật nào cũng là tuỳ chọn engine có sẵn (peekMs, lives, shuffleCount, powers).
+ * Cấu hình ván của một cửa ở một LƯỢT (0-based): bàn Cổ điển + [tim, giờ, xáo] của bảng thang lượt, rồi LUẬT CỦA NGÀY theo
+ * vai cửa (xem `luatCua`). Chạy bằng engine như mọi ván offline — luật nào cũng là tuỳ chọn engine có sẵn.
+ * Seed KHÔNG đổi theo lượt: cùng bàn, chỉ nới giờ/tim/xáo.
  */
-export function cauHinhCua(cua: number, ngay: string, symbols: readonly string[], bac: number = BAC_CU): GameConfig {
+export function cauHinhCua(cua: number, ngay: string, symbols: readonly string[], bac: number = BAC_CU, luot = 0): GameConfig {
   const c = BANG_BAC[kepBac(bac)]![cua]!;
   const luat = luatCua(cua, ngay);
   const powers = [...new Set(luat.flatMap((l) => THE_LUAT[l] ?? []))];
   const cfg: GameConfig = {
     mode: 'classic', cols: c.cols, rows: c.rows, pairs: c.the / 2, symbols,
-    seed: seedCua(ngay, cua, bac), timeLimit: gioCua(cua, ngay, bac), shuffleCount: luat.includes('xao') ? (cua >= 3 ? 2 : 1) : 0,
-    lives: timCua(cua, ngay, bac), peekMs: luat.includes('xemTruoc') ? XEM_TRUOC[kepBac(bac)]! * 1000 : 0
+    seed: seedCua(ngay, cua, bac), timeLimit: gioCua(cua, ngay, bac, luot), shuffleCount: xaoCua(cua, ngay, bac, luot),
+    lives: timCua(cua, ngay, bac, luot), peekMs: luat.includes('xemTruoc') ? XEM_TRUOC[kepBac(bac)]! * 1000 : 0
   };
   if (powers.length) { cfg.powers = powers; cfg.specialRate = luat.includes('mayMan') ? 0.35 : 0.3; }
   return cfg;
@@ -183,27 +218,42 @@ export const CAP_TRUM: readonly (readonly [Luat, Luat])[] = [
 ];
 export const VAI = ['khoiDong', 'gapLuat', 'thuTriNho', 'trum'] as const;
 export type Vai = typeof VAI[number];
-/** Tim theo bậc Đồng → Kim cương, cửa 2 · 3 · 4 — kết quả dò của test/do-thu-thach.test.ts (01.12.2026). */
-export const TIM_CUA2: readonly number[] = [1, 1, 1, 1, 1];
-export const TIM_CUA3: readonly number[] = [2, 2, 2, 1, 1];
-export const TIM_CUA4: readonly number[] = [1, 1, 1, 1, 1];
 /** Giây hé bàn của ngày Xem trước. */
 export const XEM_TRUOC: readonly number[] = [3, 3, 2.5, 2, 1.5];
 /**
- * BẢNG ĐỘ KHÓ THEO TỪNG Ô (01.12.2026) — đo cho thấy luật đẩy độ khó lệch rất xa và KHÁC NHAU theo cửa/bậc (Xem trước, mắt
- * thần dễ hẳn ở bàn nhỏ; Bom, Tráo đổi khó hẳn ở bàn to), một hệ số chung không đủ. Nên mỗi ô (luật hoặc cặp Chủ Nhật × bậc ×
- * cửa 2–4) có [tim, giây gốc] riêng, SINH TỰ ĐỘNG bởi test/do-thu-thach.test.ts (CHINH=o GHI=1) vào thu-thach-do-kho.ts:
- * chọn số tim vừa đủ ở giờ rộng, rồi rút giờ tới khi p1 chạm mục tiêu. Thiếu ô → về BANG_BAC + TIM_CUA*.
+ * BẢNG THANG LƯỢT (01.12.2026) — mỗi ô (luật hoặc cặp Chủ Nhật × bậc × cửa × lượt) có [tim | 0 = không đếm, giây gốc, số lần
+ * xáo], SINH TỰ ĐỘNG bởi test/do-thu-thach.test.ts (CHINH=o GHI=1) vào thu-thach-do-kho.ts cho p1 sát `MUC_TIEU_LUOT`.
+ * Lượt sau không khó hơn lượt trước (giờ, tim không giảm; xáo không tăng). Thiếu ô → giờ BANG_BAC, không tim, xáo theo trần.
  */
 export const khoaDoKho = (ngay: string): string => {
   const l = luatNgay(ngay);
   return l === 'trum' ? `trum:${cacLuatNgay(ngay).join('+')}` : l;
 };
-const oDoKho = (cua: number, ngay: string, bac: number): readonly [number, number] | undefined =>
-  cua >= 1 ? DO_KHO[khoaDoKho(ngay)]?.[kepBac(bac)]?.[cua - 1] : undefined;
-/** Giờ GỐC của cửa, giây (engine còn cộng 2 giây mỗi cặp ghép đúng). */
-export function gioCua(cua: number, ngay: string, bac: number = BAC_CU): number {
-  return oDoKho(cua, ngay, bac)?.[1] ?? BANG_BAC[kepBac(bac)]![cua]!.giay;
+const oDoKho = (cua: number, ngay: string, bac: number, luot: number): readonly [number, number, number] | undefined =>
+  DO_KHO[khoaDoKho(ngay)]?.[kepBac(bac)]?.[cua]?.[kepLuot(luot)];
+/**
+ * TRẦN XÁO theo lượt — chủ dự án: "xáo thẻ cũng có nhưng đừng nhiều quá gây chán". Lượt 1 tối đa 1 lần, lượt 2 tối đa 1 lần
+ * chỉ từ cửa 3, lượt 3–4 không xáo; ngày Xáo nhẹ lượt 1..4 xáo 2 · 2 · 1 · 0. Cửa 1 (khởi động, bàn trơn) không xáo.
+ */
+export function tranXao(cua: number, ngay: string, luot: number): number {
+  if (cua <= 0) return 0;
+  const l = kepLuot(luot);
+  if (cacLuatNgay(ngay).includes('xao')) return [2, 2, 1, 0][l]!;
+  return l === 0 ? 1 : l === 1 && cua >= 2 ? 1 : 0;
+}
+/** Giờ GỐC của cửa ở lượt (0-based), giây (engine còn cộng 2 giây mỗi cặp ghép đúng). */
+export function gioCua(cua: number, ngay: string, bac: number = BAC_CU, luot = 0): number {
+  return oDoKho(cua, ngay, bac, luot)?.[1] ?? BANG_BAC[kepBac(bac)]![cua]!.giay;
+}
+/** Tim của cửa ở lượt (null = không đếm). */
+export function timCua(cua: number, ngay: string, bac: number = BAC_CU, luot = 0): number | null {
+  const o = oDoKho(cua, ngay, bac, luot);
+  return o && o[0] > 0 ? o[0] : null;
+}
+/** Số lần xáo của cửa ở lượt — không bao giờ vượt `tranXao`. */
+export function xaoCua(cua: number, ngay: string, bac: number = BAC_CU, luot = 0): number {
+  const tran = tranXao(cua, ngay, luot);
+  return Math.min(tran, oDoKho(cua, ngay, bac, luot)?.[2] ?? tran);
 }
 /** Thẻ đặc biệt của từng luật (engine `GameConfig.powers`). */
 const THE_LUAT: Partial<Record<Luat, Power[]>> = { bom: ['bomb'], trao: ['swap'], mayMan: ['x2', 'eye'] };
@@ -234,17 +284,6 @@ export function luatCua(cua: number, ngay: string): readonly Luat[] {
   if (cua === 2) return ds.filter((l) => l === 'xao' && luatNgay(ngay) === 'xao');
   return ds;
 }
-/** Tim của cửa (null = không đếm). Cửa 1 không đếm; cửa 2–4 luôn đếm (01.12.2026). Ngày Trí nhớ thép bớt một tim (tối thiểu 1). */
-export function timCua(cua: number, ngay: string, bac: number = BAC_CU): number | null {
-  const o = oDoKho(cua, ngay, bac);
-  if (o) return o[0];
-  const b = kepBac(bac);
-  const thep = cacLuatNgay(ngay).includes('thep');
-  if (cua <= 0) return null;
-  const goc = cua === 1 ? TIM_CUA2[b]! : cua === 2 ? TIM_CUA3[b]! : TIM_CUA4[b]!;
-  return Math.max(1, goc - (thep ? 1 : 0));
-}
-
 /* ---------- CHUỖI NGÀY (qua cửa 1 là giữ lửa; mốc 3 · 7 · 30 thưởng xu) ---------- */
 export const KHOA_CHUOI = 'mm.thuThach.chuoi';
 export interface ChuoiNgay { so: number; ngayCuoi: string | null }

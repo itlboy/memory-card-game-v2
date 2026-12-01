@@ -24,6 +24,7 @@ import { TIM_THE_MO, cheDoGa, dangTimOnline, docChon, luuChon, type TimTheChon, 
 const SoTriNho = defineAsyncComponent(() => import('./components/SoTriNho.vue'));
 const ThuThachNgay = defineAsyncComponent(() => import('./components/ThuThachNgay.vue'));
 import * as thuThach from './lib/thu-thach-ngay';
+import { dongBoHen } from './lib/nhac-luot';
 import { bayGio, dongBoGio } from './lib/gio-may-chu';
 // Bậc trí nhớ cho Thử thách hàng ngày: chỉ số chính thức → điểm tạm → Đồng (01.12.2026, chủ dự án: tự xếp, không cho chọn)
 thuThach.datLayBac(() => { const c = chiSoHomNay(); return c.bac ?? c.bacTho ?? 0; });
@@ -523,11 +524,31 @@ function laiThuThach(): void {
 }
 function moThuThach(): void {
   ttTrangThai.value = thuThach.doc();
+  henBaoThuThach(ttTrangThai.value);
   ttChuoi.value = thuThach.docChuoi();
   ttVuaXong.value = null;
   ttMocVua.value = null;
   showThuThach.value = true;
   moChucNang('thu_thach_ngay');
+}
+/** Hẹn / huỷ thông báo "lượt đã mở" theo trạng thái (lib/nhac-luot.ts) — gọi sau mọi lần trạng thái thử thách đổi. */
+function henBaoThuThach(s: thuThach.TrangThaiTT): void {
+  const ten = t('ttn.ngayLuat', { ten: td(`ttn.luat.${thuThach.luatNgay(s.ngay)}`) });
+  void dongBoHen(s, bayGio(), (l) => ({ tieuDe: t('ttn.ten'), than: t('ttn.baoMo', { l, ten }) }));
+}
+henBaoThuThach(ttTrangThai.value);   // mở app: qua ngày / đã hết chờ → huỷ hẹn cũ
+/** Bỏ chờ 30 phút bằng xu (GIA_BO_CHO) — trừ qua store.tieuXu, mở lượt ngay. */
+function boChoThuThach(): void {
+  const now = bayGio();
+  const s = thuThach.doc();
+  const tt = thuThach.tinhTrang(s, now);
+  if (tt.loai !== 'cho' || !store.tieuXu(thuThach.GIA_BO_CHO)) return;
+  const s2 = thuThach.boCho(s, now);
+  thuThach.luu(s2);
+  ttTrangThai.value = s2;
+  totalScore.value = store.totalScore();
+  suKien('thu_thach_cho', { cua: tt.cua + 1, luot: tt.luot, cach: 'bo_cho', xu: thuThach.GIA_BO_CHO });
+  henBaoThuThach(s2);
 }
 function vaoCuaThuThach(): void {
   const now = Date.now();
@@ -535,10 +556,14 @@ function vaoCuaThuThach(): void {
   const tt = thuThach.tinhTrang(s, now);
   if (tt.loai !== 'choi') return;
   try {
-    const cfg = thuThach.cauHinhCua(tt.cua, s.ngay, symbols.value, s.bac);
+    // thang lượt: lượt 1 khó nhất, lượt sau dễ dần (lib/thu-thach-do-kho.ts)
+    const cfg = thuThach.cauHinhCua(tt.cua, s.ngay, symbols.value, s.bac, tt.luot - 1);
+    // đã chờ đủ 30 phút rồi quay lại (không trả xu) — đo % quay lại sau chờ
+    if (tt.luot > thuThach.LUOT_LIEN && s.boCho !== tt.luot) suKien('thu_thach_cho', { cua: tt.cua + 1, luot: tt.luot, cach: 'quay_lai' });
     s = thuThach.batDau(s, now);
     thuThach.luu(s);
     ttTrangThai.value = s;
+    henBaoThuThach(s);
     ttDang.value = { cua: tt.cua, luot: tt.luot };
     ttVuaXong.value = null;
     showThuThach.value = false;
@@ -557,7 +582,11 @@ function ghiLuotThuThach(thang: boolean, xu: number, cach: 'thang' | 'thua' | 'b
   thuThach.luu(s);
   ttTrangThai.value = s;
   ttVuaXong.value = thang ? 'thang' : 'thua';
-  ttXuVua.value = thang ? xu : 0;
+  // xu giữ lại đã nhân hệ số của lượt qua (×2 lượt 1 … ×1 lượt 4)
+  ttXuVua.value = thang ? (s.xu[s.xu.length - 1] ?? 0) : 0;
+  const ttSau = thuThach.tinhTrang(s, bayGio());
+  if (!thang && ttSau.loai === 'cho') suKien('thu_thach_cho', { cua: ttSau.cua + 1, luot: ttSau.luot, cach: 'cho' });
+  henBaoThuThach(s);
   ttMocVua.value = null;
   // Qua cửa 1 = giữ lửa hôm nay. Cùng ngày ghi lại (sau nút ↺ debug) thì ghiChuoi trả nguyên, không cộng/thưởng lần hai.
   if (thang && d.cua === 0) {
@@ -1729,6 +1758,7 @@ const hasNext = computed(() => {
     v-if="showThuThach && debug" :key="`ttn-${ttTrangThai.ngay}-${ttLai}`" :trang-thai="ttTrangThai" :vua-xong="ttVuaXong" :xu-vua="ttXuVua"
     :chuoi="chuoiTT" :moc-vua="ttMocVua" :debug="debug"
     @close="showThuThach = false; ttVuaXong = null" @vao="vaoCuaThuThach" @nhan="nhanThuThach"
+    :xu="totalScore" @bo-cho="boChoThuThach"
     @da-xem="daXemLuatThuThach" @lai="ttLai++; laiThuThach()"
   />
   <MatKhauDebug v-if="hoiMkDebug" @dung="hoiMkDebug = false; debug = true" @dong="hoiMkDebug = false" />

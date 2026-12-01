@@ -5,6 +5,7 @@ import { daMuaPremium, hienPremium, huyHieu, huyHieuDangDeo, moiNangCap } from '
 import { canh, canhNgauNhien } from '@/lib/canh';
 import { tenBaiNhac } from '@/lib/ten-bai-nhac';
 import DauPremium from './DauPremium.vue';
+import DauDebug from './DauDebug.vue';
 import { Award, Bell, Bot, Bug, ChevronLeft, ChevronRight, CircleCheck, Clock, Crown, Flame, HelpCircle, Image, Info, Languages, MailPlus, Menu, MessageSquareWarning, Music, Star, Palette, Pencil, RefreshCw, Settings2, Shuffle, Smartphone, SmartphoneNfc, Swords, Trophy, UserRound, Volume1, Volume2, VolumeX, X } from 'lucide-vue-next';
 import { SITE_URL, laApp, nenApp } from '@/lib/native';
 import { STORE_APP } from '@/lib/goi-y-app';
@@ -509,7 +510,7 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
           <div class="nhom-hang">
             <p class="nhom" role="presentation" @pointerup="chamCaiDat">{{ t('tb.caiDat') }}</p>
             <!-- Debug đang bật: nút vào TRANG debug riêng (DebugDialog) — menu không chứa công cụ debug -->
-            <button data-phang v-if="debug" class="nut-debug" role="menuitem" type="button" @click="dong(); emit('mo-debug')"><Bug :size="14" :stroke-width="2.5" aria-hidden="true" /> Debug</button>
+            <button data-phang v-if="debug" class="nut-debug co-dau-debug" role="menuitem" type="button" @click="dong(); emit('mo-debug')"><Bug :size="14" :stroke-width="2.5" aria-hidden="true" /> Debug<DauDebug /></button>
           </div>
           <!-- Giao diện = Sáng/Tối của Kẹo (chủ dự án 17.10.2026: chỉ còn Kẹo cho người chơi; skin
                khác chọn ở trang Debug). Skin không có nền tối (Gỗ…) thì chỉ còn dòng chữ. -->
@@ -526,8 +527,8 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
           </div>
           <!-- HÌNH NỀN (26.11.2026, chủ dự án duyệt đặt ngay dưới "Giao diện"): ba hình tròn nhỏ là lời mời, bấm mở bảng chọn.
                Người chưa có Premium bấm hình khoá trong bảng đó sẽ được mời nâng cấp. Mở cho mọi người cùng Premium (27.11.2026, `hienPremium`). -->
-          <button v-if="debug || hienPremium" data-phang class="item nut-nen" role="menuitem" type="button" @click="dong(); emit('hinh-nen')">
-            <Image :size="20" /><span>{{ t('pm.s.nen') }}</span>
+          <button v-if="debug || hienPremium" data-phang class="item nut-nen co-dau-debug" role="menuitem" type="button" @click="dong(); emit('hinh-nen')">
+            <Image :size="20" /><span>{{ t('pm.s.nen') }}</span><DauDebug v-if="!hienPremium" />
             <span class="ba-ht" aria-hidden="true"><i class="th" /><i class="ad" /></span>
             <Crown class="vm-nho" :size="14" :stroke-width="2.8" aria-hidden="true" /><ChevronRight :size="18" aria-hidden="true" />
           </button>
@@ -549,8 +550,8 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
           <!-- CÓ BÀI PREMIUM ĐỂ BÀY (đã có Premium, đã mở bán, hoặc đang debug — cùng cổng với "Hình nền"): MỘT DÒNG mở bảng chọn nhạc (ChonNhac.vue), y như "Hình nền" (dòng PHẲNG, không phải thanh thạch — chủ dự án chê "sao làm một thanh thế kia, làm giống hình nền đi") — chủ dự án
                26.11.2026: "nhạc nền bấm vào tôi cũng muốn ra trang settings giống như hình nền". Thay bộ lật ‹ bài ›: lật
                từng bài thì không thấy cả danh sách, bài Premium nằm khuất. Bên phải là bài đang phát (hoặc "Tắt"). -->
-          <button v-if="debug || baiHien.length > 3" data-phang class="item nut-nen nut-nhac" role="menuitem" type="button" @click="dong(); emit('nhac-nen')">
-            <Music :size="20" /><span>{{ t('tb.nhacNen') }}</span>
+          <button v-if="debug || baiHien.length > 3" data-phang class="item nut-nen nut-nhac co-dau-debug" role="menuitem" type="button" @click="dong(); emit('nhac-nen')">
+            <Music :size="20" /><span>{{ t('tb.nhacNen') }}</span><DauDebug v-if="baiHien.length <= 3" />
             <span class="bai-dang" aria-hidden="true"><Shuffle v-if="nhac && nhacNgauNhien" :size="17" :stroke-width="2.4" /><component v-else-if="nhac" :is="ICON_BAI[baiNhac ?? 'keo']" :size="17" :stroke-width="2.4" /><template v-else>{{ td('tb.amNgan.off') }}</template></span>
             <Crown class="vm-nho" :size="14" :stroke-width="2.8" aria-hidden="true" /><ChevronRight :size="18" aria-hidden="true" />
           </button>

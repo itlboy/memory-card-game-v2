@@ -317,7 +317,8 @@ export async function dongBo(): Promise<void> {
  * người chơi đã có.
  */
 function keoVeMay(h: HoSo): void {
-  const thieu = h.totalScore - store.totalScore();
+  // xu đã tiêu trên máy này không có trên server (GREATEST) — trừ ra, không thì đồng bộ hoàn lại xu vừa tiêu
+  const thieu = h.totalScore - store.xuDaTieu() - store.totalScore();
   if (thieu > 0) store.addScore(thieu, false);   // đồng bộ từ server — đã tính giờ vàng lúc ghi ván, không nhân lại
   // Lặng lẽ: đồng bộ không phải là vừa đạt được gì
   moKhoa(h.achievements, { im: true });

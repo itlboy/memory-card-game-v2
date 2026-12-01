@@ -949,6 +949,7 @@ const vi = {
   'dbg.moNhanh': "Mở nhanh",
   'dbg.hopDanhGia': "Hộp đánh giá",
   'dbg.laiThuThach': "Chơi lại thử thách",
+  'dbg.chiDebug': "Chỉ ở chế độ debug",
   'dbg.hopKhongCo': "Chỉ app iOS/Android mới gọi được hộp đánh giá.",
   'dbg.hopDaGoi': "Đã gọi hộp. Không thấy là máy đang chặn (TestFlight, cài ngoài Play, quá số lần).",
   'dbg.nhomGiaLap': "Giả lập tài khoản",
@@ -1439,6 +1440,17 @@ const vi = {
   'ttn.mocChuoi': "Chuỗi {n} ngày! +{x} xu",
   'ttn.luatMoi': "Luật mới · chưa chơi",
   'ttn.qua1': "qua lượt {n}",
+  'ttn.baoMo': "Lượt {l} · {ten} đã mở — vào thử lại!",
+  'ttn.thieuXu': "Thiếu {n} xu để chơi ngay",
+  'ttn.boCho': "Chơi ngay · {n} xu",
+  'ttn.quaLuot': "Qua ở lượt {l} — xu cửa ×{h}",
+  'ttn.itXao': "ít xáo hơn",
+  'ttn.khongDemTim': "không đếm tim",
+  'ttn.themTim': "+{n} tim",
+  'ttn.themGiay': "+{n} giây",
+  'ttn.luotDeHon': "Lượt {l}: {ds}",
+  'ttn.luotThuong': "Lượt {l} dễ hơn · qua thưởng ×{h}",
+  'ttn.luot1Kho': "Lượt 1 khó nhất · qua sớm thưởng ×2",
 };
 
 export default vi;

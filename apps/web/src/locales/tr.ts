@@ -938,6 +938,7 @@ const tr: TuDien = {
   'dbg.moNhanh': "Quick open",
   'dbg.hopDanhGia': "Review prompt",
   'dbg.laiThuThach': "Replay daily challenge",
+  'dbg.chiDebug': "Debug mode only",
   'dbg.hopKhongCo': "Only the iOS/Android app can show the review prompt.",
   'dbg.hopDaGoi': "Prompt requested. If nothing shows, the OS is blocking it (TestFlight, not installed from Play, or limit reached).",
   'dbg.nhomGiaLap': "Fake account",
@@ -1428,6 +1429,17 @@ const tr: TuDien = {
   'ttn.mocChuoi': "{n}-day streak! +{x} coins",
   'ttn.luatMoi': "New rule · not played yet",
   'ttn.qua1': "cleared on try {n}",
+  'ttn.baoMo': "Try {l} · {ten} is open — give it another go!",
+  'ttn.thieuXu': "{n} more coins to play now",
+  'ttn.boCho': "Play now · {n} coins",
+  'ttn.quaLuot': "Cleared on try {l} — door coins ×{h}",
+  'ttn.itXao': "fewer shuffles",
+  'ttn.khongDemTim': "no heart limit",
+  'ttn.themTim': "+{n} hearts",
+  'ttn.themGiay': "+{n} s",
+  'ttn.luotDeHon': "Try {l}: {ds}",
+  'ttn.luotThuong': "Try {l} is easier · clear for ×{h}",
+  'ttn.luot1Kho': "Try 1 is the hardest · clear it early for ×2",
 };
 
 export default tr;
