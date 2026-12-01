@@ -125,8 +125,8 @@ export class MemoryGame {
       symbols: config.symbols,
       rng: this.rng,
       specialRate: config.specialRate ?? 0,
-      // 'freeze' chỉ có nghĩa khi có đối thủ
-      allowedPowers: (config.players?.length ?? 1) > 1 ? undefined : SOLO_POWERS
+      // 'freeze' chỉ có nghĩa khi có đối thủ. `powers` (luật của ngày) chọn riêng loại thẻ.
+      allowedPowers: config.powers?.length ? config.powers : (config.players?.length ?? 1) > 1 ? undefined : SOLO_POWERS
     });
     const inits = config.players?.length
       ? config.players

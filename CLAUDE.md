@@ -2382,7 +2382,14 @@ phòng chờ — trước đó bot đứng im từ ván thứ hai).
   kết ván thì về màn lộ trình `ThuThachNgay.vue`. Qua hết → nút nhận tổng ×3 (`store.addScore`, giờ vàng vẫn nhân).
 - Ô vào: `.o-tt` NGAY DƯỚI ba ô chơi ở trang chủ, chỉ khi `debug`. GA: `thu_thach_ngay` {cua, luot, ket_qua thang|thua|bo, giay},
   `thu_thach_nhan` {xu}, `mo_chuc_nang` thu_thach_ngay, `van_bat_dau` che_do=thu_thach_ngay. Mở cho mọi người: bỏ điều kiện
-  `debug` ở `thuThachO` + `v-if` của ThuThachNgay trong App.vue, đăng ký custom dimension `cua`, `luot`.
+  `debug` ở `thuThachO` + `v-if` của ThuThachNgay trong App.vue, đăng ký custom dimension `cua`, `luot`, `luat`.
+- **LUẬT CỦA NGÀY** (01.12.2026, mockup duyệt https://claude.ai/artifact/VpBA7GrSyguKMH1WHuqn1c): `LUAT_THEO_THU` theo thứ của ngày
+  VN — T2 xemTruoc · T3 bom · T4 trao · T5 thep · T6 mayMan · T7 xao · CN trum (cặp `CAP_TRUM` đổi theo số tuần). Vai cửa: 1 trơn ·
+  2 luật · 3 chỉ đếm tim (ngày xao thì xáo cả cửa 3) · 4 luật + tim (`luatCua`, `timCua`). Bậc chỉ đổi `TIM_CUA3/4` + `XEM_TRUOC`;
+  giờ vẫn BANG_BAC (cột `xao` chỉ còn là phần giờ bù, KHÔNG còn xáo mọi cửa). Thẻ đặc biệt riêng loại qua `GameConfig.powers` của
+  engine (thiếu = như cũ). Chuỗi ngày `mm.thuThach.chuoi` (qua cửa 1 = giữ lửa; `ghiChuoi` cùng ngày không cộng lần 2 → nút ↺
+  debug an toàn; mốc `MOC_CHUOI` 3·7·30 cộng `store.addScore`). Khoe = chữ kiểu Wordle (`chuChiaSe`, `chiaSeChu` ở anh-ket-qua.ts).
+  GA thêm `luat` ở `thu_thach_ngay`, sự kiện `thu_thach_chuoi` {moc, xu}; bảng `ttn_luat` của tools/thong-ke-chuc-nang.mjs.
 
 ## Trang Debug làm lại (01.12.2026, mockup duyệt https://claude.ai/artifact/272QARDH7niwF2ekab2UKg)
 Chủ dự án: 5 mục gập cũ "vẫn hơi rối", rồi "mọi nút đều dạng nhỏ, đừng cho to quá". `DebugMenu.vue`, từ trên xuống:

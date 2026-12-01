@@ -31,7 +31,8 @@ import { moChucNang, suKien } from '@/lib/phan-tich';
 import type { BoardOptions, BotLevel, Mode, OptLevel, OptionKey } from '@mm/engine';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { bayGio } from '@/lib/gio-may-chu';
-import { dinhDangCho } from '@/lib/thu-thach-ngay';
+import { dinhDangCho, type LuatNgay } from '@/lib/thu-thach-ngay';
+import IconLuat from './IconLuat.vue';
 import MatBot from './MatBot.vue';
 import ChonMucMay from './ChonMucMay.vue';
 import Sao3D from './Sao3D.vue';
@@ -89,7 +90,7 @@ const props = defineProps<{
   chuoiNgay?: number;
   manChienDich?: number;
   /** Ô THỬ THÁCH HÀNG NGÀY (chỉ debug — App chỉ truyền khi debug bật): cửa đang mở, số cửa, số cửa đã qua, tình trạng. */
-  thuThach?: { cua: number; soCua: number; qua: number; loai: 'choi' | 'cho' | 'xong' | 'het'; nhan: boolean; bac: number; heSo: number; moi: boolean; moLuc: number | null; xu: number } | null;
+  thuThach?: { cua: number; soCua: number; qua: number; loai: 'choi' | 'cho' | 'xong' | 'het'; nhan: boolean; bac: number; heSo: number; moi: boolean; moLuc: number | null; xu: number; luat: LuatNgay; chuoi: number } | null;
 }>();
 
 const emit = defineEmits<{
@@ -805,14 +806,17 @@ const ICO3D = {
              lối tắt "Khởi đầu" (ẩn khi có ô này); chấm đỏ = đề mới chưa chơi, chờ lượt thì đếm ngược ngay trên ô, xong thì nhạt đi. -->
         <button v-if="thuThach" class="o-tt thach" :class="{ 'o-tt-xong': thuThach.loai === 'xong' && !thuThach.nhan }" type="button" @click="sfx.select(); moChucNang('thu_thach_o'); emit('thu-thach')">
           <i v-if="thuThach.moi" class="o-tt-moi" aria-hidden="true" />
-          <span class="o-tt-ic" aria-hidden="true"><Check v-if="thuThach.loai === 'xong' && !thuThach.nhan" :size="24" :stroke-width="3" /><CalendarCheck v-else :size="24" :stroke-width="2.4" /></span>
+          <!-- LUẬT CỦA NGÀY (01.12.2026, chủ dự án duyệt mockup — artifact VpBA7GrSyguKMH1WHuqn1c): tên luật thay chữ
+               "Thử thách hôm nay", icon theo luật, ngọn lửa = chuỗi ngày (chờ lượt thì đồng hồ đếm ngược chiếm chỗ lửa). -->
+          <span v-if="thuThach.loai === 'xong' && !thuThach.nhan" class="o-tt-ic" aria-hidden="true"><Check :size="24" :stroke-width="3" /></span>
+          <IconLuat v-else :luat="thuThach.luat" :co="46" vuong />
           <span class="o-tt-chu">
-            <b>{{ thuThach.loai === 'xong' && !thuThach.nhan && thuThach.xu > 0 ? `${t('ttn.ten')} · +${thuThach.xu}` : t('ttn.ten') }}</b>
-            <small>{{ td(`tn.bac.${thuThach.bac}`) }} · {{ thuThach.loai === 'xong' ? (thuThach.nhan ? t('ttn.oNhan', { h: thuThach.heSo }) : t('ttn.oXong', { n: thuThach.soCua })) : thuThach.loai === 'het' ? t('ttn.oHet') : `${t('ttn.cua', { n: thuThach.cua + 1 })}/${thuThach.soCua}` }}</small>
+            <b>{{ t('ttn.ngayLuat', { ten: td(`ttn.luat.${thuThach.luat}`) }) }}{{ thuThach.loai === 'xong' && !thuThach.nhan && thuThach.xu > 0 ? ` · +${thuThach.xu}` : '' }}</b>
+            <small>{{ thuThach.moi ? t('ttn.luatMoi') : `${t('ttn.ten')} · ${thuThach.loai === 'xong' ? (thuThach.nhan ? t('ttn.oNhan', { h: thuThach.heSo }) : t('ttn.oXong', { n: thuThach.soCua })) : thuThach.loai === 'het' ? t('ttn.oHet') : `${t('ttn.cua', { n: thuThach.cua + 1 })}/${thuThach.soCua}`}` }}</small>
             <span class="o-tt-vach" aria-hidden="true"><i v-for="i in thuThach.soCua" :key="i" :class="{ ok: i <= thuThach.qua, hong: thuThach.loai === 'het' && i === thuThach.cua + 1 }" /></span>
           </span>
           <span v-if="thuThach.moLuc" class="o-tt-dem"><Timer :size="15" :stroke-width="2.8" aria-hidden="true" />{{ demTT }}</span>
-          <span v-else-if="thuThach.loai === 'choi'" class="o-tt-x">×{{ thuThach.heSo }}</span>
+          <span v-else-if="thuThach.chuoi > 0" class="o-tt-lua" :aria-label="t('ttn.chuoi', { n: thuThach.chuoi })"><IconLuat luat="lua" :co="22" />{{ thuThach.chuoi }}</span>
         </button>
 
         <!-- DẢI LỐI TẮT (11.10.2026): việc hay làm nhất, một chạm -->
@@ -1578,6 +1582,10 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 .cd-khung.gon .vpm-cham { top: 0; inset-inline-end: 0; }
 .o-tt { position: relative; }
 .o-tt-moi { position: absolute; top: -4px; inset-inline-start: 40px; width: 12px; height: 12px; border-radius: 50%; background: #ef4b5f; box-shadow: 0 0 0 2.5px var(--surface, #fff); }
+.o-tt-lua {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 3px; border-radius: 99px;
+  font: 800 14px var(--font-display); background: var(--surface-2, rgba(127, 140, 190, .14)); font-variant-numeric: tabular-nums;
+}
 .o-tt-x { flex: none; font: 900 16px var(--font-display); background: #ffc93c; color: #5a3a00; border-radius: 10px; padding: 2px 9px; box-shadow: 0 3px 0 #d99a00; }
 .o-tt-dem { flex: none; display: flex; align-items: center; gap: 4px; font: 900 16px var(--font-display); color: #ef4b5f; font-variant-numeric: tabular-nums; }
 .o-tt-xong { opacity: .75; }

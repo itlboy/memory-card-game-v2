@@ -16,9 +16,9 @@ describe('lib/thu-thach-ngay.ts', () => {
     expect(cacCua(4)).toHaveLength(4);
   });
 
-  it('cấu hình ván dùng engine thường: Cổ điển, giờ + số lần xáo của cửa, seed theo ngày', () => {
-    const cfg = cauHinhCua(1, '2026-12-01', ['a', 'b', 'c', 'd', 'e']);
-    expect(cfg).toMatchObject({ mode: 'classic', cols: 3, rows: 4, pairs: 6, timeLimit: 40, shuffleCount: 2 });
+  it('cấu hình ván dùng engine thường: Cổ điển, giờ của cửa, luật của ngày, seed theo ngày', () => {
+    const cfg = cauHinhCua(1, '2026-12-01', ['a', 'b', 'c', 'd', 'e']);   // Thứ Ba = ngày Bom
+    expect(cfg).toMatchObject({ mode: 'classic', cols: 3, rows: 4, pairs: 6, timeLimit: 40, shuffleCount: 0, powers: ['bomb'], lives: null });
     expect(cfg.seed).toBe(seedCua('2026-12-01', 1));
     expect(seedCua('2026-12-01', 1)).toBe(seedCua('2026-12-01', 1));
     expect(seedCua('2026-12-01', 1)).not.toBe(seedCua('2026-12-02', 1));
@@ -130,5 +130,108 @@ describe('đề theo bậc trí nhớ', () => {
     expect(m.doc(new Date(Date.UTC(2026, 11, 5, 3))).bac).toBe(4);
     m.datLayBac(() => 1);   // lên/xuống bậc giữa ngày không đổi đề
     expect(m.doc(new Date(Date.UTC(2026, 11, 5, 5))).bac).toBe(4);
+  });
+});
+
+/* 01.12.2026 — chủ dự án duyệt mockup luật của ngày (artifact VpBA7GrSyguKMH1WHuqn1c). */
+describe('luật của ngày', () => {
+  const NGAY_TUAN = ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'];   // T2 → CN
+  const SYM = Array.from({ length: 12 }, (_, i) => String(i));
+
+  it('luật cố định theo thứ, ngày tính theo giờ VN (CI chạy UTC)', async () => {
+    const m = await import('@/lib/thu-thach-ngay');
+    expect(NGAY_TUAN.map(m.luatNgay)).toEqual(['xemTruoc', 'bom', 'trao', 'thep', 'mayMan', 'xao', 'trum']);
+    // 23:30 UTC thứ Hai 30.11 = 6:30 sáng thứ Ba 01.12 giờ VN → ngày Bom
+    expect(m.luatNgay(m.ngayDiaPhuong(new Date(Date.UTC(2026, 10, 30, 23, 30))))).toBe('bom');
+    expect(m.luatNgay(m.ngayDiaPhuong(new Date(Date.UTC(2026, 10, 30, 16, 59))))).toBe('xemTruoc');
+    expect(m.homQua('2026-12-01')).toBe('2026-11-30');
+    expect(m.ngayMai('2026-12-31')).toBe('2027-01-01');
+  });
+
+  it('Chủ Nhật ghép hai luật, đổi cặp theo tuần, tất định', async () => {
+    const m = await import('@/lib/thu-thach-ngay');
+    const cn = ['2026-12-06', '2026-12-13', '2026-12-20'].map((n) => m.cacLuatNgay(n));
+    for (const c of cn) expect(c).toHaveLength(2);
+    expect(cn[0]).not.toEqual(cn[1]);
+    expect(cn[1]).not.toEqual(cn[2]);
+    expect(m.cacLuatNgay('2026-12-06')).toEqual(m.cacLuatNgay('2026-12-06'));
+    expect(m.cacLuatNgay('2026-12-01')).toEqual(['bom']);
+  });
+
+  it('vai cửa: cửa 1 trơn · cửa 2 luật · cửa 3 tim · cửa 4 luật + tim', async () => {
+    const m = await import('@/lib/thu-thach-ngay');
+    const c = [0, 1, 2, 3].map((i) => m.cauHinhCua(i, '2026-12-01', SYM, 2));   // ngày Bom, bậc Vàng
+    expect(c[0]).toMatchObject({ lives: null, peekMs: 0, shuffleCount: 0 });
+    expect(c[0]!.powers).toBeUndefined();
+    expect(c[1]).toMatchObject({ powers: ['bomb'], lives: null });
+    expect(c[2]).toMatchObject({ lives: 2 });
+    expect(c[2]!.powers).toBeUndefined();
+    expect(c[3]).toMatchObject({ powers: ['bomb'], lives: 3 });
+    // giờ giữ như BANG_BAC
+    expect(c.map((x) => x.timeLimit)).toEqual(m.BANG_BAC[2]!.map((x) => x.giay));
+  });
+
+  it('bậc chỉ đổi tim và giây xem trước', async () => {
+    const m = await import('@/lib/thu-thach-ngay');
+    expect([0, 1, 2, 3, 4].map((b) => m.timCua(2, '2026-12-01', b))).toEqual([3, 2, 2, 1, 1]);
+    expect([0, 1, 2, 3, 4].map((b) => m.timCua(3, '2026-12-01', b))).toEqual([4, 4, 3, 2, 1]);
+    expect([0, 1, 2, 3, 4].map((b) => m.cauHinhCua(1, '2026-11-30', SYM, b).peekMs)).toEqual([3000, 3000, 2500, 2000, 1500]);
+    expect(m.cauHinhCua(2, '2026-11-30', SYM, 0).peekMs).toBe(0);   // cửa 3 chỉ đếm tim
+  });
+
+  it('Trí nhớ thép: đếm tim từ cửa 2, ít hơn một tim (tối thiểu 1)', async () => {
+    const m = await import('@/lib/thu-thach-ngay');
+    expect([0, 1, 2, 3].map((i) => m.timCua(i, '2026-12-03', 2))).toEqual([null, 2, 1, 2]);
+    expect([0, 1, 2, 3].map((i) => m.timCua(i, '2026-12-03', 4))).toEqual([null, 1, 1, 1]);
+  });
+
+  it('Xáo nhẹ: cửa 2–4 xáo 1–2 lần; May mắn: ×2 + mắt thần; Tráo đổi: chỉ thẻ tráo', async () => {
+    const m = await import('@/lib/thu-thach-ngay');
+    expect([0, 1, 2, 3].map((i) => m.cauHinhCua(i, '2026-12-05', SYM).shuffleCount)).toEqual([0, 1, 1, 2]);
+    expect(m.cauHinhCua(1, '2026-12-04', SYM).powers).toEqual(['x2', 'eye']);
+    expect(m.cauHinhCua(3, '2026-12-02', SYM).powers).toEqual(['swap']);
+  });
+
+  it('chuỗi ngày: giữ, không cộng hai lần trong ngày, đứt, mốc thưởng 3 · 7 · 30', async () => {
+    const m = await import('@/lib/thu-thach-ngay');
+    let c = { so: 0, ngayCuoi: null as string | null };
+    let r = m.ghiChuoi(c, '2026-12-01'); c = r.chuoi;
+    expect(c).toEqual({ so: 1, ngayCuoi: '2026-12-01' });
+    expect(r.moc).toBeNull();
+    r = m.ghiChuoi(c, '2026-12-01');   // reset debug rồi qua cửa 1 lần nữa
+    expect(r.chuoi).toBe(c);
+    expect(r.moc).toBeNull();
+    c = m.ghiChuoi(c, '2026-12-02').chuoi;
+    r = m.ghiChuoi(c, '2026-12-03'); c = r.chuoi;
+    expect(c.so).toBe(3);
+    expect(r.moc).toBe(3);
+    expect(m.MOC_CHUOI[3]).toBeGreaterThan(0);
+    expect(m.chuoiHienTai(c, '2026-12-04')).toBe(3);   // hôm nay chưa chơi, lửa còn
+    expect(m.chuoiHienTai(c, '2026-12-05')).toBe(0);   // bỏ một ngày → đứt
+    expect(m.ghiChuoi(c, '2026-12-05').chuoi.so).toBe(1);
+    let d = { so: 6, ngayCuoi: '2026-12-06' as string | null };
+    expect(m.ghiChuoi(d, '2026-12-07').moc).toBe(7);
+    d = { so: 29, ngayCuoi: '2026-12-06' };
+    expect(m.ghiChuoi(d, '2026-12-07').moc).toBe(30);
+    expect(m.ghiChuoi({ so: 8, ngayCuoi: '2026-12-06' }, '2026-12-07').moc).toBeNull();
+    m.luuChuoi(c);
+    expect(m.docChuoi()).toEqual(c);
+  });
+
+  it('ô kết quả + chữ khoe kiểu Wordle (không lộ vị trí thẻ)', async () => {
+    const m = await import('@/lib/thu-thach-ngay');
+    let s = m.moi('2026-12-01', 2);
+    s = m.ghiKetQua(s, true, 10, 0, 4, 0);
+    s = m.ghiKetQua(s, false, 0, 1, 4, 2);
+    s = m.ghiKetQua(s, true, 10, 2, 4, 1);
+    expect(s.quen).toBe(3);
+    expect(m.oKetQua(s)).toEqual(['q1', 'q2', '', '']);
+    for (let i = 0; i < 4; i++) s = m.ghiKetQua(s, false, 0, 3 + i);
+    expect(m.oKetQua(s)).toEqual(['q1', 'q2', 'tr', '']);
+    const chu = m.chuChiaSe({ dau: 'Lật Thẻ · Thử thách #1 💣 Ngày Bom', bac: 'Bậc Vàng', o: ['q1', 'q2', 'q3', 'q1'], quen: 'quên 3 lần', chuoi: '🔥 8 ngày liền', link: 'https://x' });
+    expect(chu).toBe('Lật Thẻ · Thử thách #1 💣 Ngày Bom\nBậc Vàng\n🟩🟨🟧🟩  quên 3 lần\n🔥 8 ngày liền\nhttps://x');
+    expect(m.chuChiaSe({ dau: 'a', bac: 'b', o: ['q4', 'tr', ''], quen: 'q' })).toBe('a\nb\n🟧🟥⬜  q');
+    expect(m.soThuThach('2026-12-01')).toBe(1);
+    expect(m.soThuThach('2026-12-31')).toBe(31);
   });
 });

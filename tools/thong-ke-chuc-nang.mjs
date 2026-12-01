@@ -86,6 +86,8 @@ const BANG = [
   // Thử thách hàng ngày (01.12.2026): thắng/thua theo bậc × cửa, và qua ở lượt thứ mấy — chỉnh số giây từng bậc
   ['ttn', 'Thử thách: kết quả theo bậc × cửa', ['customEvent:bac', 'customEvent:cua', 'customEvent:ket_qua'], ['eventCount', 'totalUsers'], suKienLa('thu_thach_ngay')],
   ['ttn_luot', 'Thử thách: lượt theo cửa', ['customEvent:cua', 'customEvent:luot', 'customEvent:ket_qua'], ['eventCount', 'totalUsers'], suKienLa('thu_thach_ngay')],
+  // Luật của ngày (01.12.2026): luật nào khó/dễ — bảng riêng để khi chưa đăng ký dimension `luat` thì chỉ bảng này báo lỗi
+  ['ttn_luat', 'Thử thách: kết quả theo luật × cửa', ['customEvent:luat', 'customEvent:cua', 'customEvent:ket_qua'], ['eventCount', 'totalUsers'], suKienLa('thu_thach_ngay')],
   ['ket_qua', 'Bấm gì sau khi xong ván', ['customEvent:hanh_dong'], ['eventCount', 'totalUsers'], suKienLa('ket_qua_chon')],
   ['cai_dat', 'Đổi cài đặt', ['customEvent:muc', 'customEvent:gia_tri'], ['eventCount', 'totalUsers'], suKienLa('doi_cai_dat')]
 ];

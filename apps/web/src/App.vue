@@ -64,7 +64,7 @@ import { useBackCloser } from '@/composables/useBackGuard';
 import { ghiQuery, urlApp } from '@/lib/appUrl';
 import { laApp } from '@/lib/native';
 import { giuSang } from '@/lib/giu-sang';
-import { ngonNgu, t } from '@/lib/i18n';
+import { ngonNgu, t, td } from '@/lib/i18n';
 import { ganTenNeuChua } from '@/lib/ten-ngau-nhien';
 import IconDefs from './components/IconDefs.vue';
 /*
@@ -480,6 +480,18 @@ const ttVuaXong = ref<'thang' | 'thua' | null>(null);
 const ttXuVua = ref(0);
 /** Ván đang chạy là một lượt thử thách — App rẽ nhánh kết ván (xu GIỮ LẠI, không cộng tổng, không bảng kết quả). */
 const ttDang = ref<{ cua: number; luot: number } | null>(null);
+/* LUẬT CỦA NGÀY (01.12.2026, chủ dự án duyệt mockup — artifact VpBA7GrSyguKMH1WHuqn1c): chuỗi ngày (qua cửa 1 là giữ lửa,
+   mốc 3 · 7 · 30 thưởng xu qua store.addScore như thưởng thử thách). Lưu riêng khoá KHOA_CHUOI — nút ↺ debug không đụng tới. */
+const ttChuoi = ref(thuThach.docChuoi());
+const ttMocVua = ref<{ n: number; x: number } | null>(null);
+/** Dòng trên HUD khi đang chơi một lượt: "Ngày Bom · Cửa 2/4 · lượt 1/4". */
+const nhanTrenTT = computed(() => {
+  const d = ttDang.value;
+  if (!d) return undefined;
+  const ten = td(`ttn.luat.${thuThach.luatNgay(ttTrangThai.value.ngay)}`);
+  return `${t('ttn.ngayLuat', { ten })} · ${t('ttn.trongVan', { c: d.cua + 1, n: thuThach.SO_CUA, l: d.luot, m: thuThach.LUOT_TOI_DA })}`;
+});
+const chuoiTT = computed(() => thuThach.chuoiHienTai(ttChuoi.value, ttTrangThai.value.ngay));
 useBackCloser(31, () => showThuThach.value, () => { showThuThach.value = false; });
 // Lượt dở từ phiên trước (tắt app giữa ván) → tính là trượt
 {
@@ -498,17 +510,22 @@ const thuThachO = computed(() => {
     cua: Math.min(s.cua, thuThach.SO_CUA - 1), soCua: thuThach.SO_CUA, qua: s.cua, loai: tt.loai, nhan: thuThach.nhanDuoc(s),
     // trang chủ gọn (01.12.2026, mockup duyệt trang-chu-ttn.html): bậc, hệ số, chấm "mới", đếm ngược khi chờ lượt
     bac: s.bac ?? 2, heSo: thuThach.heSoThuong(s), moi: s.cua === 0 && s.thua.length === 0 && !s.dang,
-    moLuc: tt.loai === 'cho' ? tt.moLuc : null, xu: thuThach.thuongCuoi(s)
+    moLuc: tt.loai === 'cho' ? tt.moLuc : null, xu: thuThach.thuongCuoi(s),
+    luat: thuThach.luatNgay(s.ngay), chuoi: chuoiTT.value
   };
 });
 /** Debug: xoá lượt hôm nay rồi mở lại từ cửa 1 — bậc chốt lại theo Chỉ số / điểm giả đang đặt. */
+/** Đổi số này để dựng lại màn thử thách sau nút ↺ (xoá trạng thái tấm đã đóng). */
+const ttLai = ref(0);
 function laiThuThach(): void {
   try { localStorage.removeItem(thuThach.KHOA); } catch { /* không ghi được thì thôi */ }
   moThuThach();
 }
 function moThuThach(): void {
   ttTrangThai.value = thuThach.doc();
+  ttChuoi.value = thuThach.docChuoi();
   ttVuaXong.value = null;
+  ttMocVua.value = null;
   showThuThach.value = true;
   moChucNang('thu_thach_ngay');
 }
@@ -532,16 +549,36 @@ function vaoCuaThuThach(): void {
   } catch { /* theme không đủ biểu tượng: ở lại màn lộ trình */ }
 }
 /** Ghi một lượt thử thách: thắng giữ xu + sang cửa sau, thua thêm một lượt trượt (bỏ ngang cũng là trượt). */
-function ghiLuotThuThach(thang: boolean, xu: number, cach: 'thang' | 'thua' | 'bo', giay: number): void {
+function ghiLuotThuThach(thang: boolean, xu: number, cach: 'thang' | 'thua' | 'bo', giay: number, quen = 0): void {
   const d = ttDang.value;
   if (!d) return;
   ttDang.value = null;
-  const s = thuThach.ghiKetQua(thuThach.doc(), thang, xu, bayGio());
+  const s = thuThach.ghiKetQua(thuThach.doc(), thang, xu, bayGio(), thuThach.SO_CUA, quen);
   thuThach.luu(s);
   ttTrangThai.value = s;
   ttVuaXong.value = thang ? 'thang' : 'thua';
   ttXuVua.value = thang ? xu : 0;
-  suKien('thu_thach_ngay', { bac: s.bac ?? 2, cua: d.cua + 1, luot: d.luot, ket_qua: cach, giay, het: s.het || undefined, xong: s.cua >= thuThach.SO_CUA || undefined });
+  ttMocVua.value = null;
+  // Qua cửa 1 = giữ lửa hôm nay. Cùng ngày ghi lại (sau nút ↺ debug) thì ghiChuoi trả nguyên, không cộng/thưởng lần hai.
+  if (thang && d.cua === 0) {
+    const { chuoi, moc } = thuThach.ghiChuoi(thuThach.docChuoi(), s.ngay);
+    thuThach.luuChuoi(chuoi);
+    ttChuoi.value = chuoi;
+    if (moc) {
+      const x = thuThach.MOC_CHUOI[moc]!;
+      store.addScore(x);
+      totalScore.value = store.totalScore();
+      ttMocVua.value = { n: moc, x };
+      suKien('thu_thach_chuoi', { moc, xu: x });
+    }
+  }
+  suKien('thu_thach_ngay', { bac: s.bac ?? 2, luat: thuThach.luatNgay(s.ngay), cua: d.cua + 1, luot: d.luot, ket_qua: cach, giay, het: s.het || undefined, xong: s.cua >= thuThach.SO_CUA || undefined });
+}
+/** Đã xem hộp giới thiệu luật của ngày — không hiện lại tới hết ngày (trừ khi ↺ debug). */
+function daXemLuatThuThach(): void {
+  const s = { ...thuThach.doc(), daGioiThieu: true };
+  thuThach.luu(s);
+  ttTrangThai.value = s;
 }
 function veLoTrinhThuThach(): void {
   session.stop();
@@ -553,7 +590,7 @@ function veLoTrinhThuThach(): void {
 /** Bỏ ngang lượt thử thách (thoát / chơi lại giữa ván) = trượt lượt đó. */
 function boThuThach(): void {
   const g = session.game.value;
-  if (g && !g.finished) ghiLuotThuThach(false, 0, 'bo', Math.round(session.elapsed.value));
+  if (g && !g.finished) ghiLuotThuThach(false, 0, 'bo', Math.round(session.elapsed.value), g.players[0]?.quen ?? 0);
   ttDang.value = null;
   veLoTrinhThuThach();
 }
@@ -1374,7 +1411,7 @@ watch(session.summary, (s) => {
   if (!s || !game) return;
   if (ttDang.value) {
     // Lượt THỬ THÁCH: xu giữ lại (không cộng tổng), không bảng kết quả — hết cảnh kết ván thì về màn lộ trình
-    ghiLuotThuThach(s.status === 'won', s.score, s.status === 'won' ? 'thang' : 'thua', s.seconds);
+    ghiLuotThuThach(s.status === 'won', s.score, s.status === 'won' ? 'thang' : 'thua', s.seconds, game.players[0]?.quen ?? 0);
     resultTimer = setTimeout(veLoTrinhThuThach, HIEN_BANG_MS[canhVan()]);
     return;
   }
@@ -1613,7 +1650,8 @@ const hasNext = computed(() => {
       :game="session.game.value"
       :level-id="levelId ?? undefined"
       :series-wins="seriesWins"
-      :nhan-tren="ttDang ? t('ttn.trongVan', { c: ttDang.cua + 1, n: thuThach.SO_CUA, l: ttDang.luot, m: thuThach.LUOT_TOI_DA }) : undefined"
+      :nhan-tren="nhanTrenTT"
+      :thu-thach="!!ttDang"
       @quit="thoatVan"
       @choi-lai="choiLaiVan"
     />
@@ -1688,8 +1726,10 @@ const hasNext = computed(() => {
   />
   <SoTriNho v-if="showSoTriNho" @close="showSoTriNho = false" @luyen="luyenTriNho" />
   <ThuThachNgay
-    v-if="showThuThach && debug" :trang-thai="ttTrangThai" :vua-xong="ttVuaXong" :xu-vua="ttXuVua"
+    v-if="showThuThach && debug" :key="`ttn-${ttTrangThai.ngay}-${ttLai}`" :trang-thai="ttTrangThai" :vua-xong="ttVuaXong" :xu-vua="ttXuVua"
+    :chuoi="chuoiTT" :moc-vua="ttMocVua" :debug="debug"
     @close="showThuThach = false; ttVuaXong = null" @vao="vaoCuaThuThach" @nhan="nhanThuThach"
+    @da-xem="daXemLuatThuThach" @lai="ttLai++; laiThuThach()"
   />
   <MatKhauDebug v-if="hoiMkDebug" @dung="hoiMkDebug = false; debug = true" @dong="hoiMkDebug = false" />
   <BangPremium v-if="showPremium && (debug || hienVienPremium)" :tu="premiumTu" :nhac-hien="nhacHien" :nhac-dang="nhacBat && soundLevel !== 'off' ? baiThat : null" @close="if (premiumTu === 'qua') batChiNutPremium(); showPremium = false" @mo="moTuPremium" />

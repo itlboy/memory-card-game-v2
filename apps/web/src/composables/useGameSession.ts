@@ -47,6 +47,8 @@ export function useGameSession() {
   const lifeGain = ref<{ key: number } | null>(null);
   /** Vừa MẤT một mạng, kèm số mạng còn lại — để HUD giật và nói ra. */
   const lifeLost = ref<{ left: number; key: number } | null>(null);
+  /** Vừa XÁO BÀI (tuỳ chọn Xáo thẻ) — Thử thách ngày Xáo nhẹ báo "Xáo bài!" (01.12.2026). */
+  const xaoBai = ref<{ key: number } | null>(null);
   /** Điểm vừa ghi + vị trí thẻ, cho hiệu ứng "+120" bay lên. `key` để ép re-render. */
   /** Cặp vừa ghép: điểm + HAI lá (index2 = lá lật trước) + chuỗi cặp liền — GhepFx.vue vẽ hiệu ứng ăn bài. */
   const lastGain = ref<{ amount: number; index: number; index2?: number; chuoi?: number; key: number } | null>(null);
@@ -126,6 +128,11 @@ export function useGameSession() {
           sfx.swap();
           swapPair.value = { a: e.affected[0], b: e.affected[1], key: (swapPair.value?.key ?? 0) + 1 };
           setTimeout(() => { swapPair.value = null; }, SWAP_MS);
+          {
+            const k = (xaoBai.value?.key ?? 0) + 1;
+            xaoBai.value = { key: k };
+            setTimeout(() => { if (xaoBai.value?.key === k) xaoBai.value = null; }, 1800);
+          }
           break;
         case 'power':
           if (e.power === 'bomb') sfx.bomb();
@@ -624,7 +631,7 @@ export function useGameSession() {
 
   return {
     game, start, flip, stop, chat, adopt, paused, pause, resume, setBot, setBots, bots, botLevel, botThinking, botTurnNow, thang, loaiKetCuc, minhKetCuc,
-    cards, players, current, faceUp, matchedSet, wrongPair, vuaMo, lastPower, swapPair, lastGain, lifeGain, lifeLost, turnBanner, timeBonusFor,
+    cards, players, current, faceUp, matchedSet, wrongPair, vuaMo, lastPower, swapPair, lastGain, lifeGain, lifeLost, xaoBai, turnBanner, timeBonusFor,
     matchedCount, totalPairs, combo, revealingAll, peekLeft, status, locked,
     elapsed, timeLeft, movesLeft, moves, summary, turnTimeLeft, countdownLeft, backStyle
   };

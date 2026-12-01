@@ -185,6 +185,23 @@ export async function chiaSeAnh(blob: Blob, chu: string, url: string): Promise<'
   suKien('chia_se', { kenh: kq === 'copy' ? 'copy' : coChiaSeFile() ? 'anh' : 'chu', ket_qua: kq });
   return kq;
 }
+/**
+ * CHIA SẺ CHỮ (01.12.2026, Thử thách hôm nay — khoe kiểu Wordle, chủ dự án duyệt mockup luật của ngày, artifact
+ * VpBA7GrSyguKMH1WHuqn1c): bảng chia sẻ của máy nếu có, không thì chép vào clipboard. `kenh` GA = 'chu_ttn'.
+ */
+export async function chiaSeChu(chu: string): Promise<'xong' | 'huy' | 'copy'> {
+  let kq: 'xong' | 'huy' | 'copy' | null = null;
+  try {
+    if (typeof navigator.share === 'function') { await navigator.share({ text: chu }); kq = 'xong'; }
+  } catch (e) {
+    if ((e as Error)?.name === 'AbortError') kq = 'huy';   // người chơi tự đóng bảng: không chép thay
+  }
+  if (!kq) {
+    try { await navigator.clipboard.writeText(chu); kq = 'copy'; } catch { kq = 'huy'; }
+  }
+  suKien('chia_se', { kenh: 'chu_ttn', ket_qua: kq });
+  return kq;
+}
 async function chiaSeAnhTho(blob: Blob, chu: string, url: string): Promise<'xong' | 'huy' | 'copy'> {
   const file = new File([blob], tenFile(), { type: 'image/png' });
   try {

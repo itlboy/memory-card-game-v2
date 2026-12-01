@@ -26,8 +26,10 @@ const props = defineProps<{
   levelId?: number;
   /** Số ván thắng của từng người trong loạt (theo tên). */
   seriesWins?: Record<string, number>;
-  /** Dòng trên HUD — Thử thách hàng ngày: "Cửa 2/4 · lượt 1/4". */
+  /** Dòng trên HUD — Thử thách hàng ngày: "Ngày Bom · Cửa 2/4 · lượt 1/4". */
   nhanTren?: string;
+  /** Lượt Thử thách hôm nay: mất tim báo "Quên rồi! Còn N tim", xáo bài báo "Xáo bài!" (01.12.2026, luật của ngày). */
+  thuThach?: boolean;
 }>();
 
 const emit = defineEmits<{ quit: []; 'choi-lai': [] }>();
@@ -104,12 +106,12 @@ const { wrap, fitStyle, xoay } = useBoardFit(() => props.game.config);
  */
 const newest = ref<'toast' | 'banner'>('toast');
 watch(
-  () => [s.lastPower.value?.index, s.lifeGain.value?.key, s.revealingAll.value] as const,
+  () => [s.lastPower.value?.index, s.lifeGain.value?.key, s.revealingAll.value, s.xaoBai.value?.key] as const,
   () => { newest.value = 'toast'; }
 );
 watch(() => s.turnBanner.value?.key, (k) => { if (k !== undefined) newest.value = 'banner'; });
 const bothShown = computed(() => {
-  const toast = s.revealingAll.value || !!s.lifeGain.value || !!s.lastPower.value;
+  const toast = s.revealingAll.value || !!s.lifeGain.value || !!s.lastPower.value || (!!props.thuThach && !!s.xaoBai.value);
   return toast && !!s.turnBanner.value;
 });
 /** Nâng cái tới TRƯỚC lên tầng trên; cái tới SAU ở lại tầng dưới sát bàn thẻ,
@@ -161,6 +163,13 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
                hàng thẻ, mà đây đúng là lúc người chơi cần nhìn cả bàn. -->
           <OptionIcon name="peek" :size="20" /> {{ t('game.ghiNho') }}
           <b v-if="s.peekLeft.value !== null" class="peek-clock">{{ Math.ceil(s.peekLeft.value) }}s</b>
+        </p>
+        <p v-else-if="s.lifeLost.value && thuThach" :key="`hpq-${s.lifeLost.value.key}`" class="toast hurt" :class="{ raised: raised('toast') }" role="status">
+          <OptionIcon name="lives" :size="20" />
+          <b>{{ s.lifeLost.value.left > 0 ? t('ttn.quenRoi', { n: s.lifeLost.value.left }) : t('ttn.hetTim') }}</b>
+        </p>
+        <p v-else-if="s.xaoBai.value && thuThach" :key="`xao-${s.xaoBai.value.key}`" class="toast" :class="{ raised: raised('toast') }" role="status">
+          <OptionIcon name="shuffle" :size="20" /> <b>{{ t('ttn.xaoBai') }}</b>
         </p>
         <p v-else-if="s.lifeLost.value" :key="`hp-${s.lifeLost.value.key}`" class="toast hurt" :class="{ raised: raised('toast') }" role="status">
           <OptionIcon name="lives" :size="20" />
