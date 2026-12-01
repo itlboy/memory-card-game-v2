@@ -932,19 +932,33 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
   vào tài khoản lần hai. Nay nhận ra "cùng ván" bằng mã phòng + moves/seconds/điểm từng người, nhớ ở
   localStorage `mm.vanDaXem` (10 ván gần nhất — app bị đóng hẳn ở nền thì mount lại từ đầu): đã xem thì
   hiện thẳng bảng kết quả, không KetCucFx, không ghi sổ.
-- **MÁY BIẾT CHAT BẰNG EMOJI (01.12.2026, đề xuất "Bot biết chat" chủ dự án duyệt — 20 tình huống, tính cách theo cấp)**:
-  logic THUẦN ở engine `bot-chat.ts` (`BOT_CHAT_EMOJI` từng cấp, `botChat`/`chonLoiBot`, `TheoDoiBotChat` đọc GameEvent → tình
-  huống: ăn may = 2 lá CHƯA TỪNG LỘ, máy quên, người cướp cặp, chuỗi, sát nút…; test `engine/test/bot-chat.test.ts`). Luật: ≤1
-  emoji/8 s mỗi máy, 30–45% mỗi tình huống (Gà mờ nhiều nhất, Rồng thần ít nhất), đáp emoji người ~60% sau 1–2 s, không lặp
-  liền, trễ 0,6–1,5 s; CHỈ emoji thường (test canh không premium). Máy vẫn mang nhãn/mặt máy — KHÔNG giả người.
-  · Đấu máy offline: `useGameSession` → `composables/useBotChat.ts` (cùng dạng `emojiBong` của online) → `EmojiBlast` neo
-    `data-chip-for` (PlayerStrip nay có) + `EmojiDock` đáy màn để người trêu/khen lại (thanh `spectator: true` CHỈ để ẩn nút
-    nói nhanh); hết ván ẩn thanh. Tìm Thẻ với máy: chỉ bong bóng, KHÔNG thêm thanh (màn chỉ có bàn thẻ).
-  · Online: máy trong phòng (room.ts `mayChat`/`ngheMay`) gửi ĐÚNG tin `emoji` như người, thêm `tinh` (app cũ bỏ qua).
-    `phong-bot.ts` (bot giả người, đã tắt) KHÔNG được gắn.
-  · Công tắc Cài đặt "Máy thả emoji" (`lib/bot-chat.ts`, `mm.botChat`) — tắt là máy im mọi nơi (online lọc ở client).
-  · GA: `bot_chat` {muc, tinh_huong, che_do: dau_may|tim_the|online}; `bot_chat_dap` khi người gửi emoji ≤5 s sau đó (+ giay).
-    `tinh_huong` CHƯA đăng ký custom dimension.
+- **MÁY BIẾT CHAT (01.12.2026, đề xuất "Bot biết chat" — 20 tình huống; CÙNG NGÀY chủ dự án duyệt đề xuất 122 kịch bản,
+  artifact GBEh7WXwWH9Wn8CwXWqaUK — bản 1.11.24)**: logic THUẦN ở engine `bot-chat.ts`: bảng `KICH_BAN` (một dòng một tình
+  huống, 5 cột theo cấp, ký hiệu như đề xuất: `@ma` = câu nói nhanh, `a→b` = combo, `—` = im) → `BOT_CHAT_EMOJI`; tên tình
+  huống `BOT_CHAT_TINH` đi vào GA — 22 tên đầu (1.11.17) GIỮ NGUYÊN, tên mới chỉ thêm. `TheoDoiBotChat` đọc GameEvent → tình
+  huống XẾP ƯU TIÊN (ăn may = 2 lá CHƯA TỪNG LỘ, quên, cướp cặp, đổi thế dẫn, thẻ đặc biệt, kết ván sát nút/đậm…);
+  `TheoDoiTimThe` cho Tìm Thẻ; `nhoDauVan`/`nhoKetVan` = NHỚ NGƯỜI CHƠI (tái đấu ≤10 phút, thắng cùng máy 3 ván liền, lần đầu
+  thắng Rồng thần / cấp cao hơn, ván đầu ngày, ván thứ 10, quay lại sau ≥3 ngày, chuỗi Thử thách ≥7 ngày — ván đầu ngày,
+  đọc `lib/thu-thach-ngay` `docChuoi`); `DemSpam` (≥3 emoji/5 s chỉ đáp 1 lần).
+  Test `engine/test/bot-chat.test.ts`.
+  Luật: ≤1 lời/8 s mỗi máy, 30–45% mỗi tình huống (Gà mờ nhiều nhất, Rồng thần ít nhất), đáp người ~60% sau 1–2 s, không lặp
+  emoji liền, trễ 0,6–1,5 s; câu nói nhanh ≤2/ván/máy (hết thì rơi về emoji), combo ≤1/ván/máy (phát hai sau 0,7 s). CHỈ emoji
+  thường + mã `QUICK_SAYS` có sẵn (test canh). Máy vẫn mang nhãn/mặt máy — KHÔNG giả người.
+  · `chonLoiLo(lô)`: mỗi máy RÚT THĂM MỘT LẦN mỗi lô (rớt ở tình huống trên KHÔNG thử lại ở dưới — giữ tỷ lệ), mỗi tình huống
+    một máy, máy thứ hai lệch thêm 1,2 s — không đồng thanh. Đừng gọi `chonLoiBot` từng việc một (thành nói nhiều gấp mấy lần).
+  · Đấu máy offline: `useGameSession` → `composables/useBotChat.ts` (`emojiBong` + `loiNoi` cùng dạng online) → `EmojiBlast` +
+    `LoiNoi` neo `data-chip-for`; `EmojiDock` đáy màn có NÚT NÓI NHANH (từ 1.11.24 máy đọc được «Chúc may mắn!», «Chờ mình chút
+    nhé»…). Nhớ người chơi chỉ khi đúng MỘT người thật (`lib/bot-chat.ts` `mm.botNho`; lần đầu dựng từ bộ đếm + danh hiệu hạ
+    máy để người chơi cũ không bị coi là "lần đầu"). Hết ván 10 s còn ngồi: lên bậc trí nhớ (`vuaDoi`) thì mừng, không thì rủ
+    ván nữa. Tìm Thẻ với máy: chỉ bong bóng, KHÔNG thêm thanh (màn chỉ có bàn thẻ).
+  · Online: máy trong phòng (room.ts `mayChatLo`/`ngheMay`) gửi ĐÚNG tin `emoji` / `say` như người, thêm `tinh` (+ `combo`) —
+    app cũ bỏ qua. Nhớ người chơi chỉ trong phạm vi phòng (không biết múi giờ). Server thêm: người vào phòng chờ sau máy, vào
+    lại giữa ván, rời phòng (còn người khác ngồi). Ván đồng đội KHÔNG chat (giữ như 1.11.17). `phong-bot.ts` KHÔNG được gắn.
+  · Kịch bản BỎ (không có nguồn dữ liệu): mắt thần ×2 (thẻ 'eye' tắt trong deck), 3 kịch bản đồng đội (ván đội tắt chat máy),
+    "cặp cuối tự lộ" (trùng khoảnh khắc kết ván).
+  · Công tắc Cài đặt "Máy thả emoji" (`lib/bot-chat.ts`, `mm.botChat`) — tắt là máy im mọi nơi (online lọc cả `emoji` lẫn `say`).
+  · GA: `bot_chat` {muc, tinh_huong, che_do: dau_may|tim_the|online, kieu: emoji|noi|combo}; `bot_chat_dap` khi người gửi
+    emoji/câu nói ≤5 s sau đó (+ giay, kieu). `tinh_huong`, `kieu` CHƯA đăng ký custom dimension.
 - **BẢNG EMOJI (nút ＋) LÀ KHUNG NHỎ (14.11.2026, chủ dự án: "đè lên màn chơi")**: neo góc trái trên nút ＋,
   rộng ≤292px, cao ≤30vh, 8 cột; KHÔNG có nhóm "Hay dùng" (trùng hàng ngoài). Đừng trải lại hết bề ngang.
 - **HẾT VÁN MÀ CẢ PHÒNG RA NGOÀI APP → PHÒNG CÒN (09.11.2026)**: trước đây ván xong + 0 socket là xoá

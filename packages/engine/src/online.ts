@@ -798,9 +798,11 @@ export type ServerMsg =
   | { t: 'countdown'; endsInMs: number; firstId: string; firstName: string }
   | { t: 'events'; events: PublicEvent[]; view: GameView | WireView }
   /** `ten`: chỉ có khi NGƯỜI XEM gửi (`from` = `xem:<tên>`, không ứng với người chơi nào) — client hiện tên này. App cũ bỏ qua.
-   *  `tinh`: chỉ có khi MÁY gửi (bot-chat.ts, 01.12.2026) — tình huống máy phản ứng, client chỉ dùng để đo GA. App cũ bỏ qua. */
-  | { t: 'emoji'; from: string; emoji: QuickEmoji; ten?: string; tinh?: string }
-  | { t: 'say'; from: string; id: QuickSay }
+   *  `tinh`: chỉ có khi MÁY gửi (bot-chat.ts, 01.12.2026) — tình huống máy phản ứng, client chỉ dùng để đo GA. App cũ bỏ qua.
+   *  `combo`: phát ĐẦU của combo hai phát (đề xuất 122 kịch bản, 01.12.2026) — chỉ để GA đếm kiểu lời; phát sau không mang `tinh`. */
+  | { t: 'emoji'; from: string; emoji: QuickEmoji; ten?: string; tinh?: string; combo?: boolean }
+  /** `tinh` / `combo`: như `emoji` — máy nói câu nói nhanh từ 01.12.2026 (app cũ vẫn vẽ bong bóng câu như của người). */
+  | { t: 'say'; from: string; id: QuickSay; tinh?: string; combo?: boolean }
   /** ĐỒNG ĐỘI: đồng đội chỉ một lá úp — server CHỈ gửi cho đồng đội của `from` (đội kia không nhận). */
   | { t: 'chi'; from: string; index: number }
 

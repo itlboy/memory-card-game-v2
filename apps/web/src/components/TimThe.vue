@@ -43,6 +43,7 @@ import DemNguocPhu from './DemNguocPhu.vue';
 import { Check, Ellipsis, Pause, TimerOff, X, Zap } from 'lucide-vue-next';
 import EmojiBlast from './EmojiBlast.vue';
 import { useBotChat } from '@/composables/useBotChat';
+import { TheoDoiTimThe } from '@mm/engine';
 import { botChatBat } from '@/lib/bot-chat';
 
 const props = defineProps<{
@@ -75,6 +76,8 @@ const chat = useBotChat({
   tenCua: (id) => van.value?.nguoi.find((p) => p.id === id)?.ten ?? '',
   cheDo: 'tim_the'
 });
+/** Đọc ván Tìm Thẻ → tình huống (đề xuất 122 kịch bản, 01.12.2026): máy thắng 3 câu liền, cả hai sai, câu cuối quyết định… */
+let theoDoiTim = new TheoDoiTimThe();
 const kyLuc = ref(docKyLuc(chon.value.soThe, chon.value.doKho));
 
 const giayGon = (ms: number): string => (ms / 1000).toLocaleString(bcp(), { maximumFractionDigits: 1 });
@@ -180,7 +183,7 @@ function khung(ms: number): void {
     if (nhip.value === 'cho' && tNhip >= TIM_THE_CHO_MS) { demSo.value = 0; hinhHien.value = [...v.the]; vaoNhip('xem'); sfx.flip(); }
     else if (nhip.value === 'xem' && tNhip >= v.xemMs) { vaoNhip('up'); sfx.swap(); }
     else if (nhip.value === 'up' && tNhip >= TIM_THE_UP_MS) { vaoNhip('noi'); sfx.timGiua(); }
-    else if (nhip.value === 'noi' && tNhip >= TIM_THE_NOI_MS) { v.moHoi(); soDaChon = 0; daNghe.clear(); vaoNhip('hoi'); }
+    else if (nhip.value === 'noi' && tNhip >= TIM_THE_NOI_MS) { v.moHoi(); soDaChon = 0; daNghe.clear(); vaoNhip('hoi'); chat.noiLo(theoDoiTim.cauHoi(v, TOI)); }
     else if (nhip.value === 'hoi') {
       const k = v.nguoi.filter((p) => v.daChon(p.id, tNhip)).length;
       if (k !== soDaChon) {
@@ -258,6 +261,7 @@ function batDau(): void {
   tVan = 0; ketVan.value = null; diemHien.value = 0; clearTimeout(henBay);
   buoc.value = 'choi';
   chat.datLai();
+  theoDoiTim = new TheoDoiTimThe();
   chat.noi({ tinh: 'chao' });
   luotMoi(v);
   emit('bat-dau', { ...c });
@@ -284,9 +288,9 @@ function chot(v: VanTimThe): void {
   // Chốt điểm của máy sau tiếng của mình một nhịp
   const may = tatCa.find((k) => k.id !== TOI);
   if (may) setTimeout(() => { if (may.ketCuc === 'dung') sfx.timChotDung(1); else sfx.timChotSai(); }, 420);
-  // Máy đúng mà nhanh hơn (hoặc mình không đúng) → khoe; máy chọn sai → tự trách. Hết giờ chưa chọn: im.
-  if (may?.ketCuc === 'dung' && (may.nhanhNhat || kq?.ketCuc !== 'dung')) chat.noi({ tinh: 'timNhanh', bot: may.id });
-  else if (may?.ketCuc === 'sai') chat.noi({ tinh: 'timSai', bot: may.id });
+  // Máy đúng mà nhanh hơn (hoặc mình không đúng) → khoe (3 câu liền thì khoe to); máy chọn sai → tự trách; cả hai sai;
+  // mình nhanh hơn máy; mình sai — engine `TheoDoiTimThe.chot`
+  chat.noiLo(theoDoiTim.chot(tatCa, TOI));
   ketToi.value = kq;
   if (kq?.ketCuc === 'dung' && kq.viTri != null) void bayDiem(kq.viTri, kq.diem, kq.ms ?? 0);
   vaoNhip('dap-an');
@@ -300,7 +304,7 @@ function ketThuc(v: VanTimThe): void {
   const p = v.nguoi.find((x) => x.id === TOI)!;
   const may = v.nguoi.find((x) => x.id === MAY);
   const ketQua = !may ? 'xong' : p.diem > may.diem ? 'thang' : p.diem < may.diem ? 'thua' : 'hoa';
-  if (may) chat.noi({ tinh: ketQua === 'thang' ? 'mayThua' : ketQua === 'thua' ? 'mayThang' : 'hoa', bot: may.id });
+  if (may && ketQua !== 'xong') chat.noiLo(theoDoiTim.ketVan(ketQua, may.id));
   const kyLucMoi = !may && p.diem > 0 && ghiKyLuc(c.soThe, c.doKho, p.diem);
   if (kyLucMoi) kyLuc.value = p.diem;
   const kq: TimTheKetVan = {

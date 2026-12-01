@@ -18,6 +18,7 @@ import { laBot, type useGameSession } from '@/composables/useGameSession';
 import { CalendarCheck } from 'lucide-vue-next';
 import EmojiBlast from './EmojiBlast.vue';
 import EmojiDock from './EmojiDock.vue';
+import LoiNoi from './LoiNoi.vue';
 import { botChatBat } from '@/lib/bot-chat';
 
 const props = defineProps<{
@@ -252,6 +253,8 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
 
     <template v-if="coChat">
       <EmojiBlast :o="s.chat" />
+      <!-- Câu nói nhanh của máy và của mình (01.12.2026, đề xuất 122 kịch bản) — cùng chỗ neo với bong bóng emoji -->
+      <LoiNoi :o="s.chat" />
       <template v-if="!s.summary.value">
         <EmojiDock :o="s.chat.thanh" />
         <div class="eb-cho" aria-hidden="true" />

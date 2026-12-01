@@ -6,10 +6,12 @@ export {
 } from './bot.js';
 export type { BotLevel, BotMemory, BotSpec } from './bot.js';
 export {
-  BOT_CHAT_CACH_MS, BOT_CHAT_EMOJI, BOT_CHAT_TI_LE, BOT_CHAT_TI_LE_CHAO, BOT_CHAT_TI_LE_DAP, BOT_CHAT_TRE, BOT_CHAT_TRE_DAP, EMOJI_KHEN, EMOJI_TREU,
-  TheoDoiBotChat, botChat, chonLoiBot, taoBotChatNho, tinhCuaEmojiNguoi
+  BOT_CHAT_CACH_MS, BOT_CHAT_COMBO_MS, BOT_CHAT_COMBO_TOI_DA, BOT_CHAT_EMOJI, BOT_CHAT_KET_VAN, BOT_CHAT_LECH_MS, BOT_CHAT_NOI_TOI_DA, BOT_CHAT_TINH,
+  BOT_CHAT_TI_LE, BOT_CHAT_TI_LE_CHAO, BOT_CHAT_TI_LE_DAP, BOT_CHAT_TRE, BOT_CHAT_TRE_DAP, BOT_CHAT_VUA_AN_MS, DemSpam, EMOJI_KHEN, EMOJI_TREU,
+  TheoDoiBotChat, TheoDoiTimThe, botChat, chonLoiBot, chonLoiLo, gopLoiKetVan, loiDapMay, nhoDauVan, nhoKetVan, taoBotChatNho, taoNhoNguoiChoi,
+  tinhCuaCauNguoi, tinhCuaEmojiNguoi, tinhDauVan, vanMoiBotChat
 } from './bot-chat.js';
-export type { BotChatBan, BotChatNho, BotChatTinh, BotChatViec, LoiBot } from './bot-chat.js';
+export type { BotChatBan, BotChatMau, BotChatNho, BotChatTinh, BotChatViec, LoiBot, LoiBotChon, NhoNguoiChoi } from './bot-chat.js';
 export { buildDeck } from './deck.js';
 export { THEME_GOP, doiDanhHieu, doiThemeIds, themeMoi } from './theme-gop.js';
 export { xoayNguoiDau } from './xoay.js';

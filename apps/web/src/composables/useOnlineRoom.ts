@@ -1103,7 +1103,8 @@ export function useOnlineRoom() {
 
   function handle(msg: ServerMsg): void {
     // MÁY THẢ EMOJI (bot-chat, 01.12.2026): tắt "Máy thả emoji" ở Cài đặt là máy trong phòng im trên máy mình
-    if (msg.t === 'emoji' && !botChatBat.value && room.value?.players.some((p) => p.id === msg.from && p.may)) return;
+    // (01.12.2026, đề xuất 122 kịch bản: máy nói cả câu nói nhanh — tắt thì im cả câu)
+    if ((msg.t === 'emoji' || msg.t === 'say') && !botChatBat.value && room.value?.players.some((p) => p.id === msg.from && p.may)) return;
     switch (msg.t) {
       case 'welcome':
         myId.value = msg.playerId;
@@ -1279,7 +1280,7 @@ export function useOnlineRoom() {
 
       case 'emoji': {
         const sender = room.value?.players.find((p) => p.id === msg.from);
-        if (sender?.may && msg.tinh) ghiBotNoi(sender.may, msg.tinh as BotChatTinh, 'online');
+        if (sender?.may && msg.tinh) ghiBotNoi(sender.may, msg.tinh as BotChatTinh, 'online', msg.combo ? 'combo' : 'emoji');
         const moi = {
           from: msg.from,
           name: msg.ten ?? tenHien(msg.from),   // `ten`: emoji của người xem (không có chip)
@@ -1301,6 +1302,7 @@ export function useOnlineRoom() {
 
       case 'say': {
         const sender = room.value?.players.find((p) => p.id === msg.from);
+        if (sender?.may && msg.tinh) ghiBotNoi(sender.may, msg.tinh as BotChatTinh, 'online', msg.combo ? 'combo' : 'noi');
         const name = tenHien(msg.from);
         loiNoi.value = [...loiNoi.value.filter((x) => x.from !== msg.from), { from: msg.from, id: msg.id, name, key: ++loiNoiKey }];
         emojiBong.value = emojiBong.value.filter((b) => b.from !== msg.from);   // cùng chỗ với bong bóng emoji — thay nhau
@@ -1930,6 +1932,7 @@ export function useOnlineRoom() {
     emojiSentAt.push(Date.now());
     send({ t: 'say', id });
     refreshEmojiQuota();
+    ghiNguoiGui();   // câu nói cũng là đáp lại máy (01.12.2026 — máy đọc được câu nói)
     moChucNang('online_noi_nhanh', {}, true);
     // Kêu NGAY lúc bấm (tiếng bấm mặc định tự im); server dội về thì không kêu lại
     sfx.select();

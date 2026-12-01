@@ -1,7 +1,8 @@
-import { CARD_BACKS_DUNG, MemoryGame, ROOM_LIMITS, isDraw } from '@mm/engine';
+import { BOT_CHAT_VUA_AN_MS, CARD_BACKS_DUNG, MemoryGame, ROOM_LIMITS, isDraw } from '@mm/engine';
 import type { Card, GameConfig, GameEvent, Player, Summary } from '@mm/engine';
 import { computed, onScopeDispose, ref, shallowRef } from 'vue';
-import { TheoDoiBotChat, botPick, botRng, botThinkMs, createBotMemory, observe, publicView } from '@mm/engine';
+import { TheoDoiBotChat, botPick, botRng, botThinkMs, createBotMemory, gopLoiKetVan, nhoDauVan, nhoKetVan, observe, publicView, tinhDauVan } from '@mm/engine';
+import type { BotChatViec } from '@mm/engine';
 import type { BotLevel, BotMemory } from '@mm/engine';
 import { sfx } from '@/lib/audio';
 import { tenNguoi } from '@/lib/ten';
@@ -10,6 +11,10 @@ import { daMuaPremium } from '@/lib/premium';
 import { bungGhep } from '@/lib/hieu-ung-premium';
 import type { LoaiKetCuc } from '@/lib/ketcuc-fx';
 import { useBotChat } from './useBotChat';
+import { docNhoMay, luuNhoMay } from '@/lib/bot-chat';
+import { ngayMay } from '@/lib/storage';
+import { vuaDoi } from '@/lib/tri-nho';
+import { chuoiHienTai, docChuoi, ngayDiaPhuong } from '@/lib/thu-thach-ngay';
 
 /** Mã người chơi của máy trong ván đấu máy — nhận ra ván đấu máy bằng mã này trong danh sách người chơi. */
 export const BOT_ID = 'bot';
@@ -237,19 +242,38 @@ export function useGameSession() {
     if (events.length) bump();
   }
 
-  /* ---------- máy thả emoji (01.12.2026 — composables/useBotChat, engine bot-chat.ts) ---------- */
+  /* ---------- máy chat (01.12.2026 — composables/useBotChat, engine bot-chat.ts; đề xuất 122 kịch bản cùng ngày) ---------- */
 
+  /** Người chơi (không phải máy) giỏi nhất đang kém máy giỏi nhất. */
+  function nguoiDangThua(): boolean {
+    const ps = game.value?.players ?? [];
+    const nguoi = ps.filter((p) => !laBot(p.id)), may = ps.filter((p) => laBot(p.id));
+    return !!nguoi.length && !!may.length && Math.max(...nguoi.map((p) => p.pairs)) < Math.max(...may.map((p) => p.pairs));
+  }
+  /** Đúng MỘT người thật ngồi bàn — chỉ khi đó máy mới "nhớ người chơi" (nhiều người chung máy: không biết ai đang cầm). */
+  const motNguoi = (g: MemoryGame): boolean => g.players.filter((p) => !laBot(p.id)).length === 1;
+  /** Lúc máy ăn cặp gần nhất — người nói «Ăn may» ngay sau đó là nói máy. */
+  let lucMayAn = 0;
   const chat = useBotChat({
     may: () => bots.value,
     toi: () => game.value?.players.find((p) => !laBot(p.id))?.id ?? 'p1',
     tenCua: (id) => tenNguoi(game.value?.players.find((p) => p.id === id) ?? null),
-    cheDo: 'dau_may'
+    cheDo: 'dau_may',
+    choNoi: true,
+    dangThua: nguoiDangThua,
+    mayVuaAn: () => Date.now() - lucMayAn < BOT_CHAT_VUA_AN_MS
   });
   let theoDoi = new TheoDoiBotChat();
-  /** Người (không phải máy) đang tới lượt mà không chạm gì: mốc chạm cuối + đã nhắc trong lượt này chưa. */
+  /** Người (không phải máy) đang tới lượt mà không chạm gì: mốc chạm cuối + đã nhắc mấy lần trong lượt này. */
   let lucCham = 0;
-  let daNhacIm = false;
+  let nhacIm = 0;
+  /** Đã giục "đồng hồ lượt sắp hết" trong lượt này chưa. */
+  let daGiucGio = false;
   const NGUOI_IM_MS = 10_000;
+  const NGUOI_IM_LAU_MS = 25_000;
+  const DONG_HO_SAP_GIAY = 3;
+  /** Người còn ngồi ở bảng kết quả ngần này thì máy rủ ván nữa (đề xuất: > 5 giây; đợi qua 8 giây chống phiền của lời cuối ván). */
+  const SAU_VAN_MS = 10_000;
 
   /**
    * Đọc lô sự kiện TRƯỚC khi lượt đổi: `flip`/`miss` không mang playerId, người đang đi là người lật (lượt chỉ đổi ở
@@ -258,9 +282,11 @@ export function useGameSession() {
   function nghePhanUngMay(events: GameEvent[]): void {
     const g = game.value;
     if (!g || !coMay() || !events.length) return;
-    if (events.some((e) => e.type === 'flip' || e.type === 'turn')) { lucCham = clockNow(); daNhacIm = false; }
+    if (events.some((e) => e.type === 'flip' || e.type === 'turn')) { lucCham = clockNow(); nhacIm = 0; }
+    if (events.some((e) => e.type === 'turn')) daGiucGio = false;
+    if (events.some((e) => e.type === 'match' && laBot(e.playerId))) lucMayAn = Date.now();
     if (events.some((e) => e.type === 'power' && e.power === 'eye')) theoDoi.loHet(g.cards.length);
-    const viec = theoDoi.xuLy(events, {
+    let viec = theoDoi.xuLy(events, {
       nguoiDi: g.current.id,
       laMay: (id) => !!bots.value[id],
       laDoi: (i) => {
@@ -269,27 +295,62 @@ export function useGameSession() {
         return g.cards.find((x) => x.index !== i && !x.blank && x.pairId === c.pairId)?.index ?? null;
       },
       nguoi: g.players.map((p) => ({ id: p.id, pairs: p.pairs })),
-      conCap: g.totalPairs - g.matched.size
+      conCap: g.totalPairs - g.matched.size,
+      luc: Date.now(),
+      cot: g.config.cols,
+      tongCap: g.totalPairs,
+      nguoiKe: g.players[(g.turnIndex + 1) % g.players.length]?.id,
+      capMay: bots.value,
+      cheDo: g.config.mode
     });
-    for (const v of viec) chat.noi(v);
+    const het = events.find((e) => e.type === 'end');
+    if (het?.type === 'end' && motNguoi(g)) {
+      // NHỚ NGƯỜI CHƠI: lần đầu thắng Rồng thần / cấp cao hơn / thắng cùng máy 3 ván liền — thay lời thua thường của máy đó
+      const nho = docNhoMay();
+      viec = gopLoiKetVan(nhoKetVan(nho, bots.value, het.summary.ranking, Date.now()), viec);
+      luuNhoMay(nho);
+      // Còn ngồi ở bảng kết quả: vừa lên bậc trí nhớ (App.vue ghi ngay khi ván xong) thì máy mừng, không thì rủ ván nữa
+      chat.henNoi(SAU_VAN_MS, (): BotChatViec[] => {
+        const d = vuaDoi.value;
+        const lenBac = !!d && d.bacSau !== null && (d.bacTruoc === null || d.bacSau > d.bacTruoc);
+        return [...(lenBac ? [{ tinh: 'lenBacTriNho' as const }] : []), { tinh: 'sauVanConNgoi' }];
+      });
+    }
+    chat.noiLo(viec);
   }
 
-  /** Người im quá `NGUOI_IM_MS` trong lượt của mình (đề xuất mục 14) — nhắc một lần mỗi lượt. */
+  /** Người im quá `NGUOI_IM_MS` / `NGUOI_IM_LAU_MS` trong lượt của mình; đồng hồ lượt còn < 3 giây — mỗi thứ một lần mỗi lượt. */
   function xemNguoiIm(g: MemoryGame): void {
-    if (daNhacIm || g.status !== 'playing' || bots.value[g.current.id] || g.dangTamDung) return;
-    if (now.value - lucCham < NGUOI_IM_MS) return;
-    daNhacIm = true;
-    chat.noi({ tinh: 'nguoiIm' });
+    if (g.status !== 'playing' || bots.value[g.current.id] || g.dangTamDung) return;
+    const conGio = g.turnTimeLeft(now.value);
+    if (!daGiucGio && conGio !== null && conGio > 0 && conGio < DONG_HO_SAP_GIAY) { daGiucGio = true; chat.noi({ tinh: 'dongHoSap' }); }
+    const im = now.value - lucCham;
+    if (nhacIm === 0 && im >= NGUOI_IM_MS) { nhacIm = 1; chat.noi({ tinh: 'nguoiIm' }); }
+    else if (nhacIm === 1 && im >= NGUOI_IM_LAU_MS) { nhacIm = 2; chat.noi({ tinh: 'nguoiIm25' }); }
   }
 
-  /** Ván mới có máy: quên chuyện ván cũ, máy có thể chào lúc đếm ngược. */
+  /** Ván mới có máy: quên chuyện ván cũ; `chao` (ván mới thật, không phải F5) thì máy có thể nói câu đầu ván. */
   function batDauChat(g: MemoryGame, chao: boolean): void {
     chat.datLai();
     theoDoi = new TheoDoiBotChat();
     lucCham = clockNow();
-    daNhacIm = false;
+    nhacIm = 0;
+    daGiucGio = false;
+    lucMayAn = 0;
     if ((g.config.peekMs ?? 0) > 0) theoDoi.loHet(g.cards.length);
-    if (chao && coMay()) chat.noi({ tinh: 'chao' });
+    if (!chao || !coMay()) return;
+    let dau: BotChatViec[] = [];
+    if (motNguoi(g)) {
+      const nho = docNhoMay();
+      dau = nhoDauVan(nho, bots.value, Date.now(), ngayMay(), chuoiHienTai(docChuoi(), ngayDiaPhuong(new Date())));
+      luuNhoMay(nho);
+    }
+    const gio = new Date().getHours();
+    chat.noiLo([...dau, ...tinhDauVan({
+      soLa: g.cards.filter((c) => !c.blank).length,
+      luatKho: (g.config.specialRate ?? 0) > 0 || ((g.config.peekMs ?? 0) > 0 && g.config.mode !== 'peek'),
+      khuya: gio >= 23 || gio < 4
+    }, Math.random)]);
   }
 
   /* ---------- đối thủ máy ---------- */
