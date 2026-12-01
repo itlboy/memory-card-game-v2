@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * THỬ THÁCH HÀNG NGÀY — CHỈ KHI DEBUG (App mở). Luật ở lib/thu-thach-ngay.ts.
+ * THỬ THÁCH HÀNG NGÀY — mở cho mọi người từ 1.11.28 (01.12.2026); nút ↺ công cụ vẫn chỉ khi debug. Luật ở lib/thu-thach-ngay.ts.
  * 01.12.2026 — chủ dự án duyệt mockup luật của ngày (artifact VpBA7GrSyguKMH1WHuqn1c): dải luật của ngày, lộ trình dạng
  * DANH SÁCH 4 cửa có tên vai + huy hiệu luật + số tim, hộp giới thiệu luật lần đầu mở trong ngày, thẻ kết quả (ô màu theo
  * lượt qua, số lần quên, chuỗi ngày) + nút Khoe (chữ kiểu Wordle) + hé luật ngày mai. Ngọn lửa = chuỗi ngày.
@@ -9,7 +9,7 @@
  * Debug: nút ↺ cạnh tiêu đề chơi lại hôm nay từ cửa 1 (dùng `laiThuThach()` của App, chuỗi ngày không đổi).
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue';
-import { Check, Coins, Crown, Heart, Lock, Play, RotateCcw, Share2, Timer, X } from 'lucide-vue-next';
+import { Check, Coins, Crown, Heart, Lock, Play, RotateCcw, Share2, Timer, Trophy, X } from 'lucide-vue-next';
 import { bcp, t, td } from '@/lib/i18n';
 import { bayGio } from '@/lib/gio-may-chu';
 import { num } from '@/lib/format';
@@ -19,7 +19,7 @@ import DongXu from './DongXu.vue';
 import IconLuat from './IconLuat.vue';
 import DauDebug from './DauDebug.vue';
 import {
-  EMOJI_LUAT, GIA_BO_CHO, LUOT_LIEN, heSoLuot, thieuXuBoCho, LUOT_TOI_DA, SO_CUA, VAI, cacCua, cacLuatNgay, chuChiaSe, conToiMai, dinhDangCho, heSoThuong,
+  EMOJI_LUAT, giaBoCho, lanBoChoKe, LUOT_LIEN, heSoLuot, thieuXuBoCho, LUOT_TOI_DA, SO_CUA, VAI, cacCua, cacLuatNgay, chuChiaSe, conToiMai, dinhDangCho, heSoThuong,
   gioCua, luatCua, luatNgay, ngayMai, nhanDuoc, oKetQua, soThuThach, thuongCuoi, timCua, tinhTrang, tongXu,
   type LuatNgay, type TrangThaiTT
 } from '@/lib/thu-thach-ngay';
@@ -36,7 +36,7 @@ const props = defineProps<{
   mocVua?: { n: number; x: number } | null;
   /** Debug bật — hiện nút ↺ chơi lại hôm nay. */
   debug?: boolean;
-  /** Xu đang có — nút bỏ chờ (GIA_BO_CHO). */
+  /** Xu đang có — giá bỏ chờ theo % số xu (`giaBoCho`). */
   xu?: number;
 }>();
 const emit = defineEmits<{ close: []; vao: []; nhan: []; 'da-xem': []; lai: []; 'bo-cho': [] }>();
@@ -99,7 +99,9 @@ const goiYLuot = computed(() => {
   if (x.loai !== 'choi' && x.loai !== 'cho') return '';
   return x.luot === 1 ? t('ttn.luot1Kho') : t('ttn.luotThuong', { l: x.luot, h: heSoLuot(x.luot - 1).toLocaleString(bcp()) });
 });
-const thieuXu = computed(() => thieuXuBoCho(props.xu ?? 0));
+const lanBo = computed(() => lanBoChoKe(s.value));
+const giaBo = computed(() => giaBoCho(props.xu ?? 0, lanBo.value));
+const thieuXu = computed(() => thieuXuBoCho(props.xu ?? 0, lanBo.value));
 /** "2 và 4" — số cửa (1-based) nối bằng "và" của ngôn ngữ. */
 function noiCua(cua: number[]): string {
   const n = cua.map((c) => String(c + 1));
@@ -199,6 +201,14 @@ function bamChinh(): void {
   else if (xongHet.value && nhanDuoc(s.value)) emit('nhan');
 }
 function vaoTuGioiThieu(): void { emit('da-xem'); emit('vao'); }
+/* CÁCH CHƠI — MỘT LẦN DUY NHẤT (mở cho mọi người 1.11.28): người lần đầu thấy trang "Cách chơi" (4 cửa · 4 lượt dễ dần · chờ 30
+   phút · thưởng) TRƯỚC hộp luật của ngày, cùng một tấm. Bấm tiếp là nhớ mãi (khoá riêng, không theo ngày, ↺ debug không xoá). */
+const KHOA_DA_BIET = 'mm.thuThach.daBiet';
+const cachChoi = ref((() => { try { return localStorage.getItem(KHOA_DA_BIET) !== '1'; } catch { return false; } })());
+function xongCachChoi(): void {
+  cachChoi.value = false;
+  try { localStorage.setItem(KHOA_DA_BIET, '1'); } catch { /* chế độ riêng tư: chỉ không nhớ */ }
+}
 
 /* ---------- thẻ kết quả + Khoe ---------- */
 const oKq = computed(() => oKetQua(s.value, ds.value.length));
@@ -279,7 +289,7 @@ async function khoe(): Promise<void> {
         </div>
         <!-- bỏ chờ bằng xu: hàng riêng dưới nút đếm ngược (không che đồng hồ, không chật ở 360px) -->
         <template v-if="tt.loai === 'cho'"><button class="nut-to thach bo-cho" :class="thieuXu > 0 ? 'tat' : 'th-vang'" type="button" :disabled="thieuXu > 0" @click="emit('bo-cho')">
-            <Coins :size="18" aria-hidden="true" />{{ t('ttn.boCho', { n: num(GIA_BO_CHO) }) }}
+            <Coins :size="18" aria-hidden="true" />{{ t('ttn.boCho', { n: num(giaBo) }) }}
           </button></template>
         <p class="ghi" role="status">{{ bao || (xongHet || tt.loai === 'het' ? maiLuat : tt.loai === 'cho' && thieuXu > 0 ? t('ttn.thieuXu', { n: num(thieuXu) }) : t('ttn.ghiLien')) }}</p>
       </div>
@@ -287,7 +297,18 @@ async function khoe(): Promise<void> {
       <!-- TẤM: giới thiệu luật · trượt · hết lượt · qua cửa · hoàn thành -->
       <div v-if="tam" class="phu">
         <div class="hop">
-          <template v-if="tam === 'gioi-thieu'">
+          <template v-if="tam === 'gioi-thieu' && cachChoi">
+            <div class="bieu vang" aria-hidden="true"><Trophy :size="30" :stroke-width="2.6" /></div>
+            <h3>{{ t('ttn.cach.tieuDe') }}</h3>
+            <ol class="gt-ds cach">
+              <li><span class="stt" aria-hidden="true">1</span>{{ t('ttn.cach.cua', { n: SO_CUA }) }}</li>
+              <li><span class="stt" aria-hidden="true">2</span>{{ t('ttn.cach.luot', { n: LUOT_TOI_DA }) }}</li>
+              <li><span class="stt" aria-hidden="true">3</span>{{ t('ttn.cach.cho') }}</li>
+              <li><span class="stt" aria-hidden="true">4</span>{{ t('ttn.cach.thuong', { n: SO_CUA }) }}</li>
+            </ol>
+            <button class="nut-to thach th-to th-xanh" type="button" @click="xongCachChoi">{{ t('ttn.cach.tiep') }}</button>
+          </template>
+          <template v-else-if="tam === 'gioi-thieu'">
             <IconLuat class="gt-ic" :luat="luat" :co="68" />
             <h3>{{ t('ttn.homNay', { ten: tenNgay(s.ngay) }) }}</h3>
             <p>{{ moTa }}</p>
@@ -317,7 +338,7 @@ async function khoe(): Promise<void> {
               <button v-if="!choCon" class="nut-to thach th-xanh" type="button" @click="emit('vao')">{{ t('ttn.choiLai') }}</button>
             </div>
             <template v-if="choCon"><button class="nut-to thach bo-cho" :class="thieuXu > 0 ? 'tat' : 'th-vang'" type="button" :disabled="thieuXu > 0" @click="emit('bo-cho')">
-            <Coins :size="18" aria-hidden="true" />{{ t('ttn.boCho', { n: num(GIA_BO_CHO) }) }}
+            <Coins :size="18" aria-hidden="true" />{{ t('ttn.boCho', { n: num(giaBo) }) }}
           </button></template>
             <p v-if="choCon && thieuXu > 0" class="ghi">{{ t('ttn.thieuXu', { n: num(thieuXu) }) }}</p>
           </template>
@@ -444,6 +465,8 @@ async function khoe(): Promise<void> {
   font-size: 11px; line-height: 1.3; color: var(--muted); font-weight: 600; overflow-wrap: anywhere;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
+/* mỗi mẩu dòng phụ không bẻ giữa chừng (de: "Versuch" / "3/4" rơi hai dòng) — xuống dòng chỉ ở dấu · */
+.so bdi { white-space: nowrap; }
 .luot { display: flex; gap: 4px; margin-top: 4px; }
 .phai .luot { justify-content: flex-end; }
 .goi { margin: 0; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--fg); }
@@ -482,6 +505,10 @@ async function khoe(): Promise<void> {
 .bieu { width: 58px; height: 58px; border-radius: 20px; margin: 0 auto; display: grid; place-items: center; color: #fff; }
 .bieu.do { background: var(--do); box-shadow: 0 5px 0 var(--dod); }
 .bieu.xanh { background: var(--luc); box-shadow: 0 5px 0 var(--lucd); }
+.bieu.vang { background: #ffc93c; color: #5a3a00; box-shadow: 0 5px 0 #d99a00; }
+.gt-ds.cach { margin: 6px 0 14px; gap: 9px; font-size: 13px; }
+.gt-ds.cach li { align-items: flex-start; line-height: 1.4; }
+.gt-ds.cach .stt { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; font: 900 12px var(--font-display); color: #fff; background: var(--luc); box-shadow: 0 2px 0 var(--lucd); }
 .dem { font-family: var(--font-display); font-weight: 900; font-size: 28px; color: var(--do); font-variant-numeric: tabular-nums; }
 .moc { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--fg) !important; font-weight: 800 !important; }
 .luot { display: flex; gap: 4px; }

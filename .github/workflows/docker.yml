@@ -140,6 +140,8 @@ jobs:
           for i in $(seq 1 30); do curl -sf -m 1 http://127.0.0.1:8093/health >/dev/null && break || sleep 1; done
           rc=0
           MM_SERVER=http://127.0.0.1:8093 node tools/smoke-ho-so.mjs || rc=1
+          # TIÊU XU (01.12.2026): trừ BXH tổng đúng một lần / mã, không hoàn khi đồng bộ, không đụng bảng tuần
+          MM_SERVER=http://127.0.0.1:8093 node tools/smoke-tieu-xu.mjs || rc=1
           kill "$(cat /tmp/srv4.pid)" 2>/dev/null || true
           [ $rc -eq 0 ] || tail -60 /tmp/srv4.log
           exit $rc

@@ -129,6 +129,11 @@ export function batPhanTich(): void {
   document.head.appendChild(s);
 }
 
+/** Bậc số dư xu cho GA (`tieu_xu` so_du_truoc, 01.12.2026) — không gửi số chính xác. */
+export function bacSoDu(xu: number): string {
+  return xu < 1_000 ? '0-1k' : xu < 10_000 ? '1k-10k' : xu < 100_000 ? '10k-100k' : xu < 1_000_000 ? '100k-1tr' : '>1tr';
+}
+
 /** Một sự kiện. Tên snake_case ≤ 40 ký tự, tham số là số/chuỗi ngắn — KHÔNG dữ liệu cá nhân. */
 export function suKien(ten: string, thamSo: Record<string, string | number | boolean | undefined> = {}): void {
   soGoi++;

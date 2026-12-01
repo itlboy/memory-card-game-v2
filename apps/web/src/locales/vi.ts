@@ -1357,7 +1357,7 @@ const vi = {
   'gv.daBat': "Đã hẹn! Lật Thẻ sẽ nhắc bạn lúc 19:55.",
   'gv.biChan': "Thông báo đang tắt trong Cài đặt máy — bật lại để nhận nhắc.",
   'gv.caiDat': "Nhắc giờ vàng (20:00)",
-  // Thử thách hàng ngày (01.12.2026, chỉ debug — lib/thu-thach-ngay.ts)
+  // Thử thách hàng ngày (01.12.2026, mở cho mọi người 1.11.28 — lib/thu-thach-ngay.ts)
   'ttn.ten': "Thử thách hôm nay",
   'ttn.hoanThanh': "Hoàn thành",
   'ttn.con': "Còn {t}",
@@ -1451,6 +1451,12 @@ const vi = {
   'ttn.luotDeHon': "Lượt {l}: {ds}",
   'ttn.luotThuong': "Lượt {l} dễ hơn · qua thưởng ×{h}",
   'ttn.luot1Kho': "Lượt 1 khó nhất · qua sớm thưởng ×2",
+  'ttn.cach.tieuDe': "Cách chơi",
+  'ttn.cach.cua': "Mỗi ngày {n} cửa, bàn to dần. Qua cửa trước mới mở cửa sau.",
+  'ttn.cach.luot': "Mỗi cửa {n} lượt: lượt 1 khó nhất, lượt sau dễ dần. Qua sớm thưởng nhiều hơn.",
+  'ttn.cach.cho': "Lượt 3 và 4 phải chờ 30 phút — hoặc trả xu để chơi ngay.",
+  'ttn.cach.thuong': "Qua cả {n} cửa thì nhân số xu đã ăn. Mỗi ngày một luật mới.",
+  'ttn.cach.tiep': "Xem luật hôm nay",
 };
 
 export default vi;

@@ -1300,7 +1300,7 @@ export const JS = String.raw`
       var d = el('div'); d.appendChild(el('b', null, so(x[0]))); d.appendChild(el('span', null, x[1])); dai.appendChild(d);
     });
     var ng = $('mcNgay'); ng.textContent = '';
-    [['Ván online hôm nay', v.homNay, '7 ngày ' + so(v.bayNgay)], ['Người chơi hôm nay', c.homNay, '7 ngày ' + so(c.bayNgay)], ['Tài khoản', tk.tong, 'khách ' + so(kh.tong)]].forEach(function (x) {
+    [['Ván online hôm nay', v.homNay, '7 ngày ' + so(v.bayNgay)], ['Người chơi hôm nay', c.homNay, '7 ngày ' + so(c.bayNgay)], ['Tài khoản', tk.tong, 'khách ' + so(kh.tong)]].concat(t.xuTieu ? [['Xu tiêu hôm nay', t.xuTieu.homNay.xu, so(t.xuTieu.homNay.nguoi) + ' người · 7 ngày ' + so(t.xuTieu.bayNgay.xu)]] : []).forEach(function (x) {
       var d = el('div'); d.appendChild(el('span', null, x[0])); d.appendChild(el('b', null, so(x[1]))); d.appendChild(el('small', null, x[2])); ng.appendChild(d);
     });
     veMay(t.cum);

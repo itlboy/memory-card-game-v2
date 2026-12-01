@@ -89,7 +89,7 @@ const props = defineProps<{
   goiY?: { id: string; name: string } | null;
   chuoiNgay?: number;
   manChienDich?: number;
-  /** Ô THỬ THÁCH HÀNG NGÀY (chỉ debug — App chỉ truyền khi debug bật): cửa đang mở, số cửa, số cửa đã qua, tình trạng. */
+  /** Ô THỬ THÁCH HÀNG NGÀY (mở cho mọi người 1.11.28): cửa đang mở, số cửa, số cửa đã qua, tình trạng. */
   thuThach?: { cua: number; soCua: number; qua: number; loai: 'choi' | 'cho' | 'xong' | 'het'; nhan: boolean; bac: number; heSo: number; moi: boolean; moLuc: number | null; xu: number; luat: LuatNgay; chuoi: number } | null;
 }>();
 
@@ -110,7 +110,7 @@ const emit = defineEmits<{
   'chinh-phuc': [string];
   /** Mở Sổ trí nhớ (thử nghiệm — viên chỉ hiện khi debug bật). */
   'so-tri-nho': [];
-  /** Mở màn Thử thách hàng ngày (chỉ debug). */
+  /** Mở màn Thử thách hàng ngày. */
   'thu-thach': [];
   /** Chạm mặt trời/trăng ở trang chủ — tính năng ẨN đổi sáng ↔ tối (18.10.2026). */
   'doi-nen': [];
@@ -132,7 +132,7 @@ const soPhongCho = useSoPhongCho();
 /** NHẮC trước khi hết quà (bảng Premium hứa "nhắc bạn trước khi hết quà", 26.11.2026): quà còn ≤ 3 ngày thì viên Premium đeo
  * chấm đỏ, chữ "Còn N ngày" — chấm đỏ cũng là thứ đã mời nhận quà, người chơi quen bấm vào. */
 const sapHetQua = computed(() => !!goiDangCo.value?.tang && ngayConLai() > 0 && ngayConLai() <= 3);
-/* Đếm ngược chờ lượt trên ô Thử thách (trang chủ gọn, chỉ debug): nhịp 1 giây CHỈ khi đang chờ */
+/* Đếm ngược chờ lượt trên ô Thử thách (trang chủ gọn): nhịp 1 giây CHỈ khi đang chờ */
 const nhipTT = ref(bayGio());
 let henTT: ReturnType<typeof setInterval> | undefined;
 watch(() => props.thuThach?.moLuc ?? null, (m) => {
@@ -801,8 +801,8 @@ const ICO3D = {
           </button>
         </div>
 
-        <!-- THỬ THÁCH HÀNG NGÀY (01.12.2026, chỉ debug): ô rộng NGAY DƯỚI ba ô chơi; thanh vạch = số cửa đã qua -->
-        <!-- TRANG CHỦ GỌN (01.12.2026, mockup duyệt https://claude.ai/artifact/WPVw6FMtv11ZmNXbtthEFc — chỉ debug): ô vào ĐÚNG chỗ thanh
+        <!-- THỬ THÁCH HÀNG NGÀY (01.12.2026, mở cho mọi người 1.11.28): ô rộng NGAY DƯỚI ba ô chơi; thanh vạch = số cửa đã qua -->
+        <!-- TRANG CHỦ GỌN (01.12.2026, mockup duyệt https://claude.ai/artifact/WPVw6FMtv11ZmNXbtthEFc — mở cho mọi người 1.11.28): ô vào ĐÚNG chỗ thanh
              lối tắt "Khởi đầu" (ẩn khi có ô này); chấm đỏ = đề mới chưa chơi, chờ lượt thì đếm ngược ngay trên ô, xong thì nhạt đi. -->
         <button v-if="thuThach" class="o-tt thach" :class="{ 'o-tt-xong': thuThach.loai === 'xong' && !thuThach.nhan }" type="button" @click="sfx.select(); moChucNang('thu_thach_o'); emit('thu-thach')">
           <i v-if="thuThach.moi" class="o-tt-moi" aria-hidden="true" />
@@ -1555,7 +1555,7 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 }
 .kieu-cd { margin: 0 0 10px; }
 .nut-kieu .moi-dan { position: absolute; top: -9px; right: 6px; font-size: 10.5px; padding: 1px 7px; text-shadow: none; }
-/* ===== TRANG CHỦ GỌN (01.12.2026, mockup duyệt WPVw6FMtv11ZmNXbtthEFc — chỉ debug: `.cd-khung.gon` khi có ô Thử thách) =====
+/* ===== TRANG CHỦ GỌN (01.12.2026, mockup duyệt WPVw6FMtv11ZmNXbtthEFc — mở cho mọi người 1.11.28: `.cd-khung.gon` khi có ô Thử thách) =====
    Hai viên to Chỉ số trí nhớ / Premium → hai nút tròn nhỏ hai mép, số nhỏ dán dưới. Số liệu 29.11–01.12: viên trí nhớ 8 người
    bấm, Premium 39, thanh "Khởi đầu" 13 (ẩn hẳn khi gọn). */
 .cd-khung.gon .vien-tn, .cd-khung.gon .vien-pm {
@@ -1571,7 +1571,7 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 .cd-khung.gon .vtn-chu small, .cd-khung.gon .vtn-bac, .cd-khung.gon .vtn-len { display: none; }
 .cd-khung.gon .vtn-chu b {
   font: 800 11px/1.3 var(--font-body, inherit); padding: 1px 7px; border-radius: 99px; background: #fff;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, .12); color: #1d2a5c; max-width: 86px; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .12); color: #1d2a5c; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 :root[data-theme='dark'] .cd-khung.gon .vtn-chu b { background: #262d5e; color: #eef1ff; box-shadow: 0 2px 0 #353d78; }
 .cd-khung.gon .vpm-vm {

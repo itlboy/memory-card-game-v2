@@ -269,18 +269,41 @@ describe('luật của ngày', () => {
     expect(m.tinhTrang(s, 3001).loai).toBe('cho');
     s = m.ghiKetQua(m.boCho(s, 3001), true, 10, 4000);
     expect(s.boCho).toBeNull();
-    expect(m.thieuXuBoCho(50)).toBe(m.GIA_BO_CHO - 50);
-    expect(m.thieuXuBoCho(m.GIA_BO_CHO)).toBe(0);
+    expect(s.lanBoCho).toBe(2);                         // hai lần bỏ chờ hôm nay
+    expect(m.thieuXuBoCho(5)).toBe(m.BO_CHO_TOI_THIEU - 5);
+    expect(m.thieuXuBoCho(m.BO_CHO_TOI_THIEU)).toBe(0);
+  });
+
+  it('giá bỏ chờ = 1% · 2% · 5% số xu đang có theo lần trong ngày, làm tròn lên, tối thiểu 20', async () => {
+    const m = await import('@/lib/thu-thach-ngay');
+    expect(m.giaBoCho(11_240, 1)).toBe(113);           // 112,4 → 113
+    expect(m.giaBoCho(11_240, 2)).toBe(225);           // 224,8 → 225
+    expect(m.giaBoCho(11_240, 3)).toBe(562);
+    expect(m.giaBoCho(11_240, 7)).toBe(562);           // từ lần 3 trở đi vẫn 5%
+    expect(m.giaBoCho(700, 1)).toBe(20);               // 7 → tối thiểu 20 (không vì 7,000…01 mà thành 8)
+    expect(m.giaBoCho(70_000, 1)).toBe(700);           // không làm tròn lố do số thực
+    expect(m.giaBoCho(0, 1)).toBe(m.BO_CHO_TOI_THIEU);
+    expect(m.thieuXuBoCho(0)).toBe(20);
+    expect(m.thieuXuBoCho(100_000, 3)).toBe(0);
+    // đếm lần theo trạng thái của NGÀY: ngày mới (moi) / ↺ debug (xoá khoá → moi) bắt đầu lại từ lần 1
+    let s = m.moi('2026-12-01', 2);
+    expect(m.lanBoChoKe(s)).toBe(1);
+    s = m.ghiKetQua(m.ghiKetQua(s, false, 0, 0), false, 0, 1);
+    s = m.boCho(s, 2);
+    expect(m.lanBoChoKe(s)).toBe(2);
+    s = m.ghiKetQua(s, true, 10, 3);                   // qua cửa: đếm lần KHÔNG xoá (đếm chung mọi cửa)
+    expect(m.lanBoChoKe(s)).toBe(2);
+    expect(m.lanBoChoKe(m.moi('2026-12-02', 2))).toBe(1);
   });
 
   it('bỏ chờ trừ xu qua store.tieuXu: đủ thì trừ + ghi sổ đã tiêu, thiếu thì không đổi', async () => {
     const { store } = await import('@/lib/storage');
     const m = await import('@/lib/thu-thach-ngay');
     const truoc = store.totalScore(), tieu = store.xuDaTieu();
-    store.addScore(m.GIA_BO_CHO + 50, false);
-    expect(store.tieuXu(m.GIA_BO_CHO)).toBe(true);
+    store.addScore(m.BO_CHO_TOI_THIEU + 50, false);
+    expect(store.tieuXu(m.BO_CHO_TOI_THIEU)).toBe(true);
     expect(store.totalScore()).toBe(truoc + 50);
-    expect(store.xuDaTieu()).toBe(tieu + m.GIA_BO_CHO);
+    expect(store.xuDaTieu()).toBe(tieu + m.BO_CHO_TOI_THIEU);
     expect(store.tieuXu(truoc + 51)).toBe(false);
     expect(store.totalScore()).toBe(truoc + 50);
   });

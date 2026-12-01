@@ -1345,7 +1345,7 @@ const en: TuDien = {
   'gv.daBat': "Done! Flip Match will remind you at 7:55 PM.",
   'gv.biChan': "Notifications are off in your device Settings — turn them on to get reminders.",
   'gv.caiDat': "Golden Hour reminder (8 PM)",
-  // Thử thách hàng ngày (01.12.2026, chỉ debug — lib/thu-thach-ngay.ts)
+  // Thử thách hàng ngày (01.12.2026, mở cho mọi người 1.11.28 — lib/thu-thach-ngay.ts)
   'ttn.ten': "Today's Challenge",
   'ttn.hoanThanh': "Completed",
   'ttn.con': "{t} left",
@@ -1439,6 +1439,12 @@ const en: TuDien = {
   'ttn.luotDeHon': "Try {l}: {ds}",
   'ttn.luotThuong': "Try {l} is easier · clear for ×{h}",
   'ttn.luot1Kho': "Try 1 is the hardest · clear it early for ×2",
+  'ttn.cach.tieuDe': "How it works",
+  'ttn.cach.cua': "{n} doors a day, each board bigger. Clear one to open the next.",
+  'ttn.cach.luot': "{n} tries per door: try 1 is the hardest, then it gets easier. Clear early for more coins.",
+  'ttn.cach.cho': "Tries 3 and 4 need a 30-minute wait — or spend coins to play now.",
+  'ttn.cach.thuong': "Clear all {n} doors to multiply your coins. A new rule every day.",
+  'ttn.cach.tiep': "See today's rule",
 };
 
 export default en;

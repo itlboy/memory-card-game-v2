@@ -1,5 +1,5 @@
 /**
- * THỬ THÁCH HÀNG NGÀY (01.12.2026, mockup duyệt thu-thach-ngay.html) — CHỈ KHI DEBUG BẬT.
+ * THỬ THÁCH HÀNG NGÀY (01.12.2026, mockup duyệt thu-thach-ngay.html) — mở cho mọi người từ 1.11.28.
  *
  * Mỗi ngày một chuỗi `SO_CUA` cửa. Cửa x: bàn Cổ điển ít lá, giờ gấp, cộng LUẬT CỦA NGÀY theo vai cửa (01.12.2026, xem
  * khối "LUẬT CỦA NGÀY" — thay cho xáo x lần ở mọi cửa; cột `xao` của BANG_BAC chỉ còn là phần giờ bù đã tính sẵn).
@@ -98,6 +98,8 @@ export interface TrangThaiTT {
   daGioiThieu?: boolean;
   /** Lượt (1-based) của cửa đang mở đã BỎ CHỜ bằng xu — mở ngay, không chờ 30 phút. */
   boCho?: number | null;
+  /** Số lần đã bỏ chờ HÔM NAY (đếm chung mọi cửa) — định giá lần kế (`giaBoCho`). Ngày mới / ↺ debug = trạng thái mới = 0. */
+  lanBoCho?: number;
 }
 
 /** Ngày của đề — theo giờ VN, mốc lấy từ giờ máy chủ (lib/gio-may-chu.ts; 01.12.2026, thay cho ngày theo đồng hồ máy). */
@@ -151,15 +153,29 @@ export function ghiKetQua(s: TrangThaiTT, thang: boolean, xu: number, now: numbe
 }
 
 /* ---------- BỎ CHỜ BẰNG XU + BÁO KHI LƯỢT MỞ (01.12.2026, chủ dự án duyệt) ---------- */
-/** Giá bỏ chờ 30 phút. Trừ qua `store.tieuXu` (sổ xu đã tiêu, xem storage.ts). */
-export const GIA_BO_CHO = 200;
-/** Bỏ chờ lượt đang chờ (đủ xu thì App trừ xu rồi gọi). Không đang chờ → trả nguyên. */
+/*
+ * GIÁ BỎ CHỜ THEO SỐ XU ĐANG CÓ (01.12.2026, chủ dự án: "lần 1 là 1%, lần 2 là 2%, lần 3 là 5%") — thay giá cố định 200 xu.
+ * Lần thứ n trong NGÀY (giờ VN, đếm chung mọi cửa, `lanBoCho` của trạng thái): 1% · 2% · từ lần 3 trở đi 5% số xu hiện có
+ * (`store.totalScore()` — đã trừ sổ xuDaTieu), làm tròn LÊN, tối thiểu `BO_CHO_TOI_THIEU`. Trừ qua `store.tieuXu`.
+ */
+export const TI_LE_BO_CHO: readonly number[] = [0.01, 0.02, 0.05];
+export const BO_CHO_TOI_THIEU = 20;
+/** Giá bỏ chờ lần `lanThu` (1-based) trong ngày khi đang có `soXu` xu. */
+export function giaBoCho(soXu: number, lanThu: number): number {
+  const ti = TI_LE_BO_CHO[Math.min(TI_LE_BO_CHO.length, Math.max(1, Math.round(lanThu))) - 1]!;
+  // làm tròn 1e-6 trước khi ceil: 700 × 0,01 = 7,000000000000001 không được thành 8
+  const gia = Math.ceil(Math.round(Math.max(0, soXu) * ti * 1e6) / 1e6);
+  return Math.max(BO_CHO_TOI_THIEU, gia);
+}
+/** Lần bỏ chờ KẾ TIẾP hôm nay (1-based). */
+export const lanBoChoKe = (s: Pick<TrangThaiTT, 'lanBoCho'>): number => (s.lanBoCho ?? 0) + 1;
+/** Bỏ chờ lượt đang chờ (đủ xu thì App trừ xu rồi gọi) — tăng đếm lần bỏ chờ trong ngày. Không đang chờ → trả nguyên. */
 export function boCho(s: TrangThaiTT, now: number, soCua: number = SO_CUA): TrangThaiTT {
   const tt = tinhTrang(s, now, soCua);
-  return tt.loai === 'cho' ? { ...s, boCho: tt.luot } : s;
+  return tt.loai === 'cho' ? { ...s, boCho: tt.luot, lanBoCho: lanBoChoKe(s) } : s;
 }
-/** Thiếu bao nhiêu xu để bỏ chờ (0 = đủ). */
-export const thieuXuBoCho = (xu: number): number => Math.max(0, GIA_BO_CHO - Math.max(0, xu));
+/** Thiếu bao nhiêu xu để bỏ chờ lần `lanThu` (0 = đủ). */
+export const thieuXuBoCho = (xu: number, lanThu = 1): number => Math.max(0, giaBoCho(xu, lanThu) - Math.max(0, xu));
 /**
  * Thông báo cần hẹn lúc này: đang chờ lượt và lượt mở TRƯỚC 0:00 giờ VN (qua ngày là đề mới, lượt cũ hết nghĩa) → hẹn;
  * còn lại (đã vào chơi, đã bỏ chờ, qua ngày, xong/hết) → null = huỷ hẹn cũ.
@@ -348,7 +364,8 @@ export function doc(now: Date = new Date(bayGio())): TrangThaiTT {
   try {
     const tho = JSON.parse(localStorage.getItem(KHOA) ?? 'null') as Partial<TrangThaiTT> | null;
     if (tho && tho.ngay === ngay && Array.isArray(tho.thua) && Array.isArray(tho.xu)) {
-      return { ...moi(ngay), ...tho, luotQua: Array.isArray(tho.luotQua) ? tho.luotQua : [] };
+      // bậc kẹp 0..4: bản lưu lạ (sửa tay, bản sau đổi bảng) không được hiện khoá dịch thô "tn.bac.9"
+      return { ...moi(ngay), ...tho, bac: kepBac(tho.bac), luotQua: Array.isArray(tho.luotQua) ? tho.luotQua : [] };
     }
   } catch { /* hỏng thì làm lại */ }
   // Ngày mới: chốt bậc NGAY và lưu — lên bậc giữa ngày không đổi đề đang chơi

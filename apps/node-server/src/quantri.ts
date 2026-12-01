@@ -147,12 +147,26 @@ export function moQuanTri(opts: {
     ra.nguoiChoi = { homNay: Number(choi[0]?.homNay ?? 0), bayNgay: Number(choi[0]?.bayNgay ?? 0), ghiChu: 'tài khoản + khách có ghi ván (cả offline)' };
     ra.taiKhoan = { tong: Number(tk[0]?.tong ?? 0), moiHomNay: Number(tk[0]?.moi ?? 0) };
     ra.khach = { tong: Number(khach[0]?.tong ?? 0), moiHomNay: Number(khach[0]?.moi ?? 0) };
+    // TIÊU XU (01.12.2026, bỏ chờ Thử thách): sổ xu_tieu của tài khoản (khách chỉ trừ trên máy → xem GA `tieu_xu`). Bảng
+    // chưa có (server chưa bật tài khoản) thì bỏ qua.
+    const xt = await q<{ xuHom: number; nguoiHom: number; lanHom: number; xu7: number; nguoi7: number; lan7: number }>(
+      `SELECT COALESCE(SUM(IF(luc >= ?, xu, 0)), 0) AS xuHom, COUNT(DISTINCT IF(luc >= ?, user_id, NULL)) AS nguoiHom, SUM(luc >= ?) AS lanHom,
+              COALESCE(SUM(xu), 0) AS xu7, COUNT(DISTINCT user_id) AS nguoi7, COUNT(*) AS lan7 FROM xu_tieu WHERE luc >= ?`,
+      [homNay, homNay, homNay, bayNgay]).catch(() => null);
+    if (xt) {
+      const r = xt[0];
+      ra.xuTieu = {
+        homNay: { xu: Number(r?.xuHom ?? 0), nguoi: Number(r?.nguoiHom ?? 0), lan: Number(r?.lanHom ?? 0) },
+        bayNgay: { xu: Number(r?.xu7 ?? 0), nguoi: Number(r?.nguoi7 ?? 0), lan: Number(r?.lan7 ?? 0) },
+        ghiChu: 'xu tài khoản đã tiêu (bỏ chờ Thử thách…); khách chưa đăng nhập không tính — xem GA tieu_xu'
+      };
+    }
     return ra;
   }
 
   /* ---------- MCP (Streamable HTTP, chỉ JSON — không SSE, không phiên) ---------- */
   const CONG_CU = [
-    { name: 'tong_quan', description: 'Tổng quan Lật Thẻ lúc này: người online, người trong phòng, số phòng theo trạng thái, ván online và người chơi hôm nay / 7 ngày, tài khoản, các pod.', inputSchema: { type: 'object', properties: {} } },
+    { name: 'tong_quan', description: 'Tổng quan Lật Thẻ lúc này: người online, người trong phòng, số phòng theo trạng thái, ván online và người chơi hôm nay / 7 ngày, tài khoản, xu tài khoản đã tiêu hôm nay / 7 ngày, các pod.', inputSchema: { type: 'object', properties: {} } },
     { name: 'danh_sach_phong', description: 'Các phòng online đang mở: mã, công khai/riêng, trạng thái, cấp, mở bao lâu, người chơi (tên, đang nối, máy), pod giữ, phòng ma.', inputSchema: { type: 'object', properties: {
       trangThai: { type: 'string', enum: ['lobby', 'playing', 'countdown', 'ended'], description: 'Lọc theo trạng thái' },
       congKhai: { type: 'boolean', description: 'true = chỉ phòng công khai, false = chỉ phòng riêng' },

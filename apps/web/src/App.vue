@@ -4,7 +4,7 @@ import { boEmojiVeMacDinh } from '@/lib/emoji';
 import { skinVeMacDinh } from '@/lib/skin';
 import { datPingSo } from '@/lib/ping-so';
 import { MemoryGame, presetConfig, configFromOptions, isDraw, CAMPAIGN_LEVELS, LEVEL_KEYS } from '@mm/engine';
-import { baoTaiXong, batPhanTich, doiCaiDat, moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
+import { bacSoDu, baoTaiXong, batPhanTich, doiCaiDat, moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
 import { BOARD_SIZES, BOT_SPECS, OPTION_KEYS, Rng, campaignSpec, laManChot, xoayNguoiDau } from '@mm/engine';
 import type { BoardOptions, BotLevel, GameConfig, Mode, PlayerInit } from '@mm/engine';
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue';
@@ -52,7 +52,7 @@ import { baoNoi } from './lib/dai-bao';
 import DaiBao from './components/DaiBao.vue';
 const BaoLoiDialog = defineAsyncComponent(() => import('./components/BaoLoiDialog.vue'));
 import { ghiManGanNhat, type NoiBl } from './lib/bao-loi';
-import { guiHoSo } from '@/lib/taikhoan';
+import { guiHoSo, tieuXu } from '@/lib/taikhoan';
 import { canMoChao, hoSo, mauTaiMay, tenToi } from '@/lib/ho-so';
 import { chiSoHomNay, ghiVanTriNho, hienTriNho } from './lib/tri-nho';
 const CaiAppDialog = defineAsyncComponent(() => import('./components/CaiAppDialog.vue'));
@@ -473,7 +473,7 @@ const showHoSo = ref(false);
 useBackCloser(31, () => showHoSo.value, () => { showHoSo.value = false; });
 useBackCloser(31, () => showSoTriNho.value, () => { showSoTriNho.value = false; });
 
-/* ---------- THỬ THÁCH HÀNG NGÀY (01.12.2026, CHỈ DEBUG) — luật ở lib/thu-thach-ngay.ts ---------- */
+/* ---------- THỬ THÁCH HÀNG NGÀY (01.12.2026; MỞ CHO MỌI NGƯỜI 1.11.28) — luật ở lib/thu-thach-ngay.ts ---------- */
 const showThuThach = ref(false);
 const ttTrangThai = ref(thuThach.doc());
 /** Kết quả lượt vừa chơi (mở tấm trượt / qua cửa ở màn lộ trình). */
@@ -502,9 +502,8 @@ useBackCloser(31, () => showThuThach.value, () => { showThuThach.value = false; 
     try { sessionStorage.removeItem('mm.resume'); } catch { /* ván dở không khôi phục thành ván thường */ }
   }
 }
-/** Ô ở trang chủ — chỉ khi debug. */
+/** Ô ở trang chủ (mở cho mọi người 01.12.2026, 1.11.28 — kéo theo TRANG CHỦ GỌN của MenuScreen). */
 const thuThachO = computed(() => {
-  if (!debug.value) return null;
   const s = ttTrangThai.value;
   const tt = thuThach.tinhTrang(s, bayGio());
   return {
@@ -537,17 +536,23 @@ function henBaoThuThach(s: thuThach.TrangThaiTT): void {
   void dongBoHen(s, bayGio(), (l) => ({ tieuDe: t('ttn.ten'), than: t('ttn.baoMo', { l, ten }) }));
 }
 henBaoThuThach(ttTrangThai.value);   // mở app: qua ngày / đã hết chờ → huỷ hẹn cũ
-/** Bỏ chờ 30 phút bằng xu (GIA_BO_CHO) — trừ qua store.tieuXu, mở lượt ngay. */
+/** Bỏ chờ 30 phút bằng xu (giá = % số xu đang có theo lần trong ngày, `giaBoCho`) — trừ qua store.tieuXu, mở lượt ngay. */
 function boChoThuThach(): void {
   const now = bayGio();
   const s = thuThach.doc();
   const tt = thuThach.tinhTrang(s, now);
-  if (tt.loai !== 'cho' || !store.tieuXu(thuThach.GIA_BO_CHO)) return;
+  const lan = thuThach.lanBoChoKe(s);
+  const soDu = store.totalScore();
+  const gia = thuThach.giaBoCho(soDu, lan);
+  // tieuXu (taikhoan.ts): trừ trên máy + đang đăng nhập thì ghi sổ tiêu lên tài khoản (BXH tổng tụt theo, bảng tuần không)
+  if (tt.loai !== 'cho' || !tieuXu(gia, 'bo_cho')) return;
   const s2 = thuThach.boCho(s, now);
   thuThach.luu(s2);
   ttTrangThai.value = s2;
   totalScore.value = store.totalScore();
-  suKien('thu_thach_cho', { cua: tt.cua + 1, luot: tt.luot, cach: 'bo_cho', xu: thuThach.GIA_BO_CHO });
+  suKien('thu_thach_cho', { cua: tt.cua + 1, luot: tt.luot, cach: 'bo_cho', xu: gia, lan });
+  // sự kiện CHUNG mọi lần tiêu xu (chủ dự án: "thống kê cả việc người chơi bỏ xu ra tiêu") — số dư theo bậc, không lộ số thật
+  suKien('tieu_xu', { noi: 'bo_cho', xu: gia, lan, so_du_truoc: bacSoDu(soDu), cua: tt.cua + 1, luot: tt.luot });
   henBaoThuThach(s2);
 }
 function vaoCuaThuThach(): void {
@@ -1755,7 +1760,7 @@ const hasNext = computed(() => {
   />
   <SoTriNho v-if="showSoTriNho" @close="showSoTriNho = false" @luyen="luyenTriNho" />
   <ThuThachNgay
-    v-if="showThuThach && debug" :key="`ttn-${ttTrangThai.ngay}-${ttLai}`" :trang-thai="ttTrangThai" :vua-xong="ttVuaXong" :xu-vua="ttXuVua"
+    v-if="showThuThach" :key="`ttn-${ttTrangThai.ngay}-${ttLai}`" :trang-thai="ttTrangThai" :vua-xong="ttVuaXong" :xu-vua="ttXuVua"
     :chuoi="chuoiTT" :moc-vua="ttMocVua" :debug="debug"
     @close="showThuThach = false; ttVuaXong = null" @vao="vaoCuaThuThach" @nhan="nhanThuThach"
     :xu="totalScore" @bo-cho="boChoThuThach"

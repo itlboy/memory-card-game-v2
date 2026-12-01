@@ -91,11 +91,14 @@ const BANG = [
   // Chờ lượt (01.12.2026): 'cho' bắt đầu chờ · 'bo_cho' trả xu · 'quay_lai' chờ xong rồi vào chơi → % quay lại sau chờ
   // = quay_lai / cho (chủ dự án rút còn 15 phút hoặc bỏ chờ nếu < ~30%)
   ['ttn_cho', 'Thử thách: chờ lượt / bỏ chờ / quay lại', ['customEvent:cua', 'customEvent:luot', 'customEvent:cach'], ['eventCount', 'totalUsers'], suKienLa('thu_thach_cho')],
+  // TIÊU XU (01.12.2026, chủ dự án: "thống kê cả việc người chơi bỏ xu ra tiêu"): sự kiện chung `tieu_xu` theo nơi × lần
+  // trong ngày — số lượt, số người, tổng xu (chỉ số tuỳ chỉnh `xu`, đăng ký kiểu Standard/sum)
+  ['tieu_xu', 'Tiêu xu: nơi × lần trong ngày', ['customEvent:noi', 'customEvent:lan'], ['eventCount', 'totalUsers', 'tong_xu'], suKienLa('tieu_xu')],
   ['ket_qua', 'Bấm gì sau khi xong ván', ['customEvent:hanh_dong'], ['eventCount', 'totalUsers'], suKienLa('ket_qua_chon')],
   ['cai_dat', 'Đổi cài đặt', ['customEvent:muc', 'customEvent:gia_tri'], ['eventCount', 'totalUsers'], suKienLa('doi_cai_dat')]
 ];
 // Chỉ số tuỳ chỉnh có apiName customEvent:<tên tham số>
-const tenChiSo = (m) => ({ tien_do: 'customEvent:tien_do', giay_choi: 'customEvent:giay' }[m] ?? m);
+const tenChiSo = (m) => ({ tien_do: 'customEvent:tien_do', giay_choi: 'customEvent:giay', tong_xu: 'customEvent:xu' }[m] ?? m);
 
 const kq = { tu: TU, den: DEN, luc: new Date().toISOString(), bang: {} };
 for (const [id, tieuDe, dims, mets, loc] of BANG) {
