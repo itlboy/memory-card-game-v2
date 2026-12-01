@@ -2585,7 +2585,12 @@ Khớp với `apps/web/public/privacy.html`:
   chia sẻ, không quảng cáo): mọi sự kiện GA + màn đã xem, nút đã bấm (chữ trên nút, không chữ người dùng gõ), mở/ẩn app, đời
   máy + bản hệ điều hành, vùng gần đúng (IP → quốc gia/thành phố, không lưu IP), và — TRỪ châu Âu — mã người chơi ẩn danh
   (`u<id tài khoản>` / `k<băm khách>` / `m<mã máy>`) + TÊN CÔNG KHAI. Hệ quả: dữ liệu thống kê nay **GẮN DANH TÍNH**.
-  **CẦN KHAI LẠI (chủ dự án tự làm trên giao diện):**
+  **TÌNH TRẠNG 01.12.2026:** Google Play — ĐÃ GỬI DUYỆT (Data safety: thêm Analytics cho Tên + Mã nhận dạng người dùng;
+  Mã thiết bị, Chẩn đoán, Tương tác, Vị trí ước chừng vốn đã có Analytics). Apple — CHƯA SỬA ĐƯỢC: App Privacy khoá khi
+  có bản đang "In Review" (iOS 1.11.3) — sửa ngay sau khi 1.11.3 duyệt xong; thêm luôn **Coarse Location** (đang THIẾU
+  dù GA thu từ 15.10.2026). Bản khai Apple hiện tại: Name/Email/User ID/Gameplay/Customer Support/Other Diagnostic =
+  Linked; Device ID/Product Interaction/Crash/Performance = Analytics, NOT linked → đổi sang Linked như dưới.
+  **Danh sách sửa (lưu lại để đối chiếu):**
   - Apple App Privacy (App Store Connect → App Privacy → Edit), mỗi loại chọn "Linked to the user", KHÔNG "Used for tracking":
     · **Name** — thêm mục đích **Analytics** (giữ App Functionality).
     · **User ID** — thêm **Analytics**.
