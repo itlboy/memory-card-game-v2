@@ -654,6 +654,8 @@ class Sfx {
   }
   vut(): void { this.voice(560, { dur: 0.28, type: 'sine', gain: 0.045, slideTo: 160 }); }
   nhayBoc(i: number): void { this.voice(660 + (i % 2) * 220 + i * 18, { dur: 0.06, type: 'square', gain: 0.022 }); }
+  /** Đồng xu thứ i chạm chỗ trả (lib/xu-bay — hiệu ứng tiêu xu): "keng" ngắn, mỗi đồng thấp dần một chút. */
+  xuRoi(i: number): void { this.voice(1480 - i * 45, { dur: 0.05, type: 'triangle', gain: 0.03 }); this.voice(2220 - i * 60, { dur: 0.03, type: 'sine', gain: 0.012, delay: 0.012 }); }
   chotThe(): void {
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.voice(f, { dur: 0.2, type: 'triangle', gain: 0.05, delay: i * 0.09, detune: 6 }));
     this.voice(1568, { dur: 0.35, type: 'sine', gain: 0.03, delay: 0.38 });

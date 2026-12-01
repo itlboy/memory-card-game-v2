@@ -8,7 +8,7 @@
  * quay lại kiểu đường chấm của 1.11.15–1.11.22, giữ đủ thông tin của bản danh sách.
  * Debug: nút ↺ cạnh tiêu đề chơi lại hôm nay từ cửa 1 (dùng `laiThuThach()` của App, chuỗi ngày không đổi).
  */
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { Check, Coins, Crown, Heart, Lock, Play, RotateCcw, Share2, Timer, Trophy, X } from 'lucide-vue-next';
 import { bcp, t, td } from '@/lib/i18n';
 import { bayGio } from '@/lib/gio-may-chu';
@@ -18,6 +18,8 @@ import { chiaSeChu } from '@/lib/anh-ket-qua';
 import DongXu from './DongXu.vue';
 import IconLuat from './IconLuat.vue';
 import DauDebug from './DauDebug.vue';
+import { bayXu, chaySo, soDongXu } from '@/lib/xu-bay';
+import { sfx } from '@/lib/audio';
 import {
   EMOJI_LUAT, giaBoCho, lanBoChoKe, LUOT_LIEN, heSoLuot, thieuXuBoCho, LUOT_TOI_DA, SO_CUA, VAI, cacCua, cacLuatNgay, chuChiaSe, conToiMai, dinhDangCho, heSoThuong,
   gioCua, luatCua, luatNgay, ngayMai, nhanDuoc, oKetQua, soThuThach, thuongCuoi, timCua, tinhTrang, tongXu,
@@ -40,6 +42,36 @@ const props = defineProps<{
   xu?: number;
 }>();
 const emit = defineEmits<{ close: []; vao: []; nhan: []; 'da-xem': []; lai: []; 'bo-cho': [] }>();
+
+/*
+ * VÍ XU + HIỆU ỨNG TIÊU XU (01.12.2026, mockup duyệt https://claude.ai/artifact/VSkzBWAD3bqVAtqajnCN6S): màn này che viên xu
+ * của thanh trên cùng nên có ví riêng ở góc trên. Bỏ chờ → ví lắc, "−N" đỏ, xu bay từ ví xuống nút vừa bấm (lib/xu-bay),
+ * số chạy lùi. Chỗ nhận xu lấy LÚC BẤM (sau khi trả, nút đổi thành "Vào cửa" nên không đo lại được).
+ */
+const viEl = ref<HTMLElement | null>(null);
+const xuHien = ref(props.xu ?? 0);
+const viTru = ref<{ n: number; key: number } | null>(null);
+let dichBay: { hop: DOMRect; luc: number } | null = null;
+let huyChay: (() => void) | null = null;
+let henTat: ReturnType<typeof setTimeout> | undefined;
+function boCho(e: MouseEvent): void {
+  dichBay = { hop: (e.currentTarget as HTMLElement).getBoundingClientRect(), luc: Date.now() };
+  emit('bo-cho');
+}
+watch(() => props.xu ?? 0, (toi, tu) => {
+  huyChay?.();
+  if (toi >= tu) { xuHien.value = toi; return; }
+  viTru.value = { n: tu - toi, key: (viTru.value?.key ?? 0) + 1 };
+  huyChay = chaySo(tu, toi, (v) => { xuHien.value = v; });
+  clearTimeout(henTat);
+  henTat = setTimeout(() => { viTru.value = null; }, 1400);
+  if (dichBay && Date.now() - dichBay.luc < 2000 && viEl.value) {
+    const nut = dichBay.hop;
+    bayXu(viEl.value.getBoundingClientRect(), nut, soDongXu(tu - toi), (i) => sfx.xuRoi(i));
+  }
+  dichBay = null;
+});
+onUnmounted(() => { huyChay?.(); clearTimeout(henTat); });
 
 const bay = ref(bayGio());
 let hen: ReturnType<typeof setInterval> | undefined;
@@ -241,6 +273,10 @@ async function khoe(): Promise<void> {
             <span v-if="chuoi" class="lua" :aria-label="t('ttn.chuoi', { n: chuoi })"><IconLuat luat="lua" :co="18" />{{ chuoi }}</span>
           </span>
         </div>
+        <span v-if="xu !== undefined" ref="viEl" class="vi-xu" :class="{ tru: viTru }" :aria-label="t('tb.tongDiem', { n: num(xu) })">
+          <DongXu :size="18" /><b>{{ num(xuHien) }}</b>
+          <i v-if="viTru" :key="viTru.key" class="tru-n" aria-hidden="true">−{{ num(viTru.n) }}</i>
+        </span>
         <button v-if="debug" class="btn nut-dbg co-dau-debug" type="button" :aria-label="t('dbg.laiThuThach')" :title="t('dbg.laiThuThach')" @click="emit('lai')"><RotateCcw :size="16" :stroke-width="2.6" /><DauDebug /></button>
         <button class="btn ttn-dong" type="button" :aria-label="t('dhd.dong')" @click="emit('close')"><X :size="20" /></button>
       </header>
@@ -288,7 +324,7 @@ async function khoe(): Promise<void> {
           </button>
         </div>
         <!-- bỏ chờ bằng xu: hàng riêng dưới nút đếm ngược (không che đồng hồ, không chật ở 360px) -->
-        <template v-if="tt.loai === 'cho'"><button class="nut-to thach bo-cho" :class="thieuXu > 0 ? 'tat' : 'th-vang'" type="button" :disabled="thieuXu > 0" @click="emit('bo-cho')">
+        <template v-if="tt.loai === 'cho'"><button class="nut-to thach bo-cho" :class="thieuXu > 0 ? 'tat' : 'th-vang'" type="button" :disabled="thieuXu > 0" @click="boCho">
             <Coins :size="18" aria-hidden="true" />{{ t('ttn.boCho', { n: num(giaBo) }) }}
           </button></template>
         <p class="ghi" role="status">{{ bao || (xongHet || tt.loai === 'het' ? maiLuat : tt.loai === 'cho' && thieuXu > 0 ? t('ttn.thieuXu', { n: num(thieuXu) }) : t('ttn.ghiLien')) }}</p>
@@ -337,7 +373,7 @@ async function khoe(): Promise<void> {
               <button class="nut-to thach th-troi" type="button" @click="anTam = true">{{ t('ttn.veLoTrinh') }}</button>
               <button v-if="!choCon" class="nut-to thach th-xanh" type="button" @click="emit('vao')">{{ t('ttn.choiLai') }}</button>
             </div>
-            <template v-if="choCon"><button class="nut-to thach bo-cho" :class="thieuXu > 0 ? 'tat' : 'th-vang'" type="button" :disabled="thieuXu > 0" @click="emit('bo-cho')">
+            <template v-if="choCon"><button class="nut-to thach bo-cho" :class="thieuXu > 0 ? 'tat' : 'th-vang'" type="button" :disabled="thieuXu > 0" @click="boCho">
             <Coins :size="18" aria-hidden="true" />{{ t('ttn.boCho', { n: num(giaBo) }) }}
           </button></template>
             <p v-if="choCon && thieuXu > 0" class="ghi">{{ t('ttn.thieuXu', { n: num(thieuXu) }) }}</p>
@@ -414,6 +450,16 @@ async function khoe(): Promise<void> {
 .phu-de { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ttn-dong { width: 36px; height: 36px; min-height: 36px; padding: 0; display: grid; place-items: center; flex: none; }
 /* nút debug: cỡ nhỏ 32px (trang công cụ 30–38px) */
+.vi-xu { position: relative; display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 3px 10px 3px 4px; border-radius: 99px;
+  background: var(--o, var(--surface)); box-shadow: 0 3px 0 var(--ov, rgba(0, 0, 0, .12)); font-weight: 800; font-size: 13.5px;
+  font-variant-numeric: tabular-nums; transition: color .2s; }
+.vi-xu.tru { color: var(--do, #ef4b5f); animation: vi-lac .42s ease; }
+@keyframes vi-lac { 0%, 100% { translate: 0; } 20% { translate: -3px 0; } 40% { translate: 3px 0; } 60% { translate: -2px 0; } 80% { translate: 1px 0; } }
+.tru-n { position: absolute; inset-inline-end: 4px; top: 100%; font-family: var(--font-display); font-weight: 900; font-size: 15px; font-style: normal;
+  color: var(--do, #ef4b5f); white-space: nowrap; pointer-events: none; animation: tru-roi 1.3s ease-out forwards; }
+@keyframes tru-roi { 0% { opacity: 0; translate: 0 -6px; scale: .7; } 15% { opacity: 1; scale: 1.15; } 30% { scale: 1; } 100% { opacity: 0; translate: 0 26px; } }
+@media (prefers-reduced-motion: reduce) { .vi-xu.tru { animation: none; } .tru-n { animation-duration: 1.6s; animation-name: tru-mo; } }
+@keyframes tru-mo { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 .nut-dbg { width: 32px; height: 32px; min-height: 32px; padding: 0; display: grid; place-items: center; flex: none; border-radius: 11px; }
 .lua {
   display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 1px 7px 1px 1px; border-radius: 99px; margin-top: 2px;

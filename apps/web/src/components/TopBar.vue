@@ -323,6 +323,9 @@ const soundIcon = computed(() =>
 const shown = ref(props.totalScore);
 /** Bong bóng "+N" bay lên mỗi lần điểm tăng. */
 const gain = ref<{ amount: number; key: number } | null>(null);
+/** "−N" đỏ rơi ra dưới viên xu mỗi lần TIÊU xu (01.12.2026, mockup https://claude.ai/artifact/VSkzBWAD3bqVAtqajnCN6S). */
+const tru = ref<{ amount: number; key: number } | null>(null);
+let truTimer: ReturnType<typeof setTimeout> | undefined;
 const bump = ref(0);
 let raf = 0;
 let gainTimer: ReturnType<typeof setTimeout> | undefined;
@@ -337,11 +340,17 @@ watch(() => props.totalScore, (to, from) => {
     clearTimeout(gainTimer);
     gainTimer = setTimeout(() => { gain.value = null; }, 1500);
   }
+  if (delta < 0) {
+    // TIÊU xu: lắc + "−N" đỏ + chạy lùi (trước 01.12.2026 nhảy thẳng — không ai nhận ra mình vừa trả)
+    tru.value = { amount: -delta, key: (tru.value?.key ?? 0) + 1 };
+    clearTimeout(truTimer);
+    truTimer = setTimeout(() => { tru.value = null; }, 1400);
+  }
   // Điểm nhảy thẳng sang số mới thì không ai kịp nhận ra là mình vừa được cộng
   cancelAnimationFrame(raf);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || delta <= 0) { shown.value = to; return; }
-  const dur = Math.min(1200, 380 + Math.abs(delta) * 1.6);
+  if (reduce || delta === 0) { shown.value = to; return; }
+  const dur = delta < 0 ? 760 : Math.min(1200, 380 + Math.abs(delta) * 1.6);
   const t0 = performance.now();
   const step = (now: number): void => {
     const p = Math.min(1, (now - t0) / dur);
@@ -430,7 +439,7 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
 
     <!-- BẤM ĐƯỢC (19.11.2026): mở Bảng xếp hạng — mockup https://claude.ai/artifact/CYPTEG9edvmDEgEGFuEnzy -->
     <div class="xu-wrap">
-    <button class="total thach" :class="{ pop: bump, len: doiHang && doiHang.kieu !== 'xuong' }" :key="bump" type="button"
+    <button class="total thach" :class="{ pop: bump, len: doiHang && doiHang.kieu !== 'xuong', tru }" :key="bump" type="button"
       :title="t('tb.tongDiem', { n: num(totalScore) })"
       :aria-label="t('tb.moBxh', { n: num(totalScore) }) + (account && hangXu ? ` · ${t('tb.hangTuan', { n: num(hangXu) })}` : '')" @click="moBxh">
       <!-- Đồng xu = ĐIỂM, cùng hình với HUD (sao chỉ là đánh giá Chiến dịch) -->
@@ -442,6 +451,7 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
       <Transition name="gain">
         <i v-if="gain" :key="gain.key" class="gain" aria-hidden="true">+{{ num(gain.amount) }}</i>
       </Transition>
+      <i v-if="tru" :key="`tru${tru.key}`" class="tru-n" aria-hidden="true">−{{ num(tru.amount) }}</i>
     </button>
     <!-- GIỜ VÀNG (28.11.2026, lib/gio-vang.ts): nhãn vàng dưới viên xu — "20:00" trong 3 tiếng trước, "×2 xu" trong 20:00–21:00 giờ máy
          (MỌI ván được ×2 xu, nên nhãn nằm ở XU chứ không ở ô Chơi online). Chữ đầy đủ ở aria-label. -->
@@ -808,6 +818,13 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
 }
 /* Huy hiệu hạng + hiệu ứng lên hạng + lời nhắc (19.11.2026) */
 .xu-wrap { position: relative; flex-shrink: 0; display: flex; }
+/* TIÊU xu: lắc + số đỏ trong lúc chạy lùi + "−N" rơi xuống (cùng nhịp với ví xu ở ThuThachNgay) */
+.total.tru { color: #ef4b5f; animation: xu-lac .42s ease; }
+@keyframes xu-lac { 0%, 100% { translate: 0; } 20% { translate: -3px 0; } 40% { translate: 3px 0; } 60% { translate: -2px 0; } 80% { translate: 1px 0; } }
+.tru-n { position: absolute; inset-inline-end: 6px; top: 100%; font-family: var(--font-display); font-weight: 900; font-size: 15px; font-style: normal;
+  color: #ef4b5f; white-space: nowrap; pointer-events: none; z-index: 2; animation: xu-tru-roi 1.3s ease-out forwards; }
+@keyframes xu-tru-roi { 0% { opacity: 0; translate: 0 -6px; scale: .7; } 15% { opacity: 1; scale: 1.15; } 30% { scale: 1; } 100% { opacity: 0; translate: 0 26px; } }
+@media (prefers-reduced-motion: reduce) { .total.tru { animation: none; } }
 .nhan-gv {
   position: absolute; bottom: -10px; left: 50%; translate: -50% 0; z-index: 3; display: inline-flex; align-items: center; gap: 3px;
   padding: 1px 7px 1px 5px; border-radius: 10px; rotate: -3deg; pointer-events: none; white-space: nowrap;
