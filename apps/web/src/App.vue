@@ -274,10 +274,14 @@ watchEffect(() => { dangChoiOffline.value = screen.value === 'game' || laManRien
  * "AI ĐANG ONLINE" trên trang quản trị (28.11.2026, mockup duyệt https://claude.ai/artifact/3TE9pgPE7keg4BhyMSVj7c): màn đang mở
  * → `hoatDong` (lib/sanh gửi lên sảnh). Chỉ vài thông số ngắn: số thẻ, số người, mức máy, màn — không gửi gì riêng tư.
  */
+/** Thử thách hôm nay đang mở / đang chơi (01.12.2026, chủ dự án: "cho thêm trạng thái đang chơi thử thách") — đặt ở khối
+ * thử thách bên dưới (ttDang/showThuThach khai báo sau), ưu tiên hơn màn đang hiện. */
+const hdThuThach = ref<HoatDong | null>(null);
 watchEffect(() => {
   const sc = screen.value;
   let hd: HoatDong;
-  if (sc === 'game') {
+  if (hdThuThach.value) hd = hdThuThach.value;
+  else if (sc === 'game') {
     const g = session.game.value;
     const the = g?.cards.length ?? 0, n = g?.players.length ?? playerCount.value;
     const luat = OPTION_KEYS.filter((k) => options.value[k] > 0).join(',');
@@ -481,6 +485,12 @@ const ttVuaXong = ref<'thang' | 'thua' | null>(null);
 const ttXuVua = ref(0);
 /** Ván đang chạy là một lượt thử thách — App rẽ nhánh kết ván (xu GIỮ LẠI, không cộng tổng, không bảng kết quả). */
 const ttDang = ref<{ cua: number; luot: number } | null>(null);
+watchEffect(() => {
+  const d = ttDang.value, s = ttTrangThai.value;
+  hdThuThach.value = d && screen.value === 'game'
+    ? { l: 'ttn', o: 'choi', cua: d.cua + 1, luot: d.luot, luat: thuThach.luatNgay(s.ngay), bac: s.bac ?? 0, the: session.game.value?.cards.length ?? 0 }
+    : showThuThach.value ? { l: 'ttn', o: 'lo', cua: Math.min(s.cua + 1, thuThach.SO_CUA), luat: thuThach.luatNgay(s.ngay), bac: s.bac ?? 0 } : null;
+});
 /* LUẬT CỦA NGÀY (01.12.2026, chủ dự án duyệt mockup — artifact VpBA7GrSyguKMH1WHuqn1c): chuỗi ngày (qua cửa 1 là giữ lửa,
    mốc 3 · 7 · 30 thưởng xu qua store.addScore như thưởng thử thách). Lưu riêng khoá KHOA_CHUOI — nút ↺ debug không đụng tới. */
 const ttChuoi = ref(thuThach.docChuoi());
