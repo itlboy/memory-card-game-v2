@@ -24,6 +24,9 @@ export function moChrome(bin, args, profile) {
   if (!profile.startsWith(TIEN_TO)) throw new Error(`profile phải bắt đầu bằng ${TIEN_TO}`);
   donMoCoi();
   rmSync(profile, { recursive: true, force: true });
+  // --enable-automation bật navigator.webdriver → app bỏ GA (phan-tich.ts). Thiếu cờ này Chrome mở qua CDP
+  // vẫn báo webdriver=false: CI chụp ảnh store 28 ngôn ngữ từng đẩy ~100 "người" giả vào GA (01.12.2026).
+  if (!args.includes('--enable-automation')) args = [...args, '--enable-automation'];
   const chrome = spawn(bin, args, { stdio: 'ignore' });
   // Tiến trình canh: sống tách khỏi Node, nên cả kill -9 cũng không bỏ sót Chrome.
   spawn('/bin/sh', ['-c',

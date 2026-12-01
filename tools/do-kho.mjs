@@ -37,10 +37,11 @@ async function token() {
 }
 const TK = await token();
 const suKien = (ten) => ({ filter: { fieldName: 'eventName', stringFilter: { value: ten } } });
+const BO_BOT = { notExpression: { filter: { fieldName: 'hostName', inListFilter: { values: ['thebai2.hello314.com', 'localhost'] } } } }; // lượt bot/dev — xem HOST_BOT ở admin/src/ga.ts
 async function bao(dims, metrics, loc) {
   const r = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${P}:runReport`, {
     method: 'POST', headers: { authorization: `Bearer ${TK}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ dateRanges: [{ startDate: `${NGAY - 1}daysAgo`, endDate: 'today' }], dimensions: dims.map((name) => ({ name })), metrics: metrics.map((name) => ({ name })), dimensionFilter: loc, limit: 10000 })
+    body: JSON.stringify({ dateRanges: [{ startDate: `${NGAY - 1}daysAgo`, endDate: 'today' }], dimensions: dims.map((name) => ({ name })), metrics: metrics.map((name) => ({ name })), dimensionFilter: loc ? { andGroup: { expressions: [loc, BO_BOT] } } : BO_BOT, limit: 10000 })
   });
   const j = await r.json();
   if (j.error) throw new Error(`GA: ${j.error.message}`);

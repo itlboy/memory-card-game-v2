@@ -2,7 +2,7 @@
 import { MOC_BAC_TRI_NHO, bacTriNho } from '@mm/engine';
 import { datDiemGia, diemGia } from '@/lib/tri-nho';
 import { lat3dBat } from '@/lib/lat-3d-bat';
-import { Brain, ChevronRight, CloudRain, Crown, FlaskConical, Gauge, Info, Palette, Power, RefreshCw, Sparkles, Star, X } from 'lucide-vue-next';
+import { Brain, ChevronRight, CloudRain, Crown, FlaskConical, Gauge, Info, Palette, Power, RefreshCw, RotateCcw, Sparkles, Star, X } from 'lucide-vue-next';
 /**
  * CÔNG CỤ CHẾ ĐỘ DEBUG — nội dung trang Debug (DebugDialog). Bật debug: chạm 7 lần vào chữ "Cài đặt" trong menu (TopBar),
  * hoặc 7 lần vào dòng phiên bản trong Luật chơi, hoặc `?debug=1`.
@@ -35,7 +35,7 @@ import { thuHopDanhGia } from '@/lib/xin-danh-gia';
 export interface XemFx { loai: LoaiKetCuc; bienThe?: BienThe; kyLuc?: boolean }
 
 const props = defineProps<{ doNhip: boolean }>();
-const emit = defineEmits<{ 'update:doNhip': [boolean]; 'xem-fx': [XemFx]; tat: []; 'mua-the': []; 'so-tri-nho': []; premium: [] }>();
+const emit = defineEmits<{ 'update:doNhip': [boolean]; 'xem-fx': [XemFx]; tat: []; 'mua-the': []; 'so-tri-nho': []; premium: []; 'lai-thu-thach': [] }>();
 
 /** Cảnh kết ván theo HÀNG Thắng / Thua / Hoà (tên biến thể là tên riêng của cảnh, như trước). */
 const HANG_FX = computed((): { nhan: string; loai: LoaiKetCuc; ds: { ten: string; fx: XemFx }[] }[] => [
@@ -149,6 +149,8 @@ function veMacDinh(): void {
       <!-- BẢNG PREMIUM (25.11.2026) — chỉ có cửa vào ở đây cho tới khi bán thật -->
       <button class="thach th-nho th-cam" type="button" @click="emit('premium')"><Crown :size="18" :stroke-width="2.4" aria-hidden="true" /><span>{{ t('tp.premium') }}</span></button>
       <button class="thach th-nho th-do dbg-hop" type="button" @click="thuHop"><Star :size="18" :stroke-width="2.4" aria-hidden="true" /><span>{{ t('dbg.hopDanhGia') }}</span></button>
+      <!-- Xoá lượt thử thách hôm nay để chơi lại từ cửa 1 (bậc chốt lại theo Chỉ số / điểm giả hiện tại) -->
+      <button class="thach th-nho th-xanh" type="button" @click="emit('lai-thu-thach')"><RotateCcw :size="18" :stroke-width="2.4" aria-hidden="true" /><span>{{ t('dbg.laiThuThach') }}</span></button>
     </div>
     <p v-if="hopTB" class="dbg-tb" role="status">{{ hopTB }}</p>
 

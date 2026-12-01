@@ -115,7 +115,7 @@ function bamChinh(): void {
 
       <div class="ttn-thuong khay-nho khay-noi">
         <span class="x3">×{{ heSoThuong(s) }}</span>
-        <p>{{ t('ttn.thuong', { n: SO_CUA }) }}<br><b>{{ t('ttn.thuong2') }}</b></p>
+        <p>{{ t('ttn.thuong', { n: SO_CUA, h: heSoThuong(s) }) }}<br><b>{{ t('ttn.thuong2') }}</b></p>
         <span v-if="tongXu(s) > 0" class="giu"><DongXu :size="16" />{{ num(tongXu(s)) }}</span>
       </div>
 
@@ -178,7 +178,7 @@ function bamChinh(): void {
           <template v-else-if="tam === 'qua'">
             <div class="bieu xanh" aria-hidden="true"><Check :size="30" :stroke-width="3.2" /></div>
             <h3>{{ t('ttn.quaTieuDe', { n: s.cua }) }}</h3>
-            <p>{{ t('ttn.quaThan', { x: num(xuVua ?? 0) }) }}</p>
+            <p>{{ t('ttn.quaThan', { x: num(xuVua ?? 0), h: heSoThuong(s) }) }}</p>
             <div class="hai">
               <button class="nut-to thach th-troi" type="button" @click="anTam = true">{{ t('ttn.veLoTrinh') }}</button>
               <button class="nut-to thach th-xanh" type="button" @click="emit('vao')">{{ t('ttn.vaoTiep', { n: s.cua + 1 }) }}</button>

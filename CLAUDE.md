@@ -489,6 +489,10 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
   Signals + cá nhân hoá quảng cáo; múi giờ châu Âu → `analytics_storage: denied` (không
   cookie, thay cho hộp hỏi đồng ý); trong app dùng `store.clientId()` làm client_id.
   KHÔNG chạy khi test / dev / localhost / `navigator.webdriver` (công cụ đo, chụp ảnh store).
+  BẪY (01.12.2026): Chrome mở qua CDP (`tools/lib-chrome.mjs`) báo `webdriver=false` nếu thiếu `--enable-automation`
+  → CI chụp ảnh store 28 ngôn ngữ trên thebai2 đẩy 108/414 "người" giả vào GA. `moChrome()` nay tự thêm cờ. Số cũ
+  không xoá được: admin (`Ga.report`) và `do-kho` / `thong-ke-chuc-nang` tự bỏ hostName `thebai2.hello314.com` +
+  `localhost` (`HOST_BOT` ở admin/src/ga.ts). Thêm tên miền bot thì sửa cả ba chỗ.
 - KHÔNG gửi dữ liệu cá nhân (tên, email, mã tài khoản). Thêm sự kiện mới = sửa luôn mục
   Google Analytics trong trang quyền riêng tư nếu nó đo thứ chưa kể ở đó.
 - Không còn được viết "không theo dõi / no tracking" ở bất cứ đâu (trang, store, studio).
