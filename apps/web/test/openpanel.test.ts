@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { _datLaiOp, batOp, maNut, opBuocMenu, opDem, opManHinh, opNguoi, opSuKien, opTen } from '../src/lib/openpanel';
+import { _datLaiOp, batOp, maNut, opBuocMenu, opDem, opManHinh, opHoSo, opNguoi, opSuKien, opTen } from '../src/lib/openpanel';
 
 const bat = (maMay: string | null, goi: unknown[]) =>
   batOp({ duong: '/app/ios', maMay, chung: { nen_tang: 'ios', ban_web: 'x' }, gui: async (b) => { goi.push(JSON.parse(b)); } });
@@ -82,5 +82,19 @@ describe('OpenPanel', () => {
     const goi2: any[] = [];
     bat(null, goi2); opTen('Kiên');
     expect(goi2.some((g) => g.type === 'identify')).toBe(false);
+  });
+
+  it('thông tin hồ sơ: gộp vào identify, không gửi lại khi không đổi', () => {
+    const goi: any[] = [];
+    bat('abc', goi);
+    opHoSo({ tong_xu: 100, chuoi_ngay: 3, rong: undefined });
+    opHoSo({ tong_xu: 100 });
+    opTen('Kiên');
+    opHoSo({ tong_xu: 120 });
+    const id = goi.filter((g) => g.type === 'identify');
+    expect(id).toHaveLength(3);
+    expect(id[0].payload.properties).toMatchObject({ tong_xu: 100, chuoi_ngay: 3 });
+    expect('rong' in id[0].payload.properties).toBe(false);
+    expect(id[2].payload).toMatchObject({ firstName: 'Kiên', properties: { tong_xu: 120, chuoi_ngay: 3 } });
   });
 });

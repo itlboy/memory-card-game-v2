@@ -58,6 +58,7 @@ import { chiSoHomNay, ghiVanTriNho, hienTriNho } from './lib/tri-nho';
 const CaiAppDialog = defineAsyncComponent(() => import('./components/CaiAppDialog.vue'));
 import { hienCai, moCai } from './lib/cai-app';
 import { opManHinh, opTen } from './lib/openpanel';
+import { guiHoSoOp } from './lib/op-ho-so';
 import type { XemFx } from './components/DebugMenu.vue';
 import type OnlineScreenT from './components/OnlineScreen.vue';
 import type MuaTheT from './components/MuaThe.vue';
@@ -720,6 +721,12 @@ const manOp = computed((): string => {
 });
 watch(manOp, opManHinh, { immediate: true });
 watch(tenToi, opTen, { immediate: true });   // tên công khai → hồ sơ OpenPanel (lib/openpanel `opTen`)
+/* Thông tin hồ sơ OpenPanel (lib/op-ho-so): lúc mở app, khi xu đổi (gom 4 giây), khi về trang chủ */
+let henHoSo: ReturnType<typeof setTimeout> | undefined;
+const hoSoSau = (ms: number): void => { clearTimeout(henHoSo); henHoSo = setTimeout(() => guiHoSoOp(nen.value), ms); };
+onMounted(() => hoSoSau(3000));
+watch(totalScore, () => hoSoSau(4000));
+watch(screen, (sc) => { if (sc === 'menu') hoSoSau(1500); });
 /* BÁO LỖI: nhớ màn chơi gần nhất để hộp báo lỗi chọn sẵn "Ở đâu" (người chơi thường báo SAU khi rời màn gặp lỗi). Trang
    chủ không ghi đè — mở menu từ trang chủ vẫn giữ màn vừa rời. */
 watch([screen, mode, botLevel], () => {

@@ -95,11 +95,21 @@ let tenCong: string | null = null;
 let tenDaGui = '';
 function guiTen(): void {
   const pid = profileId();
-  if (!cfg || !pid || !tenCong) return;
-  const khoa = `${pid}\n${tenCong}`;
-  if (khoa === tenDaGui) return;
+  if (!cfg || !pid || (!tenCong && !Object.keys(hoSoThem).length)) return;
+  const payload = { profileId: pid, ...(tenCong ? { firstName: tenCong } : {}), properties: { ...cfg.chung, ...hoSoThem } };
+  const khoa = JSON.stringify(payload);
+  if (khoa === tenDaGui) return;          // không đổi gì → không gửi
   tenDaGui = khoa;
-  guiTho(JSON.stringify({ type: 'identify', payload: { profileId: pid, firstName: tenCong, properties: { ...cfg.chung } } }));
+  guiTho(JSON.stringify({ type: 'identify', payload }));
+}
+/*
+ * THÔNG TIN HỒ SƠ (01.12.2026, chủ dự án duyệt): mức gắn bó, tiến độ, Thử thách, tài khoản, cài đặt — gộp vào `properties`
+ * của hồ sơ (lib/op-ho-so gom số liệu). Chỉ số liệu chơi game sẵn trên máy — không thêm loại dữ liệu cá nhân mới.
+ */
+const hoSoThem: ThamSo = {};
+export function opHoSo(o: ThamSo): void {
+  for (const [k, v] of Object.entries(o)) if (v !== undefined && v !== '') hoSoThem[k] = v;
+  guiTen();
 }
 export function opTen(ten: string | null | undefined): void {
   tenCong = (ten ?? '').trim().slice(0, 40) || null;
@@ -206,6 +216,6 @@ const chungCho: ThamSo = {};
 
 /** Chỉ cho test. */
 export function _datLaiOp(): void {
-  cfg = null; maNguoi = null; cho.length = 0; opDem.goi = opDem.xong = opDem.loi = 0; tenCong = null; tenDaGui = '';
+  cfg = null; maNguoi = null; cho.length = 0; opDem.goi = opDem.xong = opDem.loi = 0; tenCong = null; tenDaGui = ''; for (const k of Object.keys(hoSoThem)) delete hoSoThem[k];
   manGoc = buocMenu = duongCuoi = ''; soBam = 0;
 }
