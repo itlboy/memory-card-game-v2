@@ -6,6 +6,7 @@ import { laCong, tenCong } from './nen-fb';
 const nenGa: string = laCong ? `cong_${tenCong}` : nenApp;
 import { store } from './storage';
 import { gaDem, taoGaTrucTiep } from './ga-truc-tiep';
+import { batOp, opDem, opNguoi, opSuKien } from './openpanel';
 
 /**
  * GOOGLE ANALYTICS 4 — game web + app (app nhận qua cập nhật nóng, không cần bản store).
@@ -53,6 +54,7 @@ export function datMaNguoi(ma: string | null): void {
   if (ma === maNguoi) return;
   maNguoi = chauAu() ? null : ma;
   if (maNguoi) upChung.ma_nguoi = maNguoi; else delete upChung.ma_nguoi;
+  opNguoi(maNguoi);
   if (kieuGui === 'gtag' && gtag) {
     gtag('set', { user_id: maNguoi ?? undefined });
     gtag('set', 'user_properties', { ma_nguoi: maNguoi ?? undefined });
@@ -69,13 +71,20 @@ export function chanDoanGa(): string {
   let phat = 0;
   try { phat = performance.getEntriesByType('resource').filter((e) => e.name.includes('/g/collect')).length; } catch { /* bỏ qua */ }
   const them = kieuGui === 'direct' ? ` ok ${gaDem.xong} err ${gaDem.loi}` : '';
-  return `GA ${location.protocol} ${kieuGui} · call ${soGoi} · net ${phat}${them}`;
+  return `GA ${location.protocol} ${kieuGui} · call ${soGoi} · net ${phat}${them} · OP ${opDem.goi}/${opDem.xong}/${opDem.loi}`;
 }
 
 export function batPhanTich(): void {
   if (gtag || !/^G-[A-Z0-9]{6,}$/.test(GA_ID) || typeof window === 'undefined') return;
   if (import.meta.env.MODE === 'test' || import.meta.env.DEV || navigator.webdriver) return;
   if (!laApp && /^(localhost|127\.|\[::1\])/.test(location.hostname)) return;
+  // OpenPanel tự dựng chạy song song GA, qua đúng các chốt chặn trên (lib/openpanel.ts)
+  batOp({
+    duong: laApp ? `/app/${nenApp}` : laCong ? `/cong/${tenCong}` : location.pathname,
+    nguon: laApp ? undefined : document.referrer || undefined,
+    maMay: chauAu() ? null : store.clientId(),
+    chung: { nen_tang: nenGa, ban_web: __OTA_ID__ }
+  });
   /*
    * APP iOS (`capacitor://localhost`): gtag.js huỷ mọi sự kiện khi trang không chạy trên http/https
    * → 0 người ở /app/ios suốt từ khi công khai (15.11.2026). Tự gửi thẳng — xem lib/ga-truc-tiep.ts.
@@ -137,6 +146,7 @@ export function bacSoDu(xu: number): string {
 /** Một sự kiện. Tên snake_case ≤ 40 ký tự, tham số là số/chuỗi ngắn — KHÔNG dữ liệu cá nhân. */
 export function suKien(ten: string, thamSo: Record<string, string | number | boolean | undefined> = {}): void {
   soGoi++;
+  opSuKien(ten, thamSo);
   if (!gtag) { if (choGui.length < CHO_TOI_DA) choGui.push([ten, { nen_tang: nenGa, ...thamSo }]); return; }
   try { gtag('event', ten, { nen_tang: nenGa, ...thamSo }); } catch { /* không bao giờ làm hỏng game */ }
 }
