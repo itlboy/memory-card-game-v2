@@ -4,6 +4,8 @@ import { t, napTuDien, ngonNgu } from './i18n';
 import { sfx } from './audio';
 import { suKien } from './phan-tich';
 import { loaiTrang, nhoTrang } from './appUrl';
+import { store } from './storage';
+import { num } from './format';
 
 /**
  * CẬP NHẬT NÓNG (OTA) — app gói nhận bản web mới KHÔNG cần qua duyệt store
@@ -115,7 +117,7 @@ function ganCham(): void {
 }
 const ranhDu = (): boolean => Date.now() - lucCham >= RANH_MS;
 function ghiVuaAp(cach: 'phu' | 'nen'): void {
-  try { localStorage.setItem(VUA_AP_KEY, JSON.stringify({ cach, id: trangThaiOta.value.id })); } catch { /* bỏ qua */ }
+  try { localStorage.setItem(VUA_AP_KEY, JSON.stringify({ cach, id: trangThaiOta.value.id, luc: Date.now() })); } catch { /* bỏ qua */ }
 }
 const phuDuoc = (): boolean => !anTienDo || epBuoc;
 const DUNG_MS = 20_000;
@@ -164,7 +166,9 @@ function hienManPhu(pct: number, vaoBody = false): void {
      * 4 lá bài nhỏ bay ngang (lật mặt; bỏ bóng đổ 30.11.2026 — nền tối trông như vệt đen lỗi) → icon điện thoại nhún. Xong: lá mờ, ✓ nảy GIỮA LÀN, thanh đầy xanh —
      * chiều cao ô KHÔNG đổi (chủ dự án). Icon nét kiểu Lucide, không emoji.
      */
-    const la = ['🐼', '🍓', '🚀', '⭐'].map((e, i) => `<span class="mcn-la" style="--d:${i * 0.4}s;--e:'${e}'"></span>`).join('');
+    const la = ['🐼', '🍓', '🚀', '⭐'].map((e, i) => `<span class="mcn-la" style="--d:${i * 0.4}s;--e:'${e}'"></span>`).join('')
+      // XU THEO CẬP NHẬT (01.12.2026, mockup https://claude.ai/artifact/JHKcBRwpxMXVqfxdDnFfVt): đồng xu bay XEN giữa lá
+      + [0.2, 1.0].map((d) => `<span class="mcn-la mcn-dx" style="--d:${d}s"></span>`).join('');
     el.innerHTML = '<div class="mcn-the"><b class="mcn-chu"></b>'
       + '<div class="mcn-lan" aria-hidden="true">'
       + '<span class="mcn-dau"><svg viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span>'
@@ -173,7 +177,7 @@ function hienManPhu(pct: number, vaoBody = false): void {
       + '<span class="mcn-dom"><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b></span>'
       + '<span class="mcn-xong"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
       + '<span class="mcn-cuoi"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></span>'
-      + '</div><span class="mcn-thanh"><i></i></span><span class="mcn-pct"></span></div>';
+      + '</div><span class="mcn-thanh"><i></i></span><span class="mcn-duoi"><span class="mcn-pct"></span><span class="mcn-xu"><i class="mcn-dxi"></i><b></b></span></span></div>';
     el.querySelector('.mcn-chu')!.textContent = t('chung.dangCapNhat');
     // Chặn chạm xuyên xuống trang chủ (màn phủ là để KHÔNG dùng được gì khác)
     for (const ev of ['pointerdown', 'click', 'touchstart'] as const) el.addEventListener(ev, (e) => { e.stopPropagation(); e.preventDefault(); }, { passive: false });
@@ -183,6 +187,9 @@ function hienManPhu(pct: number, vaoBody = false): void {
   const p = Math.max(0, Math.min(100, Math.round(pct)));
   el.querySelector<HTMLElement>('.mcn-thanh > i')!.style.width = `${p}%`;
   el.querySelector('.mcn-pct')!.textContent = `${p}%`;
+  // "+N" xu chạy theo % (xu thật cộng khi gói mới chạy — `congXuCapNhat`)
+  const xu = el.querySelector<HTMLElement>('.mcn-xu');
+  if (xu) { xu.querySelector('b')!.textContent = `+${num(Math.round(XU_CAP_NHAT * p / 100))}`; xu.classList.toggle('co', p > 0); }
 }
 function anManPhu(): void { document.querySelector('.man-cap-nhat')?.remove(); }
 /*
@@ -206,8 +213,11 @@ async function baoXong(): Promise<void> {
   // Không ghi số bản (chủ dự án 30.11.2026: "bỏ thông tin bản bao nhiêu") — dòng % để trống, ô giữ nguyên cao
   el.querySelector('.mcn-chu')!.textContent = t('chung.capNhatXong');
   el.querySelector('.mcn-pct')!.textContent = '';
+  const xu = el.querySelector<HTMLElement>('.mcn-xu');
+  if (xu) { xu.querySelector('b')!.textContent = `+${num(XU_CAP_NHAT)}`; xu.classList.add('co'); }
   el.classList.add('xong');
   sfx.star(3);
+  setTimeout(() => sfx.muaXu(6), 380);   // "+1.000" nảy ra → mưa "keng
   await cho(it ? Math.min(700, xongMs) : xongMs - Math.min(250, xongMs));
 }
 /** Dòng nhỏ "Chưa cập nhật được" — tự tắt. */
@@ -273,8 +283,35 @@ export function baoVuaCapNhat(): void {
   let vua: { cach?: string; id?: string } | null = null, truoc: string | null = null;
   try { vua = JSON.parse(localStorage.getItem(VUA_AP_KEY) ?? 'null'); localStorage.removeItem(VUA_AP_KEY); } catch { vua = null; }
   try { truoc = localStorage.getItem(DA_CHAY_KEY); localStorage.setItem(DA_CHAY_KEY, __OTA_ID__); } catch { truoc = null; }
-  if (vua?.id === __OTA_ID__ && vua.cach === 'phu') { void noiTiepPhu(); return; }
-  if ((truoc !== null && truoc !== __OTA_ID__) || vua?.id === __OTA_ID__) khiHien(baoDaCapNhat);
+  const laCapNhat = (truoc !== null && truoc !== __OTA_ID__) || vua?.id === __OTA_ID__;
+  if (laCapNhat) {
+    // THỐNG KÊ (01.12.2026): gói mới chạy được — áp bằng cách nào, mất bao lâu từ lúc áp tới lúc gói mới chạy
+    suKien('ota_khoi_dong', {
+      tu: truoc ?? undefined, den: __OTA_ID__, cach: vua?.id === __OTA_ID__ ? (vua.cach ?? 'phu') : 'tat_mo',
+      ms_ap: vua?.id === __OTA_ID__ && typeof (vua as { luc?: number }).luc === 'number' ? Date.now() - (vua as { luc: number }).luc : undefined
+    });
+  }
+  if (vua?.id === __OTA_ID__ && vua.cach === 'phu') { void noiTiepPhu().then(() => congXuCapNhat(truoc)); return; }
+  if (laCapNhat) khiHien(() => { void baoDaCapNhat(); setTimeout(() => congXuCapNhat(truoc), 900); });
+}
+
+/*
+ * XU THEO CẬP NHẬT (01.12.2026, mockup duyệt https://claude.ai/artifact/JHKcBRwpxMXVqfxdDnFfVt; chủ dự án: "mỗi lần cập nhật
+ * là 1000 xu", "100 xu quá ít, một lần ăn thẻ đã 100 rồi"): MỖI GÓI mới chạy lần đầu → +1.000 xu, không nhân Giờ vàng.
+ * Sổ `mm.xuCapNhat` theo mã gói → mở lại app không nhận lặp; cài mới (chưa chạy gói nào) không có. Cộng SAU khi màn phủ
+ * tắt / trang đã hiện để viên xu trên cùng diễn "+1.000" (TopBar). Bản 30.11 (hộp quà, xu = số bản) đã bỏ — đừng dựng lại.
+ */
+export const XU_CAP_NHAT = 1000;
+const XU_CN_KEY = 'mm.xuCapNhat';
+export function congXuCapNhat(truoc: string | null, id = __OTA_ID__): number {
+  let so: string[] = [];
+  try { so = JSON.parse(localStorage.getItem(XU_CN_KEY) ?? '[]') as string[]; } catch { so = []; }
+  if (!Array.isArray(so) || so.includes(id)) return 0;
+  try { localStorage.setItem(XU_CN_KEY, JSON.stringify([...so, id].slice(-50))); } catch { return 0; }   // không ghi được sổ → không phát
+  store.addScore(XU_CAP_NHAT, false);
+  sfx.muaXu(4);                          // viên xu trên cùng diễn "+1.000"
+  suKien('xu_cap_nhat', { xu: XU_CAP_NHAT, tu: truoc ?? undefined, den: id });
+  return XU_CAP_NHAT;
 }
 
 function khiHien(f: () => void): void {
@@ -421,11 +458,14 @@ export async function nguonGoi(): Promise<{ loai: 'app' | 'ota'; luc?: string } 
  */
 let lucTaiOta = 0;
 let daBaoCuQua = false;
+/** Tải bằng đường nào (chenh_lech = từng file khác sha256 · zip = cả gói 19 MB) + số file trong gói — kèm `cap_nhat_ota`. */
+let kieuTai: 'chenh_lech' | 'zip' | undefined;
+let soFile: number | undefined;
 function baoOta(v: typeof trangThaiOta.value): void {
   if (v.buoc === 'tai' && !lucTaiOta) lucTaiOta = Date.now();
   const giay = lucTaiOta ? Math.round((Date.now() - lucTaiOta) / 1000) : undefined;
-  if (v.buoc === 'choMoLai') { suKien('cap_nhat_ota', { ket_qua: 'ok', tu: __OTA_ID__, den: v.id, giay }); lucTaiOta = 0; }
-  else if (v.buoc === 'loi') { suKien('cap_nhat_ota', { ket_qua: 'loi', tu: __OTA_ID__, den: v.id, giay, loi: (v.loi ?? '').slice(0, 60) }); lucTaiOta = 0; }
+  if (v.buoc === 'choMoLai') { suKien('cap_nhat_ota', { ket_qua: 'ok', tu: __OTA_ID__, den: v.id, giay, kieu_tai: kieuTai, so_file: soFile }); lucTaiOta = 0; }
+  else if (v.buoc === 'loi') { suKien('cap_nhat_ota', { ket_qua: 'loi', tu: __OTA_ID__, den: v.id, giay, kieu_tai: kieuTai, so_file: soFile, loi: (v.loi ?? '').slice(0, 60) }); lucTaiOta = 0; }
   else if (v.buoc === 'cuQua' && !daBaoCuQua) { daBaoCuQua = true; suKien('cap_nhat_ota', { ket_qua: 'cu_qua', tu: __OTA_ID__, den: v.id }); }
 }
 
@@ -476,6 +516,7 @@ export async function kiemOta(): Promise<void> {
             const rf = await CapacitorHttp.get({ url: new URL(m.files, SITE_URL).href });
             const ds = (typeof rf.data === 'string' ? JSON.parse(rf.data) : rf.data) as DanhSachFile;
             if (rf.status === 200 && Array.isArray(ds) && ds.length) {
+              soFile = ds.length; kieuTai = 'chenh_lech';
               goi = await CapacitorUpdater.download({
                 url: new URL(m.url, SITE_URL).href, version: m.id,
                 manifest: ds.map(([ten, h]) => ({ file_name: ten, file_hash: h, download_url: new URL(`/ota/f/${h}${duoiOta(ten)}`, SITE_URL).href }))
@@ -490,6 +531,7 @@ export async function kiemOta(): Promise<void> {
             if (hong) await CapacitorUpdater.delete({ id: hong.id }).catch(() => undefined);
           }
         }
+        if (!goi) kieuTai = 'zip';
         goi ??= await CapacitorUpdater.download({ url: new URL(m.url, SITE_URL).href, version: m.id, checksum: m.sha256 });
       } finally { void nghe.remove(); }
     }

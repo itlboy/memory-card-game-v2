@@ -413,6 +413,20 @@ button {
 }
 @keyframes mcn-nhan { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.1); } }
 .man-cap-nhat.xong .mcn-la { animation: none; opacity: 0; transition: opacity .25s; }
+/* XU THEO CẬP NHẬT (01.12.2026, mockup https://claude.ai/artifact/JHKcBRwpxMXVqfxdDnFfVt): đồng xu bay xen lá, "+N" bên phải dòng % */
+.mcn-la.mcn-dx { width: 18px; height: 18px; margin-top: -9px; }
+.mcn-la.mcn-dx::before { border: 0; box-shadow: none; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='14' rx='10' ry='8' fill='%23C27F00'/%3E%3Crect x='2' y='11' width='20' height='3' fill='%23C27F00'/%3E%3Cellipse cx='12' cy='11' rx='10' ry='8' fill='%23FFC531' stroke='%23D08E00' stroke-width='1.4'/%3E%3Cellipse cx='12' cy='11' rx='6' ry='4.6' fill='none' stroke='%23D08E00' stroke-width='1.2' opacity='.6'/%3E%3Cpath d='M7 9.4a5.5 4 0 0 1 4-2.6' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' opacity='.9'/%3E%3C/svg%3E") center / contain no-repeat; }
+.mcn-la.mcn-dx::after { content: none; }
+.mcn-duoi { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 1.4em; }
+.mcn-xu { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); font-weight: 900; color: #d98f00;
+  font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .2s; direction: ltr; }
+[data-theme='dark'] .mcn-xu { color: #ffc93c; }
+.mcn-xu.co { opacity: 1; }
+.mcn-dxi { width: 18px; height: 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='14' rx='10' ry='8' fill='%23C27F00'/%3E%3Crect x='2' y='11' width='20' height='3' fill='%23C27F00'/%3E%3Cellipse cx='12' cy='11' rx='10' ry='8' fill='%23FFC531' stroke='%23D08E00' stroke-width='1.4'/%3E%3Cellipse cx='12' cy='11' rx='6' ry='4.6' fill='none' stroke='%23D08E00' stroke-width='1.2' opacity='.6'/%3E%3Cpath d='M7 9.4a5.5 4 0 0 1 4-2.6' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' opacity='.9'/%3E%3C/svg%3E") center / contain no-repeat; }
+.man-cap-nhat.xong .mcn-duoi { justify-content: center; }
+.man-cap-nhat.xong .mcn-pct { display: none; }
+.man-cap-nhat.xong .mcn-xu { font-size: 1.2em; animation: mcn-bat .5s .35s cubic-bezier(.3, 1.8, .5, 1) both; }
+.man-cap-nhat.xong .mcn-xu .mcn-dxi { width: 22px; height: 22px; }
 .man-cap-nhat.xong .mcn-cuoi { animation: none; }
 .man-cap-nhat.xong .mcn-thanh > i { width: 100% !important; }
 .man-cap-nhat.xong :is(.mcn-vong, .mcn-dom, .mcn-xong) { display: block; position: absolute; left: 50%; top: 50%; z-index: 3; }

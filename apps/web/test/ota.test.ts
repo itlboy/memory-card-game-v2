@@ -69,7 +69,9 @@ describe('cập nhật nóng', () => {
     expect(phu?.querySelector('.mcn-pct')?.textContent, 'không ghi số bản (30.11.2026)').toBe('');
     expect(phu?.querySelector('.mcn-xong')).not.toBeNull();
     // Làn lá bài bay (1.11, mockup duyệt): mây → 4 lá → điện thoại, ✓ nằm giữa làn
-    expect(phu?.querySelectorAll('.mcn-lan .mcn-la')).toHaveLength(4);
+    expect(phu?.querySelectorAll('.mcn-lan .mcn-la:not(.mcn-dx)')).toHaveLength(4);
+    expect(phu?.querySelectorAll('.mcn-lan .mcn-dx')).toHaveLength(2);   // đồng xu bay xen lá (xu theo cập nhật)
+    expect(phu?.querySelector('.mcn-xu')).not.toBeNull();
     expect(phu?.querySelector('.mcn-lan .mcn-xong')).not.toBeNull();
     expect(document.querySelector('.bcn-so'), 'không còn đếm 3·2·1').toBeNull();
   });
@@ -416,7 +418,7 @@ describe('cập nhật nóng', () => {
         await vi.advanceTimersByTimeAsync(1500);
         expect(goi.set).toHaveBeenCalledWith({ id: 'b1' });
         expect(phu(), 'khởi động lại DƯỚI màn phủ').not.toBeNull();
-        expect(JSON.parse(localStorage.getItem('mm.otaVuaAp')!)).toEqual({ cach: 'phu', id: 'moi' });
+        expect(JSON.parse(localStorage.getItem('mm.otaVuaAp')!)).toMatchObject({ cach: 'phu', id: 'moi', luc: expect.any(Number) });
       } finally { ota.datAnTienDo(false); vi.useRealTimers(); localStorage.removeItem('mm.otaVuaAp'); }
     });
 

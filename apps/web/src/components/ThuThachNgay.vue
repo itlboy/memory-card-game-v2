@@ -8,7 +8,7 @@
  * quay lại kiểu đường chấm của 1.11.15–1.11.22, giữ đủ thông tin của bản danh sách.
  * Debug: nút ↺ cạnh tiêu đề chơi lại hôm nay từ cửa 1 (dùng `laiThuThach()` của App, chuỗi ngày không đổi).
  */
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { Check, Coins, Crown, Heart, Lock, Play, RotateCcw, Share2, Timer, Trophy, X } from 'lucide-vue-next';
 import { bcp, t, td } from '@/lib/i18n';
 import { bayGio } from '@/lib/gio-may-chu';
@@ -190,8 +190,7 @@ function doDuong(): void {
     return { x: c.offsetLeft + o.offsetLeft + o.offsetWidth / 2, y: c.offsetTop + o.offsetTop + o.offsetHeight / 2 };
   });
 }
-const duong = computed(() => {
-  const p = tam4.value;
+function noiTam(p: { x: number; y: number }[]): string {
   if (p.length < 2) return '';
   let d = `M${p[0]!.x} ${p[0]!.y}`;
   for (let i = 1; i < p.length; i++) {
@@ -199,7 +198,39 @@ const duong = computed(() => {
     d += ` C ${a.x} ${ym}, ${b.x} ${ym}, ${b.x} ${b.y}`;
   }
   return d;
-});
+}
+const duong = computed(() => noiTam(tam4.value));
+/*
+ * ĐƯỜNG ĐÃ ĐI (01.12.2026, mockup duyệt https://claude.ai/artifact/HpSt8RQWRzMWzh63qWBr6D): từ cửa 1 tới cửa ĐANG CHƠI là
+ * đường liền xanh lá (cùng màu ô đã qua, viền đậm dưới như khối thạch); phía trước vẫn chấm. Qua cửa mới rồi mở lộ trình:
+ * đoạn mới "vẽ" dần (nhớ cửa đã vẽ theo ngày ở `mm.ttn.ve`). Giảm chuyển động: hiện sẵn.
+ */
+const tamDi = computed(() => Math.min(s.value.cua, tam4.value.length - 1));
+const duongDi = computed(() => (tamDi.value > 0 ? noiTam(tam4.value.slice(0, tamDi.value + 1)) : ''));
+const lopDi = ref<SVGGElement | null>(null);
+const VE_KEY = 'mm.ttn.ve';
+let daVe = false;
+watch(duongDi, (d) => {
+  if (!d || daVe) return;
+  daVe = true;
+  let cu = 0;
+  try { const [ngay, c] = (localStorage.getItem(VE_KEY) ?? '').split(':'); if (ngay === String(s.value.ngay)) cu = Number(c) || 0; } catch { /* bỏ qua */ }
+  try { localStorage.setItem(VE_KEY, `${s.value.ngay}:${tamDi.value}`); } catch { /* bỏ qua */ }
+  if (cu >= tamDi.value || typeof matchMedia === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  void nextTick(() => {
+    const ds2 = lopDi.value ? [...lopDi.value.querySelectorAll('path')] : [];
+    const dCu = cu > 0 ? noiTam(tam4.value.slice(0, cu + 1)) : '';
+    for (const el of ds2) {
+      const L = el.getTotalLength();
+      let Lcu = 0;
+      if (dCu) { const tam = el.cloneNode() as SVGPathElement; tam.setAttribute('d', dCu); el.parentNode?.appendChild(tam); Lcu = tam.getTotalLength(); tam.remove(); }
+      el.style.strokeDasharray = `${L} ${L}`;
+      if (el === ds2[1]) setTimeout(() => sfx.veDuong(), 450);
+      const an = el.animate([{ strokeDashoffset: L - Lcu }, { strokeDashoffset: 0 }], { duration: 1100, delay: 450, easing: 'ease-out', fill: 'backwards' });
+      an.onfinish = () => { el.style.strokeDasharray = ''; };
+    }
+  });
+}, { flush: 'post' });
 let soi: ResizeObserver | undefined;
 onMounted(() => {
   doDuong();
@@ -294,6 +325,9 @@ async function khoe(): Promise<void> {
       <div ref="loEl" class="lo" :style="{ '--n': ds.length }">
         <svg class="duong" :viewBox="`0 0 ${khung.w} ${khung.h}`" aria-hidden="true">
           <path :d="duong" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 13" />
+          <g v-if="duongDi" ref="lopDi" class="di" fill="none" stroke-linecap="round">
+            <path class="di-bong" :d="duongDi" stroke-width="9" /><path class="di-than" :d="duongDi" stroke-width="9" /><path class="di-sang" :d="duongDi" stroke-width="2.5" />
+          </g>
         </svg>
         <div v-for="(_, i) in ds" :key="i" class="cua" :class="[loaiCua(i), { phai: i % 2 === 1 }]">
           <div class="o-cua" aria-hidden="true">
@@ -486,6 +520,9 @@ async function khoe(): Promise<void> {
 }
 .duong { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .duong path { stroke: var(--duong); }
+.duong .di-bong { stroke: var(--lucd); transform: translateY(3px); }
+.duong .di-than { stroke: var(--luc); }
+.duong .di-sang { stroke: rgba(255, 255, 255, .45); transform: translateY(-2px); }
 .cua { display: flex; align-items: center; gap: 10px; width: 78%; min-height: 0; min-width: 0; position: relative; }
 .cua.phai { flex-direction: row-reverse; text-align: end; justify-self: end; }
 .o-cua {
