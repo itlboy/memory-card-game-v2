@@ -2431,6 +2431,13 @@ phòng chờ — trước đó bot đứng im từ ván thứ hai).
   ván khi mắt thần ngửa cả bàn → đã sửa `continue`; (5) dò xuôi rồi ép đơn điệu từng kẹt: Bom cửa 4 lượt 2 = 6 tim/95 s → lượt 3
   phải ≥ 95 s mà 6 tim 24%, không đếm 97% → ra 98% thay vì 55% — nên dò ngược; (6) Bạch kim lượt 4 từng ra 140–190 s khi 1 tim
   không chạm 80% (trần giờ ×2) → trần = giờ Đồng, chọn số tim cho p1 gần nhất.
+- **LỘ TRÌNH = CON ĐƯỜNG NGOẰN NGOÈO** (01.12.2026, chủ dự án chê bản danh sách, duyệt mockup https://claude.ai/artifact/LkKA9SFuCEvfE7kHDU72WY).
+  `.lo` lưới 4 hàng, cửa xen trái/phải (`.cua.phai` = row-reverse + justify-self end, tự đảo ở RTL), đường chấm SVG nối TÂM THẬT
+  của từng `.o-cua` (đo bằng offset* + ResizeObserver — không dùng khung 100×100 x=16/84 như bản 1.11.15, lệch tâm khi đổi bề rộng;
+  không dùng getBoundingClientRect vì lệch khi tấm đang phóng to). Ô cửa co theo `--oc: clamp(42px, 100cqh/n − 18px, 64px)`
+  (`.lo` là container size) để màn thấp không chồng hàng. `.ttc` nền `--panel-solid` để che đường chấm chạy qua chữ. Viên tim
+  hồng góc trên (inset-inline-start), huy hiệu luật góc dưới (inset-inline-end). Dòng phụ trả về MẢNG, mỗi mẩu bọc `<bdi>` —
+  nối một chuỗi thì RTL đảo số ("cards · 25 s 16"). Gợi ý lượt ("Lượt 1 khó nhất…") nằm TRÊN nút, dưới nút là ghi chú 30 phút.
 - **BỎ CHỜ BẰNG XU + BÁO KHI LƯỢT MỞ** (01.12.2026, chủ dự án duyệt). Tấm chờ / đáy lộ trình có nút "Chơi ngay · 200 xu"
   (`GIA_BO_CHO`, hàng riêng dưới đồng hồ đếm ngược; thiếu xu thì nút xám + "Thiếu N xu"). `boCho(s, now)` ghi `boCho = lượt` →
   `tinhTrang` bỏ chờ lượt đó; qua cửa thì xoá. Trừ xu bằng `store.tieuXu(n)` (lib/storage.ts) — **BẪY: server giữ

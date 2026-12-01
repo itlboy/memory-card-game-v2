@@ -4,6 +4,8 @@
  * 01.12.2026 — chủ dự án duyệt mockup luật của ngày (artifact VpBA7GrSyguKMH1WHuqn1c): dải luật của ngày, lộ trình dạng
  * DANH SÁCH 4 cửa có tên vai + huy hiệu luật + số tim, hộp giới thiệu luật lần đầu mở trong ngày, thẻ kết quả (ô màu theo
  * lượt qua, số lần quên, chuỗi ngày) + nút Khoe (chữ kiểu Wordle) + hé luật ngày mai. Ngọn lửa = chuỗi ngày.
+ * 01.12.2026 (sau) — chủ dự án chê danh sách, duyệt mockup con đường ngoằn ngoèo (artifact LkKA9SFuCEvfE7kHDU72WY): lộ trình
+ * quay lại kiểu đường chấm của 1.11.15–1.11.22, giữ đủ thông tin của bản danh sách.
  * Debug: nút ↺ cạnh tiêu đề chơi lại hôm nay từ cửa 1 (dùng `laiThuThach()` của App, chuỗi ngày không đổi).
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue';
@@ -118,14 +120,58 @@ function loaiCua(i: number): Loai {
   if (s.value.het) return 'truot';
   return tt.value.loai === 'cho' ? 'cho' : 'dang';
 }
-function dongPhu(i: number): string {
+/**
+ * Dòng phụ dưới tên vai: số lá · giờ lượt sắp chơi · lượt x/4. Cửa đã qua: số lá · qua lượt n (mockup đường 01.12).
+ * Trả về từng mẩu để bọc <bdi> — nối thành một chuỗi thì ở RTL số chạy lung tung ("cards · 25 s 16").
+ */
+function dongPhu(i: number): string[] {
   const c = ds.value[i]!;
-  const phan = [t('ttn.la', { n: c.the }), t('ttn.giay', { n: gio(i) })];
   const l = loaiCua(i);
-  if (l === 'xong') phan.push(t('ttn.qua1', { n: s.value.luotQua[i] ?? 1 }));
-  else if (l === 'dang' || l === 'cho') phan.push(t('ttn.luot', { n: `${s.value.thua.length + 1}/${LUOT_TOI_DA}` }));
-  return phan.join(' · ');
+  if (l === 'xong') return [t('ttn.la', { n: c.the }), t('ttn.qua1', { n: s.value.luotQua[i] ?? 1 })];
+  const phan = [t('ttn.la', { n: c.the }), t('ttn.giay', { n: gio(i) })];
+  if (l === 'dang' || l === 'cho') phan.push(t('ttn.luot', { n: `${s.value.thua.length + 1}/${LUOT_TOI_DA}` }));
+  return phan;
 }
+/** Bốn ô lượt dưới cửa đang mở: đỏ = đã trượt · vòng đồng hồ = lượt phải chờ · trống = còn. */
+function oLuot(i: number): string[] {
+  const l = loaiCua(i);
+  if (l === 'xong' || l === 'khoa') return [];
+  const thua = s.value.thua.length;
+  return Array.from({ length: LUOT_TOI_DA }, (_, k) => (k < thua ? 'da' : k >= LUOT_LIEN ? 'gio' : ''));
+}
+
+/* ---------- con đường ngoằn ngoèo ----------
+ * Bản 1.11.15–1.11.22 vẽ trên khung 100×100 co giãn với x cố định 16/84 — lệch tâm ô cửa khi màn hẹp/rộng. Giờ đo tâm thật
+ * của từng ô cửa (đúng cả RTL, cả khi ô co lại ở màn thấp) rồi nối cùng kiểu đường cong chữ S như cũ. */
+const loEl = ref<HTMLElement | null>(null);
+const khung = ref({ w: 100, h: 100 });
+const tam4 = ref<{ x: number; y: number }[]>([]);
+function doDuong(): void {
+  const lo = loEl.value;
+  if (!lo) return;
+  // offset* (không phải getBoundingClientRect): không bị lệch khi tấm đang chạy hiệu ứng phóng to lúc mở
+  khung.value = { w: Math.max(1, lo.clientWidth), h: Math.max(1, lo.clientHeight) };
+  tam4.value = [...lo.querySelectorAll<HTMLElement>('.o-cua')].map((o) => {
+    const c = o.offsetParent as HTMLElement;
+    return { x: c.offsetLeft + o.offsetLeft + o.offsetWidth / 2, y: c.offsetTop + o.offsetTop + o.offsetHeight / 2 };
+  });
+}
+const duong = computed(() => {
+  const p = tam4.value;
+  if (p.length < 2) return '';
+  let d = `M${p[0]!.x} ${p[0]!.y}`;
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1]!, b = p[i]!, ym = (a.y + b.y) / 2;
+    d += ` C ${a.x} ${ym}, ${b.x} ${ym}, ${b.x} ${b.y}`;
+  }
+  return d;
+});
+let soi: ResizeObserver | undefined;
+onMounted(() => {
+  doDuong();
+  if (typeof ResizeObserver !== 'undefined' && loEl.value) { soi = new ResizeObserver(doDuong); soi.observe(loEl.value); }
+});
+onUnmounted(() => soi?.disconnect());
 
 /* ---------- tấm ---------- */
 const anTam = ref(false);
@@ -198,23 +244,29 @@ async function khoe(): Promise<void> {
         <span v-if="tongXu(s) > 0" class="giu"><DongXu :size="16" />{{ num(tongXu(s)) }}</span>
       </div>
 
-      <ol class="ds-cua">
-        <li v-for="(_, i) in ds" :key="i" class="hcua khay-noi" :class="loaiCua(i)">
-          <span class="so-c" aria-hidden="true">
-            <Check v-if="loaiCua(i) === 'xong'" :size="20" :stroke-width="3.2" />
-            <X v-else-if="loaiCua(i) === 'truot'" :size="20" :stroke-width="3.2" />
-            <Crown v-else-if="i === ds.length - 1" :size="20" :stroke-width="2.6" />
-            <Lock v-else-if="loaiCua(i) === 'khoa'" :size="18" :stroke-width="2.6" />
+      <!-- lộ trình: con đường ngoằn ngoèo (cửa xen trái/phải, đường chấm nối tâm các ô cửa — đo bằng ResizeObserver) -->
+      <div ref="loEl" class="lo" :style="{ '--n': ds.length }">
+        <svg class="duong" :viewBox="`0 0 ${khung.w} ${khung.h}`" aria-hidden="true">
+          <path :d="duong" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 13" />
+        </svg>
+        <div v-for="(_, i) in ds" :key="i" class="cua" :class="[loaiCua(i), { phai: i % 2 === 1 }]">
+          <div class="o-cua" aria-hidden="true">
+            <Check v-if="loaiCua(i) === 'xong'" class="ic-c" :stroke-width="3.2" />
+            <X v-else-if="loaiCua(i) === 'truot'" class="ic-c" :stroke-width="3.2" />
+            <Crown v-else-if="i === ds.length - 1" class="ic-c" :stroke-width="2.6" />
+            <Lock v-else-if="loaiCua(i) === 'khoa'" class="ic-c" :stroke-width="2.6" />
             <template v-else>{{ i + 1 }}</template>
-          </span>
-          <span class="tt">
+            <span v-if="tim(i) !== null" class="tim-h"><Heart :size="10" fill="currentColor" :stroke-width="2.4" />{{ tim(i) }}</span>
+            <span v-if="huyHieu(i).length" class="huy"><IconLuat v-for="l in huyHieu(i)" :key="l" :luat="l" :co="20" /></span>
+          </div>
+          <div class="ttc">
             <b>{{ td(`ttn.vai.${VAI[i]}`) }}</b>
-            <span>{{ dongPhu(i) }}</span>
-          </span>
-          <span v-if="huyHieu(i).length" class="the-l"><IconLuat v-for="l in huyHieu(i)" :key="l" :luat="l" :co="22" /></span>
-          <span v-if="tim(i) !== null" class="tim-so"><Heart :size="13" fill="currentColor" :stroke-width="2.4" aria-hidden="true" />×{{ tim(i) }}</span>
-        </li>
-      </ol>
+            <span class="so"><template v-for="(m, k) in dongPhu(i)" :key="k">{{ k ? ' · ' : '' }}<bdi>{{ m }}</bdi></template></span>
+            <span v-if="oLuot(i).length" class="luot" aria-hidden="true"><span v-for="(o, k) in oLuot(i)" :key="k" :class="o" /></span>
+          </div>
+        </div>
+      </div>
+      <p v-if="goiYLuot" class="goi">{{ goiYLuot }}</p>
 
       <div class="day">
         <div :class="{ hai: khoeDuoc }">
@@ -229,7 +281,7 @@ async function khoe(): Promise<void> {
         <template v-if="tt.loai === 'cho'"><button class="nut-to thach bo-cho" :class="thieuXu > 0 ? 'tat' : 'th-vang'" type="button" :disabled="thieuXu > 0" @click="emit('bo-cho')">
             <Coins :size="18" aria-hidden="true" />{{ t('ttn.boCho', { n: num(GIA_BO_CHO) }) }}
           </button></template>
-        <p class="ghi" role="status">{{ bao || (xongHet || tt.loai === 'het' ? maiLuat : tt.loai === 'cho' && thieuXu > 0 ? t('ttn.thieuXu', { n: num(thieuXu) }) : goiYLuot || t('ttn.ghiLien')) }}</p>
+        <p class="ghi" role="status">{{ bao || (xongHet || tt.loai === 'het' ? maiLuat : tt.loai === 'cho' && thieuXu > 0 ? t('ttn.thieuXu', { n: num(thieuXu) }) : t('ttn.ghiLien')) }}</p>
       </div>
 
       <!-- TẤM: giới thiệu luật · trượt · hết lượt · qua cửa · hoàn thành -->
@@ -326,13 +378,13 @@ async function khoe(): Promise<void> {
 }
 .ttn {
   --xanh: #2f7bf6; --xanhd: #1d55b8; --vang: #ffc93c; --vangd: #d99a00; --do: #ef4b5f; --dod: #b72c3e;
-  --luc: #3fbf4a; --lucd: #278a31; --khoa: #e6ebf6; --khoac: #8d99bb; --o: #f1f4fb; --ov: #d5def3; --hong: #f2557d;
+  --luc: #3fbf4a; --lucd: #278a31; --khoa: #e6ebf6; --khoac: #8d99bb; --o: #f1f4fb; --ov: #d5def3; --hong: #f2557d; --duong: #c6d4f2;
   position: relative; width: min(410px, 100%); height: min(720px, 100%); display: flex; flex-direction: column; gap: 10px;
   padding: 14px 14px 16px; background: var(--panel-solid, #fff); border-radius: 28px; overflow: hidden; color: var(--fg);
 }
 :global([data-theme='dark'] .ttn) {
   --xanh: #3f82ff; --xanhd: #2152b8; --vang: #f2bf3a; --vangd: #a87a06; --do: #e5485c; --dod: #9c2333;
-  --luc: #3cb446; --lucd: #22782a; --khoa: #2b3263; --khoac: #8a95c8; --o: #262d5e; --ov: #3a4384; --hong: #ff6f93;
+  --luc: #3cb446; --lucd: #22782a; --khoa: #2b3263; --khoac: #8a95c8; --o: #262d5e; --ov: #3a4384; --hong: #ff6f93; --duong: #3a4384;
 }
 .ttn > * { flex-shrink: 0; }
 .ttn-dau { display: flex; align-items: center; gap: 8px; }
@@ -359,23 +411,42 @@ async function khoe(): Promise<void> {
 }
 .x3.nho { font-size: 18px; padding: 1px 8px; }
 
-/* lộ trình: danh sách 4 cửa */
-.ds-cua { flex: 1 1 auto; min-height: 0; margin: 0; padding: 4px 0 0; list-style: none; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
-.hcua { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px; background: var(--o); box-shadow: 0 3px 0 var(--ov); min-width: 0; }
-.hcua.dang, .hcua.cho { outline: 3px solid color-mix(in srgb, var(--xanh) 35%, transparent); }
-.so-c {
-  width: 40px; height: 44px; border-radius: 12px 12px 9px 9px; display: grid; place-items: center; flex: none;
-  font: 900 19px var(--font-display); color: #fff;
+/* lộ trình: con đường ngoằn ngoèo — ô cửa co theo chiều cao khung (cqh) để 4 hàng không chồng nhau ở màn thấp */
+.lo {
+  flex: 1 1 auto; min-height: 0; position: relative; display: grid; grid-template-rows: repeat(var(--n), minmax(0, 1fr));
+  padding: 0 4px; container-type: size;
+  --oc: clamp(42px, calc(100cqh / var(--n) - 18px), 64px);
 }
-.xong .so-c { background: var(--luc); box-shadow: 0 4px 0 var(--lucd), inset 0 2px 0 rgba(255, 255, 255, .3); }
-.dang .so-c { background: var(--xanh); box-shadow: 0 4px 0 var(--xanhd), inset 0 2px 0 rgba(255, 255, 255, .35); }
-.cho .so-c, .truot .so-c { background: var(--do); box-shadow: 0 4px 0 var(--dod), inset 0 2px 0 rgba(255, 255, 255, .3); }
-.khoa .so-c { background: var(--khoa); color: var(--khoac); box-shadow: 0 4px 0 var(--ov); }
-.tt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.tt b { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tt span { font-size: 11px; color: var(--muted); font-weight: 600; }
-.the-l { display: flex; gap: 4px; flex: none; }
-.tim-so { display: inline-flex; align-items: center; gap: 2px; flex: none; font-weight: 800; font-size: 12px; color: var(--hong); }
+.duong { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.duong path { stroke: var(--duong); }
+.cua { display: flex; align-items: center; gap: 10px; width: 78%; min-height: 0; min-width: 0; position: relative; }
+.cua.phai { flex-direction: row-reverse; text-align: end; justify-self: end; }
+.o-cua {
+  position: relative; width: calc(var(--oc) * .9); height: var(--oc); border-radius: 18px 18px 12px 12px; display: grid; place-items: center; flex: none;
+  font-family: var(--font-display); font-weight: 900; font-size: calc(var(--oc) * .4); color: #fff;
+}
+.ic-c { width: calc(var(--oc) * .4); height: calc(var(--oc) * .4); }
+.xong .o-cua { background: var(--luc); box-shadow: 0 5px 0 var(--lucd), inset 0 2px 0 rgba(255, 255, 255, .3); }
+.dang .o-cua { background: var(--xanh); box-shadow: 0 5px 0 var(--xanhd), inset 0 2px 0 rgba(255, 255, 255, .35), 0 0 0 4px color-mix(in srgb, var(--xanh) 30%, transparent); }
+.cho .o-cua, .truot .o-cua { background: var(--do); box-shadow: 0 5px 0 var(--dod), inset 0 2px 0 rgba(255, 255, 255, .3), 0 0 0 4px color-mix(in srgb, var(--do) 25%, transparent); }
+.khoa .o-cua { background: var(--khoa); color: var(--khoac); box-shadow: 0 5px 0 var(--ov); }
+/* viên tim hồng góc trên (đầu dòng) · huy hiệu luật góc dưới (cuối dòng) — inset-inline tự đảo ở RTL */
+.tim-h {
+  position: absolute; top: -7px; inset-inline-start: -7px; display: inline-flex; align-items: center; gap: 1px;
+  padding: 1px 6px 1px 4px; border-radius: 99px; font: 800 10.5px var(--font-body); color: #fff;
+  background: var(--hong); box-shadow: 0 2px 0 color-mix(in srgb, var(--hong) 60%, #000);
+}
+.huy { position: absolute; bottom: -7px; inset-inline-end: -7px; display: flex; gap: 2px; padding: 2px; border-radius: 99px; background: var(--panel-solid, #fff); }
+/* nền chữ trùng nền tấm: che đường chấm chạy ngang qua chữ */
+.ttc { min-width: 0; flex: 0 1 auto; position: relative; padding: 2px 6px; border-radius: 12px; background: var(--panel-solid, #fff); display: flex; flex-direction: column; }
+.ttc b { font-size: 13.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.so {
+  font-size: 11px; line-height: 1.3; color: var(--muted); font-weight: 600; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.luot { display: flex; gap: 4px; margin-top: 4px; }
+.phai .luot { justify-content: flex-end; }
+.goi { margin: 0; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--fg); }
 
 .day { display: flex; flex-direction: column; gap: 8px; }
 .nut-to {
