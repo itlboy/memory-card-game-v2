@@ -153,8 +153,10 @@ export class Ga {
     }));
   }
 
+  /** Mọi báo cáo thường đều tự bỏ lượt từ HOST_BOT (xem đó). Realtime không có chiều hostName nên không lọc được. */
   async report(body: Record<string, unknown>): Promise<Dong[]> {
-    return Ga.dong(await this.goi('runReport', { limit: 100000, ...body }));
+    const f = body.dimensionFilter ? loc.va(body.dimensionFilter, loc.boBot) : loc.boBot;
+    return Ga.dong(await this.goi('runReport', { limit: 100000, ...body, dimensionFilter: f }));
   }
 
   async realtime(body: Record<string, unknown>): Promise<Dong[]> {
@@ -162,8 +164,18 @@ export class Ga {
   }
 }
 
+/**
+ * Tên miền không phải người thật (01.12.2026, 14 ngày: 108/414 người "web" là bot):
+ * - `thebai2.hello314.com` — Worker dự phòng, nơi CI chụp ảnh store (`chup-store.mjs`, asc-store/play-store.yml)
+ *   mỗi ngôn ngữ một lượt từ máy GitHub Actions; trước khi lib-chrome thêm `--enable-automation` nó lọt chốt
+ *   `navigator.webdriver` và đẩy số vọt lên đúng ngày chụp. Người chơi thật ở đây gần như không có.
+ * - `localhost` — máy dev/bản thử (app thật báo page_location bằng tên miền thật, xem phan-tich.ts).
+ */
+export const HOST_BOT = ['thebai2.hello314.com', 'localhost'];
+
 /** Bộ lọc tiện dụng cho Data API. */
 export const loc = {
+  boBot: { notExpression: { filter: { fieldName: 'hostName', inListFilter: { values: HOST_BOT } } } },
   su_kien: (ten: string) => ({ filter: { fieldName: 'eventName', stringFilter: { matchType: 'EXACT', value: ten } } }),
   trong: (truong: string, gia: string[]) => ({ filter: { fieldName: truong, inListFilter: { values: gia } } }),
   va: (...e: unknown[]) => ({ andGroup: { expressions: e } })

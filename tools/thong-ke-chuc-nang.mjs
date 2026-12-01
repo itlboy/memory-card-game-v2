@@ -51,12 +51,13 @@ async function layToken() {
 const TOKEN = await layToken();
 
 const suKienLa = (...ten) => ({ filter: { fieldName: 'eventName', inListFilter: { values: ten } } });
+const BO_BOT = { notExpression: { filter: { fieldName: 'hostName', inListFilter: { values: ['thebai2.hello314.com', 'localhost'] } } } }; // lượt bot/dev — xem HOST_BOT ở admin/src/ga.ts
 async function bao(dims, mets, loc) {
   const r = await fetch(`https://analyticsdata.googleapis.com/v1beta/${PROP}:runReport`, {
     method: 'POST', headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       dateRanges: [{ startDate: TU, endDate: DEN }], dimensions: dims.map((name) => ({ name })),
-      metrics: mets.map((name) => ({ name })), dimensionFilter: loc, limit: 500,
+      metrics: mets.map((name) => ({ name })), dimensionFilter: loc ? { andGroup: { expressions: [loc, BO_BOT] } } : BO_BOT, limit: 500,
       orderBys: [{ metric: { metricName: mets[0] }, desc: true }]
     })
   });
