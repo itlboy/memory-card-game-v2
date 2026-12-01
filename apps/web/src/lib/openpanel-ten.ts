@@ -1,0 +1,69 @@
+/**
+ * TÊN THÂN THIỆN CHO OPENPANEL (01.12.2026, chủ dự án: "đổi label cho thân thiện"). CHỈ đổi tên gửi OpenPanel — GA giữ tên
+ * snake_case cũ (đổi là đứt chuỗi số liệu). Thêm sự kiện / chức năng / màn mới: thêm một dòng ở đây; quên thì OpenPanel
+ * hiện tên gốc (không mất dữ liệu). Đổi chữ ở đây = đổi tên sự kiện trên OpenPanel → báo cáo đã lưu theo tên cũ phải chọn lại.
+ */
+
+export const TEN_SU_KIEN: Record<string, string> = {
+  mo_app: 'Mở app', ve_nen: 'Ẩn app', tro_lai: 'Quay lại app', bam_nut: 'Bấm nút', tai_xong: 'Tải xong',
+  buoc_menu: 'Bước menu', doi_cai_dat: 'Đổi cài đặt', loi_js: 'Lỗi JS',
+  van_bat_dau: 'Bắt đầu ván', van_ket_thuc: 'Kết thúc ván', van_bo_do: 'Bỏ ván giữa chừng', ket_qua_chon: 'Chọn ở màn kết quả',
+  mua_the_bat_dau: 'Mưa Thẻ: bắt đầu', mua_the_ket_thuc: 'Mưa Thẻ: kết thúc', mua_the_bo_do: 'Mưa Thẻ: bỏ giữa chừng',
+  thu_thach_ngay: 'Thử thách: chơi cửa', thu_thach_cho: 'Thử thách: chờ / bỏ chờ', thu_thach_nhan: 'Thử thách: nhận thưởng',
+  thu_thach_chuoi: 'Thử thách: mốc chuỗi ngày', tieu_xu: 'Tiêu xu', xu_cap_nhat: 'Nhận xu cập nhật',
+  online_ket_noi: 'Online: kết nối', online_su_co: 'Online: sự cố', online_roi_phong: 'Online: rời phòng',
+  bot_chat: 'Bot chat', bot_chat_dap: 'Bot chat: đáp lại',
+  dang_nhap: 'Đăng nhập', chia_se: 'Chia sẻ', xin_danh_gia: 'Xin đánh giá', bao_loi_gui: 'Gửi báo lỗi',
+  thong_bao_bat: 'Bật thông báo', thong_bao_tat: 'Tắt thông báo', thong_bao_mo: 'Mở từ thông báo',
+  nhac_bat: 'Bật nhạc', nhac_tat: 'Tắt nhạc', nhac_mo: 'Mở nhạc', nhac_hoi: 'Hỏi bật nhạc',
+  cai_app_ket_qua: 'Cài app: kết quả', goi_y_app_cai: 'Gợi ý cài app: cài', goi_y_app_an: 'Gợi ý cài app: ẩn',
+  cap_nhat_ota: 'Cập nhật: tải xong', ota_khoi_dong: 'Cập nhật: chạy bản mới', ota_ve_trang: 'Cập nhật: về trang'
+};
+
+export const TEN_CHUC_NANG: Record<string, string> = {
+  bao_loi: 'Báo lỗi', bxh_an: 'Ẩn khỏi bảng xếp hạng', chat_o: 'Ô chat', chien_dich: 'Chiến dịch', chien_dich_choi_tiep: 'Chiến dịch: chơi tiếp',
+  chinh_phuc: 'Chinh phục danh hiệu', choi_nhanh: 'Chơi nhanh', choi_online: 'Chơi online', danh_gia_nut: 'Nút đánh giá', dau_may: 'Đấu máy',
+  gio_vang_vao: 'Giờ vàng: vào', gio_vang_x2: 'Giờ vàng ×2', hinh_nen: 'Hình nền', hinh_nen_mo: 'Mở hình nền', ho_so: 'Hồ sơ', ho_so_luu: 'Lưu hồ sơ',
+  huy_hieu: 'Huy hiệu', huy_hieu_mo: 'Mở huy hiệu', kieu_choi: 'Kiểu chơi', loi_moi: 'Lời mời', lung_la: 'Lung lay lá', luu_chia_se_anh: 'Lưu / chia sẻ ảnh',
+  mua_the: 'Mưa Thẻ', nhac_nen_mo: 'Nhạc nền', online_chep_loi_moi: 'Online: chép lời mời', online_chep_ma: 'Online: chép mã phòng',
+  online_chon_the: 'Online: chọn bộ thẻ', online_emoji: 'Online: emoji', online_moi_ban: 'Online: mời bạn', online_moi_nguoi: 'Online: mời người',
+  online_noi_nhanh: 'Online: nói nhanh', online_sang_xem: 'Online: sang xem', online_tao_phong: 'Online: tạo phòng',
+  online_vao_phong_ds: 'Online: vào phòng từ danh sách', online_xem: 'Online: xem', pha_ky_luc: 'Phá kỷ lục', phong_kieu_choi: 'Phòng: kiểu chơi',
+  premium: 'Premium', premium_chi_nut_hien: 'Premium: chỉ nút', premium_chi_nut_xong: 'Premium: chỉ nút xong', premium_chon_goi: 'Premium: chọn gói',
+  premium_emoji_khoa: 'Premium: emoji khoá', premium_khoi_phuc: 'Premium: khôi phục', premium_mua: 'Premium: mua', premium_mua_xong: 'Premium: mua xong',
+  premium_nen_khoa: 'Premium: nền khoá', premium_nghe_thu: 'Premium: nghe thử', premium_nhac_khoa: 'Premium: nhạc khoá',
+  premium_tang_bo_qua: 'Premium tặng: bỏ qua', premium_tang_hien: 'Premium tặng: hiện', premium_tang_nhan: 'Premium tặng: nhận',
+  premium_tang_tu_dong: 'Premium tặng tự động', premium_trang_thai: 'Premium: trạng thái', premium_tri_nho_khoa: 'Premium: trí nhớ khoá',
+  thi_dau_chot: 'Thi đấu: chốt', thu_thach_ngay: 'Thử thách hôm nay', thu_thach_o: 'Thử thách: ô trang chủ',
+  tim_online_choi_lai: 'Tìm Thẻ online: chơi lại', tim_online_thoat: 'Tìm Thẻ online: thoát', tim_online_ve_phong: 'Tìm Thẻ online: về phòng',
+  tim_the: 'Tìm Thẻ', tim_the_chien_dich: 'Tìm Thẻ: chiến dịch', tim_the_choi_lai: 'Tìm Thẻ: chơi lại', tim_the_chon: 'Tìm Thẻ: chọn',
+  tim_the_doi_cau_hinh: 'Tìm Thẻ: đổi cấu hình', tri_nho: 'Chỉ số trí nhớ', tri_nho_14_ngay: 'Trí nhớ: 14 ngày', tri_nho_ca_nam: 'Trí nhớ: cả năm',
+  tri_nho_can_them: 'Trí nhớ: cần thêm ván', tri_nho_chia_se: 'Trí nhớ: chia sẻ', tri_nho_choi_can: 'Trí nhớ: chơi cần', tri_nho_giai_thich: 'Trí nhớ: giải thích',
+  tri_nho_luyen: 'Trí nhớ: luyện', tri_nho_tu_ket_qua: 'Trí nhớ: từ màn kết quả', van_the_may: 'Ván thẻ máy', xep_hang_tab: 'Xếp hạng: đổi tab',
+  xep_hang_thach: 'Xếp hạng: thạch', luat_choi: 'Luật chơi', tai_khoan: 'Tài khoản', xep_hang: 'Bảng xếp hạng', danh_hieu: 'Danh hiệu', cai_app: 'Cài app'
+};
+
+/** Tiêu đề màn (screen_view `__title`) theo đường dẫn App.vue/opManHinh. */
+const TEN_MAN: Record<string, string> = {
+  '/menu': 'Trang chủ', '/menu/players': 'Trang chủ', '/menu/kieu': 'Chọn kiểu chơi', '/menu/bot': 'Chọn máy đấu', '/menu/count': 'Chọn số người',
+  '/menu/nhanh': 'Chơi nhanh', '/menu/names': 'Đặt tên người chơi', '/menu/level': 'Chọn màn', '/menu/theme': 'Chọn bộ thẻ', '/menu/options': 'Tuỳ chọn bàn',
+  '/online': 'Chơi online', '/mua-the': 'Mưa Thẻ', '/tim-the': 'Tìm Thẻ', '/debug': 'Debug', '/bao-loi': 'Báo lỗi', '/ket-qua': 'Kết quả ván',
+  '/premium': 'Premium', '/ho-so': 'Hồ sơ', '/tai-khoan': 'Tài khoản', '/xep-hang': 'Bảng xếp hạng', '/danh-hieu': 'Danh hiệu', '/huy-hieu': 'Huy hiệu',
+  '/tri-nho': 'Chỉ số trí nhớ', '/thu-thach': 'Thử thách hôm nay', '/hinh-nen': 'Hình nền', '/nhac': 'Nhạc', '/luat-choi': 'Luật chơi', '/cai-app': 'Cài app',
+  '/van/campaign': 'Ván: Chiến dịch', '/van/classic': 'Ván: Cổ điển', '/van/time': 'Ván: Tính giờ', '/van/survival': 'Ván: Sinh tồn', '/van/peek': 'Ván: Nhìn trộm',
+  '/app/ios': 'Mở app (iOS)', '/app/android': 'Mở app (Android)'
+};
+
+/** Tên sự kiện gửi OpenPanel: `mo_chuc_nang` tách thành "Mở: <chức năng>", còn lại tra bảng, không có thì giữ tên gốc. */
+export function tenOp(ten: string, thamSo: Record<string, unknown>): string {
+  if (ten === 'mo_chuc_nang') {
+    const cn = String(thamSo.chuc_nang ?? '');
+    return `Mở: ${TEN_CHUC_NANG[cn] ?? cn}`;
+  }
+  if (ten.startsWith('ota_')) return TEN_SU_KIEN[ten] ?? `Cập nhật: ${ten.slice(4)}`;
+  return TEN_SU_KIEN[ten] ?? ten;
+}
+
+export function tenMan(duong: string): string | undefined {
+  return TEN_MAN[duong] ?? (duong.startsWith('/van/') ? `Ván: ${duong.slice(5)}` : duong.startsWith('/cong/') ? `Cổng game ${duong.slice(6)}` : undefined);
+}

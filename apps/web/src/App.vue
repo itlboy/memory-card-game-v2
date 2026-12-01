@@ -57,7 +57,7 @@ import { canMoChao, hoSo, mauTaiMay, tenToi } from '@/lib/ho-so';
 import { chiSoHomNay, ghiVanTriNho, hienTriNho } from './lib/tri-nho';
 const CaiAppDialog = defineAsyncComponent(() => import('./components/CaiAppDialog.vue'));
 import { hienCai, moCai } from './lib/cai-app';
-import { opManHinh } from './lib/openpanel';
+import { opManHinh, opTen } from './lib/openpanel';
 import type { XemFx } from './components/DebugMenu.vue';
 import type OnlineScreenT from './components/OnlineScreen.vue';
 import type MuaTheT from './components/MuaThe.vue';
@@ -719,6 +719,7 @@ const manOp = computed((): string => {
   return sc === 'game' ? `/van/${mode.value}` : `/${sc}`;
 });
 watch(manOp, opManHinh, { immediate: true });
+watch(tenToi, opTen, { immediate: true });   // tên công khai → hồ sơ OpenPanel (lib/openpanel `opTen`)
 /* BÁO LỖI: nhớ màn chơi gần nhất để hộp báo lỗi chọn sẵn "Ở đâu" (người chơi thường báo SAU khi rời màn gặp lỗi). Trang
    chủ không ghi đè — mở menu từ trang chủ vẫn giữ màn vừa rời. */
 watch([screen, mode, botLevel], () => {

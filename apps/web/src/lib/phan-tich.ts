@@ -6,7 +6,7 @@ import { laCong, tenCong } from './nen-fb';
 const nenGa: string = laCong ? `cong_${tenCong}` : nenApp;
 import { store } from './storage';
 import { gaDem, taoGaTrucTiep } from './ga-truc-tiep';
-import { batOp, ganHanhTrinh, opBuocMenu, opDem, opNguoi, opSuKien } from './openpanel';
+import { batOp, ganHanhTrinh, opThemChung, tenMay, opBuocMenu, opDem, opNguoi, opSuKien } from './openpanel';
 
 /**
  * GOOGLE ANALYTICS 4 — game web + app (app nhận qua cập nhật nóng, không cần bản store).
@@ -87,6 +87,7 @@ export function batPhanTich(): void {
   });
   opSuKien('mo_app', { lan_dau: lanDau });
   ganHanhTrinh();
+  void docThietBi();
   /*
    * APP iOS (`capacitor://localhost`): gtag.js huỷ mọi sự kiện khi trang không chạy trên http/https
    * → 0 người ở /app/ios suốt từ khi công khai (15.11.2026). Tự gửi thẳng — xem lib/ga-truc-tiep.ts.
@@ -278,4 +279,21 @@ export function ketQuaTheoDiem(ds: readonly { id: string; diem: number }[], toi:
   const cao = Math.max(...ds.map((n) => n.diem));
   if (minh.diem < cao) return 'thua';
   return ds.filter((n) => n.diem === cao).length > 1 ? 'hoa' : 'thang';
+}
+
+/** Hãng / đời máy / hệ điều hành thật cho OpenPanel (lib/openpanel `opThemChung`). Lỗi gì cũng bỏ qua. */
+async function docThietBi(): Promise<void> {
+  try {
+    if (laApp) {
+      const { Device } = await import('@capacitor/device');
+      const i = await Device.getInfo();
+      opThemChung({ hang: i.manufacturer, thiet_bi: tenMay(i.model), ma_may: i.model, hdh: i.operatingSystem, ban_hdh: i.osVersion });
+      return;
+    }
+    const uad = (navigator as Navigator & { userAgentData?: { getHighEntropyValues(k: string[]): Promise<Record<string, string>> } }).userAgentData;
+    if (uad?.getHighEntropyValues) {
+      const v = await uad.getHighEntropyValues(['model', 'platform', 'platformVersion']);
+      opThemChung({ thiet_bi: v.model || undefined, hdh: v.platform, ban_hdh: v.platformVersion });
+    }
+  } catch { /* không bao giờ làm hỏng game */ }
 }

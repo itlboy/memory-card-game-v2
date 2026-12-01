@@ -2581,4 +2581,26 @@ Khớp với `apps/web/public/privacy.html`:
   Mã người dùng (tuỳ chọn; App functionality + Account management, Email thêm Developer communications), Ảnh (tuỳ chọn,
   App functionality), App interactions (GA, bắt buộc, Analytics), Other user-generated content (tuỳ chọn), Other actions
   (điểm/tiến trình, bắt buộc, App functionality) — không chia sẻ, không xử lý tạm thời, mã hoá khi truyền.
+- **Từ 1.11.34 (OpenPanel tự dựng `tk.cozypi.com`, 01.12.2026)**: song song GA, gửi về MÁY CHỦ CỦA MÌNH (bên thứ nhất, không
+  chia sẻ, không quảng cáo): mọi sự kiện GA + màn đã xem, nút đã bấm (chữ trên nút, không chữ người dùng gõ), mở/ẩn app, đời
+  máy + bản hệ điều hành, vùng gần đúng (IP → quốc gia/thành phố, không lưu IP), và — TRỪ châu Âu — mã người chơi ẩn danh
+  (`u<id tài khoản>` / `k<băm khách>` / `m<mã máy>`) + TÊN CÔNG KHAI. Hệ quả: dữ liệu thống kê nay **GẮN DANH TÍNH**.
+  **CẦN KHAI LẠI (chủ dự án tự làm trên giao diện):**
+  - Apple App Privacy (App Store Connect → App Privacy → Edit), mỗi loại chọn "Linked to the user", KHÔNG "Used for tracking":
+    · **Name** — thêm mục đích **Analytics** (giữ App Functionality).
+    · **User ID** — thêm **Analytics**.
+    · **Device ID** — Analytics, đổi sang **Linked**.
+    · **Product Interaction** — Analytics, đổi sang **Linked**.
+    · **Coarse Location** — Analytics, đổi sang **Linked**.
+    · **Other Diagnostic Data** — đã Linked; giữ App Functionality + Analytics.
+    Xong bấm **Publish** (không cần nộp bản mới).
+  - Google Play Data safety (Play Console → App content → Data safety → Edit), mọi loại: Collected, **không** Shared,
+    không xử lý tạm thời, mã hoá khi truyền, người dùng yêu cầu xoá được (email hỗ trợ):
+    · **Personal info › Name** — thêm mục đích **Analytics** (giữ App functionality, Account management); tuỳ chọn.
+    · **Personal info › User IDs** — thêm **Analytics**.
+    · **Device or other IDs** — thêm **Analytics**.
+    · **App activity › App interactions** — Analytics (đã có), bắt buộc.
+    · **App info and performance › Diagnostics** — thêm, **Analytics**, bắt buộc (đời máy, bản hệ điều hành, lỗi JS).
+    · **Location › Approximate location** — Analytics (đã có).
+    Lưu rồi **gửi duyệt cùng đợt nộp kế tiếp** (gửi riêng lúc đang có đợt duyệt sẽ huỷ đợt đó — xem ghi chú 28.11).
 - Dữ liệu mã hoá khi truyền: CÓ. Người dùng xoá được: CÓ (trong app).

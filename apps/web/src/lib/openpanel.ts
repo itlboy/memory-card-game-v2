@@ -10,6 +10,8 @@
  *   KHÔNG gửi profileId — máy chủ tự gộp theo băm IP+trình duyệt đổi muối mỗi ngày (tương đương không cookie).
  * - Không bao giờ làm hỏng game: mọi lỗi nuốt, chỉ đếm cho dòng chẩn đoán ở trang Debug.
  */
+import { tenMan, tenOp } from './openpanel-ten';
+
 export const OP_API = 'https://tk.cozypi.com/api';
 export const OP_CLIENT = 'b7bb64ee-4d67-4dc0-86e8-02d929a05e32';
 
@@ -46,10 +48,17 @@ function profileId(): string | undefined {
 
 function gui(ten: string, thamSo: ThamSo): void {
   if (!cfg) return;
-  opDem.goi++;
   const properties: ThamSo = { ...cfg.chung };
   for (const [k, v] of Object.entries(thamSo)) if (v !== undefined) properties[k] = v;
-  const body = JSON.stringify({ type: 'track', payload: { name: ten, properties, profileId: profileId() } });
+  // Tên thân thiện (lib/openpanel-ten) — tên gốc giữ ở `ma_su_kien` để đối chiếu GA
+  let name = ten;
+  if (ten === 'screen_view') { const tde = tenMan(String(thamSo.__path ?? '')); if (tde) properties.__title = tde; }
+  else { name = tenOp(ten, thamSo); if (name !== ten) properties.ma_su_kien = ten; }
+  guiTho(JSON.stringify({ type: 'track', payload: { name, properties, profileId: profileId() } }));
+}
+function guiTho(body: string): void {
+  if (!cfg) return;
+  opDem.goi++;
   try {
     (cfg.gui ?? guiMacDinh)(body).then(() => { opDem.xong++; }, () => { opDem.loi++; });
   } catch { opDem.loi++; }
@@ -59,8 +68,10 @@ function gui(ten: string, thamSo: ThamSo): void {
 export function batOp(c: CauHinhOp): void {
   if (cfg) return;
   cfg = c;
+  Object.assign(c.chung, chungCho);
   gui('screen_view', { __path: c.duong, ...(c.nguon ? { __referrer: c.nguon } : {}) });
   for (const [ten, thamSo] of cho.splice(0)) gui(ten, thamSo);
+  guiTen();
 }
 
 export function opSuKien(ten: string, thamSo: ThamSo = {}): void {
@@ -71,6 +82,28 @@ export function opSuKien(ten: string, thamSo: ThamSo = {}): void {
 /** Mã người chơi ẩn danh (cùng giá trị gửi GA làm user_id). null = bỏ. */
 export function opNguoi(ma: string | null): void {
   maNguoi = ma;
+  guiTen();
+}
+
+/*
+ * TÊN CÔNG KHAI (01.12.2026, chủ dự án: "gửi tên công khai đi"): tên người chơi tự đặt — cái người khác vẫn thấy ở sảnh,
+ * bảng xếp hạng — gửi làm `firstName` của hồ sơ OpenPanel (mục Profiles hiện tên thay vì mã). KHÔNG email, KHÔNG gửi GA
+ * (điều khoản GA cấm). Châu Âu không có profileId → không gửi. Gửi lại khi tên hoặc mã người đổi. Trang quyền riêng tư
+ * mục OpenPanel + khai báo store (docs/store-listing.md) phải khớp.
+ */
+let tenCong: string | null = null;
+let tenDaGui = '';
+function guiTen(): void {
+  const pid = profileId();
+  if (!cfg || !pid || !tenCong) return;
+  const khoa = `${pid}\n${tenCong}`;
+  if (khoa === tenDaGui) return;
+  tenDaGui = khoa;
+  guiTho(JSON.stringify({ type: 'identify', payload: { profileId: pid, firstName: tenCong, properties: { ...cfg.chung } } }));
+}
+export function opTen(ten: string | null | undefined): void {
+  tenCong = (ten ?? '').trim().slice(0, 40) || null;
+  guiTen();
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -142,8 +175,37 @@ export function ganHanhTrinh(): void {
   });
 }
 
+/*
+ * THIẾT BỊ + HỆ ĐIỀU HÀNH (01.12.2026, chủ dự án: "thống kê cả thiết bị, hệ điều hành"). OpenPanel tự đọc User-Agent nhưng:
+ * iPhone chỉ ra "iPhone" (không đời máy); Android Chrome GIẤU máy → ghi "K", "Android 10", nhận nhầm tablet. Nên gửi kèm
+ * MỌI sự kiện: `hang`, `thiet_bi` (tên dễ đọc — iPhone đổi mã "iPhone15,3" → "iPhone 14 Pro Max"), `ma_may` (mã gốc),
+ * `hdh`, `ban_hdh`. App: @capacitor/device; web Chromium: userAgentData (high entropy); Safari web: chỉ có User-Agent.
+ */
+const IPHONE: Record<string, string> = {
+  'iPhone12,1': 'iPhone 11', 'iPhone12,3': 'iPhone 11 Pro', 'iPhone12,5': 'iPhone 11 Pro Max', 'iPhone12,8': 'iPhone SE 2',
+  'iPhone13,1': 'iPhone 12 mini', 'iPhone13,2': 'iPhone 12', 'iPhone13,3': 'iPhone 12 Pro', 'iPhone13,4': 'iPhone 12 Pro Max',
+  'iPhone14,4': 'iPhone 13 mini', 'iPhone14,5': 'iPhone 13', 'iPhone14,2': 'iPhone 13 Pro', 'iPhone14,3': 'iPhone 13 Pro Max',
+  'iPhone14,6': 'iPhone SE 3', 'iPhone14,7': 'iPhone 14', 'iPhone14,8': 'iPhone 14 Plus', 'iPhone15,2': 'iPhone 14 Pro',
+  'iPhone15,3': 'iPhone 14 Pro Max', 'iPhone15,4': 'iPhone 15', 'iPhone15,5': 'iPhone 15 Plus', 'iPhone16,1': 'iPhone 15 Pro',
+  'iPhone16,2': 'iPhone 15 Pro Max', 'iPhone17,3': 'iPhone 16', 'iPhone17,4': 'iPhone 16 Plus', 'iPhone17,1': 'iPhone 16 Pro',
+  'iPhone17,2': 'iPhone 16 Pro Max', 'iPhone17,5': 'iPhone 16e', 'iPhone18,1': 'iPhone 17 Pro', 'iPhone18,2': 'iPhone 17 Pro Max',
+  'iPhone18,3': 'iPhone 17', 'iPhone18,4': 'iPhone Air'
+};
+export function tenMay(ma: string): string {
+  return IPHONE[ma] ?? (/^iPad/.test(ma) ? 'iPad' : ma);
+}
+/** Thêm thuộc tính vào MỌI sự kiện sau đó + gửi lại hồ sơ (gọi khi đọc xong thông tin máy — bất đồng bộ). */
+export function opThemChung(them: ThamSo): void {
+  const sach: ThamSo = {};
+  for (const [k, v] of Object.entries(them)) if (v !== undefined && v !== '') sach[k] = v;
+  if (cfg) Object.assign(cfg.chung, sach); else Object.assign(chungCho, sach);
+  tenDaGui = '';
+  guiTen();
+}
+const chungCho: ThamSo = {};
+
 /** Chỉ cho test. */
 export function _datLaiOp(): void {
-  cfg = null; maNguoi = null; cho.length = 0; opDem.goi = opDem.xong = opDem.loi = 0;
+  cfg = null; maNguoi = null; cho.length = 0; opDem.goi = opDem.xong = opDem.loi = 0; tenCong = null; tenDaGui = '';
   manGoc = buocMenu = duongCuoi = ''; soBam = 0;
 }

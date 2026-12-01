@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { _datLaiOp, batOp, maNut, opBuocMenu, opDem, opManHinh, opNguoi, opSuKien } from '../src/lib/openpanel';
+import { _datLaiOp, batOp, maNut, opBuocMenu, opDem, opManHinh, opNguoi, opSuKien, opTen } from '../src/lib/openpanel';
 
 const bat = (maMay: string | null, goi: unknown[]) =>
   batOp({ duong: '/app/ios', maMay, chung: { nen_tang: 'ios', ban_web: 'x' }, gui: async (b) => { goi.push(JSON.parse(b)); } });
@@ -11,9 +11,10 @@ describe('OpenPanel', () => {
     const goi: any[] = [];
     opSuKien('buoc_menu', { buoc: 'menu' });
     bat('abc', goi);
-    expect(goi.map((g) => g.payload.name)).toEqual(['screen_view', 'buoc_menu']);
+    expect(goi.map((g) => g.payload.name)).toEqual(['screen_view', 'Bước menu']);
     expect(goi[0].payload.properties.__path).toBe('/app/ios');
-    expect(goi[1].payload.properties).toEqual({ nen_tang: 'ios', ban_web: 'x', buoc: 'menu' });
+    expect(goi[1].payload.properties).toEqual({ nen_tang: 'ios', ban_web: 'x', buoc: 'menu', ma_su_kien: 'buoc_menu' });
+    expect(goi[0].payload.properties.__title).toBe('Mở app (iOS)');
   });
 
   it('profileId: mã máy khi chưa có mã người, mã người khi có; bỏ tham số undefined', () => {
@@ -60,5 +61,26 @@ describe('OpenPanel', () => {
     expect(maNut(q('b'))).toEqual({ nut: 'button' });
     expect(maNut(q('c'))).toEqual({ nut: 'button' });
     expect(maNut(q('d'))).toEqual({ nut: 'button', nhan: 'Tạm dừng' });
+  });
+
+  it('tên thân thiện: mo_chuc_nang tách theo chức năng, tên lạ giữ nguyên', () => {
+    const goi: any[] = [];
+    bat('abc', goi);
+    opSuKien('mo_chuc_nang', { chuc_nang: 'xep_hang' });
+    opSuKien('mo_chuc_nang', { chuc_nang: 'moi_toanh' });
+    opSuKien('su_kien_la');
+    expect(goi.slice(1).map((g) => g.payload.name)).toEqual(['Mở: Bảng xếp hạng', 'Mở: moi_toanh', 'su_kien_la']);
+  });
+
+  it('tên công khai: gửi identify khi có cả mã + tên, không lặp, châu Âu không gửi', () => {
+    const goi: any[] = [];
+    bat('abc', goi);
+    opTen('Kiên'); opTen('Kiên '); opNguoi('u7');
+    const id = goi.filter((g) => g.type === 'identify');
+    expect(id.map((g) => [g.payload.profileId, g.payload.firstName])).toEqual([['mabc', 'Kiên'], ['u7', 'Kiên']]);
+    _datLaiOp();
+    const goi2: any[] = [];
+    bat(null, goi2); opTen('Kiên');
+    expect(goi2.some((g) => g.type === 'identify')).toBe(false);
   });
 });
