@@ -69,7 +69,8 @@ export function choi(cfg: Omit<GameConfig, 'symbols' | 'seed' | 'mode'>, seed: n
     for (const c of g.cards) if (g.isMatched(c.index)) nho.delete(c.index);
     const up = g.cards.filter((c) => g.isFaceUp(c.index) && !g.isMatched(c.index));
     const down = g.cards.filter((c) => !c.blank && !g.isMatched(c.index) && !g.isFaceUp(c.index)).map((c) => c.index);
-    if (!down.length) break;
+    // Mắt thần ngửa cả bàn vài giây: chưa có lá úp nào nhưng ván CHƯA xong — chờ tiếp, đừng bỏ ván (01.12.2026)
+    if (!down.length) continue;
     const recall = new Map<number, string>();
     for (const [i, v] of nho) if (down.includes(i) && rng.next() < m.retain ** Math.max(0, g.moves - v.at)) recall.set(i, v.sym);
     let pick: number | null = null;

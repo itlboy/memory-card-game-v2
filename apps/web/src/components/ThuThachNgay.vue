@@ -17,7 +17,7 @@ import DongXu from './DongXu.vue';
 import IconLuat from './IconLuat.vue';
 import {
   EMOJI_LUAT, LUOT_LIEN, LUOT_TOI_DA, SO_CUA, VAI, cacCua, cacLuatNgay, chuChiaSe, conToiMai, dinhDangCho, heSoThuong,
-  luatCua, luatNgay, ngayMai, nhanDuoc, oKetQua, soThuThach, thuongCuoi, timCua, tinhTrang, tongXu,
+  gioCua, luatCua, luatNgay, ngayMai, nhanDuoc, oKetQua, soThuThach, thuongCuoi, timCua, tinhTrang, tongXu,
   type LuatNgay, type TrangThaiTT
 } from '@/lib/thu-thach-ngay';
 
@@ -88,7 +88,7 @@ function loaiCua(i: number): Loai {
 }
 function dongPhu(i: number): string {
   const c = ds.value[i]!;
-  const phan = [t('ttn.la', { n: c.the }), i === 0 ? t('ttn.banTron') : t('ttn.giay', { n: c.giay })];
+  const phan = [t('ttn.la', { n: c.the }), i === 0 ? t('ttn.banTron') : t('ttn.giay', { n: gioCua(i, s.value.ngay, bac.value) })];
   const l = loaiCua(i);
   if (l === 'xong') phan.push(t('ttn.qua1', { n: s.value.luotQua[i] ?? 1 }));
   else if (l === 'dang' || l === 'cho') phan.push(t('ttn.luot', { n: `${s.value.thua.length + 1}/${LUOT_TOI_DA}` }));

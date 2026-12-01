@@ -3,6 +3,7 @@ import {
   BANG_CUA, CHO_MS, KHOA, batDau, cacCua, cauHinhCua, dinhDangCho, doc, donLuotDo, ghiKetQua, luu, moi,
   nhanDuoc, ngayDiaPhuong, seedCua, thuongCuoi, tinhTrang, tongXu, daNhanThuong
 } from '@/lib/thu-thach-ngay';
+import { DO_KHO } from '@/lib/thu-thach-do-kho';
 
 /** THỬ THÁCH HÀNG NGÀY — lượt, chờ 30 phút, thưởng ×3, bàn theo ngày. */
 describe('lib/thu-thach-ngay.ts', () => {
@@ -10,7 +11,7 @@ describe('lib/thu-thach-ngay.ts', () => {
   const PHUT = 60_000;
 
   it('cửa x: bàn tăng dần, xáo x lần; 3 cửa thì bỏ cửa cuối', () => {
-    expect(BANG_CUA.map((c) => [c.the, c.giay, c.xao])).toEqual([[6, 18, 1], [12, 40, 2], [16, 56, 2], [20, 78, 3]]);
+    expect(BANG_CUA.map((c) => c.the)).toEqual([6, 12, 16, 20]);
     for (const c of BANG_CUA) expect(c.cols * c.rows).toBe(c.the);
     expect(cacCua(3)).toHaveLength(3);
     expect(cacCua(4)).toHaveLength(4);
@@ -18,7 +19,10 @@ describe('lib/thu-thach-ngay.ts', () => {
 
   it('cấu hình ván dùng engine thường: Cổ điển, giờ của cửa, luật của ngày, seed theo ngày', () => {
     const cfg = cauHinhCua(1, '2026-12-01', ['a', 'b', 'c', 'd', 'e']);   // Thứ Ba = ngày Bom
-    expect(cfg).toMatchObject({ mode: 'classic', cols: 3, rows: 4, pairs: 6, timeLimit: 40, shuffleCount: 0, powers: ['bomb'], lives: null });
+    expect(cfg).toMatchObject({ mode: 'classic', cols: 3, rows: 4, pairs: 6, shuffleCount: 0, powers: ['bomb'] });
+    // tim + giờ lấy từ bảng đo (thu-thach-do-kho.ts) — 01.12.2026 cửa 2 cũng đếm tim
+    expect(cfg.lives).toBe(DO_KHO.bom![2]![0]![0]);
+    expect(cfg.timeLimit).toBe(DO_KHO.bom![2]![0]![1]);
     expect(cfg.seed).toBe(seedCua('2026-12-01', 1));
     expect(seedCua('2026-12-01', 1)).toBe(seedCua('2026-12-01', 1));
     expect(seedCua('2026-12-01', 1)).not.toBe(seedCua('2026-12-02', 1));
@@ -163,26 +167,38 @@ describe('luật của ngày', () => {
     const c = [0, 1, 2, 3].map((i) => m.cauHinhCua(i, '2026-12-01', SYM, 2));   // ngày Bom, bậc Vàng
     expect(c[0]).toMatchObject({ lives: null, peekMs: 0, shuffleCount: 0 });
     expect(c[0]!.powers).toBeUndefined();
-    expect(c[1]).toMatchObject({ powers: ['bomb'], lives: null });
-    expect(c[2]).toMatchObject({ lives: 2 });
+    expect(c[1]).toMatchObject({ powers: ['bomb'] });
     expect(c[2]!.powers).toBeUndefined();
-    expect(c[3]).toMatchObject({ powers: ['bomb'], lives: 3 });
-    // giờ giữ như BANG_BAC
-    expect(c.map((x) => x.timeLimit)).toEqual(m.BANG_BAC[2]!.map((x) => x.giay));
+    expect(c[3]).toMatchObject({ powers: ['bomb'] });
+    // cửa 2–4 đều đếm tim; tim + giờ theo bảng đo; cửa 1 theo BANG_BAC
+    for (const i of [1, 2, 3]) expect(c[i]).toMatchObject({ lives: DO_KHO.bom![2]![i - 1]![0], timeLimit: DO_KHO.bom![2]![i - 1]![1] });
+    expect(c[0]!.timeLimit).toBe(m.BANG_BAC[2]![0]!.giay);
+    expect(c.map((x, i) => x.timeLimit === m.gioCua(i, '2026-12-01', 2))).toEqual([true, true, true, true]);
   });
 
   it('bậc chỉ đổi tim và giây xem trước', async () => {
     const m = await import('@/lib/thu-thach-ngay');
-    expect([0, 1, 2, 3, 4].map((b) => m.timCua(2, '2026-12-01', b))).toEqual([3, 2, 2, 1, 1]);
-    expect([0, 1, 2, 3, 4].map((b) => m.timCua(3, '2026-12-01', b))).toEqual([4, 4, 3, 2, 1]);
+    expect([0, 1, 2, 3, 4].map((b) => m.timCua(2, '2026-12-01', b))).toEqual(DO_KHO.bom!.map((h) => h[1]![0]));
     expect([0, 1, 2, 3, 4].map((b) => m.cauHinhCua(1, '2026-11-30', SYM, b).peekMs)).toEqual([3000, 3000, 2500, 2000, 1500]);
     expect(m.cauHinhCua(2, '2026-11-30', SYM, 0).peekMs).toBe(0);   // cửa 3 chỉ đếm tim
   });
 
-  it('Trí nhớ thép: đếm tim từ cửa 2, ít hơn một tim (tối thiểu 1)', async () => {
+  it('Trí nhớ thép: cửa 1 không đếm, cửa 2–4 đếm tim theo bảng đo', async () => {
     const m = await import('@/lib/thu-thach-ngay');
-    expect([0, 1, 2, 3].map((i) => m.timCua(i, '2026-12-03', 2))).toEqual([null, 2, 1, 2]);
-    expect([0, 1, 2, 3].map((i) => m.timCua(i, '2026-12-03', 4))).toEqual([null, 1, 1, 1]);
+    expect([0, 1, 2, 3].map((i) => m.timCua(i, '2026-12-03', 2))).toEqual([null, ...DO_KHO.thep![2]!.map((o) => o[0])]);
+  });
+
+  it('bảng đo phủ đủ 6 luật + 8 cặp Chủ Nhật × 5 bậc × cửa 2–4, số hợp lệ', async () => {
+    const m = await import('@/lib/thu-thach-ngay');
+    const khoa = new Set<string>();
+    for (let d = 0; d < 7 * 8; d++) khoa.add(m.khoaDoKho(new Date(Date.UTC(2026, 10, 30 + d)).toISOString().slice(0, 10)));
+    expect(khoa.size).toBe(14);
+    for (const k of khoa) {
+      const b = DO_KHO[k];
+      expect(b, k).toBeDefined();
+      expect(b).toHaveLength(5);
+      for (const h of b!) { expect(h).toHaveLength(3); for (const [l, g] of h) { expect(l).toBeGreaterThanOrEqual(1); expect(l).toBeLessThanOrEqual(6); expect(g).toBeGreaterThanOrEqual(5); } }
+    }
   });
 
   it('Xáo nhẹ: cửa 2–4 xáo 1–2 lần; May mắn: ×2 + mắt thần; Tráo đổi: chỉ thẻ tráo', async () => {

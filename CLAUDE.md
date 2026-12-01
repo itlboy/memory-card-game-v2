@@ -2404,6 +2404,18 @@ phòng chờ — trước đó bot đứng im từ ván thứ hai).
   engine (thiếu = như cũ). Chuỗi ngày `mm.thuThach.chuoi` (qua cửa 1 = giữ lửa; `ghiChuoi` cùng ngày không cộng lần 2 → nút ↺
   debug an toàn; mốc `MOC_CHUOI` 3·7·30 cộng `store.addScore`). Khoe = chữ kiểu Wordle (`chuChiaSe`, `chiaSeChu` ở anh-ket-qua.ts).
   GA thêm `luat` ở `thu_thach_ngay`, sự kiện `thu_thach_chuoi` {moc, xu}; bảng `ttn_luat` của tools/thong-ke-chuc-nang.mjs.
+- **ĐỘ KHÓ ĐO ĐƯỢC** (01.12.2026, chủ dự án: "Ngày Bom vẫn hơi dễ"; "trước mắt phải xác định được thế nào là dễ, thế nào là khó —
+  không xác định được thì khó lòng làm tốt"). Thước + mục tiêu ở `test/do-thu-thach.test.ts`: người chơi chuẩn của bậc = máy
+  (Đồng–Vàng Gà cứng · Bạch kim Báo đen · Kim cương Rồng thần, 1,25 s/lá, mô hình `choi` của engine/test/do-chien-dich.test.ts);
+  p1 = % qua ngay lượt 1; thang Rất dễ ≥90 · Dễ 70–90 · Vừa 40–70 · Khó 15–40 · Rất khó <15; MỤC TIÊU p1 cửa 1→4 = 85/55/35/20,
+  trọn ngày ~45%. Cửa 2–4 ĐỀU đếm tim. [tim, giây gốc] từng ô (luật hoặc cặp Chủ Nhật × bậc × cửa 2–4) là bảng SINH TỰ ĐỘNG
+  `lib/thu-thach-do-kho.ts` — đừng sửa tay: `DO_TTN=1 CHINH=o GHI=1 N=150 pnpm --filter web exec vitest run test/do-thu-thach.test.ts
+  -t "từng ô"` (~10 s), rồi đo kiểm `DO_TTN=1 … -t "luật × bậc"`. Cách dò: Đồng–Vàng giữ giờ bậc, chọn số tim sát mục tiêu (khó bằng
+  TRÍ NHỚ); Bạch kim/Kim cương 1 tim + rút giờ (máy giỏi gần như không quên). Sàn giờ 50% giờ bậc / 40% giờ Vàng; ngày May mắn
+  giữ giờ rộng ("ngày dễ thở"). BẪY đã gặp: (1) rút giờ "tới giờ nhỏ nhất còn đạt" luôn dừng ở VÁCH TỐC ĐỘ TAY → lại thành thi
+  tay; (2) Xem trước: mô phỏng nhớ bàn hé quá dễ (không có trục "hé bao lâu") nên ngày đó còn dễ hơn mục tiêu — chỉnh bằng GA;
+  (3) mỗi cặp ghép đúng engine +2 giây (`MATCH_TIME_BONUS_MS`), giờ trong bảng là giờ GỐC; (4) mô phỏng từng bỏ ván khi mắt thần
+  ngửa cả bàn (`!down.length → break`) → May mắn ra 0% — đã sửa thành `continue`.
 
 ## Trang Debug làm lại (01.12.2026, mockup duyệt https://claude.ai/artifact/272QARDH7niwF2ekab2UKg)
 Chủ dự án: 5 mục gập cũ "vẫn hơi rối", rồi "mọi nút đều dạng nhỏ, đừng cho to quá". `DebugMenu.vue`, từ trên xuống:
