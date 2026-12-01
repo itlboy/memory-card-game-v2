@@ -421,7 +421,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
             <small v-if="r.tv.length > 1" class="tv">{{ r.tv.map((m) => m.ten).join(' · ') }}</small>
             <!-- Hàng số CAO CỐ ĐỊNH: viên +1 nổi bên trên, không đẩy dòng điểm của cột thắng
                  xuống thấp hơn cột bên cạnh (chủ dự án: "nó phải cân đối nhau") -->
-            <span class="so"><span class="o-so"><span class="khung-so" :class="{ nay: r.thang }"><b :class="{ cuon: r.thang }" :data-cu="r.thang ? r.n - 1 : undefined">{{ r.n }}</b></span></span></span>
+            <span class="so"><span class="o-so"><span class="khung-so" :class="{ nay: r.thang }"><b :class="{ cuon: r.thang }" :data-cu="r.thang ? Math.max(0, r.n - 1) : undefined">{{ r.n }}</b></span></span></span>
             <small class="dm">{{ t('kq.diemAria', { n: num(r.diem) }) }}</small>
             <!-- HÀNG CHƠI LẠI bằng BIỂU TƯỢNG ngay dưới tỷ số (19.11.2026, chủ dự án: "có biểu tượng, đỡ phải viết
                  nhiều chữ"): mũi tên vòng xanh = đã bấm (máy luôn coi là đã bấm) · ba chấm nhảy cam = đang chờ · 🚪 xám = đã rời. Chữ ở aria/title. -->

@@ -58,6 +58,10 @@ interface KetNoi extends NguoiSanh {
   luc: number; hd: Record<string, string | number | boolean> | null; hdLuc: number; tk: Record<string, string | number | boolean> | null;
   /** Đang mở danh sách phòng công khai (app gửi `{ t: 'xemPhong', bat }`) → nhận `{ t: 'phong', rooms }` mỗi khi đổi. */
   xemPhong?: boolean;
+  /** Mã PHIÊN APP (`?ph=`, 01.12.2026): ngẫu nhiên mỗi lần mở app, chỉ sống trong sessionStorage — KHÔNG phải mã máy. */
+  ph: string;
+  /** Đã bị kết nối mới hơn của CÙNG phiên app thay chỗ, đang chờ đóng — không lên danh sách / số đếm nữa. */
+  cu?: true;
 }
 /** Một dòng "Ai đang online" của trang quản trị — CHỈ API quản trị đọc. */
 export interface DongQuanTri {
@@ -99,6 +103,8 @@ export interface Sanh {
   /** Trả true nếu đã trả lời request `/api/sanh/*`. */
   xuLyHttp(req: IncomingMessage, res: ServerResponse, url: URL): boolean;
   soKetNoi(): number;
+  /** Số NGƯỜI đang online (01.12.2026): một danh tính = một người, bỏ kết nối cũ chờ đóng — số trên ô Chơi online. */
+  soNguoi(): number;
   /** Danh tính (`u:<id>` / `k:<mã băm>`) của mọi người đang nối sảnh và bật nhận lời mời — bộ lọc online của bảng xếp hạng. */
   dsAi(): string[];
   /** Mọi kết nối sảnh, đủ chi tiết cho trang quản trị "Ai đang online". */
@@ -183,6 +189,28 @@ export function moSanh(opts: {
   }, NHIP_TIM_MS);
   nhipTim.unref?.();
 
+  /*
+   * MỘT NGƯỜI = MỘT DÒNG (01.12.2026, chủ dự án gửi ảnh: "đôi khi lỗi 2 Kiên" — bảng "Đang online · 2" của chủ phòng có
+   * CHÍNH MÌNH hai lần: "Kiên béo · Ở trang chủ" kèm nút Mời, và "Kiên béo · Bạn · Đang chơi online"). Nguyên nhân: iPhone
+   * vào nền / đổi mạng (5G) thì app đóng socket sảnh nhưng khung đóng không tới server; mở lại app là nối kết nối MỚI, còn
+   * kết nối cũ nằm lại tới khi nhịp tim gỡ (15–30 giây) — danh sách và số đếm lại tính THEO KẾT NỐI nên ra hai dòng.
+   * Hai lớp chặn:
+   *  - cùng PHIÊN APP (`ph` — app sinh ngẫu nhiên, giữ trong sessionStorage, nên mở lại / tải lại trang vẫn cùng mã): nối
+   *    mới là đóng hẳn kết nối cũ (chắc chắn cùng một máy, cùng một app);
+   *  - cùng DANH TÍNH (`ai`) mà khác phiên (một người mở hai máy, hay app bị tắt hẳn rồi mở lại): KHÔNG đóng (có thể là hai
+   *    máy thật), chỉ ẩn bản cũ khỏi danh sách mời / số đếm / trang quản trị — máy sau thắng như `theoAi`.
+   */
+  function hien(k: KetNoi): boolean { return !k.cu && !(k.ai && theoAi.get(k.ai) !== k.sid); }
+  function soNguoi(): number { let n = 0; for (const k of ketNoi.values()) if (hien(k)) n++; return n; }
+  /** `ai` mất kết nối đại diện (đóng / đổi danh tính): nhường cho kết nối mới nhất còn lại cùng danh tính, nếu có. */
+  function nhuongAi(ai: string, boSid: string): void {
+    if (theoAi.get(ai) !== boSid) return;
+    theoAi.delete(ai);
+    let moiNhat: KetNoi | undefined;
+    for (const x of ketNoi.values()) if (x.sid !== boSid && !x.cu && x.ai === ai && (!moiNhat || x.luc >= moiNhat.luc)) moiNhat = x;
+    if (moiNhat) theoAi.set(ai, moiNhat.sid);
+  }
+
   function gui(k: KetNoi, tin: unknown): void { try { k.ws.send(JSON.stringify(tin)); } catch { /* đã đóng */ } }
 
   /*
@@ -231,7 +259,7 @@ export function moSanh(opts: {
     if (henSo) return;
     henSo = setTimeout(() => {
       henSo = undefined;
-      const tong = ketNoi.size;
+      const tong = soNguoi();
       if (tong === soDaBao) return;
       soDaBao = tong;
       for (const k of ketNoi.values()) gui(k, { t: 'so', tong });
@@ -250,12 +278,22 @@ export function moSanh(opts: {
       mat: matHoSo(url.searchParams.get('mat')) ?? opts.avatars[randomBytes(1)[0]! % opts.avatars.length] ?? '🙂',
       ...(mauHoSo(url.searchParams.get('mau')) ? { mau: mauHoSo(url.searchParams.get('mau')) } : {}),
       tt: docTt(url.searchParams.get('tt')),
-      luc: now(), hd: null, hdLuc: now(), tk: null
+      luc: now(), hd: null, hdLuc: now(), tk: null,
+      ph: /^[A-Za-z0-9]{8,32}$/.test(url.searchParams.get('ph') ?? '') ? url.searchParams.get('ph')! : ''
     };
+    // Cùng phiên app nối lại: kết nối cũ chắc chắn đã bỏ (app chỉ giữ MỘT socket) — đóng hẳn, ẩn ngay khỏi danh sách/đếm
+    if (k.ph) {
+      for (const x of ketNoi.values()) {
+        if (x.ph !== k.ph || x.cu) continue;
+        x.cu = true;
+        if (x.ai) nhuongAi(x.ai, x.sid);
+        try { x.ws.terminate(); } catch { /* đã đóng */ }
+      }
+    }
     ketNoi.set(sid, k);
     ws.on('pong', () => { k.song = true; });
     // td.roi TRƯỚC khi gỡ khỏi `ketNoi`: thống kê còn tra được người này
-    ws.on('close', () => { td?.roi(k); ketNoi.delete(sid); xetDayPhong(); if (k.ai && theoAi.get(k.ai) === sid) theoAi.delete(k.ai); baoSo(); });
+    ws.on('close', () => { td?.roi(k); ketNoi.delete(sid); xetDayPhong(); if (k.ai) nhuongAi(k.ai, sid); baoSo(); });
     ws.on('error', () => { /* close theo sau */ });
     ws.on('message', (raw) => {
       k.song = true;
@@ -267,9 +305,11 @@ export function moSanh(opts: {
       else if (m.t === 'ai') {
         // Danh tính KHÔNG đi trên URL (log) — gửi trong tin nhắn, server xác minh (phiên ký / băm mã khách)
         const ai = opts.xacDinh?.(m.khach, m.token) ?? null;
-        if (k.ai && theoAi.get(k.ai) === sid) theoAi.delete(k.ai);
+        const cu = k.ai;
         k.ai = ai;
-        if (ai) theoAi.set(ai, sid);
+        if (cu && cu !== ai) nhuongAi(cu, sid);
+        if (ai && !k.cu) theoAi.set(ai, sid);
+        baoSo();   // danh tính trùng người khác đang nối (máy cũ của chính họ) → số người đổi
       }
       else if (m.t === 'ten') {
         // Đổi tên / hồ sơ khi đang nối (29.11.2026: người mới nối sảnh TRƯỚC khi điền hồ sơ → admin giữ mãi tên tự sinh + mặt bốc)
@@ -293,7 +333,7 @@ export function moSanh(opts: {
         k.moi = null;
       } else if (m.t === 'nhan' && k.moi && m.id === k.moi.id) k.moi = null;
     });
-    gui(k, { t: 'chao', sid, han: HAN_MOI_MS, tong: ketNoi.size, ...(td ? { td: 1 } : {}) });
+    gui(k, { t: 'chao', sid, han: HAN_MOI_MS, tong: soNguoi(), ...(td ? { td: 1 } : {}) });
     baoSo();
     td?.xet();
   }
@@ -317,11 +357,14 @@ export function moSanh(opts: {
    * người tắt "Nhận lời mời" chỉ được ĐẾM (`an`) — không lộ tên. Tổng = `tong` = số trên ô Chơi online. Client cũ giữ bản lọc
    * cũ (họ không biết vẽ dòng không mời được).
    */
-  function dsCho(ma: string, coPhong = false): DongDs[] {
+  function dsCho(ma: string, coPhong = false, toi?: KetNoi): DongDs[] {
     const t = now();
     const ra: DongDs[] = [];
+    // `toi` = kết nối sảnh của chính chủ phòng (app gửi `sid` của lời chào, 01.12.2026): bản khác của CHÍNH MÌNH (cùng
+    // phiên app / cùng danh tính) không bao giờ lên danh sách — tránh nút Mời mời chính mình
+    const laMinh = (k: KetNoi): boolean => !!toi && k !== toi && ((!!toi.ph && k.ph === toi.ph) || (!!toi.ai && k.ai === toi.ai));
     for (const k of ketNoi.values()) {
-      if (!k.nm || (k.tt === 'phong' && !coPhong)) continue;
+      if (!hien(k) || laMinh(k) || !k.nm || (k.tt === 'phong' && !coPhong)) continue;
       const khoa = `${ma}:${k.sid}`;
       const d = daMoi.get(khoa);
       ra.push({
@@ -352,9 +395,9 @@ export function moSanh(opts: {
         void xacThuc(req, res).then((x) => {
           if (!x) return;
           const v2 = Number(x.b.v) >= 2;
-          const ds = x.p.status === 'lobby' ? dsCho(x.ma, v2) : [];
-          const an = [...ketNoi.values()].filter((k) => !k.nm).length;
-          json(res, { ds, tong: ketNoi.size, ...(v2 ? { an } : {}), han: HAN_MOI_MS, cach: CACH_MOI_LAI_MS });
+          const ds = x.p.status === 'lobby' ? dsCho(x.ma, v2, ketNoi.get(String(x.b.toi ?? ''))) : [];
+          const an = [...ketNoi.values()].filter((k) => hien(k) && !k.nm).length;
+          json(res, { ds, tong: soNguoi(), ...(v2 ? { an } : {}), han: HAN_MOI_MS, cach: CACH_MOI_LAI_MS });
         });
         return true;
       }
@@ -366,7 +409,7 @@ export function moSanh(opts: {
           if (p.status !== 'lobby') { json(res, { loi: 'dangChoi' }); return; }
           if (p.nguoi >= p.toiDa) { json(res, { loi: 'day' }); return; }
           const k = ketNoi.get(String(b.sid ?? ''));
-          if (!k || !k.nm) { json(res, { loi: 'khongCo' }); return; }
+          if (!k || !k.nm || k.cu) { json(res, { loi: 'khongCo' }); return; }
           if (k.tt === 'phong') { json(res, { loi: 'banPhong' }); return; }
           const khoa = `${ma}:${k.sid}`;
           if ((tuChoi.get(khoa) ?? 0) > t) { json(res, { loi: 'tuChoi' }); return; }
@@ -388,9 +431,10 @@ export function moSanh(opts: {
       return true;
     },
     soKetNoi: () => ketNoi.size,
+    soNguoi,
     // Cả người tắt nhận lời mời (29.11.2026): vẫn lên tab Online của bảng xếp hạng, nhãn "không nhận lời mời", không nút Thách
     dsAi: () => [...theoAi.keys()],
-    dsQuanTri: () => [...ketNoi.values()].map((k) => ({
+    dsQuanTri: () => [...ketNoi.values()].filter(hien).map((k) => ({
       sid: k.sid, ten: k.ten, mat: k.mat, ...(k.mau ? { mau: k.mau } : {}), tt: k.tt, nt: k.nt, nn: k.nn, nuoc: k.nuoc,
       loaiTk: k.ai?.startsWith('u:') ? 'u' as const : k.ai?.startsWith('k:') ? 'k' as const : null,
       nm: k.nm, luc: k.luc, hd: k.hd, hdLuc: k.hdLuc, tk: k.tk

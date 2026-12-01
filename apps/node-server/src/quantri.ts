@@ -112,7 +112,7 @@ export function moQuanTri(opts: {
     const sl = c ? await c.soLieu([]).catch(() => null) : null;
     const ra: Record<string, unknown> = {
       luc: new Date(t).toISOString(),
-      online: { sanh: c ? sl?.online ?? null : opts.podNay().sanhKetNoi, ghiChu: 'số app đang mở (nối sảnh) — người trong phòng tính riêng ở nguoiTrongPhong' }
+      online: { sanh: c ? sl?.online ?? null : opts.podNay().sanhKetNoi, ghiChu: 'số người đang mở app (nối sảnh, một danh tính một người) — người trong phòng tính riêng ở nguoiTrongPhong' }
     };
     if (c) {
       const pods = await c.podSong().catch(() => []);

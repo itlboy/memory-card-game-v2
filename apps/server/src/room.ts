@@ -8,7 +8,7 @@ import type {
 } from '@mm/engine';
 import { CHON_THE_BAT, LOBBY_HOLD_MS, PREDEAL } from './flags.js';
 import { THEME_PREMIUM, THEME_SYMBOLS } from './themes.js';
-import { BOARD_SIZES, CHON_THE_MS, TURN_PAUSE_CAP_MS, huyHieuHoSo, ketQuaChon, lichChot, luaChonSoThe, matHoSo, mauHoSo, mauMay, pairsForLevel } from '@mm/engine';
+import { BOARD_SIZES, nguoiThangLoat, CHON_THE_MS, TURN_PAUSE_CAP_MS, huyHieuHoSo, ketQuaChon, lichChot, luaChonSoThe, matHoSo, mauHoSo, mauMay, pairsForLevel } from '@mm/engine';
 import type { KetChon, TimTheDoKho } from '@mm/engine';
 import { PhongTimThe, TIM_THE_DO_KHO, TIM_THE_ONLINE_SO_THE, TIM_THE_SO_THE, chotSoThe, dongNhatKy, tenAnToan } from '@mm/engine';
 /** Số thẻ Tìm Thẻ của phòng — chưa chọn, hoặc là mức đã bỏ (8, 9, 12, 16 lưu từ trước), thì về mặc định. */
@@ -2018,9 +2018,10 @@ export class RoomDO extends DurableObject<Env> {
       this.room.status = 'ended';
       // TỶ SỐ LOẠT: cùng luật với client cũ — người đứng đầu bảng được +1, hoà thì không ai
       this.room.soVan = (this.room.soVan ?? 0) + 1;
-      const nhat = het.summary.ranking[0];
-      if (nhat && !isDraw(het.summary.ranking)) {
-        const p = this.room.players.find((x) => x.id === nhat.id);
+      // Ván ĐỒNG ĐỘI: người đứng đầu là ĐỘI (`doi-1`) — cộng cho từng thành viên (01.12.2026: trước tra `doi-1` trong
+      // room.players hụt → đội thắng giữ 0, bảng kết quả cuộn "-1 → 0"). Xem engine `nguoiThangLoat`.
+      for (const id of nguoiThangLoat(het.summary.ranking, isDraw(het.summary.ranking))) {
+        const p = this.room.players.find((x) => x.id === id);
         if (p) p.thang = (p.thang ?? 0) + 1;
       }
       if (this.room.thiDau) this.ghiTd('td_van', { viec: 'xong', nguoi: this.room.players.length, giay: Math.round((Date.now() - (this.tdBatDau || Date.now())) / 1000), roi: this.game.players.filter((p) => p.forfeited).length });

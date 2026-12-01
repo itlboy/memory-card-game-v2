@@ -674,8 +674,9 @@ const server = createServer((req: IncomingMessage, res: ServerResponse) => {
     // Phòng ĐANG CHƠI chỉ cho client khai `?v=2` (client cũ vẽ nó như phòng còn chỗ) — PublicRoom.dangChoi
     const v2 = url.searchParams.get('v') === '2';
     // `online` = số app đang nối sảnh (23.11.2026: ô Chơi online + màn Online hiện "N người đang online").
+    // Từ 01.12.2026 đếm NGƯỜI (sanh.soNguoi — một danh tính một người, bỏ kết nối cũ chờ đóng), không đếm socket: "lỗi 2 Kiên".
     // Nhiều pod: pod giữ sảnh ghi số vào Redis mỗi nhịp, pod khác đọc từ đó.
-    void Promise.all([soPhong.liet(), cum && !sanhCuaToi ? cum.docOnline() : Promise.resolve(sanh.soKetNoi())])
+    void Promise.all([soPhong.liet(), cum && !sanhCuaToi ? cum.docOnline() : Promise.resolve(sanh.soNguoi())])
       .then(([rooms, online]) => json(res, { rooms: rooms.filter((r) => v2 || !r.dangChoi), online }))
       .catch(() => json(res, { error: 'Lỗi server' }, 500));
     return;
@@ -955,7 +956,7 @@ if (cum) {
       else boPhong(ma);
     },
     () => {
-      if (sanhCuaToi) void cum?.ghiOnline(sanh.soKetNoi()).catch(() => undefined);
+      if (sanhCuaToi) void cum?.ghiOnline(sanh.soNguoi()).catch(() => undefined);
       // Sức khoẻ máy + pod cho bảng máy chủ (admin / API quản trị)
       void doSucKhoe().then((sk) => cum?.ghiSucKhoe(sk)).catch(() => undefined);
     }
@@ -969,7 +970,7 @@ batBao = true;
 baoLoi = await moBaoLoi(kho?.pool ?? null).catch((e) => { console.error('[baoloi] không mở được:', (e as Error).message); return null; });
 quanTri = process.env.QUANTRI_KEY ? moQuanTri({
   pool: kho?.pool ?? null, cum: () => cum, khoa: process.env.QUANTRI_KEY, baoLoi: () => baoLoi,
-  podNay: () => ({ pod: cum?.pod ?? 'mot-pod', phong: phongs.size, sanhKetNoi: sanh.soKetNoi() }),
+  podNay: () => ({ pod: cum?.pod ?? 'mot-pod', phong: phongs.size, sanhKetNoi: sanh.soNguoi() }),
   nguoiOnline: () => sanh.dsQuanTri()
 }) : null;
 console.log(quanTri ? '  API quản trị: BẬT (/api/quantri/*)' : '  API quản trị: TẮT (cần QUANTRI_KEY)');

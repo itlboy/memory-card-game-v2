@@ -1,4 +1,4 @@
-import { ROOM_LIMITS, isDraw, unpackView } from '@mm/engine';
+import { ROOM_LIMITS, isDraw, thangLoatTheoTen, unpackView } from '@mm/engine';
 import { ghiSoOnline } from '@/lib/sanh';
 import { matVaoPhong } from '@/lib/thidau';
 import { anhHopLe } from '@mm/engine';
@@ -1874,7 +1874,8 @@ export function useOnlineRoom() {
     loatTuServer = true;
     soVanLoat.value = r.soVan;
     // Khoá theo TÊN như cũ (chip, bảng kết quả, ảnh chia sẻ đều tra theo tên)
-    seriesWins.value = Object.fromEntries(r.players.map((p) => [p.name, p.thang ?? 0]));
+    // + khoá TÊN ĐỘI khi có đội ghép (01.12.2026: tra "Kiên & Máy" hụt → đội thắng cuộn "-1 → 0") — engine `thangLoatTheoTen`
+    seriesWins.value = thangLoatTheoTen(r.players);
   }
   /** Ai vừa hồi mạng (Sinh tồn). */
   const lifeGain = ref<{ name: string; key: number } | null>(null);

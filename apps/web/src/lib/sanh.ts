@@ -111,6 +111,23 @@ export function ghiSoOnline(n: unknown): void {
 }
 
 const WS_SANH = `${SERVER_URL.replace(/^http/, 'ws')}/ws/sanh`;
+/*
+ * MÃ PHIÊN APP (01.12.2026, chủ dự án: "đôi khi lỗi 2 Kiên" — bảng mời của chủ phòng có chính mình hai lần). iPhone vào nền /
+ * đổi mạng: app đóng socket sảnh nhưng khung đóng có thể không tới server, mở lại app là nối socket MỚI trong khi server còn
+ * giữ socket cũ (nhịp tim 15–30 giây) → hai dòng. Gửi kèm mã ngẫu nhiên của phiên app (sessionStorage: tải lại trang / OTA
+ * vẫn cùng mã; tắt hẳn app là mã mới) — server thấy cùng mã thì đóng hẳn socket cũ. KHÔNG phải mã máy, không bền.
+ */
+const KHOA_PHIEN = 'mm.sanh.ph';
+function maPhien(): string {
+  try {
+    const c = sessionStorage.getItem(KHOA_PHIEN);
+    if (c && /^[a-z0-9]{12}$/.test(c)) return c;
+  } catch { /* không có sessionStorage */ }
+  const m = Array.from({ length: 12 }, () => '0123456789abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 36)]).join('');
+  try { sessionStorage.setItem(KHOA_PHIEN, m); } catch { /* bỏ qua */ }
+  return m;
+}
+let phien = '';
 let ws: WebSocket | null = null;
 let henNoi: ReturnType<typeof setTimeout> | undefined;
 let henHet: ReturnType<typeof setTimeout> | undefined;
@@ -129,7 +146,7 @@ function gui(tin: unknown): void { try { if (ws?.readyState === 1) ws.send(JSON.
 function mo(): void {
   if (ws || !nenMo() || typeof WebSocket === 'undefined') return;
   clearTimeout(henNoi);
-  const q = new URLSearchParams({ ten: store.playerNames()[0] ?? '', tt: ttHienTai(), mot: choiMotMinh.value ? '1' : '0', td: '1', nt: nenApp, nn: ngonNgu.value, nm: nhanLoiMoi.value ? '1' : '0' });
+  const q = new URLSearchParams({ ten: store.playerNames()[0] ?? '', tt: ttHienTai(), mot: choiMotMinh.value ? '1' : '0', td: '1', nt: nenApp, nn: ngonNgu.value, nm: nhanLoiMoi.value ? '1' : '0', ph: phien || (phien = maPhien()) });
   // Hồ sơ người chơi: con vật + màu mình chọn hiện ở danh sách "Đang online" và lời mời của người khác (server ≥ 1.10.3)
   const hs = store.hoSo();
   if (hs?.xong) { q.set('mat', hs.mat); q.set('mau', hs.mau); }
@@ -262,7 +279,7 @@ async function post<T>(duong: string, body: unknown): Promise<T | null> {
 }
 /** null = server không có sảnh / mất mạng (ẩn nút). */
 export async function dsOnline(ma: string, token: string): Promise<NguoiOnline[] | null> {
-  const r = await post<{ ds?: NguoiOnline[]; tong?: number; an?: number }>('/api/sanh/ds', { ma, token, v: 2 });
+  const r = await post<{ ds?: NguoiOnline[]; tong?: number; an?: number }>('/api/sanh/ds', { ma, token, v: 2, ...(sidToi.value ? { toi: sidToi.value } : {}) });
   if (r?.ds) coSanh.value = true;
   if (r?.ds) { dsTong.value = Math.max(r.tong ?? 0, r.ds.length + (r.an ?? 0)); dsAn.value = r.an ?? 0; ghiSoOnline(r.tong); }
   return r?.ds ?? null;

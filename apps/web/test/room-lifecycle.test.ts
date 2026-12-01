@@ -154,8 +154,12 @@ describe('tỷ số loạt nằm ở server', () => {
   const client = readFileSync(resolve(process.cwd(), 'src/composables/useOnlineRoom.ts'), 'utf8');
   it('hết ván: +1 cho người đứng đầu, hoà thì không ai; đếm số ván của loạt', () => {
     expect(room).toMatch(/this\.room\.soVan = \(this\.room\.soVan \?\? 0\) \+ 1/);
-    expect(room).toMatch(/if \(nhat && !isDraw\(het\.summary\.ranking\)\)/);
+    // 01.12.2026: ván ĐỒNG ĐỘI cộng cho từng thành viên của đội đứng đầu (engine nguoiThangLoat — trước tra `doi-N` hụt)
+    expect(room).toMatch(/for \(const id of nguoiThangLoat\(het\.summary\.ranking, isDraw\(het\.summary\.ranking\)\)\)/);
     expect(room).toMatch(/p\.thang = \(p\.thang \?\? 0\) \+ 1/);
+  });
+  it('client: tỷ số theo tên có cả khoá TÊN ĐỘI (01.12.2026: đội thắng tra hụt → cuộn "-1 → 0")', () => {
+    expect(client).toMatch(/seriesWins\.value = thangLoatTheoTen\(r\.players\)/);
   });
   it('thông tin phòng mang `soVan` và `thang` của từng người', () => {
     expect(room).toMatch(/soVan: room\.soVan \?\? 0/);
