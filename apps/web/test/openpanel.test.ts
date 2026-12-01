@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { _datLaiOp, batOp, opDem, opNguoi, opSuKien } from '../src/lib/openpanel';
+import { _datLaiOp, batOp, maNut, opBuocMenu, opDem, opManHinh, opNguoi, opSuKien } from '../src/lib/openpanel';
 
 const bat = (maMay: string | null, goi: unknown[]) =>
   batOp({ duong: '/app/ios', maMay, chung: { nen_tang: 'ios', ban_web: 'x' }, gui: async (b) => { goi.push(JSON.parse(b)); } });
@@ -40,5 +40,25 @@ describe('OpenPanel', () => {
     expect(() => opSuKien('a')).not.toThrow();
     await new Promise((r) => setTimeout(r, 0));
     expect(opDem.loi).toBe(2);
+  });
+
+  it('screen_view: không lặp cùng màn, menu ghép bước', () => {
+    const goi: any[] = [];
+    bat('abc', goi);
+    opManHinh('/menu'); opBuocMenu('players'); opBuocMenu('players'); opBuocMenu('bot');
+    opManHinh('/van/bot'); opManHinh('/van/bot'); opManHinh('/menu');
+    expect(goi.slice(1).map((g) => g.payload.properties.__path)).toEqual(['/menu', '/menu/players', '/menu/bot', '/van/bot', '/menu/bot']);
+  });
+
+  it('mã nút: bỏ class trang trí, không lấy chữ khi có tên người chơi', () => {
+    document.body.innerHTML = `<button id="a" class="btn-primary thach th-vang nut-san">Sẵn sàng</button>
+      <button id="b" class="o"><span class="ten">Kiên</span></button>
+      <div class="ten-kq"><button id="c" class="btn">Mời</button></div>
+      <button id="d" class="tron thach" aria-label="Tạm dừng"><svg></svg></button>`;
+    const q = (id: string) => document.getElementById(id)!;
+    expect(maNut(q('a'))).toEqual({ nut: 'button.nut-san', nhan: 'Sẵn sàng' });
+    expect(maNut(q('b'))).toEqual({ nut: 'button' });
+    expect(maNut(q('c'))).toEqual({ nut: 'button' });
+    expect(maNut(q('d'))).toEqual({ nut: 'button', nhan: 'Tạm dừng' });
   });
 });

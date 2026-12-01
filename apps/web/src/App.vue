@@ -57,6 +57,7 @@ import { canMoChao, hoSo, mauTaiMay, tenToi } from '@/lib/ho-so';
 import { chiSoHomNay, ghiVanTriNho, hienTriNho } from './lib/tri-nho';
 const CaiAppDialog = defineAsyncComponent(() => import('./components/CaiAppDialog.vue'));
 import { hienCai, moCai } from './lib/cai-app';
+import { opManHinh } from './lib/openpanel';
 import type { XemFx } from './components/DebugMenu.vue';
 import type OnlineScreenT from './components/OnlineScreen.vue';
 import type MuaTheT from './components/MuaThe.vue';
@@ -705,6 +706,19 @@ for (const [r, ten] of [
   [showRules, 'luat_choi'], [showAccount, 'tai_khoan'], [showBxh, 'xep_hang'], [showDanhHieu, 'danh_hieu'], [hienCai, 'cai_app']
 ] as const) watch(r, (v) => { if (v) moChucNang(ten); });
 watch(nen, (v) => doiCaiDat('nen', v));
+/* OPENPANEL — màn đang hiện cho luồng đi (lib/openpanel `opManHinh`, chỉ OpenPanel, không GA). Hộp thoại trên cùng
+   thắng màn chính; thứ tự dưới = ưu tiên (hộp mở SAU thường đè lên). Thêm hộp thoại mới thì thêm một dòng. */
+const manOp = computed((): string => {
+  for (const [r, d] of [
+    [showDebug, '/debug'], [showBaoLoi, '/bao-loi'], [showResult, '/ket-qua'], [showPremium, '/premium'],
+    [showHoSo, '/ho-so'], [showAccount, '/tai-khoan'], [showBxh, '/xep-hang'], [showDanhHieu, '/danh-hieu'],
+    [showHuyHieu, '/huy-hieu'], [showSoTriNho, '/tri-nho'], [showThuThach, '/thu-thach'], [showHinhNen, '/hinh-nen'],
+    [showNhac, '/nhac'], [showRules, '/luat-choi'], [hienCai, '/cai-app']
+  ] as const) if (r.value) return d;
+  const sc = screen.value;
+  return sc === 'game' ? `/van/${mode.value}` : `/${sc}`;
+});
+watch(manOp, opManHinh, { immediate: true });
 /* BÁO LỖI: nhớ màn chơi gần nhất để hộp báo lỗi chọn sẵn "Ở đâu" (người chơi thường báo SAU khi rời màn gặp lỗi). Trang
    chủ không ghi đè — mở menu từ trang chủ vẫn giữ màn vừa rời. */
 watch([screen, mode, botLevel], () => {

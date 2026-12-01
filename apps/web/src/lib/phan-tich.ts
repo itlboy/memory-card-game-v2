@@ -6,7 +6,7 @@ import { laCong, tenCong } from './nen-fb';
 const nenGa: string = laCong ? `cong_${tenCong}` : nenApp;
 import { store } from './storage';
 import { gaDem, taoGaTrucTiep } from './ga-truc-tiep';
-import { batOp, opDem, opNguoi, opSuKien } from './openpanel';
+import { batOp, ganHanhTrinh, opBuocMenu, opDem, opNguoi, opSuKien } from './openpanel';
 
 /**
  * GOOGLE ANALYTICS 4 — game web + app (app nhận qua cập nhật nóng, không cần bản store).
@@ -85,6 +85,8 @@ export function batPhanTich(): void {
     maMay: chauAu() ? null : store.clientId(),
     chung: { nen_tang: nenGa, ban_web: __OTA_ID__ }
   });
+  opSuKien('mo_app', { lan_dau: lanDau });
+  ganHanhTrinh();
   /*
    * APP iOS (`capacitor://localhost`): gtag.js huỷ mọi sự kiện khi trang không chạy trên http/https
    * → 0 người ở /app/ios suốt từ khi công khai (15.11.2026). Tự gửi thẳng — xem lib/ga-truc-tiep.ts.
@@ -147,6 +149,7 @@ export function bacSoDu(xu: number): string {
 export function suKien(ten: string, thamSo: Record<string, string | number | boolean | undefined> = {}): void {
   soGoi++;
   opSuKien(ten, thamSo);
+  if (ten === 'buoc_menu' && typeof thamSo.buoc === 'string') opBuocMenu(thamSo.buoc);
   if (!gtag) { if (choGui.length < CHO_TOI_DA) choGui.push([ten, { nen_tang: nenGa, ...thamSo }]); return; }
   try { gtag('event', ten, { nen_tang: nenGa, ...thamSo }); } catch { /* không bao giờ làm hỏng game */ }
 }

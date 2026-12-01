@@ -73,5 +73,77 @@ export function opNguoi(ma: string | null): void {
   maNguoi = ma;
 }
 
+/* ------------------------------------------------------------------------------------------------
+ * HÀNH TRÌNH TRỌN VẸN (01.12.2026, chủ dự án duyệt "làm cả ba"): CHỈ gửi OpenPanel, KHÔNG gửi GA (hạn mức GA).
+ * 1. `screen_view` mỗi lần đổi màn/hộp thoại → luồng đi (User Flows) + thời gian ở mỗi màn.
+ * 2. `ve_nen` / `tro_lai` khi ẩn / hiện app → thời lượng phiên thật.
+ * 3. `bam_nut` mọi lần bấm nút (trừ thẻ trên bàn chơi) — mã nút = màn + class riêng của nút (ổn định qua 28
+ *    ngôn ngữ), `nhan` = chữ trên nút để đọc cho dễ; KHÔNG lấy chữ ở vùng có tên người chơi.
+ * ------------------------------------------------------------------------------------------------ */
+let manGoc = '';
+let buocMenu = '';
+let duongCuoi = '';
+const duongHienTai = (): string => (manGoc === '/menu' && buocMenu ? `/menu/${buocMenu}` : manGoc);
+function phatMan(): void {
+  const d = duongHienTai();
+  if (!d || d === duongCuoi) return;
+  duongCuoi = d;
+  opSuKien('screen_view', { __path: d });
+}
+/** App.vue báo màn đang hiện (màn chính hoặc hộp thoại trên cùng), vd '/menu', '/van/campaign', '/thu-thach'. */
+export function opManHinh(duong: string): void { manGoc = duong; phatMan(); }
+/** MenuScreen báo bước (qua sự kiện buoc_menu): trang chủ là '/menu/players', bước chọn máy '/menu/bot'… */
+export function opBuocMenu(buoc: string): void { buocMenu = buoc; phatMan(); }
+
+/** Class chỉ để trang trí — bỏ khi đặt mã nút. */
+const LOP_TRANG_TRI = /^(btn|btn-primary|primary|danger|link|thach|th-[\w-]+|tron|lon|nho|o|chon|nhay|active|on|off|lat|an|sai|up)$/;
+/** Class báo hiệu có TÊN người chơi / chat (`.ten`, `.ten-kq`, `.name`, avatar, BXH, chat) — gặp ở chính nút, con
+ *  của nút hay 4 tầng cha thì KHÔNG lấy chữ trên nút. `data-op-an` để tự đánh dấu chỗ khác. */
+const LOP_TEN = /^(ten|name|opt-name)(-|$)|avatar|bxh|chat|nguoi-choi/;
+function coTen(el: Element): boolean {
+  const lopTen = (x: Element): boolean => x.hasAttribute('data-op-an') || [...x.classList].some((c) => LOP_TEN.test(c));
+  let x: Element | null = el;
+  for (let i = 0; x && i < 5; i++, x = x.parentElement) if (lopTen(x)) return true;
+  for (const con of el.querySelectorAll('[class], [data-op-an]')) if (lopTen(con)) return true;
+  return false;
+}
+const NUT = 'button, a[href], [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="menuitem"], summary, input[type="checkbox"], select';
+const BAM_TOI_DA = 400;   // trần mỗi phiên: vòng lặp/bấm loạn không xả hết đĩa
+let soBam = 0;
+let luocHien = Date.now();
+let daGan = false;
+
+export function maNut(el: Element): { nut: string; nhan?: string } {
+  const lop = [...el.classList].filter((c) => !LOP_TRANG_TRI.test(c)).slice(0, 3).join('.');
+  const nut = `${el.tagName.toLowerCase()}${lop ? `.${lop}` : ''}`;
+  if (coTen(el)) return { nut };
+  const tho = el.getAttribute('aria-label') || (el.textContent ?? '');
+  const nhan = tho.replace(/\s+/g, ' ').trim().slice(0, 40);
+  return { nut, ...(nhan ? { nhan } : {}) };
+}
+
+/** Gắn một lần (lib/phan-tich gọi trong batPhanTich). */
+export function ganHanhTrinh(): void {
+  if (daGan || typeof document === 'undefined') return;
+  daGan = true;
+  document.addEventListener('click', (e) => {
+    try {
+      const el = (e.target as Element | null)?.closest?.(NUT);
+      if (!el || el.closest('.card') || soBam >= BAM_TOI_DA) return;
+      soBam++;
+      opSuKien('bam_nut', { man: duongHienTai(), ...maNut(el) });
+    } catch { /* không bao giờ làm hỏng game */ }
+  }, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => {
+    const giay = Math.round((Date.now() - luocHien) / 1000);
+    luocHien = Date.now();
+    if (document.hidden) opSuKien('ve_nen', { man: duongHienTai(), giay_choi: giay });
+    else opSuKien('tro_lai', { man: duongHienTai(), giay_vang: giay });
+  });
+}
+
 /** Chỉ cho test. */
-export function _datLaiOp(): void { cfg = null; maNguoi = null; cho.length = 0; opDem.goi = opDem.xong = opDem.loi = 0; }
+export function _datLaiOp(): void {
+  cfg = null; maNguoi = null; cho.length = 0; opDem.goi = opDem.xong = opDem.loi = 0;
+  manGoc = buocMenu = duongCuoi = ''; soBam = 0;
+}
