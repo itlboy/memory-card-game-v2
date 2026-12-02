@@ -1183,7 +1183,7 @@ const ko: TuDien = {
   'pm.nen.goc': "기본",
   'pm.loiMua': "구매하지 못했어요. 다시 시도해 주세요.",
   'pm.nen.thien-ha': "은하",
-  'pm.nen.anh-dao': "벚꽃",
+  'pm.nen.anh-dao': "일본 · 벚꽃",
   'hn.canPremium': "왕관이 있는 테마는 프리미엄 전용입니다.",
   'cn.canPremium': "왕관이 있는 곡은 프리미엄 전용입니다.",
   'pm.vien.tang': "1개월 무료",

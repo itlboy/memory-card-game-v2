@@ -1185,7 +1185,7 @@ const sv: TuDien = {
   'pm.nen.goc': "Standard",
   'pm.loiMua': "Köpet misslyckades. Försök igen.",
   'pm.nen.thien-ha': "Vintergatan",
-  'pm.nen.anh-dao': "Körsbärsblom",
+  'pm.nen.anh-dao': "Japan · Körsbärsblom",
   'hn.canPremium': "Teman med krona ingår i Premium.",
   'cn.canPremium': "Låtar med krona ingår i Premium.",
   'pm.vien.tang': "1 månad gratis",

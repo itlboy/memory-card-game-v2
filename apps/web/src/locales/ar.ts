@@ -1217,7 +1217,7 @@ const ar: TuDien = {
   'pm.nen.goc': "الافتراضي",
   'pm.loiMua': "فشل الشراء. حاول مجددًا.",
   'pm.nen.thien-ha': "مجرّة",
-  'pm.nen.anh-dao': "أزهار الكرز",
+  'pm.nen.anh-dao': "اليابان · أزهار الكرز",
   'hn.canPremium': "السمات التي عليها تاج جزء من Premium.",
   'cn.canPremium': "المقطوعات التي عليها تاج جزء من Premium.",
   'pm.vien.tang': "شهر مجاني",

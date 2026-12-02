@@ -1207,7 +1207,7 @@ const pl: TuDien = {
   'pm.nen.goc': "Domyślny",
   'pm.loiMua': "Zakup nie powiódł się. Spróbuj ponownie.",
   'pm.nen.thien-ha': "Galaktyka",
-  'pm.nen.anh-dao': "Kwiat wiśni",
+  'pm.nen.anh-dao': "Japonia · Kwiat wiśni",
   'hn.canPremium': "Motywy z koroną są w Premium.",
   'cn.canPremium': "Utwory z koroną są w Premium.",
   'pm.vien.tang': "1 miesiąc gratis",

@@ -1196,7 +1196,7 @@ const vi = {
   'pm.quanLy': "Quản lý gói",
   'pm.nen.goc': "Mặc định",
   'pm.nen.thien-ha': "Thiên hà",
-  'pm.nen.anh-dao': "Hoa anh đào",
+  'pm.nen.anh-dao': "Nhật Bản · Hoa anh đào",
   'pm.loiMua': "Không mua được. Hãy thử lại.",
   'hn.canPremium': "Chủ đề có vương miện thuộc gói Premium.",
   'cn.canPremium': "Bài có vương miện thuộc gói Premium.",

@@ -1187,7 +1187,7 @@ const el: TuDien = {
   'pm.nen.goc': "Προεπιλογή",
   'pm.loiMua': "Η αγορά απέτυχε. Δοκίμασε ξανά.",
   'pm.nen.thien-ha': "Γαλαξίας",
-  'pm.nen.anh-dao': "Ανθισμένη κερασιά",
+  'pm.nen.anh-dao': "Ιαπωνία · Ανθισμένη κερασιά",
   'hn.canPremium': "Τα θέματα με στέμμα ανήκουν στο Premium.",
   'cn.canPremium': "Τα κομμάτια με στέμμα ανήκουν στο Premium.",
   'pm.vien.tang': "1 μήνας δωρεάν",

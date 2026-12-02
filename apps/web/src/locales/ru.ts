@@ -1203,7 +1203,7 @@ const ru: TuDien = {
   'pm.nen.goc': "По умолчанию",
   'pm.loiMua': "Не удалось купить. Попробуйте ещё раз.",
   'pm.nen.thien-ha': "Галактика",
-  'pm.nen.anh-dao': "Сакура",
+  'pm.nen.anh-dao': "Япония · Сакура",
   'hn.canPremium': "Темы с короной входят в Premium.",
   'cn.canPremium': "Треки с короной входят в Premium.",
   'pm.vien.tang': "1 месяц даром",

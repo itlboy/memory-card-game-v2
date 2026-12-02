@@ -1185,7 +1185,7 @@ const ur: TuDien = {
   'pm.nen.goc': "ڈیفالٹ",
   'pm.loiMua': "خریداری ناکام۔ براہِ کرم دوبارہ کوشش کریں۔",
   'pm.nen.thien-ha': "کہکشاں",
-  'pm.nen.anh-dao': "چیری کے پھول",
+  'pm.nen.anh-dao': "جاپان · چیری کے پھول",
   'hn.canPremium': "تاج والی تھیمز پریمیم کا حصہ ہیں۔",
   'cn.canPremium': "تاج والے گانے پریمیم کا حصہ ہیں۔",
   'pm.vien.tang': "1 مہینہ مفت",

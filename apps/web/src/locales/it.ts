@@ -1187,7 +1187,7 @@ const it: TuDien = {
   'pm.nen.goc': "Predefinito",
   'pm.loiMua': "Acquisto non riuscito. Riprova.",
   'pm.nen.thien-ha': "Galassia",
-  'pm.nen.anh-dao': "Fiori di ciliegio",
+  'pm.nen.anh-dao': "Giappone · Fiori di ciliegio",
   'hn.canPremium': "I temi con la corona fanno parte di Premium.",
   'cn.canPremium': "I brani con la corona fanno parte di Premium.",
   'pm.vien.tang': "1 mese gratis",

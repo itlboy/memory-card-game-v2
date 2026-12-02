@@ -1184,7 +1184,7 @@ const th: TuDien = {
   'pm.nen.goc': "ค่าเริ่มต้น",
   'pm.loiMua': "ซื้อไม่สำเร็จ ลองอีกครั้ง",
   'pm.nen.thien-ha': "กาแล็กซี",
-  'pm.nen.anh-dao': "ซากุระ",
+  'pm.nen.anh-dao': "ญี่ปุ่น · ซากุระ",
   'hn.canPremium': "ธีมที่มีมงกุฎอยู่ในแพ็ก Premium",
   'cn.canPremium': "เพลงที่มีมงกุฎอยู่ในแพ็ก Premium",
   'pm.vien.tang': "ฟรี 1 เดือน",

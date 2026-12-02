@@ -1185,7 +1185,7 @@ const es: TuDien = {
   'pm.nen.goc': "Predeterminado",
   'pm.loiMua': "No se pudo comprar. Inténtalo de nuevo.",
   'pm.nen.thien-ha': "Galaxia",
-  'pm.nen.anh-dao': "Flor de cerezo",
+  'pm.nen.anh-dao': "Japón · Flor de cerezo",
   'hn.canPremium': "Los temas con corona son de Premium.",
   'cn.canPremium': "Las pistas con corona son de Premium.",
   'pm.vien.tang': "1 mes gratis",

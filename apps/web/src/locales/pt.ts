@@ -1185,7 +1185,7 @@ const pt: TuDien = {
   'pm.nen.goc': "Padrão",
   'pm.loiMua': "Não foi possível comprar. Tente de novo.",
   'pm.nen.thien-ha': "Galáxia",
-  'pm.nen.anh-dao': "Flor de cerejeira",
+  'pm.nen.anh-dao': "Japão · Flor de cerejeira",
   'hn.canPremium': "Temas com coroa fazem parte do Premium.",
   'cn.canPremium': "Faixas com coroa fazem parte do Premium.",
   'pm.vien.tang': "1 mês grátis",

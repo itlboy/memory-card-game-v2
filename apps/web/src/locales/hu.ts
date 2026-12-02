@@ -1190,7 +1190,7 @@ const hu: TuDien = {
   'pm.nen.goc': "Alap",
   'pm.loiMua': "A vásárlás nem sikerült. Próbáld újra.",
   'pm.nen.thien-ha': "Galaxis",
-  'pm.nen.anh-dao': "Cseresznyevirág",
+  'pm.nen.anh-dao': "Japán · Cseresznyevirág",
   'hn.canPremium': "A koronás témák a Premium részei.",
   'cn.canPremium': "A koronás zenék a Premium részei.",
   'pm.vien.tang': "1 hónap ingyen",

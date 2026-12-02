@@ -1186,7 +1186,7 @@ const de: TuDien = {
   'pm.nen.goc': "Standard",
   'pm.loiMua': "Kauf fehlgeschlagen. Bitte erneut versuchen.",
   'pm.nen.thien-ha': "Galaxie",
-  'pm.nen.anh-dao': "Kirschblüte",
+  'pm.nen.anh-dao': "Japan · Kirschblüte",
   'hn.canPremium': "Themen mit Krone gehören zu Premium.",
   'cn.canPremium': "Titel mit Krone gehören zu Premium.",
   'pm.vien.tang': "1 Monat gratis",

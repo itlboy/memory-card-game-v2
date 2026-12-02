@@ -1198,7 +1198,7 @@ const ro: TuDien = {
   'pm.nen.goc': 'Implicit',
   'pm.loiMua': 'Achiziția a eșuat. Încearcă din nou.',
   'pm.nen.thien-ha': 'Galaxie',
-  'pm.nen.anh-dao': 'Cireși în floare',
+  'pm.nen.anh-dao': 'Japonia · Cireși în floare',
   'hn.canPremium': 'Temele cu coroană fac parte din Premium.',
   'cn.canPremium': 'Piesele cu coroană fac parte din Premium.',
   'pm.vien.tang': '1 lună gratuit',

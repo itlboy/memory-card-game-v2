@@ -1197,7 +1197,7 @@ const he: TuDien = {
   'pm.nen.goc': 'ברירת מחדל',
   'pm.loiMua': 'הרכישה נכשלה. נא לנסות שוב.',
   'pm.nen.thien-ha': 'גלקסיה',
-  'pm.nen.anh-dao': 'פריחת הדובדבן',
+  'pm.nen.anh-dao': 'יפן · פריחת הדובדבן',
   'hn.canPremium': 'נושאים עם כתר הם חלק מ־Premium.',
   'cn.canPremium': 'רצועות עם כתר הן חלק מ־Premium.',
   'pm.vien.tang': 'חודש חינם',

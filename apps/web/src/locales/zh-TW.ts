@@ -1186,7 +1186,7 @@ const zhTW: TuDien = {
   'pm.nen.goc': "預設",
   'pm.loiMua': "購買失敗，請再試一次。",
   'pm.nen.thien-ha': "銀河",
-  'pm.nen.anh-dao': "櫻花",
+  'pm.nen.anh-dao': "日本 · 櫻花",
   'hn.canPremium': "有皇冠的主題屬於 Premium。",
   'cn.canPremium': "有皇冠的曲目屬於 Premium。",
   'pm.vien.tang': "免費 1 個月",

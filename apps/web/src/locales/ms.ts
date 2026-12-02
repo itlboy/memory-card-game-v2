@@ -1184,7 +1184,7 @@ const ms: TuDien = {
   'pm.nen.goc': "Lalai",
   'pm.loiMua': "Pembelian gagal. Sila cuba lagi.",
   'pm.nen.thien-ha': "Galaksi",
-  'pm.nen.anh-dao': "Bunga sakura",
+  'pm.nen.anh-dao': "Jepun · Bunga sakura",
   'hn.canPremium': "Tema bermahkota adalah sebahagian daripada Premium.",
   'cn.canPremium': "Lagu bermahkota adalah sebahagian daripada Premium.",
   'pm.vien.tang': "1 bulan percuma",

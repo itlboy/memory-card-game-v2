@@ -1185,7 +1185,7 @@ const nl: TuDien = {
   'pm.nen.goc': "Standaard",
   'pm.loiMua': "Aankoop mislukt. Probeer opnieuw.",
   'pm.nen.thien-ha': "Melkweg",
-  'pm.nen.anh-dao': "Kersenbloesem",
+  'pm.nen.anh-dao': "Japan · Kersenbloesem",
   'hn.canPremium': "Thema’s met een kroon horen bij Premium.",
   'cn.canPremium': "Nummers met een kroon horen bij Premium.",
   'pm.vien.tang': "1 maand gratis",

@@ -1183,7 +1183,7 @@ const ja: TuDien = {
   'pm.nen.goc': "デフォルト",
   'pm.loiMua': "購入できませんでした。もう一度お試しください。",
   'pm.nen.thien-ha': "銀河",
-  'pm.nen.anh-dao': "桜",
+  'pm.nen.anh-dao': "日本 · 桜",
   'hn.canPremium': "王冠付きのテーマはプレミアム限定です。",
   'cn.canPremium': "王冠付きの曲はプレミアム限定です。",
   'pm.vien.tang': "1か月無料",

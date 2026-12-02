@@ -1195,7 +1195,7 @@ const cs: TuDien = {
   'pm.nen.goc': "Výchozí",
   'pm.loiMua': "Nákup se nezdařil. Zkus to prosím znovu.",
   'pm.nen.thien-ha': "Galaxie",
-  'pm.nen.anh-dao': "Sakura",
+  'pm.nen.anh-dao': "Japonsko · Sakura",
   'hn.canPremium': "Motivy s korunkou jsou součástí Premium.",
   'cn.canPremium': "Skladby s korunkou jsou součástí Premium.",
   'pm.vien.tang': "1 měsíc zdarma",

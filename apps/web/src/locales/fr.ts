@@ -1189,7 +1189,7 @@ const fr: TuDien = {
   'pm.nen.goc': "Par défaut",
   'pm.loiMua': "Achat impossible. Réessaie.",
   'pm.nen.thien-ha': "Galaxie",
-  'pm.nen.anh-dao': "Cerisier en fleurs",
+  'pm.nen.anh-dao': "Japon · Cerisier en fleurs",
   'hn.canPremium': "Les thèmes avec une couronne font partie de Premium.",
   'cn.canPremium': "Les musiques avec une couronne font partie de Premium.",
   'pm.vien.tang': "1 mois offert",

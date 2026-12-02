@@ -1185,7 +1185,7 @@ const en: TuDien = {
   'pm.nen.goc': "Default",
   'pm.loiMua': "Purchase failed. Please try again.",
   'pm.nen.thien-ha': "Galaxy",
-  'pm.nen.anh-dao': "Cherry blossom",
+  'pm.nen.anh-dao': "Japan · Cherry blossom",
   'hn.canPremium': "Themes with a crown are part of Premium.",
   'cn.canPremium': "Tracks with a crown are part of Premium.",
   'pm.vien.tang': "1 month free",
