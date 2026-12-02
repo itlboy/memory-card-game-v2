@@ -41,6 +41,8 @@ import { denGioDoi, ghiMocDoi } from './lib/ngau-nhien';
 import { tenBaiNhac } from './lib/ten-bai-nhac';
 import { boVuaThang, ghiKhoanhKhac, ghiVuaThang, hopDanhGia, thuXinDanhGia } from './lib/xin-danh-gia';
 import HopDanhGia from './components/HopDanhGia.vue';
+import TruocVan from './components/TruocVan.vue';
+import { thongTinTruocVan, type NguCanhTruocVan, type ThongTinTruocVan } from './lib/truoc-van';
 import { lanX2, nenHoiNhac, vuaThang as vuaThangGv } from './lib/gio-vang';
 import { coChuong, gioVangBat } from './lib/thong-bao';
 const HoiNhacGioVang = defineAsyncComponent(() => import('./components/HoiNhacGioVang.vue'));
@@ -577,6 +579,19 @@ function vaoCuaThuThach(): void {
   try {
     // thang lượt: lượt 1 khó nhất, lượt sau dễ dần (lib/thu-thach-do-kho.ts)
     const cfg = thuThach.cauHinhCua(tt.cua, s.ngay, symbols.value, s.bac, tt.luot - 1);
+    const dsLuat = thuThach.luatCua(tt.cua, s.ngay);
+    hoiTruocVan({
+      cfg, kieu: 'ttn', ttn: { cua: tt.cua, luot: tt.luot, soLuot: thuThach.LUOT_TOI_DA, heSo: thuThach.heSoLuot(tt.luot - 1),
+        tenLuat: td(`ttn.luat.${thuThach.luatNgay(s.ngay)}`), moTaLuat: dsLuat.map((x) => td(`ttn.moTa.${x}`)).join(' ') }
+    }, () => vaoCuaThuThachThat(cfg));
+  } catch { /* theme không đủ biểu tượng: ở lại màn lộ trình */ }
+}
+function vaoCuaThuThachThat(cfg: GameConfig): void {
+  const now = Date.now();
+  let s = thuThach.doc();
+  const tt = thuThach.tinhTrang(s, now);
+  if (tt.loai !== 'choi') return;
+  try {
     // đã chờ đủ 30 phút rồi quay lại (không trả xu) — đo % quay lại sau chờ
     if (tt.luot > thuThach.LUOT_LIEN && s.boCho !== tt.luot) suKien('thu_thach_cho', { cua: tt.cua + 1, luot: tt.luot, cach: 'quay_lai' });
     s = thuThach.batDau(s, now);
@@ -1349,7 +1364,32 @@ const mauKetQua = (id: string): string | undefined => {
 /** Vào một cấp. MỌI chế độ đều qua đây, nên chế độ nào cũng có cấp tiếp theo
  *  để chơi tiếp — trước đây chỉ Chiến dịch có, các chế độ khác chơi xong chỉ
  *  còn "chơi lại" và "về trang chủ". */
-function startLevel(id: number): void {
+/*
+ * TẤM TRƯỚC KHI VÀO MÀN (02.12.2026, mockup duyệt https://claude.ai/artifact/TpLf89Gfid5hhYWtP1iiF2 — components/TruocVan.vue,
+ * lib/truoc-van.ts). Hiện TRƯỚC mọi việc ghi (lượt Thử thách, van_bat_dau, nhớ tuỳ chọn): bấm "Bắt đầu" mới chạy `tiep`; nút phụ
+ * (Về bản đồ / Đổi bàn / Về lộ trình) chỉ đóng tấm, không mất lượt, không tính ván bỏ dở. "Chơi lại" ở màn kết quả bỏ qua tấm.
+ */
+const truocVan = ref<ThongTinTruocVan | null>(null);
+let tiepTruocVan: (() => void) | null = null;
+function hoiTruocVan(n: NguCanhTruocVan, tiep: () => void): void {
+  truocVan.value = thongTinTruocVan(n);
+  tiepTruocVan = tiep;
+  suKien('truoc_van', { hanh_dong: 'hien', kieu: n.kieu });
+}
+function batDauTruocVan(): void {
+  const f = tiepTruocVan;
+  const kieu = truocVan.value?.kieu;
+  truocVan.value = null; tiepTruocVan = null;
+  suKien('truoc_van', { hanh_dong: 'bat_dau', kieu });
+  f?.();
+}
+function dongTruocVan(): void {
+  suKien('truoc_van', { hanh_dong: 'thoat', kieu: truocVan.value?.kieu });
+  truocVan.value = null; tiepTruocVan = null;
+}
+useBackCloser(32, () => !!truocVan.value, dongTruocVan);
+
+function startLevel(id: number, boQuaTruocVan = false): void {
   // Engine ném lỗi nếu theme đang chọn không đủ biểu tượng cho bàn của cấp —
   // không bắt thì Vue chết giữa render và người chơi nhận màn hình trắng.
   // Bản đồ đã chặn các cấp đó, đây là lưới an toàn cuối.
@@ -1359,6 +1399,17 @@ function startLevel(id: number): void {
     const cfg = mode.value === 'campaign'
       ? presetConfig({ mode: 'campaign', level: id, symbols: symbols.value, seed: newSeed(), players: playerList() })
       : configFromOptions({ options: options.value, level: id, symbols: symbols.value, seed: newSeed(), players: playerList() });
+    const vao = (): void => { try { vaoLevel(id, cfg); } catch { /* như dưới */ } };
+    if (boQuaTruocVan) { vao(); return; }
+    hoiTruocVan({
+      cfg, kieu: mode.value === 'campaign' ? 'chien_dich' : botLevel.value ? 'may' : playerCount.value > 1 ? 'nhieu' : 'nhanh',
+      level: mode.value === 'campaign' ? campaignSpec(id) : undefined, bot: botLevel.value
+    }, vao);
+  } catch { /* bản đồ hiện cảnh báo "cần thêm theme" */ }
+}
+/** Phần THẬT của vào cấp (sau tấm Trước khi vào màn). */
+function vaoLevel(id: number, cfg: GameConfig): void {
+  {
     xoayLuotDau(cfg);
     suKien('van_bat_dau', {
       ...thamSoVanDau(),
@@ -1376,7 +1427,7 @@ function startLevel(id: number): void {
     if (mode.value !== 'campaign' && botLevel.value) store.savePrefs({ dauMay: { bot: botLevel.value, level: id } });
     session.setBots(banDoMay());
     launch(cfg);
-  } catch { /* bản đồ hiện cảnh báo "cần thêm theme" */ }
+  }
 }
 
 /**
@@ -1444,7 +1495,7 @@ function nextLevel(): void {
 
 function replay(): void {
   if (ttDang.value) { boThuThach(); return; }
-  startLevel(levelId.value ?? level.value);
+  startLevel(levelId.value ?? level.value, true);   // "Chơi lại": vừa xem tấm rồi — bỏ qua
 }
 
 /** Nút ↻ trên HUD (ván một mình / đấu máy): LUÔN hỏi trước khi ván chưa xong (chủ dự án
@@ -1796,6 +1847,8 @@ const hasNext = computed(() => {
     @tat="debug = false; showDebug = false"
   />
   <SoTriNho v-if="showSoTriNho" @close="showSoTriNho = false" @luyen="luyenTriNho" />
+  <!-- Tấm trước khi vào màn (lib/truoc-van, 02.12.2026) -->
+  <TruocVan v-if="truocVan" :tt="truocVan" @bat-dau="batDauTruocVan" @phu="dongTruocVan" />
   <!-- Hộp lời nhắn xin đánh giá (lib/xin-danh-gia, 02.12.2026) -->
   <HopDanhGia v-if="hopDanhGia" :ly="hopDanhGia.ly" :lan="hopDanhGia.lan" :thu="hopDanhGia.thu" @dong="hopDanhGia = null" />
   <ThuThachNgay
