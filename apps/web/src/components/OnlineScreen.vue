@@ -7,12 +7,12 @@ import DauPremium from './DauPremium.vue';
 import {
   BOARD_SIZES, CAMPAIGN_LEVELS, DEFAULT_ROOM_CONFIG, OPTION_KEYS, OPTION_LABELS, ROOM_LIMITS, levelSpec, optionSummary
 } from '@mm/engine';
-import { Bell, BellRing, Bot, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings2, Swords, Target, Timer, Users, WifiOff, X } from 'lucide-vue-next';
+import { Bell, BellRing, Bot, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings2, Swords, Target, Timer, UserPlus, Users, WifiOff, X } from 'lucide-vue-next';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useBackCloser } from '@/composables/useBackGuard';
 import { batChuong, coChuong, dangBat, tatChuong } from '@/lib/thong-bao';
 import { ghiUrl, urlApp } from '@/lib/appUrl';
-import { CACH_MOI_LAI_MS, coSanh, soNguoiOnline, dsOnline, ghiDaThach, moiNguoi, thachCho, phongDay, xemPhong, type NguoiOnline } from '@/lib/sanh';
+import { CACH_MOI_LAI_MS, coSanh, soNguoiOnline, dsOnline, dsSanh, ghiDaThach, moiNguoi, thachCho, phongDay, xemPhong, type NguoiOnline } from '@/lib/sanh';
 import { gioVang } from '@/lib/gio-vang';
 import MoiOnline from './MoiOnline.vue';
 import { t, td, ngonNgu } from '@/lib/i18n';
@@ -361,7 +361,7 @@ watch(() => (o.isHost.value && o.room.value?.status === 'lobby' ? o.room.value.c
   const n = thachCho.value;
   if (!ma || !n) return;
   thachCho.value = null;
-  const kq = await moiNguoi(ma, o.layToken(), n.sid, true);
+  const kq = await moiNguoi(ma, o.layToken(), n.sid, !n.thuong);
   if ('ok' in kq) {
     ghiDaThach(n.ten, Date.now() + (kq.cach ?? CACH_MOI_LAI_MS));
     dangThach.value = { ten: n.ten, han: kq.han };
@@ -399,14 +399,28 @@ function hoiMoiRa(id: string, ten: string, dangKetNoi: boolean): void {
 }
 
 /*
- * "MỜI ›" Ở SẢNH (02.12.2026, chủ dự án: "nút mời là mời người online, hiện người online như nút mời trong phòng chứ? sao lại chuyển
- * sang bảng xếp hạng?"): TẠO PHÒNG rồi vào phòng chờ là MỞ NGAY bảng "Mời người online" — y hệt nút mời trong phòng (danh sách mời
- * cần mã phòng + quyền chủ phòng nên phải có phòng trước).
+ * NÚT "MỜI" Ở SẢNH (02.12.2026, chủ dự án: "bấm mời thì hiện danh sách người chơi để mời, bấm mời ai đó mới tạo phòng và gửi lời
+ * mời; nút mời làm thành nút"): mở bảng "Đang online" (danh sách từ sảnh — lib/sanh `dsSanh`, CHƯA có phòng). Bấm Mời một người →
+ * đặt `thachCho` (lời mời THƯỜNG) rồi tạo phòng — vào phòng chờ là watcher bên dưới gửi lời mời đúng người đó.
  */
-const moiSauTao = ref(false);
-function taoVaMoi(): void { moiSauTao.value = true; batDauTao(); }
-watch(() => coTheMoi.value && dsMoi.value !== null, (san) => { if (san && moiSauTao.value) { moiSauTao.value = false; moMoiOnline.value = true; } });
-watch(() => o.phase.value, (ph) => { if (ph === 'error' || ph === 'idle') moiSauTao.value = false; });
+const moMoiSanh = ref(false);
+const dsMoiSanh = ref<NguoiOnline[] | null>(null);
+let henDsSanh: ReturnType<typeof setTimeout> | undefined;
+async function taiDsSanh(): Promise<void> {
+  clearTimeout(henDsSanh);
+  if (!moMoiSanh.value) return;
+  const ds = await dsSanh();
+  if (ds) dsMoiSanh.value = ds;
+  if (moMoiSanh.value) henDsSanh = setTimeout(() => { void taiDsSanh(); }, HOI_DS_MO_MS);
+}
+function moBangMoiSanh(): void { sfx.select(); moChucNang('online_moi_sanh'); dsMoiSanh.value = dsMoiSanh.value ?? []; moMoiSanh.value = true; void taiDsSanh(); }
+function moiTuSanh(n: NguoiOnline): void {
+  moMoiSanh.value = false;
+  clearTimeout(henDsSanh);
+  thachCho.value = { sid: n.sid, ten: n.ten, mat: n.mat, thuong: true };
+  if (name.value.trim()) create(); else entryStep.value = 'create';
+}
+onUnmounted(() => clearTimeout(henDsSanh));
 function batDauTao(): void {
   if (name.value.trim()) { create(); return; }
   sfx.select();
@@ -1233,20 +1247,15 @@ function openCfgWizard(): void {
         NHIỆM VỤ 3 VÁN (gọn một hàng), giữa là danh sách CUỘN TRONG KHUNG (phòng đông người lên trước, dòng gọn; phòng đang chơi gom
         một dòng chấm đỏ khi đã có phòng chờ), đáy GHIM nút Tạo phòng + Nhập mã. Trống: khối mời tạo phòng + chuông báo.
       -->
-      <!-- Có người online thì cả dòng là NÚT (02.12.2026, chủ dự án: "bấm vào rồi mời luôn được không? mời khi đó tạo phòng luôn"):
-           mở bảng xếp hạng lọc sẵn người online — nút Thách ở mỗi người = tạo phòng + mời đúng người đó (luồng thachCho có sẵn) -->
-      <component
-        :is="soNguoiOnline > 0 ? 'button' : 'div'" class="sanh-song" :class="{ bam: soNguoiOnline > 0 }"
-        v-bind="soNguoiOnline > 0 ? { type: 'button', 'data-phang': '' } : {}"
-        @click="soNguoiOnline > 0 && taoVaMoi()"
-      >
+      <div class="sanh-song">
         <i class="cham-xanh" aria-hidden="true" />
         <span class="ss-chu">
           <b>{{ soNguoiOnline > 0 ? t('bxh.dangOnline', { n: soNguoiOnline }) : t('menu.online') }}</b>
           <small>{{ phongCho.length ? t('on.sanh.phongCho', { n: phongCho.length }) : t('on.sanh.chuaCo') }}<template v-if="phongXem.length"> · {{ t('on.sanh.dangChoi', { n: phongXem.length }) }}</template></small>
         </span>
-        <span v-if="soNguoiOnline > 0" class="ss-moi">{{ t('on.sanh.moiNgay') }}<ChevronRight :size="16" :stroke-width="2.8" aria-hidden="true" /></span>
-      </component>
+        <!-- NÚT MỜI THẬT: mở danh sách người online; chọn người rồi mới tạo phòng + gửi lời mời -->
+        <button v-if="soNguoiOnline > 0 && coSanh" class="ss-moi thach th-nho th-xanh" type="button" @click="moBangMoiSanh"><UserPlus :size="16" :stroke-width="2.6" aria-hidden="true" />{{ t('on.sanh.moiNgay') }}</button>
+      </div>
 
       <!-- NHIỆM VỤ ONLINE 3 VÁN (lib/nhiem-vu-online) — một dòng; đủ 3 ván thì nút Nhận ngay tại chỗ -->
       <div class="nv-dong" :class="{ xong: nvOnline.daNhan }">
@@ -1318,7 +1327,7 @@ function openCfgWizard(): void {
             <span class="st-la" aria-hidden="true"><i /><i /><i /></span>
             <b>{{ t('on.trong.tieuDe') }}</b>
             <p>{{ soNguoiOnline > 0 ? t('on.sanh.trongMoi', { n: soNguoiOnline }) : t('on.trong.than') }}</p>
-            <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="soNguoiOnline > 0 ? taoVaMoi() : batDauTao()">
+            <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="soNguoiOnline > 0 && coSanh ? moBangMoiSanh() : batDauTao()">
               <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
               <template v-else><Plus :size="20" /> {{ soNguoiOnline > 0 ? t('on.sanh.taoVaMoi') : t('on.taoPhong') }}</template>
             </button>
@@ -1729,6 +1738,11 @@ function openCfgWizard(): void {
 
   <!-- DẢI BÁO CHUNG — mọi thông báo về người trong phòng, một chỗ một kiểu (lib/dai-bao.ts) -->
   <DaiBao />
+  <!-- Bảng mời TỪ SẢNH (chưa có phòng): bấm Mời = tạo phòng + mời người đó -->
+  <MoiOnline
+    v-if="moMoiSanh && dsMoiSanh !== null && entryStep === 'choose'" :ds="dsMoiSanh" ma="" token="" tao-phong
+    @dong="moMoiSanh = false" @tai-lai="taiDsSanh()" @moi-tao="moiTuSanh"
+  />
   <MoiOnline
     v-if="moMoiOnline && coTheMoi && dsMoi !== null" :ds="dsMoi" :ma="o.room.value?.code ?? ''" :token="o.layToken()"
     @dong="moMoiOnline = false" @tai-lai="taiDsMoi()"
@@ -1796,9 +1810,7 @@ function openCfgWizard(): void {
 .sanh-song { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 16px; background: var(--panel-soft); margin-bottom: 8px; }
 .cham-xanh { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #3fd36a; box-shadow: 0 0 0 3px rgba(63, 211, 106, .25); animation: cham-song 1.6s infinite; }
 @keyframes cham-song { 50% { box-shadow: 0 0 0 6px rgba(63, 211, 106, 0); } }
-.sanh-song.bam { width: 100%; border: 0; text-align: start; cursor: pointer; color: var(--fg); font: inherit; }
-.ss-moi { margin-inline-start: auto; flex: none; display: inline-flex; align-items: center; gap: 2px; font: 900 13.5px var(--font-display); color: #2e9a38; }
-:root[data-theme='dark'] .ss-moi { color: #6fdc8c; }
+.ss-moi { margin-inline-start: auto; flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; font: 900 14px var(--font-display); }
 .ss-chu { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .ss-chu b { font: 800 14px var(--font-display); }
 .ss-chu small { font-size: 11.5px; font-weight: 700; color: var(--muted); }

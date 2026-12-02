@@ -403,6 +403,21 @@ export function moSanh(opts: {
         });
         return true;
       }
+      /*
+       * DANH SÁCH NGƯỜI ONLINE TỪ SẢNH, CHƯA CÓ PHÒNG (02.12.2026, chủ dự án: "bấm mời thì hiện danh sách người chơi để mời, bấm mời
+       * ai đó mới tạo phòng và gửi lời mời"). Chỉ máy ĐANG NỐI SẢNH (`toi` = sid lời chào) gọi được — cùng danh sách như bảng mời
+       * trong phòng (người tắt nhận lời mời chỉ được đếm). Mời thật vẫn qua /api/sanh/moi sau khi app tạo phòng.
+       */
+      if (url.pathname === '/api/sanh/ds-sanh') {
+        void docBody(req).then((b) => {
+          const toi = ketNoi.get(String(b?.toi ?? ''));
+          if (!toi) { json(res, { loi: 'khongCo' }, 403); return; }
+          const ds = dsCho('', true, toi);
+          const an = [...ketNoi.values()].filter((k) => hien(k) && !k.nm).length;
+          json(res, { ds, tong: soNguoi(), an, han: HAN_MOI_MS, cach: CACH_MOI_LAI_MS });
+        });
+        return true;
+      }
       if (url.pathname === '/api/sanh/moi') {
         void xacThuc(req, res).then((x) => {
           if (!x) return;

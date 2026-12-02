@@ -284,6 +284,22 @@ export async function dsOnline(ma: string, token: string): Promise<NguoiOnline[]
   if (r?.ds) { dsTong.value = Math.max(r.tong ?? 0, r.ds.length + (r.an ?? 0)); dsAn.value = r.an ?? 0; ghiSoOnline(r.tong); }
   return r?.ds ?? null;
 }
+/**
+ * Danh sách người online TỪ SẢNH, chưa có phòng (02.12.2026 — nút "Mời" ở sảnh: chọn người trước, bấm Mời mới tạo phòng).
+ * Gọi riêng, KHÔNG qua `post`: server cũ chưa có đường này trả 404 — `post` sẽ tắt `coSanh` và ẩn luôn nút mời trong phòng.
+ * null = chưa nối sảnh / server cũ / mất mạng.
+ */
+export async function dsSanh(): Promise<NguoiOnline[] | null> {
+  if (!sidToi.value) return null;
+  try {
+    const r = await fetch(`${SERVER_URL}/api/sanh/ds-sanh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ toi: sidToi.value }) });
+    if (!r.ok) return null;
+    const j = (await r.json()) as { ds?: NguoiOnline[]; tong?: number; an?: number };
+    if (!j.ds) return null;
+    dsTong.value = Math.max(j.tong ?? 0, j.ds.length + (j.an ?? 0)); dsAn.value = j.an ?? 0; ghiSoOnline(j.tong);
+    return j.ds;
+  } catch { return null; }
+}
 export async function moiNguoi(ma: string, token: string, sid: string, thach = false): Promise<KetQuaMoi> {
   return (await post<KetQuaMoi>('/api/sanh/moi', { ma, token, sid, ...(thach ? { thach: true } : {}) })) ?? { loi: 'mang' };
 }
@@ -294,7 +310,8 @@ export async function moiNguoi(ma: string, token: string, sid: string, thach = f
  * phòng chờ thì mời đúng người đó (`moiNguoi(..., thach = true)`). `daThach` nhớ lúc đã thách ai để nút "Thách"
  * hiện vạch chờ (cùng khoảng `CACH_MOI_LAI_MS` như nút Mời) — nhớ theo TÊN vì `sid` đổi mỗi lần người kia nối lại.
  */
-export interface ThachDau { sid: string; ten: string; mat: string }
+/** `thuong`: lời mời THƯỜNG (nút Mời ở sảnh) — không gắn cờ "thách đấu" lên thẻ mời. */
+export interface ThachDau { sid: string; ten: string; mat: string; thuong?: boolean }
 export const thachCho = ref<ThachDau | null>(null);
 export const daThach = ref<Record<string, number>>({});
 export function ghiDaThach(ten: string, het = Date.now() + CACH_MOI_LAI_MS): void { daThach.value = { ...daThach.value, [ten]: het }; }

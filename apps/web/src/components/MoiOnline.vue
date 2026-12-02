@@ -20,8 +20,9 @@ import VachCho from './VachCho.vue';
  * thành `VachCho` suốt khoảng chờ. Mốc là thời điểm TUYỆT ĐỐI đổi từ số "còn bao lâu" của server ngay lúc nhận
  * (bản đầu cộng `bayGio + daMoi` mỗi nhịp nên số đứng yên tới lượt tải sau).
  */
-const p = defineProps<{ ds: NguoiOnline[]; ma: string; token: string }>();
-const emit = defineEmits<{ dong: []; 'tai-lai': [] }>();
+/** `taoPhong` (bảng mở từ SẢNH, chưa có phòng — 02.12.2026): bấm Mời không gọi server mà báo `moi-tao` để màn online tạo phòng rồi mời. */
+const p = defineProps<{ ds: NguoiOnline[]; ma: string; token: string; taoPhong?: boolean }>();
+const emit = defineEmits<{ dong: []; 'tai-lai': []; 'moi-tao': [NguoiOnline] }>();
 
 interface Cho { moiDen: number; het: number }
 /** sid → mốc hết lời mời đang treo (`moiDen`) và mốc mời lại được (`het`). */
@@ -57,6 +58,7 @@ const coAiMoi = computed(() => dong.value.some((n) => !n.toi && n.tt !== 'phong'
 const LOI: Record<string, string> = { day: 'moi.loi.day', duNguoi: 'moi.loi.day', vuaMoi: 'moi.loi.vuaMoi', banMoi: 'moi.loi.banMoi', nhieuQua: 'moi.loi.nhieuQua', tuChoi: 'moi.tuChoi' };
 async function moi(n: NguoiOnline): Promise<void> {
   if (dangGui.value) return;
+  if (p.taoPhong) { sfx.select(); moChucNang('online_moi_nguoi'); emit('moi-tao', n); return; }
   dangGui.value = n.sid;
   moChucNang('online_moi_nguoi');
   sfx.select();
