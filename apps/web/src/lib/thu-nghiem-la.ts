@@ -4,9 +4,11 @@
  * Chia 50/50 CỐ ĐỊNH theo máy (băm mã máy ẩn danh). Nhóm 'thach' → `<html data-la="thach">` (CSS ở styles/la-thach.css, khe ở useBoardFit `gapFor`); nhóm 'cu' giữ lá cũ.
  * Nhóm gắn vào MỌI sự kiện (`nhom_la`, OpenPanel "Thử nghiệm lá") + thuộc tính người dùng GA `nhom_la` → so số ván, tỉ lệ chơi hết,
  * thời lượng, quay lại giữa hai nhóm. Trang Debug đổi được nhóm (`mm.tn.la`) để xem cả hai.
+ *
+ * CHÍNH THỨC (02.12.2026, chủ dự án: "đẩy bản thẻ mới lên chính thức"): MỌI máy dùng lá thạch, hết chia 50/50. Debug vẫn đổi về lá
+ * cũ để so; `nhom_la` vẫn gửi (biết máy nào đang tự chọn lá cũ).
  */
 import { ref } from 'vue';
-import { store } from './storage';
 
 export type NhomLa = 'thach' | 'cu';
 const KHOA = 'mm.tn.la';
@@ -14,7 +16,7 @@ function bam(s: string): number { let h = 2166136261; for (let i = 0; i < s.leng
 function chon(): NhomLa {
   try { const v = localStorage.getItem(KHOA); if (v === 'thach' || v === 'cu') return v; } catch { /* bỏ qua */ }
   if (import.meta.env.MODE === 'test') return 'cu';   // test chạy cố định trên lá cũ
-  try { return bam(`la:${store.clientId()}`) % 2 === 0 ? 'thach' : 'cu'; } catch { return 'cu'; }
+  return 'thach';
 }
 export const nhomLa = ref<NhomLa>(chon());
 function apDung(): void { if (typeof document !== 'undefined') document.documentElement.dataset.la = nhomLa.value === 'thach' ? 'thach' : 'cu'; }
