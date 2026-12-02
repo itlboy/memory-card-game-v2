@@ -17,7 +17,8 @@ export const TEN_SU_KIEN: Record<string, string> = {
   thong_bao_bat: 'Bật thông báo', thong_bao_tat: 'Tắt thông báo', thong_bao_mo: 'Mở từ thông báo',
   nhac_bat: 'Bật nhạc', nhac_tat: 'Tắt nhạc', nhac_mo: 'Mở nhạc', nhac_hoi: 'Hỏi bật nhạc',
   cai_app_ket_qua: 'Cài app: kết quả', goi_y_app_cai: 'Gợi ý cài app: cài', goi_y_app_an: 'Gợi ý cài app: ẩn',
-  cap_nhat_ota: 'Cập nhật: tải xong', ota_khoi_dong: 'Cập nhật: chạy bản mới', ota_ve_trang: 'Cập nhật: về trang'
+  cap_nhat_ota: 'Cập nhật: tải xong', ota_khoi_dong: 'Cập nhật: chạy bản mới', ota_ve_trang: 'Cập nhật: về trang',
+  truoc_van: 'Tấm trước ván', page_view: 'Xem trang', user_engagement: 'Thời gian dùng', vao_man: 'Vào màn'
 };
 
 export const TEN_CHUC_NANG: Record<string, string> = {
@@ -50,7 +51,6 @@ const TEN_MAN: Record<string, string> = {
   '/online': 'Chơi online', '/mua-the': 'Mưa Thẻ', '/tim-the': 'Tìm Thẻ', '/debug': 'Debug', '/bao-loi': 'Báo lỗi', '/ket-qua': 'Kết quả ván',
   '/premium': 'Premium', '/ho-so': 'Hồ sơ', '/tai-khoan': 'Tài khoản', '/xep-hang': 'Bảng xếp hạng', '/danh-hieu': 'Danh hiệu', '/huy-hieu': 'Huy hiệu',
   '/tri-nho': 'Chỉ số trí nhớ', '/thu-thach': 'Thử thách hôm nay', '/hinh-nen': 'Hình nền', '/nhac': 'Nhạc', '/luat-choi': 'Luật chơi', '/cai-app': 'Cài app',
-  '/van/campaign': 'Ván: Chiến dịch', '/van/classic': 'Ván: Cổ điển', '/van/time': 'Ván: Tính giờ', '/van/survival': 'Ván: Sinh tồn', '/van/peek': 'Ván: Nhìn trộm',
   '/app/ios': 'Mở app (iOS)', '/app/android': 'Mở app (Android)'
 };
 
@@ -71,11 +71,42 @@ export function tenOp(ten: string, thamSo: Record<string, unknown>): string {
     }
     return `Cập nhật: ${ten.slice(4).replace(/_/g, ' ')}`;
   }
+  /*
+   * TÊN CỤ THỂ (02.12.2026, chủ dự án: "bấm nút là bấm cái gì? vào ván gì… phải làm nội dung cụ thể"): sự kiện chung chung ghép
+   * chi tiết vào TÊN để danh sách sự kiện đọc là hiểu — "Bấm: Chơi nhanh", "Bắt đầu ván: Đấu máy: Gà cứng · 16 thẻ",
+   * "Kết thúc ván: Chơi nhanh · Thắng". Mã gốc vẫn ở thuộc tính "Mã sự kiện" (lọc gộp mọi lần bấm / mọi ván theo mã).
+   */
+  const gt = (khoa: string): string => { const v = thamSo[khoa]; return v === undefined || v === null ? '' : String(v); };
+  if (ten === 'bam_nut') return `Bấm: ${gt('nhan') || tenNut(gt('nut'))}`;
+  if (ten === 'van_bat_dau' || ten === 'van_ket_thuc' || ten === 'van_bo_do') {
+    const dau = { van_bat_dau: 'Bắt đầu ván', van_ket_thuc: 'Kết thúc ván', van_bo_do: 'Bỏ ván' }[ten];
+    const phan = [tenCheDo(gt('che_do'))];
+    const the = gt('so_the') || gt('the');
+    if (the && ten === 'van_bat_dau') phan.push(`${the} thẻ`);
+    if (ten === 'van_ket_thuc' && gt('ket_qua')) phan.push(GIA_TRI.ket_qua?.[gt('ket_qua')] ?? gt('ket_qua'));
+    return `${dau}: ${phan.filter(Boolean).join(' · ')}`;
+  }
+  if (ten === 'ket_qua_chon') return `Kết quả: ${GIA_TRI.hanh_dong?.[gt('hanh_dong')] ?? (gt('hanh_dong') || 'chọn')}`;
+  if (ten === 'truoc_van') return `Trước ván: ${GIA_TRI.hanh_dong?.[gt('hanh_dong')] ?? gt('hanh_dong')}${gt('kieu') ? ` · ${GIA_TRI.kieu_truoc_van?.[gt('kieu')] ?? gt('kieu')}` : ''}`;
+  if (ten === 'buoc_menu' && gt('buoc')) return `Bước menu: ${GIA_TRI.buoc?.[gt('buoc')] ?? gt('buoc')}`;
+  if (ten === 'vao_man') return `Vào màn: ${gt('ten_man')}`;
   return TEN_SU_KIEN[ten] ?? ten;
+}
+/** Chế độ chơi tiếng Việt; hậu tố máy (`…_may`, lib/phan-tich hauToMay) đọc thành "(có máy)". */
+function tenCheDo(cd: string): string {
+  if (!cd) return '';
+  const coMay = /_may$/.test(cd) && !GIA_TRI.che_do?.[cd];
+  const goc = coMay ? cd.replace(/_may$/, '') : cd;
+  return `${GIA_TRI.che_do?.[goc] ?? goc.replace(/_/g, ' ')}${coMay ? ' (có máy)' : ''}`;
+}
+/** Nút không có chữ (icon / có tên người): đọc mã nút `thẻ.lớp` thành chữ dễ hiểu nhất có thể. */
+function tenNut(nut: string): string {
+  const lop = nut.split('.').slice(1).join(' ').replace(/-/g, ' ');
+  return lop || 'nút không tên';
 }
 
 export function tenMan(duong: string): string | undefined {
-  return TEN_MAN[duong] ?? (duong.startsWith('/van/') ? `Ván: ${duong.slice(5)}` : duong.startsWith('/cong/') ? `Cổng game ${duong.slice(6)}` : undefined);
+  return TEN_MAN[duong] ?? (duong.startsWith('/van/') ? `Ván ${tenCheDo(duong.slice(5))}` : duong.startsWith('/menu/') ? `Menu: ${GIA_TRI.buoc?.[duong.slice(6)] ?? duong.slice(6)}` : duong.startsWith('/cong/') ? `Cổng game ${duong.slice(6)}` : undefined);
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -100,7 +131,7 @@ export const TEN_KHOA: Record<string, string> = {
   so_cap: 'Số cặp', cap: 'Cấp', xong: 'Xong', het: 'Hết', co: 'Có', loai: 'Loại', kenh: 'Kênh', emoji: 'Emoji', bai: 'Bài nhạc',
   // thử thách + xu
   cua: 'Cửa', luot: 'Lượt', luat: 'Luật của ngày', bac: 'Bậc', qua: 'Qua ở lượt', cach: 'Cách', xu: 'Xu', noi: 'Tiêu ở đâu',
-  lan: 'Lần trong ngày', van: 'Ván thứ', so_du_truoc: 'Số dư trước', tuan: 'Phần cộng bảng tuần', tu: 'Từ', den: 'Đến',
+  lan: 'Lần trong ngày', van: 'Ván thứ', ten_man: 'Màn', so_du_truoc: 'Số dư trước', tuan: 'Phần cộng bảng tuần', tu: 'Từ', den: 'Đến',
   // cập nhật
   giay: 'Số giây', kieu_tai: 'Kiểu tải', so_file: 'Số file', ms_ap: 'Ms áp bản', loi: 'Lỗi', ma_dong: 'Mã đóng kết nối',
   thong_diep: 'Thông điệp lỗi', nguon: 'Nguồn lỗi', ngan_xep: 'Ngăn xếp',
@@ -120,13 +151,15 @@ const GIA_TRI: Record<string, Record<string, string>> = {
   hdh: { ios: 'iOS', android: 'Android' },
   ket_qua: { thang: 'Thắng', thua: 'Thua', hoa: 'Hòa', ok: 'Thành công', loi: 'Lỗi', cu_qua: 'App quá cũ', truot: 'Trượt', qua: 'Qua' },
   che_do: {
-    chien_dich: 'Chiến dịch', choi_nhanh: 'Chơi nhanh', online: 'Online', nhieu_nguoi: 'Nhiều người', thu_thach_ngay: 'Thử thách hôm nay',
+    nhieu_nguoi_may: 'Nhiều người (có máy)', chien_dich: 'Chiến dịch', choi_nhanh: 'Chơi nhanh', online: 'Online', nhieu_nguoi: 'Nhiều người', thu_thach_ngay: 'Thử thách hôm nay',
     dau_may_easy: 'Đấu máy: Gà mờ', dau_may_normal: 'Đấu máy: Gà cứng', dau_may_hard: 'Đấu máy: Báo đen', dau_may_divine: 'Đấu máy: Rồng thần',
-    tim_the: 'Tìm Thẻ', tim_the_may_easy: 'Tìm Thẻ: máy dễ', tim_the_may_normal: 'Tìm Thẻ: máy vừa', mua_the: 'Mưa Thẻ'
+    tim_the: 'Tìm Thẻ', tim_the_may_easy: 'Tìm Thẻ: máy dễ', tim_the_may_normal: 'Tìm Thẻ: máy vừa', mua_the: 'Mưa Thẻ',
+    tim_the_online: 'Tìm Thẻ online', classic: 'Cổ điển', campaign: 'Chiến dịch', time: 'Tính giờ', survival: 'Sinh tồn', peek: 'Nhìn trộm'
   },
+  kieu_truoc_van: { chien_dich: 'Chiến dịch', nhanh: 'Chơi nhanh', may: 'Đấu máy', nhieu: 'Nhiều người', ttn: 'Thử thách' },
   nhanh: { trang_chu: 'Trang chủ', dau_may: 'Đấu máy', choi_nhanh: 'Chơi nhanh', chien_dich: 'Chiến dịch' },
   buoc: { players: 'Trang chủ', kieu: 'Kiểu chơi', bot: 'Chọn máy', count: 'Số người', nhanh: 'Chơi nhanh', names: 'Đặt tên', level: 'Chọn màn', theme: 'Bộ thẻ', options: 'Tuỳ chọn' },
-  hanh_dong: { doi_ban: 'Đổi bàn', choi_lai: 'Chơi lại', man_tiep: 'Màn tiếp' },
+  hanh_dong: { doi_ban: 'Đổi bàn', choi_lai: 'Chơi lại', man_tiep: 'Màn tiếp', hien: 'hiện', bat_dau: 'bắt đầu', thoat: 'thoát', ve_ban_do: 'Về bản đồ', ve_menu: 'Về menu', chia_se: 'Chia sẻ' },
   ly_do: { thang: 'Vừa thắng', man_chot: 'Qua màn chốt', len_bac: 'Lên bậc', debug: 'Debug', huy_phong: 'Huỷ phòng', ky_luc: 'Kỷ lục', tu_roi: 'Tự rời', het_gio: 'Hết giờ', het_tim: 'Hết tim' },
   cach: { nut: 'Bấm Để sau', ngoai: 'Chạm ngoài', tu_dong: 'Tự đóng sau 20 giây', tat_mo: 'Tắt rồi mở', phu: 'Màn cập nhật', nen: 'Chạy nền', dong_trang: 'Đóng trang', thoat: 'Thoát', choi_lai: 'Chơi lại', bo_cho: 'Bỏ chờ bằng xu', cho: 'Chờ' },
   giai_doan: { choi: 'Đang chơi', cho: 'Chờ', ket_qua: 'Kết quả' },

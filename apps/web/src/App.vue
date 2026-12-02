@@ -740,7 +740,8 @@ const manOp = computed((): string => {
     [showNhac, '/nhac'], [showRules, '/luat-choi'], [hienCai, '/cai-app']
   ] as const) if (r.value) return d;
   const sc = screen.value;
-  return sc === 'game' ? `/van/${mode.value}` : `/${sc}`;
+  // Ván: theo CHẾ ĐỘ (chơi nhanh / đấu máy mức… / chiến dịch / thử thách) chứ không theo luật bàn — "/van/classic" không nói ván gì (02.12.2026)
+  return sc === 'game' ? `/van/${ttDang.value ? 'thu_thach_ngay' : kieuVan()}` : `/${sc}`;
 });
 watch(manOp, opManHinh, { immediate: true });
 watch(tenToi, opTen, { immediate: true });   // tên công khai → hồ sơ OpenPanel (lib/openpanel `opTen`)

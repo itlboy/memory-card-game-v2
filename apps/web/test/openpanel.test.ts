@@ -13,7 +13,8 @@ describe('OpenPanel', () => {
     const goi: any[] = [];
     opSuKien('buoc_menu', { buoc: 'menu' });
     bat('abc', goi);
-    expect(goi.map((g) => g.payload.name)).toEqual(['screen_view', 'Bước menu']);
+    // 02.12.2026: tên sự kiện ghép chi tiết ("Bước menu: …"); màn mở app đầu tiên không kèm "Vào màn" (đã có "Mở app")
+    expect(goi.map((g) => g.payload.name)).toEqual(['screen_view', 'Bước menu: menu']);
     expect(goi[0].payload.properties.__path).toBe('/app/ios');
     expect(goi[1].payload.properties).toEqual({ 'Nền tảng': 'iOS', 'Bản web': 'x', 'Bước': 'menu', 'Mã sự kiện': 'buoc_menu' });
     expect(goi[0].payload.properties.__title).toBe('Mở app (iOS)');
@@ -52,7 +53,23 @@ describe('OpenPanel', () => {
     bat('abc', goi);
     opManHinh('/menu'); opBuocMenu('players'); opBuocMenu('players'); opBuocMenu('bot');
     opManHinh('/van/bot'); opManHinh('/van/bot'); opManHinh('/menu');
-    expect(goi.slice(1).map((g) => g.payload.properties.__path)).toEqual(['/menu', '/menu/players', '/menu/bot', '/van/bot', '/menu/bot']);
+    const man = goi.slice(1).filter((g) => g.payload.name === 'screen_view');
+    expect(man.map((g) => g.payload.properties.__path)).toEqual(['/menu', '/menu/players', '/menu/bot', '/van/bot', '/menu/bot']);
+    // kèm tên Việt dễ đọc cho từng màn
+    expect(goi.slice(1).filter((g) => g.payload.name.startsWith('Vào màn')).map((g) => g.payload.name))
+      .toEqual(['Vào màn: Trang chủ', 'Vào màn: Trang chủ', 'Vào màn: Chọn máy đấu', 'Vào màn: Ván bot', 'Vào màn: Chọn máy đấu']);
+  });
+
+  it('tên sự kiện cụ thể: bấm nút nào, ván gì, kết quả gì (02.12.2026)', async () => {
+    const { tenOp } = await import('@/lib/openpanel-ten');
+    expect(tenOp('bam_nut', { nhan: 'Chơi nhanh', nut: 'button.o-vuong' })).toBe('Bấm: Chơi nhanh');
+    expect(tenOp('bam_nut', { nut: 'button.nut-moi-ra' })).toBe('Bấm: nut moi ra');
+    expect(tenOp('van_bat_dau', { che_do: 'dau_may_normal', so_the: 16 })).toBe('Bắt đầu ván: Đấu máy: Gà cứng · 16 thẻ');
+    expect(tenOp('van_ket_thuc', { che_do: 'choi_nhanh', ket_qua: 'thang' })).toBe('Kết thúc ván: Chơi nhanh · Thắng');
+    expect(tenOp('van_ket_thuc', { che_do: 'online_may', ket_qua: 'thua' })).toBe('Kết thúc ván: Online (có máy) · Thua');
+    expect(tenOp('van_bo_do', { che_do: 'chien_dich' })).toBe('Bỏ ván: Chiến dịch');
+    expect(tenOp('ket_qua_chon', { hanh_dong: 'choi_lai' })).toBe('Kết quả: Chơi lại');
+    expect(tenOp('truoc_van', { hanh_dong: 'bat_dau', kieu: 'nhanh' })).toBe('Trước ván: bắt đầu · Chơi nhanh');
   });
 
   it('mã nút: bỏ class trang trí, không lấy chữ khi có tên người chơi', () => {

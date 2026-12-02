@@ -162,6 +162,10 @@ function phatMan(): void {
   if (!d || d === duongCuoi) return;
   duongCuoi = d;
   opSuKien('screen_view', { __path: d });
+  /* "VÀO MÀN: <tên Việt>" (02.12.2026): danh sách sự kiện OpenPanel hiện screen_view bằng ĐƯỜNG DẪN ("/van/classic") — khó đọc.
+     Không nhét chữ Việt vào `__path` được (worker phân tích như URL → mã hoá %C3%A1…), nên gửi kèm một sự kiện tên tiếng Việt;
+     screen_view giữ nguyên cho báo cáo luồng đi / trang. */
+  opSuKien('vao_man', { ten_man: tenMan(d) ?? d });
 }
 /** App.vue báo màn đang hiện (màn chính hoặc hộp thoại trên cùng), vd '/menu', '/van/campaign', '/thu-thach'. */
 export function opManHinh(duong: string): void { manGoc = duong; phatMan(); }
@@ -204,7 +208,7 @@ export function ganHanhTrinh(): void {
       const el = (e.target as Element | null)?.closest?.(NUT);
       if (!el || el.closest('.card') || soBam >= BAM_TOI_DA) return;
       soBam++;
-      opSuKien('bam_nut', { man: duongHienTai(), ...maNut(el) });
+      opSuKien('bam_nut', { man: tenMan(duongHienTai()) ?? duongHienTai(), ...maNut(el) });
     } catch { /* không bao giờ làm hỏng game */ }
   }, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => {

@@ -2359,6 +2359,11 @@ input:focus { outline: none; border-color: var(--accent); }
    "cho icon avatar xuống thấp xíu… không cần active avatar của mình, cho nó cân đối") */
 .lobby-list.ghe li { padding-top: 18px; }
 .lobby-list.ghe li.toi { background: var(--panel-soft); border-color: var(--line); }
+/* …nhưng VẠCH MÀU ĐỘI vẫn giữ trên ô của mình (chủ dự án 02.12.2026: "cùng đội không cùng màu, nhìn Kiên béo") */
+.lobby-list.ghe li.toi.vd-1 { border-top-color: #ff8a3d; border-inline-start-color: #ff8a3d; }
+.lobby-list.ghe li.toi.vd-2 { border-top-color: #3d9bff; border-inline-start-color: #3d9bff; }
+.lobby-list.ghe li.toi.vd-3 { border-top-color: #3fbf6b; border-inline-start-color: #3fbf6b; }
+.lobby-list.ghe li.toi.vd-4 { border-top-color: #a66bff; border-inline-start-color: #a66bff; }
 /* Màn THẤP (≤ 780px): ô gọn lại để hai hàng ghế vừa khung, không bị cắt (luật không-scroll) */
 @media (max-height: 780px) {
   .lobby-list.ghe { gap: 7px; }
