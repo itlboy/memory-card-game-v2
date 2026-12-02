@@ -7,16 +7,19 @@
  *
  * CHÍNH THỨC (02.12.2026, chủ dự án: "đẩy bản thẻ mới lên chính thức"): MỌI máy dùng lá thạch, hết chia 50/50. Debug vẫn đổi về lá
  * cũ để so; `nhom_la` vẫn gửi (biết máy nào đang tự chọn lá cũ).
+ *
+ * VỀ LẠI LÁ CŨ (02.12.2026 tối, góp ý người chơi iPhone tiếng Trung: "图案和卡片背景色改得都难分辨了" — hình và màu nền khó phân
+ * biệt; chủ dự án: "khôi phục về giao diện cũ"). Mặc định = lá cũ cho MỌI máy; lá thạch còn nguyên, chỉ bật từ Debug. Đổi khoá
+ * lưu (`mm.tn.la2`) để cả máy từng chọn 'thach' ở Debug cũng về lá cũ.
  */
 import { ref } from 'vue';
 
 export type NhomLa = 'thach' | 'cu';
-const KHOA = 'mm.tn.la';
+const KHOA = 'mm.tn.la2';
 function bam(s: string): number { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function chon(): NhomLa {
   try { const v = localStorage.getItem(KHOA); if (v === 'thach' || v === 'cu') return v; } catch { /* bỏ qua */ }
-  if (import.meta.env.MODE === 'test') return 'cu';   // test chạy cố định trên lá cũ
-  return 'thach';
+  return 'cu';
 }
 export const nhomLa = ref<NhomLa>(chon());
 function apDung(): void { if (typeof document !== 'undefined') document.documentElement.dataset.la = nhomLa.value === 'thach' ? 'thach' : 'cu'; }

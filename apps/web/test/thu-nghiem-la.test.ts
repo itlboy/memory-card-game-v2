@@ -4,8 +4,10 @@ import { nhomLa, doiNhomLa, sacLa } from '@/lib/thu-nghiem-la';
 import { computeFit, khe } from '@/composables/useBoardFit';
 
 describe('thử nghiệm A/B kiểu lá', () => {
-  it('test chạy trên lá cũ; đổi nhóm thì gắn data-la và nới khe', () => {
+  it('MẶC ĐỊNH lá cũ cho mọi máy (02.12.2026 tối, góp ý "khó phân biệt"); Debug đổi sang thạch thì gắn data-la và nới khe', () => {
     expect(nhomLa.value).toBe('cu');
+    expect(document.documentElement.dataset.la).toBe('cu');
+    expect(readFileSync('src/lib/thu-nghiem-la.ts', 'utf8')).not.toMatch(/return 'thach';/);
     expect(khe(390, 4)).toBe(6);
     doiNhomLa();
     expect(document.documentElement.dataset.la).toBe('thach');
@@ -15,7 +17,7 @@ describe('thử nghiệm A/B kiểu lá', () => {
     expect(computeFit(390, 700, 8, 11).gap).toBeLessThanOrEqual(7);
     doiNhomLa();
     expect(document.documentElement.dataset.la).toBe('cu');
-    localStorage.removeItem('mm.tn.la');
+    localStorage.removeItem('mm.tn.la2');
   });
   it('cùng hình cùng màu, màu trong 0–359', () => {
     expect(sacLa('🍓')).toBe(sacLa('🍓'));
