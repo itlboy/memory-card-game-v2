@@ -83,6 +83,24 @@ function luuDs(ds: Canh[]): void {
   try { localStorage.setItem(KHOA_DS, JSON.stringify(ds)); } catch { /* chế độ riêng tư */ }
   luuNN(ds.length >= 2);
 }
+/*
+ * CHỦ ĐỀ MỚI TỰ ĐƯỢC TÍCH (02.12.2026, chủ dự án: "sau có theme nào mới thì người chơi sẽ chọn cả theme đó, trừ khi họ bỏ"):
+ * `mm.canh.biet` = các chủ đề máy này ĐÃ BIẾT. Mở app thấy chủ đề chưa biết → thêm vào bộ đang tích, nếu người chơi đang ở chế
+ * độ nhiều hình (≥ 2). Ai đã cố tình chọn MỘT hình cố định thì giữ nguyên. Chủ đề họ tự bỏ tích vẫn nằm trong `biet` → không
+ * tự thêm lại. Máy chưa có khoá (lần đầu có tính năng này) coi như đã biết hết — không đụng gì.
+ */
+const KHOA_BIET = 'mm.canh.biet';
+export function themCanhMoi(): void {
+  try {
+    const v = JSON.parse(localStorage.getItem(KHOA_BIET) ?? 'null') as unknown;
+    if (Array.isArray(v)) {
+      const moi = CANH_TAT_CA.filter((c) => !v.includes(c) && !canhChon.value.includes(c));
+      if (moi.length && canhChon.value.length >= 2) luuDs([...canhChon.value, ...moi]);
+    }
+    localStorage.setItem(KHOA_BIET, JSON.stringify(CANH_TAT_CA));
+  } catch { /* chế độ riêng tư */ }
+}
+themCanhMoi();
 /** Đã tích hết mọi hình đang có chưa (nút "Chọn tất cả" sáng). */
 export const daChonHet = (): boolean => coSan().every((c) => canhChon.value.includes(c));
 /** Tích / bỏ tích một hình (người có Premium). Tích = hiện hình đó ngay; bỏ hình đang hiện = sang hình khác trong bộ.

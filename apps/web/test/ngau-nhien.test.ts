@@ -108,6 +108,21 @@ describe('hình nền chọn nhiều (02.12.2026)', () => {
   });
 });
 
+describe('chủ đề mới tự được tích (02.12.2026)', () => {
+  it('đang chọn nhiều: chủ đề chưa biết được thêm; chọn một hình cố định thì giữ; đã tự bỏ thì không thêm lại', async () => {
+    const biet = JSON.stringify(['goc', 'thien-ha', 'anh-dao']);
+    const c = await napCanh(true, { 'mm.canh.ds': JSON.stringify(['goc', 'anh-dao']), 'mm.canh.nn': '1', 'mm.canh.biet': biet });
+    expect(c.canhChon.value).toEqual(['goc', 'anh-dao', ...c.CANH_QG]);
+    const c2 = await napCanh(true, { 'mm.canh.ds': JSON.stringify(['anh-dao']), 'mm.canh.nn': '0', 'mm.canh': 'anh-dao', 'mm.canh.biet': biet });
+    expect(c2.canhChon.value, 'một hình cố định').toEqual(['anh-dao']);
+    const c3 = await napCanh(true, { 'mm.canh.ds': JSON.stringify(['goc', 'anh-dao']), 'mm.canh.nn': '1', 'mm.canh.biet': JSON.stringify(c.CANH_TAT_CA) });
+    expect(c3.canhChon.value, 'đã biết hết, đã tự bỏ: không thêm').toEqual(['goc', 'anh-dao']);
+    const c4 = await napCanh(true, { 'mm.canh.ds': JSON.stringify(['goc', 'anh-dao']), 'mm.canh.nn': '1' });
+    expect(c4.canhChon.value, 'chưa có khoá biet: không đụng').toEqual(['goc', 'anh-dao']);
+    expect(JSON.parse(localStorage.getItem('mm.canh.biet') ?? '[]')).toEqual([...c4.CANH_TAT_CA]);
+  });
+});
+
 describe('nhạc nền ngẫu nhiên', () => {
   it('bảng Nhạc nền: có dòng Ngẫu nhiên ngay sau Tắt, bấm thì phát "nn"; đang bật thì dấu ✓ ở dòng đó', async () => {
     localStorage.clear(); vi.resetModules();
