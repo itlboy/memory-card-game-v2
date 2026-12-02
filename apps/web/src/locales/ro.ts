@@ -946,6 +946,7 @@ const ro: TuDien = {
   'tt.doiCauHinh': 'Schimbă setările',
   'dbg.phienBan': 'Versiune',
   'dbg.lat3d': "3D flip (three.js, test)",
+  'dbg.laThach': "Cărți noi (test A/B)",
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

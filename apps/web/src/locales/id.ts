@@ -934,6 +934,7 @@ const id: TuDien = {
   'tt.doiCauHinh': "Ubah pengaturan",
   'dbg.phienBan': "Versi",
   'dbg.lat3d': "3D flip (three.js, test)",
+  'dbg.laThach': "Kartu baru (uji A/B)",
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

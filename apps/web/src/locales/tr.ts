@@ -934,6 +934,7 @@ const tr: TuDien = {
   'tt.doiCauHinh': "Ayarı değiştir",
   'dbg.phienBan': "Sürüm",
   'dbg.lat3d': "3D flip (three.js, test)",
+  'dbg.laThach': "Yeni kartlar (A/B testi)",
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

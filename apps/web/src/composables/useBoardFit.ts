@@ -1,3 +1,4 @@
+import { nhomLa } from '@/lib/thu-nghiem-la';
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue';
 
 /**
@@ -47,6 +48,8 @@ export const tranTyLe = (cols: number, rows: number): number =>
  * @returns tỷ lệ lá bài và bề rộng bàn (px)
  */
 export function gapFor(availW: number): number {
+  // Lá "thạch" (thử nghiệm A/B, lib/thu-nghiem-la): khe rộng hơn cho bàn thoáng — chủ dự án "hơi sít"
+  if (nhomLa.value === 'thach') return availW < 420 ? 12 : 16;
   return availW < 420 ? 6 : 8;
 }
 

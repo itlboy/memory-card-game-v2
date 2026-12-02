@@ -85,7 +85,7 @@ export function tenMan(duong: string): string | undefined {
  * ------------------------------------------------------------------------------------------------ */
 export const TEN_KHOA: Record<string, string> = {
   // chung
-  nen_tang: 'Nền tảng', ban_web: 'Bản web', ma_nguoi: 'Mã người chơi', ma_su_kien: 'Mã sự kiện', hang: 'Hãng máy', thiet_bi: 'Thiết bị', ma_may: 'Mã máy',
+  nen_tang: 'Nền tảng', nhom_la: 'Thử nghiệm lá', ban_web: 'Bản web', ma_nguoi: 'Mã người chơi', ma_su_kien: 'Mã sự kiện', hang: 'Hãng máy', thiet_bi: 'Thiết bị', ma_may: 'Mã máy',
   hdh: 'Hệ điều hành', ban_hdh: 'Bản hệ điều hành',
   // hành trình
   man: 'Màn', nut: 'Mã nút', nhan: 'Chữ trên nút', giay_choi: 'Số giây đã chơi', giay_vang: 'Số giây rời đi', lan_dau: 'Lần đầu mở',
@@ -116,6 +116,7 @@ const BAC_TEN = ['Đồng', 'Bạc', 'Vàng', 'Bạch kim', 'Kim cương'];
 /** Giá trị theo khoá. Không có trong bảng → giữ nguyên. */
 const GIA_TRI: Record<string, Record<string, string>> = {
   nen_tang: { ios: 'iOS', android: 'Android', web: 'Web' },
+  nhom_la: { thach: 'A · Thạch nhạt', cu: 'Lá cũ' },
   hdh: { ios: 'iOS', android: 'Android' },
   ket_qua: { thang: 'Thắng', thua: 'Thua', hoa: 'Hòa', ok: 'Thành công', loi: 'Lỗi', cu_qua: 'App quá cũ', truot: 'Trượt', qua: 'Qua' },
   che_do: {

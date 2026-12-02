@@ -26,6 +26,7 @@ window.addEventListener('vite:preloadError', (e) => {
 import './styles/fonts';   // font đóng gói sẵn — xem styles/fonts.ts
 import './styles/global.css';
 import './styles/card-backs.css';
+import './styles/la-thach.css';
 import './styles/theme-grid.css';
 import './styles/ketcuc-fx.css';
 import './styles/skins/keo.css';

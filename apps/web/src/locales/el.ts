@@ -935,6 +935,7 @@ const el: TuDien = {
   'tt.doiCauHinh': "Αλλαγή ρυθμίσεων",
   'dbg.phienBan': "Έκδοση",
   'dbg.lat3d': "3D flip (three.js, test)",
+  'dbg.laThach': "Νέες κάρτες (δοκιμή A/B)",
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

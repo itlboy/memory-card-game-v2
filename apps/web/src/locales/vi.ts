@@ -945,6 +945,7 @@ const vi = {
   'tt.doiCauHinh': "Đổi cấu hình",
   'dbg.phienBan': "Phiên bản",
   'dbg.lat3d': "Lật 3D (three.js, thử)",
+  'dbg.laThach': "Lá mới (thử A/B)",
   'dbg.lat3dBat': "Lật 3D bật",
   'dbg.tat': "tắt",
   'dbg.chiSo': "Chỉ số {n}",

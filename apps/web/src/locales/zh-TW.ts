@@ -934,6 +934,7 @@ const zhTW: TuDien = {
   'tt.doiCauHinh': "更改設定",
   'dbg.phienBan': "版本",
   'dbg.lat3d': "3D flip (three.js, test)",
+  'dbg.laThach': "新卡牌（A/B 測試）",
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

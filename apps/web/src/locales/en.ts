@@ -933,6 +933,7 @@ const en: TuDien = {
   'tt.doiCauHinh': "Change setup",
   'dbg.phienBan': "Version",
   'dbg.lat3d': "3D flip (three.js, test)",
+  'dbg.laThach': "New cards (A/B test)",
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

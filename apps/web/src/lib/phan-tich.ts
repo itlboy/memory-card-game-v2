@@ -5,6 +5,7 @@ import { laCong, tenCong } from './nen-fb';
 /** Nền tảng gửi lên GA (tham số + user property `nen_tang`): ios / android / web, bản cổng game là `cong_<tên cổng>`. */
 const nenGa: string = laCong ? `cong_${tenCong}` : nenApp;
 import { store } from './storage';
+import { nhomLa } from './thu-nghiem-la';
 import { gaDem, taoGaTrucTiep } from './ga-truc-tiep';
 import { batOp, ganHanhTrinh, opThemChung, tenMay, opBuocMenu, opDem, opNguoi, opSuKien } from './openpanel';
 
@@ -83,7 +84,7 @@ export function batPhanTich(): void {
     duong: laApp ? `/app/${nenApp}` : laCong ? `/cong/${tenCong}` : location.pathname,
     nguon: laApp ? undefined : document.referrer || undefined,
     maMay: chauAu() ? null : store.clientId(),
-    chung: { nen_tang: nenGa, ban_web: __OTA_ID__ }
+    chung: { nen_tang: nenGa, ban_web: __OTA_ID__, nhom_la: nhomLa.value }
   });
   opSuKien('mo_app', { lan_dau: lanDau });
   ganHanhTrinh();
@@ -132,7 +133,7 @@ export function batPhanTich(): void {
       page_location: URL_DAU
     } : {})
   });
-  gtag('set', 'user_properties', { nen_tang: nenGa, ban_web: __OTA_ID__, ...(maNguoi ? { ma_nguoi: maNguoi } : {}) });
+  gtag('set', 'user_properties', { nen_tang: nenGa, ban_web: __OTA_ID__, nhom_la: nhomLa.value, ...(maNguoi ? { ma_nguoi: maNguoi } : {}) });
   if (maNguoi) gtag('set', { user_id: maNguoi });
   for (const [ten, thamSo] of choGui.splice(0)) gtag('event', ten, thamSo);
   const s = document.createElement('script');
@@ -152,7 +153,7 @@ export function suKien(ten: string, thamSo: Record<string, string | number | boo
   opSuKien(ten, thamSo);
   if (ten === 'buoc_menu' && typeof thamSo.buoc === 'string') opBuocMenu(thamSo.buoc);
   if (!gtag) { if (choGui.length < CHO_TOI_DA) choGui.push([ten, { nen_tang: nenGa, ...thamSo }]); return; }
-  try { gtag('event', ten, { nen_tang: nenGa, ...thamSo }); } catch { /* không bao giờ làm hỏng game */ }
+  try { gtag('event', ten, { nen_tang: nenGa, nhom_la: nhomLa.value, ...thamSo }); } catch { /* không bao giờ làm hỏng game */ }
 }
 
 /**

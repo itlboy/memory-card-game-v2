@@ -1588,7 +1588,8 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 .cd-khung.gon .vpm-vm svg { width: 22px; height: 22px; }
 .cd-khung.gon .vpm-cham { top: 0; inset-inline-end: 0; }
 .o-tt { position: relative; }
-.o-tt-moi { position: absolute; top: -4px; inset-inline-start: 40px; width: 12px; height: 12px; border-radius: 50%; background: #ef4b5f; box-shadow: 0 0 0 2.5px var(--surface, #fff); }
+/* Nằm TRONG ô (góc icon): `.o-tt` overflow hidden cho vệt quét sáng — chấm lòi ra mép trên bị cắt mất nửa (02.12.2026) */
+.o-tt-moi { position: absolute; z-index: 2; top: 5px; inset-inline-start: 52px; width: 12px; height: 12px; border-radius: 50%; background: #ef4b5f; box-shadow: 0 0 0 2.5px var(--surface, #fff); }
 .o-tt-lua {
   flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 3px; border-radius: 99px;
   font: 800 14px var(--font-display); background: var(--surface-2, rgba(127, 140, 190, .14)); font-variant-numeric: tabular-nums;

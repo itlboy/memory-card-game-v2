@@ -1,0 +1,41 @@
+/*
+ * LÁ "THẠCH NHẠT" — nhóm A của thử nghiệm A/B kiểu lá (lib/thu-nghiem-la.ts, `<html data-la="thach">`).
+ * Mockup duyệt bản 4 (02.12.2026): https://claude.ai/artifact/CJeYfqYotyZKn5aAP2J8yj
+ *
+ *  - Mặt ngửa: màu nhạt RIÊNG từng hình (`--sac-la`, băm từ ký hiệu ở CardTile) → hai lá cùng hình cùng màu,
+ *    nhìn màu đã đoán được cặp — đúng thứ giúp nhớ.
+ *  - KHÔNG gờ dày ở đáy: chủ dự án "bỏ border dưới dày hơn đi, cho nó cân đối" → tắt lớp độ dày lá
+ *    (`.canh-la`, `--day-la: 0`), thay bằng viền sáng mảnh ĐỀU bốn cạnh + đáy tối mờ BÊN TRONG mặt ngửa.
+ *  - KHÔNG dấu bóng/loá: "bỏ dấu bóng", "mặt lưng bỏ lớp lóa lóa đi" → lưng một màu phẳng (`--bk-2` của bảng
+ *    màu) + hoạ tiết như cũ; bỏ vệt sáng lướt khi hover. Lớp viền đặt trên KHUNG mặt sau nên cả 70 lưng tự có.
+ *  - Khe rộng hơn nằm ở `gapFor` (composables/useBoardFit.ts), không ở đây.
+ *  - NHẸ MÁY: không filter, không bóng trên phần tử quay (xem chú thích `.card` ở CardTile); bàn ≥ 56 lá
+ *    (`.ban-lon`) bỏ luôn bóng đổ ngoài.
+ * Bỏ thử nghiệm = xoá file này + import ở main.ts + nhánh 'thach' ở gapFor.
+ */
+:root[data-la='thach'] { --day-la: 0px; }
+:root[data-la='thach'] .card .canh-la { display: none; }
+
+:root[data-la='thach'] .card { border-radius: 14px; box-shadow: 0 3px 6px rgba(0, 0, 0, .18); }
+:root[data-la='thach'] .card.ban-lon { box-shadow: none; }
+:root[data-la='thach'] .card .face { border-radius: 14px; }
+
+:root[data-la='thach'] .card .face.front {
+  background: radial-gradient(circle at 50% 38%, hsl(var(--sac-la, 210) 90% 93%), hsl(var(--sac-la, 210) 75% 80%) 85%);
+  border: 0;
+  box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, .5), inset 0 -10px 16px rgba(0, 0, 0, .12);
+}
+:root[data-la='thach'][data-theme='dark'] .card .face.front {
+  background: radial-gradient(circle at 50% 38%, hsl(var(--sac-la, 210) 70% 86%), hsl(var(--sac-la, 210) 55% 68%) 85%);
+}
+/* Chữ & số: nền giờ luôn sáng nên chữ đậm tối ở cả hai nền */
+:root[data-la='thach'] .card .face.front.chu { color: #1d2340; }
+/* Đã ghép: vẫn viền xanh như lá cũ — người chơi quen dấu đó */
+:root[data-la='thach'] .card.done .face.front {
+  box-shadow: inset 0 0 0 2.5px var(--ok), 0 0 14px color-mix(in srgb, var(--ok) 45%, transparent);
+}
+
+:root[data-la='thach'] .card .face.back { box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, .5); }
+:root[data-la='thach'] .card .face.back[class*="bk-mau-"] { background: var(--bk-2); }
+:root[data-la='thach'] .card .face.back::after { display: none; }
+:root[data-la='thach'] .card.blank { box-shadow: none; }

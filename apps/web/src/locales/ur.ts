@@ -933,6 +933,7 @@ const ur: TuDien = {
   'tt.doiCauHinh': "ترتیب بدلیں",
   'dbg.phienBan': "ورژن",
   'dbg.lat3d': "3D flip (three.js, test)",
+  'dbg.laThach': "نئے کارڈ (A/B ٹیسٹ)",
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

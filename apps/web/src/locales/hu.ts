@@ -938,6 +938,7 @@ const hu: TuDien = {
   'tt.doiCauHinh': "Beállítás módosítása",
   'dbg.phienBan': "Verzió",
   'dbg.lat3d': "3D flip (three.js, test)",
+  'dbg.laThach': "Új kártyák (A/B teszt)",
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

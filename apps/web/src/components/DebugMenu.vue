@@ -2,6 +2,7 @@
 import { MOC_BAC_TRI_NHO, bacTriNho } from '@mm/engine';
 import { datDiemGia, diemGia } from '@/lib/tri-nho';
 import { lat3dBat } from '@/lib/lat-3d-bat';
+import { nhomLa, doiNhomLa } from '@/lib/thu-nghiem-la';
 import { Brain, ChevronRight, CloudRain, Crown, FlaskConical, Gauge, Info, Palette, Power, RefreshCw, RotateCcw, Sparkles, Star, X } from 'lucide-vue-next';
 /**
  * CÔNG CỤ CHẾ ĐỘ DEBUG — nội dung trang Debug (DebugDialog). Bật debug: chạm 7 lần vào chữ "Cài đặt" trong menu (TopBar),
@@ -193,6 +194,10 @@ function veMacDinh(): void {
         <!-- LẬT 3D (THỬ, 30.11.2026): lá đang lật vẽ bằng three.js (lib/lat-3d) — chỉ trong debug -->
         <button data-phang class="dbg-cong" type="button" role="menuitemcheckbox" :aria-checked="lat3dBat" @click="lat3dBat = !lat3dBat">
           <span>{{ t('dbg.lat3d') }}</span><i class="sw" :class="{ bat: lat3dBat }" aria-hidden="true" />
+        </button>
+        <!-- THỬ NGHIỆM A/B KIỂU LÁ (02.12.2026, lib/thu-nghiem-la): bật = nhóm A "thạch nhạt", tắt = lá cũ — ghi đè phép chia của máy này -->
+        <button data-phang class="dbg-cong dbg-la" type="button" role="menuitemcheckbox" :aria-checked="nhomLa === 'thach'" @click="doiNhomLa">
+          <span>{{ t('dbg.laThach') }}</span><i class="sw" :class="{ bat: nhomLa === 'thach' }" aria-hidden="true" />
         </button>
         <p class="dbg-dong-ten">{{ t('dbg.boEmoji') }}</p>
         <div class="dbg-luoi">
