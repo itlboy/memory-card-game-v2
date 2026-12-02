@@ -15,7 +15,9 @@ const emit = defineEmits<{ 'bat-dau': []; phu: [] }>();
 
 const IC_KIEU: Record<KieuTruocVan, unknown> = { chien_dich: Flag, nhanh: Zap, may: Bot, nhieu: Users, ttn: CalendarCheck };
 const MAU_KIEU: Record<KieuTruocVan, [string, string]> = {
-  chien_dich: ['#34a043', '#1f7d2d']   /* đậm hơn cho chữ trắng (02.12.2026, chủ dự án: "xanh chữ trắng hơi khó nhìn") */, nhanh: ['#5a9bff', '#2f62d6'], may: ['#ff6f93', '#d8405f'], nhieu: ['#b07cff', '#7a48d8'], ttn: ['#ffb23c', '#f0782a']
+  /* ĐỦ TƯƠNG PHẢN CHO CHỮ TRẮNG (02.12.2026, chủ dự án: "xanh chữ trắng hơi khó nhìn", "màu cam chữ trắng khó nhìn quá") — mọi dải
+     đậm hơn; nền tối còn dịu thêm ở CSS (`:root[data-theme='dark'] .tv-dau`), không chói giữa màn tối */
+  chien_dich: ['#34a043', '#1f7d2d'], nhanh: ['#3f86f0', '#2456c4'], may: ['#e5507a', '#b8324f'], nhieu: ['#9461f0', '#6a3bc9'], ttn: ['#e0701c', '#b84a14']
 };
 const IC_O: Record<IcTruocVan, unknown> = { gio: Timer, tim: Heart, mat: Eye, xao: Shuffle, la: Layers, dacBiet: Sparkles };
 const IC_POWER: Record<string, unknown> = { bomb: Bomb, swap: ArrowLeftRight, freeze: Snowflake, x2: Sparkles };
@@ -112,6 +114,12 @@ const saoTrong = (n: number): string => '★'.repeat(3 - Math.min(3, n === 4 ? 3
 }
 .tv-nhan { font: 800 11.5px var(--font-body); letter-spacing: .06em; text-transform: uppercase; background: rgba(255, 255, 255, .25); border-radius: 99px; padding: 3px 10px; }
 .tv-dau { overflow: hidden; }
+/* Nền tối: dải màu pha thẫm (giữ sắc theo chế độ) — bản sáng y nguyên ở nền tối thì chói, chữ trắng chìm */
+:root[data-theme='dark'] .tv-dau {
+  background: radial-gradient(circle at 15% 20%, rgba(255, 255, 255, .12) 0 8%, transparent 9%), radial-gradient(circle at 85% 30%, rgba(255, 255, 255, .09) 0 6%, transparent 7%),
+    linear-gradient(160deg, color-mix(in srgb, var(--g1) 62%, #121735), color-mix(in srgb, var(--g2) 62%, #121735));
+}
+.tv-nhan { color: #fff; }
 .tv-nhan, .tv-ten, .tv-muc { position: relative; z-index: 1; }
 .tv-cap { position: relative; display: flex; gap: 10px; margin: 12px 0 8px; }
 .tv-ic { position: absolute; left: 50%; bottom: -8px; translate: -50% 0; z-index: 2; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center;
@@ -133,8 +141,8 @@ const saoTrong = (n: number): string => '★'.repeat(3 - Math.min(3, n === 4 ? 3
 @keyframes tv-sang { 0%, 38%, 85%, 100% { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), 0 3px 6px rgba(10, 20, 80, .25); }
   48%, 75% { box-shadow: inset 0 0 0 3px #6ccb3a, 0 0 14px #9cf27a; } }
 @keyframes tv-troi { to { translate: 0 -8px; rotate: var(--r); } }
-.tv-ten { font: 900 25px/1.1 var(--font-display); text-shadow: 0 2px 0 rgba(0, 0, 0, .2); }
-.tv-muc { font-weight: 700; font-size: 13.5px; opacity: .95; }
+.tv-ten { font: 900 25px/1.1 var(--font-display); text-shadow: 0 2px 0 rgba(0, 0, 0, .28); }
+.tv-muc { font-weight: 800; font-size: 13.5px; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
 .tv-than { padding: 14px 14px 0; }
 .tv-dk { display: grid; gap: 2px; padding: 6px; border-radius: 18px; background: var(--surface-2, color-mix(in srgb, var(--fg) 5%, transparent)); }
 .dong { display: flex; align-items: center; gap: 10px; padding: 6px 6px; min-width: 0; }
