@@ -1327,7 +1327,7 @@ function openCfgWizard(): void {
             <span class="st-la" aria-hidden="true"><i /><i /><i /></span>
             <b>{{ t('on.trong.tieuDe') }}</b>
             <p>{{ soNguoiOnline > 0 ? t('on.sanh.trongMoi', { n: soNguoiOnline }) : t('on.trong.than') }}</p>
-            <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="soNguoiOnline > 0 && coSanh ? moBangMoiSanh() : batDauTao()">
+            <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
               <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
               <template v-else><Plus :size="20" /> {{ soNguoiOnline > 0 ? t('on.sanh.taoVaMoi') : t('on.taoPhong') }}</template>
             </button>
