@@ -298,6 +298,19 @@ if (process.env.NOP_DUYET === '1') {
     // nên chỉ thấy "does not have any items" ở bước sau (09.11.2026).
     if (!/already|ENTITY_ERROR\.RELATIONSHIP\.UNIQUE|duplicate/i.test(String(e))) throw e;
   }
-  await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } });
+  // Ảnh vừa tải còn xử lý → Apple trả 409 "Version is not ready to be submitted yet" (02.12.2026) — chờ, thử lại tới 20 phút
+  for (let lan = 0; ; lan++) {
+    try {
+      await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } });
+      break;
+    } catch (e) {
+      if (/not ready to be submitted yet/i.test(String(e)) && lan < 40) {
+        console.log(`  (Apple chưa sẵn sàng nhận phiên bản — chờ 30s, lần ${lan + 1})`);
+        await new Promise((ok) => setTimeout(ok, 30000));
+        continue;
+      }
+      throw e;
+    }
+  }
   console.log(`✓ ĐÃ NỘP APPLE DUYỆT phiên bản ${pkgVer} (build ${builds[0].attributes.version})`);
 }
