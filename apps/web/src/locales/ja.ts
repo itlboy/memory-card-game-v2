@@ -1522,6 +1522,10 @@ const ja: TuDien = {
   'moi.ttMay': "オンラインでCPUと対戦中",
   'qua.tieuDe': "Flip Match からのプレゼント",
   'qua.nhan': "受け取る",
+  'pm.nen.qg-us': "USA · Golden Gate",
+  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
+  'pm.nen.qg-br': "Brazil · Sugarloaf",
+  'pm.nen.qg-tr': "Türkiye · Cappadocia",
 };
 
 export default ja;

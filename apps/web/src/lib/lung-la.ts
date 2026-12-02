@@ -12,7 +12,12 @@ import { moChucNang } from './phan-tich';
  */
 export const LUNG: Record<Exclude<Canh, 'goc'>, readonly string[]> = {
   'thien-ha': ['ht-troi', 'ht-thuy', 'ht-kim', 'ht-dat', 'ht-hoa', 'ht-moc', 'ht-tho', 'ht-thien', 'ht-hai'],
-  'anh-dao': ['ad-hoa', 'ad-canh', 'ad-trang', 'ad-nui', 'ad-den']
+  'anh-dao': ['ad-hoa', 'ad-canh', 'ad-trang', 'ad-nui', 'ad-den'],
+  // Hình nền theo quốc gia (debug, tools/canh-quoc-gia.mjs) — 2 mặt lưng mỗi nước, mỗi mặt một màu lưng riêng
+  'qg-us': ['us-sao', 'us-thap'],
+  'qg-vn': ['vn-non', 'vn-thuyen'],
+  'qg-br': ['br-cap', 'br-vet'],
+  'qg-tr': ['tr-kk', 'tr-den']
 };
 
 const boCua = (c: Canh): readonly string[] => (c === 'goc' ? [] : LUNG[c]);

@@ -1522,6 +1522,10 @@ const ko: TuDien = {
   'moi.ttMay': "온라인에서 봇과 대전 중",
   'qua.tieuDe': "Flip Match의 선물",
   'qua.nhan': "받기",
+  'pm.nen.qg-us': "USA · Golden Gate",
+  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
+  'pm.nen.qg-br': "Brazil · Sugarloaf",
+  'pm.nen.qg-tr': "Türkiye · Cappadocia",
 };
 
 export default ko;

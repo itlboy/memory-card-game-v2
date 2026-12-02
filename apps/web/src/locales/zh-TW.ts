@@ -1525,6 +1525,10 @@ const zhTW: TuDien = {
   'moi.ttMay': "正在線上人機對戰",
   'qua.tieuDe': "來自 Flip Match 的禮物",
   'qua.nhan': "領取",
+  'pm.nen.qg-us': "USA · Golden Gate",
+  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
+  'pm.nen.qg-br': "Brazil · Sugarloaf",
+  'pm.nen.qg-tr': "Türkiye · Cappadocia",
 };
 
 export default zhTW;

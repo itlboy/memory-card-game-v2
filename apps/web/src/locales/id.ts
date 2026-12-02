@@ -1525,6 +1525,10 @@ const id: TuDien = {
   'moi.ttMay': "Main online lawan bot",
   'qua.tieuDe': "Hadiah dari Flip Match",
   'qua.nhan': "Ambil",
+  'pm.nen.qg-us': "USA · Golden Gate",
+  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
+  'pm.nen.qg-br': "Brazil · Sugarloaf",
+  'pm.nen.qg-tr': "Türkiye · Cappadocia",
 };
 
 export default id;

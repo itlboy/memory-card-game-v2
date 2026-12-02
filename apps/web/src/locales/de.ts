@@ -1525,6 +1525,10 @@ const de: TuDien = {
   'moi.ttMay': "Spielt online gegen Bots",
   'qua.tieuDe': "Ein Geschenk von Flip Match",
   'qua.nhan': "Abholen",
+  'pm.nen.qg-us': "USA · Golden Gate",
+  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
+  'pm.nen.qg-br': "Brazil · Sugarloaf",
+  'pm.nen.qg-tr': "Türkiye · Cappadocia",
 };
 
 export default de;

@@ -1547,6 +1547,10 @@ const uk: TuDien = {
   'moi.ttMay': "Грає онлайн з ботами",
   'qua.tieuDe': "Подарунок від Flip Match",
   'qua.nhan': "Отримати",
+  'pm.nen.qg-us': "USA · Golden Gate",
+  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
+  'pm.nen.qg-br': "Brazil · Sugarloaf",
+  'pm.nen.qg-tr': "Türkiye · Cappadocia",
 };
 
 export default uk;

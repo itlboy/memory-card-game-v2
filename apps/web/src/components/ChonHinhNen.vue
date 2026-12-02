@@ -7,11 +7,14 @@ import { vChamNgoai } from '@/lib/cham-ngoai';
  * (chủ dự án: "người dùng free bấm vào sẽ yêu cầu nâng cấp"). Có Premium thì áp ngay, bảng vẫn mở để đổi tiếp.
  */
 import { Check, Crown, Shuffle, X } from 'lucide-vue-next';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { moChucNang } from '@/lib/phan-tich';
 import { t, td } from '@/lib/i18n';
 import { daMuaPremium, moPremium } from '@/lib/premium';
-import { CANH, canh, canhNgauNhien, datCanh, datCanhNgauNhien, type Canh } from '@/lib/canh';
+import { CANH, CANH_TAT_CA, canh, canhNgauNhien, datCanh, datCanhNgauNhien, type Canh } from '@/lib/canh';
+import { dangDebug } from '@/lib/debug';
+/** Hình nền theo quốc gia chỉ hiện khi bật debug (lib/canh.ts `CANH_QG`). */
+const dsCanh = computed<readonly Canh[]>(() => (dangDebug.value ? CANH_TAT_CA : CANH));
 
 const emit = defineEmits<{ close: [] }>();
 const khoa = (c: Canh): boolean => c !== 'goc' && !daMuaPremium.value;
@@ -37,7 +40,7 @@ function chonNgauNhien(): void {
         <button ref="nutDong" class="btn" :aria-label="t('dhd.dong')" type="button" @click="emit('close')"><X :size="20" /></button>
       </header>
       <div class="hn-lon">
-        <button v-for="c in CANH" :key="c" data-phang class="o lon" type="button" :aria-pressed="canh === c" @click="chon(c)">
+        <button v-for="c in dsCanh" :key="c" data-phang class="o lon" type="button" :aria-pressed="canh === c" @click="chon(c)">
           <span class="anh" :class="c" aria-hidden="true"><i class="l1" /><i class="l2" /><i class="l3" /></span>
           <span class="ten"><b>{{ td(`pm.nen.${c}`) }}</b></span>
           <!-- Vương miện ở MỌI hình Premium, kể cả khi đã có Premium (chủ dự án 26.11.2026: "ngay cả người dùng premium — để

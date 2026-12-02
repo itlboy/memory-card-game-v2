@@ -1536,6 +1536,10 @@ const vi = {
   'moi.ttMay': "Đang đấu máy online",
   'qua.tieuDe': "Quà từ Lật Thẻ",
   'qua.nhan': "Nhận quà",
+  'pm.nen.qg-us': "Mỹ · Cầu Cổng Vàng",
+  'pm.nen.qg-vn': "Việt Nam · Vịnh Hạ Long",
+  'pm.nen.qg-br': "Brazil · Núi Sugarloaf",
+  'pm.nen.qg-tr': "Thổ Nhĩ Kỳ · Cappadocia",
 };
 
 export default vi;

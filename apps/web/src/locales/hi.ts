@@ -1522,6 +1522,10 @@ const hi: TuDien = {
   'moi.ttMay': "ऑनलाइन मशीन से खेल रहे हैं",
   'qua.tieuDe': "Flip Match की ओर से तोहफ़ा",
   'qua.nhan': "लें",
+  'pm.nen.qg-us': "USA · Golden Gate",
+  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
+  'pm.nen.qg-br': "Brazil · Sugarloaf",
+  'pm.nen.qg-tr': "Türkiye · Cappadocia",
 };
 
 export default hi;

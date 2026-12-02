@@ -18,17 +18,24 @@ import { ghiMocDoi } from './ngau-nhien';
 /* 26.11.2026: BỎ 5 hình nền hành tinh lẻ (chủ dự án: bảng chọn "hơi rối, chỉ có mặc định, thiên hà và hoa anh đào thôi").
    Máy đang lưu một hành tinh thì `doc()` trả về `goc`. Ảnh hành tinh (--ht-…) vẫn giữ: Thiên hà vẽ bằng Sao Thổ + Sao Hoả. */
 export const CANH = ['goc', 'thien-ha', 'anh-dao'] as const;
+/*
+ * HÌNH NỀN THEO QUỐC GIA (02.12.2026, mockup duyệt https://claude.ai/artifact/EbMWNzuUNfKAmS5W23hrY6 — "làm cho chế độ debug
+ * trước"): danh thắng của các nước nhiều người chơi, mỗi cảnh ngày/đêm + 2 mặt lưng. CSS sinh bởi tools/canh-quoc-gia.mjs.
+ * CHỈ hiện ở bảng chọn khi bật debug; ngẫu nhiên không bốc trúng.
+ */
+export const CANH_QG = ['qg-us', 'qg-vn', 'qg-br', 'qg-tr'] as const;
+export const CANH_TAT_CA = [...CANH, ...CANH_QG] as const;
 /** Bộ icon bay riêng của cảnh trọn bộ — cảnh khác dùng bộ mặc định của IconBay. */
 export const ICON_CANH: Partial<Record<string, string[]>> = {
   'thien-ha': ['🚀', '🪐', '⭐', '🛸', '☄️', '🌙', '👽', '🛰️', '🌟', '💫', '🌠', '🔭', '🌍', '✨', '👾'],
   'anh-dao': ['🌸', '🦋', '🍡', '🎐', '🏮', '🐦', '🍵', '🎏', '🌷', '🍃', '💮', '🎋', '🐞', '🌸', '🪷']
 };
-export type Canh = (typeof CANH)[number];
+export type Canh = (typeof CANH_TAT_CA)[number];
 /** Tên hiển thị: td(`pm.nen.${c}`) — 15 ngôn ngữ. */
 
 const KHOA = 'mm.canh';
 function doc(): Canh {
-  try { const v = localStorage.getItem(KHOA); return (CANH as readonly string[]).includes(v ?? '') ? (v as Canh) : 'goc'; } catch { return 'goc'; }
+  try { const v = localStorage.getItem(KHOA); return (CANH_TAT_CA as readonly string[]).includes(v ?? '') ? (v as Canh) : 'goc'; } catch { return 'goc'; }
 }
 export const canh = ref<Canh>(doc());
 

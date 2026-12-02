@@ -1525,6 +1525,10 @@ const tr: TuDien = {
   'moi.ttMay': "Çevrimiçi botlarla oynuyor",
   'qua.tieuDe': "Flip Match'ten bir hediye",
   'qua.nhan': "Al",
+  'pm.nen.qg-us': "USA · Golden Gate",
+  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
+  'pm.nen.qg-br': "Brazil · Sugarloaf",
+  'pm.nen.qg-tr': "Türkiye · Cappadocia",
 };
 
 export default tr;

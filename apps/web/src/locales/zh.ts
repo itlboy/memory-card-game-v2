@@ -1522,6 +1522,10 @@ const zh: TuDien = {
   'moi.ttMay': "正在在线人机对战",
   'qua.tieuDe': "来自 Flip Match 的礼物",
   'qua.nhan': "领取",
+  'pm.nen.qg-us': "USA · Golden Gate",
+  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
+  'pm.nen.qg-br': "Brazil · Sugarloaf",
+  'pm.nen.qg-tr': "Türkiye · Cappadocia",
 };
 
 export default zh;

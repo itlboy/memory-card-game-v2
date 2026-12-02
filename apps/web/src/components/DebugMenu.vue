@@ -25,7 +25,7 @@ import { apOtaNgay, banNative, kiemOta, nguonGoi, trangThaiOta } from '@/lib/ota
 import { bcp, t, td } from '@/lib/i18n';
 import { skinVeMacDinh } from '@/lib/skin';
 import { daMuaPremium, datPremiumThu } from '@/lib/premium';
-import { CANH, canh, datCanh } from '@/lib/canh';
+import { CANH_TAT_CA as CANH, canh, datCanh } from '@/lib/canh';
 import { datPingSo, pingSo } from '@/lib/ping-so';
 import { chanDoanGa } from '@/lib/phan-tich';
 import { BO_EMOJI, boEmojiHien, boEmojiThu, boEmojiVeMacDinh, datBoEmojiThu, type BoEmoji } from '@/lib/emoji';

@@ -1537,6 +1537,10 @@ const ro: TuDien = {
   'moi.ttMay': "Joacă online cu boți",
   'qua.tieuDe': "Un cadou de la Flip Match",
   'qua.nhan': "Primește",
+  'pm.nen.qg-us': "USA · Golden Gate",
+  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
+  'pm.nen.qg-br': "Brazil · Sugarloaf",
+  'pm.nen.qg-tr': "Türkiye · Cappadocia",
 };
 
 export default ro;

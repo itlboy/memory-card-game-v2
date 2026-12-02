@@ -1529,6 +1529,10 @@ const hu: TuDien = {
   'moi.ttMay': "Online gépek ellen játszik",
   'qua.tieuDe': "Ajándék a Flip Matchtől",
   'qua.nhan': "Átveszem",
+  'pm.nen.qg-us': "USA · Golden Gate",
+  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
+  'pm.nen.qg-br': "Brazil · Sugarloaf",
+  'pm.nen.qg-tr': "Türkiye · Cappadocia",
 };
 
 export default hu;

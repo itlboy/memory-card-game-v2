@@ -1524,6 +1524,10 @@ const ur: TuDien = {
   'moi.ttMay': "آن لائن مشین سے کھیل رہے ہیں",
   'qua.tieuDe': "Flip Match کی طرف سے تحفہ",
   'qua.nhan': "وصول کریں",
+  'pm.nen.qg-us': "USA · Golden Gate",
+  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
+  'pm.nen.qg-br': "Brazil · Sugarloaf",
+  'pm.nen.qg-tr': "Türkiye · Cappadocia",
 };
 
 export default ur;
