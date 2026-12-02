@@ -104,9 +104,18 @@ describe('chế độ debug trong menu Cài đặt', () => {
     expect(w.find('.dbg-trong').exists()).toBe(true);
   });
 
-  it('nút "Hộp đánh giá" trên web báo không gọi được (chỉ app có hộp), không ghi lượt xin', async () => {
+  it('nút "Hộp đánh giá" mở hộp lời nhắn THỬ (không ăn lượt xin)', async () => {
+    const { hopDanhGia } = await import('../src/lib/xin-danh-gia');
+    hopDanhGia.value = null;
     const w = mount(DebugMenu, { props: { doNhip: false } });
     await w.find('.dbg-hop').trigger('click');
+    expect(hopDanhGia.value).toMatchObject({ thu: true });
+    expect(localStorage.getItem('mm.danhGia')).toBeNull();
+    hopDanhGia.value = null;
+  });
+  it('nút "Hộp của hệ thống" trên web báo không gọi được (chỉ app có hộp), không ghi lượt xin', async () => {
+    const w = mount(DebugMenu, { props: { doNhip: false } });
+    await w.find('.dbg-hop-ht').trigger('click');
     await new Promise((r) => setTimeout(r, 0));
     expect(w.find('.dbg-tb').exists()).toBe(true);
     expect(localStorage.getItem('mm.danhGia')).toBeNull();

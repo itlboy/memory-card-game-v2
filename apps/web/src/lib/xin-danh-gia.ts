@@ -1,4 +1,6 @@
-import { laApp } from './native';
+import { ref } from 'vue';
+import { laApp, nenApp } from './native';
+import { STORE_APP } from './goi-y-app';
 import { suKien } from './phan-tich';
 import { store } from './storage';
 import { vuaThang as vuaThangGv } from './gio-vang';
@@ -20,7 +22,7 @@ const KHOA = 'mm.danhGia';
 const NGAY = 86_400_000;
 export const DK = { ngayDung: 2, vanToiThieu: 5, vanNhieu: 15, cachNgay: 45, toiDa: 3, cuaSoNgay: 365 } as const;
 /** `ds` = mốc các lần đã xin (bản 2); bản cũ chỉ có `lan` + `luc` (lần gần nhất). */
-interface DaXin { lan: number; luc: number; ds?: number[] }
+interface DaXin { lan: number; luc: number; ds?: number[]; daBam?: boolean }
 export type KhoanhKhac = 'thang' | 'man_chot' | 'len_bac' | 'ky_luc';
 
 function docDaXin(): DaXin {
@@ -59,21 +61,34 @@ export async function thuXinDanhGia(bayGio = Date.now()): Promise<boolean> {
   if (!vuaThang) return false;
   vuaThang = false;
   const ly = lyDo; lyDo = 'thang';
-  if (!coPlugin()) return false;
+  // HỘP LỜI NHẮN (02.12.2026) là giao diện web → mọi bản app đều hiện được, không cần plugin. Đã bấm "Viết đánh giá" → thôi hỏi.
+  if (!laApp) return false;
   let moLuc = 0;
   try { moLuc = Number(localStorage.getItem('mm.daMo')) || 0; } catch { /* chế độ riêng tư */ }
   const da = docDaXin();
-  if (!duDieuKien(bayGio, moLuc, store.boDem().van ?? 0, da)) return false;
+  if (da.daBam || !duDieuKien(bayGio, moLuc, store.boDem().van ?? 0, da)) return false;
   const cu = da.ds ?? (da.lan > 0 ? Array<number>(da.lan).fill(da.luc) : []);
   const moi: DaXin = { lan: da.lan + 1, luc: bayGio, ds: [...cu.filter((t) => bayGio - t < DK.cuaSoNgay * NGAY), bayGio] };
   try { localStorage.setItem(KHOA, JSON.stringify(moi)); } catch { /* chế độ riêng tư */ }
-  suKien('xin_danh_gia', { lan: moi.lan, ly_do: ly });
-  try {
-    const { InAppReview } = await import('@capacitor-community/in-app-review');
-    await InAppReview.requestReview();
-    return true;
-  } catch { return false; }
+  hopDanhGia.value = { ly, lan: moi.lan, thu: false };
+  return true;
 }
+
+/*
+ * HỘP LỜI NHẮN XIN ĐÁNH GIÁ (02.12.2026, mockup duyệt https://claude.ai/artifact/SrA1W3FyqwodRP3mhSFhCN + lời đã sửa trong
+ * https://claude.ai/artifact/6VNuw2oUsgmdF6Ueued3MK): thay hộp của hệ điều hành bằng tấm của app → ĐẾM ĐƯỢC người chơi có bấm không
+ * (`xin_danh_gia` = hiện · `xin_danh_gia_bam` · `xin_danh_gia_sau`). "Viết đánh giá" mở thẳng trang viết đánh giá trên store.
+ * KHÔNG hỏi "có thích không" trước, KHÔNG xin riêng 5 sao/đánh giá tốt, KHÔNG tặng quà — luật Apple + Google.
+ * Rủi ro: Apple từng nhắc app tự vẽ hộp xin đánh giá — bị nhắc thì iOS quay về hộp hệ thống (`thuHopDanhGia`), giữ tấm cho Android.
+ */
+export const hopDanhGia = ref<{ ly: KhoanhKhac | 'debug'; lan: number; thu: boolean } | null>(null);
+export const LINK_VIET_DANH_GIA = nenApp === 'ios' ? `${STORE_APP.ios.url}?action=write-review` : STORE_APP.android.url;
+/** Bấm "Viết đánh giá": ghi sổ để không bao giờ hỏi lại (trừ hộp thử ở Debug). */
+export function ghiDaBamDanhGia(): void {
+  try { localStorage.setItem(KHOA, JSON.stringify({ ...docDaXin(), daBam: true })); } catch { /* bỏ qua */ }
+}
+/** Trang Debug: hiện tấm ngay, không điều kiện, không ăn lượt xin, không gửi thống kê. */
+export function moHopDanhGiaThu(): void { hopDanhGia.value = { ly: 'debug', lan: 0, thu: true }; }
 
 /**
  * THỬ HỘP ĐÁNH GIÁ (01.12.2026, chủ dự án: "tôi muốn test thử hộp đó") — nút "Hộp đánh giá" ở trang debug. Gọi THẲNG hộp của

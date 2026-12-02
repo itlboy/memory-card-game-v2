@@ -16,7 +16,7 @@ const tr = t;
  */
 // dichGoiYTuyChon: lib/goi-y-tuy-chon.ts (dùng chung với OnlineScreen)
 import { BOARD_SIZES, BOT_SPECS, CAMPAIGN_LEVELS, LEVEL_KEYS, OPTION_KEYS, OPTION_LABELS, campaignSpec, levelSpec, optionSummary } from '@mm/engine';
-import { Bot, CalendarCheck, ChartColumn, Check, ChevronLeft, Crown, Flame, Globe, Map, Play, Target, Timer, Users, X } from 'lucide-vue-next';
+import { Bot, CalendarCheck, ChartColumn, Check, ChevronLeft, Crown, Flame, Gift, Globe, Map, Play, Target, Timer, Users, X } from 'lucide-vue-next';
 import { dangDebug } from '@/lib/debug';
 /** Tìm Thẻ hiện trong luồng chơi khi đã mở cho mọi người, hoặc với người đang bật DEBUG (chủ dự án 26.11.2026:
  *  "chỉ có debuger mới chơi được", "ghép vào trong màn chơi luôn" — không chơi riêng ở trang Debug). */
@@ -46,7 +46,7 @@ import { skin } from '@/lib/skin';
 const coKhungApp = typeof document !== 'undefined' && !!document.getElementById('app');
 import type { CardTheme } from '@/lib/themes';
 import { store } from '@/lib/storage';
-import { clock } from '@/lib/format';
+import { clock, num } from '@/lib/format';
 import { chiSoHomNay, hienTriNho, phienTriNho, tienDoCoDiem, vanConThieu } from '@/lib/tri-nho';
 import LevelMap from './LevelMap.vue';
 import LevelMapTim from './LevelMapTim.vue';
@@ -804,18 +804,24 @@ const ICO3D = {
         <!-- THỬ THÁCH HÀNG NGÀY (01.12.2026, mở cho mọi người 1.11.28): ô rộng NGAY DƯỚI ba ô chơi; thanh vạch = số cửa đã qua -->
         <!-- TRANG CHỦ GỌN (01.12.2026, mockup duyệt https://claude.ai/artifact/WPVw6FMtv11ZmNXbtthEFc — mở cho mọi người 1.11.28): ô vào ĐÚNG chỗ thanh
              lối tắt "Khởi đầu" (ẩn khi có ô này); chấm đỏ = đề mới chưa chơi, chờ lượt thì đếm ngược ngay trên ô, xong thì nhạt đi. -->
-        <button v-if="thuThach" class="o-tt thach" :class="{ 'o-tt-xong': thuThach.loai === 'xong' && !thuThach.nhan }" type="button" @click="sfx.select(); moChucNang('thu_thach_o'); emit('thu-thach')">
+        <!-- NỔI BẬT (02.12.2026, mockup duyệt https://claude.ai/artifact/6VNuw2oUsgmdF6Ueued3MK): chưa xong thì MỜI (viền thở + vệt sáng + icon lắc),
+             chờ lượt thì đồng hồ, có thưởng chờ nhận thì quà nhún + nút "Nhận", xong hẳn thì dịu lại. -->
+        <button
+          v-if="thuThach" class="o-tt thach" type="button"
+          :class="{ 'tt-moi-choi': thuThach.loai === 'choi' && !thuThach.moLuc, 'tt-cho': !!thuThach.moLuc, 'tt-thuong': thuThach.loai === 'xong' && !thuThach.nhan, 'tt-xong': (thuThach.loai === 'xong' && thuThach.nhan) || thuThach.loai === 'het' }" @click="sfx.select(); moChucNang('thu_thach_o'); emit('thu-thach')">
           <i v-if="thuThach.moi" class="o-tt-moi" aria-hidden="true" />
           <!-- LUẬT CỦA NGÀY (01.12.2026, chủ dự án duyệt mockup — artifact VpBA7GrSyguKMH1WHuqn1c): tên luật thay chữ
                "Thử thách hôm nay", icon theo luật, ngọn lửa = chuỗi ngày (chờ lượt thì đồng hồ đếm ngược chiếm chỗ lửa). -->
-          <span v-if="thuThach.loai === 'xong' && !thuThach.nhan" class="o-tt-ic" aria-hidden="true"><Check :size="24" :stroke-width="3" /></span>
+          <span v-if="thuThach.loai === 'xong' && !thuThach.nhan" class="o-tt-ic" aria-hidden="true"><Gift :size="24" :stroke-width="2.6" /></span>
+          <span v-else-if="thuThach.loai === 'xong'" class="o-tt-ic" aria-hidden="true"><Check :size="24" :stroke-width="3" /></span>
           <IconLuat v-else :luat="thuThach.luat" :co="46" vuong />
           <span class="o-tt-chu">
             <b>{{ t('ttn.ngayLuat', { ten: td(`ttn.luat.${thuThach.luat}`) }) }}{{ thuThach.loai === 'xong' && !thuThach.nhan && thuThach.xu > 0 ? ` · +${thuThach.xu}` : '' }}</b>
             <small>{{ thuThach.moi ? t('ttn.luatMoi') : `${t('ttn.ten')} · ${thuThach.loai === 'xong' ? (thuThach.nhan ? t('ttn.oNhan', { h: thuThach.heSo }) : t('ttn.oXong', { n: thuThach.soCua })) : thuThach.loai === 'het' ? t('ttn.oHet') : `${t('ttn.cua', { n: thuThach.cua + 1 })}/${thuThach.soCua}`}` }}</small>
             <span class="o-tt-vach" aria-hidden="true"><i v-for="i in thuThach.soCua" :key="i" :class="{ ok: i <= thuThach.qua, hong: thuThach.loai === 'het' && i === thuThach.cua + 1 }" /></span>
           </span>
-          <span v-if="thuThach.moLuc" class="o-tt-dem"><Timer :size="15" :stroke-width="2.8" aria-hidden="true" />{{ demTT }}</span>
+          <span v-if="thuThach.loai === 'xong' && !thuThach.nhan && thuThach.xu > 0" class="o-tt-nhan">{{ t('ttn.nhan', { n: `+${num(thuThach.xu)}` }) }}</span>
+          <span v-else-if="thuThach.moLuc" class="o-tt-dem"><Timer :size="15" :stroke-width="2.8" aria-hidden="true" />{{ demTT }}</span>
           <span v-else-if="thuThach.chuoi > 0" class="o-tt-lua" :aria-label="t('ttn.chuoi', { n: thuThach.chuoi })"><IconLuat luat="lua" :co="22" />{{ thuThach.chuoi }}</span>
         </button>
 
@@ -1588,6 +1594,23 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 }
 .o-tt-x { flex: none; font: 900 16px var(--font-display); background: #ffc93c; color: #5a3a00; border-radius: 10px; padding: 2px 9px; box-shadow: 0 3px 0 #d99a00; }
 .o-tt-dem { flex: none; display: flex; align-items: center; gap: 4px; font: 900 16px var(--font-display); color: #ef4b5f; font-variant-numeric: tabular-nums; }
-.o-tt-xong { opacity: .75; }
-.o-tt-xong .o-tt-ic { background: #3fbf4a !important; color: #fff !important; box-shadow: 0 3px 0 #278a31 !important; }
+/* NỔI BẬT ô Thử thách (02.12.2026, mockup 6VNuw2oUsgmdF6Ueued3MK) */
+.o-tt { overflow: hidden; }
+.o-tt.tt-moi-choi { animation: tt-tho 2.4s ease-in-out infinite; }
+@keyframes tt-tho { 0%, 100% { outline: 0 solid rgba(239, 75, 95, 0); } 50% { outline: 5px solid rgba(239, 75, 95, .22); } }
+.o-tt.tt-moi-choi::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 60px; inset-inline-start: -80px; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6), transparent); animation: tt-quet 3.2s ease-in-out infinite;
+}
+:root[data-theme='dark'] .o-tt.tt-moi-choi::after { background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .16), transparent); }
+@keyframes tt-quet { 0%, 55% { inset-inline-start: -80px; } 85%, 100% { inset-inline-start: 110%; } }
+.o-tt.tt-moi-choi > :nth-child(2) { animation: tt-lac 3.2s ease-in-out infinite; }
+@keyframes tt-lac { 0%, 70%, 100% { rotate: 0deg; } 75% { rotate: -12deg; } 80% { rotate: 10deg; } 85% { rotate: -6deg; } 90% { rotate: 3deg; } }
+.o-tt.tt-thuong { outline: 3px solid rgba(255, 201, 60, .75); box-shadow: 0 0 18px rgba(255, 201, 60, .45); }
+.o-tt.tt-thuong .o-tt-ic { background: #ffc93c !important; color: #fff !important; box-shadow: 0 3px 0 #d99a00 !important; animation: tt-nhun .9s ease-in-out infinite; }
+@keyframes tt-nhun { 50% { translate: 0 -4px; } }
+.o-tt-nhan { flex: none; font: 900 15px var(--font-display); color: #fff; background: #3fbf4a; border-radius: 12px; padding: 7px 11px; box-shadow: 0 4px 0 #278a31; white-space: nowrap; }
+.o-tt.tt-xong { opacity: .78; }
+.o-tt.tt-xong .o-tt-ic { background: #3fbf4a !important; color: #fff !important; box-shadow: 0 3px 0 #278a31 !important; }
+@media (prefers-reduced-motion: reduce) { .o-tt.tt-moi-choi, .o-tt.tt-moi-choi::after, .o-tt.tt-moi-choi > :nth-child(2), .o-tt.tt-thuong .o-tt-ic { animation: none; } }
 </style>

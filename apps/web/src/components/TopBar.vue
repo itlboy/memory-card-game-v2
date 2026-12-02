@@ -325,6 +325,11 @@ const shown = ref(props.totalScore);
 const gain = ref<{ amount: number; key: number } | null>(null);
 /** "−N" đỏ rơi ra dưới viên xu mỗi lần TIÊU xu (01.12.2026, mockup https://claude.ai/artifact/VSkzBWAD3bqVAtqajnCN6S). */
 const tru = ref<{ amount: number; key: number } | null>(null);
+/* NỔI BẬT (02.12.2026, mockup duyệt https://claude.ai/artifact/6VNuw2oUsgmdF6Ueued3MK; chủ dự án: "xu hơn 1 triệu giờ chẳng thấy gì"):
+   lúc xu đổi, viên xu phóng to + phát sáng và TẠM HIỆN ĐỦ SỐ (1.234.567 — số rút gọn "1,23M" không nhích khi +100), "+N" to,
+   đốm vàng toả; xong thì thu về số rút gọn. */
+const noiBat = ref<'tang' | 'giam' | null>(null);
+let noiBatTimer: ReturnType<typeof setTimeout> | undefined;
 let truTimer: ReturnType<typeof setTimeout> | undefined;
 const bump = ref(0);
 let raf = 0;
@@ -351,6 +356,9 @@ watch(() => props.totalScore, (to, from) => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce || delta === 0) { shown.value = to; return; }
   const dur = delta < 0 ? 760 : Math.min(1200, 380 + Math.abs(delta) * 1.6);
+  noiBat.value = delta > 0 ? 'tang' : 'giam';
+  clearTimeout(noiBatTimer);
+  noiBatTimer = setTimeout(() => { noiBat.value = null; }, dur + 1100);
   const t0 = performance.now();
   const step = (now: number): void => {
     const p = Math.min(1, (now - t0) / dur);
@@ -439,7 +447,7 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
 
     <!-- BẤM ĐƯỢC (19.11.2026): mở Bảng xếp hạng — mockup https://claude.ai/artifact/CYPTEG9edvmDEgEGFuEnzy -->
     <div class="xu-wrap">
-    <button class="total thach" :class="{ pop: bump, len: doiHang && doiHang.kieu !== 'xuong', tru }" :key="bump" type="button"
+    <button class="total thach" :class="{ pop: bump, len: doiHang && doiHang.kieu !== 'xuong', tru, 'noi-an': noiBat }" :key="bump" type="button"
       :title="t('tb.tongDiem', { n: num(totalScore) })"
       :aria-label="t('tb.moBxh', { n: num(totalScore) }) + (account && hangXu ? ` · ${t('tb.hangTuan', { n: num(hangXu) })}` : '')" @click="moBxh">
       <!-- Đồng xu = ĐIỂM, cùng hình với HUD (sao chỉ là đánh giá Chiến dịch) -->
@@ -451,8 +459,11 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
       <Transition name="gain">
         <i v-if="gain" :key="gain.key" class="gain" aria-hidden="true">+{{ num(gain.amount) }}</i>
       </Transition>
+      <span v-if="gain" :key="`tia${gain.key}`" class="tia-xu" aria-hidden="true"><i v-for="k in 8" :key="k" :style="{ '--g': `${k * 45}deg` }" /></span>
       <i v-if="tru" :key="`tru${tru.key}`" class="tru-n" aria-hidden="true">−{{ num(tru.amount) }}</i>
     </button>
+    <!-- Lớp NỔI hiện đủ số khi xu đổi — viên gốc giữ nguyên cỡ nên tên app / viên danh hiệu không bị xô (02.12.2026) -->
+    <span v-if="noiBat" class="xu-day" :class="noiBat" aria-hidden="true"><DongXu :size="18" /><b>{{ num(shown) }}</b></span>
     <!-- GIỜ VÀNG (28.11.2026, lib/gio-vang.ts): nhãn vàng dưới viên xu — "20:00" trong 3 tiếng trước, "×2 xu" trong 20:00–21:00 giờ máy
          (MỌI ván được ×2 xu, nên nhãn nằm ở XU chứ không ở ô Chơi online). Chữ đầy đủ ở aria-label. -->
     <span
@@ -678,6 +689,17 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
         </Transition>
       </div>
     </div>
+    <!-- DẢI BÁO ĐỔI HẠNG (02.12.2026, mockup 6VNuw2oUsgmdF6Ueued3MK): trượt xuống dưới thanh trên cùng cùng lúc chip diễn -->
+    <Transition name="dai-hang">
+      <div v-if="doiHang && doiHang.kieu !== 'moi' && hangXu" :key="doiHang.key" class="dai-hang" :class="doiHang.kieu" role="status">
+        <span class="dh-cup" aria-hidden="true"><Trophy :size="22" :stroke-width="2.4" /></span>
+        <span class="dh-chu">
+          <b>{{ t(doiHang.kieu === 'len' ? 'tb.dhLen' : 'tb.dhXuong', { n: num(hangXu) }) }}</b>
+          <small>{{ t(doiHang.kieu === 'len' ? 'tb.dhLenPhu' : 'tb.dhXuongPhu') }}</small>
+        </span>
+        <span v-if="doiHang.n" class="dh-mui" aria-hidden="true">{{ doiHang.kieu === 'len' ? '▲' : '▼' }}{{ num(doiHang.n) }}</span>
+      </div>
+    </Transition>
   </header>
   <!-- BẢNG CHỌN NGÔN NGỮ (17.10.2026, chủ dự án: <select> gốc mở danh sách hệ điều hành "dài quá";
        bản đổi ruột menu thì "ẩn menu dưới không hợp lý" + ô hẹp vỡ chữ). Hộp RIÊNG nổi giữa cột,
@@ -795,6 +817,41 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
   font-size: var(--text-md); color: inherit;
 }
 .total .dong-xu { flex-shrink: 0; }
+/* NỔI BẬT khi xu đổi (02.12.2026): phóng to + viền sáng vàng (giảm: đỏ); đốm vàng toả khi tăng */
+.total { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), box-shadow .25s; }
+.total.noi-an > b, .total.noi-an > .dong-xu { visibility: hidden; }
+.xu-day {
+  position: absolute; left: 50%; top: 50%; z-index: 5; pointer-events: none; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px 5px 8px; border-radius: var(--r-full);
+  background: var(--panel-solid); color: var(--fg); font: 800 var(--text-md) var(--font-display); font-variant-numeric: tabular-nums;
+  box-shadow: var(--elev-1), 0 0 0 3px rgba(255, 201, 60, .7), 0 0 22px rgba(255, 201, 60, .65);
+  transform: translate(-50%, -50%) scale(1.18); animation: xu-day-mo .3s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+.xu-day.giam { color: #ef4b5f; box-shadow: var(--elev-1), 0 0 0 3px rgba(239, 75, 95, .55), 0 0 16px rgba(239, 75, 95, .45); }
+@keyframes xu-day-mo { from { transform: translate(-50%, -50%) scale(.85); opacity: 0; } }
+.tia-xu { position: absolute; left: 18px; top: 50%; pointer-events: none; }
+.tia-xu i { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #ffc93c; box-shadow: 0 0 6px #ffd970;
+  animation: tia-xu .7s ease-out forwards; }
+@keyframes tia-xu { from { transform: rotate(var(--g)) translateX(0) scale(1); opacity: 1; } to { transform: rotate(var(--g)) translateX(40px) scale(.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .xu-day { animation: none; } .tia-xu { display: none; } }
+/* DẢI BÁO ĐỔI HẠNG */
+.dai-hang {
+  position: absolute; top: calc(100% + 6px); inset-inline: 12px; z-index: 6; display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 16px; background: var(--panel-solid); color: var(--fg);
+  box-shadow: var(--elev-1), 0 10px 24px rgba(0, 0, 0, .2); pointer-events: none;
+}
+.dh-cup { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; color: #fff;
+  background: #ffc93c; box-shadow: 0 3px 0 #d99a00; }
+.dai-hang.xuong .dh-cup { background: #9aa6c6; box-shadow: 0 3px 0 #6f7a99; }
+.dh-chu { display: flex; flex-direction: column; min-width: 0; }
+.dh-chu b { font: 900 16px/1.15 var(--font-display); }
+.dh-chu small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.dh-mui { margin-inline-start: auto; font: 900 18px var(--font-display); color: #3fbf4a; }
+.dai-hang.xuong .dh-mui { color: #ef4b5f; }
+.dai-hang-enter-active { transition: transform .45s cubic-bezier(.3, 1.5, .5, 1), opacity .3s; }
+.dai-hang-leave-active { transition: transform .3s ease, opacity .3s; }
+.dai-hang-enter-from, .dai-hang-leave-to { transform: translateY(-30px); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .dai-hang-enter-active, .dai-hang-leave-active { transition: opacity .2s; } .dai-hang-enter-from, .dai-hang-leave-to { transform: none; } }
 /* Điểm vừa tăng: viên nảy một nhịp */
 .total.pop { animation: total-pop .3s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes total-pop { 45% { transform: scale(1.12); } }
@@ -803,9 +860,9 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
 .gain {
   position: absolute; left: 50%; top: calc(100% + 2px);
   transform: translateX(-50%);
-  font-style: normal; font-family: var(--font-display); font-weight: 800;
-  font-size: var(--text-md); color: #f0a500;
-  text-shadow: 0 2px 8px rgba(240, 165, 0, .55);
+  font-style: normal; font-family: var(--font-display); font-weight: 900;
+  font-size: 26px; color: #ffc93c; white-space: nowrap; z-index: 3;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, .28), 0 0 14px rgba(255, 200, 60, .6);
   pointer-events: none;
 }
 .gain-enter-active { animation: gain-fly 1.5s ease-out forwards; }

@@ -29,7 +29,7 @@ import { datPingSo, pingSo } from '@/lib/ping-so';
 import { chanDoanGa } from '@/lib/phan-tich';
 import { BO_EMOJI, boEmojiHien, boEmojiThu, boEmojiVeMacDinh, datBoEmojiThu, type BoEmoji } from '@/lib/emoji';
 import { BIEN_THE, TEN_BIEN_THE, type BienThe, type LoaiKetCuc } from '@/lib/ketcuc-fx';
-import { thuHopDanhGia } from '@/lib/xin-danh-gia';
+import { moHopDanhGiaThu, thuHopDanhGia } from '@/lib/xin-danh-gia';
 
 /** Khu "Xem thử cảnh kết ván": duyệt từng cảnh mà không phải chơi tới cuối. */
 export interface XemFx { loai: LoaiKetCuc; bienThe?: BienThe; kyLuc?: boolean }
@@ -148,7 +148,9 @@ function veMacDinh(): void {
       <button class="thach th-nho th-tim" type="button" @click="emit('so-tri-nho')"><Brain :size="18" :stroke-width="2.4" aria-hidden="true" /><span>{{ t('tn.ten') }}</span></button>
       <!-- BẢNG PREMIUM (25.11.2026) — chỉ có cửa vào ở đây cho tới khi bán thật -->
       <button class="thach th-nho th-cam" type="button" @click="emit('premium')"><Crown :size="18" :stroke-width="2.4" aria-hidden="true" /><span>{{ t('tp.premium') }}</span></button>
-      <button class="thach th-nho th-do dbg-hop" type="button" @click="thuHop"><Star :size="18" :stroke-width="2.4" aria-hidden="true" /><span>{{ t('dbg.hopDanhGia') }}</span></button>
+      <!-- Hộp lời nhắn mới (02.12.2026) — mở ngay, không điều kiện, không ăn lượt, không gửi thống kê -->
+      <button class="thach th-nho th-do dbg-hop" type="button" @click="moHopDanhGiaThu()"><Star :size="18" :stroke-width="2.4" aria-hidden="true" /><span>{{ t('dbg.hopDanhGia') }}</span></button>
+      <button class="thach th-nho dbg-hop-ht" type="button" @click="thuHop"><Star :size="18" :stroke-width="2.4" aria-hidden="true" /><span>{{ t('dbg.hopHeThong') }}</span></button>
       <!-- Xoá lượt thử thách hôm nay để chơi lại từ cửa 1 (bậc chốt lại theo Chỉ số / điểm giả hiện tại) -->
       <button class="thach th-nho th-xanh" type="button" @click="emit('lai-thu-thach')"><RotateCcw :size="18" :stroke-width="2.4" aria-hidden="true" /><span>{{ t('dbg.laiThuThach') }}</span></button>
     </div>
