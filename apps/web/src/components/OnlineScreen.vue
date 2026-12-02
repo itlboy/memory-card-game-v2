@@ -7,7 +7,7 @@ import DauPremium from './DauPremium.vue';
 import {
   BOARD_SIZES, CAMPAIGN_LEVELS, DEFAULT_ROOM_CONFIG, OPTION_KEYS, OPTION_LABELS, ROOM_LIMITS, levelSpec, optionSummary
 } from '@mm/engine';
-import { Bell, BellRing, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings2, Swords, Target, Timer, Users, WifiOff, X } from 'lucide-vue-next';
+import { Bell, BellRing, Bot, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings2, Swords, Target, Timer, Users, WifiOff, X } from 'lucide-vue-next';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useBackCloser } from '@/composables/useBackGuard';
 import { batChuong, coChuong, dangBat, tatChuong } from '@/lib/thong-bao';
@@ -1234,7 +1234,7 @@ function openCfgWizard(): void {
 
       <!-- NHIỆM VỤ ONLINE 3 VÁN (lib/nhiem-vu-online) — một dòng; đủ 3 ván thì nút Nhận ngay tại chỗ -->
       <div class="nv-dong" :class="{ xong: nvOnline.daNhan }">
-        <span class="nv-ic" aria-hidden="true"><Check v-if="nvOnline.daNhan" :size="17" :stroke-width="3" /><Target v-else :size="17" :stroke-width="2.6" /></span>
+        <span class="nv-ic" aria-hidden="true"><Check v-if="nvOnline.daNhan" :size="14" :stroke-width="3" /><Target v-else :size="14" :stroke-width="2.6" /></span>
         <span class="nv-chu">
           <template v-if="nvOnline.daNhan">{{ t('nv.daXong') }}</template>
           <!-- Tiến độ đọc bằng 3 vạch bên phải (chữ "· 1/3" làm chật dòng ở máy hẹp) — số vẫn có cho trình đọc màn hình -->
@@ -1482,11 +1482,19 @@ function openCfgWizard(): void {
 
     <div class="ds-dau">
       <span>{{ t('on.nguoiChoiN', { n: o.room.value?.players.length ?? 0, max: ROOM_LIMITS.maxPlayers }) }}</span>
+      <!-- NHIỆM VỤ 3 VÁN ở phòng chờ (mockup duyệt EsdTH59uAmwMYHubQAMW4i): ván này có tính không — cần ≥1 người thật khác -->
+      <span v-if="!nvOnline.daNhan && nvOnline.van < SO_VAN_NV" class="nv-chip" :class="{ chua: soNguoiThat < 2 }">
+        <Target :size="13" :stroke-width="2.8" aria-hidden="true" />{{ soNguoiThat >= 2 ? t('nv.vanNayTinh', { n: nvOnline.van + 1, m: SO_VAN_NV }) : t('nv.canNguoiThat') }}
+      </span>
     </div>
 
-    <!-- Mỗi dòng có ô "Đội N": ai cũng tự đổi đội mình (chủ phòng đổi được cả máy và người khác);
-         cùng số là cùng đội, mỗi người một số là ván thường. -->
-    <ul class="lobby-list">
+    <!--
+      PHÒNG CHỜ DẠNG Ô GHẾ (02.12.2026, mockup duyệt https://claude.ai/artifact/EsdTH59uAmwMYHubQAMW4i): lưới 2 cột, mỗi người một
+      ô — avatar to giữa, tên dưới (tên mình = nút đổi tên, tên máy = chọn mức), chấm sẵn sàng ở góc avatar, vương miện trên đỉnh,
+      ô Đội góc phải, ✕ mời ra góc trái. Ghế trống = ô viền đứt: ô đầu "Mời", ô sau "Thêm máy" (chủ phòng).
+      Mỗi ô có "Đội N": ai cũng tự đổi đội mình (chủ phòng đổi được cả máy và người khác); cùng số là cùng đội.
+    -->
+    <ul class="lobby-list ghe">
       <li
         v-for="p in o.room.value?.players" :key="p.id" :data-chip-for="p.id"
         :class="[{ off: !p.connected, toi: p.id === o.myId.value, may: !!p.may, san: p.ready && p.connected && p.id !== o.room.value?.hostId && !p.may }, doiGhep(p.doiSo) ? `vd-${p.doiSo}` : '']"
@@ -1564,25 +1572,35 @@ function openCfgWizard(): void {
           <Crown v-if="p.id === o.room.value?.hostId" :size="17" class="crown" />
         </span>
       </li>
-      <!-- Ô chỗ trống + Thêm máy (chủ phòng). Trần phòng đọc từ ROOM_LIMITS, đừng ghi cứng. -->
-      <li v-if="conCho > 0" class="empty">
-        <span v-if="dangThach" class="cho-chu dang-thach" role="status">
-          <Swords :size="14" :stroke-width="2.6" aria-hidden="true" /><span class="dt-chu">{{ t('moi.dangMoiTen', { ten: dangThach.ten }) }}</span>
-          <i class="dt-vach" aria-hidden="true"><b :style="{ animationDuration: `${dangThach.han}ms` }" /></i>
-        </span>
-        <span v-else class="cho-chu">{{ t('on.conCho', { n: conCho }) }}</span>
+      <!-- GHẾ TRỐNG: mỗi chỗ một ô. Ô đầu = Mời (mời người online nếu được, không thì mở bảng chia sẻ link); ô sau = Thêm máy (chủ
+           phòng). Phòng chỉ còn 1 chỗ mà là chủ phòng: ô đó có cả hai. Trần phòng đọc từ ROOM_LIMITS, đừng ghi cứng. -->
+      <li v-for="k in conCho" :key="`trong-${k}`" class="empty ghe-trong">
+        <template v-if="k === 1">
+          <span v-if="dangThach" class="cho-chu dang-thach" role="status">
+            <Swords :size="14" :stroke-width="2.6" aria-hidden="true" /><span class="dt-chu">{{ t('moi.dangMoiTen', { ten: dangThach.ten }) }}</span>
+            <i class="dt-vach" aria-hidden="true"><b :style="{ animationDuration: `${dangThach.han}ms` }" /></i>
+          </span>
+          <!-- Mời người đang online (lib/sanh.ts) — số = người đang rảnh có thể mời -->
+          <button
+            v-else-if="coTheMoi && dsMoi !== null" data-phang class="o-ghe moi-online" type="button"
+            @click="sfx.select(); moMoiOnline = true"
+          ><span class="cong"><Plus :size="22" :stroke-width="2.8" /></span><span class="chu">{{ t('moi.nut') }}</span><b v-if="soMoiDuoc" class="so">{{ soMoiDuoc > 9 ? '9+' : soMoiDuoc }}</b></button>
+          <button v-else data-phang class="o-ghe" type="button" @click="sfx.select(); moMoi = true; moChonCK = false">
+            <span class="cong"><Link2 :size="20" :stroke-width="2.6" /></span><span class="chu">{{ t('on.moiBan') }}</span>
+          </button>
+          <button
+            v-if="conCho === 1 && o.isHost.value && o.room.value?.status === 'lobby'" class="them-may thach th-nho th-tim" type="button"
+            @click="sfx.select(); o.themMay()"
+          ><Plus :size="14" :stroke-width="2.8" /> {{ t('on.themMay') }}</button>
+        </template>
         <button
-          v-if="o.isHost.value && o.room.value?.status === 'lobby'" class="them-may thach th-nho th-tim" type="button"
+          v-else-if="o.isHost.value && o.room.value?.status === 'lobby'" data-phang class="o-ghe may" type="button"
           @click="sfx.select(); o.themMay()"
-        ><Plus :size="15" :stroke-width="2.8" /> {{ t('on.themMay') }}</button>
-        <!-- Mời người đang online (lib/sanh.ts) — số = người đang rảnh có thể mời -->
-        <button
-          v-if="coTheMoi && dsMoi !== null" class="them-may moi-online thach th-nho th-xanh" type="button"
-          @click="sfx.select(); moMoiOnline = true"
-        ><i class="song" aria-hidden="true" /><span class="chu">{{ t('moi.nut') }}</span><b v-if="soMoiDuoc" class="so">{{ soMoiDuoc > 9 ? '9+' : soMoiDuoc }}</b></button>
+        ><span class="cong"><Bot :size="22" :stroke-width="2.4" /></span><span class="chu">{{ t('on.themMay') }}</span></button>
+        <span v-else class="cho-chu">{{ t('on.choTrongMot') }}</span>
       </li>
-      <!-- Kín ghế vì MÁY mà mới có mình mình: vẫn mời được — người vào thế chỗ máy -->
-      <li v-else-if="coTheMoi && dsMoi !== null" class="empty">
+      <!-- Kín ghế vì MÁY mà mới có mình mình: vẫn mời được — người vào thế chỗ máy (cả hàng) -->
+      <li v-if="conCho === 0 && coTheMoi && dsMoi !== null" class="empty ca-hang">
         <button
           class="them-may moi-online thach th-nho th-xanh" type="button"
           @click="sfx.select(); moMoiOnline = true"
@@ -1766,7 +1784,7 @@ function openCfgWizard(): void {
 .ss-chu b { font: 800 14px var(--font-display); }
 .ss-chu small { font-size: 11.5px; font-weight: 700; color: var(--muted); }
 .nv-dong { display: flex; align-items: center; gap: 9px; padding: 6px 8px 6px 6px; border-radius: 16px; background: var(--panel-soft); box-shadow: 0 3px 0 var(--line); margin-bottom: 10px; }
-.nv-ic { flex: none; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: #c2410c; box-shadow: 0 2px 0 #8a2d08; }
+.nv-ic { flex: none; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; color: #fff; background: #c2410c; box-shadow: 0 2px 0 #8a2d08; }
 .nv-dong.xong .nv-ic { background: #2e9a38; box-shadow: 0 2px 0 #1f6b27; }
 .nv-chu { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nv-chu b { font-weight: 900; }
@@ -1797,7 +1815,7 @@ function openCfgWizard(): void {
 /* chưa có phòng chờ: khối mời tạo phòng */
 .sanh-trong { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 16px 12px 14px; border-radius: 20px; border: 2.5px dashed var(--line); }
 .st-la { display: flex; gap: 6px; margin-bottom: 6px; }
-.st-la i { width: 30px; height: 40px; border-radius: 8px; background: #2b47b8; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5), 0 3px 0 rgba(0, 0, 0, .2); }
+.st-la i { width: 22px; height: 30px; border-radius: 6px; background: #2b47b8; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5), 0 3px 0 rgba(0, 0, 0, .2); }
 .st-la i:nth-child(2) { transform: translateY(-6px) rotate(-6deg); }
 .st-la i:nth-child(3) { transform: rotate(6deg); }
 .sanh-trong b { font: 900 16px var(--font-display); }
@@ -1806,9 +1824,11 @@ function openCfgWizard(): void {
 .sanh-chuong { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; padding: 10px 12px; font: 800 13px var(--font-body); text-align: start; }
 .sanh-chuong span { flex: 1; }
 .sanh-chuong .sw { flex: none; width: 36px; height: 22px; border-radius: 99px; background: var(--line); position: relative; transition: background .2s; }
-.sanh-chuong .sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+/* Núm chạy bằng `left` (KHÔNG transform): skin Kẹo (keo-thach.css `.sw`) cũng đổi `left` — cộng thêm transform là núm lòi ra
+   ngoài rãnh (chủ dự án chụp 02.12.2026 "nút báo phòng bị lỗi") */
+.sanh-chuong .sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; }
 .sanh-chuong .sw.bat { background: #3fbf4a; }
-.sanh-chuong .sw.bat::after { transform: translateX(14px); }
+.sanh-chuong .sw.bat::after { left: 17px; }
 @media (prefers-reduced-motion: reduce) { .cham-xanh { animation: none; } }
 /* Nhóm ĐANG CHƠI — vào xem (19.11.2026) */
 .xem-head { margin-top: 22px; }
@@ -2300,6 +2320,66 @@ input:focus { outline: none; border-color: var(--accent); }
   background: color-mix(in srgb, #4bb033 13%, var(--panel-soft));
   border-color: color-mix(in srgb, #4bb033 60%, var(--line));
 }
+/* ===== PHÒNG CHỜ DẠNG Ô GHẾ (02.12.2026, mockup duyệt EsdTH59uAmwMYHubQAMW4i) ===== */
+.lobby-list.ghe { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding-top: 9px; }
+.lobby-list.ghe li {
+  position: relative; flex-direction: column; justify-content: center; gap: 3px; min-height: 104px; padding: 12px 6px 9px;
+  border-radius: 20px; text-align: center; box-shadow: 0 3px 0 var(--line);
+}
+.lobby-list.ghe li.vd-1, .lobby-list.ghe li.vd-2, .lobby-list.ghe li.vd-3, .lobby-list.ghe li.vd-4 { border-inline-start-width: 2px; border-top-width: 5px; }
+.lobby-list.ghe li.vd-1 { border-top-color: #ff8a3d; } .lobby-list.ghe li.vd-2 { border-top-color: #3d9bff; }
+.lobby-list.ghe li.vd-3 { border-top-color: #3fbf6b; } .lobby-list.ghe li.vd-4 { border-top-color: #a66bff; }
+.lobby-list.ghe .avatar { width: 52px; height: 52px; font-size: 30px; border-radius: 16px; flex: none; }
+.lobby-list.ghe .ten-cot { flex: none; width: 100%; align-items: center; }
+.lobby-list.ghe .ten-cot > b, .lobby-list.ghe .ten-cot button { max-width: 100%; }
+.lobby-list.ghe .ten-cot > b { font-family: var(--font-display); font-weight: 900; font-size: 15px; }
+/* chấm sẵn sàng ở GÓC avatar (thay cột riêng) */
+.lobby-list.ghe .cot-san { position: absolute; top: 38px; left: calc(50% + 14px); width: 26px; height: 26px; z-index: 1; }
+/* Màn THẤP (≤ 780px): ô gọn lại để hai hàng ghế vừa khung, không bị cắt (luật không-scroll) */
+@media (max-height: 780px) {
+  .lobby-list.ghe { gap: 7px; }
+  .lobby-list.ghe li { min-height: 88px; padding: 9px 5px 6px; gap: 2px; }
+  .lobby-list.ghe .avatar { width: 42px; height: 42px; font-size: 24px; border-radius: 13px; }
+  .lobby-list.ghe .cot-san { top: 30px; left: calc(50% + 11px); width: 22px; height: 22px; }
+  .lobby-list.ghe .ten-cot > b, .lobby-list.ghe .ten-cot button b { font-size: 13.5px; }
+  .lobby-list.ghe .chip-doi { min-height: 20px; font-size: 11px; }
+  .o-ghe .cong { width: 36px; height: 36px; border-radius: 12px; }
+}
+.lobby-list.ghe .cot-san.trong { display: none; }
+/* vương miện chủ phòng trên đỉnh ô; ô đội góc phải; ✕ mời ra góc trái; ping góc dưới */
+.lobby-list.ghe .cho-moi-ra { position: absolute; top: -11px; left: 50%; translate: -50% 0; width: auto; }
+.lobby-list.ghe .crown { position: absolute; top: -11px; left: 50%; translate: -50% 0; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .25)); }
+.lobby-list.ghe .cho-moi-ra .crown { position: static; translate: none; }
+/* ô Đội DƯỚI tên (đặt ở góc thì đè lên avatar — ô chỉ ~170px ở điện thoại) */
+.lobby-list.ghe .chip-doi { position: static; margin-top: 1px; min-height: 24px; padding: 0 10px; font-size: 11.5px; }
+.lobby-list.ghe .nut-moi-ra { position: absolute; top: 6px; left: 6px; }
+.lobby-list.ghe .ping { position: absolute; bottom: 6px; right: 8px; }
+/* đang sửa tên: ô nhập cả bề ngang, hai nút lưu/huỷ dưới */
+/* Đang sửa tên: avatar một hàng, dưới là [ô nhập | ✓ | ✕] CÙNG MỘT HÀNG (xuống hàng thì hai nút rơi ra ngoài ô); ẩn ô đội */
+.lobby-list.ghe li:has(.sua-ten) { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4px; }
+.lobby-list.ghe li:has(.sua-ten) .avatar { margin: 0 calc(50% - 26px); }
+.lobby-list.ghe li:has(.sua-ten) :is(.chip-doi, .cot-san, .cho-moi-ra, .ping) { display: none; }
+.lobby-list.ghe .sua-ten { flex: 1 1 0; min-width: 0; height: 32px; padding: 0 6px; text-align: center; }
+.lobby-list.ghe li:has(.sua-ten) :is(.nut-luu, .nut-huy) { flex: none; width: 30px; height: 32px; min-height: 0; padding: 0; display: grid; place-items: center; }
+/* GHẾ TRỐNG: ô viền đứt, nút to giữa ô */
+.lobby-list.ghe li.ghe-trong { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; box-shadow: none; background: transparent; border-width: 2.5px; }
+.o-ghe { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; color: var(--muted); font: 800 12.5px var(--font-body); cursor: pointer; padding: 4px; max-width: 100%; }
+.o-ghe .cong { width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center; background: var(--panel-soft); box-shadow: 0 3px 0 var(--line); color: var(--fg); }
+.o-ghe.moi-online .cong { background: linear-gradient(#8fd35f, #5fae3a); box-shadow: 0 3px 0 #3f8a24; color: #fff; }
+.o-ghe.may .cong { color: #8a5cf6; }
+.o-ghe .chu { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.o-ghe .so { font-size: 11px; min-width: 18px; padding: 0 6px; border-radius: 999px; background: #3fbf4a; color: #fff; }
+.lobby-list.ghe li.ghe-trong .them-may { min-height: 28px; font-size: 12px; }
+.lobby-list.ghe li.ca-hang { grid-column: 1 / -1; min-height: 0; padding: 8px; display: flex; }
+.lobby-list.ghe li.ca-hang .moi-online { width: 100%; justify-content: center; }
+.lobby-list.ghe .cho-chu.dang-thach { flex-direction: column; text-align: center; }
+/* chip nhiệm vụ ở hàng "Người chơi n/4" */
+.nv-chip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 3px 9px; border-radius: 99px; font: 800 11.5px var(--font-body);
+  color: #b4470b; background: rgba(232, 89, 12, .12); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nv-chip svg { flex: none; }
+.nv-chip.chua { color: var(--muted); background: color-mix(in srgb, var(--fg) 7%, transparent); }
+:root[data-theme='dark'] .nv-chip { color: #ffb27a; background: rgba(232, 89, 12, .2); }
+:root[data-theme='dark'] .nv-chip.chua { color: var(--muted); background: color-mix(in srgb, var(--fg) 8%, transparent); }
 .nut-bat-dau { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
 .nut-bat-dau.cho-nguoi { --nhan-nen: #dde5f2; --nhan-chu: #2d3c66; box-shadow: none; }
 :root[data-skin='keo'] .nut-bat-dau.cho-nguoi {
