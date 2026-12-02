@@ -188,6 +188,29 @@ describe('cập nhật nóng', () => {
     expect(goi.download).not.toHaveBeenCalled();
   });
 
+  it('gói bị dấu hỏng (có thể oan): BẤM Cập nhật bằng tay thì xoá dấu và tải lại, không báo mất mạng mãi (02.12.2026)', async () => {
+    manifest = MOI;
+    goi.list.mockResolvedValue({ bundles: [{ id: 'x', version: 'moi', status: 'error' }] });
+    const m = await import('@/lib/ota');
+    m.huyApKhiRanh(true);
+    const kq = await m.kiemTraThuCong();
+    expect(goi.delete).toHaveBeenCalledWith({ id: 'x' });
+    expect(goi.download).toHaveBeenCalled();
+    expect(kq).not.toBe('matMang');
+  });
+
+  it('báo sẵn sàng có thử lại: plugin nạp ra rỗng / lỗi lần đầu vẫn gọi được notifyAppReady', async () => {
+    goi.notifyAppReady.mockRejectedValueOnce(new Error('plugin null'));
+    const { baoSanSang } = await import('@/lib/ota');
+    vi.useFakeTimers();
+    try {
+      const p = baoSanSang();
+      await vi.advanceTimersByTimeAsync(3000);
+      await p;
+    } finally { vi.useRealTimers(); }
+    expect(goi.notifyAppReady.mock.calls.length).toBeGreaterThanOrEqual(2);
+  });
+
   it('đã tải sẵn từ lần trước: dùng lại, không tải lần nữa', async () => {
     manifest = MOI;
     goi.list.mockResolvedValue({ bundles: [{ id: 'cu', version: 'moi', status: 'success' }] });
@@ -247,7 +270,7 @@ describe('cập nhật nóng', () => {
 
   it('main.ts LUÔN gọi kiemOta lúc khởi động (không điều kiện, không chờ màn nào)', () => {
     const main = readFileSync(resolve(process.cwd(), 'src/main.ts'), 'utf8');
-    expect(main).toMatch(/^void import\('\.\/lib\/ota'\)\.then\(\(m\) => m\.kiemOta\(\)\);$/m);
+    expect(main).toMatch(/^void import\('\.\/lib\/ota'\)\.then\(\(m\) => \{ void m\.baoSanSang\(\); return m\.kiemOta\(\); \}\);$/m);
   });
 
   it('MÃ GÓI theo COMMIT, một hàm chung cho vite.config (app) và dong-goi-ota (manifest) — 18.10.2026', { timeout: 20000 }, async () => {

@@ -102,7 +102,7 @@ ganLinkMoi();
 // Chuông "báo tôi khi có phòng mới" (lib/thong-bao.ts) — chỉ app có plugin + server bật
 if (laApp) void import('./lib/thong-bao').then((m) => m.khoiDongThongBao());
 // Cập nhật nóng: báo gói chạy được NGAY (không thì plugin quay về gói trước), rồi kiểm bản mới
-void import('./lib/ota').then((m) => m.kiemOta());
+void import('./lib/ota').then((m) => { void m.baoSanSang(); return m.kiemOta(); });
 // Gói cài bằng zip OTA thiếu ảnh emoji 512 (zip phải < 25MiB) → dùng 256 (lib/emoji.ts)
 if (laApp) void import('./lib/emoji').then((m) => m.kiemCo512());
 

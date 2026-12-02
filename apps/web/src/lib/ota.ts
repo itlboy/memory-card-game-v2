@@ -469,6 +469,33 @@ function baoOta(v: typeof trangThaiOta.value): void {
   else if (v.buoc === 'cuQua' && !daBaoCuQua) { daBaoCuQua = true; suKien('cap_nhat_ota', { ket_qua: 'cu_qua', tu: __OTA_ID__, den: v.id }); }
 }
 
+/**
+ * NẠP PLUGIN CÓ THỬ LẠI (02.12.2026). Máy chủ dự án, áp 1.11.45 ngay trong app: WebView khởi động HAI LẦN cách 0,1 giây, lần
+ * sau `await import('@capgo/capacitor-updater')` trả về null ("Cannot destructure property 'CapacitorUpdater' from null") →
+ * `notifyAppReady` không chạy → hết 10 giây plugin coi gói mới là HỎNG, lùi 1.11.44 rồi về gói cài sẵn ("ra giao diện mới rồi
+ * nháy về giao diện cũ"), gói bị dấu 'error' nên nút Cập nhật báo mất mạng mãi. Tắt mở lại thì chạy — gói không hỏng.
+ */
+async function napUpdater(): Promise<typeof import('@capgo/capacitor-updater')['CapacitorUpdater']> {
+  let loi: unknown;
+  for (let i = 0; i < 6; i++) {
+    try {
+      const m = await import('@capgo/capacitor-updater');
+      if (m?.CapacitorUpdater) return m.CapacitorUpdater;
+      loi = new Error('plugin null');
+    } catch (e) { loi = e; }
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  throw loi;
+}
+/** Báo plugin "gói này chạy được" SỚM NHẤT, độc lập với `kiemOta` (lỗi gì ở đó cũng không kéo theo lùi gói oan). */
+export async function baoSanSang(): Promise<void> {
+  if (!laApp || TAT_OTA_SOM) return;
+  for (let i = 0; i < 4; i++) {
+    try { await (await napUpdater()).notifyAppReady(); return; } catch { await new Promise((r) => setTimeout(r, 1000)); }
+  }
+}
+const TAT_OTA_SOM = import.meta.env.VITE_TAT_OTA === '1';
+
 let dangKiem = false;
 /** Bản THỬ dựng từ nhánh (workflow mobile.yml `ban_thu`): không cập nhật nóng — giữ nguyên code đang thử. */
 const TAT_OTA = import.meta.env.VITE_TAT_OTA === '1';
@@ -485,7 +512,7 @@ export async function kiemOta(): Promise<void> {
   const dat = (v: typeof trangThaiOta.value): void => { trangThaiOta.value = v; baoOta(v); };
   dat({ buoc: 'kiem' });
   try {
-    const { CapacitorUpdater } = await import('@capgo/capacitor-updater');
+    const CapacitorUpdater = await napUpdater();
     void CapacitorUpdater.notifyAppReady();
     const { CapacitorHttp } = await import('@capacitor/core');
     const r = await CapacitorHttp.get({ url: `${SITE_URL}/ota/manifest.json?t=${Date.now()}`, headers: { 'Cache-Control': 'no-cache' } });
@@ -498,7 +525,10 @@ export async function kiemOta(): Promise<void> {
     const { App } = await import('@capacitor/app');
     if (soSanhBan((await App.getInfo()).version, m.minNative) < 0) { dat({ buoc: 'cuQua', id: m.id, ban: m.minNative }); return; }
     const { bundles } = await CapacitorUpdater.list();
-    if (bundles.some((b) => b.version === m.id && b.status === 'error')) { dat({ buoc: 'loi', id: m.id, loi: 'bundle error' }); return; }
+    const hongCu = bundles.find((b) => b.version === m.id && b.status === 'error');
+    // Bấm Cập nhật bằng tay: xoá dấu 'error' rồi tải lại — gói có thể bị dấu oan (xem `napUpdater`); tự động thì vẫn không tải lại
+    if (hongCu && epBuoc) await CapacitorUpdater.delete({ id: hongCu.id }).catch(() => undefined);
+    else if (hongCu) { dat({ buoc: 'loi', id: m.id, loi: 'bundle error' }); return; }
     const co = bundles.find((b) => b.version === m.id && b.status === 'success');
     let goi = co;
     if (!goi) {
