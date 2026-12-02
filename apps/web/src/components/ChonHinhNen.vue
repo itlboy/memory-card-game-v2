@@ -73,14 +73,16 @@ function chonNgauNhien(): void {
 }
 .hn {
   --vang: #f0b429; --ke: #e3e7f5;
-  width: min(410px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  width: min(410px, 100%); max-height: 100%; overflow: hidden; display: flex; flex-direction: column; gap: 12px;
   padding: 16px; background: var(--panel-solid, #fff); border-radius: 28px;
 }
 :global([data-theme='dark'] .hn) { --ke: #343c80; }
 .hn > * { flex-shrink: 0; }
 .hn header { display: flex; align-items: center; justify-content: space-between; }
 .hn h2 { margin: 0; font-size: var(--text-xl); }
-.hn-lon { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+/* CHỈ LƯỚI ẢNH CUỘN (chủ dự án 02.12.2026: "settings theme bị scroll" — cả bảng cuộn làm tiêu đề + nút đóng trôi mất):
+   tiêu đề, dòng Ngẫu nhiên, ghi chú đứng yên. Đệm 3px để viền vàng ô đang chọn không bị cắt. */
+.hn-lon { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -3px; padding: 3px 3px 6px; }
 .o { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 5px 5px 8px; border: 2px solid var(--ke); border-radius: 18px; background: none; color: inherit; cursor: pointer; text-align: center; }
 .o[aria-pressed='true'] { border-color: var(--vang); box-shadow: 0 3px 0 color-mix(in srgb, var(--vang) 55%, transparent); }
 .anh { position: relative; display: block; overflow: hidden; border-radius: 13px; aspect-ratio: 5 / 4; background: linear-gradient(#0a1238, #1c2a70); }

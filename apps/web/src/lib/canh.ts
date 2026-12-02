@@ -23,7 +23,7 @@ export const CANH = ['goc', 'thien-ha', 'anh-dao'] as const;
  * trước"): danh thắng của các nước nhiều người chơi, mỗi cảnh ngày/đêm + 2 mặt lưng. CSS sinh bởi tools/canh-quoc-gia.mjs.
  * CHỈ hiện ở bảng chọn khi bật debug; ngẫu nhiên không bốc trúng.
  */
-export const CANH_QG = ['qg-us', 'qg-vn', 'qg-br', 'qg-tr'] as const;
+export const CANH_QG = ['qg-us', 'qg-vn', 'qg-br', 'qg-tr', 'qg-cn', 'qg-mx'] as const;
 export const CANH_TAT_CA = [...CANH, ...CANH_QG] as const;
 /** Bộ icon bay riêng của cảnh trọn bộ — cảnh khác dùng bộ mặc định của IconBay. */
 export const ICON_CANH: Partial<Record<string, string[]>> = {

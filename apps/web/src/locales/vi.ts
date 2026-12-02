@@ -1540,6 +1540,8 @@ const vi = {
   'pm.nen.qg-vn': "Việt Nam · Vịnh Hạ Long",
   'pm.nen.qg-br': "Brazil · Núi Sugarloaf",
   'pm.nen.qg-tr': "Thổ Nhĩ Kỳ · Cappadocia",
+  'pm.nen.qg-cn': "Trung Quốc · Vạn Lý Trường Thành",
+  'pm.nen.qg-mx': "Mexico · Guanajuato",
 };
 
 export default vi;

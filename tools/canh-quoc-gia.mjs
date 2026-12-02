@@ -80,6 +80,56 @@ export const CANH = {
       'tr-kk': { nen: ['#e9473f', '#9a1f1a'], ve: '<path d="M20 44 A30 32 0 1 1 80 44 Q70 62 60 70 H40 Q30 62 20 44Z" fill="#fff"/><path d="M50 12 V70" stroke="#9a1f1a" stroke-width="5" opacity=".3"/><rect x="40" y="76" width="20" height="13" rx="3" fill="#fff"/>' },
       'tr-den': { nen: ['#2c6fd0', '#173a86'], ve: '<path d="M50 8 V18" stroke="#fff" stroke-width="3"/><path d="M30 30 Q50 14 70 30 L76 58 Q50 76 24 58Z" fill="#fff"/><g fill="#173a86"><circle cx="40" cy="44" r="4"/><circle cx="50" cy="38" r="4"/><circle cx="60" cy="44" r="4"/><circle cx="50" cy="54" r="4"/></g><path d="M40 70 H60 L54 84 H46Z" fill="#fff"/>' }
     }
+  },
+  /* TRUNG QUỐC · VẠN LÝ TRƯỜNG THÀNH (chủ dự án đề xuất 02.12.2026): tường thành uốn theo sống núi + ba tháp canh. Công trình
+     quân sự cổ, không tôn giáo, không tranh chấp. Đêm: cửa tháp sáng đèn. */
+  cn: {
+    ngay: { troi: ['#8fd3f4', '#c6ebf7', '#f1fbf4'], nui: ['#a9cfa4', '#6fa86a', '#4f8a4f'], tuong: '#c9a36b', bong: '#9c7a48', mt: '#fff6c8', day: '#4f8a4f', bg: '#a6dcf3', lung: ['#d6453a', '#8f1f18'] },
+    dem: { troi: ['#0a1432', '#1b2d5e', '#34507a'], nui: ['#2a3f4c', '#1d3138', '#14252a'], tuong: '#6a5a48', bong: '#4a3e32', mt: '#f3efd6', day: '#14252a', bg: '#122650', lung: ['#a8302a', '#5a1210'] },
+    ve: (p, dem) => {
+      const thap = [[58, 342], [150, 312], [244, 292]];
+      return `${troi(p)}${dem ? sao(40, 41) + may(80, 110, 18, true) : may(70, 108, 20) + may(150, 66, 12)}
+      <path d="M0 300 L40 252 L84 284 L136 226 L186 270 L232 238 L300 282 V420 H0Z" fill="${p.nui[0]}"/>
+      <path d="M0 384 C60 334 100 300 150 320 C200 340 236 292 300 302 V600 H0Z" fill="${p.nui[1]}"/>
+      <path d="M0 376 C60 326 100 292 150 312 C200 332 236 284 300 294" stroke="${p.bong}" stroke-width="11" fill="none"/>
+      <path d="M0 372 C60 322 100 288 150 308 C200 328 236 280 300 290" stroke="${p.tuong}" stroke-width="8" fill="none"/>
+      <path d="M0 366 C60 316 100 282 150 302 C200 322 236 274 300 284" stroke="${p.tuong}" stroke-width="4" stroke-dasharray="4 4" fill="none"/>
+      ${thap.map(([x, y]) => `<g transform="translate(${x} ${y})"><rect x="-11" y="-26" width="22" height="30" fill="${p.tuong}"/><rect x="4" y="-26" width="7" height="30" fill="${p.bong}" opacity=".3"/><g fill="${p.tuong}"><rect x="-12" y="-32" width="5" height="6"/><rect x="-3" y="-32" width="6" height="6"/><rect x="7" y="-32" width="5" height="6"/></g><path d="M-4 4 V-6 A4 4 0 0 1 4 -6 V4Z" fill="${dem ? '#ffcf6a' : p.bong}"/><rect x="-7" y="-20" width="4" height="5" rx="1" fill="${dem ? '#ffcf6a' : p.bong}"/><rect x="3" y="-20" width="4" height="5" rx="1" fill="${dem ? '#ffcf6a' : p.bong}"/></g>`).join('')}
+      <path d="M0 470 C90 430 200 462 300 440 V600 H0Z" fill="${p.nui[2]}"/>`;
+    },
+    lung: {
+      'cn-thanh': { nen: ['#d6453a', '#8f1f18'], ve: '<g fill="#fff"><rect x="22" y="34" width="56" height="50" rx="3"/><rect x="20" y="22" width="11" height="12"/><rect x="44.5" y="22" width="11" height="12"/><rect x="69" y="22" width="11" height="12"/></g><path d="M42 84 V64 A8 8 0 0 1 58 64 V84Z" fill="#8f1f18"/>' },
+      'cn-den': { nen: ['#e8a33a', '#a8621a'], ve: '<path d="M50 6 V16" stroke="#fff" stroke-width="3"/><rect x="38" y="16" width="24" height="7" rx="2" fill="#fff"/><ellipse cx="50" cy="48" rx="30" ry="26" fill="#fff"/><rect x="38" y="72" width="24" height="7" rx="2" fill="#fff"/><path d="M44 79 V92 M50 79 V94 M56 79 V92" stroke="#fff" stroke-width="2.5"/><path d="M50 24 V72 M36 28 Q26 48 36 68 M64 28 Q74 48 64 68" stroke="#a8621a" stroke-width="2.5" fill="none" opacity=".45"/>' }
+    }
+  },
+  /* MEXICO · GUANAJUATO: đồi phố nhà nhiều màu + dây cờ giấy papel picado. Chỉ nhà ở — không vẽ nhà thờ/vương cung (luật tránh
+     tôn giáo). Dây cờ ở bên TRÁI để không đè mặt trời/trăng (87%). Đêm: cửa sổ sáng đèn. */
+  mx: {
+    ngay: { troi: ['#6cc3f0', '#b4e2f7', '#fff3dc'], doi: '#c9a27a', nha: ['#f6cf6a', '#ef8a66', '#7cc0e4', '#8ad6ac', '#f39cbc', '#f8b486', '#ada2ec'], cua: '#6b4a3a', dat: '#a8794e', mt: '#fff2a6', day: '#a8794e', bg: '#8fd0f2', lung: ['#ee6c9a', '#a8285a'] },
+    dem: { troi: ['#120f3a', '#2a2464', '#4a3c7a'], doi: '#3e3048', nha: ['#8f7a3a', '#8a3a26', '#2f6688', '#3a7a5c', '#8a4a66', '#8f603e', '#4f4a8a'], cua: '#ffcf6a', dat: '#2e2436', mt: '#f3efd6', day: '#2e2436', bg: '#1c1850', lung: ['#a83a6a', '#5a1234'] },
+    ve: (p, dem) => {
+      let nha = '';
+      for (let h = 0; h < 4; h++) {
+        const y0 = 318 + h * 38;
+        for (let i = 0, x = -8 + (h % 2) * 14; x < 300; i++) {
+          const w = 26 + ((h * 7 + i * 5) % 3) * 5, cao = 26 + ((h + i * 3) % 3) * 5, mau = p.nha[(h * 3 + i * 2) % p.nha.length];
+          const y = y0 - cao + Math.round(Math.abs(x + w / 2 - 150) * (h < 1 ? .2 : .06));
+          nha += `<rect x="${x}" y="${y}" width="${w}" height="${cao + 40}" fill="${mau}"/><rect x="${x + w / 2 - 4}" y="${y + 9}" width="8" height="10" rx="4" fill="${p.cua}" opacity="${dem ? ((h + i) % 3 ? 1 : .35) : .45}"/>`;
+          x += w + 1;
+        }
+      }
+      const co = ['#e4572e', '#f2c14e', '#3fa7d6', '#59cd90', '#ee6c9a', '#8a7be0'];
+      return `${troi(p)}${dem ? sao(40, 53) : ''}
+      <path d="M0 322 C70 268 220 258 300 302 V600 H0Z" fill="${p.doi}"/>
+      ${nha}
+      <path d="M-4 150 Q80 196 176 160" stroke="${dem ? '#8a86b8' : '#6b5a4a'}" stroke-width="1.4" fill="none"/>
+      ${Array.from({ length: 8 }, (_, i) => { const t = (i + .5) / 8, x = -4 + 180 * t, y = 150 + 92 * t * (1 - t) * 1.1 - 10 * t; return `<path d="M${x - 9} ${y} H${x + 9} V${y + 16} L${x + 6} ${y + 20} L${x + 3} ${y + 16} L${x} ${y + 20} L${x - 3} ${y + 16} L${x - 6} ${y + 20} L${x - 9} ${y + 16}Z" fill="${co[i % co.length]}" opacity="${dem ? .7 : .95}"/>`; }).join('')}
+      <path d="M0 482 C100 466 200 486 300 470 V600 H0Z" fill="${p.dat}"/>`;
+    },
+    lung: {
+      'mx-co': { nen: ['#ee6c9a', '#a8285a'], ve: '<path d="M18 10 H82 V70 L76 82 L69 70 L62 82 L56 70 L50 82 L44 70 L38 82 L31 70 L24 82 L18 70Z" fill="#fff"/><g fill="#a8285a" opacity=".55"><circle cx="50" cy="36" r="9"/><path d="M30 24 l5 5 -5 5 -5 -5Z M70 24 l5 5 -5 5 -5 -5Z M30 50 l5 5 -5 5 -5 -5Z M70 50 l5 5 -5 5 -5 -5Z"/></g>' },
+      'mx-xr': { nen: ['#3ab04a', '#1d6a2a'], ve: '<g fill="#fff"><rect x="40" y="12" width="20" height="78" rx="10"/><path d="M40 56 H28 A8 8 0 0 1 20 48 V30 A6 6 0 0 1 32 30 V44 H40Z"/><path d="M60 46 H70 A8 8 0 0 0 78 38 V24 A6 6 0 0 0 66 24 V34 H60Z"/></g>' }
+    }
   }
 };
 
