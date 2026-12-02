@@ -17,6 +17,8 @@
  * `nhoTrang()` ngay trước khi áp; lần nạp kế (trong `HAN_NHO_MS`) đặt lại query TRƯỚC khi App đọc URL.
  * Phải nằm ở module này và chạy lúc nạp: `mongMuon` bên dưới chụp URL ngay khi import.
  */
+import { ghiLichSu } from './lich-su';
+
 const NHO_KEY = 'mm.otaTrang';
 const HAN_NHO_MS = 60_000;
 /**
@@ -98,7 +100,7 @@ export function khoiPhucTrang(): void {
     setTimeout(() => { try { localStorage.removeItem(NHO_KEY); } catch { /* bỏ qua */ } }, GIU_DAU_MS);
     if (d.menu === 'menu' || d.menu === 'cd') menuKhoiPhuc = d.menu;
     if (location.search || !q) { ketQuaVeTrang = { ket_qua: 'url_san', trang, giay, lan }; return; }
-    history.replaceState(history.state, '', `${location.pathname}?${q}`);
+    ghiLichSu('replace', history.state, `${location.pathname}?${q}`);
     ketQuaVeTrang = { ket_qua: 'da_dat', trang, giay, lan };
   } catch { ketQuaVeTrang = { ket_qua: 'hong', trang: '', giay: 0, lan: 0 }; }
 }
@@ -112,7 +114,7 @@ function khoiPhucTheoBan(): void {
   if (bay - tc.ap > HAN_NHO_MS || (tc.q && !/^[\w=&%.~-]{1,200}$/.test(tc.q))) { ketQuaVeTrang = { ket_qua: 'qua_han', trang, giay, lan: 1 }; return; }
   if (tc.menu === 'menu' || tc.menu === 'cd') menuKhoiPhuc = tc.menu;
   if (location.search || !tc.q) { ketQuaVeTrang = { ket_qua: 'url_san', trang, giay, lan: 1 }; return; }
-  history.replaceState(history.state, '', `${location.pathname}?${tc.q}`);
+  ghiLichSu('replace', history.state, `${location.pathname}?${tc.q}`);
   ketQuaVeTrang = { ket_qua: 'theo_ban', trang, giay, lan: 1 };
 }
 if (typeof location !== 'undefined') khoiPhucTrang();
@@ -127,7 +129,7 @@ if (typeof location !== 'undefined') ghiTrangCuoi(location.search.replace(/^\?/,
 export function ghiUrl(url: string): void {
   mongMuon = url;
   ghiTrangCuoi(url.split('?')[1] ?? '');
-  history.replaceState(history.state, '', url);
+  ghiLichSu('replace', history.state, url);   // qua cửa có hạn mức (lib/lich-su.ts)
 }
 
 /** Ghi URL từ query rời: `null`/rỗng là URL sạch. */
