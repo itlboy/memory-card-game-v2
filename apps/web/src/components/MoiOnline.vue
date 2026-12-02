@@ -54,7 +54,7 @@ const soTong = computed(() => Math.max(dsTong.value, p.ds.length + dsAn.value));
 /** Còn ai MỜI ĐƯỢC không (không tính mình và người đang chơi online). */
 const coAiMoi = computed(() => dong.value.some((n) => !n.toi && n.tt !== 'phong'));
 
-const LOI: Record<string, string> = { day: 'moi.loi.day', vuaMoi: 'moi.loi.vuaMoi', banMoi: 'moi.loi.banMoi', nhieuQua: 'moi.loi.nhieuQua', tuChoi: 'moi.tuChoi' };
+const LOI: Record<string, string> = { day: 'moi.loi.day', duNguoi: 'moi.loi.day', vuaMoi: 'moi.loi.vuaMoi', banMoi: 'moi.loi.banMoi', nhieuQua: 'moi.loi.nhieuQua', tuChoi: 'moi.tuChoi' };
 async function moi(n: NguoiOnline): Promise<void> {
   if (dangGui.value) return;
   dangGui.value = n.sid;

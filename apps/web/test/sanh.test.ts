@@ -26,7 +26,7 @@ beforeEach(async () => {
   gio = 1_000_000;
   dsCongKhai = []; soLanDoc = 0;
   phong = {
-    '482913': { status: 'lobby', hostToken: 'tok-chu', host: { ten: 'Hổ Con', mat: '🐯' }, nguoi: 2, toiDa: 4, soThe: 12 }
+    '482913': { status: 'lobby', hostToken: 'tok-chu', host: { ten: 'Hổ Con', mat: '🐯' }, nguoi: 2, may: 1, toiDa: 4, soThe: 12 }
   };
   sanh = moSanh({
     xemPhong: (ma) => phong[ma] ?? null, avatars: ['🦊'], now: () => gio,
@@ -130,8 +130,16 @@ describe('server: sanh.ts', () => {
 
   it('phòng đầy / đang chơi / người đã thoát thì không mời được; mỗi phòng tối đa MOI_MOI_PHUT lời mời một phút', async () => {
     const a = await may('A');
-    phong['482913']!.nguoi = 4;
+    // 02.12.2026: chỉ mời khi đúng 1 người thật — 2 người thật trở lên thì chặn; kín ghế vì máy vẫn mời được (người vào thế chỗ máy)
+    phong['482913'] = { ...phong['482913']!, nguoi: 2, may: 0 };
+    expect((await post('/api/sanh/moi', { ...CHU, sid: a.sid })).j.loi).toBe('duNguoi');
+    phong['482913'] = { ...phong['482913']!, nguoi: 4, may: 0 };
+    expect((await post('/api/sanh/moi', { ...CHU, sid: a.sid })).j.loi).toBe('duNguoi');
+    phong['482913'] = { ...phong['482913']!, nguoi: 1, may: 0, toiDa: 1 };
     expect((await post('/api/sanh/moi', { ...CHU, sid: a.sid })).j.loi).toBe('day');
+    phong['482913'] = { ...phong['482913']!, nguoi: 4, may: 3, toiDa: 4 };
+    expect((await post('/api/sanh/moi', { ...CHU, sid: 'khong-co' })).j.loi).toBe('khongCo');   // đã qua chốt phòng đầy
+    phong['482913'] = { ...phong['482913']!, nguoi: 2, may: 1 };
     phong['482913'] = { ...phong['482913']!, nguoi: 2, status: 'playing' };
     expect((await post('/api/sanh/moi', { ...CHU, sid: a.sid })).j.loi).toBe('dangChoi');
     expect((await post('/api/sanh/ds', CHU)).j.ds).toEqual([]);
@@ -293,7 +301,9 @@ describe('client: nối sảnh đúng lúc, giao diện', () => {
   });
   it('phòng chờ: nút mời chỉ cho chủ phòng, phòng đang chờ và còn chỗ', () => {
     const o = doc('components/OnlineScreen.vue');
-    expect(o).toMatch(/coTheMoi = computed\(\(\) => o\.isHost\.value && o\.room\.value\?\.status === 'lobby' && conCho\.value > 0/);
+    // 02.12.2026: chủ phòng, phòng chờ, ĐÚNG 1 người thật, còn ghế hoặc có máy để nhường ghế
+    expect(o).toMatch(/coTheMoi = computed\(\(\) => o\.isHost\.value && o\.room\.value\?\.status === 'lobby'/);
+    expect(o).toMatch(/soNguoiThat\.value === 1 && \(conCho\.value > 0 \|\| coMay\.value\)/);
   });
   it('Cài đặt là trang con TRONG menu (24.11.2026): trang chính giữ Giao diện/Âm thanh/Nhạc + Luật chơi | Cập nhật; Rung, Ngôn ngữ, lời mời ở trang con', () => {
     const tb = doc('components/TopBar.vue');

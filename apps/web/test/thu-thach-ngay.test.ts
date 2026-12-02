@@ -200,8 +200,9 @@ describe('luật của ngày', () => {
       expect(m.gioCua(cua, '2026-12-01', 4, luot)).toBe(cfg.timeLimit);
       expect(m.timCua(cua, '2026-12-01', 4, luot)).toBe(cfg.lives);
       expect(m.xaoCua(cua, '2026-12-01', 4, luot)).toBe(cfg.shuffleCount);
-      // seed KHÔNG đổi theo lượt — cùng bàn, chỉ nới giờ/tim/xáo
-      expect(cfg.seed).toBe(m.seedCua('2026-12-01', cua, 4));
+      // MỖI LƯỢT MỘT BÀN MỚI (02.12.2026): lượt 1 = bàn chung của ngày, lượt sau khác hẳn (không nhớ bàn cũ được)
+      expect(cfg.seed).toBe(m.seedCua('2026-12-01', cua, 4, luot));
+      if (luot > 0) expect(cfg.seed).not.toBe(m.seedCua('2026-12-01', cua, 4, luot - 1));
     }
     expect(m.cauHinhCua(2, '2026-12-01', SYM, 2)).toEqual(m.cauHinhCua(2, '2026-12-01', SYM, 2, 0));
   });

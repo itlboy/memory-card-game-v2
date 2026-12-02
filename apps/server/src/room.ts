@@ -717,6 +717,14 @@ export class RoomDO extends DurableObject<Env> {
       // HOẶC người đó TỰ CHỌN xem (chủ dự án 23.11.2026: "người trong phòng chờ có thể chọn mình là người xem… đang xem thì
       // sang phòng chờ cũng là người xem, trừ khi bấm chuyển sang người chơi"). Trước đây khán giả gặp phòng chờ còn chỗ là
       // app tự nối lại thành NGƯỜI CHƠI — vào xem một ván xong bị kéo vào chơi ván sau. Đổi vai = nối lại (có/không `xem=1`).
+      /* NHƯỜNG GHẾ MÁY (02.12.2026, chủ dự án: "cho phép mời người chơi online khác nếu phòng đó chỉ có họ và toàn bot; có 2
+         người trở lên thì không mời được nữa"): phòng chờ KÍN vì máy mà mới có 1 người thật → người mới thế chỗ máy vào sau
+         cùng thay vì thành khán giả. Có 2 người thật trở lên thì giữ nguyên (đầy là xem). */
+      if (!xemChuDong && this.room.status === 'lobby' && !this.room.thiDau && this.room.players.length >= ROOM_LIMITS.maxPlayers
+        && this.room.players.filter((p) => !p.may).length <= 1) {
+        const may = [...this.room.players].reverse().find((p) => p.may);
+        if (may) this.room.players = this.room.players.filter((p) => p !== may);
+      }
       if (xemChuDong || this.room.status !== 'lobby' || this.room.players.length >= ROOM_LIMITS.maxPlayers) {
         return this.acceptSpectator(goi, bv, name, anh, matHs, mau);
       }

@@ -255,10 +255,10 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
       <EmojiBlast :o="s.chat" />
       <!-- Câu nói nhanh của máy và của mình (01.12.2026, đề xuất 122 kịch bản) — cùng chỗ neo với bong bóng emoji -->
       <LoiNoi :o="s.chat" />
-      <template v-if="!s.summary.value">
-        <EmojiDock :o="s.chat.thanh" />
-        <div class="eb-cho" aria-hidden="true" />
-      </template>
+      <!-- GIỮ THANH CHAT CẢ LÚC XONG VÁN (02.12.2026, chủ dự án: "cuối màn ô chat biến mất làm bàn chơi bị giãn chiều cao,
+           cứ cho ô chat còn nguyên") — như phòng online; hộp kết quả đã chừa chỗ cho thanh (ResultDialog) -->
+      <EmojiDock :o="s.chat.thanh" />
+      <div class="eb-cho" aria-hidden="true" />
     </template>
   </section>
 </template>

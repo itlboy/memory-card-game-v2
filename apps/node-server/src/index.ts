@@ -144,7 +144,7 @@ function xemPhongTaiCho(ma: string): XemPhong | null {
     return {
       status: r.status ?? '', hostToken: chu.token,
       host: { ten: chu.name, mat: chu.avatar ?? '🙂', ...(chu.anh ? { anh: chu.anh } : {}), ...(chu.mau ? { mau: chu.mau } : {}) },
-      nguoi: r.players?.length ?? 0, toiDa: ROOM_LIMITS.maxPlayers, soThe: cap ? cap.pairs * 2 : 0
+      nguoi: r.players?.length ?? 0, may: r.players?.filter((p) => p.may).length ?? 0, toiDa: ROOM_LIMITS.maxPlayers, soThe: cap ? cap.pairs * 2 : 0
     };
 }
 

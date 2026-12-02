@@ -316,7 +316,12 @@ const HOI_DS_MO_MS = 5_000;
 // Biết server có sảnh thì nút hiện NGAY (danh sách rỗng, số người điền sau lượt hỏi đầu) — không chờ mạng
 const dsMoi = ref<NguoiOnline[] | null>(coSanh.value ? [] : null);
 const moMoiOnline = ref(false);
-const coTheMoi = computed(() => o.isHost.value && o.room.value?.status === 'lobby' && conCho.value > 0 && !!o.room.value?.code);
+/* MỜI NGƯỜI ONLINE (02.12.2026, chủ dự án: "cho phép mời người online khác nếu phòng chỉ có họ và toàn bot; có 2 người trở lên
+   thì không mời được nữa"): đúng 1 người thật (chủ phòng) + còn ghế HOẶC có máy để nhường ghế (server cho người vào thế chỗ máy). */
+const soNguoiThat = computed(() => o.room.value?.players.filter((p) => !p.may).length ?? 0);
+const coMay = computed(() => !!o.room.value?.players.some((p) => p.may));
+const coTheMoi = computed(() => o.isHost.value && o.room.value?.status === 'lobby' && !!o.room.value?.code
+  && soNguoiThat.value === 1 && (conCho.value > 0 || coMay.value));
 const soMoiDuoc = computed(() => (dsMoi.value ?? []).filter((n) => !n.tuChoi).length);
 let henDs: ReturnType<typeof setTimeout> | undefined;
 async function taiDsMoi(): Promise<void> {
@@ -335,7 +340,7 @@ onUnmounted(() => clearTimeout(henDs));
  * phòng thường (chủ dự án 22.11.2026: "cứ để phòng công khai, không cần riêng tư"). Ghế trống ghi "Đang mời X…" +
  * vạch 20 giây.
  */
-const LOI_THACH: Record<string, string> = { day: 'moi.loi.day', vuaMoi: 'moi.loi.vuaMoi', banMoi: 'moi.loi.banMoi', nhieuQua: 'moi.loi.nhieuQua', tuChoi: 'moi.tuChoi', banPhong: 'moi.loi.banPhong' };
+const LOI_THACH: Record<string, string> = { day: 'moi.loi.day', duNguoi: 'moi.loi.day', vuaMoi: 'moi.loi.vuaMoi', banMoi: 'moi.loi.banMoi', nhieuQua: 'moi.loi.nhieuQua', tuChoi: 'moi.tuChoi', banPhong: 'moi.loi.banPhong' };
 const dangThach = ref<{ ten: string; han: number } | null>(null);
 let henThach: ReturnType<typeof setTimeout> | undefined;
 watch(() => (o.isHost.value && o.room.value?.status === 'lobby' ? o.room.value.code : ''), async (ma) => {
@@ -1527,6 +1532,13 @@ function openCfgWizard(): void {
         <!-- Mời người đang online (lib/sanh.ts) — số = người đang rảnh có thể mời -->
         <button
           v-if="coTheMoi && dsMoi !== null" class="them-may moi-online thach th-nho th-xanh" type="button"
+          @click="sfx.select(); moMoiOnline = true"
+        ><i class="song" aria-hidden="true" /><span class="chu">{{ t('moi.nut') }}</span><b v-if="soMoiDuoc" class="so">{{ soMoiDuoc > 9 ? '9+' : soMoiDuoc }}</b></button>
+      </li>
+      <!-- Kín ghế vì MÁY mà mới có mình mình: vẫn mời được — người vào thế chỗ máy -->
+      <li v-else-if="coTheMoi && dsMoi !== null" class="empty">
+        <button
+          class="them-may moi-online thach th-nho th-xanh" type="button"
           @click="sfx.select(); moMoiOnline = true"
         ><i class="song" aria-hidden="true" /><span class="chu">{{ t('moi.nut') }}</span><b v-if="soMoiDuoc" class="so">{{ soMoiDuoc > 9 ? '9+' : soMoiDuoc }}</b></button>
       </li>

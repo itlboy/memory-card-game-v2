@@ -91,6 +91,8 @@ export interface XemPhong {
   hostToken: string;
   host: { ten: string; mat: string; anh?: string; mau?: string };
   nguoi: number;
+  /** Số máy trong `nguoi` (thiếu = pod cũ → coi như 0). */
+  may?: number;
   toiDa: number;
   soThe: number;
 }
@@ -407,7 +409,10 @@ export function moSanh(opts: {
           const { ma, p, b } = x;
           const t = now();
           if (p.status !== 'lobby') { json(res, { loi: 'dangChoi' }); return; }
-          if (p.nguoi >= p.toiDa) { json(res, { loi: 'day' }); return; }
+          // Chỉ mời khi phòng có ĐÚNG 1 người thật (chủ phòng); kín ghế vì máy vẫn mời được — người vào thế chỗ máy (room.ts)
+          const may = p.may ?? 0;
+          if (p.nguoi - may >= 2) { json(res, { loi: 'duNguoi' }); return; }
+          if (p.nguoi >= p.toiDa && may === 0) { json(res, { loi: 'day' }); return; }
           const k = ketNoi.get(String(b.sid ?? ''));
           if (!k || !k.nm || k.cu) { json(res, { loi: 'khongCo' }); return; }
           if (k.tt === 'phong') { json(res, { loi: 'banPhong' }); return; }

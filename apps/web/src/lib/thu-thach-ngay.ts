@@ -135,10 +135,14 @@ export interface TrangThaiTT {
 /** Ngày của đề — theo giờ VN, mốc lấy từ giờ máy chủ (lib/gio-may-chu.ts; 01.12.2026, thay cho ngày theo đồng hồ máy). */
 export function ngayDiaPhuong(d: Date): string { return ngayVN(d.getTime()); }
 
-/** Seed bàn của một cửa trong ngày — cùng ngày + cùng bậc ra cùng bàn (FNV-1a 32 bit). */
-export function seedCua(ngay: string, cua: number, bac: number = BAC_CU): number {
+/**
+ * Seed bàn của một cửa trong ngày (FNV-1a 32 bit). Lượt 1 (`luot` 0): cùng ngày + cùng bậc ra cùng bàn — mọi người so cùng đề.
+ * MỖI LƯỢT CHƠI LẠI MỘT BÀN MỚI (02.12.2026, chủ dự án: "chơi lại vẫn giữ thẻ và vị trí y nguyên à? phải thay đổi chứ, không người
+ * chơi nhớ hết") — lượt 2–4 thêm số lượt vào khoá: đổi cả hình lẫn vị trí, vẫn xác định (mở lại app giữa lượt ra đúng bàn đó).
+ */
+export function seedCua(ngay: string, cua: number, bac: number = BAC_CU, luot = 0): number {
   let h = 0x811c9dc5;
-  for (const c of `ttn:${ngay}:${kepBac(bac)}:${cua}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  for (const c of `ttn:${ngay}:${kepBac(bac)}:${cua}${luot > 0 ? `:l${luot}` : ''}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
   return h >>> 0;
 }
 
@@ -250,7 +254,7 @@ export const daNhanThuong = (s: TrangThaiTT): TrangThaiTT => ({ ...s, daNhan: tr
 /**
  * Cấu hình ván của một cửa ở một LƯỢT (0-based): bàn Cổ điển + [tim, giờ, xáo] của bảng thang lượt, rồi LUẬT CỦA NGÀY theo
  * vai cửa (xem `luatCua`). Chạy bằng engine như mọi ván offline — luật nào cũng là tuỳ chọn engine có sẵn.
- * Seed KHÔNG đổi theo lượt: cùng bàn, chỉ nới giờ/tim/xáo.
+ * Mỗi lượt một bàn mới (`seedCua` có lượt) — lượt sau dễ hơn nhờ nới giờ/tim/xáo, KHÔNG nhờ nhớ bàn cũ.
  */
 export function cauHinhCua(cua: number, ngay: string, symbols: readonly string[], bac: number = BAC_CU, luot = 0): GameConfig {
   const c = BANG_BAC[kepBac(bac)]![cua]!;
@@ -258,7 +262,7 @@ export function cauHinhCua(cua: number, ngay: string, symbols: readonly string[]
   const powers = [...new Set(luat.flatMap((l) => THE_LUAT[l] ?? []))];
   const cfg: GameConfig = {
     mode: 'classic', cols: c.cols, rows: c.rows, pairs: c.the / 2, symbols,
-    seed: seedCua(ngay, cua, bac), timeLimit: gioCua(cua, ngay, bac, luot), shuffleCount: xaoCua(cua, ngay, bac, luot),
+    seed: seedCua(ngay, cua, bac, luot), timeLimit: gioCua(cua, ngay, bac, luot), shuffleCount: xaoCua(cua, ngay, bac, luot),
     lives: timCua(cua, ngay, bac, luot), peekMs: luat.includes('xemTruoc') ? XEM_TRUOC[kepBac(bac)]! * 1000 : 0
   };
   if (powers.length) { cfg.powers = powers; cfg.specialRate = luat.includes('mayMan') ? 0.35 : 0.3; }
