@@ -2,7 +2,7 @@
 import { vChamNgoai } from '@/lib/cham-ngoai';
 import { computed, ref, watch } from 'vue';
 import { moChucNang } from '@/lib/phan-tich';
-import { X } from 'lucide-vue-next';
+import { LoaderCircle, X } from 'lucide-vue-next';
 import { CACH_MOI_LAI_MS, dsAn, dsTong, moiNguoi, sidToi, tenKhach, type NguoiOnline } from '@/lib/sanh';
 import { t } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
@@ -21,7 +21,9 @@ import VachCho from './VachCho.vue';
  * (bản đầu cộng `bayGio + daMoi` mỗi nhịp nên số đứng yên tới lượt tải sau).
  */
 /** `taoPhong` (bảng mở từ SẢNH, chưa có phòng — 02.12.2026): bấm Mời không gọi server mà báo `moi-tao` để màn online tạo phòng rồi mời. */
-const p = defineProps<{ ds: NguoiOnline[]; ma: string; token: string; taoPhong?: boolean }>();
+/** `dangTai`: CHƯA có lượt tải danh sách nào về (02.12.2026, chủ dự án: "chưa loading xong mà báo chưa có người chơi nào") →
+ *  hiện vòng tải thay câu "chưa có ai". */
+const p = defineProps<{ ds: NguoiOnline[]; ma: string; token: string; taoPhong?: boolean; dangTai?: boolean }>();
 const emit = defineEmits<{ dong: []; 'tai-lai': []; 'moi-tao': [NguoiOnline] }>();
 
 interface Cho { moiDen: number; het: number }
@@ -84,7 +86,8 @@ async function moi(n: NguoiOnline): Promise<void> {
           <h3>{{ t('moi.dsTieuDe', { n: soTong }) }}</h3>
           <button class="btn mo-x" type="button" :aria-label="t('dhd.dong')" @click="emit('dong')"><X :size="20" /></button>
         </header>
-        <p v-if="!coAiMoi" class="mo-trong">{{ t('moi.trong') }}</p>
+        <p v-if="dangTai && !ds.length" class="mo-trong mo-tai" role="status"><LoaderCircle :size="18" :stroke-width="2.6" class="quay" aria-hidden="true" />{{ t('tk.dangTai') }}</p>
+        <p v-else-if="!coAiMoi" class="mo-trong">{{ t('moi.trong') }}</p>
         <ul v-if="ds.length" class="mo-ds">
           <li v-for="n in dong" :key="n.sid" :class="{ 'khong-moi': n.toi || n.tt === 'phong' }">
             <span class="mo-mat" :class="{ 'co-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><i class="song" aria-hidden="true" /></span>
@@ -136,6 +139,10 @@ async function moi(n: NguoiOnline): Promise<void> {
 .mo-ban { color: var(--muted); font-weight: 700; }
 .mo-tc { min-width: 104px; text-align: center; font: 800 12.5px var(--font-body); color: var(--muted); white-space: nowrap; }
 .mo-trong { margin: 10px 4px; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+.mo-tai { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 64px; }
+.quay { animation: mo-quay .9s linear infinite; }
+@keyframes mo-quay { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .quay { animation-duration: 2.5s; } }
 .mo-chu { margin: 2px 4px 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
 /* Ô màu hồ sơ: vuông bo góc, tô đặc, phẳng — cùng kiểu mọi avatar khác (xem `.vong-mau` ở global.css) */
 .mo-mat.co-mau { border-radius: 10px; background: var(--m); }

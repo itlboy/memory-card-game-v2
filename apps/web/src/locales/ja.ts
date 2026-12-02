@@ -1522,12 +1522,12 @@ const ja: TuDien = {
   'moi.ttMay': "オンラインでCPUと対戦中",
   'qua.tieuDe': "Flip Match からのプレゼント",
   'qua.nhan': "受け取る",
-  'pm.nen.qg-us': "USA · Golden Gate",
-  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
-  'pm.nen.qg-br': "Brazil · Sugarloaf",
-  'pm.nen.qg-tr': "Türkiye · Cappadocia",
-  'pm.nen.qg-cn': "China · Great Wall",
-  'pm.nen.qg-mx': "Mexico · Guanajuato",
+  'pm.nen.qg-us': "アメリカ · ゴールデンゲートブリッジ",
+  'pm.nen.qg-vn': "ベトナム · ハロン湾",
+  'pm.nen.qg-br': "ブラジル · ポン・ジ・アスーカル",
+  'pm.nen.qg-tr': "トルコ · カッパドキア",
+  'pm.nen.qg-cn': "中国 · 万里の長城",
+  'pm.nen.qg-mx': "メキシコ · グアナフアト",
 };
 
 export default ja;

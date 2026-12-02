@@ -1537,12 +1537,12 @@ const ro: TuDien = {
   'moi.ttMay': "Joacă online cu boți",
   'qua.tieuDe': "Un cadou de la Flip Match",
   'qua.nhan': "Primește",
-  'pm.nen.qg-us': "USA · Golden Gate",
-  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
-  'pm.nen.qg-br': "Brazil · Sugarloaf",
-  'pm.nen.qg-tr': "Türkiye · Cappadocia",
-  'pm.nen.qg-cn': "China · Great Wall",
-  'pm.nen.qg-mx': "Mexico · Guanajuato",
+  'pm.nen.qg-us': "SUA · Podul Golden Gate",
+  'pm.nen.qg-vn': "Vietnam · Golful Ha Long",
+  'pm.nen.qg-br': "Brazilia · Muntele Căpățâna de Zahăr",
+  'pm.nen.qg-tr': "Turcia · Cappadocia",
+  'pm.nen.qg-cn': "China · Marele Zid",
+  'pm.nen.qg-mx': "Mexic · Guanajuato",
 };
 
 export default ro;

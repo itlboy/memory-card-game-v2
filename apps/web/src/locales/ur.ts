@@ -1524,12 +1524,12 @@ const ur: TuDien = {
   'moi.ttMay': "آن لائن مشین سے کھیل رہے ہیں",
   'qua.tieuDe': "Flip Match کی طرف سے تحفہ",
   'qua.nhan': "وصول کریں",
-  'pm.nen.qg-us': "USA · Golden Gate",
-  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
-  'pm.nen.qg-br': "Brazil · Sugarloaf",
-  'pm.nen.qg-tr': "Türkiye · Cappadocia",
-  'pm.nen.qg-cn': "China · Great Wall",
-  'pm.nen.qg-mx': "Mexico · Guanajuato",
+  'pm.nen.qg-us': "امریکا · گولڈن گیٹ پل",
+  'pm.nen.qg-vn': "ویتنام · ہا لونگ خلیج",
+  'pm.nen.qg-br': "برازیل · شوگرلوف پہاڑ",
+  'pm.nen.qg-tr': "ترکیہ · کپادوکیہ",
+  'pm.nen.qg-cn': "چین · دیوارِ چین",
+  'pm.nen.qg-mx': "میکسیکو · گواناخواتو",
 };
 
 export default ur;

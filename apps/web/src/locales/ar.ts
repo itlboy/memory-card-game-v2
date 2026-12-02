@@ -1556,12 +1556,12 @@ const ar: TuDien = {
   'moi.ttMay': "يلعب ضد الآلات عبر الإنترنت",
   'qua.tieuDe': "هدية من Flip Match",
   'qua.nhan': "استلام",
-  'pm.nen.qg-us': "USA · Golden Gate",
-  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
-  'pm.nen.qg-br': "Brazil · Sugarloaf",
-  'pm.nen.qg-tr': "Türkiye · Cappadocia",
-  'pm.nen.qg-cn': "China · Great Wall",
-  'pm.nen.qg-mx': "Mexico · Guanajuato",
+  'pm.nen.qg-us': "الولايات المتحدة · جسر البوابة الذهبية",
+  'pm.nen.qg-vn': "فيتنام · خليج ها لونغ",
+  'pm.nen.qg-br': "البرازيل · جبل السكر",
+  'pm.nen.qg-tr': "تركيا · كابادوكيا",
+  'pm.nen.qg-cn': "الصين · سور الصين العظيم",
+  'pm.nen.qg-mx': "المكسيك · غواناخواتو",
 };
 
 export default ar;

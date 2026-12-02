@@ -1542,12 +1542,12 @@ const ru: TuDien = {
   'moi.ttMay': "Играет онлайн с ботами",
   'qua.tieuDe': "Подарок от Flip Match",
   'qua.nhan': "Получить",
-  'pm.nen.qg-us': "USA · Golden Gate",
-  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
-  'pm.nen.qg-br': "Brazil · Sugarloaf",
-  'pm.nen.qg-tr': "Türkiye · Cappadocia",
-  'pm.nen.qg-cn': "China · Great Wall",
-  'pm.nen.qg-mx': "Mexico · Guanajuato",
+  'pm.nen.qg-us': "США · Золотые Ворота",
+  'pm.nen.qg-vn': "Вьетнам · Бухта Халонг",
+  'pm.nen.qg-br': "Бразилия · Сахарная Голова",
+  'pm.nen.qg-tr': "Турция · Каппадокия",
+  'pm.nen.qg-cn': "Китай · Великая стена",
+  'pm.nen.qg-mx': "Мексика · Гуанахуато",
 };
 
 export default ru;

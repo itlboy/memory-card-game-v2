@@ -1524,12 +1524,12 @@ const sv: TuDien = {
   'moi.ttMay': "Spelar mot bottar online",
   'qua.tieuDe': "En gåva från Flip Match",
   'qua.nhan': "Hämta",
-  'pm.nen.qg-us': "USA · Golden Gate",
-  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
-  'pm.nen.qg-br': "Brazil · Sugarloaf",
-  'pm.nen.qg-tr': "Türkiye · Cappadocia",
-  'pm.nen.qg-cn': "China · Great Wall",
-  'pm.nen.qg-mx': "Mexico · Guanajuato",
+  'pm.nen.qg-us': "USA · Golden Gate-bron",
+  'pm.nen.qg-vn': "Vietnam · Ha Long-bukten",
+  'pm.nen.qg-br': "Brasilien · Sockertoppen",
+  'pm.nen.qg-tr': "Turkiet · Kappadokien",
+  'pm.nen.qg-cn': "Kina · Kinesiska muren",
+  'pm.nen.qg-mx': "Mexiko · Guanajuato",
 };
 
 export default sv;

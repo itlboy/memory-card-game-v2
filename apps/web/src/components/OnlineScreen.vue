@@ -349,6 +349,8 @@ const HOI_DS_MO_MS = 5_000;
 // Biết server có sảnh thì nút hiện NGAY (danh sách rỗng, số người điền sau lượt hỏi đầu) — không chờ mạng
 const dsMoi = ref<NguoiOnline[] | null>(coSanh.value ? [] : null);
 const moMoiOnline = ref(false);
+/** Đã có lượt tải danh sách mời nào về chưa — chưa thì bảng mời hiện vòng tải, không báo "chưa có ai". */
+const daTaiDsMoi = ref(false);
 /* MỜI NGƯỜI ONLINE (02.12.2026, chủ dự án: "cho phép mời người online khác nếu phòng chỉ có họ và toàn bot; có 2 người trở lên
    thì không mời được nữa"): đúng 1 người thật (chủ phòng) + còn ghế HOẶC có máy để nhường ghế (server cho người vào thế chỗ máy). */
 const soNguoiThat = computed(() => o.room.value?.players.filter((p) => !p.may).length ?? 0);
@@ -360,7 +362,7 @@ let henDs: ReturnType<typeof setTimeout> | undefined;
 async function taiDsMoi(): Promise<void> {
   clearTimeout(henDs);
   if (!coTheMoi.value) { moMoiOnline.value = false; return; }
-  if (document.visibilityState === 'visible') dsMoi.value = await dsOnline(o.room.value!.code, o.layToken());
+  if (document.visibilityState === 'visible') { dsMoi.value = await dsOnline(o.room.value!.code, o.layToken()); daTaiDsMoi.value = true; }
   if (coTheMoi.value) henDs = setTimeout(() => { void taiDsMoi(); }, moMoiOnline.value ? HOI_DS_MO_MS : HOI_DS_MS);
 }
 watch(coTheMoi, (co) => { if (co) void taiDsMoi(); else { clearTimeout(henDs); moMoiOnline.value = false; } }, { immediate: true });
@@ -424,12 +426,14 @@ function hoiMoiRa(id: string, ten: string, dangKetNoi: boolean): void {
  */
 const moMoiSanh = ref(false);
 const dsMoiSanh = ref<NguoiOnline[] | null>(null);
+const daTaiDsSanh = ref(false);
 let henDsSanh: ReturnType<typeof setTimeout> | undefined;
 async function taiDsSanh(): Promise<void> {
   clearTimeout(henDsSanh);
   if (!moMoiSanh.value) return;
   const ds = await dsSanh();
   if (ds) dsMoiSanh.value = ds;
+  daTaiDsSanh.value = true;
   if (moMoiSanh.value) henDsSanh = setTimeout(() => { void taiDsSanh(); }, HOI_DS_MO_MS);
 }
 function moBangMoiSanh(): void { sfx.select(); moChucNang('online_moi_sanh'); dsMoiSanh.value = dsMoiSanh.value ?? []; moMoiSanh.value = true; void taiDsSanh(); }
@@ -1756,11 +1760,11 @@ function openCfgWizard(): void {
   <DaiBao />
   <!-- Bảng mời TỪ SẢNH (chưa có phòng): bấm Mời = tạo phòng + mời người đó -->
   <MoiOnline
-    v-if="moMoiSanh && dsMoiSanh !== null && entryStep === 'choose'" :ds="dsMoiSanh" ma="" token="" tao-phong
+    v-if="moMoiSanh && dsMoiSanh !== null && entryStep === 'choose'" :ds="dsMoiSanh" ma="" token="" tao-phong :dang-tai="!daTaiDsSanh"
     @dong="moMoiSanh = false" @tai-lai="taiDsSanh()" @moi-tao="moiTuSanh"
   />
   <MoiOnline
-    v-if="moMoiOnline && coTheMoi && dsMoi !== null" :ds="dsMoi" :ma="o.room.value?.code ?? ''" :token="o.layToken()"
+    v-if="moMoiOnline && coTheMoi && dsMoi !== null" :ds="dsMoi" :ma="o.room.value?.code ?? ''" :token="o.layToken()" :dang-tai="!daTaiDsMoi"
     @dong="moMoiOnline = false" @tai-lai="taiDsMoi()"
   />
 

@@ -1522,12 +1522,12 @@ const ko: TuDien = {
   'moi.ttMay': "온라인에서 봇과 대전 중",
   'qua.tieuDe': "Flip Match의 선물",
   'qua.nhan': "받기",
-  'pm.nen.qg-us': "USA · Golden Gate",
-  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
-  'pm.nen.qg-br': "Brazil · Sugarloaf",
-  'pm.nen.qg-tr': "Türkiye · Cappadocia",
-  'pm.nen.qg-cn': "China · Great Wall",
-  'pm.nen.qg-mx': "Mexico · Guanajuato",
+  'pm.nen.qg-us': "미국 · 금문교",
+  'pm.nen.qg-vn': "베트남 · 하롱베이",
+  'pm.nen.qg-br': "브라질 · 슈가로프산",
+  'pm.nen.qg-tr': "튀르키예 · 카파도키아",
+  'pm.nen.qg-cn': "중국 · 만리장성",
+  'pm.nen.qg-mx': "멕시코 · 과나후아토",
 };
 
 export default ko;

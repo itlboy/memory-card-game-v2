@@ -1525,12 +1525,12 @@ const zhTW: TuDien = {
   'moi.ttMay': "正在線上人機對戰",
   'qua.tieuDe': "來自 Flip Match 的禮物",
   'qua.nhan': "領取",
-  'pm.nen.qg-us': "USA · Golden Gate",
-  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
-  'pm.nen.qg-br': "Brazil · Sugarloaf",
-  'pm.nen.qg-tr': "Türkiye · Cappadocia",
-  'pm.nen.qg-cn': "China · Great Wall",
-  'pm.nen.qg-mx': "Mexico · Guanajuato",
+  'pm.nen.qg-us': "美國 · 金門大橋",
+  'pm.nen.qg-vn': "越南 · 下龍灣",
+  'pm.nen.qg-br': "巴西 · 麵包山",
+  'pm.nen.qg-tr': "土耳其 · 卡帕多奇亞",
+  'pm.nen.qg-cn': "中國 · 長城",
+  'pm.nen.qg-mx': "墨西哥 · 瓜納華托",
 };
 
 export default zhTW;

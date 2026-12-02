@@ -1525,12 +1525,12 @@ const tr: TuDien = {
   'moi.ttMay': "Çevrimiçi botlarla oynuyor",
   'qua.tieuDe': "Flip Match'ten bir hediye",
   'qua.nhan': "Al",
-  'pm.nen.qg-us': "USA · Golden Gate",
-  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
-  'pm.nen.qg-br': "Brazil · Sugarloaf",
-  'pm.nen.qg-tr': "Türkiye · Cappadocia",
-  'pm.nen.qg-cn': "China · Great Wall",
-  'pm.nen.qg-mx': "Mexico · Guanajuato",
+  'pm.nen.qg-us': "ABD · Golden Gate Köprüsü",
+  'pm.nen.qg-vn': "Vietnam · Ha Long Körfezi",
+  'pm.nen.qg-br': "Brezilya · Şekerci Dağı",
+  'pm.nen.qg-tr': "Türkiye · Kapadokya",
+  'pm.nen.qg-cn': "Çin · Çin Seddi",
+  'pm.nen.qg-mx': "Meksika · Guanajuato",
 };
 
 export default tr;

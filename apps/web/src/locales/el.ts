@@ -1526,12 +1526,12 @@ const el: TuDien = {
   'moi.ttMay': "Παίζει online με μηχανήματα",
   'qua.tieuDe': "Ένα δώρο από το Flip Match",
   'qua.nhan': "Παραλαβή",
-  'pm.nen.qg-us': "USA · Golden Gate",
-  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
-  'pm.nen.qg-br': "Brazil · Sugarloaf",
-  'pm.nen.qg-tr': "Türkiye · Cappadocia",
-  'pm.nen.qg-cn': "China · Great Wall",
-  'pm.nen.qg-mx': "Mexico · Guanajuato",
+  'pm.nen.qg-us': "ΗΠΑ · Γέφυρα Γκόλντεν Γκέιτ",
+  'pm.nen.qg-vn': "Βιετνάμ · Κόλπος Χα Λονγκ",
+  'pm.nen.qg-br': "Βραζιλία · Όρος Ζαχαρόψωμο",
+  'pm.nen.qg-tr': "Τουρκία · Καππαδοκία",
+  'pm.nen.qg-cn': "Κίνα · Σινικό Τείχος",
+  'pm.nen.qg-mx': "Μεξικό · Γκουαναχουάτο",
 };
 
 export default el;

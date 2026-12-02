@@ -1522,12 +1522,12 @@ const hi: TuDien = {
   'moi.ttMay': "ऑनलाइन मशीन से खेल रहे हैं",
   'qua.tieuDe': "Flip Match की ओर से तोहफ़ा",
   'qua.nhan': "लें",
-  'pm.nen.qg-us': "USA · Golden Gate",
-  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
-  'pm.nen.qg-br': "Brazil · Sugarloaf",
-  'pm.nen.qg-tr': "Türkiye · Cappadocia",
-  'pm.nen.qg-cn': "China · Great Wall",
-  'pm.nen.qg-mx': "Mexico · Guanajuato",
+  'pm.nen.qg-us': "अमेरिका · गोल्डन गेट ब्रिज",
+  'pm.nen.qg-vn': "वियतनाम · हा लॉन्ग खाड़ी",
+  'pm.nen.qg-br': "ब्राज़ील · शुगरलोफ़ पर्वत",
+  'pm.nen.qg-tr': "तुर्किये · कप्पादोकिया",
+  'pm.nen.qg-cn': "चीन · चीन की महान दीवार",
+  'pm.nen.qg-mx': "मेक्सिको · ग्वानाख्वातो",
 };
 
 export default hi;

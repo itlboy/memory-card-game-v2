@@ -1523,11 +1523,11 @@ const ms: TuDien = {
   'moi.ttMay': "Bermain dalam talian lawan bot",
   'qua.tieuDe': "Hadiah daripada Flip Match",
   'qua.nhan': "Tuntut",
-  'pm.nen.qg-us': "USA · Golden Gate",
-  'pm.nen.qg-vn': "Vietnam · Ha Long Bay",
-  'pm.nen.qg-br': "Brazil · Sugarloaf",
-  'pm.nen.qg-tr': "Türkiye · Cappadocia",
-  'pm.nen.qg-cn': "China · Great Wall",
+  'pm.nen.qg-us': "AS · Jambatan Golden Gate",
+  'pm.nen.qg-vn': "Vietnam · Teluk Ha Long",
+  'pm.nen.qg-br': "Brazil · Gunung Sugarloaf",
+  'pm.nen.qg-tr': "Turkiye · Cappadocia",
+  'pm.nen.qg-cn': "China · Tembok Besar",
   'pm.nen.qg-mx': "Mexico · Guanajuato",
 };
 
