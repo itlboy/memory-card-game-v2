@@ -58,8 +58,9 @@ function bam(): void {
 
 <style scoped>
 .hdg-nen {
-  position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center;
-  padding: env(safe-area-inset-top, 0px) 12px calc(14px + env(safe-area-inset-bottom, 0px)); background: rgba(10, 14, 32, .5);
+  /* GIỮA MÀN HÌNH (02.12.2026, chủ dự án: "hộp xin review hiện ở chính giữa màn hình được không") — trước trượt lên từ đáy */
+  position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+  padding: calc(40px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: rgba(10, 14, 32, .5);
   animation: hdg-mo .3s ease both;
 }
 .hdg {
@@ -85,7 +86,7 @@ function bam(): void {
 }
 .hdg-sau { margin-top: 6px; border: 0; background: none; color: var(--muted); font-weight: 700; font-size: 14px; padding: 8px 12px; cursor: pointer; }
 @keyframes hdg-mo { from { opacity: 0; } }
-@keyframes hdg-len { from { transform: translateY(110%); } }
+@keyframes hdg-len { from { transform: scale(.7); opacity: 0; } }
 @keyframes hdg-sao { from { transform: scale(0) rotate(-40deg); } }
 @media (prefers-reduced-motion: reduce) { .hdg, .hdg-nen, .hdg-sao :deep(svg) { animation: none; } }
 </style>
