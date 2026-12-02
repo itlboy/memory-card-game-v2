@@ -30,7 +30,7 @@ describe('hình nền ngẫu nhiên', () => {
     c.datCanhNgauNhien(true);
     expect(c.canh.value).not.toBe('goc');
     expect(localStorage.getItem('mm.canh.nn')).toBe('1');
-    for (let i = 0; i < 20; i++) { const cu = c.canh.value; expect(c.doiCanhNgauNhien()).not.toBe(cu); expect(c.CANH).toContain(c.canh.value); }
+    for (let i = 0; i < 20; i++) { const cu = c.canh.value; expect(c.doiCanhNgauNhien()).not.toBe(cu); expect(c.CANH_TAT_CA).toContain(c.canh.value); }
     const c2 = await napCanh(true, { 'mm.canh.nn': '1', 'mm.canh': 'thien-ha' });
     expect(c2.canhNgauNhien.value).toBe(true);
   });
@@ -71,7 +71,7 @@ describe('hình nền ngẫu nhiên', () => {
     await w.find('.nn').trigger('click');
     expect(c.canhNgauNhien.value).toBe(true);
     expect(w.find('.nn').attributes('aria-pressed')).toBe('true');
-    expect(w.findAll('.hn-lon .dang'), 'chọn tất cả: ô nào cũng có ✓').toHaveLength(c.CANH.length);
+    expect(w.findAll('.hn-lon .dang'), 'chọn tất cả: ô nào cũng có ✓').toHaveLength(c.CANH_TAT_CA.length);
     await w.find('.nn').trigger('click');
     expect(c.canhNgauNhien.value).toBe(false);
     expect(c.canhChon.value).toEqual([c.canh.value]);

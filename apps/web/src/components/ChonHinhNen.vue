@@ -11,10 +11,9 @@ import { computed, onMounted, ref } from 'vue';
 import { moChucNang } from '@/lib/phan-tich';
 import { t, td } from '@/lib/i18n';
 import { daMuaPremium, moPremium } from '@/lib/premium';
-import { CANH, CANH_TAT_CA, batCanh, canhChon, daChonHet, datCanhNgauNhien, type Canh } from '@/lib/canh';
-import { dangDebug } from '@/lib/debug';
+import { CANH_TAT_CA, batCanh, canhChon, daChonHet, datCanhNgauNhien, type Canh } from '@/lib/canh';
 /** Hình nền theo quốc gia chỉ hiện khi bật debug (lib/canh.ts `CANH_QG`). */
-const dsCanh = computed<readonly Canh[]>(() => (dangDebug.value ? CANH_TAT_CA : CANH));
+const dsCanh = computed<readonly Canh[]>(() => CANH_TAT_CA);   // cảnh quốc gia MỞ CHO MỌI NGƯỜI 1.11.79 (02.12.2026)
 
 const tenCanh = (c: Canh): [string, string] => { const [a, ...b] = td(`pm.nen.${c}`).split(' · '); return [a ?? '', b.join(' · ')]; };
 

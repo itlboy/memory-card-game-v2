@@ -2,7 +2,6 @@ import { ref, watch } from 'vue';
 import { moChucNang } from './phan-tich';
 import { daMuaPremium } from './premium';
 import { ghiMocDoi } from './ngau-nhien';
-import { dangDebug } from './debug';
 
 /**
  * HÌNH NỀN (cảnh sau bàn chơi + trang chủ) của skin Kẹo — quyền lợi PREMIUM đang làm (25.11.2026).
@@ -22,7 +21,7 @@ export const CANH = ['goc', 'thien-ha', 'anh-dao'] as const;
 /*
  * HÌNH NỀN THEO QUỐC GIA (02.12.2026, mockup duyệt https://claude.ai/artifact/EbMWNzuUNfKAmS5W23hrY6 — "làm cho chế độ debug
  * trước"): danh thắng của các nước nhiều người chơi, mỗi cảnh ngày/đêm + 2 mặt lưng. CSS sinh bởi tools/canh-quoc-gia.mjs.
- * CHỈ hiện ở bảng chọn khi bật debug; ngẫu nhiên không bốc trúng.
+ * MỞ CHO MỌI NGƯỜI 1.11.79 (02.12.2026, chủ dự án: "thấy ổn rồi, phát hành cho tất cả"): hiện ở bảng chọn, vào bộ ngẫu nhiên.
  */
 export const CANH_QG = ['qg-us', 'qg-vn', 'qg-br', 'qg-tr', 'qg-cn', 'qg-mx'] as const;
 export const CANH_TAT_CA = [...CANH, ...CANH_QG] as const;
@@ -71,13 +70,13 @@ function luuCanh(c: Canh): void {
  */
 const KHOA_DS = 'mm.canh.ds';
 /** Các hình được phép bốc lúc này — cảnh quốc gia chỉ khi bật debug. */
-const coSan = (): readonly Canh[] => (dangDebug.value ? CANH_TAT_CA : CANH);
+const coSan = (): readonly Canh[] => CANH_TAT_CA;   // cảnh quốc gia mở cho mọi người 1.11.79 (02.12.2026)
 export const canhChon = ref<Canh[]>((() => {
   try {
     const v = JSON.parse(localStorage.getItem(KHOA_DS) ?? 'null') as unknown;
     if (Array.isArray(v)) { const ds = v.filter((x): x is Canh => (CANH_TAT_CA as readonly string[]).includes(x)); if (ds.length) return ds; }
   } catch { /* hỏng thì dựng lại */ }
-  return canhNgauNhien.value ? [...CANH] : [canh.value];
+  return canhNgauNhien.value ? [...CANH_TAT_CA] : [canh.value];
 })());
 function luuDs(ds: Canh[]): void {
   canhChon.value = ds;
@@ -108,7 +107,7 @@ export function doiCanhNgauNhien(): Canh | null {
   if (!canhNgauNhien.value || !daMuaPremium.value) return null;
   const sanCo = coSan();
   let ung = canhChon.value.filter((c) => sanCo.includes(c) && c !== canh.value);
-  if (!ung.length) ung = CANH.filter((c) => c !== canh.value);   // bộ đã chọn hết hiệu lực (vd tắt debug) → như cũ
+  if (!ung.length) ung = CANH_TAT_CA.filter((c) => c !== canh.value);
   const moi = ung[Math.floor(Math.random() * ung.length)]!;
   luuCanh(moi);
   return moi;
@@ -139,8 +138,8 @@ export function datCanh(c: Canh): void {
  */
 watch(daMuaPremium, (co) => {
   if (!co) { if (canh.value !== 'goc') { luuCanh('goc'); moChucNang('hinh_nen', { canh: 'goc' }); } return; }
-  luuDs([...CANH]);
-  const ung = CANH.filter((c) => c !== 'goc' && c !== canh.value);
+  luuDs([...CANH_TAT_CA]);
+  const ung = CANH_TAT_CA.filter((c) => c !== 'goc' && c !== canh.value);
   if (ung.length) luuCanh(ung[Math.floor(Math.random() * ung.length)]!);
   ghiMocDoi();
   moChucNang('hinh_nen', { canh: 'ngau-nhien', tu: 'nhan-premium' });

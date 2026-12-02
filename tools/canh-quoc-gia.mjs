@@ -141,7 +141,7 @@ const svg = (body, day = '#000') => `<svg xmlns="http://www.w3.org/2000/svg" vie
 const uri = (s) => `url("data:image/svg+xml,${encodeURIComponent(s).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29')}")`;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  let css = `/* SINH TỰ ĐỘNG bởi tools/canh-quoc-gia.mjs — ĐỪNG SỬA TAY. Hình nền theo quốc gia (chỉ chế độ debug, lib/canh.ts CANH_QG). */\n`;
+  let css = `/* SINH TỰ ĐỘNG bởi tools/canh-quoc-gia.mjs — ĐỪNG SỬA TAY. Hình nền theo quốc gia (lib/canh.ts CANH_QG, mở cho mọi người 1.11.79). */\n`;
   for (const [nuoc, c] of Object.entries(CANH)) {
     const id = `qg-${nuoc}`;
     for (const dem of [false, true]) {

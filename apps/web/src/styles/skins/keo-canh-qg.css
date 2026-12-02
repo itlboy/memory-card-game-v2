@@ -1,4 +1,4 @@
-/* SINH TỰ ĐỘNG bởi tools/canh-quoc-gia.mjs — ĐỪNG SỬA TAY. Hình nền theo quốc gia (chỉ chế độ debug, lib/canh.ts CANH_QG). */
+/* SINH TỰ ĐỘNG bởi tools/canh-quoc-gia.mjs — ĐỪNG SỬA TAY. Hình nền theo quốc gia (lib/canh.ts CANH_QG, mở cho mọi người 1.11.79). */
 :root[data-skin='keo'][data-canh='qg-us'] {
   --bg: #ffb27a;
   --canh-troi: linear-gradient(#ff9a6a, #ffcf8a, #ffe7c4);
