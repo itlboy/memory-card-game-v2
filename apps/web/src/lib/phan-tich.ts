@@ -1,5 +1,5 @@
 import { BOT_LEVELS, type BotLevel } from '@mm/engine';
-import { laApp, nenApp } from './native';
+import { laApp, nenApp, SITE_URL } from './native';
 import { laCong, tenCong } from './nen-fb';
 
 /** Nền tảng gửi lên GA (tham số + user property `nen_tang`): ios / android / web, bản cổng game là `cong_<tên cổng>`. */
@@ -283,7 +283,41 @@ export function ketQuaTheoDiem(ds: readonly { id: string; diem: number }[], toi:
 }
 
 /** Hãng / đời máy / hệ điều hành thật cho OpenPanel (lib/openpanel `opThemChung`). Lỗi gì cũng bỏ qua. */
+/*
+ * QUỐC GIA "🇻🇳 Việt Nam" (02.12.2026, chủ dự án: "ghi hẳn tên quốc gia và gắn cờ"): OpenPanel chỉ có mã nước ("VN") ở cột
+ * country. Đọc mã từ Cloudflare `/cdn-cgi/trace` (`loc=VN`, cùng tên miền game) → cờ + tên tiếng Việt (Intl.DisplayNames), gắn
+ * vào MỌI sự kiện thành "Quốc gia". App: CapacitorHttp (không vướng CORS); web: chỉ khi đang ở tên miền của mình (trace không
+ * có CORS). Nhớ 1 ngày. Chỉ OpenPanel, không GA (GA tự có quốc gia).
+ */
+const KHOA_NUOC = 'mm.op.nuoc';
+const coNuoc = (ma: string): string => ma.toUpperCase().replace(/./g, (c) => String.fromCodePoint(0x1f1a5 + c.charCodeAt(0)));
+export function tenNuoc(ma: string): string {
+  if (!/^[A-Z]{2}$/i.test(ma) || /^(XX|T1)$/i.test(ma)) return ma;
+  let ten = ma.toUpperCase();
+  try { ten = new Intl.DisplayNames(['vi'], { type: 'region' }).of(ten) ?? ten; } catch { /* trình duyệt cũ: giữ mã */ }
+  return `${coNuoc(ma)} ${ten}`;
+}
+async function docQuocGia(): Promise<void> {
+  try {
+    const nho = JSON.parse(localStorage.getItem(KHOA_NUOC) ?? 'null') as { ma?: string; luc?: number } | null;
+    let ma = nho?.ma && Date.now() - Number(nho.luc) < 864e5 ? nho.ma : '';
+    if (!ma) {
+      let chu = '';
+      if (laApp) {
+        const { CapacitorHttp } = await import('@capacitor/core');
+        const r = await CapacitorHttp.get({ url: `${SITE_URL}/cdn-cgi/trace` });
+        chu = typeof r.data === 'string' ? r.data : '';
+      } else if (/(^|\.)(cozypi\.com|hello314\.com)$/.test(location.hostname)) {
+        chu = await (await fetch('/cdn-cgi/trace')).text();
+      }
+      ma = /^loc=([A-Z]{2})$/m.exec(chu)?.[1] ?? '';
+      if (ma) localStorage.setItem(KHOA_NUOC, JSON.stringify({ ma, luc: Date.now() }));
+    }
+    if (ma) opThemChung({ quoc_gia: tenNuoc(ma) });
+  } catch { /* không bao giờ làm hỏng game */ }
+}
 async function docThietBi(): Promise<void> {
+  void docQuocGia();
   try {
     if (laApp) {
       const { Device } = await import('@capacitor/device');
