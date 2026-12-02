@@ -39,3 +39,18 @@
 :root[data-la='thach'] .card .face.back[class*="bk-mau-"] { background: var(--bk-2); }
 :root[data-la='thach'] .card .face.back::after { display: none; }
 :root[data-la='thach'] .card.blank { box-shadow: none; }
+
+/*
+ * BỘ GIAO DIỆN KẸO (styles/skins/keo-la.css, nạp SAU file này, dùng !important) vẽ gờ đáy riêng bằng `--mep-sau` /
+ * `--mep-truoc` (bóng đặc 0 1.5px + 0 2.5px) — bản 1.11.41 quên nó nên lá mới VẪN dày đáy (chủ dự án 02.12.2026:
+ * "border dưới vẫn dày hơn, tôi muốn border 4 góc đồng đều"). Khai biến ngay trên `.card` (đè giá trị thừa kế từ
+ * :root, không phụ thuộc độ đặc) cho gờ thành rỗng; viền trắng đều 4 cạnh của Kẹo giữ nguyên.
+ */
+:root[data-la='thach'] .card { --mep-sau: 0 0 0 0 transparent; --mep-truoc: 0 0 0 0 transparent; }
+:root[data-la='thach'][data-skin] .card .face.front {
+  border: 0;
+  box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, .55), inset 0 -10px 16px rgba(0, 0, 0, .12) !important;
+}
+:root[data-la='thach'][data-skin] .card.done .face.front {
+  box-shadow: inset 0 0 0 2.5px var(--ok), 0 0 14px color-mix(in srgb, var(--ok) 45%, transparent) !important;
+}
