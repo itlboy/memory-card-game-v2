@@ -73,7 +73,7 @@ import { choiDuoc } from '@/lib/premium';
 import ThemePicker from './ThemePicker.vue';
 
 const props = defineProps<{ joinCode?: string }>();
-const emit = defineEmits<{ back: []; 'moi-online': [] }>();
+const emit = defineEmits<{ back: [] }>();
 
 const o = useOnlineRoom();
 // Dải báo chung (vào/rời/sẵn sàng/nhắc/chơi lại/mất kết nối/đang xem) — một chỗ, một kiểu
@@ -398,6 +398,15 @@ function hoiMoiRa(id: string, ten: string, dangKetNoi: boolean): void {
   };
 }
 
+/*
+ * "MỜI ›" Ở SẢNH (02.12.2026, chủ dự án: "nút mời là mời người online, hiện người online như nút mời trong phòng chứ? sao lại chuyển
+ * sang bảng xếp hạng?"): TẠO PHÒNG rồi vào phòng chờ là MỞ NGAY bảng "Mời người online" — y hệt nút mời trong phòng (danh sách mời
+ * cần mã phòng + quyền chủ phòng nên phải có phòng trước).
+ */
+const moiSauTao = ref(false);
+function taoVaMoi(): void { moiSauTao.value = true; batDauTao(); }
+watch(() => coTheMoi.value && dsMoi.value !== null, (san) => { if (san && moiSauTao.value) { moiSauTao.value = false; moMoiOnline.value = true; } });
+watch(() => o.phase.value, (ph) => { if (ph === 'error' || ph === 'idle') moiSauTao.value = false; });
 function batDauTao(): void {
   if (name.value.trim()) { create(); return; }
   sfx.select();
@@ -1229,7 +1238,7 @@ function openCfgWizard(): void {
       <component
         :is="soNguoiOnline > 0 ? 'button' : 'div'" class="sanh-song" :class="{ bam: soNguoiOnline > 0 }"
         v-bind="soNguoiOnline > 0 ? { type: 'button', 'data-phang': '' } : {}"
-        @click="soNguoiOnline > 0 && (sfx.select(), emit('moi-online'))"
+        @click="soNguoiOnline > 0 && taoVaMoi()"
       >
         <i class="cham-xanh" aria-hidden="true" />
         <span class="ss-chu">
@@ -1309,7 +1318,7 @@ function openCfgWizard(): void {
             <span class="st-la" aria-hidden="true"><i /><i /><i /></span>
             <b>{{ t('on.trong.tieuDe') }}</b>
             <p>{{ soNguoiOnline > 0 ? t('on.sanh.trongMoi', { n: soNguoiOnline }) : t('on.trong.than') }}</p>
-            <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
+            <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="soNguoiOnline > 0 ? taoVaMoi() : batDauTao()">
               <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
               <template v-else><Plus :size="20" /> {{ soNguoiOnline > 0 ? t('on.sanh.taoVaMoi') : t('on.taoPhong') }}</template>
             </button>

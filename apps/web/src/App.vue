@@ -329,11 +329,9 @@ let maMoiCho = '';
  * Đang dở ván offline: dừng và hỏi như khi nhận lời mời (cùng hộp thoại "Bỏ ván này…").
  */
 let thachSau = false;
-/** Mở bảng xếp hạng ở chế độ "chỉ người online" (từ dòng "N người đang online" của sảnh Chơi online). */
-const bxhChiOnline = ref(false);
+
 function thachDau(n: ThachDau): void {
   showBxh.value = false;
-  bxhChiOnline.value = false;
   thachCho.value = n;
   if (screen.value === 'game' && session.game.value && !session.game.value.finished) { session.pause(); thachSau = true; hoiBoVanMoi.value = true; return; }
   if (manRieng()?.dangDo()) { manRieng()!.tamDung(); thachSau = true; hoiBoVanMoi.value = true; return; }
@@ -1747,7 +1745,6 @@ const hasNext = computed(() => {
       ref="onlineRef"
       :join-code="joinCode"
       @back="screen = 'menu'; joinCode = ''"
-      @moi-online="bxhChiOnline = true; showBxh = true"
     />
 
     <MuaThe
@@ -1828,7 +1825,7 @@ const hasNext = computed(() => {
   <DoNhip v-if="debug && doNhip" />
 
   <TaiKhoanDialog v-if="showAccount" @pha-ky-luc="phaKyLuc" @close="showAccount = false" @danh-hieu="showAccount = false; showDanhHieu = true" @xep-hang="showAccount = false; showBxh = true" />
-  <BangXepHang v-if="showBxh" :chi-online-dau="bxhChiOnline" @close="showBxh = false; bxhChiOnline = false" @thach="thachDau" />
+  <BangXepHang v-if="showBxh" @close="showBxh = false" @thach="thachDau" />
   <DanhHieuDialog
     v-if="showDanhHieu" :da-co="daCoSet" :tk="thongKe" :theme-khoa="themeKhoa"
     @close="showDanhHieu = false" @chinh-phuc="chinhPhuc"

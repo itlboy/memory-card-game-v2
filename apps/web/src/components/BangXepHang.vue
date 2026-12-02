@@ -24,8 +24,6 @@ import { ghiHang } from '@/lib/hang-xu';
  * bảng" — chính sách quyền riêng tư hứa nút này (pv.s2d).
  */
 const emit = defineEmits<{ close: []; thach: [ThachDau] }>();
-/** Mở sẵn bộ lọc "chỉ người online" (02.12.2026: bấm dòng "N người đang online" ở sảnh Chơi online → chọn người → Thách = tạo phòng + mời). */
-const props = defineProps<{ chiOnlineDau?: boolean }>();
 const closeBtn = ref<HTMLButtonElement | null>(null);
 /*
  * HAI TAB (20.11.2026, mockup duyệt https://claude.ai/artifact/WqxQ9L7SgMRzERfoqkCgxP — chủ dự án: "bảng xếp hạng tuần
@@ -190,7 +188,7 @@ function thach(d: DongBxh): void {
  * Dòng "N người đang online" là NÚT bật/tắt: bật thì chỉ còn những người đang online (cả top 3 trên bục lẫn 3 người
  * chót), mỗi dòng giữ hạng thật + nút Thách. Đổi tab / đổi tuần / hết người online thì tự tắt.
  */
-const chiOnline = ref(!!props.chiOnlineDau);
+const chiOnline = ref(false);
 /** 23.11.2026: danh sách người online lấy THẲNG từ server (`bxhOnline`) — cả người ngoài top 20; nút lọc luôn hiện. */
 const dsOl = ref<DongHang[]>([]);
 // TÍNH CẢ MÌNH (23.11.2026, chủ dự án: "bảng xếp hạng đang bỏ tôi, cho thêm vào đi") — đang mở bảng thì mình đang online,
