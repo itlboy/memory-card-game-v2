@@ -73,10 +73,14 @@ export const cacCua = (n: number = SO_CUA, bac: number = BAC_CU): readonly Cua[]
  * bảng tuần cộng phần cố định"). GỐC = 2% số xu lúc nhận, kẹp 2.000–20.000. Mỗi cửa góp ¼ gốc × hệ số LƯỢT qua (×2/×1,5/×1,2/×1)
  * → tối đa 40.000 khi qua cả 4 cửa ở lượt 1. Bảng TUẦN chỉ cộng phần cố định: ¼ × 2.000 × hệ số lượt (tối đa 4.000) — gửi riêng
  * (lib/taikhoan `ghiThuong`). Thay hệ số BẬC ×2–×4 cũ (HE_SO_BAC còn lại cho bản lưu cũ, không dùng tính thưởng nữa).
+ *
+ * TRẦN CỨNG 10.000 CHO CẢ 4 CỬA (02.12.2026, chủ dự án: "4 màn 40k nhiều quá… trần cứng 10k, có hệ số nhưng max là 10k cho tổng 4
+ * cửa"): gốc kẹp 2.000–5.000 (×2 khi qua hết ở lượt 1 = 10.000), cộng thêm chặn `TRAN_TONG` cho chắc.
  */
 export const THUONG_TI_LE = 0.02;
 export const THUONG_TOI_THIEU = 2000;
-export const THUONG_TOI_DA = 20_000;
+export const THUONG_TOI_DA = 5_000;
+export const TRAN_TONG = 10_000;
 export const THUONG_TUAN = 2000;
 /** Số xu hiện có — App.vue cắm vào (lib giữ thuần). */
 let laySoXu: () => number = () => 0;
@@ -220,7 +224,20 @@ export function donLuotDo(s: TrangThaiTT, soCua: number = SO_CUA): TrangThaiTT {
 
 /** Xu ĐANG GIỮ (các cửa đã qua) theo số xu hiện có — chỉ nhận khi qua hết. */
 export const tongXu = (s: TrangThaiTT, soXu: number = laySoXu(), soCua: number = SO_CUA): number =>
-  Math.round(gocThuong(soXu) / soCua * tongHeSo(s, soCua));
+  Math.min(TRAN_TONG, Math.round(gocThuong(soXu) / soCua * tongHeSo(s, soCua)));
+/**
+ * Số xu DỰ KIẾN nếu qua hết từ giờ (ghi ở cửa cuối trên bản đồ — chủ dự án: "ghi số tiền ở cuối cửa 4 là đủ"): cửa đã qua theo lượt
+ * thật, cửa đang mở theo lượt sắp chơi, cửa sau tính lượt 1. Hết lượt (trượt hẳn) → 0.
+ */
+export function duKienXu(s: TrangThaiTT, soXu: number = laySoXu(), soCua: number = SO_CUA): number {
+  if (s.het) return 0;
+  let t = 0;
+  for (let i = 0; i < soCua; i++) {
+    const l = i < s.cua ? (s.luotQua?.[i] ?? LUOT_TOI_DA) - 1 : i === s.cua ? Math.min(LUOT_TOI_DA - 1, s.thua.length) : 0;
+    t += heSoLuot(l);
+  }
+  return Math.min(TRAN_TONG, Math.round(gocThuong(soXu) / soCua * t));
+}
 /** Thưởng cuối khi qua hết (trượt hẳn thì 0): gốc × hệ số trung bình. */
 export const thuongCuoi = (s: TrangThaiTT, soCua: number = SO_CUA, soXu: number = laySoXu()): number =>
   !s.het && s.cua >= soCua ? tongXu(s, soXu, soCua) : 0;

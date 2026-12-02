@@ -23,7 +23,7 @@ import { phaoGiay } from '@/lib/phao-giay';
 import { sfx } from '@/lib/audio';
 import {
   EMOJI_LUAT, giaBoCho, lanBoChoKe, LUOT_LIEN, heSoLuot, thieuXuBoCho, LUOT_TOI_DA, SO_CUA, VAI, cacCua, cacLuatNgay, chuChiaSe, conToiMai, dinhDangCho, heSoThuong,
-  gioCua, gocThuong, luatCua, luatNgay, ngayMai, nhanDuoc, oKetQua, soThuThach, thuongCuoi, timCua, tinhTrang, xuMotCua,
+  gioCua, gocThuong, luatCua, luatNgay, ngayMai, nhanDuoc, oKetQua, soThuThach, thuongCuoi, timCua, tinhTrang, duKienXu,
   type LuatNgay, type TrangThaiTT
 } from '@/lib/thu-thach-ngay';
 
@@ -330,7 +330,8 @@ async function khoe(): Promise<void> {
             <b>{{ td(`ttn.vai.${VAI[i]}`) }}</b>
             <span class="so"><template v-for="(m, k) in dongPhu(i)" :key="k">{{ k ? ' · ' : '' }}<bdi>{{ m }}</bdi></template></span>
             <!-- XU CỦA CỬA: đã qua = số đã nhận (+, xanh); đang mở / chưa mở = số nhận được nếu qua ở lượt hiện tại -->
-            <span v-if="loaiCua(i) !== 'truot'" class="xu-c" :class="{ da: i < s.cua }"><DongXu :size="13" />{{ i < s.cua ? '+' : '' }}{{ num(xuMotCua(luotHien(i) + 1, xu ?? 0)) }}</span>
+            <!-- XU CHỈ Ở CỬA CUỐI (chủ dự án: "ghi số tiền ở cuối cửa 4 là đủ"): số nhận nếu qua hết từ giờ; qua hết = "+", xanh -->
+            <span v-if="i === ds.length - 1 && !s.het" class="xu-c" :class="{ da: s.cua >= ds.length }"><DongXu :size="13" />{{ s.cua >= ds.length ? '+' : '' }}{{ num(s.cua >= ds.length ? thuong : duKienXu(s, xu ?? 0, ds.length)) }}</span>
             <span v-if="oLuot(i).length" class="luot" aria-hidden="true"><span v-for="(o, k) in oLuot(i)" :key="k" :class="o" /></span>
           </div>
         </div>

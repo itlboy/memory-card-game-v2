@@ -70,9 +70,9 @@ describe('lib/thu-thach-ngay.ts', () => {
     expect(s.luotQua).toEqual([2, 1, 1, 1]);
     // thưởng theo lượt qua: 40 × 1,5 (lượt 2) + (30 + 50 + 40) × 2 (lượt 1)
     expect(s.xu).toEqual([60, 60, 100, 80]);
-    // 02.12.2026: gốc = 2% số xu (kẹp 2.000–20.000); mỗi cửa ¼ gốc × hệ số lượt → 1,5 + 2 + 2 + 2 = 7,5
-    expect(tongXu(s, 500_000)).toBe(18_750);       // gốc 10.000
-    expect(thuongCuoi(s, 4, 500_000)).toBe(18_750);
+    // 02.12.2026: gốc = 2% số xu (kẹp 2.000–5.000); mỗi cửa ¼ gốc × hệ số lượt → 1,5 + 2 + 2 + 2 = 7,5; TỔNG trần 10.000
+    expect(tongXu(s, 500_000)).toBe(9375);         // gốc 5.000 (trần) × 7,5 / 4
+    expect(thuongCuoi(s, 4, 500_000)).toBe(9375);
     expect(thuongCuoi(s, 4, 0)).toBe(3750);         // gốc tối thiểu 2.000
     expect(thuongTuan(s)).toBe(3750);               // bảng tuần: phần cố định 2.000 × hệ số
     expect(nhanDuoc(s)).toBe(true);
@@ -127,15 +127,22 @@ describe('ngày theo giờ VN (giờ máy chủ)', () => {
 });
 
 describe('đề theo bậc trí nhớ', () => {
-  it('5 bậc × 4 cửa, bàn kín; thưởng KHÔNG còn theo bậc (02.12.2026) — gốc kẹp 2.000–20.000', async () => {
+  it('5 bậc × 4 cửa, bàn kín; thưởng KHÔNG còn theo bậc (02.12.2026) — gốc kẹp 2.000–5.000, tổng ≤ 10.000', async () => {
     const m = await import('@/lib/thu-thach-ngay');
     expect(m.BANG_BAC).toHaveLength(5);
     for (const b of m.BANG_BAC) { expect(b).toHaveLength(4); for (const c of b) expect(c.cols * c.rows).toBe(c.the); }
     expect(m.thuongCuoi({ ...m.moi('2026-12-01', 4), cua: 4, xu: [10, 10, 10, 10] }, 4, 0)).toBe(2000);   // bản lưu cũ thiếu luotQua → ×1
     expect(m.thuongCuoi({ ...m.moi('2026-12-01', 0), cua: 4, xu: [10, 10, 10, 10] }, 4, 0)).toBe(2000);
     expect(m.gocThuong(0)).toBe(2000);
-    expect(m.gocThuong(500_000)).toBe(10_000);
-    expect(m.gocThuong(5_000_000)).toBe(20_000);
+    expect(m.gocThuong(200_000)).toBe(4000);
+    expect(m.gocThuong(5_000_000)).toBe(5000);
+    // qua cả 4 cửa ở lượt 1 với rất nhiều xu: đúng trần 10.000; dự kiến đầu ngày cũng 10.000
+    const het = { ...m.moi('2026-12-02'), cua: 4, luotQua: [1, 1, 1, 1], xu: [1, 1, 1, 1] };
+    expect(m.thuongCuoi(het, 4, 5_000_000)).toBe(m.TRAN_TONG);
+    expect(m.duKienXu(m.moi('2026-12-02'), 5_000_000)).toBe(10_000);
+    // đang ở cửa 2 sau 1 lần trượt (lượt 2 = ×1,5), cửa 1 qua lượt 1: (2 + 1,5 + 2 + 2) / 4 × 5.000
+    expect(m.duKienXu({ ...m.moi('2026-12-02'), cua: 1, luotQua: [1], xu: [1], thua: [1] }, 5_000_000)).toBe(9375);
+    expect(m.duKienXu({ ...m.moi('2026-12-02'), het: true }, 5_000_000)).toBe(0);
   });
   it('cùng ngày khác bậc → khác bàn; ngày mới chốt bậc từ layBac', async () => {
     const m = await import('@/lib/thu-thach-ngay');
