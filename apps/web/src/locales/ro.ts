@@ -1064,7 +1064,7 @@ const ro: TuDien = {
   'moi.moiAria': 'Invită-l pe {ten}',
   'moi.daMoi': 'Invitat · {n} s',
   'moi.tuChoi': 'Tocmai a refuzat',
-  'moi.ghiChu': 'Jucătorii aflați într-un joc online nu pot fi invitați. Doar cei de pe ecranul principal sau care joacă offline.',
+  'moi.ghiChu': "Jucătorii într-un joc online cu alții nu pot fi invitați. Poți invita pe cei de pe ecranul principal, offline sau care joacă online cu boți.",
   'moi.khach': 'Oaspete {so}',
   'moi.loi.day': 'Camera e plină',
   'moi.loi.vuaMoi': 'Tocmai l-ai invitat pe acest jucător',
@@ -1534,6 +1534,7 @@ const ro: TuDien = {
   'xv.k.ttn': "Provocarea zilei · poarta {cua}",
   'xv.k.nhanh': "Solo",
   'xv.k.nhieu': "{n} jucători, un dispozitiv",
+  'moi.ttMay': "Joacă online cu boți",
 };
 
 export default ro;

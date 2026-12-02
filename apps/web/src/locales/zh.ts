@@ -1049,7 +1049,7 @@ const zh: TuDien = {
   'moi.moiAria': '邀请 {ten}',
   'moi.daMoi': '已邀请 · {n} 秒',
   'moi.tuChoi': '刚刚拒绝',
-  'moi.ghiChu': "正在在线游戏的玩家无法邀请。只能邀请在主页或离线游戏中的玩家。",
+  'moi.ghiChu': "正在和其他人在线对战的玩家无法邀请。可以邀请在主页、离线游戏或在线人机对战的玩家。",
   'moi.khach': '游客 {so}',
   'moi.loi.day': '房间已满',
   'moi.loi.vuaMoi': '你刚刚邀请过这位玩家',
@@ -1519,6 +1519,7 @@ const zh: TuDien = {
   'xv.k.ttn': "每日挑战 · 第 {cua} 关",
   'xv.k.nhanh': "单人",
   'xv.k.nhieu': "{n} 人同一设备",
+  'moi.ttMay': "正在在线人机对战",
 };
 
 export default zh;

@@ -1063,7 +1063,7 @@ const vi = {
   'moi.moiAria': 'Mời {ten}',
   'moi.daMoi': 'Đã mời · {n}s',
   'moi.tuChoi': 'Vừa từ chối',
-  'moi.ghiChu': "Người đang chơi online không mời được. Chỉ mời được người ở trang chủ hoặc đang chơi offline.",
+  'moi.ghiChu': "Người đang chơi online với người khác không mời được. Mời được người ở trang chủ, đang chơi offline hoặc đang đấu máy online.",
   'moi.khach': 'Khách {so}',
   'moi.loi.day': 'Phòng đã đủ người',
   'moi.loi.vuaMoi': 'Vừa mời người này rồi',
@@ -1533,6 +1533,7 @@ const vi = {
   'xv.k.ttn': "Thử thách ngày · cửa {cua}",
   'xv.k.nhanh': "Chơi một mình",
   'xv.k.nhieu': "{n} người cùng máy",
+  'moi.ttMay': "Đang đấu máy online",
 };
 
 export default vi;

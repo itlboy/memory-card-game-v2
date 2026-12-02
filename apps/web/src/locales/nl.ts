@@ -1051,7 +1051,7 @@ const nl: TuDien = {
   'moi.moiAria': '{ten} uitnodigen',
   'moi.daMoi': 'Uitgenodigd · {n} s',
   'moi.tuChoi': 'Net afgewezen',
-  'moi.ghiChu': "Spelers in een online spel kun je niet uitnodigen. Alleen spelers op het beginscherm of die offline spelen.",
+  'moi.ghiChu': "Spelers die online met anderen spelen kun je niet uitnodigen. Wel spelers op het beginscherm, offline of online tegen bots.",
   'moi.khach': 'Gast {so}',
   'moi.loi.day': 'De kamer is vol',
   'moi.loi.vuaMoi': 'Je hebt deze speler net uitgenodigd',
@@ -1521,6 +1521,7 @@ const nl: TuDien = {
   'xv.k.ttn': "Dagelijkse uitdaging · poort {cua}",
   'xv.k.nhanh': "Solo",
   'xv.k.nhieu': "{n} spelers, één toestel",
+  'moi.ttMay': "Speelt online tegen bots",
 };
 
 export default nl;

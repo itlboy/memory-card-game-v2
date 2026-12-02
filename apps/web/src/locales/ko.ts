@@ -1049,7 +1049,7 @@ const ko: TuDien = {
   'moi.moiAria': '{ten}님 초대',
   'moi.daMoi': '초대함 · {n}초',
   'moi.tuChoi': '방금 거절함',
-  'moi.ghiChu': "온라인 게임 중인 사람은 초대할 수 없어요. 홈 화면에 있거나 오프라인으로 플레이 중인 사람만 초대할 수 있어요.",
+  'moi.ghiChu': "다른 사람과 온라인 게임 중인 사람은 초대할 수 없어요. 홈 화면에 있거나, 오프라인으로 하거나, 온라인에서 봇과 대전 중인 사람은 초대할 수 있어요.",
   'moi.khach': '게스트 {so}',
   'moi.loi.day': '방이 꽉 찼어요',
   'moi.loi.vuaMoi': '방금 이 플레이어를 초대했어요',
@@ -1519,6 +1519,7 @@ const ko: TuDien = {
   'xv.k.ttn': "오늘의 도전 · {cua}번 문",
   'xv.k.nhanh': "혼자 하기",
   'xv.k.nhieu': "{n}명, 기기 하나",
+  'moi.ttMay': "온라인에서 봇과 대전 중",
 };
 
 export default ko;

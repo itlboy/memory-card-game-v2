@@ -6,20 +6,24 @@
  */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { ChevronLeft, Eye, Lock, UserPlus } from 'lucide-vue-next';
-import type { Card } from '@mm/engine';
+import type { Card, Player } from '@mm/engine';
 import BoardGrid from './BoardGrid.vue';
+import HudBar from './HudBar.vue';
+import PlayerStrip from './PlayerStrip.vue';
+import GhepFx from './GhepFx.vue';
 import BanVongTim from './BanVongTim.vue';
 import { anhEmoji } from '@/lib/emoji';
 import EmojiDock from './EmojiDock.vue';
 import MatNguoi from './MatNguoi.vue';
 import OptionIcon from './OptionIcon.vue';
+import DongXu from './DongXu.vue';
 import { useBoardFit } from '@/composables/useBoardFit';
 import { useBackCloser } from '@/composables/useBackGuard';
 import { t } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
 import { clock, num } from '@/lib/format';
 import { moChucNang } from '@/lib/phan-tich';
-import { banXem, dangXem, emojiXem, goiXem, loaiXem, thaEmoji, thoiXemVan, vanHet, xemVanCua, type GoiMua, type GoiTim } from '@/lib/xem-van';
+import { banXem, dangXem, emojiXem, goiXem, loaiXem, thaEmoji, thoiXemVan, vanHet, xemVanCua, type GoiMua, type GoiTim, type GuongCap } from '@/lib/xem-van';
 import { tenLoaiVan } from '@/lib/ten-loai-van';
 
 const props = defineProps<{ sid: string; coMoi: boolean }>();
@@ -41,6 +45,20 @@ const faceUp = computed(() => new Set((v.value?.cards ?? []).filter((c) => c.sta
 const matched = computed(() => new Set((v.value?.cards ?? []).filter((c) => c.state === 'matched').map((c) => c.index)));
 const nguoi = computed(() => v.value?.players.find((p) => p.id === v.value?.currentId) ?? v.value?.players[0]);
 const loai = computed(() => tenLoaiVan(dangXem.value?.hd ?? null));
+
+/* GƯƠNG GHÉP CẶP (GameScreen `goiCap`, app ≥ 1.11.65): đúng prop HudBar / PlayerStrip / BoardGrid / GhepFx của người chơi →
+   màn xem dùng lại chính các component đó (chủ dự án: "giao diện người xem gần giống người đang chơi thật"). Gói cũ không có
+   gương thì vẽ dạng gọn như trước. */
+const guong = computed(() => (loaiXem.value === 'cap' ? ((goiXem.value as { g?: GuongCap } | null)?.g ?? null) : null));
+const nguoiStrip = computed(() => (guong.value?.pl ?? null) as Player[] | null);
+const scoreBump = ref(0);
+const goc = ref<HTMLElement | null>(null);
+/** Đích của điểm bay — như GameScreen `scoreTarget`: ô Điểm ở HUD, hay ô điểm trong chip người đang chơi. */
+function diemDich(): Element | null {
+  const g = guong.value, root = goc.value;
+  if (!g || !root) return null;
+  return g.hud.multiplayer && g.cur ? root.querySelector(`[data-pts-for="${g.cur}"]`) : root.querySelector('[data-score-target] b');
+}
 
 /* TÌM THẺ (gói `k: 'tim'`): vẽ bằng chính BanVongTim của màn chơi, khoá chạm */
 const tim = computed(() => (loaiXem.value === 'tim' ? goiXem.value as unknown as GoiTim : null));
@@ -90,8 +108,18 @@ function moi(): void {
 </script>
 
 <template>
-  <section class="xv game" :style="fitStyle">
-    <div class="xv-dau">
+  <section ref="goc" class="xv game" :style="fitStyle">
+    <!-- GƯƠNG: HUD + dải người chơi y như màn của người chơi; nút trái của HUD = thoát xem -->
+    <template v-if="guong">
+      <HudBar v-bind="guong.hud" :score-bump="scoreBump" @quit="thoat" />
+      <PlayerStrip v-if="nguoiStrip" :players="nguoiStrip" :current-id="guong.cur" :turn-left="guong.turnLeft" :bonus-for="guong.bonusFor" />
+      <p v-if="dangXem" class="xv-nhan">
+        <span class="xv-ai nho" :class="{ 'vong-mau': !!dangXem.mau }" :style="dangXem.mau ? { '--m': dangXem.mau } : undefined"><MatNguoi :mat="dangXem.mat" /></span>
+        <b>{{ t('xv.dangXem', { ten: dangXem.ten }) }}</b><span v-if="loai" class="xv-loai"> · {{ loai }}</span>
+        <span class="xv-so"><Eye :size="14" aria-hidden="true" />{{ dangXem.n }}</span>
+      </p>
+    </template>
+    <div v-else class="xv-dau">
       <button class="btn back thach" type="button" :aria-label="t('menu.quayLai')" @click="thoat"><ChevronLeft :size="22" /></button>
       <span v-if="dangXem" class="xv-ai" :class="{ 'vong-mau': !!dangXem.mau }" :style="dangXem.mau ? { '--m': dangXem.mau } : undefined"><MatNguoi :mat="dangXem.mat" /></span>
       <span class="xv-chu">
@@ -101,16 +129,18 @@ function moi(): void {
       <span v-if="dangXem" class="xv-so" :aria-label="t('xv.soNguoiXem', { n: dangXem.n })"><Eye :size="16" aria-hidden="true" />{{ dangXem.n }}</span>
     </div>
 
+    <!-- Tìm Thẻ: cùng các viên như HUD của người chơi (xu + lượt); đấu máy thì thêm điểm của máy -->
     <div v-if="tim" class="xv-hud" role="status">
+      <span class="vien"><DongXu :size="18" /><b>{{ num(tim.nguoi[0]?.diem ?? 0) }}</b></span>
+      <span v-for="(n, i) in tim.nguoi.slice(1)" :key="i" class="vien">{{ n.ten }} <b>{{ num(n.diem) }}</b></span>
       <span class="vien"><b>{{ t('tt.luot', { n: Math.min(tim.luot + 1, tim.soLuot), tong: tim.soLuot }) }}</b></span>
-      <span v-for="(n, i) in tim.nguoi" :key="i" class="vien">{{ n.ten }} <b>{{ num(n.diem) }}</b></span>
     </div>
     <div v-else-if="mua" class="xv-hud" role="status">
       <span class="vien"><b>{{ num(mua.diem) }}</b></span>
       <span class="vien"><b>{{ t('mt.cap', { n: mua.cap }) }}</b></span>
       <span v-if="mua.chuoi > 1" class="vien"><b>×{{ mua.chuoi }}</b></span>
     </div>
-    <div v-else-if="v" class="xv-hud" role="status">
+    <div v-else-if="v && !guong" class="xv-hud" role="status">
       <span class="vien"><b>{{ v.matchedPairs }}/{{ v.totalPairs }}</b></span>
       <span class="vien"><b>{{ clock(v.timeLeft ?? v.elapsed) }}</b></span>
       <span v-if="nguoi && nguoi.lives !== null" class="vien"><OptionIcon name="lives" :size="15" /><b>{{ nguoi.lives }}</b></span>
@@ -134,9 +164,12 @@ function moi(): void {
       <BoardGrid
         v-else-if="v"
         :cards="cards" :cols="v.cols" :xoay="xoay"
-        :face-up="faceUp" :matched="matched" :wrong-pair="[]"
-        :revealing-all="false" :locked="true" :back="String(v.back)"
+        :face-up="faceUp" :matched="matched" :wrong-pair="guong?.wrong ?? []"
+        :swap="guong?.swap ?? null" :vua-mo="guong?.vuaMo ?? null"
+        :revealing-all="guong?.rev ?? false" :locked="true" :back="guong?.back ?? String(v.back)"
       />
+      <!-- Điểm bay khi ăn cặp — cùng GhepFx với người chơi -->
+      <GhepFx v-if="guong" :gain="guong.gain" :dich="diemDich" @cap-ben="scoreBump++" />
       <p v-else-if="!vanHet" class="xv-cho">{{ t('xv.dangNoi') }}</p>
       <div v-if="vanHet" class="xv-het khay" role="status">{{ t('xv.vanHet') }}</div>
       <div class="xv-bay" aria-hidden="true">
@@ -157,6 +190,11 @@ function moi(): void {
 <style scoped>
 .game { display: flex; flex-direction: column; gap: 8px; height: 100%; position: relative; }
 .xv-dau { display: flex; align-items: center; gap: 10px; }
+.xv-nhan { margin: 0; align-self: center; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 12px 3px 4px; border-radius: 99px; background: var(--panel-soft); font-size: 13px; white-space: nowrap; overflow: hidden; }
+.xv-nhan b { font-family: var(--font-display); font-weight: 800; font-size: 14px; }
+.xv-loai { color: var(--muted); font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.xv-ai.nho { width: 26px; height: 26px; border-radius: 8px; font-size: 16px; }
+.xv-nhan .xv-so { margin-inline-start: 4px; font-size: 13px; }
 .xv-ai { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: var(--m, var(--panel-soft)); flex: none; }
 .xv-chu { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .xv-chu b { font-family: var(--font-display); font-weight: 900; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

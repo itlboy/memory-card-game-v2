@@ -1051,7 +1051,7 @@ const sv: TuDien = {
   'moi.moiAria': 'Bjud in {ten}',
   'moi.daMoi': 'Inbjuden · {n} s',
   'moi.tuChoi': 'Tackade nyss nej',
-  'moi.ghiChu': "Spelare i ett onlinespel kan inte bjudas in. Bara spelare på hemskärmen eller som spelar offline.",
+  'moi.ghiChu': "Spelare i ett onlinespel med andra kan inte bjudas in. Du kan bjuda in spelare på hemskärmen, offline eller mot bottar online.",
   'moi.khach': 'Gäst {so}',
   'moi.loi.day': 'Rummet är fullt',
   'moi.loi.vuaMoi': 'Du bjöd nyss in den här spelaren',
@@ -1521,6 +1521,7 @@ const sv: TuDien = {
   'xv.k.ttn': "Dagens utmaning · port {cua}",
   'xv.k.nhanh': "Solo",
   'xv.k.nhieu': "{n} spelare, en enhet",
+  'moi.ttMay': "Spelar mot bottar online",
 };
 
 export default sv;

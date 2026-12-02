@@ -669,7 +669,17 @@ const hoatDong = computed((): Record<string, string | number | boolean> => {
     ...(r.config.doi ? { doi: true } : {}), ...(r.thiDau ? { td: true } : {}), ...(r.congKhai ? { ck: true } : {})
   };
 });
-defineExpose({ requestHome: () => quit(), requestBack, isBusy, dangChoi, trongPhong, hoatDong });
+/*
+ * ĐANG Ở PHÒNG CHỈ CÓ MÌNH VỚI MÁY (02.12.2026, chủ dự án: "người chơi online mà chơi với toàn bot thì cũng gửi lời mời được"):
+ * lib/sanh khai `choi` thay vì `phong` → người khác mời được; nhận lời thì App gọi `roiNgay` (đang chơi: đầu hàng) rồi sang phòng mới.
+ */
+const chiCoMay = computed(() => trongPhong.value && !o.spectator.value && soNguoiThat.value === 1
+  && (o.room.value?.players.length ?? 0) > 1);
+function roiNgay(): void {
+  if (o.phase.value === 'playing' && !o.spectator.value) o.surrender();
+  o.thoatPhong();
+}
+defineExpose({ requestHome: () => quit(), requestBack, isBusy, dangChoi, trongPhong, hoatDong, chiCoMay, roiNgay });
 
 /** Link mời mang TÊN người mời + ngôn ngữ: Worker dựng thẻ chia sẻ riêng ("Kiên mời bạn đấu
  *  Lật Thẻ! · Phòng 482193") từ hai tham số này — apps/server/src/index.ts `theMoi`. */

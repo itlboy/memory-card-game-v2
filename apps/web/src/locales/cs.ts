@@ -1061,7 +1061,7 @@ const cs: TuDien = {
   'moi.moiAria': 'Pozvat: {ten}',
   'moi.daMoi': 'Pozváno · {n} s',
   'moi.tuChoi': 'Právě odmítl',
-  'moi.ghiChu': "Hráče v online hře pozvat nejde. Jen ty na úvodní obrazovce nebo hrající offline.",
+  'moi.ghiChu': "Hráče v online hře s dalšími lidmi pozvat nejde. Pozvat můžeš hráče na úvodní obrazovce, hrající offline nebo online proti botům.",
   'moi.khach': 'Host {so}',
   'moi.loi.day': 'Místnost je plná',
   'moi.loi.vuaMoi': 'Tohoto hráče jsi právě pozval',
@@ -1531,6 +1531,7 @@ const cs: TuDien = {
   'xv.k.ttn': "Denní výzva · brána {cua}",
   'xv.k.nhanh': "Sólo",
   'xv.k.nhieu': "{n} hráčů, jedno zařízení",
+  'moi.ttMay': "Hraje online proti botům",
 };
 
 export default cs;

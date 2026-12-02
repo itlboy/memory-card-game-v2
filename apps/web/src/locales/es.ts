@@ -1051,7 +1051,7 @@ const es: TuDien = {
   'moi.moiAria': 'Invitar a {ten}',
   'moi.daMoi': 'Invitado · {n}s',
   'moi.tuChoi': 'Acaba de rechazar',
-  'moi.ghiChu': "Quien está en una partida en línea no puede ser invitado. Solo quien está en inicio o jugando sin conexión.",
+  'moi.ghiChu': "Quien juega en línea con otras personas no puede ser invitado. Puedes invitar a quien está en inicio, juega sin conexión o contra bots en línea.",
   'moi.khach': 'Invitado {so}',
   'moi.loi.day': 'La sala está llena',
   'moi.loi.vuaMoi': 'Acabas de invitar a este jugador',
@@ -1521,6 +1521,7 @@ const es: TuDien = {
   'xv.k.ttn': "Reto diario · puerta {cua}",
   'xv.k.nhanh': "En solitario",
   'xv.k.nhieu': "{n} jugadores, un dispositivo",
+  'moi.ttMay': "Jugando contra bots online",
 };
 
 export default es;

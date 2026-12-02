@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { tenNguoi } from '@/lib/ten';
 import { t, td } from '@/lib/i18n';
-import type { MemoryGame } from '@mm/engine';
+import { packView, publicView, type MemoryGame } from '@mm/engine';
+import { phatVan, type GuongCap } from '@/lib/xem-van';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { clock, num } from '@/lib/format';
 import { useBoardFit } from '@/composables/useBoardFit';
@@ -119,6 +120,32 @@ const bothShown = computed(() => {
 /** Nâng cái tới TRƯỚC lên tầng trên; cái tới SAU ở lại tầng dưới sát bàn thẻ,
  *  đúng chỗ mắt đang nhìn. Chỉ nâng khi CẢ HAI đang hiện. */
 const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.value !== who;
+
+/*
+ * XEM VÁN NGƯỜI KHÁC (lib/xem-van.ts, 02.12.2026 — chủ dự án: "giao diện người xem gần giống người đang chơi thật, tái sử
+ * dụng"): gói = bàn công khai (packView, như phòng online) + GƯƠNG — đúng các prop màn này đang đưa vào HudBar, PlayerStrip,
+ * BoardGrid, GhepFx. Bên xem (XemVanSolo) dùng lại CHÍNH các component đó với các prop này → cùng HUD, cùng điểm bay, cùng
+ * hiệu ứng lật sai / tráo. Chỉ lấy khi có người xem (xem-van tự lo).
+ */
+function goiCap(): object {
+  const g = props.game;
+  const guong: GuongCap = {
+    hud: {
+      score: soloScore.value, moves: s.moves.value, matched: s.matchedCount.value, totalPairs: s.totalPairs.value,
+      combo: s.combo.value, elapsed: s.elapsed.value, timeLeft: s.timeLeft.value, movesLeft: s.movesLeft.value,
+      lives: lives.value, lifeLostKey: s.lifeLost.value?.key ?? 0, ...(props.levelId ? { levelId: props.levelId } : {}),
+      multiplayer: g.isMultiplayer, ...(g.config.starMisses ? { starMisses: g.config.starMisses } : {}),
+      misses: s.players.value[0]?.quen ?? 0
+    },
+    pl: g.isMultiplayer ? s.players.value.map((p) => ({ ...p })) : null,
+    cur: s.current.value?.id ?? '', turnLeft: s.turnTimeLeft.value, bonusFor: s.timeBonusFor.value,
+    wrong: s.wrongPair.value, swap: s.swapPair.value, vuaMo: s.vuaMo.value, rev: s.revealingAll.value,
+    back: s.backStyle.value, gain: s.lastGain.value, cols: g.config.cols, rows: g.config.rows
+  };
+  return { k: 'cap', ...packView(publicView(g, Date.now(), () => true)), g: guong };
+}
+onMounted(() => phatVan(goiCap));
+onUnmounted(() => phatVan(null));
 </script>
 
 <template>

@@ -1050,7 +1050,7 @@ const ms: TuDien = {
   'moi.moiAria': 'Jemput {ten}',
   'moi.daMoi': 'Dijemput · {n}s',
   'moi.tuChoi': 'Baru menolak',
-  'moi.ghiChu': "Pemain yang sedang dalam permainan dalam talian tidak boleh dijemput. Hanya pemain di skrin utama atau yang main luar talian boleh dijemput.",
+  'moi.ghiChu': "Pemain yang bermain dalam talian dengan orang lain tidak boleh dijemput. Anda boleh menjemput yang di skrin utama, main luar talian atau lawan bot dalam talian.",
   'moi.khach': 'Tetamu {so}',
   'moi.loi.day': 'Bilik penuh',
   'moi.loi.vuaMoi': 'Anda baru sahaja menjemput pemain ini',
@@ -1520,6 +1520,7 @@ const ms: TuDien = {
   'xv.k.ttn': "Cabaran harian · pintu {cua}",
   'xv.k.nhanh': "Main sendiri",
   'xv.k.nhieu': "{n} pemain, satu peranti",
+  'moi.ttMay': "Bermain dalam talian lawan bot",
 };
 
 export default ms;

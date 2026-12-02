@@ -1051,7 +1051,7 @@ const en: TuDien = {
   'moi.moiAria': 'Invite {ten}',
   'moi.daMoi': 'Invited · {n}s',
   'moi.tuChoi': 'Just declined',
-  'moi.ghiChu': "Players in an online game can't be invited. Only players on the home screen or playing offline can.",
+  'moi.ghiChu': "Players in an online game with other people can't be invited. You can invite players on the home screen, playing offline, or playing bots online.",
   'moi.khach': 'Guest {so}',
   'moi.loi.day': 'The room is full',
   'moi.loi.vuaMoi': 'You just invited this player',
@@ -1521,6 +1521,7 @@ const en: TuDien = {
   'xv.k.ttn': "Daily challenge · gate {cua}",
   'xv.k.nhanh': "Solo",
   'xv.k.nhieu': "{n} players, one device",
+  'moi.ttMay': "Playing bots online",
 };
 
 export default en;

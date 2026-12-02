@@ -1052,7 +1052,7 @@ const de: TuDien = {
   'moi.moiAria': '{ten} einladen',
   'moi.daMoi': 'Eingeladen · {n}s',
   'moi.tuChoi': 'Hat gerade abgelehnt',
-  'moi.ghiChu': "Wer online spielt, kann nicht eingeladen werden. Nur Spieler auf dem Startbildschirm oder offline.",
+  'moi.ghiChu': "Wer online mit anderen spielt, kann nicht eingeladen werden. Einladen kannst du Spieler auf dem Startbildschirm, offline oder online gegen Bots.",
   'moi.khach': 'Gast {so}',
   'moi.loi.day': 'Der Raum ist voll',
   'moi.loi.vuaMoi': 'Du hast diesen Spieler gerade eingeladen',
@@ -1522,6 +1522,7 @@ const de: TuDien = {
   'xv.k.ttn': "Tägliche Challenge · Tor {cua}",
   'xv.k.nhanh': "Allein",
   'xv.k.nhieu': "{n} Spieler, ein Gerät",
+  'moi.ttMay': "Spielt online gegen Bots",
 };
 
 export default de;

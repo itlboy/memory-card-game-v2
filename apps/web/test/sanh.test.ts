@@ -282,7 +282,9 @@ describe('client: nối sảnh đúng lúc, giao diện', () => {
     // 29.11.2026: nối MỖI KHI app hiện (admin thấy cả người tắt lời mời); tắt nhận lời mời thì khai `nm=0`
     expect(s).toMatch(/const nenMo = \(\): boolean => typeof document !== 'undefined' && document\.visibilityState === 'visible';/);
     expect(s).toContain("nm: nhanLoiMoi.value ? '1' : '0'");
-    expect(s).toContain("trongPhongOnline.value ? 'phong'");
+    // phòng online chỉ có mình với máy (02.12.2026): khai `choi` → vẫn mời được
+    expect(s).toContain("trongPhongOnline.value && !phongChiMay.value ? 'phong'");
+    expect(s).toContain("(!trongPhongOnline.value || phongChiMay.value)");
     // danh tính đi trong tin nhắn sau `chao`, KHÔNG trên URL
     expect(s).toContain("gui({ t: 'ai', ...danhTinhSanh() })");
     // đã nối thì gửi lại trạng thái hiện tại — tin `tt` gửi lúc socket còn CONNECTING bị rơi

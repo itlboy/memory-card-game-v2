@@ -1053,7 +1053,7 @@ const it: TuDien = {
   'moi.moiAria': 'Invita {ten}',
   'moi.daMoi': 'Invitato · {n}s',
   'moi.tuChoi': 'Ha appena rifiutato',
-  'moi.ghiChu': "Chi è in una partita online non può essere invitato. Puoi invitare solo chi è nella home o gioca offline.",
+  'moi.ghiChu': "Chi gioca online con altre persone non può essere invitato. Puoi invitare chi è nella home, gioca offline o contro i bot online.",
   'moi.khach': 'Ospite {so}',
   'moi.loi.day': 'La stanza è piena',
   'moi.loi.vuaMoi': 'Hai appena invitato questo giocatore',
@@ -1523,6 +1523,7 @@ const it: TuDien = {
   'xv.k.ttn': "Sfida del giorno · porta {cua}",
   'xv.k.nhanh': "In solitario",
   'xv.k.nhieu': "{n} giocatori, un dispositivo",
+  'moi.ttMay': "Gioca online contro i bot",
 };
 
 export default it;

@@ -1073,7 +1073,7 @@ const pl: TuDien = {
   'moi.moiAria': 'Zaproś: {ten}',
   'moi.daMoi': 'Zaproszono · {n} s',
   'moi.tuChoi': 'Właśnie odmówiono',
-  'moi.ghiChu': "Nie można zaprosić graczy w trakcie gry online. Tylko tych na ekranie głównym lub grających offline.",
+  'moi.ghiChu': "Nie można zaprosić graczy w grze online z innymi. Można zaprosić tych na ekranie głównym, grających offline lub z botami online.",
   'moi.khach': 'Gość {so}',
   'moi.loi.day': 'Pokój jest pełny',
   'moi.loi.vuaMoi': 'Ten gracz dopiero co dostał zaproszenie',
@@ -1543,6 +1543,7 @@ const pl: TuDien = {
   'xv.k.ttn': "Wyzwanie dnia · brama {cua}",
   'xv.k.nhanh': "Solo",
   'xv.k.nhieu': "{n} graczy, jedno urządzenie",
+  'moi.ttMay': "Gra online z botami",
 };
 
 export default pl;

@@ -1056,7 +1056,7 @@ const hu: TuDien = {
   'moi.moiAria': 'Meghívás: {ten}',
   'moi.daMoi': 'Meghívva · {n} mp',
   'moi.tuChoi': 'Épp elutasította',
-  'moi.ghiChu': "Online játékban lévőket nem lehet meghívni. Csak a főoldalon lévők vagy az offline játszók hívhatók.",
+  'moi.ghiChu': "Akik online játszanak másokkal, nem hívhatók meg. Meghívhatod a főoldalon lévőket, az offline játszókat és az online gépek ellen játszókat.",
   'moi.khach': '{so}. vendég',
   'moi.loi.day': 'A szoba megtelt',
   'moi.loi.vuaMoi': 'Őt épp most hívtad meg',
@@ -1526,6 +1526,7 @@ const hu: TuDien = {
   'xv.k.ttn': "Napi kihívás · {cua}. kapu",
   'xv.k.nhanh': "Egyedül",
   'xv.k.nhieu': "{n} játékos, egy eszköz",
+  'moi.ttMay': "Online gépek ellen játszik",
 };
 
 export default hu;

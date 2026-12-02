@@ -366,7 +366,7 @@ export function moSanh(opts: {
     return { ma, p, b };
   }
 
-  type DongDs = NguoiSanh & { daMoi?: number; choMoi?: number; tuChoi?: true };
+  type DongDs = NguoiSanh & { daMoi?: number; choMoi?: number; tuChoi?: true; may?: true };
   /*
    * DANH SÁCH KHỚP SỐ BÊN NGOÀI (27.11.2026, chủ dự án: bảng mời "không hiện tôi, không hiện người đang chơi online… số liệu
    * bên ngoài và ở đây rất không đúng; ai đang chơi thì báo đang chơi online, không mời được"). Client mới (`v: 2`) nhận CẢ người
@@ -386,6 +386,8 @@ export function moSanh(opts: {
       const d = daMoi.get(khoa);
       ra.push({
         sid: k.sid, ten: k.ten, mat: k.mat, ...(k.mau ? { mau: k.mau } : {}), tt: k.tt,
+        // Đang ở phòng online CHỈ có mình với máy (app khai `choi`, hd ở màn online — 02.12.2026): nhãn "đấu máy online"
+        ...(k.tt === 'choi' && k.hd?.l === 'online' ? { may: true as const } : {}),
         ...(d && d > t && k.moi?.ma === ma && k.moi.het > t ? { daMoi: k.moi.het - t } : {}),
         // Còn bao lâu mới mời lại được (vạch đếm ngược trên nút Mời — chủ dự án 21.11.2026)
         ...(d && d > t ? { choMoi: d - t } : {}),

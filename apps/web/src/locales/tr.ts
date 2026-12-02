@@ -1052,7 +1052,7 @@ const tr: TuDien = {
   'moi.moiAria': '{ten} kişisini davet et',
   'moi.daMoi': 'Davet edildi · {n} sn',
   'moi.tuChoi': 'Az önce reddetti',
-  'moi.ghiChu': "Çevrimiçi oyundakiler davet edilemez. Yalnızca ana ekrandakiler veya çevrimdışı oynayanlar davet edilebilir.",
+  'moi.ghiChu': "Başkalarıyla çevrimiçi oynayanlar davet edilemez. Ana ekrandakileri, çevrimdışı oynayanları veya çevrimiçi botlarla oynayanları davet edebilirsin.",
   'moi.khach': 'Misafir {so}',
   'moi.loi.day': 'Oda dolu',
   'moi.loi.vuaMoi': 'Bu oyuncuyu az önce davet ettin',
@@ -1522,6 +1522,7 @@ const tr: TuDien = {
   'xv.k.ttn': "Günlük meydan okuma · kapı {cua}",
   'xv.k.nhanh': "Tek başına",
   'xv.k.nhieu': "{n} oyuncu, tek cihaz",
+  'moi.ttMay': "Çevrimiçi botlarla oynuyor",
 };
 
 export default tr;

@@ -1052,7 +1052,7 @@ const id: TuDien = {
   'moi.moiAria': 'Undang {ten}',
   'moi.daMoi': 'Diundang · {n}d',
   'moi.tuChoi': 'Baru menolak',
-  'moi.ghiChu': "Pemain yang sedang main online tak bisa diundang. Hanya yang di beranda atau main offline.",
+  'moi.ghiChu': "Pemain yang main online dengan orang lain tak bisa diundang. Kamu bisa mengundang yang di beranda, main offline, atau lawan bot online.",
   'moi.khach': 'Tamu {so}',
   'moi.loi.day': 'Ruang sudah penuh',
   'moi.loi.vuaMoi': 'Kamu baru saja mengundang pemain ini',
@@ -1522,6 +1522,7 @@ const id: TuDien = {
   'xv.k.ttn': "Tantangan harian · gerbang {cua}",
   'xv.k.nhanh': "Main sendiri",
   'xv.k.nhieu': "{n} pemain, satu perangkat",
+  'moi.ttMay': "Main online lawan bot",
 };
 
 export default id;

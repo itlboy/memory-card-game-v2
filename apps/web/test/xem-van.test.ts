@@ -185,3 +185,16 @@ describe('client: khung chung theo loại gói (lib/xem-van.ts)', () => {
     expect(tenLoaiVan({ l: 'mua' })).toBe('Mưa Thẻ');
   });
 });
+
+describe('mời người đang đấu máy online (02.12.2026)', () => {
+  it('app khai `choi` khi ở phòng online chỉ có máy → lên bảng mời kèm cờ `may`, mời được', async () => {
+    const kai = await may('Kai');
+    const leo = await may('Leo');
+    kai.gui({ t: 'tt', tt: 'choi' });
+    kai.gui({ t: 'hd', hd: { l: 'online', o: 'playing' } });
+    await cho();
+    const r = await fetch(`http://${goc}/api/sanh/ds-sanh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ toi: leo.sid }) });
+    const j = await r.json() as { ds: { sid: string; tt: string; may?: boolean }[] };
+    expect(j.ds.find((d) => d.sid === kai.sid)).toMatchObject({ tt: 'choi', may: true });
+  });
+});

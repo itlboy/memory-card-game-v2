@@ -52,6 +52,8 @@ export const coSanh = ref((() => { try { return localStorage.getItem(KHOA_CO_SAN
 watch(coSanh, (v) => { try { localStorage.setItem(KHOA_CO_SANH, v ? '1' : '0'); } catch { /* bỏ qua */ } });
 /** Đang ở phòng chờ / ván online (kể cả đang xem) — App.vue đặt. */
 export const trongPhongOnline = ref(false);
+/** Phòng online đó chỉ có MÌNH với máy (App.vue đặt) — vẫn mời được, khai `choi` (02.12.2026). */
+export const phongChiMay = ref(false);
 /** Đang chơi một ván offline — chỉ để danh sách của chủ phòng ghi "Đang chơi". */
 export const dangChoiOffline = ref(false);
 /** Ván offline đó chỉ có MỘT người thật (một mình / đấu máy / Mưa Thẻ) — thi đấu vẫn hỏi người này (thidau.ts `mot`). */
@@ -140,7 +142,7 @@ let daBatDau = false;
 // server không đưa mình lên danh sách mời / bảng xếp hạng, không gửi lời mời; admin hiện nhãn "không nhận mời".
 const nenMo = (): boolean => typeof document !== 'undefined' && document.visibilityState === 'visible';
 const guiGy = (): void => gui({ t: 'gy', bat: goiYThiDau.value, ...(maMayHienTai() ? { tb: maMayHienTai() } : {}) });
-const ttHienTai = (): 'chu' | 'choi' | 'phong' => (trongPhongOnline.value ? 'phong' : dangChoiOffline.value ? 'choi' : 'chu');
+const ttHienTai = (): 'chu' | 'choi' | 'phong' => (trongPhongOnline.value && !phongChiMay.value ? 'phong' : trongPhongOnline.value || dangChoiOffline.value ? 'choi' : 'chu');
 
 function gui(tin: unknown): void { try { if (ws?.readyState === 1) ws.send(JSON.stringify(tin)); } catch { /* bỏ qua */ } }
 
@@ -180,7 +182,7 @@ function mo(): void {
     if (m.t === 'so') { ghiSoOnline(m.tong); return; }
     if (nhanTinThiDau(m)) return;
     if (nhanTinXv(m)) return;
-    if (m.t === 'moi' && /^\d{6}$/.test(String(m.ma)) && !trongPhongOnline.value) {
+    if (m.t === 'moi' && /^\d{6}$/.test(String(m.ma)) && (!trongPhongOnline.value || phongChiMay.value)) {
       const han = Number(m.han) || 20_000;
       loiMoi.value = {
         id: String(m.id), ma: String(m.ma), han, het: Date.now() + han,
@@ -232,7 +234,7 @@ export function batDauSanh(): void {
   watch(goiYThiDau, () => { canBang(); guiGy(); });
   datCuaGui(gui);
   datCuaGuiXv(gui);
-  watch([trongPhongOnline, dangChoiOffline, choiMotMinh], () => gui({ t: 'tt', tt: ttHienTai(), mot: choiMotMinh.value }));
+  watch([trongPhongOnline, phongChiMay, dangChoiOffline, choiMotMinh], () => gui({ t: 'tt', tt: ttHienTai(), mot: choiMotMinh.value }));
   // Đăng nhập / đăng xuất: danh tính trên bảng đổi theo
   watch(me, () => gui({ t: 'ai', ...danhTinhSanh() }));
   // Khách vừa có mã trên bảng (sau ván có điểm đầu tiên) khi sảnh đã nối: khai lại, không thì hiện "chưa có mã"
@@ -244,7 +246,7 @@ export function batDauSanh(): void {
     gui({ t: 'ten', ten: store.playerNames()[0] ?? '', ...(hs.xong ? { mat: hs.mat, mau: hs.mau } : {}) });
   }, { deep: true });
   // Vào phòng online thì thẻ mời cũ thôi hiện (đang ở phòng rồi)
-  watch(trongPhongOnline, (v) => { if (v) loiMoi.value = null; });
+  watch([trongPhongOnline, phongChiMay], ([v, chiMay]) => { if (v && !chiMay) loiMoi.value = null; });
   canBang();
 }
 
@@ -267,7 +269,7 @@ export function tuChoiMoi(): void {
 /* ---------- phía chủ phòng ---------- */
 
 /** `tt: 'phong'` = đang ở phòng / ván online — KHÔNG mời được (server chỉ gửi cho client `v: 2`). */
-export interface NguoiOnline { sid: string; ten: string; mat: string; mau?: string; tt: 'chu' | 'choi' | 'phong'; daMoi?: number; choMoi?: number; tuChoi?: true }
+export interface NguoiOnline { sid: string; ten: string; mat: string; mau?: string; tt: 'chu' | 'choi' | 'phong'; daMoi?: number; choMoi?: number; tuChoi?: true; may?: true }
 /** Lần tải danh sách mời gần nhất: TỔNG số đang online (khớp ô Chơi online) và số người tắt nhận lời mời (chỉ đếm). */
 export const dsTong = ref(0);
 export const dsAn = ref(0);

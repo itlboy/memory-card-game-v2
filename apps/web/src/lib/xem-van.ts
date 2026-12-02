@@ -23,6 +23,18 @@ export interface GoiTim {
   nhip: 'cho' | 'xem' | 'up' | 'noi' | 'hoi' | 'dap-an' | 'xong'; chon: number | null;
   luot: number; soLuot: number; nguoi: { ten: string; diem: number; may?: string }[];
 }
+/** Ghép cặp: GƯƠNG — đúng các prop GameScreen đưa vào HudBar / PlayerStrip / BoardGrid / GhepFx (gói kèm bàn packView). */
+export interface GuongCap {
+  hud: {
+    score: number; moves: number; matched: number; totalPairs: number; combo: number; elapsed: number; timeLeft: number | null;
+    movesLeft: number | null; lives: number | null; lifeLostKey: number; levelId?: number; multiplayer: boolean;
+    starMisses?: readonly [number, number]; misses: number;
+  };
+  pl: object[] | null; cur: string; turnLeft: number | null; bonusFor: { playerId: string; key: number } | null;
+  wrong: number[]; swap: { a: number; b: number; key: number } | null; vuaMo: { index: number; key: number; cuaToi: boolean } | null;
+  rev: boolean; back: string; gain: { amount: number; index: number; index2?: number; chuoi?: number; key: number } | null;
+  cols: number; rows: number;
+}
 /** Mưa Thẻ: lá = [id, cột, y (đơn vị hàng), hình nếu đang ngửa ('' = úp), cờ (1 chọn · 2 ăn · 4 sai)]. */
 export interface GoiMua {
   k: 'mua'; soCot: number; soHang: number; la: [number, number, number, string, number][];

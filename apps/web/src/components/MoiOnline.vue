@@ -90,7 +90,7 @@ async function moi(n: NguoiOnline): Promise<void> {
             <span class="mo-mat" :class="{ 'co-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><i class="song" aria-hidden="true" /></span>
             <span class="mo-ten">
               <b>{{ n.ten || t('moi.khach', { so: tenKhach(n.sid) }) }}<span v-if="n.toi" class="mo-ban"> · {{ t('moi.ban') }}</span></b>
-              <small :class="{ loi: !!loi[n.sid] }">{{ loi[n.sid] || (n.tuChoi ? t('moi.tuChoi') : n.tt === 'phong' ? t('moi.ttPhong') : n.tt === 'choi' ? t('moi.ttChoi') : t('moi.ttChu')) }}</small>
+              <small :class="{ loi: !!loi[n.sid] }">{{ loi[n.sid] || (n.tuChoi ? t('moi.tuChoi') : n.tt === 'phong' ? t('moi.ttPhong') : n.tt === 'choi' ? t(n.may ? 'moi.ttMay' : 'moi.ttChoi') : t('moi.ttChu')) }}</small>
             </span>
             <!-- Chính mình / người đang chơi online: KHÔNG mời được — nhãn thay cho nút -->
             <span v-if="n.toi || n.tt === 'phong'" class="mo-tc">{{ n.toi ? '' : t('moi.khongMoi') }}</span>

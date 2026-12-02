@@ -1052,7 +1052,7 @@ const zhTW: TuDien = {
   'moi.moiAria': '邀請 {ten}',
   'moi.daMoi': '已邀請 · {n} 秒',
   'moi.tuChoi': '剛剛拒絕',
-  'moi.ghiChu': "正在線上遊戲的玩家無法邀請。只能邀請在主畫面或離線遊戲中的玩家。",
+  'moi.ghiChu': "正在和其他人線上對戰的玩家無法邀請。可以邀請在主畫面、離線遊戲或線上人機對戰的玩家。",
   'moi.khach': '訪客 {so}',
   'moi.loi.day': '房間已滿',
   'moi.loi.vuaMoi': '你剛剛邀請過這位玩家',
@@ -1522,6 +1522,7 @@ const zhTW: TuDien = {
   'xv.k.ttn': "每日挑戰 · 第 {cua} 關",
   'xv.k.nhanh': "單人",
   'xv.k.nhieu': "{n} 人同一裝置",
+  'moi.ttMay': "正在線上人機對戰",
 };
 
 export default zhTW;

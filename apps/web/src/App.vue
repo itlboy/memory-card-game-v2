@@ -3,7 +3,7 @@ import { maPhongDangDo } from '@/lib/phien-online';
 import { boEmojiVeMacDinh } from '@/lib/emoji';
 import { skinVeMacDinh } from '@/lib/skin';
 import { datPingSo } from '@/lib/ping-so';
-import { MemoryGame, presetConfig, configFromOptions, isDraw, CAMPAIGN_LEVELS, LEVEL_KEYS, packView, publicView } from '@mm/engine';
+import { MemoryGame, presetConfig, configFromOptions, isDraw, CAMPAIGN_LEVELS, LEVEL_KEYS } from '@mm/engine';
 import { phatVan } from './lib/xem-van';
 import { bacSoDu, baoTaiXong, batPhanTich, doiCaiDat, moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
 import { BOARD_SIZES, BOT_SPECS, OPTION_KEYS, Rng, campaignSpec, laManChot, xoayNguoiDau } from '@mm/engine';
@@ -103,7 +103,7 @@ watch(doNhip, (v) => store.savePrefs({ doNhip: v }));
 import TopBar from './components/TopBar.vue';
 import LoiMoi from './components/LoiMoi.vue';
 const ThiDau = defineAsyncComponent(() => import('./components/ThiDau.vue'));
-import { baoLaiTk, batDauSanh, buocMenu, choiMotMinh, dangChoiOffline, datLayTk, hoatDong, nhanMoi, thachCho, trongPhongOnline, type HoatDong, type ThachDau } from './lib/sanh';
+import { baoLaiTk, batDauSanh, buocMenu, choiMotMinh, dangChoiOffline, phongChiMay, datLayTk, hoatDong, nhanMoi, thachCho, trongPhongOnline, type HoatDong, type ThachDau } from './lib/sanh';
 import { goiDangCo } from './lib/premium';
 import { docKieu } from './lib/tim-the';
 import { tongSaoTim } from './lib/chien-dich-tim';
@@ -276,6 +276,7 @@ const trongVan = computed(() => screen.value === 'game' || laManRieng() || (scre
  */
 const onlineKey = ref(0);
 watchEffect(() => { trongPhongOnline.value = screen.value === 'online' && !!onlineRef.value?.trongPhong; });
+watchEffect(() => { phongChiMay.value = screen.value === 'online' && !!onlineRef.value?.chiCoMay; });
 watchEffect(() => { dangChoiOffline.value = screen.value === 'game' || laManRieng(); });
 /*
  * "AI ĐANG ONLINE" trên trang quản trị (28.11.2026, mockup duyệt https://claude.ai/artifact/3TE9pgPE7keg4BhyMSVj7c): màn đang mở
@@ -360,6 +361,8 @@ function vaoPhongMoi(): void {
   sfx.select();
   if (screen.value === 'game' && session.game.value && !session.game.value.finished) { session.pause(); hoiBoVanMoi.value = true; return; }
   if (manRieng()?.dangDo()) { manRieng()!.tamDung(); hoiBoVanMoi.value = true; return; }
+  // Đang đấu với máy ở phòng online: hỏi như ván offline ("Bỏ ván này…"), đồng ý thì đầu hàng + rời phòng
+  if (screen.value === 'online' && onlineRef.value?.chiCoMay && onlineRef.value.dangChoi) { hoiBoVanMoi.value = true; return; }
   diVaoPhongMoi();
 }
 function diVaoPhongMoi(): void {
@@ -367,6 +370,8 @@ function diVaoPhongMoi(): void {
   if (!maMoiCho) return;
   // Đang ở ván offline / Mưa Thẻ (đã đồng ý bỏ) hay màn kết quả: dọn như lối "về trang chủ" rồi mới sang
   if (screen.value === 'game' || laManRieng()) backToMenu();
+  // Phòng online chỉ có mình với máy: rời hẳn (báo server) rồi mới sang phòng được mời
+  if (screen.value === 'online' && onlineRef.value?.chiCoMay) onlineRef.value.roiNgay();
   joinCode.value = maMoiCho;
   maMoiCho = '';
   onlineKey.value++;          // đang ở danh sách phòng: dựng lại màn online theo lối "được mời"
@@ -414,10 +419,9 @@ watch(() => session.game.value, (g, cu) => { if (g && g !== cu) bocLungVan(); })
  * người cùng máy) → phát cho sảnh. Bàn CHỈ được lấy khi có người xem (xem-van tự lo), dạng gói như phòng online (packView).
  */
 watchEffect(() => {
-  // Tìm Thẻ / Mưa Thẻ tự phát từ màn của chúng (TimThe.vue, MuaThe.vue — gói riêng `k: 'tim' | 'mua'`)
-  if (screen.value === 'tim-the' || screen.value === 'mua-the') return;
-  const g = screen.value === 'game' ? session.game.value : null;
-  phatVan(g ? () => packView(publicView(g, Date.now(), () => true)) : null);
+  // Mỗi màn chơi tự phát gói của nó (GameScreen `cap` + gương, TimThe `tim`, MuaThe `mua`); ra khỏi các màn đó thì thôi phát
+  if (screen.value === 'game' || screen.value === 'tim-the' || screen.value === 'mua-the') return;
+  phatVan(null);
 });
 watch(() => !!onlineRef.value?.dangChoi, (v) => { if (v) bocLungVan(); });
 /* Nhạc dồn dần về cuối ván: tiến độ cặp đã ghép, hoặc gấp nhất khi đồng hồ còn

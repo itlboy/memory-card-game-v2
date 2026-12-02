@@ -1049,7 +1049,7 @@ const ja: TuDien = {
   'moi.moiAria': '{ten}さんを招待',
   'moi.daMoi': '招待済み · {n}秒',
   'moi.tuChoi': 'さっき断りました',
-  'moi.ghiChu': "オンライン対戦中の人は招待できません。ホーム画面にいる人やオフラインで遊んでいる人だけ招待できます。",
+  'moi.ghiChu': "ほかの人とオンライン対戦中の人は招待できません。ホーム画面にいる人、オフラインで遊んでいる人、オンラインでCPUと対戦中の人は招待できます。",
   'moi.khach': 'ゲスト {so}',
   'moi.loi.day': 'ルームは満員です',
   'moi.loi.vuaMoi': 'この人はさっき招待しました',
@@ -1519,6 +1519,7 @@ const ja: TuDien = {
   'xv.k.ttn': "デイリーチャレンジ · ゲート{cua}",
   'xv.k.nhanh': "ひとりで",
   'xv.k.nhieu': "{n}人・1台",
+  'moi.ttMay': "オンラインでCPUと対戦中",
 };
 
 export default ja;
