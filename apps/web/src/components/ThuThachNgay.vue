@@ -499,7 +499,7 @@ async function khoe(): Promise<void> {
 .ttn-dong { width: 36px; height: 36px; min-height: 36px; padding: 0; display: grid; place-items: center; flex: none; }
 /* nút debug: cỡ nhỏ 32px (trang công cụ 30–38px) */
 .vi-xu { position: relative; display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 3px 10px 3px 4px; border-radius: 99px;
-  background: var(--o, var(--surface)); box-shadow: 0 3px 0 var(--ov, rgba(0, 0, 0, .12)); font-weight: 800; font-size: 13.5px;
+  background: var(--o, var(--surface)); box-shadow: 0 3px 0 var(--ov, rgba(0, 0, 0, .12)); font-family: var(--font-display); font-weight: 800; font-size: 14px;
   font-variant-numeric: tabular-nums; transition: color .2s; }
 .vi-xu.tru { color: var(--do, #ef4b5f); animation: vi-lac .42s ease; }
 @keyframes vi-lac { 0%, 100% { translate: 0; } 20% { translate: -3px 0; } 40% { translate: 3px 0; } 60% { translate: -2px 0; } 80% { translate: 1px 0; } }
@@ -518,7 +518,7 @@ async function khoe(): Promise<void> {
 .bl-chu { flex: 1; min-width: 0; }
 .bl-chu b { display: block; font-family: var(--font-display); font-weight: 900; font-size: 16px; line-height: 1.15; }
 .bl-chu p { margin: 2px 0 0; font-size: 11.5px; line-height: 1.35; color: var(--muted); font-weight: 600; }
-.giu { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: 13px; flex: none; }
+.giu { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; flex: none; }
 .x3 {
   font-family: var(--font-display); font-weight: 900; font-size: 24px; color: #fff; line-height: 1.2; padding: 2px 10px;
   background: var(--vang); box-shadow: 0 4px 0 var(--vangd), inset 0 2px 0 rgba(255, 255, 255, .45); border-radius: 14px;
