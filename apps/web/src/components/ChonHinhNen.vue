@@ -16,6 +16,8 @@ import { dangDebug } from '@/lib/debug';
 /** Hình nền theo quốc gia chỉ hiện khi bật debug (lib/canh.ts `CANH_QG`). */
 const dsCanh = computed<readonly Canh[]>(() => (dangDebug.value ? CANH_TAT_CA : CANH));
 
+const tenCanh = (c: Canh): [string, string] => { const [a, ...b] = td(`pm.nen.${c}`).split(' · '); return [a ?? '', b.join(' · ')]; };
+
 const emit = defineEmits<{ close: [] }>();
 const khoa = (c: Canh): boolean => c !== 'goc' && !daMuaPremium.value;
 const nutDong = ref<HTMLButtonElement | null>(null);
@@ -42,7 +44,8 @@ function chonNgauNhien(): void {
       <div class="hn-lon">
         <button v-for="c in dsCanh" :key="c" data-phang class="o lon" type="button" :aria-pressed="canh === c" @click="chon(c)">
           <span class="anh" :class="c" aria-hidden="true"><i class="l1" /><i class="l2" /><i class="l3" /></span>
-          <span class="ten"><b>{{ td(`pm.nen.${c}`) }}</b></span>
+          <!-- Tên KHÔNG cắt "…" (chủ dự án 02.12.2026: "tên theme bị ẩn mất"): cảnh quốc gia "Nước · Danh thắng" tách hai dòng. -->
+          <span class="ten"><b>{{ tenCanh(c)[0] }}</b><small v-if="tenCanh(c)[1]">{{ tenCanh(c)[1] }}</small></span>
           <!-- Vương miện ở MỌI hình Premium, kể cả khi đã có Premium (chủ dự án 26.11.2026: "ngay cả người dùng premium — để
                họ hiểu quyền lợi của mình"); dấu ✓ đang chọn sang góc TRÁI để hai dấu không đè nhau. -->
           <span v-if="c !== 'goc'" class="vm" :aria-label="t('tp.premium')"><Crown :size="13" :stroke-width="2.8" aria-hidden="true" /></span>
@@ -84,7 +87,7 @@ function chonNgauNhien(): void {
 .o.lon .anh { aspect-ratio: 3 / 5; }
 .anh i { position: absolute; }
 .ten { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding-inline: 2px; }
-.ten b { font: 800 13px/1.2 var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ten b { font: 800 13px/1.2 var(--font-body); overflow-wrap: anywhere; text-wrap: balance; }
 .o.lon .ten b { font-size: 13.5px; }
 .ten small { font: 600 11.5px/1.3 var(--font-body); color: var(--muted); text-wrap: balance; }
 .vm, .dang { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; }

@@ -318,8 +318,20 @@ async function docQuocGia(): Promise<void> {
     if (ma) opThemChung({ quoc_gia: tenNuoc(ma) });
   } catch { /* không bao giờ làm hỏng game */ }
 }
+/*
+ * NGÔN NGỮ (02.12.2026, chủ dự án: "có nên thống kê theo ngôn ngữ thay vì IP?"): quốc gia theo IP lệch khi người chơi dùng VPN
+ * (vd người chơi Trung Quốc hiện là Mỹ), còn ngôn ngữ cho biết nhóm văn hoá nhưng trải nhiều nước. Ghi CẢ HAI để đối chiếu:
+ * `ngon_ngu` = ngôn ngữ app đang dùng (i18n đặt <html lang>, đổi là ghi lại), `ngon_ngu_may` = ngôn ngữ hệ điều hành.
+ */
+function ganNgonNgu(): void {
+  if (typeof document === 'undefined') return;
+  const ghi = (): void => opThemChung({ ngon_ngu: document.documentElement.lang || '', ngon_ngu_may: (navigator.language || '').slice(0, 12) });
+  ghi();
+  try { new MutationObserver(ghi).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch { /* bỏ qua */ }
+}
 async function docThietBi(): Promise<void> {
   void docQuocGia();
+  ganNgonNgu();
   try {
     if (laApp) {
       const { Device } = await import('@capacitor/device');
