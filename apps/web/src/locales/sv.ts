@@ -1522,6 +1522,8 @@ const sv: TuDien = {
   'xv.k.nhanh': "Solo",
   'xv.k.nhieu': "{n} spelare, en enhet",
   'moi.ttMay': "Spelar mot bottar online",
+  'qua.tieuDe': "En gåva från Flip Match",
+  'qua.nhan': "Hämta",
 };
 
 export default sv;

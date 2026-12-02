@@ -4,6 +4,7 @@ import type { Pool } from 'mysql2/promise';
 import type { Cum } from './cum.js';
 import { doSucKhoe, mucCanhBao, type SucKhoe } from './suc-khoe-may.js';
 import type { BaoLoi } from './baoloi.js';
+import type { HopQua } from './qua.js';
 
 /**
  * API QUẢN TRỊ CỤM (28.11.2026, chủ dự án: "làm các api thống kê cần thiết để sau ko cần ssh vào redis hay db mysql").
@@ -55,6 +56,8 @@ export function moQuanTri(opts: {
   pool: Pool | null; cum: () => Cum | null; khoa: string | undefined; now?: () => number;
   /** Thư báo lỗi trong app (baoloi.ts). */
   baoLoi?: () => BaoLoi | null;
+  /** Hộp quà (qua.ts) — POST /api/quantri/qua { ma, xu, loi }. */
+  hopQua?: () => HopQua | null;
   /** Thông tin của chính pod nhận request (cho `/cum` khi chạy một pod không Redis). */
   podNay: () => { pod: string; phong: number; sanhKetNoi: number };
   /** "Ai đang online" — danh sách kết nối sảnh (chỉ pod giữ sảnh có; index.ts chuyển request về pod đó). */
@@ -270,7 +273,8 @@ export function moQuanTri(opts: {
       if ((sai.get(ip)?.n ?? 0) >= SAI_TOI_DA) { json(res, { loi: 'thuQuaNhieu' }, 429); return true; }
       const laMcp = url.pathname === '/api/quantri/mcp';
       const mTt = url.pathname.match(/^\/api\/quantri\/baoloi\/(\d{1,12})\/trangthai$/);
-      if (!dungKhoa(req) || req.method !== (laMcp || mTt ? 'POST' : 'GET')) {
+      const laQua = url.pathname === '/api/quantri/qua';
+      if (!dungKhoa(req) || req.method !== (laMcp || mTt || laQua ? 'POST' : 'GET')) {
         const x = sai.get(ip) ?? { n: 0, tu: t };
         x.n++; sai.set(ip, x);
         if (sai.size > 10_000) sai.clear();
@@ -282,6 +286,16 @@ export function moQuanTri(opts: {
           if (body === undefined) { res.writeHead(status); res.end(); return; }
           json(res, body, status);
         }).catch(() => { if (!res.headersSent) json(res, { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400); });
+        return true;
+      }
+      // Tặng quà (xu + lời nhắn) cho một người chơi — qua.ts
+      if (laQua) {
+        const hq = opts.hopQua?.() ?? null;
+        if (!hq) { json(res, { loi: 'chưa bật hộp quà (cần MySQL)' }, 503); return true; }
+        docThan(req).then((b) => {
+          const x = (b ?? {}) as { ma?: unknown; xu?: unknown; loi?: unknown };
+          return hq.them(String(x.ma ?? ''), Number(x.xu), String(x.loi ?? '')).then((kq) => json(res, kq, 'loi' in kq ? 400 : 200));
+        }).catch((e) => { console.error('[quantri] quà:', (e as Error).message); if (!res.headersSent) json(res, { error: 'Lỗi server' }, 500); });
         return true;
       }
       // Báo lỗi: danh sách / ảnh / đổi trạng thái

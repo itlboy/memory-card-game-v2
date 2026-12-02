@@ -1522,6 +1522,8 @@ const nl: TuDien = {
   'xv.k.nhanh': "Solo",
   'xv.k.nhieu': "{n} spelers, één toestel",
   'moi.ttMay': "Speelt online tegen bots",
+  'qua.tieuDe': "Een cadeau van Flip Match",
+  'qua.nhan': "Ophalen",
 };
 
 export default nl;

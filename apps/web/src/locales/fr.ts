@@ -1526,6 +1526,8 @@ const fr: TuDien = {
   'xv.k.nhanh': "En solo",
   'xv.k.nhieu': "{n} joueurs, un appareil",
   'moi.ttMay': "Joue contre des bots en ligne",
+  'qua.tieuDe': "Un cadeau de Flip Match",
+  'qua.nhan': "Récupérer",
 };
 
 export default fr;

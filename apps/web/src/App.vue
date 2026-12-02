@@ -42,6 +42,8 @@ import { denGioDoi, ghiMocDoi } from './lib/ngau-nhien';
 import { tenBaiNhac } from './lib/ten-bai-nhac';
 import { boVuaThang, ghiKhoanhKhac, ghiVuaThang, hopDanhGia, thuXinDanhGia } from './lib/xin-danh-gia';
 import HopDanhGia from './components/HopDanhGia.vue';
+import HopQua from './components/HopQua.vue';
+import { kiemQua } from './lib/qua';
 import TruocVan from './components/TruocVan.vue';
 import { thongTinTruocVan, type NguCanhTruocVan, type ThongTinTruocVan } from './lib/truoc-van';
 import { lanX2, nenHoiNhac, vuaThang as vuaThangGv } from './lib/gio-vang';
@@ -326,6 +328,12 @@ watch(() => tdTran.value?.id, (id) => {
   else if (manRieng()?.dangDo()) manRieng()!.tamDung();
 });
 if (import.meta.env.MODE !== 'test') onMounted(batDauSanh);
+// HỘP QUÀ (lib/qua.ts): hỏi sau khi mở 4 giây (danh tính đã nạp), khi đăng nhập / đổi tài khoản, và mỗi lần quay lại app
+if (import.meta.env.MODE !== 'test') {
+  onMounted(() => { setTimeout(() => { void kiemQua(); }, 4000); });
+  watch(taiKhoanMe, () => { void kiemQua(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void kiemQua(); });
+}
 const hoiBoVanMoi = ref(false);
 let maMoiCho = '';
 /*
@@ -1869,6 +1877,8 @@ const hasNext = computed(() => {
   <!-- Tấm trước khi vào màn (lib/truoc-van, 02.12.2026) -->
   <TruocVan v-if="truocVan" :tt="truocVan" @bat-dau="batDauTruocVan" @phu="dongTruocVan" />
   <!-- Hộp lời nhắn xin đánh giá (lib/xin-danh-gia, 02.12.2026) -->
+  <!-- Quà từ Lật Thẻ (lib/qua.ts) — vd cảm ơn góp ý -->
+  <HopQua />
   <HopDanhGia v-if="hopDanhGia" :ly="hopDanhGia.ly" :lan="hopDanhGia.lan" :thu="hopDanhGia.thu" @dong="hopDanhGia = null" />
   <ThuThachNgay
     v-if="showThuThach" :key="`ttn-${ttTrangThai.ngay}-${ttLai}`" :trang-thai="ttTrangThai" :vua-xong="ttVuaXong" :xu-vua="ttXuVua"

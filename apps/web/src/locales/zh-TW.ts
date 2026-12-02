@@ -1523,6 +1523,8 @@ const zhTW: TuDien = {
   'xv.k.nhanh': "單人",
   'xv.k.nhieu': "{n} 人同一裝置",
   'moi.ttMay': "正在線上人機對戰",
+  'qua.tieuDe': "來自 Flip Match 的禮物",
+  'qua.nhan': "領取",
 };
 
 export default zhTW;

@@ -1524,6 +1524,8 @@ const el: TuDien = {
   'xv.k.nhanh': "Μόνος",
   'xv.k.nhieu': "{n} παίκτες, μία συσκευή",
   'moi.ttMay': "Παίζει online με μηχανήματα",
+  'qua.tieuDe': "Ένα δώρο από το Flip Match",
+  'qua.nhan': "Παραλαβή",
 };
 
 export default el;

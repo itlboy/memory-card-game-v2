@@ -1520,6 +1520,8 @@ const ja: TuDien = {
   'xv.k.nhanh': "ひとりで",
   'xv.k.nhieu': "{n}人・1台",
   'moi.ttMay': "オンラインでCPUと対戦中",
+  'qua.tieuDe': "Flip Match からのプレゼント",
+  'qua.nhan': "受け取る",
 };
 
 export default ja;

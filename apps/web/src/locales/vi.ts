@@ -1534,6 +1534,8 @@ const vi = {
   'xv.k.nhanh': "Chơi một mình",
   'xv.k.nhieu': "{n} người cùng máy",
   'moi.ttMay': "Đang đấu máy online",
+  'qua.tieuDe': "Quà từ Lật Thẻ",
+  'qua.nhan': "Nhận quà",
 };
 
 export default vi;

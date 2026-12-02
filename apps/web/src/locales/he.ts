@@ -1534,6 +1534,8 @@ const he: TuDien = {
   'xv.k.nhanh': "לבד",
   'xv.k.nhieu': "{n} שחקנים, מכשיר אחד",
   'moi.ttMay': "משחק אונליין נגד מחשב",
+  'qua.tieuDe': "מתנה מ־Flip Match",
+  'qua.nhan': "לקבל",
 };
 
 export default he;

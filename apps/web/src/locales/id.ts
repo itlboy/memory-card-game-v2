@@ -1523,6 +1523,8 @@ const id: TuDien = {
   'xv.k.nhanh': "Main sendiri",
   'xv.k.nhieu': "{n} pemain, satu perangkat",
   'moi.ttMay': "Main online lawan bot",
+  'qua.tieuDe': "Hadiah dari Flip Match",
+  'qua.nhan': "Ambil",
 };
 
 export default id;

@@ -1545,6 +1545,8 @@ const uk: TuDien = {
   'xv.k.nhanh': "Наодинці",
   'xv.k.nhieu': "{n} гравців, один пристрій",
   'moi.ttMay': "Грає онлайн з ботами",
+  'qua.tieuDe': "Подарунок від Flip Match",
+  'qua.nhan': "Отримати",
 };
 
 export default uk;

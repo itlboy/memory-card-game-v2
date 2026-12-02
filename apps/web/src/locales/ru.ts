@@ -1540,6 +1540,8 @@ const ru: TuDien = {
   'xv.k.nhanh': "Одиночная",
   'xv.k.nhieu': "{n} игроков, одно устройство",
   'moi.ttMay': "Играет онлайн с ботами",
+  'qua.tieuDe': "Подарок от Flip Match",
+  'qua.nhan': "Получить",
 };
 
 export default ru;

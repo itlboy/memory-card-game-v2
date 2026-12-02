@@ -1521,6 +1521,8 @@ const ms: TuDien = {
   'xv.k.nhanh': "Main sendiri",
   'xv.k.nhieu': "{n} pemain, satu peranti",
   'moi.ttMay': "Bermain dalam talian lawan bot",
+  'qua.tieuDe': "Hadiah daripada Flip Match",
+  'qua.nhan': "Tuntut",
 };
 
 export default ms;

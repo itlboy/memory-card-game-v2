@@ -1521,6 +1521,8 @@ const th: TuDien = {
   'xv.k.nhanh': "เล่นคนเดียว",
   'xv.k.nhieu': "{n} คน เครื่องเดียว",
   'moi.ttMay': "กำลังเล่นกับบอทออนไลน์",
+  'qua.tieuDe': "ของขวัญจาก Flip Match",
+  'qua.nhan': "รับ",
 };
 
 export default th;

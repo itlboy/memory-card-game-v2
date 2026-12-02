@@ -1520,6 +1520,8 @@ const zh: TuDien = {
   'xv.k.nhanh': "单人",
   'xv.k.nhieu': "{n} 人同一设备",
   'moi.ttMay': "正在在线人机对战",
+  'qua.tieuDe': "来自 Flip Match 的礼物",
+  'qua.nhan': "领取",
 };
 
 export default zh;

@@ -1523,6 +1523,8 @@ const tr: TuDien = {
   'xv.k.nhanh': "Tek başına",
   'xv.k.nhieu': "{n} oyuncu, tek cihaz",
   'moi.ttMay': "Çevrimiçi botlarla oynuyor",
+  'qua.tieuDe': "Flip Match'ten bir hediye",
+  'qua.nhan': "Al",
 };
 
 export default tr;

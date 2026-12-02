@@ -1527,6 +1527,8 @@ const hu: TuDien = {
   'xv.k.nhanh': "Egyedül",
   'xv.k.nhieu': "{n} játékos, egy eszköz",
   'moi.ttMay': "Online gépek ellen játszik",
+  'qua.tieuDe': "Ajándék a Flip Matchtől",
+  'qua.nhan': "Átveszem",
 };
 
 export default hu;

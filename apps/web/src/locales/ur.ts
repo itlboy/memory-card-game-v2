@@ -1522,6 +1522,8 @@ const ur: TuDien = {
   'xv.k.nhanh': "اکیلے",
   'xv.k.nhieu': "{n} کھلاڑی، ایک آلہ",
   'moi.ttMay': "آن لائن مشین سے کھیل رہے ہیں",
+  'qua.tieuDe': "Flip Match کی طرف سے تحفہ",
+  'qua.nhan': "وصول کریں",
 };
 
 export default ur;

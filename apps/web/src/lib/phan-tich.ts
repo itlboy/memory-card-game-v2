@@ -50,6 +50,8 @@ let kieuGui: 'off' | 'gtag' | 'direct' = 'off';
  * server (`/api/thongke/ten`, khoá THONGKE_KEY). Châu Âu (không cookie) thì KHÔNG gắn mã. lib/taikhoan tính + gọi `datMaNguoi`.
  */
 let maNguoi: string | null = null;
+/** Mã người chơi ẩn danh hiện tại (`u…` / `k…`, null = chưa có / châu Âu) — thư báo lỗi gửi kèm để biết ai gửi. */
+export const maNguoiHienTai = (): string | null => maNguoi;
 const upChung: Record<string, string> = {};
 export function datMaNguoi(ma: string | null): void {
   if (ma === maNguoi) return;

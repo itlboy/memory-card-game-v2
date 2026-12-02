@@ -1520,6 +1520,8 @@ const ko: TuDien = {
   'xv.k.nhanh': "혼자 하기",
   'xv.k.nhieu': "{n}명, 기기 하나",
   'moi.ttMay': "온라인에서 봇과 대전 중",
+  'qua.tieuDe': "Flip Match의 선물",
+  'qua.nhan': "받기",
 };
 
 export default ko;

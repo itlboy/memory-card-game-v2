@@ -1520,6 +1520,8 @@ const hi: TuDien = {
   'xv.k.nhanh': "अकेले",
   'xv.k.nhieu': "{n} खिलाड़ी, एक डिवाइस",
   'moi.ttMay': "ऑनलाइन मशीन से खेल रहे हैं",
+  'qua.tieuDe': "Flip Match की ओर से तोहफ़ा",
+  'qua.nhan': "लें",
 };
 
 export default hi;

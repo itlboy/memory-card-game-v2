@@ -1535,6 +1535,8 @@ const ro: TuDien = {
   'xv.k.nhanh': "Solo",
   'xv.k.nhieu': "{n} jucători, un dispozitiv",
   'moi.ttMay': "Joacă online cu boți",
+  'qua.tieuDe': "Un cadou de la Flip Match",
+  'qua.nhan': "Primește",
 };
 
 export default ro;
