@@ -4,10 +4,12 @@
  * lib/xem-van.ts). Bàn chỉ để XEM (khoá chạm), thanh emoji đáy màn như phòng online (khoá khi người chơi tắt tương tác),
  * nút "Mời … chơi cùng" → OnlineScreen tạo phòng + gửi lời mời (như nút Mời ở sảnh).
  */
-import { computed, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { ChevronLeft, Eye, Lock, UserPlus } from 'lucide-vue-next';
 import type { Card } from '@mm/engine';
 import BoardGrid from './BoardGrid.vue';
+import BanVongTim from './BanVongTim.vue';
+import { anhEmoji } from '@/lib/emoji';
 import EmojiDock from './EmojiDock.vue';
 import MatNguoi from './MatNguoi.vue';
 import OptionIcon from './OptionIcon.vue';
@@ -17,7 +19,7 @@ import { t } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
 import { clock, num } from '@/lib/format';
 import { moChucNang } from '@/lib/phan-tich';
-import { banXem, dangXem, emojiXem, thaEmoji, thoiXemVan, vanHet, xemVanCua } from '@/lib/xem-van';
+import { banXem, dangXem, emojiXem, goiXem, loaiXem, thaEmoji, thoiXemVan, vanHet, xemVanCua, type GoiMua, type GoiTim } from '@/lib/xem-van';
 import { tenLoaiVan } from '@/lib/ten-loai-van';
 
 const props = defineProps<{ sid: string; coMoi: boolean }>();
@@ -39,6 +41,28 @@ const faceUp = computed(() => new Set((v.value?.cards ?? []).filter((c) => c.sta
 const matched = computed(() => new Set((v.value?.cards ?? []).filter((c) => c.state === 'matched').map((c) => c.index)));
 const nguoi = computed(() => v.value?.players.find((p) => p.id === v.value?.currentId) ?? v.value?.players[0]);
 const loai = computed(() => tenLoaiVan(dangXem.value?.hd ?? null));
+
+/* TÌM THẺ (gói `k: 'tim'`): vẽ bằng chính BanVongTim của màn chơi, khoá chạm */
+const tim = computed(() => (loaiXem.value === 'tim' ? goiXem.value as unknown as GoiTim : null));
+/* MƯA THẺ (gói `k: 'mua'`): giếng tự đo; lá trượt tới vị trí mới trong đúng nhịp gửi (150ms) nên nhìn liền mạch */
+const mua = computed(() => (loaiXem.value === 'mua' ? goiXem.value as unknown as GoiMua : null));
+const gieng = ref<HTMLElement | null>(null);
+const gW = ref(0), gH = ref(0);
+let ro: ResizeObserver | undefined;
+onMounted(() => { ro = new ResizeObserver(() => { gW.value = gieng.value?.clientWidth ?? 0; gH.value = gieng.value?.clientHeight ?? 0; }); });
+watch(gieng, (el) => { ro?.disconnect(); if (el) ro?.observe(el); });
+onUnmounted(() => ro?.disconnect());
+const laMua = computed(() => {
+  const m = mua.value;
+  if (!m || !gW.value) return [];
+  // Ô VUÔNG như bàn người chơi (lá cao = rộng): cạnh ô theo chiều chật hơn, cả bàn căn giữa giếng
+  const o = Math.min(gW.value / m.soCot, gH.value / m.soHang), laW = Math.max(8, o - 8);
+  const x0 = (gW.value - o * m.soCot) / 2, y0 = (gH.value - o * m.soHang) / 2;
+  return m.la.map(([id, cot, y, sym, co]) => ({
+    id, sym, chon: !!(co & 1), an: !!(co & 2), sai: !!(co & 4), w: laW,
+    tf: `translate(${x0 + cot * o + (o - laW) / 2}px, ${y0 + y * o + (o - laW) / 2}px)`
+  }));
+});
 
 /* Thanh emoji: cùng dạng `o` mà EmojiDock nhận (useOnlineRoom); người xem không có nút nói nhanh */
 const thanh = {
@@ -77,7 +101,16 @@ function moi(): void {
       <span v-if="dangXem" class="xv-so" :aria-label="t('xv.soNguoiXem', { n: dangXem.n })"><Eye :size="16" aria-hidden="true" />{{ dangXem.n }}</span>
     </div>
 
-    <div v-if="v" class="xv-hud" role="status">
+    <div v-if="tim" class="xv-hud" role="status">
+      <span class="vien"><b>{{ t('tt.luot', { n: Math.min(tim.luot + 1, tim.soLuot), tong: tim.soLuot }) }}</b></span>
+      <span v-for="(n, i) in tim.nguoi" :key="i" class="vien">{{ n.ten }} <b>{{ num(n.diem) }}</b></span>
+    </div>
+    <div v-else-if="mua" class="xv-hud" role="status">
+      <span class="vien"><b>{{ num(mua.diem) }}</b></span>
+      <span class="vien"><b>{{ t('mt.cap', { n: mua.cap }) }}</b></span>
+      <span v-if="mua.chuoi > 1" class="vien"><b>×{{ mua.chuoi }}</b></span>
+    </div>
+    <div v-else-if="v" class="xv-hud" role="status">
       <span class="vien"><b>{{ v.matchedPairs }}/{{ v.totalPairs }}</b></span>
       <span class="vien"><b>{{ clock(v.timeLeft ?? v.elapsed) }}</b></span>
       <span v-if="nguoi && nguoi.lives !== null" class="vien"><OptionIcon name="lives" :size="15" /><b>{{ nguoi.lives }}</b></span>
@@ -85,8 +118,21 @@ function moi(): void {
     </div>
 
     <div ref="wrap" class="board-wrap">
+      <BanVongTim
+        v-if="tim" :so-the="tim.soThe" :hinh="tim.hinh" :hinh-dich="tim.hinhDich" :dich="tim.dich"
+        :nhip="tim.nhip" :chon="tim.chon" :cho-cham="false"
+      />
+      <div v-else-if="mua" ref="gieng" class="xv-gieng">
+        <div
+          v-for="l in laMua" :key="l.id" class="xv-la" :class="{ ngua: !!l.sym, chon: l.chon, an: l.an, sai: l.sai }"
+          :style="{ transform: l.tf, width: `${l.w}px`, height: `${l.w}px` }"
+        >
+          <img v-if="l.sym && anhEmoji(l.sym, undefined, 128)" :src="anhEmoji(l.sym, undefined, 128)!" alt="" draggable="false">
+          <span v-else-if="l.sym">{{ l.sym }}</span>
+        </div>
+      </div>
       <BoardGrid
-        v-if="v"
+        v-else-if="v"
         :cards="cards" :cols="v.cols" :xoay="xoay"
         :face-up="faceUp" :matched="matched" :wrong-pair="[]"
         :revealing-all="false" :locked="true" :back="String(v.back)"
@@ -124,6 +170,18 @@ function moi(): void {
 .board-wrap { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .board-wrap :deep(.board) { width: var(--fit, 100%); }
 .xv-cho { color: var(--muted); font-weight: 700; }
+.xv-gieng { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 16px; background: var(--panel-soft); }
+.xv-la {
+  position: absolute; left: 0; top: 0; border-radius: 12px; display: grid; place-items: center;
+  background: linear-gradient(var(--bk-1, #5d7bff), var(--bk-2, #4060e6)); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .3);
+  transition: transform .15s linear, opacity .3s;
+}
+.xv-la.ngua { background: var(--panel-solid); box-shadow: inset 0 0 0 2px var(--line); }
+.xv-la.chon { box-shadow: inset 0 0 0 3px #ffc83d; }
+.xv-la.sai { box-shadow: inset 0 0 0 3px var(--bad); }
+.xv-la.an { opacity: 0; transform: scale(1.3); }
+.xv-la img { width: 78%; height: 78%; object-fit: contain; pointer-events: none; }
+.xv-la span { font-size: 26px; }
 .xv-het { position: absolute; inset: auto 12% 45% 12%; text-align: center; padding: 14px; border-radius: 16px; font-family: var(--font-display); font-weight: 900; font-size: 17px; z-index: 6; }
 .xv-bay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 7; }
 .xv-e { position: absolute; bottom: 4%; font-size: 40px; line-height: 1; animation: xv-bay 1.9s ease-out forwards; }

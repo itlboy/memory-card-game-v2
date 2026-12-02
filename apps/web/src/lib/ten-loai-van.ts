@@ -13,6 +13,10 @@ export function tenLoaiVan(hd: Record<string, string | number | boolean> | null)
     case 'cd': return noi(t('xv.k.cd', { man: String(hd.man ?? '') }), the);
     case 'ttn': return noi(t('xv.k.ttn', { cua: Number(hd.cua) || 1 }), the);
     case 'nhanh': return noi(Number(hd.n) > 1 ? t('xv.k.nhieu', { n: Number(hd.n) }) : t('xv.k.nhanh'), the);
+    // Tìm Thẻ: hd { l: 'tim', the, kho, doi } · Chiến dịch Tìm Thẻ { l: 'timcd', man } · Mưa Thẻ { l: 'mua' }
+    case 'tim': return noi(t('tt.ten'), the);
+    case 'timcd': return noi(t('tt.ten'), t('xv.k.cd', { man: String(hd.man ?? '') }));
+    case 'mua': return t('mt.ten');
     default: return the;
   }
 }

@@ -45,6 +45,8 @@ import EmojiBlast from './EmojiBlast.vue';
 import { useBotChat } from '@/composables/useBotChat';
 import { TheoDoiTimThe } from '@mm/engine';
 import { botChatBat } from '@/lib/bot-chat';
+import { phatVan, type GoiTim } from '@/lib/xem-van';
+import NguoiXemVan from './NguoiXemVan.vue';
 
 const props = defineProps<{
   /** Hình của bộ thẻ người chơi đang chọn (đã loại trùng). Thiếu thì dùng bộ dự phòng. */
@@ -355,12 +357,26 @@ const mauCuaTim = (id: string): string | undefined => (id === TOI ? hoSo.value.m
 function tamDung(): void { if (buoc.value === 'choi') buoc.value = 'dung'; }
 function anTrang(): void { if (document.hidden) tamDung(); }
 
+/* XEM VÁN NGƯỜI KHÁC (lib/xem-van.ts, gói `k: 'tim'`): đúng những gì BanVongTim của mình đang vẽ — chỉ hình đang lộ */
+function goiTim(): GoiTim | null {
+  const v = van.value;
+  if (!v) return null;
+  const n = nhip.value as GoiTim['nhip'];
+  return {
+    k: 'tim', soThe: v.cfg.soThe, hinh: [...dsThe.value],
+    hinhDich: n !== 'cho' && n !== 'xem' && n !== 'up' ? v.hinhDich : null, dich: n === 'dap-an' ? v.dich : null,
+    nhip: n, chon: chonCuaToi.value, luot: v.luot, soLuot: v.cfg.soLuot,
+    nguoi: v.nguoi.map((p) => ({ ten: p.may ? tenBot(p.may) : p.ten, diem: p.diem, ...(p.may ? { may: p.may } : {}) }))
+  };
+}
 onMounted(() => {
+  phatVan(goiTim);
   document.addEventListener('visibilitychange', anTrang);
   raf = requestAnimationFrame((ms) => { truoc = ms; raf = requestAnimationFrame(khung); });
   if (!props.man) batDau();   // Chiến dịch: chờ bấm "Bắt đầu" ở tờ Trước khi chơi
 });
 onUnmounted(() => {
+  phatVan(null);
   clearTimeout(henKq);
   clearTimeout(henBay);
   cancelAnimationFrame(raf);
@@ -389,6 +405,8 @@ defineExpose({
       <div :key="nay" class="vien diem" :class="{ nay: nay > 0 }" :title="t('mt.diem')"><DongXu :size="22" /><b>{{ num(diemHien) }}</b></div>
       <div v-if="heSo > 1 && buoc === 'choi'" :key="heSo" class="vien combo" :title="t('tt.heSo')">×{{ heSo.toLocaleString(bcp()) }}</div>
       <span class="gian" />
+      <!-- Có người đang xem ván (lib/xem-van.ts) -->
+      <NguoiXemVan />
       <div class="vien luot">{{ t('tt.luot', { n: Math.min((van?.luot ?? 0) + 1, van?.cfg.soLuot ?? TIM_THE_SO_LUOT), tong: van?.cfg.soLuot ?? TIM_THE_SO_LUOT }) }}</div>
       <button class="tron thach nut-dung" type="button" :aria-label="t('hud.tamDung')" :disabled="buoc !== 'choi'" @click="tamDung"><Pause :size="18" /></button>
     </div>

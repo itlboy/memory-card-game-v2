@@ -414,6 +414,8 @@ watch(() => session.game.value, (g, cu) => { if (g && g !== cu) bocLungVan(); })
  * người cùng máy) → phát cho sảnh. Bàn CHỈ được lấy khi có người xem (xem-van tự lo), dạng gói như phòng online (packView).
  */
 watchEffect(() => {
+  // Tìm Thẻ / Mưa Thẻ tự phát từ màn của chúng (TimThe.vue, MuaThe.vue — gói riêng `k: 'tim' | 'mua'`)
+  if (screen.value === 'tim-the' || screen.value === 'mua-the') return;
   const g = screen.value === 'game' ? session.game.value : null;
   phatVan(g ? () => packView(publicView(g, Date.now(), () => true)) : null);
 });

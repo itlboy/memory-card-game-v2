@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 import { unpackView, type GameView, type WireView } from '@mm/engine';
 
 /**
@@ -9,8 +9,25 @@ import { unpackView, type GameView, type WireView } from '@mm/engine';
  * (mặc định BẬT) thì khai với máy chủ; CHỈ gửi bàn khi máy chủ báo có người xem (`soNguoiXem` > 0) — mỗi `NHIP_BAN_MS` lấy
  * bàn, khác lần trước mới gửi. "Cho người xem tương tác" tắt → máy chủ nuốt emoji, thanh emoji bên người xem bị khoá.
  *
- * NGƯỜI XEM: `xemVanCua(sid)` → `dangXem` (ai, loại ván) + `banXem` (GameView); `thaEmoji(e)`; `thoiXemVan()`.
+ * NGƯỜI XEM: `xemVanCua(sid)` → `dangXem` (ai, loại ván) + `goiXem` (gói bàn mới nhất); `thaEmoji(e)`; `thoiXemVan()`.
+ *
+ * KHUNG CHUNG CHO MỌI CHẾ ĐỘ (02.12.2026, chủ dự án: "có cơ chế nào cho toàn bộ ko?"): máy chủ chỉ chuyển nguyên gói, không
+ * đọc bên trong. Gói mang `k` = loại: `cap` (ghép cặp — WireView như phòng online; gói KHÔNG có `k` cũng là `cap`, app
+ * 1.11.63), `tim` (Tìm Thẻ — GoiTim), `mua` (Mưa Thẻ — GoiMua). Thêm chế độ mới = một hàm đóng gói ở màn chơi
+ * (`phatVan(f)`) + một nhánh vẽ ở XemVanSolo. Nhịp gửi tuỳ chế độ (Mưa Thẻ lá rơi liên tục → dày hơn).
  */
+export type LoaiGoi = 'cap' | 'tim' | 'mua';
+/** Tìm Thẻ: đúng các prop BanVongTim cần + HUD. `hinh` chỉ có hình đang LỘ (như màn người chơi). */
+export interface GoiTim {
+  k: 'tim'; soThe: number; hinh: string[]; hinhDich: string | null; dich: number | null;
+  nhip: 'cho' | 'xem' | 'up' | 'noi' | 'hoi' | 'dap-an' | 'xong'; chon: number | null;
+  luot: number; soLuot: number; nguoi: { ten: string; diem: number; may?: string }[];
+}
+/** Mưa Thẻ: lá = [id, cột, y (đơn vị hàng), hình nếu đang ngửa ('' = úp), cờ (1 chọn · 2 ăn · 4 sai)]. */
+export interface GoiMua {
+  k: 'mua'; soCot: number; soHang: number; la: [number, number, number, string, number][];
+  diem: number; cap: number; chuoi: number; xong: boolean;
+}
 export interface DongVan {
   sid: string; ten: string; mat: string; mau?: string;
   hd: Record<string, string | number | boolean> | null;
@@ -42,7 +59,8 @@ export function datCuaGuiXv(f: (m: unknown) => void): void { gui = f; }
 export const NHIP_BAN_MS = 250;
 /** Bàn quá trần này thì không gửi (máy chủ đóng kết nối nếu vượt 16 KB). */
 const TRAN_BAN = 15_000;
-let layBan: (() => WireView | null) | null = null;
+let layBan: (() => object | null) | null = null;
+let nhipMs = NHIP_BAN_MS;
 /** Đang phát (đã khai với máy chủ). */
 const dangPhat = ref(false);
 export const soNguoiXem = ref(0);
@@ -58,7 +76,7 @@ function khai(): void {
 }
 function guiBan(): void {
   if (!nenPhat.value || soNguoiXem.value <= 0 || !layBan) return;
-  let v: WireView | null;
+  let v: object | null;
   try { v = layBan(); } catch { return; }
   if (!v) return;
   const j = JSON.stringify(v);
@@ -68,13 +86,17 @@ function guiBan(): void {
 }
 function xetNhip(): void {
   const can = nenPhat.value && soNguoiXem.value > 0;
-  if (can && !nhip) { banCuoi = ''; guiBan(); nhip = setInterval(guiBan, NHIP_BAN_MS); }
+  if (can && !nhip) { banCuoi = ''; guiBan(); nhip = setInterval(guiBan, nhipMs); }
   else if (!can && nhip) { clearInterval(nhip); nhip = undefined; }
 }
-/** App.vue: vào bàn chơi một mình → hàm lấy bàn (packView(publicView(...))); rời bàn → null. */
-export function phatVan(f: (() => WireView | null) | null): void {
+/**
+ * Màn chơi gọi: vào bàn → hàm đóng gói (ghép cặp: packView(publicView(...)); Tìm Thẻ: GoiTim; Mưa Thẻ: GoiMua) + nhịp gửi;
+ * rời bàn → null. Đổi nhịp giữa chừng (sang chế độ khác) thì chạy lại vòng gửi.
+ */
+export function phatVan(f: (() => object | null) | null, nhip2 = NHIP_BAN_MS): void {
   const truoc = dangPhat.value;
   layBan = f;
+  if (nhip2 !== nhipMs) { nhipMs = nhip2; if (nhip) { clearInterval(nhip); nhip = undefined; } }
   dangPhat.value = !!f;
   banCuoi = '';
   if (f && !truoc) khai();
@@ -91,19 +113,23 @@ watch([choXemVan, choTuongTac], ([cho], [choCu]) => {
 /* ---------- người xem ---------- */
 export const dsVan = ref<DongVan[]>([]);
 export const dangXem = ref<DangXem | null>(null);
-export const banXem = ref<GameView | null>(null);
+/** Gói bàn mới nhất (thô) — XemVanSolo chọn cách vẽ theo `k`. */
+export const goiXem = shallowRef<(Record<string, unknown> & { k?: LoaiGoi }) | null>(null);
+export const loaiXem = computed<LoaiGoi | null>(() => (goiXem.value ? goiXem.value.k ?? 'cap' : null));
+/** Ghép cặp: GameView đã mở gói. */
+export const banXem = computed<GameView | null>(() => (loaiXem.value === 'cap' ? unpackView(goiXem.value as unknown as WireView) : null));
 /** Ván vừa kết thúc / người chơi rời (để màn xem báo rồi đưa về sảnh). */
 export const vanHet = ref(false);
 export const emojiXem = ref<{ e: string; id: number; toi?: boolean }[]>([]);
 let muonXem: string | null = null;
 
 export function xemVanCua(sid: string): void {
-  muonXem = sid; vanHet.value = false; banXem.value = null; dangXem.value = null; emojiXem.value = [];
+  muonXem = sid; vanHet.value = false; goiXem.value = null; dangXem.value = null; emojiXem.value = [];
   gui({ t: 'vsXem', sid });
 }
 export function thoiXemVan(): void {
   if (muonXem) gui({ t: 'vsBo' });
-  muonXem = null; dangXem.value = null; banXem.value = null; emojiXem.value = []; vanHet.value = false;
+  muonXem = null; dangXem.value = null; goiXem.value = null; emojiXem.value = []; vanHet.value = false;
 }
 export function thaEmoji(e: string): void { if (dangXem.value?.tt) gui({ t: 'vsEm', e }); }
 
@@ -123,7 +149,7 @@ export function nhanTinXv(m: Record<string, unknown>): boolean {
       return true;
     }
     case 'vsVao': dangXem.value = m as unknown as DangXem; return true;
-    case 'vsBan': if (dangXem.value && m.v && typeof m.v === 'object') banXem.value = unpackView(m.v as WireView); return true;
+    case 'vsBan': if (dangXem.value && m.v && typeof m.v === 'object') goiXem.value = m.v as Record<string, unknown>; return true;
     case 'vsTt': if (dangXem.value) dangXem.value = { ...dangXem.value, tt: m.tt === true }; return true;
     case 'vsHet': if (muonXem) vanHet.value = true; return true;
     case 'vsEm': {

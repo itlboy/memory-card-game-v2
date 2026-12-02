@@ -162,3 +162,26 @@ describe('máy chủ: xem ván người khác (xem-van.ts)', () => {
     expect(sanh.soNguoi()).toBe(2);
   });
 });
+
+describe('client: khung chung theo loại gói (lib/xem-van.ts)', () => {
+  it('gói không có `k` là ghép cặp (app 1.11.63); `tim` / `mua` không mở gói ghép cặp', async () => {
+    const m = await import('@/lib/xem-van');
+    m.xemVanCua('abc');
+    m.nhanTinXv({ t: 'vsVao', sid: 'abc', ten: 'Mia', mat: '🐼', hd: { l: 'tim' }, tt: true, n: 1 });
+    m.nhanTinXv({ t: 'vsBan', v: { cols: 2, rows: 1, n: 2, o: [], players: [] } });
+    expect(m.loaiXem.value).toBe('cap');
+    expect(m.banXem.value?.cards).toHaveLength(2);
+    m.nhanTinXv({ t: 'vsBan', v: { k: 'tim', soThe: 5, hinh: ['', '', '', '', ''], hinhDich: null, dich: null, nhip: 'up', chon: null, luot: 0, soLuot: 10, nguoi: [] } });
+    expect(m.loaiXem.value).toBe('tim');
+    expect(m.banXem.value).toBeNull();
+    m.nhanTinXv({ t: 'vsBan', v: { k: 'mua', soCot: 6, soHang: 8, la: [[1, 0, 2.5, '🐶', 0]], diem: 0, cap: 1, chuoi: 0, xong: false } });
+    expect(m.loaiXem.value).toBe('mua');
+    m.thoiXemVan();
+    expect(m.goiXem.value).toBeNull();
+  });
+  it('tên loại ván cho Tìm Thẻ / Mưa Thẻ', async () => {
+    const { tenLoaiVan } = await import('@/lib/ten-loai-van');
+    expect(tenLoaiVan({ l: 'tim', the: 5 })).toContain('Tìm Thẻ');
+    expect(tenLoaiVan({ l: 'mua' })).toBe('Mưa Thẻ');
+  });
+});
