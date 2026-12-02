@@ -651,6 +651,7 @@ const zhTW: TuDien = {
   'on.sanh.chuaCo': "暫無等待中的房間",
   'on.sanh.nguoi': "{n}/{max} 人",
   'on.sanh.vao': "加入",
+  'on.sanh.moiNgay': "邀請",
   'on.sanh.trongMoi': "{n} 人在線 — 建房後點邀請，對方立即收到",
   'on.sanh.taoVaMoi': "建房並邀請",
   'on.sanh.baoPhongMoi': "有新房間時通知我",

@@ -650,6 +650,7 @@ const en: TuDien = {
   'on.sanh.chuaCo': "No rooms waiting yet",
   'on.sanh.nguoi': "{n}/{max} players",
   'on.sanh.vao': "Join",
+  'on.sanh.moiNgay': "Invite",
   'on.sanh.trongMoi': "{n} people online — create a room, tap Invite and they get it instantly",
   'on.sanh.taoVaMoi': "Create & invite",
   'on.sanh.baoPhongMoi': "Notify me of new rooms",

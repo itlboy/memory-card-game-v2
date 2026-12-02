@@ -663,6 +663,7 @@ const ro: TuDien = {
   'on.sanh.chuaCo': "Nicio cameră în așteptare",
   'on.sanh.nguoi': "{n}/{max} jucători",
   'on.sanh.vao': "Intră",
+  'on.sanh.moiNgay': "Invită",
   'on.sanh.trongMoi': "{n} oameni online — creează o cameră și atinge Invită",
   'on.sanh.taoVaMoi': "Creează și invită",
   'on.sanh.baoPhongMoi': "Anunță-mă de camere noi",

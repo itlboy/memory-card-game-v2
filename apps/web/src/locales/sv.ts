@@ -650,6 +650,7 @@ const sv: TuDien = {
   'on.sanh.chuaCo': "Inga rum väntar än",
   'on.sanh.nguoi': "{n}/{max} spelare",
   'on.sanh.vao': "Gå med",
+  'on.sanh.moiNgay': "Bjud in",
   'on.sanh.trongMoi': "{n} personer online – skapa ett rum och tryck Bjud in",
   'on.sanh.taoVaMoi': "Skapa & bjud in",
   'on.sanh.baoPhongMoi': "Meddela mig om nya rum",

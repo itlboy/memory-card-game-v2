@@ -651,6 +651,7 @@ const id: TuDien = {
   'on.sanh.chuaCo': "Belum ada ruang menunggu",
   'on.sanh.nguoi': "{n}/{max} pemain",
   'on.sanh.vao': "Masuk",
+  'on.sanh.moiNgay': "Undang",
   'on.sanh.trongMoi': "{n} orang online — buat ruang lalu ketuk Undang",
   'on.sanh.taoVaMoi': "Buat & undang",
   'on.sanh.baoPhongMoi': "Beri tahu ruang baru",

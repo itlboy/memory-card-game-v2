@@ -667,6 +667,7 @@ const ru: TuDien = {
   'on.sanh.chuaCo': "Пока нет ожидающих комнат",
   'on.sanh.nguoi': "{n}/{max} игроков",
   'on.sanh.vao': "Войти",
+  'on.sanh.moiNgay': "Пригласить",
   'on.sanh.trongMoi': "Онлайн {n} чел. — создайте комнату и нажмите «Пригласить»",
   'on.sanh.taoVaMoi': "Создать и пригласить",
   'on.sanh.baoPhongMoi': "Сообщать о новых комнатах",

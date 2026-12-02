@@ -655,6 +655,7 @@ const hu: TuDien = {
   'on.sanh.chuaCo': "Még nem vár szoba",
   'on.sanh.nguoi': "{n}/{max} játékos",
   'on.sanh.vao': "Belépés",
+  'on.sanh.moiNgay': "Meghívás",
   'on.sanh.trongMoi': "{n} ember online – hozz létre szobát és koppints a Meghívásra",
   'on.sanh.taoVaMoi': "Létrehozás és meghívás",
   'on.sanh.baoPhongMoi': "Értesíts új szobákról",

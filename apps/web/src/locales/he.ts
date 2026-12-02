@@ -662,6 +662,7 @@ const he: TuDien = {
   'on.sanh.chuaCo': "אין עדיין חדרים ממתינים",
   'on.sanh.nguoi': "{n}/{max} שחקנים",
   'on.sanh.vao': "הצטרף",
+  'on.sanh.moiNgay': "הזמן",
   'on.sanh.trongMoi': "{n} מחוברים — צרו חדר והקישו הזמן",
   'on.sanh.taoVaMoi': "צור והזמן",
   'on.sanh.baoPhongMoi': "הודע לי על חדרים חדשים",

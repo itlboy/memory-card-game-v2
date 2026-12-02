@@ -650,6 +650,7 @@ const pt: TuDien = {
   'on.sanh.chuaCo': "Nenhuma sala esperando ainda",
   'on.sanh.nguoi': "{n}/{max} jogadores",
   'on.sanh.vao': "Entrar",
+  'on.sanh.moiNgay': "Convidar",
   'on.sanh.trongMoi': "{n} pessoas online — crie uma sala e toque em Convidar",
   'on.sanh.taoVaMoi': "Criar e convidar",
   'on.sanh.baoPhongMoi': "Avisar sobre novas salas",

@@ -651,6 +651,7 @@ const tr: TuDien = {
   'on.sanh.chuaCo': "Henüz bekleyen oda yok",
   'on.sanh.nguoi': "{n}/{max} oyuncu",
   'on.sanh.vao': "Katıl",
+  'on.sanh.moiNgay': "Davet et",
   'on.sanh.trongMoi': "{n} kişi çevrim içi — oda kur ve Davet et’e dokun",
   'on.sanh.taoVaMoi': "Kur ve davet et",
   'on.sanh.baoPhongMoi': "Yeni odaları bildir",

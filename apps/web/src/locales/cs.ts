@@ -660,6 +660,7 @@ const cs: TuDien = {
   'on.sanh.chuaCo': "Zatím žádná místnost nečeká",
   'on.sanh.nguoi': "{n}/{max} hráčů",
   'on.sanh.vao': "Vstoupit",
+  'on.sanh.moiNgay': "Pozvat",
   'on.sanh.trongMoi': "Online je {n} lidí — založ místnost a klepni na Pozvat",
   'on.sanh.taoVaMoi': "Založit a pozvat",
   'on.sanh.baoPhongMoi': "Upozornit na nové místnosti",

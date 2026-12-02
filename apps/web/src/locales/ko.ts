@@ -648,6 +648,7 @@ const ko: TuDien = {
   'on.sanh.chuaCo': "아직 대기 중인 방이 없어요",
   'on.sanh.nguoi': "{n}/{max}명",
   'on.sanh.vao': "입장",
+  'on.sanh.moiNgay': "초대",
   'on.sanh.trongMoi': "{n}명 온라인 — 방을 만들고 초대를 누르세요",
   'on.sanh.taoVaMoi': "만들고 초대",
   'on.sanh.baoPhongMoi': "새 방 알림 받기",

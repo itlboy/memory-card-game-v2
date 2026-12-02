@@ -73,7 +73,7 @@ import { choiDuoc } from '@/lib/premium';
 import ThemePicker from './ThemePicker.vue';
 
 const props = defineProps<{ joinCode?: string }>();
-const emit = defineEmits<{ back: [] }>();
+const emit = defineEmits<{ back: []; 'moi-online': [] }>();
 
 const o = useOnlineRoom();
 // Dải báo chung (vào/rời/sẵn sàng/nhắc/chơi lại/mất kết nối/đang xem) — một chỗ, một kiểu
@@ -1224,13 +1224,20 @@ function openCfgWizard(): void {
         NHIỆM VỤ 3 VÁN (gọn một hàng), giữa là danh sách CUỘN TRONG KHUNG (phòng đông người lên trước, dòng gọn; phòng đang chơi gom
         một dòng chấm đỏ khi đã có phòng chờ), đáy GHIM nút Tạo phòng + Nhập mã. Trống: khối mời tạo phòng + chuông báo.
       -->
-      <div class="sanh-song">
+      <!-- Có người online thì cả dòng là NÚT (02.12.2026, chủ dự án: "bấm vào rồi mời luôn được không? mời khi đó tạo phòng luôn"):
+           mở bảng xếp hạng lọc sẵn người online — nút Thách ở mỗi người = tạo phòng + mời đúng người đó (luồng thachCho có sẵn) -->
+      <component
+        :is="soNguoiOnline > 0 ? 'button' : 'div'" class="sanh-song" :class="{ bam: soNguoiOnline > 0 }"
+        v-bind="soNguoiOnline > 0 ? { type: 'button', 'data-phang': '' } : {}"
+        @click="soNguoiOnline > 0 && (sfx.select(), emit('moi-online'))"
+      >
         <i class="cham-xanh" aria-hidden="true" />
         <span class="ss-chu">
           <b>{{ soNguoiOnline > 0 ? t('bxh.dangOnline', { n: soNguoiOnline }) : t('menu.online') }}</b>
           <small>{{ phongCho.length ? t('on.sanh.phongCho', { n: phongCho.length }) : t('on.sanh.chuaCo') }}<template v-if="phongXem.length"> · {{ t('on.sanh.dangChoi', { n: phongXem.length }) }}</template></small>
         </span>
-      </div>
+        <span v-if="soNguoiOnline > 0" class="ss-moi">{{ t('on.sanh.moiNgay') }}<ChevronRight :size="16" :stroke-width="2.8" aria-hidden="true" /></span>
+      </component>
 
       <!-- NHIỆM VỤ ONLINE 3 VÁN (lib/nhiem-vu-online) — một dòng; đủ 3 ván thì nút Nhận ngay tại chỗ -->
       <div class="nv-dong" :class="{ xong: nvOnline.daNhan }">
@@ -1780,6 +1787,9 @@ function openCfgWizard(): void {
 .sanh-song { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 16px; background: var(--panel-soft); margin-bottom: 8px; }
 .cham-xanh { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #3fd36a; box-shadow: 0 0 0 3px rgba(63, 211, 106, .25); animation: cham-song 1.6s infinite; }
 @keyframes cham-song { 50% { box-shadow: 0 0 0 6px rgba(63, 211, 106, 0); } }
+.sanh-song.bam { width: 100%; border: 0; text-align: start; cursor: pointer; color: var(--fg); font: inherit; }
+.ss-moi { margin-inline-start: auto; flex: none; display: inline-flex; align-items: center; gap: 2px; font: 900 13.5px var(--font-display); color: #2e9a38; }
+:root[data-theme='dark'] .ss-moi { color: #6fdc8c; }
 .ss-chu { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .ss-chu b { font: 800 14px var(--font-display); }
 .ss-chu small { font-size: 11.5px; font-weight: 700; color: var(--muted); }

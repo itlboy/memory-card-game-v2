@@ -651,6 +651,7 @@ const de: TuDien = {
   'on.sanh.chuaCo': "Noch kein Raum wartet",
   'on.sanh.nguoi': "{n}/{max} Spieler",
   'on.sanh.vao': "Beitreten",
+  'on.sanh.moiNgay': "Einladen",
   'on.sanh.trongMoi': "{n} Leute online – erstelle einen Raum und tippe auf Einladen",
   'on.sanh.taoVaMoi': "Erstellen & einladen",
   'on.sanh.baoPhongMoi': "Bei neuen Räumen benachrichtigen",

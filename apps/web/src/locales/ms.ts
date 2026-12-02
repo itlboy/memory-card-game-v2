@@ -649,6 +649,7 @@ const ms: TuDien = {
   'on.sanh.chuaCo': "Belum ada bilik menunggu",
   'on.sanh.nguoi': "{n}/{max} pemain",
   'on.sanh.vao': "Masuk",
+  'on.sanh.moiNgay': "Jemput",
   'on.sanh.trongMoi': "{n} orang dalam talian — cipta bilik dan ketik Jemput",
   'on.sanh.taoVaMoi': "Cipta & jemput",
   'on.sanh.baoPhongMoi': "Maklumkan bilik baharu",

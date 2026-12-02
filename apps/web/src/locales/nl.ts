@@ -650,6 +650,7 @@ const nl: TuDien = {
   'on.sanh.chuaCo': "Nog geen kamer wacht",
   'on.sanh.nguoi': "{n}/{max} spelers",
   'on.sanh.vao': "Meedoen",
+  'on.sanh.moiNgay': "Uitnodigen",
   'on.sanh.trongMoi': "{n} mensen online – maak een kamer en tik op Uitnodigen",
   'on.sanh.taoVaMoi': "Maken & uitnodigen",
   'on.sanh.baoPhongMoi': "Meld nieuwe kamers",

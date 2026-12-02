@@ -673,6 +673,7 @@ const uk: TuDien = {
   'on.sanh.chuaCo': "Поки немає кімнат, що чекають",
   'on.sanh.nguoi': "{n}/{max} гравців",
   'on.sanh.vao': "Увійти",
+  'on.sanh.moiNgay': "Запросити",
   'on.sanh.trongMoi': "Онлайн {n} осіб — створіть кімнату й натисніть «Запросити»",
   'on.sanh.taoVaMoi': "Створити й запросити",
   'on.sanh.baoPhongMoi': "Повідомляти про нові кімнати",

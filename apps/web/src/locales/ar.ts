@@ -682,6 +682,7 @@ const ar: TuDien = {
   'on.sanh.chuaCo': "لا توجد غرف بانتظار لاعبين بعد",
   'on.sanh.nguoi': "{n}/{max} لاعبين",
   'on.sanh.vao': "ادخل",
+  'on.sanh.moiNgay': "ادعُ",
   'on.sanh.trongMoi': "{n} متصلون الآن — أنشئ غرفة واضغط دعوة",
   'on.sanh.taoVaMoi': "إنشاء ودعوة",
   'on.sanh.baoPhongMoi': "نبّهني بالغرف الجديدة",

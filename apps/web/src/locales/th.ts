@@ -649,6 +649,7 @@ const th: TuDien = {
   'on.sanh.chuaCo': "ยังไม่มีห้องที่รออยู่",
   'on.sanh.nguoi': "{n}/{max} คน",
   'on.sanh.vao': "เข้า",
+  'on.sanh.moiNgay': "เชิญ",
   'on.sanh.trongMoi': "ออนไลน์ {n} คน — สร้างห้องแล้วกดเชิญ",
   'on.sanh.taoVaMoi': "สร้างและเชิญ",
   'on.sanh.baoPhongMoi': "แจ้งเมื่อมีห้องใหม่",

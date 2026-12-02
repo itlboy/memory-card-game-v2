@@ -648,6 +648,7 @@ const ja: TuDien = {
   'on.sanh.chuaCo': "待機中の部屋はまだありません",
   'on.sanh.nguoi': "{n}/{max}人",
   'on.sanh.vao': "入る",
+  'on.sanh.moiNgay': "招待",
   'on.sanh.trongMoi': "{n}人がオンライン — 部屋を作って招待をタップ",
   'on.sanh.taoVaMoi': "作って招待",
   'on.sanh.baoPhongMoi': "新しい部屋を通知",

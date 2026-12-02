@@ -658,6 +658,7 @@ const vi = {
   'on.sanh.chuaCo': "Chưa có phòng nào đang chờ",
   'on.sanh.nguoi': "{n}/{max} người",
   'on.sanh.vao': "Vào",
+  'on.sanh.moiNgay': "Mời",
   'on.sanh.trongMoi': "{n} người đang online — tạo phòng rồi bấm Mời, họ nhận lời mời ngay",
   'on.sanh.taoVaMoi': "Tạo phòng & mời",
   'on.sanh.baoPhongMoi': "Báo tôi khi có phòng mới",

@@ -672,6 +672,7 @@ const pl: TuDien = {
   'on.sanh.chuaCo': "Brak czekających pokoi",
   'on.sanh.nguoi': "{n}/{max} graczy",
   'on.sanh.vao': "Dołącz",
+  'on.sanh.moiNgay': "Zaproś",
   'on.sanh.trongMoi': "Online: {n} osób — utwórz pokój i stuknij Zaproś",
   'on.sanh.taoVaMoi': "Utwórz i zaproś",
   'on.sanh.baoPhongMoi': "Powiadamiaj o nowych pokojach",

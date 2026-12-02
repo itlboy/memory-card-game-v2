@@ -648,6 +648,7 @@ const hi: TuDien = {
   'on.sanh.chuaCo': "अभी कोई कमरा इंतज़ार में नहीं",
   'on.sanh.nguoi': "{n}/{max} खिलाड़ी",
   'on.sanh.vao': "जुड़ें",
+  'on.sanh.moiNgay': "न्योता",
   'on.sanh.trongMoi': "{n} लोग ऑनलाइन — कमरा बनाएँ और न्योता दबाएँ",
   'on.sanh.taoVaMoi': "बनाएँ और न्योता दें",
   'on.sanh.baoPhongMoi': "नए कमरों की सूचना दें",

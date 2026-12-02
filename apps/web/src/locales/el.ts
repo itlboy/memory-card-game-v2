@@ -652,6 +652,7 @@ const el: TuDien = {
   'on.sanh.chuaCo': "Κανένα δωμάτιο σε αναμονή",
   'on.sanh.nguoi': "{n}/{max} παίκτες",
   'on.sanh.vao': "Μπες",
+  'on.sanh.moiNgay': "Πρόσκληση",
   'on.sanh.trongMoi': "{n} άτομα online — φτιάξε δωμάτιο και πάτα Πρόσκληση",
   'on.sanh.taoVaMoi': "Δημιουργία & πρόσκληση",
   'on.sanh.baoPhongMoi': "Ειδοποίησέ με για νέα δωμάτια",

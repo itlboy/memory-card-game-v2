@@ -650,6 +650,7 @@ const ur: TuDien = {
   'on.sanh.chuaCo': "ابھی کوئی کمرہ منتظر نہیں",
   'on.sanh.nguoi': "{n}/{max} کھلاڑی",
   'on.sanh.vao': "شامل ہوں",
+  'on.sanh.moiNgay': "دعوت",
   'on.sanh.trongMoi': "{n} لوگ آن لائن — کمرہ بنائیں اور دعوت دبائیں",
   'on.sanh.taoVaMoi': "بنائیں اور دعوت دیں",
   'on.sanh.baoPhongMoi': "نئے کمروں کی اطلاع دیں",
