@@ -7,10 +7,9 @@ import DauPremium from './DauPremium.vue';
 import {
   BOARD_SIZES, CAMPAIGN_LEVELS, DEFAULT_ROOM_CONFIG, OPTION_KEYS, OPTION_LABELS, ROOM_LIMITS, levelSpec, optionSummary
 } from '@mm/engine';
-import { Bell, BellRing, Bot, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Send, Settings, Settings2, Swords, Target, Timer, Users, WifiOff, X } from 'lucide-vue-next';
+import { Bot, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings, Settings2, Swords, Target, Timer, Users, WifiOff, X } from 'lucide-vue-next';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useBackCloser } from '@/composables/useBackGuard';
-import { batChuong, coChuong, dangBat, tatChuong } from '@/lib/thong-bao';
 import { ghiUrl, urlApp } from '@/lib/appUrl';
 import { CACH_MOI_LAI_MS, coSanh, soNguoiOnline, dsOnline, dsSanh, ghiDaThach, moiNguoi, thachCho, phongDay, xemPhong, type NguoiOnline } from '@/lib/sanh';
 import { gioVang } from '@/lib/gio-vang';
@@ -594,25 +593,6 @@ function quit(sau: () => void = exit): void {
  * chèn vào bảng kết quả "trông xấu quá". Chỉ ghi giá trị MỚI của những gì đổi.
  */
 
-/*
- * CHUÔNG "BÁO TÔI KHI CÓ PHÒNG MỚI" (18.11.2026, lib/thong-bao.ts). Một nút bật/tắt cạnh tiêu đề
- * danh sách — bấm lần nữa là TẮT (chủ dự án: "nhớ có nút tắt thông báo"), và dòng báo lúc bật
- * nói rõ điều đó. Kết quả hiện bằng cùng dòng nổi với thông báo đổi bàn.
- */
-const tbDangLam = ref(false);
-/** Kết quả bấm chuông → DẢI BÁO CHUNG (19.11.2026; trước là dòng nổi riêng). */
-function baoTb(chu: string, loai: 'tot' | 'roi' | 'can' = 'tot'): void {
-  baoNoi({ loai, ic: 'nhac', chu });
-}
-async function bamChuong(): Promise<void> {
-  if (tbDangLam.value) return;
-  tbDangLam.value = true;
-  try {
-    if (dangBat.value) { await tatChuong(); baoTb(t('on.tb.daTat'), 'roi'); return; }
-    const kq = await batChuong();
-    baoTb(t(kq === 'bat' ? 'on.tb.daBat' : kq === 'chan' ? 'on.tb.biChan' : 'on.tb.loi'), kq === 'bat' ? 'tot' : 'can');
-  } finally { tbDangLam.value = false; }
-}
 function khacBiet(a: RoomConfig, b: RoomConfig, boSoThe = false): string[] {
   const ra: string[] = [];
   if (a.level !== b.level && !boSoThe) ra.push(t('on.soThe', { n: levelSpec(b.level).pairs * 2 }));
@@ -1288,10 +1268,10 @@ function openCfgWizard(): void {
         <i class="cham-xanh" aria-hidden="true" />
         <span class="ss-chu">
           <b>{{ soNguoiOnline > 0 ? t('bxh.dangOnline', { n: soNguoiOnline }) : t('menu.online') }}</b>
-          <small>{{ phongCho.length ? t('on.sanh.phongCho', { n: phongCho.length }) : t('on.sanh.chuaCo') }}<template v-if="soDangChoi"> · {{ t('on.sanh.dangChoi', { n: soDangChoi }) }}</template></small>
+          <!-- Ít chữ (02.12.2026, chủ dự án: "text trùng lặp quá… ít text thôi đỡ đau đầu"): số phòng đã thấy ngay ở danh sách bên dưới -->
         </span>
         <!-- NÚT MỜI THẬT: mở danh sách người online; chọn người rồi mới tạo phòng + gửi lời mời -->
-        <button v-if="soNguoiOnline > 0 && coSanh" class="ss-moi thach th-nho th-xanh" type="button" @click="moBangMoiSanh"><Send :size="15" :stroke-width="2.6" aria-hidden="true" />{{ t('on.sanh.moiNgay') }}</button>
+        <button v-if="soNguoiOnline > 0 && coSanh" class="ss-moi thach th-nho th-xanh" type="button" @click="moBangMoiSanh">{{ t('on.sanh.moiNgay') }}</button>
       </div>
 
       <!-- NHIỆM VỤ ONLINE 3 VÁN (lib/nhiem-vu-online) — một dòng; đủ 3 ván thì nút Nhận ngay tại chỗ -->
@@ -1319,13 +1299,7 @@ function openCfgWizard(): void {
         <template v-else-if="phongCho.length">
           <div class="list-head">
             <h3>{{ t('on.phongDangCho') }}</h3>
-            <button
-              v-if="coChuong" class="chuong thach th-nho" :class="{ bat: dangBat, 'th-xanh': dangBat }" type="button"
-              :disabled="tbDangLam" :aria-pressed="dangBat" @click="bamChuong()"
-            >
-              <BellRing v-if="dangBat" :size="16" aria-hidden="true" /><Bell v-else :size="16" aria-hidden="true" />
-              <span>{{ dangBat ? t('on.tb.dangBao') : t('on.tb.baoToi') }}</span>
-            </button>
+            <!-- Chuông "báo khi có phòng mới" chuyển vào Cài đặt online (02.12.2026) -->
           </div>
           <ul class="rooms">
             <li v-for="r in phongChoXep" :key="r.code">
@@ -1362,19 +1336,11 @@ function openCfgWizard(): void {
         <template v-else>
           <div class="sanh-trong">
             <b>{{ t('on.trong.tieuDe') }}</b>
-            <p>{{ soNguoiOnline > 0 ? t('on.sanh.trongMoi', { n: soNguoiOnline }) : t('on.trong.than') }}</p>
             <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
               <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
               <template v-else><Plus :size="20" /> {{ soNguoiOnline > 0 ? t('on.sanh.taoVaMoi') : t('on.taoPhong') }}</template>
             </button>
           </div>
-          <button
-            v-if="coChuong" class="sanh-chuong thach th-nho" type="button"
-            :disabled="tbDangLam" :aria-pressed="dangBat" @click="bamChuong()"
-          >
-            <BellRing v-if="dangBat" :size="17" aria-hidden="true" /><Bell v-else :size="17" aria-hidden="true" />
-            <span>{{ t('on.sanh.baoPhongMoi') }}</span><i class="ct-chuong" :class="{ bat: dangBat }" aria-hidden="true" />
-          </button>
         </template>
 
         <!-- ĐANG CHƠI — VÀO XEM: chưa có phòng chờ thì hiện luôn; có phòng chờ thì gom MỘT dòng chấm đỏ, bấm mới mở -->
@@ -1894,27 +1860,9 @@ function openCfgWizard(): void {
 /* chưa có phòng chờ: khối mời tạo phòng */
 .sanh-trong { display: flex; flex-direction: column; align-items: stretch; text-align: center; gap: 2px; padding: 10px 12px 12px; border-radius: 18px; border: 2px dashed var(--line); }
 /* GỌN (02.12.2026, chủ dự án: "chưa có phòng nào chờ cho bé lại, tốn diện tích quá"): bỏ hình ba lá, nút cỡ thường */
-.sanh-trong b { font: 900 15px var(--font-display); }
+.sanh-trong b { font: 900 15px var(--font-display); margin-bottom: 8px; }
 .sanh-trong p { margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.35; }
 .sanh-trong .tao-phong { width: 100%; min-height: 46px; font-size: 17px; }
-.sanh-chuong { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; padding: 10px 12px; font: 800 13px var(--font-body); text-align: start; }
-.sanh-chuong span { flex: 1; }
-/* CÔNG TẮC RIÊNG `.ct-chuong` — KHÔNG dùng tên `.sw` (02.12.2026, chủ dự án: "nút vẫn lệch, tìm nguyên nhân giải quyết triệt để"):
-   skin Kẹo có luật toàn cục `.sw` (keo-thach.css: rãnh 42×24 có viền, núm 18px chạy bằng `left`), độ đặc NGANG luật của màn này
-   → trình duyệt trộn mỗi bên một nửa (rãnh theo Kẹo, núm theo đây) = lệch. Tên riêng thì chỉ một bộ luật vẽ; kiểu y như công tắc
-   Kẹo (rãnh lõm, núm trắng nổi) để đồng bộ với các công tắc khác của app. */
-.ct-chuong {
-  flex: none; position: relative; box-sizing: border-box; width: 42px; height: 24px; border-radius: 99px;
-  border: 2px solid var(--line); background: color-mix(in srgb, var(--fg) 10%, var(--panel-solid));
-  box-shadow: inset 0 2px 4px rgba(29, 42, 90, .18); transition: background .2s, border-color .2s;
-}
-.ct-chuong::after {
-  content: ''; position: absolute; top: 1px; left: 1px; width: 18px; height: 18px; border-radius: 50%;
-  background: linear-gradient(#fff, #e4efff); box-shadow: 0 2px 0 #aebfdf, 0 3px 5px rgba(10, 20, 60, .25); transition: left .2s;
-}
-.ct-chuong.bat { background: linear-gradient(#a3ec72 -40%, #46ad22 70%); border-color: #33861a; }
-.ct-chuong.bat::after { left: 19px; }
-@media (prefers-reduced-motion: reduce) { .ct-chuong, .ct-chuong::after { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .cham-xanh { animation: none; } }
 /* Nhóm ĐANG CHƠI — vào xem (19.11.2026) */
 .xem-head { margin-top: 22px; }
@@ -1924,18 +1872,9 @@ function openCfgWizard(): void {
 .nut-xem { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 14px; font: 800 15px var(--font-display); }
 @media (prefers-reduced-motion: reduce) { .cham-do { animation: none; } }
 .list-head h3 { flex: 1; margin: 0; font-family: var(--font-display); font-size: var(--text-md); }
-.list-head .chuong {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
-  border-radius: var(--r-full); border: 2px solid var(--line); background: var(--panel-solid);
-  font-family: var(--font-display); font-weight: 700; font-size: var(--text-xs); color: var(--muted);
-  position: relative; cursor: pointer; flex: none; white-space: nowrap;
-}
 /* Chữ nút dài (de, ru) thì TIÊU ĐỀ nhường chỗ, không xuống dòng làm cao hàng */
 .list-head h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Vùng chạm 44px mà không phình nút (luật "Vùng chạm ≠ HÌNH của nút") */
-.list-head .chuong::after { content: ''; position: absolute; inset: -5px -2px; }
-.list-head .chuong.bat { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: var(--accent-soft); }
-.list-head .chuong:disabled { opacity: .6; }
 .list-head .count {
   font-size: var(--text-xs); font-weight: 800; color: var(--accent);
   background: var(--accent-soft); padding: 3px 9px; border-radius: var(--r-full);

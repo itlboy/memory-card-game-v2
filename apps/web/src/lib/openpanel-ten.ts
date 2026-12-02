@@ -29,7 +29,7 @@ export const TEN_CHUC_NANG: Record<string, string> = {
   mua_the: 'Mưa Thẻ', nhac_nen_mo: 'Nhạc nền', online_chep_loi_moi: 'Online: chép lời mời', online_chep_ma: 'Online: chép mã phòng',
   online_chon_the: 'Online: chọn bộ thẻ', online_emoji: 'Online: emoji', online_moi_ban: 'Online: mời bạn', online_moi_nguoi: 'Online: mời người', online_moi_sanh: 'Online: mở danh sách mời ở sảnh', online_cai_dat: 'Online: mở Cài đặt online',
   xv_xem: 'Xem ván người khác', xv_emoji: 'Xem ván: thả emoji', xv_moi: 'Xem ván: mời chơi cùng', xv_hop: 'Xem ván: mở hộp người xem trên bàn',
-  xv_cho: 'Công tắc: cho người khác xem ván', xv_tt: 'Công tắc: cho người xem tương tác', cd_nhan_moi: 'Công tắc: nhận lời mời chơi',
+  xv_cho: 'Công tắc: cho người khác xem ván', xv_tt: 'Công tắc: cho người xem tương tác', cd_nhan_moi: 'Công tắc: nhận lời mời chơi', on_chuong: 'Công tắc: báo khi có phòng mới',
   online_noi_nhanh: 'Online: nói nhanh', online_sang_xem: 'Online: sang xem', online_tao_phong: 'Online: tạo phòng',
   online_vao_phong_ds: 'Online: vào phòng từ danh sách', online_xem: 'Online: xem', pha_ky_luc: 'Phá kỷ lục', phong_kieu_choi: 'Phòng: kiểu chơi',
   premium: 'Premium', premium_chi_nut_hien: 'Premium: chỉ nút', premium_chi_nut_xong: 'Premium: chỉ nút xong', premium_chon_goi: 'Premium: chọn gói',

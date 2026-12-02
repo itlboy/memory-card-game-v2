@@ -4,7 +4,10 @@
  * răng ở đầu sảnh. Gom các công tắc "người khác thấy mình": nhận lời mời, cho xem ván (lib/xem-van.ts), cho người xem tương tác.
  * "Cho người xem tương tác" chỉ hiện khi đang bật cho xem — tắt cho xem thì dòng đó ẩn hẳn (không để mờ).
  */
-import { Eye, Hand, MailPlus, X } from 'lucide-vue-next';
+import { Bell, Eye, Hand, MailPlus, X } from 'lucide-vue-next';
+import { ref } from 'vue';
+import { batChuong, coChuong, dangBat, tatChuong } from '@/lib/thong-bao';
+import { baoNoi } from '@/lib/dai-bao';
 import { t } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
 import { moChucNang } from '@/lib/phan-tich';
@@ -14,6 +17,19 @@ import { choTuongTac, choXemVan, coXemVan, datChoTuongTac, datChoXemVan } from '
 
 const emit = defineEmits<{ dong: [] }>();
 useBackCloser(45, () => true, () => emit('dong'));
+/* "Báo tôi khi có phòng mới" (lib/thong-bao.ts) — chuyển từ sảnh vào đây (02.12.2026, chủ dự án). Chỉ app có thông báo đẩy. */
+const tbDangLam = ref(false);
+async function bamChuong(): Promise<void> {
+  if (tbDangLam.value) return;
+  tbDangLam.value = true;
+  sfx.select();
+  try {
+    if (dangBat.value) { await tatChuong(); baoNoi({ loai: 'roi', ic: 'nhac', chu: t('on.tb.daTat') }); moChucNang('on_chuong', { bat: false, tu: 'online' }); return; }
+    const kq = await batChuong();
+    baoNoi({ loai: kq === 'bat' ? 'tot' : 'can', ic: 'nhac', chu: t(kq === 'bat' ? 'on.tb.daBat' : kq === 'chan' ? 'on.tb.biChan' : 'on.tb.loi') });
+    moChucNang('on_chuong', { bat: kq === 'bat', tu: 'online' });
+  } finally { tbDangLam.value = false; }
+}
 function doi(ten: string, bat: boolean, f: (v: boolean) => void): void { sfx.select(); f(bat); moChucNang(ten, { bat, tu: 'online' }); }
 </script>
 
@@ -27,6 +43,9 @@ function doi(ten: string, bat: boolean, f: (v: boolean) => void): void { sfx.sel
         </div>
         <button data-phang class="cdo-dong" type="button" role="switch" :aria-checked="nhanLoiMoi" @click="doi('cd_nhan_moi', !nhanLoiMoi, datNhanLoiMoi)">
           <MailPlus :size="20" aria-hidden="true" /><span>{{ t('cd.nhanMoi') }}</span><i class="ct-cdo" :class="{ bat: nhanLoiMoi }" aria-hidden="true" />
+        </button>
+        <button v-if="coChuong" data-phang class="cdo-dong" type="button" role="switch" :aria-checked="dangBat" :disabled="tbDangLam" @click="bamChuong">
+          <Bell :size="20" aria-hidden="true" /><span>{{ t('on.sanh.baoPhongMoi') }}</span><i class="ct-cdo" :class="{ bat: dangBat }" aria-hidden="true" />
         </button>
         <template v-if="coXemVan">
           <button data-phang class="cdo-dong" type="button" role="switch" :aria-checked="choXemVan" @click="doi('xv_cho', !choXemVan, datChoXemVan)">

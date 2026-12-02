@@ -5,7 +5,7 @@
  * nút "Mời … chơi cùng" → OnlineScreen tạo phòng + gửi lời mời (như nút Mời ở sảnh).
  */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
-import { ChevronLeft, Send } from 'lucide-vue-next';
+import { ChevronLeft } from 'lucide-vue-next';
 import ChipXem from './ChipXem.vue';
 import { tenToi } from '@/lib/ho-so';
 import type { Card, Player, QuickEmoji } from '@mm/engine';
@@ -108,6 +108,31 @@ const henVe = ref<ReturnType<typeof setTimeout> | undefined>();
 watch(vanHet, (h) => { if (h) henVe.value = setTimeout(() => emit('thoat'), 2500); });
 onUnmounted(() => clearTimeout(henVe.value));
 
+/*
+ * ÂM THANH NHƯ NGƯỜI CHƠI (02.12.2026, chủ dự án: "vào màn chơi chưa có âm thanh"): so gói mới với gói trước —
+ * lá mới ngửa → lật · thêm cặp → ăn (kèm chuỗi) · cặp sai / tráo / mất mạng → đúng tiếng của màn chơi · có kết quả → thắng.
+ * Mưa Thẻ: điểm tăng → ăn. Gói đầu tiên chỉ ghi nhận, không kêu.
+ */
+let truoc: { up: Set<number>; cap: number; sai: string; trao: number; mang: number; xong: boolean; diem: number } | null = null;
+watch(goiXem, () => {
+  const g = guong.value, vv = v.value, m = mua.value;
+  const up = new Set((vv?.cards ?? []).filter((c) => c.state === 'up').map((c) => c.index));
+  const nay = {
+    up, cap: vv?.matchedPairs ?? 0, sai: (g?.wrong ?? []).join(','), trao: g?.swap?.key ?? 0,
+    mang: g?.hud.lifeLostKey ?? 0, xong: !!vv?.summary, diem: m?.diem ?? 0
+  };
+  const t0 = truoc;
+  truoc = nay;
+  if (!t0) return;
+  if (nay.xong && !t0.xong) { sfx.win(); return; }
+  if (nay.cap > t0.cap) sfx.match(g?.gain?.chuoi ?? 1);
+  else if (nay.sai && nay.sai !== t0.sai) sfx.miss();
+  else if ([...up].some((i) => !t0.up.has(i))) sfx.flip();
+  if (nay.trao && nay.trao !== t0.trao) sfx.swap();
+  if (nay.mang > t0.mang) sfx.lifeLost();
+  if (m && nay.diem > t0.diem) sfx.match(1);
+});
+
 function moi(): void {
   const d = dangXem.value;
   if (!d) return;
@@ -126,7 +151,7 @@ function moi(): void {
       <HudBar v-bind="guong.hud" :multiplayer="!!nguoiStrip" :score-bump="scoreBump" @quit="thoat">
         <template #phai>
           <span class="xv-phai">
-            <button v-if="coMoi && dangXem" class="tron thach xv-nut-moi" type="button" :aria-label="t('xv.moiCung', { ten: dangXem.ten })" @click="moi"><Send :size="17" :stroke-width="2.4" /></button>
+            <button v-if="coMoi && dangXem" class="thach th-nho th-xanh xv-nut-moi" type="button" :aria-label="t('xv.moiCung', { ten: dangXem.ten })" @click="moi">{{ t('on.sanh.moiNgay') }}</button>
             <ChipXem v-if="dangXem?.ds?.length" :xem="dangXem.ds" :toi="tenToi" />
           </span>
         </template>
@@ -140,7 +165,7 @@ function moi(): void {
         <b>{{ dangXem ? t('xv.dangXem', { ten: dangXem.ten }) : t('xv.dangNoi') }}</b>
         <small v-if="loai">{{ loai }}</small>
       </span>
-      <button v-if="coMoi && dangXem" class="tron thach xv-nut-moi" type="button" :aria-label="t('xv.moiCung', { ten: dangXem.ten })" @click="moi"><Send :size="17" :stroke-width="2.4" /></button>
+      <button v-if="coMoi && dangXem" class="thach th-nho th-xanh xv-nut-moi" type="button" :aria-label="t('xv.moiCung', { ten: dangXem.ten })" @click="moi">{{ t('on.sanh.moiNgay') }}</button>
       <ChipXem v-if="dangXem?.ds?.length" :xem="dangXem.ds" :toi="tenToi" />
     </div>
 
@@ -219,7 +244,9 @@ function moi(): void {
 }
 .board-wrap { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .board-wrap :deep(.board) { width: var(--fit, 100%); }
-.xv-phu { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb, var(--bg, #000) 35%, transparent); }
+/* Lớp ĐEN phủ cả màn (chủ dự án: "nhìn riêng background trông xấu") — như lớp đếm ngược trước ván */
+.xv-phu { position: fixed; inset: 0; z-index: 16; display: grid; place-items: center; background: rgba(8, 10, 28, .62);
+  padding: max(24px, env(safe-area-inset-top, 0px)) 24px max(24px, env(safe-area-inset-bottom, 0px)); }
 .xv-pop { min-width: min(280px, 100%); padding: 20px 22px 18px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; animation: xv-pop .22s ease-out; }
 @keyframes xv-pop { from { transform: scale(.92); opacity: 0; } }
 .xv-pop b { font-family: var(--font-display); font-weight: 900; font-size: 18px; }
@@ -244,5 +271,5 @@ function moi(): void {
 .xv-la img { width: 78%; height: 78%; object-fit: contain; pointer-events: none; }
 .xv-la span { font-size: 26px; }
 .xv-phai { display: inline-flex; align-items: center; gap: 6px; flex: none; }
-.xv-nut-moi { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; color: var(--accent); }
+.xv-nut-moi { flex: none; min-height: 36px; padding: 0 14px; font: 900 15px var(--font-display); }
 </style>
