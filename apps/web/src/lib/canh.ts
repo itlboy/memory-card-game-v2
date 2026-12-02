@@ -23,7 +23,7 @@ export const CANH = ['goc', 'thien-ha', 'anh-dao'] as const;
  * trước"): danh thắng của các nước nhiều người chơi, mỗi cảnh ngày/đêm + 2 mặt lưng. CSS sinh bởi tools/canh-quoc-gia.mjs.
  * MỞ CHO MỌI NGƯỜI 1.11.79 (02.12.2026, chủ dự án: "thấy ổn rồi, phát hành cho tất cả"): hiện ở bảng chọn, vào bộ ngẫu nhiên.
  */
-export const CANH_QG = ['qg-us', 'qg-vn', 'qg-br', 'qg-tr', 'qg-cn', 'qg-mx'] as const;
+export const CANH_QG = ['qg-us', 'qg-vn', 'qg-br', 'qg-tr', 'qg-cn', 'qg-mx', 'qg-th'] as const;
 export const CANH_TAT_CA = [...CANH, ...CANH_QG] as const;
 /** Bộ icon bay riêng của cảnh trọn bộ — cảnh khác dùng bộ mặc định của IconBay. */
 export const ICON_CANH: Partial<Record<string, string[]>> = {
@@ -31,7 +31,35 @@ export const ICON_CANH: Partial<Record<string, string[]>> = {
   'anh-dao': ['🌸', '🦋', '🍡', '🎐', '🏮', '🐦', '🍵', '🎏', '🌷', '🍃', '💮', '🎋', '🐞', '🌸', '🪷']
 };
 export type Canh = (typeof CANH_TAT_CA)[number];
-/** Tên hiển thị: td(`pm.nen.${c}`) — 15 ngôn ngữ. */
+/** Tên hiển thị: td(`pm.nen.${c}`) — 28 ngôn ngữ. */
+
+/*
+ * CẢNH CỦA NƯỚC MÌNH (03.12.2026, chủ dự án: "ưu tiên người mới thấy theme của quốc gia họ"). Đoán nước bằng MÚI GIỜ trước
+ * (người Việt dùng máy tiếng Anh vẫn ở Asia/Ho_Chi_Minh), rồi tới vùng trong ngôn ngữ máy (pt-BR, es-MX…), cuối cùng ngôn ngữ
+ * máy không vùng (vi, th, tr…). Không có cảnh cho nước đó → null. Dùng: lần đầu có Premium hiện cảnh này trước; bảng chọn
+ * xếp nó đầu tiên. Không gửi đi đâu, chỉ đoán trên máy.
+ */
+const MUI_GIO: [RegExp, Canh][] = [
+  [/^Asia\/(Ho_Chi_Minh|Saigon)$/, 'qg-vn'], [/^Asia\/Bangkok$/, 'qg-th'], [/^(Europe|Asia)\/Istanbul$/, 'qg-tr'],
+  [/^Asia\/(Shanghai|Chongqing|Harbin|Urumqi)$/, 'qg-cn'], [/^Asia\/Tokyo$/, 'anh-dao'],
+  [/^America\/(Mexico_City|Monterrey|Cancun|Merida|Tijuana|Chihuahua|Hermosillo|Mazatlan|Matamoros|Ojinaga|Bahia_Banderas)$/, 'qg-mx'],
+  [/^America\/(Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Manaus|Maceio|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Araguaina|Santarem|Rio_Branco|Noronha)$/, 'qg-br'],
+  [/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Juneau|Indiana\/.+|Kentucky\/.+)|Pacific\/Honolulu)$/, 'qg-us']
+];
+const VUNG: Record<string, Canh> = { VN: 'qg-vn', TH: 'qg-th', TR: 'qg-tr', CN: 'qg-cn', JP: 'anh-dao', MX: 'qg-mx', BR: 'qg-br', US: 'qg-us' };
+const NGON_NGU: Record<string, Canh> = { vi: 'qg-vn', th: 'qg-th', tr: 'qg-tr', ja: 'anh-dao' };
+export function canhNuocMinh(muiGio?: string, ngonNgu?: readonly string[]): Canh | null {
+  try {
+    const mg = muiGio ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
+    for (const [re, c] of MUI_GIO) if (re.test(mg)) return c;
+    // Múi giờ thật của nước khác (London, Taipei…) thì THÔI — ngôn ngữ máy chỉ dùng khi không biết múi giờ (UTC, Etc/…)
+    if (mg && !/^(UTC|GMT|Etc\/)/.test(mg)) return null;
+    const ds = ngonNgu ?? (typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language]);
+    for (const l of ds) { const v = /^[a-z]+-(?:[A-Za-z]{4}-)?([A-Z]{2})\b/.exec(l ?? '')?.[1]; if (v && VUNG[v]) return VUNG[v]; }
+    for (const l of ds) { const c = NGON_NGU[(l ?? '').slice(0, 2).toLowerCase()]; if (c) return c; }
+  } catch { /* máy không có Intl */ }
+  return null;
+}
 
 const KHOA = 'mm.canh';
 function doc(): Canh {
@@ -157,8 +185,11 @@ export function datCanh(c: Canh): void {
 watch(daMuaPremium, (co) => {
   if (!co) { if (canh.value !== 'goc') { luuCanh('goc'); moChucNang('hinh_nen', { canh: 'goc' }); } return; }
   luuDs([...CANH_TAT_CA]);
+  // Cảnh nước mình trước (03.12.2026) — không có thì bốc ngẫu nhiên như cũ
+  const nha = canhNuocMinh();
   const ung = CANH_TAT_CA.filter((c) => c !== 'goc' && c !== canh.value);
-  if (ung.length) luuCanh(ung[Math.floor(Math.random() * ung.length)]!);
+  if (nha && nha !== canh.value) luuCanh(nha);
+  else if (ung.length) luuCanh(ung[Math.floor(Math.random() * ung.length)]!);
   ghiMocDoi();
   moChucNang('hinh_nen', { canh: 'ngau-nhien', tu: 'nhan-premium' });
 });

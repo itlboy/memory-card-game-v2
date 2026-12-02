@@ -1537,6 +1537,7 @@ const hu: TuDien = {
   'pm.nen.qg-tr': "Törökország · Kappadókia",
   'pm.nen.qg-cn': "Kína · Kínai nagy fal",
   'pm.nen.qg-mx': "Mexikó · Guanajuato",
+  'pm.nen.qg-th': "Thaiföld · Úszó piac",
 };
 
 export default hu;

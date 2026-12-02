@@ -1532,6 +1532,7 @@ const ur: TuDien = {
   'pm.nen.qg-tr': "ترکیہ · کپادوکیہ",
   'pm.nen.qg-cn': "چین · دیوارِ چین",
   'pm.nen.qg-mx': "میکسیکو · گواناخواتو",
+  'pm.nen.qg-th': "تھائی لینڈ · تیرتا بازار",
 };
 
 export default ur;

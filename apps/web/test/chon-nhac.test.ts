@@ -64,10 +64,11 @@ describe('bảng chọn nhạc nền', () => {
 
 describe('dấu Premium hiện cho cả người đã có Premium', () => {
   const doc = (f: string): string => readFileSync(resolve(process.cwd(), 'src/components', f), 'utf8');
-  it('hình nền: vương miện theo HÌNH (không theo "chưa mua"), dòng giải thích luôn hiện', () => {
+  it('hình nền: tiêu đề nhóm "👑 Premium" luôn hiện (cả người đã có Premium), vương miện từng ô chỉ khi chưa có', () => {
+    // 03.12.2026 bảng gọn ("không bị thừa"): vương miện lặp trên 9 ô + dòng ghi chú cuối → MỘT tiêu đề nhóm luôn hiện
     const s = doc('ChonHinhNen.vue');
-    expect(s).toContain(`<span v-if="c !== 'goc'" class="vm"`);
-    expect(s).not.toMatch(/v-if="!daMuaPremium" class="hn-chu"/);
+    expect(s).toMatch(/<span class="nhom-ten"><Crown /);
+    expect(s).toContain(`<span v-if="!daMuaPremium" class="vm"`);
   });
   it('menu: dòng Hình nền và Nhạc nền luôn đeo vương miện', () => {
     const s = doc('TopBar.vue');

@@ -1550,6 +1550,7 @@ const ru: TuDien = {
   'pm.nen.qg-tr': "Турция · Каппадокия",
   'pm.nen.qg-cn': "Китай · Великая стена",
   'pm.nen.qg-mx': "Мексика · Гуанахуато",
+  'pm.nen.qg-th': "Таиланд · Плавучий рынок",
 };
 
 export default ru;

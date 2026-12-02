@@ -1534,6 +1534,7 @@ const el: TuDien = {
   'pm.nen.qg-tr': "Τουρκία · Καππαδοκία",
   'pm.nen.qg-cn': "Κίνα · Σινικό Τείχος",
   'pm.nen.qg-mx': "Μεξικό · Γκουαναχουάτο",
+  'pm.nen.qg-th': "Ταϊλάνδη · Πλωτή αγορά",
 };
 
 export default el;

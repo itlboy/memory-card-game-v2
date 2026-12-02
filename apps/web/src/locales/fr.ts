@@ -1536,6 +1536,7 @@ const fr: TuDien = {
   'pm.nen.qg-tr': "Turquie · Cappadoce",
   'pm.nen.qg-cn': "Chine · Grande Muraille",
   'pm.nen.qg-mx': "Mexique · Guanajuato",
+  'pm.nen.qg-th': "Thaïlande · Marché flottant",
 };
 
 export default fr;

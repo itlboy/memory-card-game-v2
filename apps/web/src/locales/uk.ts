@@ -1555,6 +1555,7 @@ const uk: TuDien = {
   'pm.nen.qg-tr': "Туреччина · Каппадокія",
   'pm.nen.qg-cn': "Китай · Велика стіна",
   'pm.nen.qg-mx': "Мексика · Гуанахуато",
+  'pm.nen.qg-th': "Таїланд · Плавучий ринок",
 };
 
 export default uk;

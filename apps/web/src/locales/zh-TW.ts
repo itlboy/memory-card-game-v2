@@ -1533,6 +1533,7 @@ const zhTW: TuDien = {
   'pm.nen.qg-tr': "土耳其 · 卡帕多奇亞",
   'pm.nen.qg-cn': "中國 · 長城",
   'pm.nen.qg-mx': "墨西哥 · 瓜納華托",
+  'pm.nen.qg-th': "泰國 · 水上市場",
 };
 
 export default zhTW;

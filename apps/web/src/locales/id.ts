@@ -1533,6 +1533,7 @@ const id: TuDien = {
   'pm.nen.qg-tr': "Turki · Kapadokia",
   'pm.nen.qg-cn': "Tiongkok · Tembok Besar",
   'pm.nen.qg-mx': "Meksiko · Guanajuato",
+  'pm.nen.qg-th': "Thailand · Pasar Terapung",
 };
 
 export default id;

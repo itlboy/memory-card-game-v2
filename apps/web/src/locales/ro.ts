@@ -1545,6 +1545,7 @@ const ro: TuDien = {
   'pm.nen.qg-tr': "Turcia · Cappadocia",
   'pm.nen.qg-cn': "China · Marele Zid",
   'pm.nen.qg-mx': "Mexic · Guanajuato",
+  'pm.nen.qg-th': "Thailanda · Piața plutitoare",
 };
 
 export default ro;

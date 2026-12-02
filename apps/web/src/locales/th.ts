@@ -1531,6 +1531,7 @@ const th: TuDien = {
   'pm.nen.qg-tr': "ตุรกี · คัปปาโดเกีย",
   'pm.nen.qg-cn': "จีน · กำแพงเมืองจีน",
   'pm.nen.qg-mx': "เม็กซิโก · กวานาวาโต",
+  'pm.nen.qg-th': "ไทย · ตลาดน้ำ",
 };
 
 export default th;

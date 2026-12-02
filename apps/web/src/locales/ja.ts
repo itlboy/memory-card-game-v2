@@ -1530,6 +1530,7 @@ const ja: TuDien = {
   'pm.nen.qg-tr': "トルコ · カッパドキア",
   'pm.nen.qg-cn': "中国 · 万里の長城",
   'pm.nen.qg-mx': "メキシコ · グアナフアト",
+  'pm.nen.qg-th': "タイ · 水上マーケット",
 };
 
 export default ja;

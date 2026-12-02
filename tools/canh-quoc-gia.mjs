@@ -58,7 +58,9 @@ export const CANH = {
     ve: (p, dem) => `${troi(p)}${dem ? sao(36, 23) + may(90, 100, 18, true) : may(90, 96, 22) + may(170, 60, 12)}
       <path d="M150 340 C150 250 190 196 214 196 C240 196 262 252 266 340Z" fill="${p.nui[0]}"/>
       <path d="M60 340 C62 290 84 266 100 266 C118 266 132 296 134 340Z" fill="${p.nui[1]}"/>
-      <path d="M100 268 L212 200" stroke="#333" stroke-width="1.2" opacity=".6"/><rect x="150" y="226" width="12" height="9" rx="2" fill="#d94a3a" transform="rotate(-30 156 230)"/>
+      <g fill="${dem ? '#4a4a5a' : '#e8e2d4'}"><rect x="93" y="262" width="14" height="8" rx="1.5"/><rect x="206" y="193" width="15" height="8" rx="1.5"/></g>
+      <g stroke="${dem ? '#8a90b0' : '#4a4a4a'}" stroke-width="1" fill="none" opacity=".8"><path d="M101 264 Q158 248 213 196"/><path d="M101 267 Q158 251 213 199"/></g>
+      <g transform="translate(154 241) rotate(-8)"><path d="M0 -2 V7" stroke="#444" stroke-width="1.4"/><circle cx="0" cy="-2" r="1.6" fill="#444"/><rect x="-11" y="6" width="22" height="3" rx="1.5" fill="#9a2a20"/><rect x="-10" y="8" width="20" height="15" rx="4" fill="#e04a3a"/><g fill="${dem ? '#ffcf6a' : '#cfeeff'}"><rect x="-7" y="11" width="5.5" height="6" rx="1"/><rect x="-.5" y="11" width="5.5" height="6" rx="1"/><rect x="6" y="11" width="2" height="6" rx="1"/></g><rect x="-10" y="19" width="20" height="2" fill="#b83226"/></g>
       <rect y="336" width="300" height="264" fill="url(#n)"/>
       <path d="M0 470 Q150 440 300 470 V600 H0Z" fill="${p.cat}"/>
       <g fill="${p.co}"><path d="M40 470 C42 420 46 400 48 392 L52 392 C50 410 48 440 46 470Z"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M50 392 Q${30 + i * 10} ${372 + (i % 2) * 6} ${22 + i * 14} ${398 - (i % 3) * 4}" stroke="${p.co}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}</g>
@@ -130,6 +132,32 @@ export const CANH = {
       'mx-co': { nen: ['#ee6c9a', '#a8285a'], ve: '<path d="M18 10 H82 V70 L76 82 L69 70 L62 82 L56 70 L50 82 L44 70 L38 82 L31 70 L24 82 L18 70Z" fill="#fff"/><g fill="#a8285a" opacity=".55"><circle cx="50" cy="36" r="9"/><path d="M30 24 l5 5 -5 5 -5 -5Z M70 24 l5 5 -5 5 -5 -5Z M30 50 l5 5 -5 5 -5 -5Z M70 50 l5 5 -5 5 -5 -5Z"/></g>' },
       'mx-xr': { nen: ['#3ab04a', '#1d6a2a'], ve: '<g fill="#fff"><rect x="40" y="12" width="20" height="78" rx="10"/><path d="M40 56 H28 A8 8 0 0 1 20 48 V30 A6 6 0 0 1 32 30 V44 H40Z"/><path d="M60 46 H70 A8 8 0 0 0 78 38 V24 A6 6 0 0 0 66 24 V34 H60Z"/></g>' }
     }
+  },
+  /* THÁI LAN · CHỢ NỔI (03.12.2026, ứng viên đã chọn từ 02.12): kênh nước, nhà sàn gỗ mái dốc hai bên bờ, dừa, thuyền gỗ chở trái
+     cây với người bán đội nón lá rộng vành. Không vẽ chùa (luật tránh tôn giáo). Nhà + dừa cao để ở bên TRÁI, phía phải thấp để
+     khỏi đè mặt trời/trăng (87%). Đêm: cửa sổ + dây đèn sáng, mặt nước có vệt phản chiếu. */
+  th: {
+    ngay: { troi: ['#78c6f0', '#bde6f6', '#fff0d2'], nuoc: ['#5fae8c', '#2f7a6a'], go: '#9a5a32', mai: '#b8452e', bo: '#5e9c4a', la: '#3f8a3a', ghe: '#7a4424', mt: '#fff2a6', day: '#2f7a6a', bg: '#9ad6f2', lung: ['#f08a2e', '#a8481a'] },
+    dem: { troi: ['#0c1638', '#1f2f64', '#3e4c80'], nuoc: ['#1c3c4c', '#0e2230'], go: '#4e3226', mai: '#6e2a24', bo: '#1e3a2a', la: '#1a3424', ghe: '#3a2418', mt: '#f3efd6', day: '#0e2230', bg: '#16285a', lung: ['#b8601e', '#5e2a0c'] },
+    ve: (p, dem) => {
+      const sang = dem ? '#ffcf6a' : '#5a3420';
+      const dua = (x, y, h, lech) => `<path d="M${x} ${y} Q${x + lech * .5} ${y - h * .5} ${x + lech} ${y - h}" stroke="${p.go}" stroke-width="4" fill="none" stroke-linecap="round"/>${[[-26, 6], [-18, -10], [0, -14], [18, -10], [26, 6]].map(([dx, dy]) => `<path d="M${x + lech} ${y - h} Q${x + lech + dx * .6} ${y - h + dy - 8} ${x + lech + dx} ${y - h + dy + 6}" stroke="${p.la}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}`;
+      const nha = (x, y, s, lat = 1) => `<g transform="translate(${x} ${y}) scale(${s * lat} ${s})"><g stroke="${p.go}" stroke-width="3"><line x1="-26" y1="0" x2="-26" y2="34"/><line x1="0" y1="0" x2="0" y2="34"/><line x1="26" y1="0" x2="26" y2="34"/></g><rect x="-34" y="-3" width="68" height="6" fill="${p.go}"/><rect x="-28" y="-36" width="56" height="34" fill="${p.go}" opacity=".85"/><g fill="${sang}"><rect x="-20" y="-28" width="10" height="12" rx="1"/><rect x="10" y="-28" width="10" height="12" rx="1"/></g><path d="M-40 -34 L0 -78 L40 -34Z" fill="${p.mai}"/><path d="M-40 -34 L-46 -40 M40 -34 L46 -40 M0 -78 L-3 -86" stroke="${p.mai}" stroke-width="3" stroke-linecap="round"/></g>`;
+      const qua = ['#f5a623', '#e94e3c', '#f7d23e', '#7cc24a', '#9b5bd0'];
+      const thuyen = (x, y, s, k) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-34 -3 Q-18 9 0 9 Q18 9 34 -3 Q22 13 0 13 Q-22 13 -34 -3Z" fill="${p.ghe}"/><path d="M-34 -3 Q0 5 34 -3" stroke="${dem ? '#6a4630' : '#a8683e'}" stroke-width="2" fill="none"/>${[-22, -15, -8, 12, 19, 26].map((dx, i) => `<circle cx="${dx}" cy="${-1 - (i % 2) * 3}" r="3.6" fill="${qua[(i + k) % qua.length]}" opacity="${dem ? .75 : 1}"/>`).join('')}<rect x="-2" y="-17" width="8" height="15" rx="3" fill="${['#3a7bd5', '#e05a8a', '#2fa57a'][k % 3]}"/><circle cx="2" cy="-20" r="3.4" fill="#c98a5e"/><path d="M-9 -21 H13 L6 -27 H-2Z" fill="${dem ? '#9a8458' : '#e8c27a'}"/><path d="M8 -12 L18 6" stroke="${p.go}" stroke-width="1.8"/></g>`;
+      return `${troi(p)}${dem ? sao(36, 61) + may(70, 112, 18, true) : may(60, 104, 20) + may(150, 66, 12)}
+      ${dua(96, 330, 120, 10)}${dua(126, 330, 92, -8)}${dua(236, 330, 70, 6)}
+      <path d="M0 312 C40 300 90 306 150 318 C200 326 250 316 300 320 V346 H0Z" fill="${p.bo}"/>
+      ${nha(44, 300, 1)}${nha(196, 314, .62)}${nha(262, 318, .55, .9)}
+      <rect y="338" width="300" height="262" fill="url(#n)"/>
+      <g stroke="#fff" stroke-opacity="${dem ? .16 : .3}" stroke-width="2" stroke-linecap="round"><line x1="20" y1="372" x2="70" y2="372"/><line x1="180" y1="392" x2="250" y2="392"/><line x1="40" y1="432" x2="110" y2="432"/><line x1="200" y1="470" x2="270" y2="470"/></g>
+      ${dem ? `<path d="M0 262 Q60 284 120 272" stroke="#8a86b8" stroke-width="1.2" fill="none"/><g fill="#ffcf6a">${Array.from({ length: 7 }, (_, i) => { const t = (i + .5) / 7; return `<circle cx="${120 * t}" cy="${262 + 40 * t * (1 - t) + 10 * t}" r="2.4"/>`; }).join('')}</g><g stroke="#ffcf6a" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"><line x1="30" y1="350" x2="58" y2="350"/><line x1="36" y1="358" x2="52" y2="358"/></g>` : ''}
+      ${thuyen(205, 362, .7, 0)}${thuyen(62, 378, 1, 1)}${thuyen(170, 394, .92, 2)}`;
+    },
+    lung: {
+      'th-voi': { nen: ['#2f9a8a', '#145a50'], ve: '<g fill="#fff"><ellipse cx="56" cy="50" rx="27" ry="20"/><circle cx="30" cy="42" r="15"/><path d="M19 48 Q12 66 20 82 L27 81 Q21 66 28 52Z"/><rect x="37" y="60" width="10" height="24" rx="4"/><rect x="63" y="60" width="10" height="24" rx="4"/><path d="M82 46 Q92 52 88 64" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g><path d="M34 30 Q48 32 46 52 Q38 56 33 48Z" fill="#145a50" opacity=".35"/><circle cx="26" cy="38" r="2.4" fill="#145a50"/>' },
+      'th-thuyen': { nen: ['#f08a2e', '#a8481a'], ve: '<path d="M8 60 Q30 76 50 76 Q70 76 92 60 Q76 84 50 84 Q24 84 8 60Z" fill="#fff"/><g fill="#fff"><circle cx="24" cy="62" r="6"/><circle cx="36" cy="58" r="6"/><circle cx="70" cy="58" r="6"/><rect x="45" y="36" width="12" height="22" rx="4"/><circle cx="51" cy="31" r="5"/></g><path d="M34 26 H68 L58 16 H44Z" fill="#fff"/>' }
+    }
   }
 };
 
@@ -144,14 +172,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   let css = `/* SINH TỰ ĐỘNG bởi tools/canh-quoc-gia.mjs — ĐỪNG SỬA TAY. Hình nền theo quốc gia (lib/canh.ts CANH_QG, mở cho mọi người 1.11.79). */\n`;
   for (const [nuoc, c] of Object.entries(CANH)) {
     const id = `qg-${nuoc}`;
+    // Ảnh bản ngày khai MỘT lần (biến --anh-qg-*), nền ngày + ô xem trước cùng dùng — bớt ~1/3 dung lượng CSS
+    css += `:root { --anh-${id}: ${uri(svg(c.ve(c.ngay, false), c.ngay.day))}; }\n`;
     for (const dem of [false, true]) {
       const p = dem ? c.dem : c.ngay;
       const sel = `:root[data-skin='keo']${dem ? "[data-theme='dark']" : ''}[data-canh='${id}']`;
-      css += `${sel} {\n  --bg: ${p.bg};\n  --canh-troi: linear-gradient(${p.troi.join(', ')});\n  --canh-doi: none;\n  --canh-deco: var(--thien-the), ${uri(svg(c.ve(p, dem), p.day))} center top / cover no-repeat;\n  --nen-man: linear-gradient(${p.troi[0]}, ${p.troi[2]});\n  --card-back: linear-gradient(155deg, ${p.lung[0]}, ${p.lung[1]});\n  --quat-vien: 3px solid #fff;\n}\n`;
+      css += `${sel} {\n  --bg: ${p.bg};\n  --canh-troi: linear-gradient(${p.troi.join(', ')});\n  --canh-doi: none;\n  --canh-deco: var(--thien-the), ${dem ? uri(svg(c.ve(p, dem), p.day)) : `var(--anh-${id})`} center top / cover no-repeat;\n  --nen-man: linear-gradient(${p.troi[0]}, ${p.troi[2]});\n  --card-back: linear-gradient(155deg, ${p.lung[0]}, ${p.lung[1]});\n  --quat-vien: 3px solid #fff;\n}\n`;
     }
     css += `:root[data-skin='keo'][data-canh='${id}'] .la-quat { display: none; }\n`;
     // Ô xem trước ở bảng chọn hình nền (ChonHinhNen) — bản ngày
-    css += `.hn .anh.${id} { background: ${uri(svg(c.ve(c.ngay, false), c.ngay.day))} center top / cover no-repeat; }\n.hn .anh.${id} i { display: none; }\n`;
+    css += `.hn .anh.${id} { background: var(--anh-${id}) center 30% / cover no-repeat; }\n.hn .anh.${id} i { display: none; }\n`;
     // Mặt lưng: hình trắng giữa lá + màu lưng riêng từng mặt (đặt trên <html> = mặt của cả ván, trên từng lá = lá đó)
     for (const [ma, l] of Object.entries(c.lung)) {
       css += `:root[data-skin='keo'] { --lg-${ma}: ${uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 96">${l.ve}</svg>`)}; }\n`;

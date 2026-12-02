@@ -1533,6 +1533,7 @@ const tr: TuDien = {
   'pm.nen.qg-tr': "Türkiye · Kapadokya",
   'pm.nen.qg-cn': "Çin · Çin Seddi",
   'pm.nen.qg-mx': "Meksika · Guanajuato",
+  'pm.nen.qg-th': "Tayland · Yüzen Pazar",
 };
 
 export default tr;

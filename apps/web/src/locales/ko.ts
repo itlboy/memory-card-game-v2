@@ -1530,6 +1530,7 @@ const ko: TuDien = {
   'pm.nen.qg-tr': "튀르키예 · 카파도키아",
   'pm.nen.qg-cn': "중국 · 만리장성",
   'pm.nen.qg-mx': "멕시코 · 과나후아토",
+  'pm.nen.qg-th': "태국 · 수상 시장",
 };
 
 export default ko;

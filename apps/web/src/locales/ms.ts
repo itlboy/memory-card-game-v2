@@ -1531,6 +1531,7 @@ const ms: TuDien = {
   'pm.nen.qg-tr': "Turkiye · Cappadocia",
   'pm.nen.qg-cn': "China · Tembok Besar",
   'pm.nen.qg-mx': "Mexico · Guanajuato",
+  'pm.nen.qg-th': "Thailand · Pasar Terapung",
 };
 
 export default ms;

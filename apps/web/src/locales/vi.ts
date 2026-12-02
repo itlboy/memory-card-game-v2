@@ -1544,6 +1544,7 @@ const vi = {
   'pm.nen.qg-tr': "Thổ Nhĩ Kỳ · Cappadocia",
   'pm.nen.qg-cn': "Trung Quốc · Vạn Lý Trường Thành",
   'pm.nen.qg-mx': "Mexico · Guanajuato",
+  'pm.nen.qg-th': "Thái Lan · Chợ nổi",
 };
 
 export default vi;
