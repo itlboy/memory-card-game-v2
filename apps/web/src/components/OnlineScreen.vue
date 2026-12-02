@@ -7,7 +7,7 @@ import DauPremium from './DauPremium.vue';
 import {
   BOARD_SIZES, CAMPAIGN_LEVELS, DEFAULT_ROOM_CONFIG, OPTION_KEYS, OPTION_LABELS, ROOM_LIMITS, levelSpec, optionSummary
 } from '@mm/engine';
-import { Bell, BellRing, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings2, Swords, Timer, Users, WifiOff, X } from 'lucide-vue-next';
+import { Bell, BellRing, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings2, Swords, Target, Timer, Users, WifiOff, X } from 'lucide-vue-next';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useBackCloser } from '@/composables/useBackGuard';
 import { batChuong, coChuong, dangBat, tatChuong } from '@/lib/thong-bao';
@@ -44,6 +44,9 @@ import OnlineGame from './OnlineGame.vue';
 import DaiBao from './DaiBao.vue';
 import NhacSanSang from './NhacSanSang.vue';
 import BongNgo from './BongNgo.vue';
+import DongXu from './DongXu.vue';
+import { num } from '@/lib/format';
+import { lamMoiNv, nhanDuocNv, nhanNv, nvOnline, SO_VAN_NV, thuongNv } from '@/lib/nhiem-vu-online';
 import ChonSoThe from './ChonSoThe.vue';
 import ChonTimThe from './ChonTimThe.vue';
 import OnlineTimThe from './OnlineTimThe.vue';
@@ -60,7 +63,7 @@ import OptionIcon from './OptionIcon.vue';
 import type { IconName } from './OptionIcon.vue';
 import { useOnlineRoom } from '@/composables/useOnlineRoom';
 import { hauToMay, ketQuaTheoDiem, moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
-import { store } from '@/lib/storage';
+import { diemVuaCong, store } from '@/lib/storage';
 import { sfx } from '@/lib/audio';
 import { anhEmoji } from '@/lib/emoji';
 /** Quả địa cầu Noto 3D ở ô trống danh sách phòng (phong cách 3D nổi khối, 18.10.2026). */
@@ -304,6 +307,17 @@ function luuTen(): void {
 /** Danh sách công khai tách hai nhóm (19.11.2026): phòng ĐANG CHỜ (vào chơi) và ĐANG CHƠI (vào xem). */
 const phongCho = computed(() => o.phongCongKhai.value.filter((r) => !r.dangChoi));
 const phongXem = computed(() => o.phongCongKhai.value.filter((r) => r.dangChoi));
+/** Sảnh mới: phòng ĐÔNG NGƯỜI lên trước (sắp đủ người là sắp được chơi), cùng số người thì phòng mới trước. */
+const phongChoXep = computed(() => [...phongCho.value].sort((a, b) => b.nguoi - a.nguoi || b.luc - a.luc));
+/** Có phòng chờ thì nhóm "đang chơi" gom một dòng — bấm mới mở. */
+const moXem = ref(false);
+/* NHIỆM VỤ ONLINE: số xu thưởng theo số xu đang có; mở sảnh là đọc lại (qua 0h sang ngày mới) */
+const xuNv = computed(() => { void diemVuaCong.value; return thuongNv(store.totalScore()); });   // diemVuaCong: xu đổi thì tính lại
+lamMoiNv();
+function nhanThuongNv(): void {
+  const xu = nhanNv();
+  if (xu > 0) { sfx.muaXu(4); baoNoi({ loai: 'tot', ic: 'goiY', chu: t('nv.daNhan', { n: num(xu) }) }); }
+}
 const conCho = computed(() => Math.max(0, ROOM_LIMITS.maxPlayers - (o.room.value?.players.length ?? 0)));
 
 /*
@@ -1205,113 +1219,145 @@ function openCfgWizard(): void {
       thành một dòng ở dưới, dành cho phòng riêng tư.
     -->
     <template v-if="entryStep === 'choose'">
-      <!-- 23.11.2026: số người đang online — thấy có người là chủ động tạo phòng rồi "Mời người online" -->
-      <!-- (28.11.2026) Từng có dải "Giờ vàng đang diễn ra" ở đây — chủ dự án bỏ: giờ vàng chỉ báo ở nhãn dưới viên xu (TopBar) -->
-      <p v-if="soNguoiOnline > 0" class="on-so-ol"><i aria-hidden="true" />{{ t('bxh.dangOnline', { n: soNguoiOnline }) }}</p>
-      <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
-        <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
-        <template v-else><Plus :size="22" /> {{ t('on.taoPhong') }}</template>
-      </button>
-
-      <div class="list-head">
-        <h3>{{ t('on.phongDangCho') }}</h3>
-        <span v-if="phongCho.length" class="count">{{ phongCho.length }}</span>
-        <button
-          v-if="coChuong" class="chuong thach th-nho" :class="{ bat: dangBat, 'th-xanh': dangBat }" type="button"
-          :disabled="tbDangLam" :aria-pressed="dangBat" @click="bamChuong()"
-        >
-          <BellRing v-if="dangBat" :size="16" aria-hidden="true" /><Bell v-else :size="16" aria-hidden="true" />
-          <span>{{ dangBat ? t('on.tb.dangBao') : t('on.tb.baoToi') }}</span>
-        </button>
+      <!--
+        SẢNH MỚI (02.12.2026, mockup duyệt https://claude.ai/artifact/EsdTH59uAmwMYHubQAMW4i): dòng "đang online" + số phòng, dòng
+        NHIỆM VỤ 3 VÁN (gọn một hàng), giữa là danh sách CUỘN TRONG KHUNG (phòng đông người lên trước, dòng gọn; phòng đang chơi gom
+        một dòng chấm đỏ khi đã có phòng chờ), đáy GHIM nút Tạo phòng + Nhập mã. Trống: khối mời tạo phòng + chuông báo.
+      -->
+      <div class="sanh-song">
+        <i class="cham-xanh" aria-hidden="true" />
+        <span class="ss-chu">
+          <b>{{ soNguoiOnline > 0 ? t('bxh.dangOnline', { n: soNguoiOnline }) : t('menu.online') }}</b>
+          <small>{{ phongCho.length ? t('on.sanh.phongCho', { n: phongCho.length }) : t('on.sanh.chuaCo') }}<template v-if="phongXem.length"> · {{ t('on.sanh.dangChoi', { n: phongXem.length }) }}</template></small>
+        </span>
       </div>
 
-      <!-- Đang tải LẦN ĐẦU: khung xám thay vì chữ "đang tải" — người chơi thấy
-           ngay danh sách sắp có mấy dòng, và không bị nhấp nháy khi nó hiện ra. -->
-      <ul v-if="o.dangTaiPhong.value" class="rooms" aria-busy="true">
-        <li v-for="i in 4" :key="i" class="room sk">
-          <span class="av-sk"></span>
-          <span class="body"><span class="bar w1"></span><span class="bar w2"></span></span>
-        </li>
-      </ul>
+      <!-- NHIỆM VỤ ONLINE 3 VÁN (lib/nhiem-vu-online) — một dòng; đủ 3 ván thì nút Nhận ngay tại chỗ -->
+      <div class="nv-dong" :class="{ xong: nvOnline.daNhan }">
+        <span class="nv-ic" aria-hidden="true"><Check v-if="nvOnline.daNhan" :size="17" :stroke-width="3" /><Target v-else :size="17" :stroke-width="2.6" /></span>
+        <span class="nv-chu">
+          <template v-if="nvOnline.daNhan">{{ t('nv.daXong') }}</template>
+          <!-- Tiến độ đọc bằng 3 vạch bên phải (chữ "· 1/3" làm chật dòng ở máy hẹp) — số vẫn có cho trình đọc màn hình -->
+          <template v-else><b>{{ t('nv.ten', { n: SO_VAN_NV }) }}</b><span class="sr-only"> · {{ nvOnline.van }}/{{ SO_VAN_NV }}</span></template>
+        </span>
+        <span class="nv-pip" aria-hidden="true"><i v-for="k in SO_VAN_NV" :key="k" :class="{ ok: k <= nvOnline.van }" /></span>
+        <button v-if="nhanDuocNv" class="nv-nhan thach th-nho th-vang" type="button" @click="nhanThuongNv"><DongXu :size="14" />+{{ num(xuNv) }}</button>
+        <span v-else-if="!nvOnline.daNhan" class="nv-qua"><DongXu :size="13" />+{{ num(xuNv) }}</span>
+      </div>
 
-      <ul v-else-if="phongCho.length" class="rooms">
-        <li v-for="r in phongCho" :key="r.code">
-          <!-- Dòng ĐANG VÀO tự báo lấy: mũi tên thành vòng quay, chữ đổi theo.
-               Báo ở chính chỗ ngón tay vừa chạm thì không phải đi tìm xem
-               chuyện gì đang xảy ra. Các dòng khác mờ đi để khỏi bấm nhầm. -->
-          <button
-            class="room thach" type="button"
-            :class="{ vao: dangVaoPhong === r.code, mo: dangVaoPhong && dangVaoPhong !== r.code }"
-            :disabled="!!dangVaoPhong"
-            @click="vaoPhongCongKhai(r.code)"
-          >
-            <span class="av" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
-            <span class="body">
-              <span class="rname">{{ r.chuPhong }}</span>
-              <span class="meta">
-                <template v-if="dangVaoPhong === r.code">{{ t('on.dangVaoPhong') }}</template>
-                <template v-else>
-                  <i><LayoutGrid :size="14" /> {{ t('on.soThe', { n: r.the }) }}</i>
-                  <i><Users :size="14" /> {{ r.nguoi }}/{{ r.toiDa }}</i>
-                </template>
-              </span>
-            </span>
-            <span v-if="dangVaoPhong !== r.code" class="slots" :class="{ tight: r.toiDa - r.nguoi <= 1 }">
-              <b>{{ r.toiDa - r.nguoi }}</b><small>{{ t('on.cho') }}</small>
-            </span>
-            <RefreshCw v-if="dangVaoPhong === r.code" :size="18" class="go quay" />
-            <ChevronRight v-else :size="18" class="go" />
-          </button>
-        </li>
-      </ul>
+      <div class="sanh-giua">
+        <!-- Đang tải LẦN ĐẦU: khung xám thay vì chữ "đang tải" -->
+        <ul v-if="o.dangTaiPhong.value" class="rooms" aria-busy="true">
+          <li v-for="i in 4" :key="i" class="room sk">
+            <span class="av-sk"></span>
+            <span class="body"><span class="bar w1"></span><span class="bar w2"></span></span>
+          </li>
+        </ul>
 
-      <!-- Trống vì LỖI ≠ trống vì không có phòng nào: nói khác nhau, vì cách xử
-           lý của người chơi cũng khác (bấm thử lại / tự tạo phòng). -->
-      <div v-else class="empty">
-        <span class="art th-vang"><img v-if="anhDiaCau" :src="anhDiaCau" alt="" /><Globe v-else :size="36" :stroke-width="1.9" /></span>
-        <template v-if="o.loiTaiPhong.value">
+        <template v-else-if="phongCho.length">
+          <div class="list-head">
+            <h3>{{ t('on.phongDangCho') }}</h3>
+            <button
+              v-if="coChuong" class="chuong thach th-nho" :class="{ bat: dangBat, 'th-xanh': dangBat }" type="button"
+              :disabled="tbDangLam" :aria-pressed="dangBat" @click="bamChuong()"
+            >
+              <BellRing v-if="dangBat" :size="16" aria-hidden="true" /><Bell v-else :size="16" aria-hidden="true" />
+              <span>{{ dangBat ? t('on.tb.dangBao') : t('on.tb.baoToi') }}</span>
+            </button>
+          </div>
+          <ul class="rooms">
+            <li v-for="r in phongChoXep" :key="r.code">
+              <!-- Dòng ĐANG VÀO tự báo lấy: mũi tên thành vòng quay; các dòng khác mờ đi để khỏi bấm nhầm -->
+              <button
+                class="room gon thach" type="button"
+                :class="{ vao: dangVaoPhong === r.code, mo: dangVaoPhong && dangVaoPhong !== r.code }"
+                :disabled="!!dangVaoPhong"
+                @click="vaoPhongCongKhai(r.code)"
+              >
+                <span class="av" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
+                <span class="body">
+                  <span class="rname">{{ r.chuPhong }}</span>
+                  <span class="meta">
+                    <template v-if="dangVaoPhong === r.code">{{ t('on.dangVaoPhong') }}</template>
+                    <template v-else>{{ t('on.soThe', { n: r.the }) }} · {{ t('on.sanh.nguoi', { n: r.nguoi, max: r.toiDa }) }}</template>
+                  </span>
+                </span>
+                <RefreshCw v-if="dangVaoPhong === r.code" :size="18" class="go quay" />
+                <span v-else class="nut-vao">{{ t('on.sanh.vao') }}</span>
+              </button>
+            </li>
+          </ul>
+        </template>
+
+        <!-- Trống vì LỖI ≠ trống vì không có phòng nào: nói khác nhau, vì cách xử lý cũng khác -->
+        <div v-else-if="o.loiTaiPhong.value" class="empty">
+          <span class="art th-vang"><img v-if="anhDiaCau" :src="anhDiaCau" alt="" /><Globe v-else :size="36" :stroke-width="1.9" /></span>
           <h4>{{ t('on.loiDs.tieuDe') }}</h4>
           <p>{{ t('on.loiDs.than') }}</p>
           <button class="btn" type="button" @click="o.taiPhongCongKhai()">{{ t('on.thuLai') }}</button>
-        </template>
+        </div>
+        <!-- CHƯA CÓ PHÒNG CHỜ: khối mời tạo phòng (người online nhận lời mời ngay) + chuông báo phòng mới -->
         <template v-else>
-          <h4>{{ t('on.trong.tieuDe') }}</h4>
-          <p>{{ t('on.trong.than') }}</p>
+          <div class="sanh-trong">
+            <span class="st-la" aria-hidden="true"><i /><i /><i /></span>
+            <b>{{ t('on.trong.tieuDe') }}</b>
+            <p>{{ soNguoiOnline > 0 ? t('on.sanh.trongMoi', { n: soNguoiOnline }) : t('on.trong.than') }}</p>
+            <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
+              <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
+              <template v-else><Plus :size="20" /> {{ soNguoiOnline > 0 ? t('on.sanh.taoVaMoi') : t('on.taoPhong') }}</template>
+            </button>
+          </div>
+          <button
+            v-if="coChuong" class="sanh-chuong thach th-nho" type="button"
+            :disabled="tbDangLam" :aria-pressed="dangBat" @click="bamChuong()"
+          >
+            <BellRing v-if="dangBat" :size="17" aria-hidden="true" /><Bell v-else :size="17" aria-hidden="true" />
+            <span>{{ t('on.sanh.baoPhongMoi') }}</span><i class="sw" :class="{ bat: dangBat }" aria-hidden="true" />
+          </button>
+        </template>
+
+        <!-- ĐANG CHƠI — VÀO XEM: chưa có phòng chờ thì hiện luôn; có phòng chờ thì gom MỘT dòng chấm đỏ, bấm mới mở -->
+        <template v-if="phongXem.length && !o.dangTaiPhong.value">
+          <button v-if="phongCho.length && !moXem" data-phang class="gom-xem" type="button" @click="moXem = true">
+            <span class="cham-do" aria-hidden="true" />{{ t('on.sanh.nPhongChoi', { n: phongXem.length }) }}<span class="gx-mo">{{ t('on.xem') }} ›</span>
+          </button>
+          <template v-else>
+            <div class="list-head xem-head"><span class="cham-do" aria-hidden="true" /><h3>{{ t('on.dangChoiXem') }}</h3><span class="count">{{ phongXem.length }}</span></div>
+            <ul class="rooms">
+              <li v-for="r in phongXem" :key="r.code">
+                <button
+                  class="room gon thach dang-choi" type="button"
+                  :class="{ vao: dangVaoPhong === r.code, mo: dangVaoPhong && dangVaoPhong !== r.code }"
+                  :disabled="!!dangVaoPhong" @click="vaoPhongCongKhai(r.code)"
+                >
+                  <span class="cham-do" aria-hidden="true" />
+                  <span class="av" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
+                  <span class="body">
+                    <span class="rname">{{ r.ten?.length ? r.ten.join(', ') : r.chuPhong }}</span>
+                    <span class="meta">
+                      <template v-if="dangVaoPhong === r.code">{{ t('on.dangVaoPhong') }}</template>
+                      <template v-else>{{ t('on.soThe', { n: r.the }) }}</template>
+                    </span>
+                  </span>
+                  <RefreshCw v-if="dangVaoPhong === r.code" :size="18" class="go quay" />
+                  <span v-else class="nut-xem">{{ t('on.xem') }}</span>
+                </button>
+              </li>
+            </ul>
+          </template>
         </template>
       </div>
 
-      <!-- ĐANG CHƠI — VÀO XEM (19.11.2026, chủ dự án: "phòng đã bắt đầu vẫn ở danh sách, cho người khác vào
-           xem"). Dòng ghi tên người đang chơi + chấm đỏ "Đang chơi"; nút Xem vào thẳng làm người xem. -->
-      <template v-if="phongXem.length && !o.dangTaiPhong.value">
-        <div class="list-head xem-head"><h3>{{ t('on.dangChoiXem') }}</h3><span class="count">{{ phongXem.length }}</span></div>
-        <ul class="rooms">
-          <li v-for="r in phongXem" :key="r.code">
-            <button
-              class="room thach dang-choi" type="button"
-              :class="{ vao: dangVaoPhong === r.code, mo: dangVaoPhong && dangVaoPhong !== r.code }"
-              :disabled="!!dangVaoPhong" @click="vaoPhongCongKhai(r.code)"
-            >
-              <span class="av" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
-              <span class="body">
-                <span class="rname">{{ r.ten?.length ? r.ten.join(', ') : r.chuPhong }}</span>
-                <span class="meta">
-                  <template v-if="dangVaoPhong === r.code">{{ t('on.dangVaoPhong') }}</template>
-                  <template v-else>
-                    <i class="live"><span class="cham-do" aria-hidden="true" />{{ t('on.dangChoi') }}</i>
-                    <i><LayoutGrid :size="14" /> {{ t('on.soThe', { n: r.the }) }}</i>
-                  </template>
-                </span>
-              </span>
-              <RefreshCw v-if="dangVaoPhong === r.code" :size="18" class="go quay" />
-              <span v-else class="nut-xem thach th-troi th-nho"><BongNgo :size="18" />{{ t('on.xem') }}</span>
-            </button>
-          </li>
-        </ul>
-      </template>
-
-      <button class="link-row thach th-nho" type="button" @click="entryStep = 'join'">
-        <Hash :size="18" /> {{ t('on.nhapMa') }}
-      </button>
+      <!-- ĐÁY GHIM: Tạo phòng (khi đã có phòng — trống thì nút nằm trong khối mời) + Nhập mã -->
+      <div class="sanh-day">
+        <button v-if="phongCho.length || o.dangTaiPhong.value" class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
+          <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
+          <template v-else><Plus :size="22" /> {{ t('on.taoPhong') }}</template>
+        </button>
+        <button class="link-row thach th-nho" type="button" @click="entryStep = 'join'">
+          <Hash :size="18" /> {{ t('on.nhapMa') }}
+        </button>
+      </div>
     </template>
 
     <!-- BƯỚC 2a: tạo phòng — chỉ cần tên -->
@@ -1712,6 +1758,58 @@ function openCfgWizard(): void {
   display: flex; align-items: center; justify-content: center; gap: 8px;
 }
 .list-head { display: flex; align-items: center; gap: 8px; margin: 18px 0 10px; }
+/* ===== SẢNH MỚI (02.12.2026, mockup duyệt EsdTH59uAmwMYHubQAMW4i) ===== */
+.sanh-song { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 16px; background: var(--panel-soft); margin-bottom: 8px; }
+.cham-xanh { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #3fd36a; box-shadow: 0 0 0 3px rgba(63, 211, 106, .25); animation: cham-song 1.6s infinite; }
+@keyframes cham-song { 50% { box-shadow: 0 0 0 6px rgba(63, 211, 106, 0); } }
+.ss-chu { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.ss-chu b { font: 800 14px var(--font-display); }
+.ss-chu small { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.nv-dong { display: flex; align-items: center; gap: 9px; padding: 6px 8px 6px 6px; border-radius: 16px; background: var(--panel-soft); box-shadow: 0 3px 0 var(--line); margin-bottom: 10px; }
+.nv-ic { flex: none; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: #c2410c; box-shadow: 0 2px 0 #8a2d08; }
+.nv-dong.xong .nv-ic { background: #2e9a38; box-shadow: 0 2px 0 #1f6b27; }
+.nv-chu { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-chu b { font-weight: 900; }
+.nv-pip { flex: none; display: flex; gap: 4px; }
+.nv-pip i { width: 14px; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 16%, transparent); }
+.nv-pip i.ok { background: #e8590c; }
+.nv-dong.xong .nv-pip i { background: #3fbf4a; }
+.nv-qua { flex: none; display: inline-flex; align-items: center; gap: 4px; font: 900 13.5px var(--font-display); color: #8a5a00; background: #ffe08a; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+:root[data-theme='dark'] .nv-qua { color: #ffd35a; background: rgba(255, 201, 60, .16); }
+.nv-nhan { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 6px 11px; font: 900 14px var(--font-display); white-space: nowrap; }
+.sanh-giua { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; margin: 0 -4px; padding: 0 4px 6px; }
+.sanh-giua .list-head { margin-top: 4px; }
+/* Trong sảnh mới CHỈ vùng giữa cuộn — hai danh sách không tự cuộn riêng (lồng cuộn → tiêu đề "Đang chơi" đè lên danh sách) */
+.sanh-giua .rooms { flex: none; overflow: visible; }.sanh-day { flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+.sanh-day .link-row { margin-top: 0; }
+/* dòng phòng GỌN một hàng: avatar · tên + "16 thẻ · 2/4 người" · nút Vào */
+.room.gon { min-height: 0; padding: 7px 8px; gap: 9px; }
+.room.gon .av { width: 36px; height: 36px; font-size: 20px; border-radius: 11px; }
+.room.gon .meta { font-size: 11.5px; }
+.nut-vao { flex: none; padding: 7px 14px; border-radius: 13px; font: 900 15px var(--font-display); color: #fff; background: linear-gradient(#5aa2ff, #2f6fe0); box-shadow: 0 3px 0 #1f4fae; }
+.room.dang-choi .cham-do { flex: none; }
+/* nút Xem có màu (chủ dự án: "nút đó có màu chút đi") — cùng sắc đỏ với chấm đang chơi, chỉ chữ */
+.room .nut-xem { padding: 7px 14px; border-radius: 13px; font: 900 15px var(--font-display); color: #fff; background: linear-gradient(#ff7a8e, #e5506a); box-shadow: 0 3px 0 #b3364c; }
+.gom-xem { display: flex; align-items: center; gap: 9px; width: 100%; margin-top: 8px; padding: 10px 12px; border: 0; border-radius: 14px; cursor: pointer;
+  background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg); font: 800 13.5px var(--font-body); text-align: start; }
+.gx-mo { margin-inline-start: auto; color: #e5506a; font-weight: 900; }
+.xem-head .cham-do { flex: none; }
+/* chưa có phòng chờ: khối mời tạo phòng */
+.sanh-trong { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 16px 12px 14px; border-radius: 20px; border: 2.5px dashed var(--line); }
+.st-la { display: flex; gap: 6px; margin-bottom: 6px; }
+.st-la i { width: 30px; height: 40px; border-radius: 8px; background: #2b47b8; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5), 0 3px 0 rgba(0, 0, 0, .2); }
+.st-la i:nth-child(2) { transform: translateY(-6px) rotate(-6deg); }
+.st-la i:nth-child(3) { transform: rotate(6deg); }
+.sanh-trong b { font: 900 16px var(--font-display); }
+.sanh-trong p { margin: 0 0 8px; color: var(--muted); font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+.sanh-trong .tao-phong { width: 100%; }
+.sanh-chuong { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; padding: 10px 12px; font: 800 13px var(--font-body); text-align: start; }
+.sanh-chuong span { flex: 1; }
+.sanh-chuong .sw { flex: none; width: 36px; height: 22px; border-radius: 99px; background: var(--line); position: relative; transition: background .2s; }
+.sanh-chuong .sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.sanh-chuong .sw.bat { background: #3fbf4a; }
+.sanh-chuong .sw.bat::after { transform: translateX(14px); }
+@media (prefers-reduced-motion: reduce) { .cham-xanh { animation: none; } }
 /* Nhóm ĐANG CHƠI — vào xem (19.11.2026) */
 .xem-head { margin-top: 22px; }
 .room.dang-choi .live { color: #c8102e; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }

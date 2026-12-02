@@ -9,7 +9,7 @@ export const TEN_SU_KIEN: Record<string, string> = {
   buoc_menu: 'Bước menu', doi_cai_dat: 'Đổi cài đặt', loi_js: 'Lỗi JS',
   van_bat_dau: 'Bắt đầu ván', van_ket_thuc: 'Kết thúc ván', van_bo_do: 'Bỏ ván giữa chừng', ket_qua_chon: 'Chọn ở màn kết quả',
   mua_the_bat_dau: 'Mưa Thẻ: bắt đầu', mua_the_ket_thuc: 'Mưa Thẻ: kết thúc', mua_the_bo_do: 'Mưa Thẻ: bỏ giữa chừng',
-  thu_thach_ngay: 'Thử thách: chơi cửa', thu_thach_cho: 'Thử thách: chờ / bỏ chờ', thu_thach_nhan: 'Thử thách: nhận thưởng',
+  thu_thach_ngay: 'Thử thách: chơi cửa', thu_thach_cho: 'Thử thách: chờ / bỏ chờ', thu_thach_nhan: 'Thử thách: nhận thưởng', nv_online_van: 'Nhiệm vụ online: xong ván', nv_online_nhan: 'Nhiệm vụ online: nhận thưởng',
   thu_thach_chuoi: 'Thử thách: mốc chuỗi ngày', tieu_xu: 'Tiêu xu', xu_cap_nhat: 'Nhận xu cập nhật',
   online_ket_noi: 'Online: kết nối', online_su_co: 'Online: sự cố', online_roi_phong: 'Online: rời phòng',
   bot_chat: 'Bot chat', bot_chat_dap: 'Bot chat: đáp lại',
@@ -100,7 +100,7 @@ export const TEN_KHOA: Record<string, string> = {
   so_cap: 'Số cặp', cap: 'Cấp', xong: 'Xong', het: 'Hết', co: 'Có', loai: 'Loại', kenh: 'Kênh', emoji: 'Emoji', bai: 'Bài nhạc',
   // thử thách + xu
   cua: 'Cửa', luot: 'Lượt', luat: 'Luật của ngày', bac: 'Bậc', qua: 'Qua ở lượt', cach: 'Cách', xu: 'Xu', noi: 'Tiêu ở đâu',
-  lan: 'Lần trong ngày', so_du_truoc: 'Số dư trước', tuan: 'Phần cộng bảng tuần', tu: 'Từ', den: 'Đến',
+  lan: 'Lần trong ngày', van: 'Ván thứ', so_du_truoc: 'Số dư trước', tuan: 'Phần cộng bảng tuần', tu: 'Từ', den: 'Đến',
   // cập nhật
   giay: 'Số giây', kieu_tai: 'Kiểu tải', so_file: 'Số file', ms_ap: 'Ms áp bản', loi: 'Lỗi', ma_dong: 'Mã đóng kết nối',
   thong_diep: 'Thông điệp lỗi', nguon: 'Nguồn lỗi', ngan_xep: 'Ngăn xếp',
