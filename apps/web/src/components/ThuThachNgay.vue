@@ -9,7 +9,7 @@
  * Debug: nút ↺ cạnh tiêu đề chơi lại hôm nay từ cửa 1 (dùng `laiThuThach()` của App, chuỗi ngày không đổi).
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
-import { Check, Coins, Crown, Heart, Lock, Play, RotateCcw, Share2, Timer, Trophy, X } from 'lucide-vue-next';
+import { Check, Coins, Crown, Heart, HeartCrack, Lock, Play, RotateCcw, Share2, Timer, Trophy, X } from 'lucide-vue-next';
 import { bcp, t, td } from '@/lib/i18n';
 import { bayGio } from '@/lib/gio-may-chu';
 import { num } from '@/lib/format';
@@ -19,10 +19,11 @@ import DongXu from './DongXu.vue';
 import IconLuat from './IconLuat.vue';
 import DauDebug from './DauDebug.vue';
 import { bayXu, chaySo, soDongXu } from '@/lib/xu-bay';
+import { phaoGiay } from '@/lib/phao-giay';
 import { sfx } from '@/lib/audio';
 import {
   EMOJI_LUAT, giaBoCho, lanBoChoKe, LUOT_LIEN, heSoLuot, thieuXuBoCho, LUOT_TOI_DA, SO_CUA, VAI, cacCua, cacLuatNgay, chuChiaSe, conToiMai, dinhDangCho, heSoThuong,
-  gioCua, luatCua, luatNgay, ngayMai, nhanDuoc, oKetQua, soThuThach, thuongCuoi, timCua, tinhTrang, tongXu,
+  gioCua, gocThuong, luatCua, luatNgay, ngayMai, nhanDuoc, oKetQua, soThuThach, thuongCuoi, timCua, tinhTrang, tongXu,
   type LuatNgay, type TrangThaiTT
 } from '@/lib/thu-thach-ngay';
 
@@ -73,6 +74,7 @@ watch(() => props.xu ?? 0, (toi, tu) => {
 });
 onUnmounted(() => { huyChay?.(); clearTimeout(henTat); });
 
+
 const bay = ref(bayGio());
 let hen: ReturnType<typeof setInterval> | undefined;
 onMounted(() => { hen = setInterval(() => { bay.value = bayGio(); }, 1000); });
@@ -83,7 +85,7 @@ const ds = computed(() => cacCua(SO_CUA, s.value.bac));
 const tt = computed(() => tinhTrang(s.value, bay.value));
 const conNgay = computed(() => dinhDangCho(conToiMai(new Date(bay.value))));
 const xongHet = computed(() => tt.value.loai === 'xong');
-const thuong = computed(() => thuongCuoi(s.value));
+const thuong = computed(() => thuongCuoi(s.value, SO_CUA, props.xu ?? 0));
 const bac = computed(() => (s.value.bac ?? 2) as 0 | 1 | 2 | 3 | 4);
 
 /* ---------- luật của ngày ---------- */
@@ -249,6 +251,18 @@ const tam = computed<Tam>(() => {
   if (!s.value.daGioiThieu && s.value.cua === 0 && s.value.thua.length === 0 && !s.value.het) return 'gioi-thieu';
   return null;
 });
+/*
+ * KẾT QUẢ LƯỢT (02.12.2026, mockup duyệt https://claude.ai/artifact/BKqw1dTzfwv8mhkts2Gp9M): tấm hiện là có hình + tiếng —
+ * qua cửa: ✓ bật + vòng sáng, pháo giấy nhẹ, 3 nốt + "keng" · trượt: tấm lắc, tim nứt, "tạch" · xong cả ngày: pháo giấy dày,
+ * nhạc thắng + mưa "keng" · hết lượt: một nốt dịu. Chỉ diễn khi tấm vừa đổi (mở lại lộ trình không diễn lại).
+ */
+watch(() => tam.value, (moi, cu) => {
+  if (!moi || moi === cu) return;
+  if (moi === 'qua') { sfx.star(3); setTimeout(() => sfx.muaXu(3), 350); phaoGiay(26, 1600); }
+  else if (moi === 'truot') sfx.tach();
+  else if (moi === 'hoan-thanh') { sfx.victory(); setTimeout(() => sfx.muaXu(6), 900); phaoGiay(70, 2400); }
+  else if (moi === 'het') sfx.xuongHang();
+});
 const choCon = computed(() => (tt.value.loai === 'cho' ? dinhDangCho(tt.value.moLuc - bay.value) : null));
 const conLuot = computed(() => LUOT_TOI_DA - s.value.thua.length);
 
@@ -316,9 +330,9 @@ async function khoe(): Promise<void> {
         <IconLuat :luat="luat" :co="42" />
         <div class="bl-chu">
           <b>{{ tenNgay(s.ngay) }}</b>
-          <p>{{ moTaNgan }} {{ t('ttn.thuongNgan', { n: SO_CUA, h: heSoThuong(s) }) }}</p>
+          <p>{{ moTaNgan }} {{ t('ttn.thuongGoc', { n: SO_CUA, x: num(gocThuong(xu ?? 0) * 2) }) }}</p>
         </div>
-        <span v-if="tongXu(s) > 0" class="giu"><DongXu :size="16" />{{ num(tongXu(s)) }}</span>
+        <span v-if="s.cua > 0" class="giu"><DongXu :size="16" />{{ num(tongXu(s, xu ?? 0)) }}</span>
       </div>
 
       <!-- lộ trình: con đường ngoằn ngoèo (cửa xen trái/phải, đường chấm nối tâm các ô cửa — đo bằng ResizeObserver) -->
@@ -365,7 +379,7 @@ async function khoe(): Promise<void> {
       </div>
 
       <!-- TẤM: giới thiệu luật · trượt · hết lượt · qua cửa · hoàn thành -->
-      <div v-if="tam" class="phu">
+      <div v-if="tam" class="phu" :class="`kq-${tam}`">
         <div class="hop">
           <template v-if="tam === 'gioi-thieu' && cachChoi">
             <div class="bieu vang" aria-hidden="true"><Trophy :size="30" :stroke-width="2.6" /></div>
@@ -374,7 +388,7 @@ async function khoe(): Promise<void> {
               <li><span class="stt" aria-hidden="true">1</span>{{ t('ttn.cach.cua', { n: SO_CUA }) }}</li>
               <li><span class="stt" aria-hidden="true">2</span>{{ t('ttn.cach.luot', { n: LUOT_TOI_DA }) }}</li>
               <li><span class="stt" aria-hidden="true">3</span>{{ t('ttn.cach.cho') }}</li>
-              <li><span class="stt" aria-hidden="true">4</span>{{ t('ttn.cach.thuong', { n: SO_CUA }) }}</li>
+              <li><span class="stt" aria-hidden="true">4</span>{{ t('ttn.cach.thuong2', { n: SO_CUA }) }}</li>
             </ol>
             <button class="nut-to thach th-to th-xanh" type="button" @click="xongCachChoi">{{ t('ttn.cach.tiep') }}</button>
           </template>
@@ -392,7 +406,7 @@ async function khoe(): Promise<void> {
             <button class="nut-to thach th-to th-xanh" type="button" @click="vaoTuGioiThieu"><Play :size="20" fill="currentColor" aria-hidden="true" />{{ t('ttn.vaoTiep', { n: 1 }) }}</button>
           </template>
           <template v-else-if="tam === 'truot'">
-            <div class="bieu do" aria-hidden="true"><Timer :size="30" :stroke-width="2.6" /></div>
+            <div class="bieu do" aria-hidden="true"><HeartCrack :size="30" :stroke-width="2.6" /></div>
             <h3>{{ t('ttn.truotTieuDe', { n: s.cua + 1 }) }}</h3>
             <template v-if="choCon">
               <p>{{ t('ttn.conLuotCho', { n: conLuot, l: s.thua.length + 1 }) }}</p>
@@ -413,9 +427,9 @@ async function khoe(): Promise<void> {
             <p v-if="choCon && thieuXu > 0" class="ghi">{{ t('ttn.thieuXu', { n: num(thieuXu) }) }}</p>
           </template>
           <template v-else-if="tam === 'qua'">
-            <div class="bieu xanh" aria-hidden="true"><Check :size="30" :stroke-width="3.2" /></div>
+            <div class="bieu xanh" aria-hidden="true"><span class="vong-sang" /><Check :size="30" :stroke-width="3.2" /></div>
             <h3>{{ t('ttn.quaTieuDe', { n: s.cua }) }}</h3>
-            <p>{{ t('ttn.quaThan', { x: num(xuVua ?? 0), h: heSoThuong(s) }) }}</p>
+            <p>{{ t('ttn.quaGiu', { x: num(xuVua ?? 0) }) }}</p>
             <p class="de-hon">{{ t('ttn.quaLuot', { l: s.luotQua[s.luotQua.length - 1] ?? 1, h: heSoLuot((s.luotQua[s.luotQua.length - 1] ?? 1) - 1).toLocaleString(bcp()) }) }}</p>
             <p v-if="mocVua" class="moc"><IconLuat luat="lua" :co="22" />{{ t('ttn.mocChuoi', { n: mocVua.n, x: num(mocVua.x) }) }}</p>
             <div class="hai">
@@ -444,8 +458,8 @@ async function khoe(): Promise<void> {
             </template>
             <template v-else>
               <div class="tong">
-                <span class="cu">{{ t('ttn.xu', { n: num(tongXu(s)) }) }}</span>
-                <span class="x3 nho">×{{ heSoThuong(s) }}</span>
+                <span class="cu">{{ t('ttn.xu', { n: num(gocThuong(xu ?? 0)) }) }}</span>
+                <span class="x3 nho">×{{ heSoThuong(s).toLocaleString(bcp()) }}</span>
                 <span class="moi"><DongXu :size="24" />{{ num(thuong) }}</span>
               </div>
               <div class="hai">
@@ -589,6 +603,17 @@ async function khoe(): Promise<void> {
 .bieu.do { background: var(--do); box-shadow: 0 5px 0 var(--dod); }
 .bieu.xanh { background: var(--luc); box-shadow: 0 5px 0 var(--lucd); }
 .bieu.vang { background: #ffc93c; color: #5a3a00; box-shadow: 0 5px 0 #d99a00; }
+/* kết quả lượt (02.12.2026) */
+.bieu { position: relative; }
+.kq-qua .bieu, .kq-hoan-thanh .bieu { animation: kq-bat .55s cubic-bezier(.3, 1.8, .5, 1) both; }
+@keyframes kq-bat { from { transform: scale(0) rotate(-30deg); } }
+.vong-sang { position: absolute; inset: -6px; border-radius: 24px; border: 3px solid var(--luc); animation: kq-gon 1s .2s ease-out both; pointer-events: none; }
+@keyframes kq-gon { 0% { opacity: .9; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.7); } }
+.kq-truot .hop { animation: kq-lac .5s ease; }
+@keyframes kq-lac { 20% { translate: -8px 0; } 40% { translate: 8px 0; } 60% { translate: -5px 0; } 80% { translate: 3px 0; } }
+.kq-truot .bieu :deep(svg) { animation: kq-vo .6s .2s ease-in both; }
+@keyframes kq-vo { to { transform: translateY(3px) rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .kq-qua .bieu, .kq-hoan-thanh .bieu, .vong-sang, .kq-truot .hop, .kq-truot .bieu :deep(svg) { animation: none; } }
 .gt-ds.cach { margin: 6px 0 14px; gap: 9px; font-size: 13px; }
 .gt-ds.cach li { align-items: flex-start; line-height: 1.4; }
 .gt-ds.cach .stt { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; font: 900 12px var(--font-display); color: #fff; background: var(--luc); box-shadow: 0 2px 0 var(--lucd); }

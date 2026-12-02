@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BANG_CUA, CHO_MS, KHOA, batDau, cacCua, cauHinhCua, dinhDangCho, doc, donLuotDo, ghiKetQua, luu, moi,
-  nhanDuoc, ngayDiaPhuong, seedCua, thuongCuoi, tinhTrang, tongXu, daNhanThuong
+  nhanDuoc, ngayDiaPhuong, seedCua, thuongCuoi, thuongTuan, tinhTrang, tongXu, daNhanThuong
 } from '@/lib/thu-thach-ngay';
 import { DO_KHO } from '@/lib/thu-thach-do-kho';
 
@@ -57,21 +57,24 @@ describe('lib/thu-thach-ngay.ts', () => {
     expect(nhanDuoc(s)).toBe(false);
   });
 
-  it('qua cửa → cửa sau với 4 lượt mới; qua hết → tổng ×3, nhận một lần', () => {
+  it('qua cửa → cửa sau với 4 lượt mới; qua hết → 2% số xu × hệ số lượt, nhận một lần', () => {
     let s = moi('2026-12-01');
     s = ghiKetQua(s, false, 0, T0);
     s = ghiKetQua(s, true, 40, T0 + PHUT);
     expect(tinhTrang(s, T0 + PHUT)).toEqual({ loai: 'choi', cua: 1, luot: 1 });
     s = ghiKetQua(s, true, 30, T0);
     s = ghiKetQua(s, true, 50, T0);
-    expect(thuongCuoi(s)).toBe(0);           // còn cửa 4
+    expect(thuongCuoi(s, 4, 0)).toBe(0);     // còn cửa 4
     s = ghiKetQua(s, true, 40, T0);
     expect(tinhTrang(s, T0)).toEqual({ loai: 'xong' });
     expect(s.luotQua).toEqual([2, 1, 1, 1]);
     // thưởng theo lượt qua: 40 × 1,5 (lượt 2) + (30 + 50 + 40) × 2 (lượt 1)
     expect(s.xu).toEqual([60, 60, 100, 80]);
-    expect(tongXu(s)).toBe(300);
-    expect(thuongCuoi(s)).toBe(900);
+    // 02.12.2026: gốc = 2% số xu (kẹp 2.000–20.000); mỗi cửa ¼ gốc × hệ số lượt → 1,5 + 2 + 2 + 2 = 7,5
+    expect(tongXu(s, 500_000)).toBe(18_750);       // gốc 10.000
+    expect(thuongCuoi(s, 4, 500_000)).toBe(18_750);
+    expect(thuongCuoi(s, 4, 0)).toBe(3750);         // gốc tối thiểu 2.000
+    expect(thuongTuan(s)).toBe(3750);               // bảng tuần: phần cố định 2.000 × hệ số
     expect(nhanDuoc(s)).toBe(true);
     s = daNhanThuong(s);
     expect(nhanDuoc(s)).toBe(false);
@@ -83,7 +86,7 @@ describe('lib/thu-thach-ngay.ts', () => {
     let s = moi('2026-12-01');
     for (let i = 0; i < 3; i++) s = ghiKetQua(s, true, 10, T0, 3);
     expect(tinhTrang(s, T0, 3)).toEqual({ loai: 'xong' });
-    expect(thuongCuoi(s, 3)).toBe(180);   // 3 × 10 × 2 (qua lượt 1) × 3 (bậc Vàng)
+    expect(thuongCuoi(s, 3, 0)).toBe(4000);   // 3 cửa × ⅓ gốc 2.000 × 2 (qua lượt 1)
   });
 
   it('lượt dở (tắt app giữa ván) tính là trượt, mốc = lúc bắt đầu', () => {
@@ -124,12 +127,15 @@ describe('ngày theo giờ VN (giờ máy chủ)', () => {
 });
 
 describe('đề theo bậc trí nhớ', () => {
-  it('5 bậc × 4 cửa, bàn kín, hệ số thưởng tăng theo bậc', async () => {
+  it('5 bậc × 4 cửa, bàn kín; thưởng KHÔNG còn theo bậc (02.12.2026) — gốc kẹp 2.000–20.000', async () => {
     const m = await import('@/lib/thu-thach-ngay');
     expect(m.BANG_BAC).toHaveLength(5);
     for (const b of m.BANG_BAC) { expect(b).toHaveLength(4); for (const c of b) expect(c.cols * c.rows).toBe(c.the); }
-    expect(m.thuongCuoi({ ...m.moi('2026-12-01', 4), cua: 4, xu: [10, 10, 10, 10] })).toBe(160);
-    expect(m.thuongCuoi({ ...m.moi('2026-12-01', 0), cua: 4, xu: [10, 10, 10, 10] })).toBe(80);
+    expect(m.thuongCuoi({ ...m.moi('2026-12-01', 4), cua: 4, xu: [10, 10, 10, 10] }, 4, 0)).toBe(2000);   // bản lưu cũ thiếu luotQua → ×1
+    expect(m.thuongCuoi({ ...m.moi('2026-12-01', 0), cua: 4, xu: [10, 10, 10, 10] }, 4, 0)).toBe(2000);
+    expect(m.gocThuong(0)).toBe(2000);
+    expect(m.gocThuong(500_000)).toBe(10_000);
+    expect(m.gocThuong(5_000_000)).toBe(20_000);
   });
   it('cùng ngày khác bậc → khác bàn; ngày mới chốt bậc từ layBac', async () => {
     const m = await import('@/lib/thu-thach-ngay');

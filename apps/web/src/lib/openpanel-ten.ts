@@ -100,7 +100,7 @@ export const TEN_KHOA: Record<string, string> = {
   so_cap: 'Số cặp', cap: 'Cấp', xong: 'Xong', het: 'Hết', co: 'Có', loai: 'Loại', kenh: 'Kênh', emoji: 'Emoji', bai: 'Bài nhạc',
   // thử thách + xu
   cua: 'Cửa', luot: 'Lượt', luat: 'Luật của ngày', bac: 'Bậc', qua: 'Qua ở lượt', cach: 'Cách', xu: 'Xu', noi: 'Tiêu ở đâu',
-  lan: 'Lần trong ngày', so_du_truoc: 'Số dư trước', tu: 'Từ', den: 'Đến',
+  lan: 'Lần trong ngày', so_du_truoc: 'Số dư trước', tuan: 'Phần cộng bảng tuần', tu: 'Từ', den: 'Đến',
   // cập nhật
   giay: 'Số giây', kieu_tai: 'Kiểu tải', so_file: 'Số file', ms_ap: 'Ms áp bản', loi: 'Lỗi', ma_dong: 'Mã đóng kết nối',
   thong_diep: 'Thông điệp lỗi', nguon: 'Nguồn lỗi', ngan_xep: 'Ngăn xếp',

@@ -68,7 +68,33 @@ export const BANG_BAC: readonly (readonly Cua[])[] = [
 export const BANG_CUA: readonly Cua[] = BANG_BAC[2]!;
 const kepBac = (b: number | undefined): number => Math.min(4, Math.max(0, Math.round(b ?? BAC_CU)));
 export const cacCua = (n: number = SO_CUA, bac: number = BAC_CU): readonly Cua[] => BANG_BAC[kepBac(bac)]!.slice(0, n);
-export const heSoThuong = (s: Pick<TrangThaiTT, 'bac'>): number => HE_SO_BAC[kepBac(s.bac)]!;
+/*
+ * THƯỞNG THEO SỐ XU (02.12.2026, chủ dự án: "thưởng bằng 2% số xu của người đang có, tối thiểu 2000 xu"; duyệt "tối đa 20.000,
+ * bảng tuần cộng phần cố định"). GỐC = 2% số xu lúc nhận, kẹp 2.000–20.000. Mỗi cửa góp ¼ gốc × hệ số LƯỢT qua (×2/×1,5/×1,2/×1)
+ * → tối đa 40.000 khi qua cả 4 cửa ở lượt 1. Bảng TUẦN chỉ cộng phần cố định: ¼ × 2.000 × hệ số lượt (tối đa 4.000) — gửi riêng
+ * (lib/taikhoan `ghiThuong`). Thay hệ số BẬC ×2–×4 cũ (HE_SO_BAC còn lại cho bản lưu cũ, không dùng tính thưởng nữa).
+ */
+export const THUONG_TI_LE = 0.02;
+export const THUONG_TOI_THIEU = 2000;
+export const THUONG_TOI_DA = 20_000;
+export const THUONG_TUAN = 2000;
+/** Số xu hiện có — App.vue cắm vào (lib giữ thuần). */
+let laySoXu: () => number = () => 0;
+export function datLaySoXu(f: () => number): void { laySoXu = f; }
+export const gocThuong = (soXu: number = laySoXu()): number =>
+  Math.min(THUONG_TOI_DA, Math.max(THUONG_TOI_THIEU, Math.round(Math.max(0, soXu) * THUONG_TI_LE)));
+/** Tổng hệ số lượt các cửa ĐÃ QUA (bản lưu cũ thiếu `luotQua` → ×1). */
+const tongHeSo = (s: Pick<TrangThaiTT, 'cua' | 'luotQua'>, soCua: number = SO_CUA): number => {
+  let t = 0;
+  for (let i = 0; i < Math.min(s.cua, soCua); i++) { const l = s.luotQua?.[i]; t += l ? heSoLuot(l - 1) : 1; }
+  return t;
+};
+/** Hệ số trung bình của các cửa đã qua (hiện "×1,6" ở bảng nhận thưởng); chưa qua cửa nào → 1. */
+export const heSoThuong = (s: Pick<TrangThaiTT, 'cua' | 'luotQua'>, soCua: number = SO_CUA): number =>
+  Math.min(s.cua, soCua) > 0 ? Math.round(tongHeSo(s, soCua) / Math.min(s.cua, soCua) * 100) / 100 : 1;
+/** Phần một cửa góp vào thưởng nếu qua ở lượt `luot` (1-based). */
+export const xuMotCua = (luot: number, soXu: number = laySoXu(), soCua: number = SO_CUA): number =>
+  Math.round(gocThuong(soXu) / soCua * heSoLuot(luot - 1));
 /** Bậc trí nhớ hiện tại — App.vue cắm vào (lib giữ thuần, không đọc store). Mặc định Đồng. */
 let layBac: () => number = () => 0;
 export function datLayBac(f: () => number): void { layBac = f; }
@@ -192,10 +218,15 @@ export function donLuotDo(s: TrangThaiTT, soCua: number = SO_CUA): TrangThaiTT {
   return ghiKetQua(s, false, 0, s.dang.luc, soCua);
 }
 
-export const tongXu = (s: TrangThaiTT): number => s.xu.reduce((a, b) => a + b, 0);
-/** Thưởng cuối: tổng × hệ số của bậc khi qua hết; trượt hẳn thì 0. */
-export const thuongCuoi = (s: TrangThaiTT, soCua: number = SO_CUA): number =>
-  !s.het && s.cua >= soCua ? tongXu(s) * heSoThuong(s) : 0;
+/** Xu ĐANG GIỮ (các cửa đã qua) theo số xu hiện có — chỉ nhận khi qua hết. */
+export const tongXu = (s: TrangThaiTT, soXu: number = laySoXu(), soCua: number = SO_CUA): number =>
+  Math.round(gocThuong(soXu) / soCua * tongHeSo(s, soCua));
+/** Thưởng cuối khi qua hết (trượt hẳn thì 0): gốc × hệ số trung bình. */
+export const thuongCuoi = (s: TrangThaiTT, soCua: number = SO_CUA, soXu: number = laySoXu()): number =>
+  !s.het && s.cua >= soCua ? tongXu(s, soXu, soCua) : 0;
+/** Phần cộng BẢNG TUẦN của thưởng cuối: phần cố định 2.000 × hệ số trung bình. */
+export const thuongTuan = (s: TrangThaiTT, soCua: number = SO_CUA): number =>
+  !s.het && s.cua >= soCua ? Math.round(THUONG_TUAN / soCua * tongHeSo(s, soCua)) : 0;
 export const nhanDuoc = (s: TrangThaiTT, soCua: number = SO_CUA): boolean => !s.daNhan && thuongCuoi(s, soCua) > 0;
 export const daNhanThuong = (s: TrangThaiTT): TrangThaiTT => ({ ...s, daNhan: true });
 

@@ -808,19 +808,20 @@ const ICO3D = {
              chờ lượt thì đồng hồ, có thưởng chờ nhận thì quà nhún + nút "Nhận", xong hẳn thì dịu lại. -->
         <button
           v-if="thuThach" class="o-tt thach" type="button"
-          :class="{ 'tt-moi-choi': thuThach.loai === 'choi' && !thuThach.moLuc, 'tt-cho': !!thuThach.moLuc, 'tt-thuong': thuThach.loai === 'xong' && !thuThach.nhan, 'tt-xong': (thuThach.loai === 'xong' && thuThach.nhan) || thuThach.loai === 'het' }" @click="sfx.select(); moChucNang('thu_thach_o'); emit('thu-thach')">
+          :class="{ 'tt-moi-choi': thuThach.loai === 'choi' && !thuThach.moLuc, 'tt-cho': !!thuThach.moLuc, 'tt-thuong': thuThach.loai === 'xong' && thuThach.nhan, 'tt-xong': (thuThach.loai === 'xong' && !thuThach.nhan) || thuThach.loai === 'het' }" @click="sfx.select(); moChucNang('thu_thach_o'); emit('thu-thach')">
           <i v-if="thuThach.moi" class="o-tt-moi" aria-hidden="true" />
           <!-- LUẬT CỦA NGÀY (01.12.2026, chủ dự án duyệt mockup — artifact VpBA7GrSyguKMH1WHuqn1c): tên luật thay chữ
                "Thử thách hôm nay", icon theo luật, ngọn lửa = chuỗi ngày (chờ lượt thì đồng hồ đếm ngược chiếm chỗ lửa). -->
-          <span v-if="thuThach.loai === 'xong' && !thuThach.nhan" class="o-tt-ic" aria-hidden="true"><Gift :size="24" :stroke-width="2.6" /></span>
+          <!-- `nhan` = CÒN NHẬN ĐƯỢC thưởng (nhanDuoc) — bản 1.11.37 hiểu ngược thành "đã nhận" -->
+          <span v-if="thuThach.loai === 'xong' && thuThach.nhan" class="o-tt-ic" aria-hidden="true"><Gift :size="24" :stroke-width="2.6" /></span>
           <span v-else-if="thuThach.loai === 'xong'" class="o-tt-ic" aria-hidden="true"><Check :size="24" :stroke-width="3" /></span>
           <IconLuat v-else :luat="thuThach.luat" :co="46" vuong />
           <span class="o-tt-chu">
-            <b>{{ t('ttn.ngayLuat', { ten: td(`ttn.luat.${thuThach.luat}`) }) }}{{ thuThach.loai === 'xong' && !thuThach.nhan && thuThach.xu > 0 ? ` · +${thuThach.xu}` : '' }}</b>
+            <b>{{ t('ttn.ngayLuat', { ten: td(`ttn.luat.${thuThach.luat}`) }) }}</b>
             <small>{{ thuThach.moi ? t('ttn.luatMoi') : `${t('ttn.ten')} · ${thuThach.loai === 'xong' ? (thuThach.nhan ? t('ttn.oNhan', { h: thuThach.heSo }) : t('ttn.oXong', { n: thuThach.soCua })) : thuThach.loai === 'het' ? t('ttn.oHet') : `${t('ttn.cua', { n: thuThach.cua + 1 })}/${thuThach.soCua}`}` }}</small>
             <span class="o-tt-vach" aria-hidden="true"><i v-for="i in thuThach.soCua" :key="i" :class="{ ok: i <= thuThach.qua, hong: thuThach.loai === 'het' && i === thuThach.cua + 1 }" /></span>
           </span>
-          <span v-if="thuThach.loai === 'xong' && !thuThach.nhan && thuThach.xu > 0" class="o-tt-nhan">{{ t('ttn.nhan', { n: `+${num(thuThach.xu)}` }) }}</span>
+          <span v-if="thuThach.loai === 'xong' && thuThach.nhan && thuThach.xu > 0" class="o-tt-nhan">{{ t('ttn.nhan', { n: `+${num(thuThach.xu)}` }) }}</span>
           <span v-else-if="thuThach.moLuc" class="o-tt-dem"><Timer :size="15" :stroke-width="2.8" aria-hidden="true" />{{ demTT }}</span>
           <span v-else-if="thuThach.chuoi > 0" class="o-tt-lua" :aria-label="t('ttn.chuoi', { n: thuThach.chuoi })"><IconLuat luat="lua" :co="22" />{{ thuThach.chuoi }}</span>
         </button>

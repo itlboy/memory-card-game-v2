@@ -28,6 +28,7 @@ import { dongBoHen } from './lib/nhac-luot';
 import { bayGio, dongBoGio } from './lib/gio-may-chu';
 // Bậc trí nhớ cho Thử thách hàng ngày: chỉ số chính thức → điểm tạm → Đồng (01.12.2026, chủ dự án: tự xếp, không cho chọn)
 thuThach.datLayBac(() => { const c = chiSoHomNay(); return c.bac ?? c.bacTho ?? 0; });
+thuThach.datLaySoXu(() => store.totalScore());   // thưởng Thử thách = 2% số xu (02.12.2026)
 const BangPremium = defineAsyncComponent(() => import('./components/BangPremium.vue'));
 import LaRoi from './components/LaRoi.vue';
 const ChonHinhNen = defineAsyncComponent(() => import('./components/ChonHinhNen.vue'));
@@ -53,7 +54,7 @@ import { baoNoi } from './lib/dai-bao';
 import DaiBao from './components/DaiBao.vue';
 const BaoLoiDialog = defineAsyncComponent(() => import('./components/BaoLoiDialog.vue'));
 import { ghiManGanNhat, type NoiBl } from './lib/bao-loi';
-import { guiHoSo, tieuXu } from '@/lib/taikhoan';
+import { ghiThuong, guiHoSo, tieuXu } from '@/lib/taikhoan';
 import { canMoChao, hoSo, mauTaiMay, tenToi } from '@/lib/ho-so';
 import { chiSoHomNay, ghiVanTriNho, hienTriNho } from './lib/tri-nho';
 const CaiAppDialog = defineAsyncComponent(() => import('./components/CaiAppDialog.vue'));
@@ -600,8 +601,8 @@ function ghiLuotThuThach(thang: boolean, xu: number, cach: 'thang' | 'thua' | 'b
   thuThach.luu(s);
   ttTrangThai.value = s;
   ttVuaXong.value = thang ? 'thang' : 'thua';
-  // xu giữ lại đã nhân hệ số của lượt qua (×2 lượt 1 … ×1 lượt 4)
-  ttXuVua.value = thang ? (s.xu[s.xu.length - 1] ?? 0) : 0;
+  // phần cửa này góp vào thưởng: ¼ × 2% số xu × hệ số lượt qua (×2 lượt 1 … ×1 lượt 4)
+  ttXuVua.value = thang ? thuThach.xuMotCua(s.luotQua[s.luotQua.length - 1] ?? 1) : 0;
   const ttSau = thuThach.tinhTrang(s, bayGio());
   if (!thang && ttSau.loai === 'cho') suKien('thu_thach_cho', { cua: ttSau.cua + 1, luot: ttSau.luot, cach: 'cho' });
   henBaoThuThach(s);
@@ -644,12 +645,15 @@ function boThuThach(): void {
 function nhanThuThach(): void {
   const s = thuThach.doc();
   if (!thuThach.nhanDuoc(s)) return;
+  // 2% số xu (2.000–20.000) × hệ số lượt — KHÔNG nhân Giờ vàng; bảng tuần chỉ phần cố định (02.12.2026)
   const xu = thuThach.thuongCuoi(s);
-  store.addScore(xu);
+  const tuan = thuThach.thuongTuan(s);
+  store.addScore(xu, false);
+  ghiThuong(xu, tuan);
   thuThach.luu(thuThach.daNhanThuong(s));
   ttTrangThai.value = thuThach.doc();
   totalScore.value = store.totalScore();
-  suKien('thu_thach_nhan', { xu });
+  suKien('thu_thach_nhan', { xu, tuan });
 }
 /* ĐO LƯỢT DÙNG Chỉ số trí nhớ (25.11.2026, chủ dự án hỏi "có nhiều người dùng không" mà chưa có số): mở màn + bấm "Luyện ngay". */
 watch(showSoTriNho, (mo) => { if (mo) moChucNang('tri_nho'); });
