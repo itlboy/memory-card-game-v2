@@ -1569,9 +1569,27 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
   flex-direction: column; gap: 3px; padding: 0; background: none !important; box-shadow: none !important; border: 0 !important;
   animation: none; max-width: none; bottom: calc(100% + 18px);
 }
+/* VIÊN CHỈ SỐ NGANG, SỐ TO BÊN PHẢI (02.12.2026, mockup duyệt https://claude.ai/artifact/PFWCc3Ybd75tU4bsotf4Jf; chủ dự án: "chỉ số trí nhớ
+   hơi bé và không nổi bật, cho số bên phải được không") — huy chương trái, tên nhỏ + số 26px + bậc + ▲▼ phải; nền viên đặc riêng
+   (selector có :root[data-skin] để thắng lớp tắt nền ở dưới). Premium giữ nút tròn. */
+.cd-khung.gon .vien-tn { flex-direction: row; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 22px; }
+:root .cd-khung.gon .vien-tn, :root[data-skin] .cd-khung.gon .vien-tn {
+  border-color: transparent !important; filter: none !important;
+  background: #fff !important; box-shadow: 0 4px 0 rgba(20, 30, 70, .18), inset 0 0 0 2px rgba(255, 255, 255, .6) !important;
+}
+:root[data-theme='dark'] .cd-khung.gon .vien-tn, :root[data-skin][data-theme='dark'] .cd-khung.gon .vien-tn {
+  background: #283377 !important; box-shadow: 0 4px 0 #19215a, inset 0 0 0 2px rgba(255, 255, 255, .12) !important;
+}
+.cd-khung.gon .vien-tn .vtn-chu small, .cd-khung.gon .vien-tn .vtn-bac, .cd-khung.gon .vien-tn .vtn-len { display: revert; }
+.cd-khung.gon .vien-tn .vtn-chu small { display: block; }
+.cd-khung.gon .vien-tn .vtn-chu b {
+  font: 900 26px/1 var(--font-display); padding: 0; background: none !important; box-shadow: none !important; color: inherit; max-width: none;
+}
+.cd-khung.gon .vien-tn .vtn-hc.khoa + .vtn-chu b { font-size: 14px; line-height: 1.25; }
+.cd-khung.gon .vien-tn .vtn-bac { display: inline-block; vertical-align: 4px; font-size: 11px; }
 .cd-khung.gon .vien-pm { flex-direction: column-reverse; }
 /* nền thạch của viên cũ (keo-thach.css, selector :root[data-skin]) — tắt hẳn kể cả lớp giả, chỉ còn huy hiệu + nhãn số */
-:root[data-skin] .cd-khung.gon .vien-tn, :root[data-skin] .cd-khung.gon .vien-pm { background: none !important; box-shadow: none !important; border-color: transparent !important; filter: none !important; }
+:root[data-skin] .cd-khung.gon .vien-pm { background: none !important; box-shadow: none !important; border-color: transparent !important; filter: none !important; }
 :root[data-skin] .cd-khung.gon .vien-tn::before, :root[data-skin] .cd-khung.gon .vien-tn::after,
 :root[data-skin] .cd-khung.gon .vien-pm::before, :root[data-skin] .cd-khung.gon .vien-pm::after { display: none !important; }
 .cd-khung.gon .vtn-hc { margin: 0; }

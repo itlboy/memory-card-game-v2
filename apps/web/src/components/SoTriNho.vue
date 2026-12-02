@@ -18,7 +18,7 @@ import KhungBong from './KhungBong.vue';
  * tab / đổi ngày CHỈ ĐỔI SỐ (chủ dự án: "bấm cột khác… giao diện thì nhảy, tại sao phải làm thế?").
  * MÀU: phần chính lấy màu của BẬC; ngọc chỉ còn ở các cột — hai tông (đậm nền sáng, sáng nền tối) vì một tông chỉ đạt 2,7–3,0.
  */
-import { Check, ChartColumn, Crown, Play, Share2, X } from 'lucide-vue-next';
+import { Check, ChartColumn, Crown, Info, Play, Share2, X } from 'lucide-vue-next';
 import { LAN_MO_CHANG } from '@mm/engine';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { moChucNang } from '@/lib/phan-tich';
@@ -247,6 +247,9 @@ const coNhan = (k: string, i: number): boolean =>
           <span class="thanh" aria-hidden="true"><i :style="{ width: `${Math.min(100, ky.coHoi / MOC_CO_DIEM * 100)}%` }" /></span>
           <small v-if="ky.coHoi < MOC_CO_DIEM">{{ t('tn.conLanNho', { n: MOC_CO_DIEM - ky.coHoi }) }}</small>
         </div>
+        <!-- GHI CHÚ "CÒN THAY ĐỔI" (02.12.2026, mockup duyệt https://claude.ai/artifact/PFWCc3Ybd75tU4bsotf4Jf; chủ dự án: "note để người chơi
+             hiểu chỉ số này vẫn có thể thay đổi dựa vào kết quả tới đây") -->
+        <p class="ghi-doi"><Info :size="18" :stroke-width="2.4" aria-hidden="true" /><span>{{ t('tn.ghiChuDoi') }}</span></p>
         <!-- Không còn nút chơi lớn (27.11.2026, chủ dự án: "không cần nút đó nữa, vì có nút chơi nhỏ rồi") — chơi bằng 3 nút nhóm bàn -->
       </section>
 
@@ -462,6 +465,10 @@ const coNhan = (k: string, i: number): boolean =>
 .lan-nho small { grid-column: 1 / -1; font: 700 11.5px/1.2 var(--font-body); opacity: .85; }
 .lan-nho.du { border-style: solid; border-color: #3fbf4a; color: #2e9a38; }
 :root[data-theme='dark'] .lan-nho.du { color: #5fd36a; border-color: #3cb446; }
+.ghi-doi { width: 100%; box-sizing: border-box; margin: 8px 0 0; display: flex; gap: 8px; align-items: flex-start; padding: 9px 11px; border-radius: 14px;
+  background: rgba(122, 160, 255, .14); font: 600 12.5px/1.45 var(--font-body); text-align: start; }
+.ghi-doi svg { flex: none; color: #4f7be8; margin-top: 1px; }
+:root[data-theme='dark'] .ghi-doi svg { color: #8fb0ff; }
 .lan-nho.du .thanh i { background: #3fbf4a; }   /* màu + vai: thạch xanh (th-xanh) của app */
 /* Nút CHƠI là nút thạch: nhãn font Kẹo như mọi nút màu (rà font 29.11.2026); nhãn ✓ / xám và dòng số thẻ giữ font chữ thường */
 .nhom3 .n.choi .t1 { font-family: var(--font-display); }

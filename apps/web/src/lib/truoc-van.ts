@@ -2,7 +2,10 @@
  * TẤM "TRƯỚC KHI VÀO MÀN" (02.12.2026, mockup duyệt https://claude.ai/artifact/TpLf89Gfid5hhYWtP1iiF2; chủ dự án: "một số màn không
  * có popup mà hiện luôn màn chơi làm người chơi không hiểu về luật chơi hay các điều kiện của màn"). Dựng nội dung từ CẤU HÌNH VÁN
  * (GameConfig) nên đúng cho mọi chế độ đi qua `launch()` của App: Chiến dịch, Chơi nhanh, Đấu máy, nhiều người, Thử thách.
- * Chỉ hiện ô của điều kiện ván ĐÓ CÓ. Thuần (không đọc store) — App đưa vào ngữ cảnh.
+ * Bản 2 (02.12.2026, mockup duyệt https://claude.ai/artifact/PFWCc3Ybd75tU4bsotf4Jf; chủ dự án: "popup này đơn giản quá… ghi thêm là
+ * không giới hạn thời gian, không giới hạn mạng"): LUÔN đủ Số thẻ · Mạng · Thời gian (không áp = "Không giới hạn", xanh) + dòng Thẻ đặc
+ * biệt (số loại / "Không có", chip tên thẻ ở hàng riêng bên dưới để tiếng dài không vỡ dòng); Xem trước, Xáo bài chỉ thêm khi ván có.
+ * Thuần (không đọc store) — App đưa vào ngữ cảnh.
  */
 import { BOT_LEVELS, type BotLevel, type GameConfig, type Level, type Power } from '@mm/engine';
 import { t, td } from './i18n';
@@ -10,7 +13,8 @@ import { moTaLuat, tenLuatMan } from './luat-man';
 
 export type KieuTruocVan = 'chien_dich' | 'nhanh' | 'may' | 'nhieu' | 'ttn';
 export type IcTruocVan = 'gio' | 'tim' | 'mat' | 'xao' | 'la' | 'dacBiet';
-export interface OTruocVan { ic: IcTruocVan; mau: string; b: string; s?: string }
+/** Một dòng điều kiện: `k` tên dòng, `v` giá trị, `s` chú thích nhỏ, `vo` = không giới hạn (tô xanh). */
+export interface OTruocVan { ic: IcTruocVan; mau: string; k: string; v: string; s?: string; vo?: boolean }
 export interface DacBiet { power: Power; ten: string; mo: string }
 export interface ThongTinTruocVan {
   kieu: KieuTruocVan;
@@ -46,13 +50,16 @@ function cacPower(cfg: GameConfig): Power[] {
 export function thongTinTruocVan(n: NguCanhTruocVan): ThongTinTruocVan {
   const { cfg } = n;
   const cap = cfg.pairs ?? Math.floor((cfg.cols * cfg.rows) / 2);
-  const o: OTruocVan[] = [];
-  if (cfg.timeLimit) o.push({ ic: 'gio', mau: MAU.gio, b: t('opt.goiY.giay', { n: cfg.timeLimit }), s: t('tv.cong2') });
-  if (cfg.lives) o.push({ ic: 'tim', mau: MAU.tim, b: t('opt.goiY.mang', { n: cfg.lives }), s: t('tv.quenMat') });
-  if (cfg.peekMs) o.push({ ic: 'mat', mau: MAU.mat, b: t('tv.xemGiay', { n: Math.round(cfg.peekMs / 1000) }), s: t('tv.latDau') });
-  if (cfg.shuffleCount) o.push({ ic: 'xao', mau: MAU.xao, b: t('tv.xaoN', { n: cfg.shuffleCount }), s: t('tv.giuaVan') });
-  o.push({ ic: 'la', mau: MAU.la, b: t('menu.theN', { n: cap * 2 }), s: t('tv.cap', { n: cap }) });
-  // Chỉ CÂU ĐẦU của mô tả (bản dài ở Luật chơi) — 3 loại thẻ × 3 câu làm tấm cao quá màn hình (02.12.2026, soát ảnh thật)
+  const vo = t('tv.khongGioiHan');
+  const o: OTruocVan[] = [
+    { ic: 'la', mau: MAU.la, k: t('tv.soThe'), v: t('menu.theN', { n: cap * 2 }), s: t('tv.cap', { n: cap }) },
+    cfg.lives ? { ic: 'tim', mau: MAU.tim, k: t('tv.mang'), v: t('opt.goiY.mang', { n: cfg.lives }), s: t('tv.quenMat') }
+      : { ic: 'tim', mau: MAU.tim, k: t('tv.mang'), v: vo, vo: true },
+    cfg.timeLimit ? { ic: 'gio', mau: MAU.gio, k: t('tv.thoiGian'), v: t('opt.goiY.giay', { n: cfg.timeLimit }), s: t('tv.cong2') }
+      : { ic: 'gio', mau: MAU.gio, k: t('tv.thoiGian'), v: vo, vo: true }
+  ];
+  if (cfg.peekMs) o.push({ ic: 'mat', mau: MAU.mat, k: t('tv.xemTruoc'), v: t('opt.goiY.giay', { n: Math.round(cfg.peekMs / 1000) }), s: t('tv.latDau') });
+  if (cfg.shuffleCount) o.push({ ic: 'xao', mau: MAU.xao, k: t('tv.xaoBai'), v: t('tv.xaoN', { n: cfg.shuffleCount }), s: t('tv.giuaVan') });
   const cauDau = (x: string): string => x.split(/(?<=[.!?。؟।])\s+/)[0] ?? x;
   const dacBiet = cacPower(cfg).filter((p) => p !== 'eye').map((p) => ({ power: p, ten: td(`lc.phep.${p}`), mo: cauDau(td(`lc.phep.${p}Mo`)) }));
   const coGio = !!cfg.timeLimit;
