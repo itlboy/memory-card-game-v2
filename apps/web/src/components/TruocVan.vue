@@ -3,7 +3,7 @@
  * TẤM "TRƯỚC KHI VÀO MÀN" (02.12.2026, mockup duyệt https://claude.ai/artifact/TpLf89Gfid5hhYWtP1iiF2) — nội dung dựng ở
  * lib/truoc-van.ts từ cấu hình ván. Trượt lên từ đáy; "Bắt đầu" mới thật sự vào ván (App giữ việc cần làm cho tới lúc đó).
  */
-import { onMounted } from 'vue';
+import { onMounted, reactive } from 'vue';
 import { ArrowLeftRight, Bomb, Bot, CalendarCheck, Eye, Flag, Heart, Layers, Play, Shuffle, Snowflake, Sparkles, Timer, Users, Zap } from 'lucide-vue-next';
 import { t } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
@@ -15,7 +15,7 @@ const emit = defineEmits<{ 'bat-dau': []; phu: [] }>();
 
 const IC_KIEU: Record<KieuTruocVan, unknown> = { chien_dich: Flag, nhanh: Zap, may: Bot, nhieu: Users, ttn: CalendarCheck };
 const MAU_KIEU: Record<KieuTruocVan, [string, string]> = {
-  chien_dich: ['#4fc35a', '#2a9a39'], nhanh: ['#5a9bff', '#2f62d6'], may: ['#ff6f93', '#d8405f'], nhieu: ['#b07cff', '#7a48d8'], ttn: ['#ffb23c', '#f0782a']
+  chien_dich: ['#34a043', '#1f7d2d']   /* đậm hơn cho chữ trắng (02.12.2026, chủ dự án: "xanh chữ trắng hơi khó nhìn") */, nhanh: ['#5a9bff', '#2f62d6'], may: ['#ff6f93', '#d8405f'], nhieu: ['#b07cff', '#7a48d8'], ttn: ['#ffb23c', '#f0782a']
 };
 const IC_O: Record<IcTruocVan, unknown> = { gio: Timer, tim: Heart, mat: Eye, xao: Shuffle, la: Layers, dacBiet: Sparkles };
 const IC_POWER: Record<string, unknown> = { bomb: Bomb, swap: ArrowLeftRight, freeze: Snowflake, x2: Sparkles };
@@ -23,13 +23,21 @@ const IC_POWER: Record<string, unknown> = { bomb: Bomb, swap: ArrowLeftRight, fr
 onMounted(() => sfx.select());
 /* LÁ ÚP MỞ TRONG DẢI MÀU (bản 2, chủ dự án: "chỗ xanh da trời cho thêm các hiệu ứng lá bài úp mở cho vui mắt"): cặp lá giữa lật ra
    cùng hình rồi sáng viền xanh (ghép đúng), 4 lá nhỏ hai bên trôi + lật chậm. Chỉ CSS transform, không filter; giảm chuyển động thì đứng. */
-const CAP = '🐠';
-const NHO = [
-  { x: '6%', y: '40%', w: 26, tre: '0s', r: '8deg', e: '🍓', h: 350 },
-  { x: '13%', y: '8%', w: 22, tre: '-1.2s', r: '-6deg', e: '🐙', h: 280 },
-  { x: '80%', y: '10%', w: 24, tre: '-2s', r: '7deg', e: '🍋', h: 52 },
-  { x: '87%', y: '44%', w: 28, tre: '-.6s', r: '-9deg', e: '🦊', h: 28 }
-];
+/* Mỗi vòng lật ra HÌNH KHÁC (chủ dự án: "các thẻ popup mở ra thì đổi nội dung"): đổi lúc hết một vòng (`animationiteration`) — đúng lúc
+   lá đang úp, người chơi không thấy hình nhảy. */
+const KHO = ['🐠', '🍓', '🐙', '🍋', '🦊', '🐼', '🌵', '🍩', '🚀', '🐢', '🌈', '🦄', '🍉', '🐝', '⚽', '🎈'];
+const cap = reactive({ k: 0 });
+const NHO = reactive([
+  { x: '6%', y: '40%', w: 26, tre: '0s', r: '8deg', k: 1 },
+  { x: '13%', y: '8%', w: 22, tre: '-1.2s', r: '-6deg', k: 2 },
+  { x: '80%', y: '10%', w: 24, tre: '-2s', r: '7deg', k: 3 },
+  { x: '87%', y: '44%', w: 28, tre: '-.6s', r: '-9deg', k: 4 }
+]);
+const hinh = (k: number): string => KHO[k % KHO.length]!;
+const sac = (k: number): number => (k * 67) % 360;
+let tiep = 5;
+const doiNho = (i: number): void => { NHO[i]!.k = tiep++; };
+const doiCap = (): void => { cap.k = tiep++; };
 const sao = (n: number): string => '★'.repeat(Math.min(3, n === 4 ? 3 : n - 1));
 const saoTrong = (n: number): string => '★'.repeat(3 - Math.min(3, n === 4 ? 3 : n - 1));
 </script>
@@ -40,13 +48,13 @@ const saoTrong = (n: number): string => '★'.repeat(3 - Math.min(3, n === 4 ? 3
       <div class="tv-dau">
         <span class="tv-nhan">{{ tt.nhan }}</span>
         <span class="tv-bay" aria-hidden="true">
-          <span v-for="(l, i) in NHO" :key="i" class="lm" :style="{ left: l.x, top: l.y, '--w': `${l.w}px`, '--tre': l.tre, '--r': l.r, '--h': l.h }">
-            <i><b class="lung" /><em class="mat"><img v-if="anhEmoji(l.e)" :src="anhEmoji(l.e)!" alt=""><template v-else>{{ l.e }}</template></em></i>
+          <span v-for="(l, i) in NHO" :key="i" class="lm" :style="{ left: l.x, top: l.y, '--w': `${l.w}px`, '--tre': l.tre, '--r': l.r, '--h': sac(l.k) }">
+            <i @animationiteration="doiNho(i)"><b class="lung" /><em class="mat"><img v-if="anhEmoji(hinh(l.k))" :src="anhEmoji(hinh(l.k))!" alt=""><template v-else>{{ hinh(l.k) }}</template></em></i>
           </span>
         </span>
         <span class="tv-cap" aria-hidden="true">
-          <span v-for="k in 2" :key="k" class="lm ghep" :style="{ '--w': '46px', '--h': 195, '--tre': k === 2 ? '.25s' : '0s' }">
-            <i><b class="lung" /><em class="mat"><img v-if="anhEmoji(CAP)" :src="anhEmoji(CAP)!" alt=""><template v-else>{{ CAP }}</template></em></i>
+          <span v-for="k in 2" :key="k" class="lm ghep" :style="{ '--w': '46px', '--h': sac(cap.k), '--tre': k === 2 ? '.25s' : '0s' }">
+            <i @animationiteration="k === 2 && doiCap()"><b class="lung" /><em class="mat"><img v-if="anhEmoji(hinh(cap.k))" :src="anhEmoji(hinh(cap.k))!" alt=""><template v-else>{{ hinh(cap.k) }}</template></em></i>
           </span>
           <span class="tv-ic"><component :is="IC_KIEU[tt.kieu]" :size="18" :stroke-width="2.8" /></span>
         </span>
