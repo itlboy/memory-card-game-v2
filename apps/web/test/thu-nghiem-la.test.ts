@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { nhomLa, doiNhomLa, sacLa } from '@/lib/thu-nghiem-la';
-import { gapFor } from '@/composables/useBoardFit';
+import { computeFit, khe } from '@/composables/useBoardFit';
 
 describe('thử nghiệm A/B kiểu lá', () => {
   it('test chạy trên lá cũ; đổi nhóm thì gắn data-la và nới khe', () => {
     expect(nhomLa.value).toBe('cu');
-    expect(gapFor(390)).toBe(6);
+    expect(khe(390, 4)).toBe(6);
     doiNhomLa();
     expect(document.documentElement.dataset.la).toBe('thach');
-    expect(gapFor(390)).toBeGreaterThan(6);
-    expect(gapFor(800)).toBeGreaterThan(8);
+    // khe theo cỡ lá: bàn 4 cột thoáng, bàn 8 cột (88 lá) không thưa hơn lá cũ là mấy
+    expect(khe(390, 4)).toBeGreaterThanOrEqual(12);
+    expect(khe(390, 8)).toBeLessThanOrEqual(7);
+    expect(computeFit(390, 700, 8, 11).gap).toBeLessThanOrEqual(7);
     doiNhomLa();
     expect(document.documentElement.dataset.la).toBe('cu');
     localStorage.removeItem('mm.tn.la');
