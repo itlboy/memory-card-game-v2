@@ -256,7 +256,8 @@ function vaoManTim(id: number): void { timMan.value = id; nhoBuocTruoc(); screen
 const laManRieng = (sc: string = screen.value): boolean => sc === 'mua-the' || sc === 'tim-the';
 /** Đang ở BÀN CHƠI (ván offline, Mưa/Tìm Thẻ, bàn online đang chơi / xem / vừa xong) — nền thôi bay icon, thôi rơi lá. */
 const dangChoiNen = computed(() => screen.value === 'game' || laManRieng() || dangTimOnline.value
-  || (screen.value === 'online' && ['playing', 'ended', 'xem'].includes(String(hoatDong.value.o ?? ''))));
+  // `xemvan` = đang xem ván chơi một mình của người khác (XemVanSolo, 02.12.2026) — cũng là bàn chơi: thôi lá rơi Hoa anh đào
+  || (screen.value === 'online' && ['playing', 'ended', 'xem', 'xemvan'].includes(String(hoatDong.value.o ?? ''))));
 const manRieng = (): { dangDo: () => boolean; tamDung: () => void; veLai: () => void } | null =>
   screen.value === 'mua-the' ? muaTheRef.value : screen.value === 'tim-the' ? timTheRef.value : null;
 const onlineRef = ref<InstanceType<typeof OnlineScreenT> | null>(null);
@@ -268,7 +269,8 @@ const vanDangChay = computed(() => (screen.value === 'game' && !session.summary.
   || (screen.value === 'online' && !!onlineRef.value?.dangChoi)
   || laManRieng());
 /** Đang trong VÁN (offline hoặc online đang chơi) — nhạc nền nhỏ dần rồi tắt (16.10.2026). */
-const trongVan = computed(() => screen.value === 'game' || laManRieng() || (screen.value === 'online' && !!onlineRef.value?.dangChoi));
+// Đang XEM ván người khác (XemVanSolo) cũng là trong ván: tắt nhạc nền như khi xem phòng online (02.12.2026)
+const trongVan = computed(() => screen.value === 'game' || laManRieng() || (screen.value === 'online' && !!(onlineRef.value?.dangChoi || onlineRef.value?.dangXemVan)));
 
 /*
  * MỜI NGƯỜI ONLINE (21.11.2026, lib/sanh.ts): mời được ai KHÔNG ở phòng online nào — trang chủ hay đang chơi

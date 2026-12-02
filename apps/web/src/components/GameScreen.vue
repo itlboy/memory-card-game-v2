@@ -137,7 +137,7 @@ function goiCap(): object {
       multiplayer: g.isMultiplayer, ...(g.config.starMisses ? { starMisses: g.config.starMisses } : {}),
       misses: s.players.value[0]?.quen ?? 0
     },
-    pl: g.isMultiplayer ? s.players.value.map((p) => ({ ...p })) : null,
+    pl: s.players.value.map((p) => ({ ...p })),
     cur: s.current.value?.id ?? '', turnLeft: s.turnTimeLeft.value, bonusFor: s.timeBonusFor.value,
     wrong: s.wrongPair.value, swap: s.swapPair.value, vuaMo: s.vuaMo.value, rev: s.revealingAll.value,
     back: s.backStyle.value, gain: s.lastGain.value, cols: g.config.cols, rows: g.config.rows

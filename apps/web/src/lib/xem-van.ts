@@ -1,5 +1,5 @@
 import { computed, ref, shallowRef, watch } from 'vue';
-import { unpackView, type GameView, type WireView } from '@mm/engine';
+import { unpackView, type GameView, type NguoiXem, type WireView } from '@mm/engine';
 
 /**
  * XEM VÁN NGƯỜI KHÁC (02.12.2026, mockup duyệt https://claude.ai/artifact/LFxgEJ3vLzAfZuDUQSk2cC; máy chủ:
@@ -45,7 +45,7 @@ export interface DongVan {
   hd: Record<string, string | number | boolean> | null;
   n: number; tt: boolean; luc: number;
 }
-export interface DangXem { sid: string; ten: string; mat: string; mau?: string; hd: DongVan['hd']; tt: boolean; n: number }
+export interface DangXem { sid: string; ten: string; mat: string; mau?: string; hd: DongVan['hd']; tt: boolean; n: number; ds?: NguoiXem[] }
 
 const KHOA = 'mm.xemVan';
 function doc(): { cho: boolean; tt: boolean } {
@@ -76,8 +76,10 @@ let nhipMs = NHIP_BAN_MS;
 /** Đang phát (đã khai với máy chủ). */
 const dangPhat = ref(false);
 export const soNguoiXem = ref(0);
+/** Ai đang xem (tên + mặt + màu) — ChipXem vẽ như phòng online. */
+export const dsNguoiXem = ref<NguoiXem[]>([]);
 /** Emoji người xem vừa thả — VanXemMep.vue vẽ nhỏ ở mép bàn. */
-export const emojiDen = ref<{ e: string; id: number }[]>([]);
+export const emojiDen = ref<{ e: string; id: number; ten?: string }[]>([]);
 let idEm = 0;
 let banCuoi = '';
 let nhip: ReturnType<typeof setInterval> | undefined;
@@ -112,13 +114,13 @@ export function phatVan(f: (() => object | null) | null, nhip2 = NHIP_BAN_MS): v
   dangPhat.value = !!f;
   banCuoi = '';
   if (f && !truoc) khai();
-  if (!f && truoc) { if (coXemVan.value) gui({ t: 'vs', bat: false }); soNguoiXem.value = 0; emojiDen.value = []; }
+  if (!f && truoc) { if (coXemVan.value) gui({ t: 'vs', bat: false }); soNguoiXem.value = 0; dsNguoiXem.value = []; emojiDen.value = []; }
   xetNhip();
 }
 watch([choXemVan, choTuongTac], ([cho], [choCu]) => {
   if (!dangPhat.value || !coXemVan.value) return;
   if (cho) khai();
-  else if (choCu) { gui({ t: 'vs', bat: false }); soNguoiXem.value = 0; emojiDen.value = []; }
+  else if (choCu) { gui({ t: 'vs', bat: false }); soNguoiXem.value = 0; dsNguoiXem.value = []; emojiDen.value = []; }
   xetNhip();
 });
 
@@ -132,7 +134,7 @@ export const loaiXem = computed<LoaiGoi | null>(() => (goiXem.value ? goiXem.val
 export const banXem = computed<GameView | null>(() => (loaiXem.value === 'cap' ? unpackView(goiXem.value as unknown as WireView) : null));
 /** Ván vừa kết thúc / người chơi rời (để màn xem báo rồi đưa về sảnh). */
 export const vanHet = ref(false);
-export const emojiXem = ref<{ e: string; id: number; toi?: boolean }[]>([]);
+export const emojiXem = ref<{ e: string; id: number; toi?: boolean; ten?: string }[]>([]);
 let muonXem: string | null = null;
 
 export function xemVanCua(sid: string): void {
@@ -156,8 +158,9 @@ export function nhanTinXv(m: Record<string, unknown>): boolean {
     case 'vsDs': dsVan.value = Array.isArray(m.ds) ? (m.ds as DongVan[]) : []; return true;
     case 'vsSo': {
       const n = Math.max(0, Number(m.n) || 0);
-      if (dangXem.value) dangXem.value = { ...dangXem.value, n };
-      else { soNguoiXem.value = dangPhat.value ? n : 0; xetNhip(); }
+      const ds = Array.isArray(m.ds) ? (m.ds as NguoiXem[]) : [];
+      if (dangXem.value) dangXem.value = { ...dangXem.value, n, ds };
+      else { soNguoiXem.value = dangPhat.value ? n : 0; dsNguoiXem.value = dangPhat.value ? ds : []; xetNhip(); }
       return true;
     }
     case 'vsVao': dangXem.value = m as unknown as DangXem; return true;
@@ -167,8 +170,8 @@ export function nhanTinXv(m: Record<string, unknown>): boolean {
     case 'vsEm': {
       const e = String(m.e ?? '');
       if (!e) return true;
-      if (dangXem.value) themEm(emojiXem, { e, id: ++idEm, ...(m.toi ? { toi: true } : {}) });
-      else if (dangPhat.value && choTuongTac.value) themEm(emojiDen, { e, id: ++idEm });
+      if (dangXem.value) themEm(emojiXem, { e, id: ++idEm, ...(m.toi ? { toi: true } : {}), ...(typeof m.tu === 'string' ? { ten: m.tu } : {}) });
+      else if (dangPhat.value && choTuongTac.value) themEm(emojiDen, { e, id: ++idEm, ...(typeof m.tu === 'string' ? { ten: m.tu } : {}) });
       return true;
     }
     default: return false;
@@ -182,4 +185,4 @@ export function noiLaiXv(xv: boolean): void {
   if (muonXem) gui({ t: 'vsXem', sid: muonXem });
 }
 /** lib/sanh.ts: mất kết nối sảnh. */
-export function matNoiXv(): void { soNguoiXem.value = 0; xetNhip(); dsVan.value = []; }
+export function matNoiXv(): void { soNguoiXem.value = 0; dsNguoiXem.value = []; xetNhip(); dsVan.value = []; }

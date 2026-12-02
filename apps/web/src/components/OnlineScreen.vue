@@ -7,7 +7,7 @@ import DauPremium from './DauPremium.vue';
 import {
   BOARD_SIZES, CAMPAIGN_LEVELS, DEFAULT_ROOM_CONFIG, OPTION_KEYS, OPTION_LABELS, ROOM_LIMITS, levelSpec, optionSummary
 } from '@mm/engine';
-import { Bell, BellRing, Bot, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings, Settings2, Swords, Target, Timer, UserPlus, Users, WifiOff, X } from 'lucide-vue-next';
+import { Bell, BellRing, Bot, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Send, Settings, Settings2, Swords, Target, Timer, Users, WifiOff, X } from 'lucide-vue-next';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useBackCloser } from '@/composables/useBackGuard';
 import { batChuong, coChuong, dangBat, tatChuong } from '@/lib/thong-bao';
@@ -679,7 +679,8 @@ function roiNgay(): void {
   if (o.phase.value === 'playing' && !o.spectator.value) o.surrender();
   o.thoatPhong();
 }
-defineExpose({ requestHome: () => quit(), requestBack, isBusy, dangChoi, trongPhong, hoatDong, chiCoMay, roiNgay });
+const dangXemVan = computed(() => !!xemVanSid.value);
+defineExpose({ requestHome: () => quit(), requestBack, isBusy, dangChoi, trongPhong, hoatDong, chiCoMay, roiNgay, dangXemVan });
 
 /** Link mời mang TÊN người mời + ngôn ngữ: Worker dựng thẻ chia sẻ riêng ("Kiên mời bạn đấu
  *  Lật Thẻ! · Phòng 482193") từ hai tham số này — apps/server/src/index.ts `theMoi`. */
@@ -1290,7 +1291,7 @@ function openCfgWizard(): void {
           <small>{{ phongCho.length ? t('on.sanh.phongCho', { n: phongCho.length }) : t('on.sanh.chuaCo') }}<template v-if="soDangChoi"> · {{ t('on.sanh.dangChoi', { n: soDangChoi }) }}</template></small>
         </span>
         <!-- NÚT MỜI THẬT: mở danh sách người online; chọn người rồi mới tạo phòng + gửi lời mời -->
-        <button v-if="soNguoiOnline > 0 && coSanh" class="ss-moi thach th-nho th-xanh" type="button" @click="moBangMoiSanh"><UserPlus :size="16" :stroke-width="2.6" aria-hidden="true" />{{ t('on.sanh.moiNgay') }}</button>
+        <button v-if="soNguoiOnline > 0 && coSanh" class="ss-moi thach th-nho th-xanh" type="button" @click="moBangMoiSanh"><Send :size="15" :stroke-width="2.6" aria-hidden="true" />{{ t('on.sanh.moiNgay') }}</button>
       </div>
 
       <!-- NHIỆM VỤ ONLINE 3 VÁN (lib/nhiem-vu-online) — một dòng; đủ 3 ván thì nút Nhận ngay tại chỗ -->
@@ -1360,7 +1361,6 @@ function openCfgWizard(): void {
         <!-- CHƯA CÓ PHÒNG CHỜ: khối mời tạo phòng (người online nhận lời mời ngay) + chuông báo phòng mới -->
         <template v-else>
           <div class="sanh-trong">
-            <span class="st-la" aria-hidden="true"><i /><i /><i /></span>
             <b>{{ t('on.trong.tieuDe') }}</b>
             <p>{{ soNguoiOnline > 0 ? t('on.sanh.trongMoi', { n: soNguoiOnline }) : t('on.trong.than') }}</p>
             <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
@@ -1892,14 +1892,11 @@ function openCfgWizard(): void {
 .gx-mo { margin-inline-start: auto; color: #e5506a; font-weight: 900; }
 .xem-head .cham-do { flex: none; }
 /* chưa có phòng chờ: khối mời tạo phòng */
-.sanh-trong { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 16px 12px 14px; border-radius: 20px; border: 2.5px dashed var(--line); }
-.st-la { display: flex; gap: 6px; margin-bottom: 6px; }
-.st-la i { width: 22px; height: 30px; border-radius: 6px; background: #2b47b8; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5), 0 3px 0 rgba(0, 0, 0, .2); }
-.st-la i:nth-child(2) { transform: translateY(-6px) rotate(-6deg); }
-.st-la i:nth-child(3) { transform: rotate(6deg); }
-.sanh-trong b { font: 900 16px var(--font-display); }
-.sanh-trong p { margin: 0 0 8px; color: var(--muted); font-size: 12.5px; font-weight: 600; line-height: 1.4; }
-.sanh-trong .tao-phong { width: 100%; }
+.sanh-trong { display: flex; flex-direction: column; align-items: stretch; text-align: center; gap: 2px; padding: 10px 12px 12px; border-radius: 18px; border: 2px dashed var(--line); }
+/* GỌN (02.12.2026, chủ dự án: "chưa có phòng nào chờ cho bé lại, tốn diện tích quá"): bỏ hình ba lá, nút cỡ thường */
+.sanh-trong b { font: 900 15px var(--font-display); }
+.sanh-trong p { margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.35; }
+.sanh-trong .tao-phong { width: 100%; min-height: 46px; font-size: 17px; }
 .sanh-chuong { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; padding: 10px 12px; font: 800 13px var(--font-body); text-align: start; }
 .sanh-chuong span { flex: 1; }
 /* CÔNG TẮC RIÊNG `.ct-chuong` — KHÔNG dùng tên `.sw` (02.12.2026, chủ dự án: "nút vẫn lệch, tìm nguyên nhân giải quyết triệt để"):

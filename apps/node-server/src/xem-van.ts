@@ -95,8 +95,10 @@ export function moXemVan<K extends KetNoiXv>(o: {
     const vs = chu.vs;
     if (!vs) return;
     const n = vs.xem.size;
-    o.gui(chu, { t: 'vsSo', n });
-    for (const sid of vs.xem) { const x = o.ketNoi.get(sid); if (x) o.gui(x, { t: 'vsSo', n }); }
+    // Danh sách người xem (tên + mặt + màu) — app vẽ bằng ChipXem như phòng online; tối đa 20 dòng
+    const ds = [...vs.xem].slice(0, 20).flatMap((sid) => { const x = o.ketNoi.get(sid); return x ? [{ ten: x.ten, mat: x.mat, ...(x.mau ? { mau: x.mau } : {}) }] : []; });
+    o.gui(chu, { t: 'vsSo', n, ds });
+    for (const sid of vs.xem) { const x = o.ketNoi.get(sid); if (x) o.gui(x, { t: 'vsSo', n, ds }); }
     baoDs();
   }
   function thoiXem(k: K): void {
@@ -169,8 +171,9 @@ export function moXemVan<K extends KetNoiXv>(o: {
           const em = (k.em ?? []).filter((x) => x > t - EM_KHUNG_MS);
           if (em.length >= EM_TOI_DA) { k.em = em; return true; }
           em.push(t); k.em = em;
-          o.gui(chu, { t: 'vsEm', e });
-          for (const sid of chu.vs.xem) { const x = o.ketNoi.get(sid); if (x) o.gui(x, { t: 'vsEm', e, ...(x === k ? { toi: true } : {}) }); }
+          // `tu` = tên người thả — app vẽ bong bóng "😂 Leo" như phòng online (EmojiBlast)
+          o.gui(chu, { t: 'vsEm', e, tu: k.ten });
+          for (const sid of chu.vs.xem) { const x = o.ketNoi.get(sid); if (x) o.gui(x, { t: 'vsEm', e, tu: k.ten, ...(x === k ? { toi: true } : {}) }); }
           return true;
         }
         default: return false;
