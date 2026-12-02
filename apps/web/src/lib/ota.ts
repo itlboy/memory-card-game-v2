@@ -475,12 +475,18 @@ function baoOta(v: typeof trangThaiOta.value): void {
  * `notifyAppReady` không chạy → hết 10 giây plugin coi gói mới là HỎNG, lùi 1.11.44 rồi về gói cài sẵn ("ra giao diện mới rồi
  * nháy về giao diện cũ"), gói bị dấu 'error' nên nút Cập nhật báo mất mạng mãi. Tắt mở lại thì chạy — gói không hỏng.
  */
-async function napUpdater(): Promise<typeof import('@capgo/capacitor-updater')['CapacitorUpdater']> {
+type Updater = typeof import('@capgo/capacitor-updater')['CapacitorUpdater'];
+/*
+ * BỌC TRONG OBJECT, KHÔNG TRẢ PLUGIN TRẦN TỪ HÀM async (1.11.46 hỏng vì thế, 02.12.2026): plugin Capacitor là Proxy — mọi thuộc
+ * tính là một hàm native. Trả nó từ `async`/`resolve()` thì Promise hỏi `.then` → Proxy gọi native "CapacitorUpdater.then()
+ * is not implemented on ios" → luôn ném lỗi → notifyAppReady không bao giờ chạy → lùi gói sau 10 giây, tải lại, lặp mãi.
+ */
+async function napUpdater(): Promise<{ u: Updater }> {
   let loi: unknown;
   for (let i = 0; i < 6; i++) {
     try {
       const m = await import('@capgo/capacitor-updater');
-      if (m?.CapacitorUpdater) return m.CapacitorUpdater;
+      if (m?.CapacitorUpdater) return { u: m.CapacitorUpdater };
       loi = new Error('plugin null');
     } catch (e) { loi = e; }
     await new Promise((r) => setTimeout(r, 700));
@@ -491,7 +497,7 @@ async function napUpdater(): Promise<typeof import('@capgo/capacitor-updater')['
 export async function baoSanSang(): Promise<void> {
   if (!laApp || TAT_OTA_SOM) return;
   for (let i = 0; i < 4; i++) {
-    try { await (await napUpdater()).notifyAppReady(); return; } catch { await new Promise((r) => setTimeout(r, 1000)); }
+    try { await (await napUpdater()).u.notifyAppReady(); return; } catch { await new Promise((r) => setTimeout(r, 1000)); }
   }
 }
 const TAT_OTA_SOM = import.meta.env.VITE_TAT_OTA === '1';
@@ -512,7 +518,7 @@ export async function kiemOta(): Promise<void> {
   const dat = (v: typeof trangThaiOta.value): void => { trangThaiOta.value = v; baoOta(v); };
   dat({ buoc: 'kiem' });
   try {
-    const CapacitorUpdater = await napUpdater();
+    const { u: CapacitorUpdater } = await napUpdater();
     void CapacitorUpdater.notifyAppReady();
     const { CapacitorHttp } = await import('@capacitor/core');
     const r = await CapacitorHttp.get({ url: `${SITE_URL}/ota/manifest.json?t=${Date.now()}`, headers: { 'Cache-Control': 'no-cache' } });

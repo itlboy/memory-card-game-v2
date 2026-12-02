@@ -11,7 +11,9 @@ const goi = { notifyAppReady: vi.fn(async () => ({})), list: vi.fn(), download: 
 let manifest: Record<string, string> | null = null;
 let banApp = '1.3.0';
 vi.mock('@/lib/native', () => ({ laApp: true, nenApp: 'ios', SITE_URL: 'https://flipmatch.cozypi.com' }));
-vi.mock('@capgo/capacitor-updater', () => ({ CapacitorUpdater: goi }));
+// Plugin thật là PROXY: hỏi thuộc tính lạ (vd `then` khi bị trả từ hàm async) là gọi native và NÉM — 1.11.46 chết vì thế
+const goiProxy = new Proxy(goi, { get: (t, k) => { if (k === 'then') throw new Error('"CapacitorUpdater.then()" is not implemented on ios'); return (t as Record<string | symbol, unknown>)[k]; } });
+vi.mock('@capgo/capacitor-updater', () => ({ CapacitorUpdater: goiProxy }));
 let dsFile: [string, string][] | null = null;
 vi.mock('@capacitor/core', () => ({ CapacitorHttp: { get: vi.fn(async ({ url }: { url: string }) =>
   url.includes('.files.json') ? { status: dsFile ? 200 : 404, data: dsFile } : { status: manifest ? 200 : 404, data: manifest }) } }));
