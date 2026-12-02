@@ -13,7 +13,9 @@
  *    (`.ban-lon`) bỏ luôn bóng đổ ngoài.
  * Bỏ thử nghiệm = xoá file này + import ở main.ts + nhánh 'thach' ở gapFor.
  */
-:root[data-la='thach'] { --day-la: 0px; }
+/* Độ dày CHỈ tắt trên lá trong bàn (`.card`). Bản 1.11.41–42 đặt ở :root → lá rơi trang chủ (LaRoi.vue), mưa thẻ,
+   vòng Tìm Thẻ cũng mất độ dày: mặt lá và 4 lớp mép giấy cùng nằm ở Z=0, mép đè lên mặt → khối hồng trơn (02.12.2026). */
+:root[data-la='thach'] .card { --day-la: 0px; }
 :root[data-la='thach'] .card .canh-la { display: none; }
 
 :root[data-la='thach'] .card { border-radius: 14px; box-shadow: 0 3px 6px rgba(0, 0, 0, .18); }

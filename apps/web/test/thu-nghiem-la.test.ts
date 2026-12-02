@@ -24,5 +24,7 @@ describe('thử nghiệm A/B kiểu lá', () => {
     const css = readFileSync('src/styles/la-thach.css', 'utf8');
     for (const dong of css.split('\n').filter((d) => /^[^ /*].*\{/.test(d))) expect(dong).toMatch(/^:root\[data-la='thach'\]/);
     expect(css).not.toMatch(/filter\s*:/);
+    // độ dày lá chỉ tắt trên lá trong bàn — đặt ở :root là hỏng lá rơi / mưa thẻ (mép đè mặt)
+    expect(css).not.toMatch(/:root\[data-la='thach'\]\s*\{[^}]*--day-la/);
   });
 });
