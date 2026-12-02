@@ -2,7 +2,8 @@
 import { tenNguoi } from '@/lib/ten';
 import { t, td } from '@/lib/i18n';
 import { packView, publicView, type MemoryGame } from '@mm/engine';
-import { phatVan, type GuongCap } from '@/lib/xem-van';
+import { phatVan, soNguoiXem, thaEmojiChoNguoiXem, type GuongCap } from '@/lib/xem-van';
+import { tenToi } from '@/lib/ho-so';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { clock, num } from '@/lib/format';
 import { useBoardFit } from '@/composables/useBoardFit';
@@ -48,6 +49,17 @@ const s = props.session;
  * Tắt "Máy thả emoji" ở Cài đặt thì ẩn cả thanh. Hết ván thì ẩn thanh (bảng kết quả offline không chừa chỗ cho nó).
  */
 const coChat = computed(() => botChatBat.value && Object.keys(s.bots.value).length > 0);
+/*
+ * THẢ EMOJI LẠI CHO NGƯỜI XEM (02.12.2026, chủ dự án: "bên chơi cũng cho icon chat vào"): có người xem thì luôn có thanh emoji
+ * đáy màn; ván có máy thì emoji vừa tới máy (như cũ) vừa tới người xem.
+ */
+const coNguoiXem = computed(() => soNguoiXem.value > 0);
+const thanhEmoji = computed(() => {
+  const cuaMay = s.chat.thanh;
+  const choXem = (e: string): void => thaEmojiChoNguoiXem(e, tenToi.value || t('xem.ban'));
+  if (coChat.value) return { ...cuaMay, sendEmoji: (e: string) => { cuaMay.sendEmoji(e); choXem(e); } };
+  return { spectator: { value: true }, emojiReady: { value: true }, emojiCooldown: { value: 0 }, sendEmoji: choXem, sendSay: () => {} };
+});
 onUnmounted(() => s.chat.datLai());
 /* Rời app (chuyển tab, khoá máy, nghe điện thoại) thì TỰ tạm dừng: quay lại
    không thấy đã thua vì hết giờ lúc mình không nhìn. */
@@ -137,7 +149,8 @@ function goiCap(): object {
       multiplayer: g.isMultiplayer, ...(g.config.starMisses ? { starMisses: g.config.starMisses } : {}),
       misses: s.players.value[0]?.quen ?? 0
     },
-    pl: s.players.value.map((p) => ({ ...p })),
+    // Dải người chơi CHỈ khi màn người chơi có (nhiều người / đấu máy) — ván một mình: điểm ở HUD như người chơi thấy
+    pl: g.isMultiplayer ? s.players.value.map((p) => ({ ...p })) : null,
     cur: s.current.value?.id ?? '', turnLeft: s.turnTimeLeft.value, bonusFor: s.timeBonusFor.value,
     wrong: s.wrongPair.value, swap: s.swapPair.value, vuaMo: s.vuaMo.value, rev: s.revealingAll.value,
     back: s.backStyle.value, gain: s.lastGain.value, cols: g.config.cols, rows: g.config.rows
@@ -288,7 +301,9 @@ onUnmounted(() => phatVan(null));
       <LoiNoi :o="s.chat" />
       <!-- GIỮ THANH CHAT CẢ LÚC XONG VÁN (02.12.2026, chủ dự án: "cuối màn ô chat biến mất làm bàn chơi bị giãn chiều cao,
            cứ cho ô chat còn nguyên") — như phòng online; hộp kết quả đã chừa chỗ cho thanh (ResultDialog) -->
-      <EmojiDock :o="s.chat.thanh" />
+    </template>
+    <template v-if="coChat || coNguoiXem">
+      <EmojiDock :o="thanhEmoji" />
       <div class="eb-cho" aria-hidden="true" />
     </template>
   </section>

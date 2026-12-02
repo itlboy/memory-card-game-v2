@@ -8,7 +8,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { ChevronLeft } from 'lucide-vue-next';
 import ChipXem from './ChipXem.vue';
 import { tenToi } from '@/lib/ho-so';
-import type { Card, Player, QuickEmoji } from '@mm/engine';
+import { BOARD_SIZES, type Card, type Player, type QuickEmoji } from '@mm/engine';
 import EmojiBlast from './EmojiBlast.vue';
 import BoardGrid from './BoardGrid.vue';
 import HudBar from './HudBar.vue';
@@ -29,7 +29,8 @@ import { moChucNang } from '@/lib/phan-tich';
 import { banXem, dangXem, emojiXem, goiXem, loaiXem, thaEmoji, thoiXemVan, vanHet, xemVanCua, type GoiMua, type GoiTim, type GuongCap } from '@/lib/xem-van';
 import { tenLoaiVan } from '@/lib/ten-loai-van';
 
-const props = defineProps<{ sid: string; coMoi: boolean }>();
+/** `hd`: hoạt động của ván lấy từ dòng sảnh (số thẻ, loại) — dựng sẵn bàn úp lúc chờ gói đầu. */
+const props = defineProps<{ sid: string; coMoi: boolean; hd?: Record<string, string | number | boolean> | null }>();
 const emit = defineEmits<{ thoat: []; moi: [n: { sid: string; ten: string; mat: string }] }>();
 
 xemVanCua(props.sid);
@@ -39,7 +40,22 @@ function thoat(): void { sfx.select(); emit('thoat'); }
 useBackCloser(30, () => true, thoat);
 
 const v = computed(() => banXem.value);
-const { wrap, fitStyle, xoay } = useBoardFit(() => (v.value ? { cols: v.value.cols, rows: v.value.rows } : null));
+/*
+ * CHỜ GÓI ĐẦU (02.12.2026, chủ dự án: "loading khi vào phòng xem rất xấu… hay cứ hiện sẵn bàn úp rồi loading"): dựng sẵn bàn
+ * ÚP đúng số thẻ của ván (từ dòng sảnh) + nhãn nhỏ "Đang kết nối…" trên bàn — không lớp phủ đen, không chữ đầu màn kiểu cũ.
+ */
+const cho = computed(() => !goiXem.value);
+const laTim = computed(() => props.hd?.l === 'tim' || props.hd?.l === 'timcd');
+const coBanCho = computed(() => {
+  const the = Number(props.hd?.the) || 0;
+  if (!the || laTim.value || props.hd?.l === 'mua') return null;
+  const b = BOARD_SIZES.find((x) => x.pairs * 2 === the);
+  const cols = b?.cols ?? Math.max(2, Math.round(Math.sqrt(the * 0.6)));
+  return { the, cols, rows: b?.rows ?? Math.ceil(the / cols) };
+});
+const theCho = computed<Card[]>(() => Array.from({ length: coBanCho.value?.the ?? 0 }, (_, i) => ({ index: i, pairId: -1, symbol: '' })));
+const rong = new Set<number>();
+const { wrap, fitStyle, xoay } = useBoardFit(() => (v.value ? { cols: v.value.cols, rows: v.value.rows } : coBanCho.value ? { cols: coBanCho.value.cols, rows: coBanCho.value.rows } : null));
 const cards = computed<Card[]>(() => (v.value?.cards ?? []).map((c) => ({
   index: c.index, pairId: -1, symbol: c.symbol ?? '',
   ...(c.power ? { power: c.power as Card['power'] } : {}), ...(c.blank ? { blank: true } : {})
@@ -148,7 +164,7 @@ function moi(): void {
     <template v-if="guong">
       <!-- KHUÔN Y NHƯ XEM PHÒNG ONLINE (02.12.2026, chủ dự án so ảnh: "khác quá"): HUD (quay lại · đồng hồ · ô phải) + dải
            người chơi (điểm nằm ở dải, nên HUD ở chế độ nhiều người) + bàn + thanh emoji. Không dòng "Đang xem", không nút to. -->
-      <HudBar v-bind="guong.hud" :multiplayer="!!nguoiStrip" :score-bump="scoreBump" @quit="thoat">
+      <HudBar v-bind="guong.hud" :score-bump="scoreBump" @quit="thoat">
         <template #phai>
           <span class="xv-phai">
             <button v-if="coMoi && dangXem" class="thach th-nho th-xanh xv-nut-moi" type="button" :aria-label="t('xv.moiCung', { ten: dangXem.ten })" @click="moi">{{ t('on.sanh.moiNgay') }}</button>
@@ -160,6 +176,7 @@ function moi(): void {
     </template>
     <div v-else class="xv-dau">
       <button class="btn back thach" type="button" :aria-label="t('menu.quayLai')" @click="thoat"><ChevronLeft :size="22" /></button>
+      <template v-if="!cho">
       <span v-if="dangXem" class="xv-ai" :class="{ 'vong-mau': !!dangXem.mau }" :style="dangXem.mau ? { '--m': dangXem.mau } : undefined"><MatNguoi :mat="dangXem.mat" /></span>
       <span class="xv-chu">
         <b>{{ dangXem ? t('xv.dangXem', { ten: dangXem.ten }) : t('xv.dangNoi') }}</b>
@@ -167,6 +184,7 @@ function moi(): void {
       </span>
       <button v-if="coMoi && dangXem" class="thach th-nho th-xanh xv-nut-moi" type="button" :aria-label="t('xv.moiCung', { ten: dangXem.ten })" @click="moi">{{ t('on.sanh.moiNgay') }}</button>
       <ChipXem v-if="dangXem?.ds?.length" :xem="dangXem.ds" :toi="tenToi" />
+      </template>
     </div>
 
     <!-- Tìm Thẻ: cùng các viên như HUD của người chơi (xu + lượt); đấu máy thì thêm điểm của máy -->
@@ -188,8 +206,17 @@ function moi(): void {
     </div>
 
     <div ref="wrap" class="board-wrap">
+      <!-- Chờ gói đầu: bàn úp dựng sẵn + nhãn nhỏ -->
+      <template v-if="cho && !vanHet">
+        <BanVongTim v-if="laTim" :so-the="Number(hd?.the) || 5" :hinh="[]" :hinh-dich="null" :dich="null" nhip="up" :chon="null" :cho-cham="false" />
+        <BoardGrid
+          v-else-if="coBanCho" :cards="theCho" :cols="coBanCho.cols" :xoay="xoay" :face-up="rong" :matched="rong"
+          :wrong-pair="[]" :revealing-all="false" :locked="true"
+        />
+        <p class="xv-noi" role="status"><span class="xv-lat" aria-hidden="true"><i /><i /><i /></span>{{ t('xv.dangNoi') }}</p>
+      </template>
       <BanVongTim
-        v-if="tim" :so-the="tim.soThe" :hinh="tim.hinh" :hinh-dich="tim.hinhDich" :dich="tim.dich"
+        v-else-if="tim" :so-the="tim.soThe" :hinh="tim.hinh" :hinh-dich="tim.hinhDich" :dich="tim.dich"
         :nhip="tim.nhip" :chon="tim.chon" :cho-cham="false"
       />
       <div v-else-if="mua" ref="gieng" class="xv-gieng">
@@ -213,12 +240,8 @@ function moi(): void {
     </div>
     <!-- CHỜ GÓI ĐẦU / VÁN HẾT: popup giữa màn trên lớp mờ (chủ dự án 02.12.2026: "lúc kết nối hiện background trống không như
          lỗi, hãy hiện popup lên") — không để bàn trống trơn -->
-    <div v-if="vanHet || !goiXem" class="xv-phu" role="status" aria-live="polite">
-      <div class="xv-pop khay">
-        <span v-if="!vanHet" class="xv-lat" aria-hidden="true"><i /><i /><i /></span>
-        <b>{{ vanHet ? t('xv.vanHet') : t('xv.dangNoi') }}</b>
-        <small v-if="dangXem && !vanHet">{{ t('xv.dangXem', { ten: dangXem.ten }) }}</small>
-      </div>
+    <div v-if="vanHet" class="xv-phu" role="status" aria-live="polite">
+      <div class="xv-pop khay"><b>{{ t('xv.vanHet') }}</b></div>
     </div>
 
 
@@ -249,6 +272,14 @@ function moi(): void {
   padding: max(24px, env(safe-area-inset-top, 0px)) 24px max(24px, env(safe-area-inset-bottom, 0px)); }
 .xv-pop { min-width: min(280px, 100%); padding: 20px 22px 18px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; animation: xv-pop .22s ease-out; }
 @keyframes xv-pop { from { transform: scale(.92); opacity: 0; } }
+.xv-noi {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; margin: 0;
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 12px; border-radius: 999px; white-space: nowrap;
+  background: var(--panel-solid); color: var(--fg); box-shadow: var(--elev-2, 0 6px 18px rgba(0, 0, 0, .25));
+  font-family: var(--font-display); font-weight: 900; font-size: 16px;
+}
+.xv-noi .xv-lat { height: 26px; }
+.xv-noi .xv-lat i { width: 16px; height: 22px; border-radius: 5px; }
 .xv-pop b { font-family: var(--font-display); font-weight: 900; font-size: 18px; }
 .xv-pop small { font-weight: 700; font-size: 13px; color: var(--muted); }
 /* Ba lá lật lần lượt — báo đang chờ, không phải lỗi */

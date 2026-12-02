@@ -164,8 +164,18 @@ export function moXemVan<K extends KetNoiXv>(o: {
         }
         case 'vsBo': thoiXem(k); return true;
         case 'vsEm': {
-          const chu = k.dangXem ? o.ketNoi.get(k.dangXem) : undefined;
           const e = String(m.e ?? '');
+          // NGƯỜI CHƠI thả lại cho người xem (02.12.2026, chủ dự án: "bên chơi cũng cho icon chat vào") — cùng hạn mức
+          if (k.vs && !k.dangXem) {
+            if (!QUICK_EMOJIS.includes(e)) return true;
+            const t = now();
+            const em = (k.em ?? []).filter((x) => x > t - EM_KHUNG_MS);
+            if (em.length >= EM_TOI_DA) { k.em = em; return true; }
+            em.push(t); k.em = em;
+            for (const sid of k.vs.xem) { const x = o.ketNoi.get(sid); if (x) o.gui(x, { t: 'vsEm', e, tu: k.ten, chu: true }); }
+            return true;
+          }
+          const chu = k.dangXem ? o.ketNoi.get(k.dangXem) : undefined;
           if (!chu?.vs || !chu.vs.tt || !QUICK_EMOJIS.includes(e)) return true;
           const t = now();
           const em = (k.em ?? []).filter((x) => x > t - EM_KHUNG_MS);

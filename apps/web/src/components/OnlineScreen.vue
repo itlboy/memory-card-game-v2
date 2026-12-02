@@ -321,7 +321,9 @@ const moXem = ref(false);
 const vanXem = computed(() => dsVan.value);
 const soDangChoi = computed(() => phongXem.value.length + vanXem.value.length);
 const xemVanSid = ref<string | null>(null);
-function moXemVan(sid: string): void { sfx.select(); xemVanSid.value = sid; }
+/** Hoạt động của ván lúc bấm Xem (số thẻ, loại) — XemVanSolo dựng sẵn bàn úp khi chờ gói đầu. */
+const xemVanHd = ref<Record<string, string | number | boolean> | null>(null);
+function moXemVan(sid: string): void { sfx.select(); xemVanHd.value = vanXem.value.find((x) => x.sid === sid)?.hd ?? null; xemVanSid.value = sid; }
 function moiTuXemVan(n: { sid: string; ten: string; mat: string }): void {
   xemVanSid.value = null;
   moiTuSanh({ sid: n.sid, ten: n.ten, mat: n.mat, tt: 'choi' });
@@ -1240,7 +1242,7 @@ function openCfgWizard(): void {
   <!-- XEM VÁN CHƠI MỘT MÌNH của người khác (lib/xem-van.ts) — thay chỗ sảnh -->
   <XemVanSolo
     v-if="xemVanSid && !wizard && (o.phase.value === 'idle' || o.phase.value === 'error')" :key="xemVanSid"
-    :sid="xemVanSid" :co-moi="coSanh" @thoat="xemVanSid = null" @moi="moiTuXemVan"
+    :sid="xemVanSid" :hd="xemVanHd" :co-moi="coSanh" @thoat="xemVanSid = null" @moi="moiTuXemVan"
   />
   <section v-if="!xemVanSid && !wizard && (o.phase.value === 'idle' || o.phase.value === 'error' || o.phase.value === 'connecting')" class="panel">
     <div class="head">

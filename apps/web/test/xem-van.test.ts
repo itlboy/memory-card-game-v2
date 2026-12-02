@@ -113,6 +113,19 @@ describe('máy chủ: xem ván người khác (xem-van.ts)', () => {
     expect(chu.tin.filter((m) => m.t === 'vsEm')).toHaveLength(1);
   });
 
+  it('người chơi thả emoji lại → tới mọi người xem (kèm tên, cờ chu); emoji lạ bị bỏ', async () => {
+    const chu = await may('Mia');
+    const xem = await may('Leo');
+    chu.gui({ t: 'vs', bat: true });
+    await cho();
+    xem.gui({ t: 'vsXem', sid: chu.sid });
+    await cho();
+    chu.gui({ t: 'vsEm', e: '❤️' });
+    chu.gui({ t: 'vsEm', e: 'xx' });
+    await cho();
+    expect(xem.tin.filter((m) => m.t === 'vsEm')).toEqual([{ t: 'vsEm', e: '❤️', tu: 'Mia', chu: true }]);
+  });
+
   it('chống spam emoji: tối đa 6 cái mỗi 5 giây', async () => {
     const chu = await may('Mia');
     const xem = await may('Leo');

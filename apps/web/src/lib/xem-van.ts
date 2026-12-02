@@ -146,6 +146,12 @@ export function thoiXemVan(): void {
   muonXem = null; dangXem.value = null; goiXem.value = null; emojiXem.value = []; vanHet.value = false;
 }
 export function thaEmoji(e: string): void { if (dangXem.value?.tt) gui({ t: 'vsEm', e }); }
+/** Người chơi thả emoji cho người xem — hiện bong bóng của chính mình ngay (như phòng online). */
+export function thaEmojiChoNguoiXem(e: string, tenMinh: string): void {
+  if (!dangPhat.value || soNguoiXem.value <= 0) return;
+  gui({ t: 'vsEm', e });
+  themEm(emojiDen, { e, id: ++idEm, ten: tenMinh });
+}
 
 function themEm<T extends { id: number }>(r: { value: T[] }, x: T): void {
   r.value = [...r.value.slice(-7), x];
