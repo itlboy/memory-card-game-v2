@@ -41,14 +41,40 @@ const guiMacDinh = (body: string): Promise<unknown> =>
     headers: { 'content-type': 'application/json', 'openpanel-client-id': OP_CLIENT }
   }).then((r) => { if (!r.ok) throw new Error(String(r.status)); });
 
+/*
+ * MÃ HỒ SƠ CỐ ĐỊNH THEO MÁY (02.12.2026, chủ dự án: "trên openpanel có nhiều tài khoản duplicate"). Mã người chơi đi m<máy> → k<khách>
+ * (sau ván đầu lên bảng) → u<tài khoản>; trước đây đổi mã là OpenPanel đẻ hồ sơ MỚI (2.3.0 không hỗ trợ `alias`). Nay: lần đầu chờ
+ * tối đa `CHO_MA_MS` để có mã tốt nhất, CHỐT mã đó (`mm.op.pid`) và giữ mãi trên máy; mã hiện tại gửi kèm thuộc tính `ma_nguoi`.
+ */
+const PID_KEY = 'mm.op.pid';
+const CHO_MA_MS = 3000;
+const docPid = (): string | null => { try { return localStorage.getItem(PID_KEY); } catch { return null; } };
+let pidChot: string | null = docPid();
+let doiMa = false;
+let henMa: ReturnType<typeof setTimeout> | undefined;
+const choMa: [string, ThamSo][] = [];
+function chotPid(): void {
+  if (pidChot || !cfg?.maMay) return;
+  pidChot = maNguoi ?? `m${cfg.maMay}`;
+  try { localStorage.setItem(PID_KEY, pidChot); } catch { /* bỏ qua */ }
+}
+function xongDoiMa(): void {
+  if (!doiMa) return;
+  doiMa = false;
+  clearTimeout(henMa);
+  chotPid();
+  for (const [ten, thamSo] of choMa.splice(0)) gui(ten, thamSo);
+  guiTen();
+}
 function profileId(): string | undefined {
   if (!cfg?.maMay) return undefined;           // châu Âu
-  return maNguoi ?? `m${cfg.maMay}`;
+  return pidChot ?? maNguoi ?? `m${cfg.maMay}`;
 }
 
 function gui(ten: string, thamSo: ThamSo): void {
   if (!cfg) return;
-  const properties: ThamSo = { ...cfg.chung };
+  if (doiMa) { if (choMa.length < 60) choMa.push([ten, thamSo]); return; }
+  const properties: ThamSo = { ...cfg.chung, ...(maNguoi && cfg.maMay ? { ma_nguoi: maNguoi } : {}) };
   for (const [k, v] of Object.entries(thamSo)) if (v !== undefined) properties[k] = v;
   // Tên thân thiện (lib/openpanel-ten) — tên gốc giữ ở `ma_su_kien` để đối chiếu GA
   let name = ten;
@@ -69,6 +95,8 @@ export function batOp(c: CauHinhOp): void {
   if (cfg) return;
   cfg = c;
   Object.assign(c.chung, chungCho);
+  pidChot ??= docPid();
+  if (!pidChot && c.maMay && !maNguoi) { doiMa = true; henMa = setTimeout(xongDoiMa, CHO_MA_MS); } else chotPid();
   gui('screen_view', { __path: c.duong, ...(c.nguon ? { __referrer: c.nguon } : {}) });
   for (const [ten, thamSo] of cho.splice(0)) gui(ten, thamSo);
   guiTen();
@@ -82,6 +110,7 @@ export function opSuKien(ten: string, thamSo: ThamSo = {}): void {
 /** Mã người chơi ẩn danh (cùng giá trị gửi GA làm user_id). null = bỏ. */
 export function opNguoi(ma: string | null): void {
   maNguoi = ma;
+  if (doiMa && ma) { xongDoiMa(); return; }
   guiTen();
 }
 
@@ -95,8 +124,9 @@ let tenCong: string | null = null;
 let tenDaGui = '';
 function guiTen(): void {
   const pid = profileId();
-  if (!cfg || !pid || (!tenCong && !Object.keys(hoSoThem).length)) return;
-  const payload = { profileId: pid, ...(tenCong ? { firstName: tenCong } : {}), properties: dichThuocTinh({ ...cfg.chung, ...hoSoThem }) };
+  if (!cfg || !pid || doiMa || (!tenCong && !Object.keys(hoSoThem).length)) return;
+  const payload = { profileId: pid, ...(tenCong ? { firstName: tenCong } : {}),
+    properties: dichThuocTinh({ ...cfg.chung, ...hoSoThem, ...(maNguoi ? { ma_nguoi: maNguoi } : {}) }) };
   const khoa = JSON.stringify(payload);
   if (khoa === tenDaGui) return;          // không đổi gì → không gửi
   tenDaGui = khoa;
@@ -216,6 +246,6 @@ const chungCho: ThamSo = {};
 
 /** Chỉ cho test. */
 export function _datLaiOp(): void {
-  cfg = null; maNguoi = null; cho.length = 0; opDem.goi = opDem.xong = opDem.loi = 0; tenCong = null; tenDaGui = ''; for (const k of Object.keys(hoSoThem)) delete hoSoThem[k];
+  cfg = null; maNguoi = null; cho.length = 0; opDem.goi = opDem.xong = opDem.loi = 0; tenCong = null; tenDaGui = ''; pidChot = null; doiMa = false; clearTimeout(henMa); choMa.length = 0; for (const k of Object.keys(hoSoThem)) delete hoSoThem[k];
   manGoc = buocMenu = duongCuoi = ''; soBam = 0;
 }

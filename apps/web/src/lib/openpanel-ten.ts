@@ -85,7 +85,7 @@ export function tenMan(duong: string): string | undefined {
  * ------------------------------------------------------------------------------------------------ */
 export const TEN_KHOA: Record<string, string> = {
   // chung
-  nen_tang: 'Nền tảng', ban_web: 'Bản web', ma_su_kien: 'Mã sự kiện', hang: 'Hãng máy', thiet_bi: 'Thiết bị', ma_may: 'Mã máy',
+  nen_tang: 'Nền tảng', ban_web: 'Bản web', ma_nguoi: 'Mã người chơi', ma_su_kien: 'Mã sự kiện', hang: 'Hãng máy', thiet_bi: 'Thiết bị', ma_may: 'Mã máy',
   hdh: 'Hệ điều hành', ban_hdh: 'Bản hệ điều hành',
   // hành trình
   man: 'Màn', nut: 'Mã nút', nhan: 'Chữ trên nút', giay_choi: 'Số giây đã chơi', giay_vang: 'Số giây rời đi', lan_dau: 'Lần đầu mở',

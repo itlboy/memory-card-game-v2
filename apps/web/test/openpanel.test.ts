@@ -1,11 +1,13 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { _datLaiOp, batOp, maNut, opBuocMenu, opDem, opManHinh, opHoSo, opNguoi, opSuKien, opTen } from '../src/lib/openpanel';
 
-const bat = (maMay: string | null, goi: unknown[]) =>
-  batOp({ duong: '/app/ios', maMay, chung: { nen_tang: 'ios', ban_web: 'x' }, gui: async (b) => { goi.push(JSON.parse(b)); } });
+const bat = (maMay: string | null, goi: unknown[]) => {
+  if (maMay) localStorage.setItem('mm.op.pid', `m${maMay}`);
+  return batOp({ duong: '/app/ios', maMay, chung: { nen_tang: 'ios', ban_web: 'x' }, gui: async (b) => { goi.push(JSON.parse(b)); } });
+};
 
 describe('OpenPanel', () => {
-  afterEach(() => _datLaiOp());
+  afterEach(() => { _datLaiOp(); localStorage.clear(); });
 
   it('giữ sự kiện trước khi bật, gửi screen_view mở đầu rồi gửi bù', () => {
     const goi: any[] = [];
@@ -25,7 +27,8 @@ describe('OpenPanel', () => {
     opSuKien('c');
     expect(goi[1].payload.profileId).toBe('mabc');
     expect('b' in goi[1].payload.properties).toBe(false);
-    expect(goi[2].payload.profileId).toBe('u42');
+    expect(goi[2].payload.profileId).toBe('mabc');                  // mã CHỐT theo máy, không đổi
+    expect(goi[2].payload.properties['Mã người chơi']).toBe('u42');
   });
 
   it('châu Âu (maMay null): không gửi profileId kể cả có mã người', () => {
@@ -37,6 +40,7 @@ describe('OpenPanel', () => {
   });
 
   it('lỗi mạng không ném ra, chỉ đếm', async () => {
+    localStorage.setItem('mm.op.pid', 'mm');
     batOp({ duong: '/', maMay: 'm', chung: {}, gui: () => Promise.reject(new Error('x')) });
     expect(() => opSuKien('a')).not.toThrow();
     await new Promise((r) => setTimeout(r, 0));
@@ -77,7 +81,8 @@ describe('OpenPanel', () => {
     bat('abc', goi);
     opTen('Kiên'); opTen('Kiên '); opNguoi('u7');
     const id = goi.filter((g) => g.type === 'identify');
-    expect(id.map((g) => [g.payload.profileId, g.payload.firstName])).toEqual([['mabc', 'Kiên'], ['u7', 'Kiên']]);
+    expect(id.map((g) => [g.payload.profileId, g.payload.firstName])).toEqual([['mabc', 'Kiên'], ['mabc', 'Kiên']]);
+    expect(id[1].payload.properties['Mã người chơi']).toBe('u7');
     _datLaiOp();
     const goi2: any[] = [];
     bat(null, goi2); opTen('Kiên');
@@ -105,5 +110,29 @@ describe('OpenPanel', () => {
       .toEqual({ 'Kết quả': 'Thắng', 'Bậc': 'Vàng', 'Hoàn hảo': 'Không', __path: '/x', 'Màn': 'Thử thách hôm nay', la: 'y' });
     expect(tenOp('ota_ve_url_san_trong_1', {})).toBe('Cập nhật: khôi phục trang (url san trang chủ 1)');
     expect(tenOp('ota_ap_trong', {})).toBe('Cập nhật: áp gói (trang chủ)');
+  });
+
+  it('máy mới: chờ mã người (≤ 3 giây) rồi CHỐT, đổi mã sau đó vẫn giữ hồ sơ cũ', () => {
+    vi.useFakeTimers();
+    const goi: any[] = [];
+    batOp({ duong: '/', maMay: 'xyz', chung: {}, gui: async (b) => { goi.push(JSON.parse(b)); } });
+    opSuKien('a');
+    expect(goi).toHaveLength(0);                                      // đang chờ mã
+    opNguoi('k1');
+    expect(goi.map((g) => g.payload.profileId)).toEqual(['k1', 'k1']); // screen_view + a, chốt k1
+    expect(localStorage.getItem('mm.op.pid')).toBe('k1');
+    opNguoi('u9'); opSuKien('b');
+    expect(goi.at(-1).payload.profileId).toBe('k1');
+    vi.useRealTimers();
+  });
+
+  it('máy mới không có mã người: sau 3 giây chốt mã máy', () => {
+    vi.useFakeTimers();
+    const goi: any[] = [];
+    batOp({ duong: '/', maMay: 'xyz', chung: {}, gui: async (b) => { goi.push(JSON.parse(b)); } });
+    vi.advanceTimersByTime(3000);
+    expect(goi[0].payload.profileId).toBe('mxyz');
+    expect(localStorage.getItem('mm.op.pid')).toBe('mxyz');
+    vi.useRealTimers();
   });
 });
