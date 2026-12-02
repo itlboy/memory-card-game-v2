@@ -13,7 +13,7 @@ describe('OpenPanel', () => {
     bat('abc', goi);
     expect(goi.map((g) => g.payload.name)).toEqual(['screen_view', 'Bước menu']);
     expect(goi[0].payload.properties.__path).toBe('/app/ios');
-    expect(goi[1].payload.properties).toEqual({ nen_tang: 'ios', ban_web: 'x', buoc: 'menu', ma_su_kien: 'buoc_menu' });
+    expect(goi[1].payload.properties).toEqual({ 'Nền tảng': 'iOS', 'Bản web': 'x', 'Bước': 'menu', 'Mã sự kiện': 'buoc_menu' });
     expect(goi[0].payload.properties.__title).toBe('Mở app (iOS)');
   });
 
@@ -93,8 +93,17 @@ describe('OpenPanel', () => {
     opHoSo({ tong_xu: 120 });
     const id = goi.filter((g) => g.type === 'identify');
     expect(id).toHaveLength(3);
-    expect(id[0].payload.properties).toMatchObject({ tong_xu: 100, chuoi_ngay: 3 });
+    expect(id[0].payload.properties).toMatchObject({ 'Tổng xu': 100, 'Chuỗi ngày': 3 });
     expect('rong' in id[0].payload.properties).toBe(false);
-    expect(id[2].payload).toMatchObject({ firstName: 'Kiên', properties: { tong_xu: 120, chuoi_ngay: 3 } });
+    expect('Rong' in id[0].payload.properties).toBe(false);
+    expect(id[2].payload).toMatchObject({ firstName: 'Kiên', properties: { 'Tổng xu': 120, 'Chuỗi ngày': 3 } });
+  });
+
+  it('khoá + giá trị có dấu; tên cập nhật có dấu', async () => {
+    const { dichThuocTinh, tenOp } = await import('../src/lib/openpanel-ten');
+    expect(dichThuocTinh({ ket_qua: 'thang', bac: 2, hoan_hao: false, __path: '/x', man: '/thu-thach', la: 'y' }))
+      .toEqual({ 'Kết quả': 'Thắng', 'Bậc': 'Vàng', 'Hoàn hảo': 'Không', __path: '/x', 'Màn': 'Thử thách hôm nay', la: 'y' });
+    expect(tenOp('ota_ve_url_san_trong_1', {})).toBe('Cập nhật: khôi phục trang (url san trang chủ 1)');
+    expect(tenOp('ota_ap_trong', {})).toBe('Cập nhật: áp gói (trang chủ)');
   });
 });

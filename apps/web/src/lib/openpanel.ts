@@ -10,7 +10,7 @@
  *   KHÔNG gửi profileId — máy chủ tự gộp theo băm IP+trình duyệt đổi muối mỗi ngày (tương đương không cookie).
  * - Không bao giờ làm hỏng game: mọi lỗi nuốt, chỉ đếm cho dòng chẩn đoán ở trang Debug.
  */
-import { tenMan, tenOp } from './openpanel-ten';
+import { dichThuocTinh, tenMan, tenOp } from './openpanel-ten';
 
 export const OP_API = 'https://tk.cozypi.com/api';
 export const OP_CLIENT = 'b7bb64ee-4d67-4dc0-86e8-02d929a05e32';
@@ -54,7 +54,7 @@ function gui(ten: string, thamSo: ThamSo): void {
   let name = ten;
   if (ten === 'screen_view') { const tde = tenMan(String(thamSo.__path ?? '')); if (tde) properties.__title = tde; }
   else { name = tenOp(ten, thamSo); if (name !== ten) properties.ma_su_kien = ten; }
-  guiTho(JSON.stringify({ type: 'track', payload: { name, properties, profileId: profileId() } }));
+  guiTho(JSON.stringify({ type: 'track', payload: { name, properties: dichThuocTinh(properties), profileId: profileId() } }));
 }
 function guiTho(body: string): void {
   if (!cfg) return;
@@ -96,7 +96,7 @@ let tenDaGui = '';
 function guiTen(): void {
   const pid = profileId();
   if (!cfg || !pid || (!tenCong && !Object.keys(hoSoThem).length)) return;
-  const payload = { profileId: pid, ...(tenCong ? { firstName: tenCong } : {}), properties: { ...cfg.chung, ...hoSoThem } };
+  const payload = { profileId: pid, ...(tenCong ? { firstName: tenCong } : {}), properties: dichThuocTinh({ ...cfg.chung, ...hoSoThem }) };
   const khoa = JSON.stringify(payload);
   if (khoa === tenDaGui) return;          // không đổi gì → không gửi
   tenDaGui = khoa;
