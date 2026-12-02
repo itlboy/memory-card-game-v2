@@ -1312,7 +1312,7 @@ function openCfgWizard(): void {
             :disabled="tbDangLam" :aria-pressed="dangBat" @click="bamChuong()"
           >
             <BellRing v-if="dangBat" :size="17" aria-hidden="true" /><Bell v-else :size="17" aria-hidden="true" />
-            <span>{{ t('on.sanh.baoPhongMoi') }}</span><i class="sw" :class="{ bat: dangBat }" aria-hidden="true" />
+            <span>{{ t('on.sanh.baoPhongMoi') }}</span><i class="ct-chuong" :class="{ bat: dangBat }" aria-hidden="true" />
           </button>
         </template>
 
@@ -1823,12 +1823,22 @@ function openCfgWizard(): void {
 .sanh-trong .tao-phong { width: 100%; }
 .sanh-chuong { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; padding: 10px 12px; font: 800 13px var(--font-body); text-align: start; }
 .sanh-chuong span { flex: 1; }
-.sanh-chuong .sw { flex: none; width: 36px; height: 22px; border-radius: 99px; background: var(--line); position: relative; transition: background .2s; }
-/* Núm chạy bằng `left` (KHÔNG transform): skin Kẹo (keo-thach.css `.sw`) cũng đổi `left` — cộng thêm transform là núm lòi ra
-   ngoài rãnh (chủ dự án chụp 02.12.2026 "nút báo phòng bị lỗi") */
-.sanh-chuong .sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; }
-.sanh-chuong .sw.bat { background: #3fbf4a; }
-.sanh-chuong .sw.bat::after { left: 17px; }
+/* CÔNG TẮC RIÊNG `.ct-chuong` — KHÔNG dùng tên `.sw` (02.12.2026, chủ dự án: "nút vẫn lệch, tìm nguyên nhân giải quyết triệt để"):
+   skin Kẹo có luật toàn cục `.sw` (keo-thach.css: rãnh 42×24 có viền, núm 18px chạy bằng `left`), độ đặc NGANG luật của màn này
+   → trình duyệt trộn mỗi bên một nửa (rãnh theo Kẹo, núm theo đây) = lệch. Tên riêng thì chỉ một bộ luật vẽ; kiểu y như công tắc
+   Kẹo (rãnh lõm, núm trắng nổi) để đồng bộ với các công tắc khác của app. */
+.ct-chuong {
+  flex: none; position: relative; box-sizing: border-box; width: 42px; height: 24px; border-radius: 99px;
+  border: 2px solid var(--line); background: color-mix(in srgb, var(--fg) 10%, var(--panel-solid));
+  box-shadow: inset 0 2px 4px rgba(29, 42, 90, .18); transition: background .2s, border-color .2s;
+}
+.ct-chuong::after {
+  content: ''; position: absolute; top: 1px; left: 1px; width: 18px; height: 18px; border-radius: 50%;
+  background: linear-gradient(#fff, #e4efff); box-shadow: 0 2px 0 #aebfdf, 0 3px 5px rgba(10, 20, 60, .25); transition: left .2s;
+}
+.ct-chuong.bat { background: linear-gradient(#a3ec72 -40%, #46ad22 70%); border-color: #33861a; }
+.ct-chuong.bat::after { left: 19px; }
+@media (prefers-reduced-motion: reduce) { .ct-chuong, .ct-chuong::after { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .cham-xanh { animation: none; } }
 /* Nhóm ĐANG CHƠI — vào xem (19.11.2026) */
 .xem-head { margin-top: 22px; }
@@ -2334,13 +2344,17 @@ input:focus { outline: none; border-color: var(--accent); }
 .lobby-list.ghe .ten-cot > b, .lobby-list.ghe .ten-cot button { max-width: 100%; }
 .lobby-list.ghe .ten-cot > b { font-family: var(--font-display); font-weight: 900; font-size: 15px; }
 /* chấm sẵn sàng ở GÓC avatar (thay cột riêng) */
-.lobby-list.ghe .cot-san { position: absolute; top: 38px; left: calc(50% + 14px); width: 26px; height: 26px; z-index: 1; }
+.lobby-list.ghe .cot-san { position: absolute; top: 44px; left: calc(50% + 14px); width: 26px; height: 26px; z-index: 1; }
+/* Avatar hạ xuống cho thoáng vương miện trên đỉnh; ô CỦA MÌNH không tô vàng nữa — mọi ô cùng kiểu cho cân (chủ dự án 02.12.2026:
+   "cho icon avatar xuống thấp xíu… không cần active avatar của mình, cho nó cân đối") */
+.lobby-list.ghe li { padding-top: 18px; }
+.lobby-list.ghe li.toi { background: var(--panel-soft); border-color: var(--line); }
 /* Màn THẤP (≤ 780px): ô gọn lại để hai hàng ghế vừa khung, không bị cắt (luật không-scroll) */
 @media (max-height: 780px) {
   .lobby-list.ghe { gap: 7px; }
-  .lobby-list.ghe li { min-height: 88px; padding: 9px 5px 6px; gap: 2px; }
+  .lobby-list.ghe li { min-height: 88px; padding: 14px 5px 6px; gap: 2px; }
   .lobby-list.ghe .avatar { width: 42px; height: 42px; font-size: 24px; border-radius: 13px; }
-  .lobby-list.ghe .cot-san { top: 30px; left: calc(50% + 11px); width: 22px; height: 22px; }
+  .lobby-list.ghe .cot-san { top: 35px; left: calc(50% + 11px); width: 22px; height: 22px; }
   .lobby-list.ghe .ten-cot > b, .lobby-list.ghe .ten-cot button b { font-size: 13.5px; }
   .lobby-list.ghe .chip-doi { min-height: 20px; font-size: 11px; }
   .o-ghe .cong { width: 36px; height: 36px; border-radius: 12px; }
@@ -2385,7 +2399,11 @@ input:focus { outline: none; border-color: var(--accent); }
 :root[data-skin='keo'] .nut-bat-dau.cho-nguoi {
   --b1: #f4f7fc; --b2: #dde5f2; --b3: #a9b6d2; --b4: #f4f7fc; --bc: #2d3c66; --th-chu: none;
 }
-.nut-bat-dau.sang { outline: 5px solid rgba(120, 211, 90, .35); outline-offset: 3px; }
+/* VÒNG SÁNG "đủ người — bấm đi" (02.12.2026, chủ dự án: "nút vẫn lệch"): `outline` chỉ bám KHUNG nút, còn GỜ 6px của nút thạch
+   (skin Kẹo: box-shadow `0 var(--th-d) 0`) nằm ngoài khung → đáy hở ít hơn ba cạnh kia. Vẽ vòng bằng box-shadow của chính nút:
+   dời xuống nửa gờ (3px) + nới 8px → ôm cả gờ, bốn cạnh đều. Không skin (không gờ) thì vẫn outline. */
+:root[data-skin='keo'] .nut-bat-dau.sang { --th-ngoai: 0 3px 0 8px rgba(120, 211, 90, .35), 0 10px 16px rgba(10, 20, 60, .22); }
+:root:not([data-skin='keo']) .nut-bat-dau.sang { outline: 5px solid rgba(120, 211, 90, .35); outline-offset: 3px; }
 .nut-san { --nhan-nen: linear-gradient(#ffd45c, #f5a823); --nhan-chu: #3b2a00; }
 .nut-san.nhay { animation: nut-nhay 1s ease-in-out 4; }
 @keyframes nut-nhay { 50% { outline: 6px solid rgba(245, 168, 35, .45); outline-offset: 4px; transform: scale(1.03); } }
