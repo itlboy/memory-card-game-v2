@@ -140,9 +140,27 @@ export function ngayDiaPhuong(d: Date): string { return ngayVN(d.getTime()); }
  * MỖI LƯỢT CHƠI LẠI MỘT BÀN MỚI (02.12.2026, chủ dự án: "chơi lại vẫn giữ thẻ và vị trí y nguyên à? phải thay đổi chứ, không người
  * chơi nhớ hết") — lượt 2–4 thêm số lượt vào khoá: đổi cả hình lẫn vị trí, vẫn xác định (mở lại app giữa lượt ra đúng bàn đó).
  */
-export function seedCua(ngay: string, cua: number, bac: number = BAC_CU, luot = 0): number {
+/*
+ * MỖI NGƯỜI MỘT BÀN (02.12.2026, chủ dự án duyệt tính năng xem ván người khác: "cho mỗi người khác nhau đi, chỉ luật giống
+ * thôi"). Trước đây cả thế giới cùng một bàn mỗi ngày → xem người khác chơi trước là biết sẵn vị trí thẻ. Nay thêm HẠT RIÊNG
+ * của máy (ngẫu nhiên, sinh một lần, giữ trong localStorage — không phải mã máy, không gửi đi đâu) vào khoá: luật, số thẻ, giờ,
+ * tim, thưởng vẫn y hệt mọi người; chỉ hình + vị trí là của riêng mình.
+ */
+const KHOA_HAT = 'mm.ttn.hat';
+let hatNho: string | null = null;
+export function hatRieng(): string {
+  if (hatNho) return hatNho;
+  try {
+    const c = localStorage.getItem(KHOA_HAT);
+    if (c && /^[a-z0-9]{10}$/.test(c)) return (hatNho = c);
+  } catch { /* không có localStorage */ }
+  const m = Array.from({ length: 10 }, () => '0123456789abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 36)]).join('');
+  try { localStorage.setItem(KHOA_HAT, m); } catch { /* bỏ qua */ }
+  return (hatNho = m);
+}
+export function seedCua(ngay: string, cua: number, bac: number = BAC_CU, luot = 0, hat: string = hatRieng()): number {
   let h = 0x811c9dc5;
-  for (const c of `ttn:${ngay}:${kepBac(bac)}:${cua}${luot > 0 ? `:l${luot}` : ''}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  for (const c of `ttn:${hat}:${ngay}:${kepBac(bac)}:${cua}${luot > 0 ? `:l${luot}` : ''}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
   return h >>> 0;
 }
 

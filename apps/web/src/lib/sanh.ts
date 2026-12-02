@@ -7,6 +7,7 @@ import { ngonNgu } from './i18n';
 import { hoSo, tenToi } from './ho-so';
 import { maMayHienTai } from './thong-bao';
 import { coThiDau, datCuaGui, goiYThiDau, nhanTinThiDau, quenThiDau } from './thidau';
+import { datCuaGuiXv, matNoiXv, nhanTinXv, noiLaiXv } from './xem-van';
 
 /**
  * SẢNH — MỜI NGƯỜI ĐANG ONLINE (21.11.2026, mockup duyệt https://claude.ai/artifact/GGvThzwyg8EtsVTE6p7YpU
@@ -170,6 +171,7 @@ function mo(): void {
       gui({ t: 'ai', ...danhTinhSanh() });
       guiHd();
       if (muonXemPhong) gui({ t: 'xemPhong', bat: true });   // nối lại giữa lúc đang xem danh sách: khai lại
+      noiLaiXv(m.xv === 1);   // xem ván người khác (lib/xem-van.ts): khai lại ván đang phát / ván đang xem
       return;
     }
     // Danh sách phòng server đẩy khi đổi (29.11.2026) — màn Online thôi hỏi định kỳ
@@ -177,6 +179,7 @@ function mo(): void {
     // Số online server đẩy ngay khi có người vào / ra sảnh (28.11.2026) — không chờ lần hỏi 20 giây
     if (m.t === 'so') { ghiSoOnline(m.tong); return; }
     if (nhanTinThiDau(m)) return;
+    if (nhanTinXv(m)) return;
     if (m.t === 'moi' && /^\d{6}$/.test(String(m.ma)) && !trongPhongOnline.value) {
       const han = Number(m.han) || 20_000;
       loiMoi.value = {
@@ -189,7 +192,7 @@ function mo(): void {
     }
   };
   s.onclose = () => {
-    if (ws === s) { ws = null; dangNoiSanh.value = false; phongDay.value = null; quenThiDau(); }
+    if (ws === s) { ws = null; dangNoiSanh.value = false; phongDay.value = null; quenThiDau(); matNoiXv(); }
     // Server không có sảnh (bản Cloudflare) hay mất mạng: thử lại thưa dần, tối đa 60 giây/lần
     if (nenMo()) { henNoi = setTimeout(mo, lui); lui = Math.min(60_000, lui * 2); }
   };
@@ -200,6 +203,7 @@ function dong(): void {
   dangNoiSanh.value = false;
   phongDay.value = null;
   quenThiDau();
+  matNoiXv();
   try { s?.close(1000); } catch { /* đã đóng */ }
 }
 function canBang(): void { if (nenMo()) mo(); else dong(); }
@@ -227,6 +231,7 @@ export function batDauSanh(): void {
   watch(nhanLoiMoi, () => { dong(); canBang(); });
   watch(goiYThiDau, () => { canBang(); guiGy(); });
   datCuaGui(gui);
+  datCuaGuiXv(gui);
   watch([trongPhongOnline, dangChoiOffline, choiMotMinh], () => gui({ t: 'tt', tt: ttHienTai(), mot: choiMotMinh.value }));
   // Đăng nhập / đăng xuất: danh tính trên bảng đổi theo
   watch(me, () => gui({ t: 'ai', ...danhTinhSanh() }));

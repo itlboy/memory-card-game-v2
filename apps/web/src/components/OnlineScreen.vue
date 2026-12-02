@@ -7,7 +7,7 @@ import DauPremium from './DauPremium.vue';
 import {
   BOARD_SIZES, CAMPAIGN_LEVELS, DEFAULT_ROOM_CONFIG, OPTION_KEYS, OPTION_LABELS, ROOM_LIMITS, levelSpec, optionSummary
 } from '@mm/engine';
-import { Bell, BellRing, Bot, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings2, Swords, Target, Timer, UserPlus, Users, WifiOff, X } from 'lucide-vue-next';
+import { Bell, BellRing, Bot, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings, Settings2, Swords, Target, Timer, UserPlus, Users, WifiOff, X } from 'lucide-vue-next';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useBackCloser } from '@/composables/useBackGuard';
 import { batChuong, coChuong, dangBat, tatChuong } from '@/lib/thong-bao';
@@ -15,6 +15,10 @@ import { ghiUrl, urlApp } from '@/lib/appUrl';
 import { CACH_MOI_LAI_MS, coSanh, soNguoiOnline, dsOnline, dsSanh, ghiDaThach, moiNguoi, thachCho, phongDay, xemPhong, type NguoiOnline } from '@/lib/sanh';
 import { gioVang } from '@/lib/gio-vang';
 import MoiOnline from './MoiOnline.vue';
+import XemVanSolo from './XemVanSolo.vue';
+import CaiDatOnline from './CaiDatOnline.vue';
+import { dsVan } from '@/lib/xem-van';
+import { tenLoaiVan } from '@/lib/ten-loai-van';
 import { t, td, ngonNgu } from '@/lib/i18n';
 import { tenTheme } from '@/lib/achievements';
 /** Bí danh của `t` cho chỗ đã đặt tên biến cục bộ là `t`. */
@@ -311,6 +315,20 @@ const phongXem = computed(() => o.phongCongKhai.value.filter((r) => r.dangChoi))
 const phongChoXep = computed(() => [...phongCho.value].sort((a, b) => b.nguoi - a.nguoi || b.luc - a.luc));
 /** Có phòng chờ thì nhóm "đang chơi" gom một dòng — bấm mới mở. */
 const moXem = ref(false);
+/*
+ * XEM VÁN NGƯỜI KHÁC (02.12.2026, lib/xem-van.ts): ván CHƠI MỘT MÌNH của người bật "Cho người khác xem" lên chung nhóm
+ * "Đang chơi" với phòng online (chấm đỏ + nút Xem). Bấm Xem → màn XemVanSolo thay chỗ sảnh.
+ */
+const vanXem = computed(() => dsVan.value);
+const soDangChoi = computed(() => phongXem.value.length + vanXem.value.length);
+const xemVanSid = ref<string | null>(null);
+function moXemVan(sid: string): void { sfx.select(); xemVanSid.value = sid; }
+function moiTuXemVan(n: { sid: string; ten: string; mat: string }): void {
+  xemVanSid.value = null;
+  moiTuSanh({ sid: n.sid, ten: n.ten, mat: n.mat, tt: 'choi' });
+}
+/** Bảng "Cài đặt online" (nút bánh răng ở đầu sảnh, 02.12.2026 — chủ dự án: "cài đặt trong phần online"). */
+const moCaiDat = ref(false);
 /* NHIỆM VỤ ONLINE: số xu thưởng theo số xu đang có; mở sảnh là đọc lại (qua 0h sang ngày mới) */
 const xuNv = computed(() => { void diemVuaCong.value; return thuongNv(store.totalScore()); });   // diemVuaCong: xu đổi thì tính lại
 lamMoiNv();
@@ -642,6 +660,7 @@ function requestBack(): void {
 /** Cho trang quản trị "Ai đang online" (lib/sanh `hoatDong`): đang ở sảnh online hay phòng nào, đang chờ / chơi / xem. */
 const hoatDong = computed((): Record<string, string | number | boolean> => {
   const r = o.room.value;
+  if (xemVanSid.value) return { l: 'online', o: 'xemvan' };
   if (!r || !trongPhong.value) return { l: 'online', o: 'sanh' };
   const c = BOARD_SIZES.find((b) => b.level === r.config.level);
   return {
@@ -1227,11 +1246,18 @@ function openCfgWizard(): void {
   </section>
 
   <!-- VÀO ONLINE: bước 1 chọn việc, bước 2 điền form -->
-  <section v-if="!wizard && (o.phase.value === 'idle' || o.phase.value === 'error' || o.phase.value === 'connecting')" class="panel">
+  <!-- XEM VÁN CHƠI MỘT MÌNH của người khác (lib/xem-van.ts) — thay chỗ sảnh -->
+  <XemVanSolo
+    v-if="xemVanSid && !wizard && (o.phase.value === 'idle' || o.phase.value === 'error')" :key="xemVanSid"
+    :sid="xemVanSid" :co-moi="coSanh" @thoat="xemVanSid = null" @moi="moiTuXemVan"
+  />
+  <section v-if="!xemVanSid && !wizard && (o.phase.value === 'idle' || o.phase.value === 'error' || o.phase.value === 'connecting')" class="panel">
     <div class="head">
       <button class="btn back" :aria-label="t('menu.quayLai')" type="button" @click="backEntry"><ChevronLeft :size="22" /></button>
       <h2>{{ entryStep === 'choose' ? t('menu.online') : entryStep === 'create' ? t('on.taoPhongMoi') : t('on.vaoPhong') }}</h2>
+      <button v-if="entryStep === 'choose'" class="btn nut-cd thach th-nho" type="button" :aria-label="t('xv.caiDatOnline')" @click="sfx.select(); moCaiDat = true; moChucNang('online_cai_dat')"><Settings :size="20" /></button>
     </div>
+    <CaiDatOnline v-if="moCaiDat" @dong="moCaiDat = false" />
 
     <!--
       BƯỚC 1: nút tạo phòng + DANH SÁCH PHÒNG ĐANG CHỜ.
@@ -1251,7 +1277,7 @@ function openCfgWizard(): void {
         <i class="cham-xanh" aria-hidden="true" />
         <span class="ss-chu">
           <b>{{ soNguoiOnline > 0 ? t('bxh.dangOnline', { n: soNguoiOnline }) : t('menu.online') }}</b>
-          <small>{{ phongCho.length ? t('on.sanh.phongCho', { n: phongCho.length }) : t('on.sanh.chuaCo') }}<template v-if="phongXem.length"> · {{ t('on.sanh.dangChoi', { n: phongXem.length }) }}</template></small>
+          <small>{{ phongCho.length ? t('on.sanh.phongCho', { n: phongCho.length }) : t('on.sanh.chuaCo') }}<template v-if="soDangChoi"> · {{ t('on.sanh.dangChoi', { n: soDangChoi }) }}</template></small>
         </span>
         <!-- NÚT MỜI THẬT: mở danh sách người online; chọn người rồi mới tạo phòng + gửi lời mời -->
         <button v-if="soNguoiOnline > 0 && coSanh" class="ss-moi thach th-nho th-xanh" type="button" @click="moBangMoiSanh"><UserPlus :size="16" :stroke-width="2.6" aria-hidden="true" />{{ t('on.sanh.moiNgay') }}</button>
@@ -1342,13 +1368,25 @@ function openCfgWizard(): void {
         </template>
 
         <!-- ĐANG CHƠI — VÀO XEM: chưa có phòng chờ thì hiện luôn; có phòng chờ thì gom MỘT dòng chấm đỏ, bấm mới mở -->
-        <template v-if="phongXem.length && !o.dangTaiPhong.value">
+        <template v-if="soDangChoi && !o.dangTaiPhong.value">
           <button v-if="phongCho.length && !moXem" data-phang class="gom-xem" type="button" @click="moXem = true">
-            <span class="cham-do" aria-hidden="true" />{{ t('on.sanh.nPhongChoi', { n: phongXem.length }) }}<span class="gx-mo">{{ t('on.xem') }} ›</span>
+            <span class="cham-do" aria-hidden="true" />{{ t('on.sanh.nPhongChoi', { n: soDangChoi }) }}<span class="gx-mo">{{ t('on.xem') }} ›</span>
           </button>
           <template v-else>
-            <div class="list-head xem-head"><span class="cham-do" aria-hidden="true" /><h3>{{ t('on.dangChoiXem') }}</h3><span class="count">{{ phongXem.length }}</span></div>
+            <div class="list-head xem-head"><span class="cham-do" aria-hidden="true" /><h3>{{ t('on.dangChoiXem') }}</h3><span class="count">{{ soDangChoi }}</span></div>
             <ul class="rooms">
+              <!-- Ván chơi một mình (người bật "Cho người khác xem") -->
+              <li v-for="vn in vanXem" :key="`v-${vn.sid}`">
+                <button class="room gon thach dang-choi" type="button" :disabled="!!dangVaoPhong" @click="moXemVan(vn.sid)">
+                  <span class="cham-do" aria-hidden="true" />
+                  <span class="av" :class="{ 'vong-mau': !!vn.mau }" :style="vn.mau ? { '--m': vn.mau } : undefined"><MatNguoi :mat="vn.mat" /></span>
+                  <span class="body">
+                    <span class="rname">{{ vn.ten }}</span>
+                    <span class="meta">{{ tenLoaiVan(vn.hd) }}<template v-if="vn.n"> · <Eye :size="12" class="mat-xem" aria-hidden="true" />{{ vn.n }}</template></span>
+                  </span>
+                  <span class="nut-xem">{{ t('on.xem') }}</span>
+                </button>
+              </li>
               <li v-for="r in phongXem" :key="r.code">
                 <button
                   class="room gon thach dang-choi" type="button"
@@ -2057,6 +2095,8 @@ function openCfgWizard(): void {
 
 .head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
 .head h2 { flex: 1; margin: 0; font-size: 19px; }
+.nut-cd { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 12px; }
+.mat-xem { vertical-align: -1px; margin-inline-end: 2px; }
 .back { font-size: 22px; line-height: 1; padding: 4px 12px; }
 .code {
   display: inline-flex; align-items: center; gap: 6px;

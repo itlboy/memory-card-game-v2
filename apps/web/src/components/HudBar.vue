@@ -109,6 +109,8 @@ const hangChat = computed(() => !!props.starMisses && (props.lives !== null || p
         <OptionIcon name="lives" :size="16" /><b>{{ lives > 0 ? lives : '—' }}</b>
       </span>
       </slot>
+      <!-- Viên thêm của màn (vd số người đang xem ván — NguoiXemVan.vue) -->
+      <slot name="them" />
     </div>
     <button v-if="choiLai" class="tron thach" :aria-label="t('hud.choiLai')" type="button" @click="$emit('choi-lai')"><RotateCcw :size="18" /></button>
     <button v-if="pausable" class="tron thach" :aria-label="t('hud.tamDung')" type="button" @click="$emit('pause')"><Pause :size="18" /></button>

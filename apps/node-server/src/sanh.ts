@@ -4,6 +4,7 @@ import type { Duplex } from 'node:stream';
 import { createHash, randomBytes } from 'node:crypto';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { moThiDau, tdMoi, type GhiTd, type TdNguoi, type ThiDau } from './thidau.js';
+import { moXemVan, type PhatSong, type XemVan } from './xem-van.js';
 
 /**
  * SẢNH — MỜI NGƯỜI ĐANG ONLINE VÀO PHÒNG CHỜ (21.11.2026, mockup duyệt
@@ -62,6 +63,8 @@ interface KetNoi extends NguoiSanh {
   ph: string;
   /** Đã bị kết nối mới hơn của CÙNG phiên app thay chỗ, đang chờ đóng — không lên danh sách / số đếm nữa. */
   cu?: true;
+  /** Xem ván người khác (xem-van.ts): ván mình đang phát · sid ván mình đang xem · mốc thả emoji. */
+  vs?: PhatSong; dangXem?: string; em?: number[];
 }
 /** Một dòng "Ai đang online" của trang quản trị — CHỈ API quản trị đọc. */
 export interface DongQuanTri {
@@ -152,9 +155,11 @@ export function moSanh(opts: {
   baoChoThiDau?(ten: string): void;
   /** Danh sách phòng công khai CẢ CỤM (bản `v=2`, có phòng đang chơi) — thiếu thì không đẩy danh sách phòng. */
   dsPhong?(): Promise<PublicRoom[]>;
+  /** Xem ván người khác (xem-van.ts) — false thì tắt hẳn (biến môi trường `XEM_VAN=0`). Mặc định bật. */
+  xemVan?: boolean;
 }): Sanh {
   const now = opts.now ?? Date.now;
-  const wss = new WebSocketServer({ noServer: true, maxPayload: 1024 });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 16_384 });
   const ketNoi = new Map<string, KetNoi>();
   /** `ma:sid` → mốc được mời lại. */
   const daMoi = new Map<string, number>();
@@ -214,6 +219,10 @@ export function moSanh(opts: {
   }
 
   function gui(k: KetNoi, tin: unknown): void { try { k.ws.send(JSON.stringify(tin)); } catch { /* đã đóng */ } }
+  const xv: XemVan | null = opts.xemVan === false ? null : moXemVan({
+    ketNoi, gui, hien, now,
+    guiTho: (k, tin) => { try { k.ws.send(tin); } catch { /* đã đóng */ } }
+  });
 
   /*
    * SỐ ONLINE ĐẨY NGAY (28.11.2026, chủ dự án: "con số online ở trang chủ… có vẻ hơi chậm"). Trước đây trang chủ chỉ HỎI
@@ -295,12 +304,16 @@ export function moSanh(opts: {
     ketNoi.set(sid, k);
     ws.on('pong', () => { k.song = true; });
     // td.roi TRƯỚC khi gỡ khỏi `ketNoi`: thống kê còn tra được người này
-    ws.on('close', () => { td?.roi(k); ketNoi.delete(sid); xetDayPhong(); if (k.ai) nhuongAi(k.ai, sid); baoSo(); });
+    ws.on('close', () => { td?.roi(k); xv?.roi(k); ketNoi.delete(sid); xetDayPhong(); if (k.ai) nhuongAi(k.ai, sid); baoSo(); });
     ws.on('error', () => { /* close theo sau */ });
     ws.on('message', (raw) => {
       k.song = true;
       let m: Record<string, unknown>;
+      // Gói lớn (tới 16 KB) CHỈ dành cho bàn chơi phát cho người xem; mọi tin khác vẫn giữ trần 1 KB như trước
+      const dai = (raw as Buffer).length ?? String(raw).length;
       try { m = JSON.parse(String(raw)) as Record<string, unknown>; } catch { return; }
+      if (dai > 1024 && m.t !== 'vsBan') return;
+      if (xv?.tin(k, m)) return;
       if (m.t === 'gy' && typeof m.tb === 'string' && /^[A-Za-z0-9:_-]{20,250}$/.test(m.tb)) opts.datPushThiDau?.(m.tb, m.bat !== false);
       if (td?.tin(k, m)) return;
       if (m.t === 'tt') { k.tt = docTt(m.tt); k.td.mot = m.mot === true; td?.xet(); }
@@ -319,15 +332,17 @@ export function moSanh(opts: {
         const mat = matHoSo(m.mat), mau = mauHoSo(m.mau);
         if (mat) k.mat = mat;
         if (mau) k.mau = mau;
+        xv?.doi();
       }
       else if (m.t === 'hd') {
         const hd = sachGoi(m.hd);
-        if (JSON.stringify(hd) !== JSON.stringify(k.hd)) { k.hd = hd; k.hdLuc = now(); }
+        if (JSON.stringify(hd) !== JSON.stringify(k.hd)) { k.hd = hd; k.hdLuc = now(); xv?.doi(); }
         k.tk = sachGoi(m.tk);
       }
       else if (m.t === 'xemPhong') {
         k.xemPhong = m.bat === true;
         if (k.xemPhong && phongDaBao !== null) gui(k, { t: 'phong', rooms: phongDaBao });   // có sẵn bản mới nhất: gửi ngay
+        if (k.xemPhong) xv?.guiDs(k);   // ván một mình đang phát (xem-van.ts)
         xetDayPhong(true);
       }
       else if (m.t === 'tuChoi' && k.moi && m.id === k.moi.id) {
@@ -335,7 +350,7 @@ export function moSanh(opts: {
         k.moi = null;
       } else if (m.t === 'nhan' && k.moi && m.id === k.moi.id) k.moi = null;
     });
-    gui(k, { t: 'chao', sid, han: HAN_MOI_MS, tong: soNguoi(), ...(td ? { td: 1 } : {}) });
+    gui(k, { t: 'chao', sid, han: HAN_MOI_MS, tong: soNguoi(), ...(td ? { td: 1 } : {}), ...(xv ? { xv: 1 } : {}) });
     baoSo();
     td?.xet();
   }
@@ -472,7 +487,7 @@ export function moSanh(opts: {
       for (const k of ketNoi.values()) { try { k.ws.close(1012, 'restart'); } catch { /* đã đóng */ } }
     },
     dong() {
-      clearInterval(nhipTim); clearInterval(nhipTd); clearInterval(nhipPhong2); td?.dong();
+      clearInterval(nhipTim); clearInterval(nhipTd); clearInterval(nhipPhong2); td?.dong(); xv?.dong();
       for (const k of ketNoi.values()) { try { k.ws.close(1012, 'restart'); } catch { /* đã đóng */ } }
     }
   };

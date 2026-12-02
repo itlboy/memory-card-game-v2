@@ -3,7 +3,8 @@ import { maPhongDangDo } from '@/lib/phien-online';
 import { boEmojiVeMacDinh } from '@/lib/emoji';
 import { skinVeMacDinh } from '@/lib/skin';
 import { datPingSo } from '@/lib/ping-so';
-import { MemoryGame, presetConfig, configFromOptions, isDraw, CAMPAIGN_LEVELS, LEVEL_KEYS } from '@mm/engine';
+import { MemoryGame, presetConfig, configFromOptions, isDraw, CAMPAIGN_LEVELS, LEVEL_KEYS, packView, publicView } from '@mm/engine';
+import { phatVan } from './lib/xem-van';
 import { bacSoDu, baoTaiXong, batPhanTich, doiCaiDat, moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
 import { BOARD_SIZES, BOT_SPECS, OPTION_KEYS, Rng, campaignSpec, laManChot, xoayNguoiDau } from '@mm/engine';
 import type { BoardOptions, BotLevel, GameConfig, Mode, PlayerInit } from '@mm/engine';
@@ -408,6 +409,14 @@ const session = useGameSession();
  * ván khác (bắt đầu, chơi lại, khôi phục sau F5); ván online = phòng chuyển sang đang chơi.
  */
 watch(() => session.game.value, (g, cu) => { if (g && g !== cu) bocLungVan(); });
+/*
+ * XEM VÁN NGƯỜI KHÁC (02.12.2026, lib/xem-van.ts): đang ở bàn chơi offline (một mình, đấu máy, Chiến dịch, Thử thách ngày, nhiều
+ * người cùng máy) → phát cho sảnh. Bàn CHỈ được lấy khi có người xem (xem-van tự lo), dạng gói như phòng online (packView).
+ */
+watchEffect(() => {
+  const g = screen.value === 'game' ? session.game.value : null;
+  phatVan(g ? () => packView(publicView(g, Date.now(), () => true)) : null);
+});
 watch(() => !!onlineRef.value?.dangChoi, (v) => { if (v) bocLungVan(); });
 /* Nhạc dồn dần về cuối ván: tiến độ cặp đã ghép, hoặc gấp nhất khi đồng hồ còn
    ≤ 15 giây. Làm tròn để watch không chạy mỗi khung hình theo đồng hồ. */

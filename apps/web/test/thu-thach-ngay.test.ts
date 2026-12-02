@@ -382,3 +382,16 @@ describe('luật của ngày', () => {
     expect(m.soThuThach('2026-12-31')).toBe(31);
   });
 });
+
+describe('mỗi người một bàn (02.12.2026 — xem ván người khác không lộ vị trí thẻ)', () => {
+  it('cùng ngày, cùng cửa: hạt khác → bàn khác; cùng hạt → y hệt', () => {
+    expect(seedCua('2026-12-02', 1, 3, 0, 'aaaaaaaaaa')).not.toBe(seedCua('2026-12-02', 1, 3, 0, 'bbbbbbbbbb'));
+    expect(seedCua('2026-12-02', 1, 3, 0, 'aaaaaaaaaa')).toBe(seedCua('2026-12-02', 1, 3, 0, 'aaaaaaaaaa'));
+  });
+  it('hạt riêng sinh một lần, giữ qua các lần gọi', async () => {
+    const m = await import('@/lib/thu-thach-ngay');
+    const a = m.hatRieng();
+    expect(a).toMatch(/^[a-z0-9]{10}$/);
+    expect(m.hatRieng()).toBe(a);
+  });
+});

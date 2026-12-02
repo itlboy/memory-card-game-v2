@@ -19,6 +19,7 @@ import { CalendarCheck } from 'lucide-vue-next';
 import EmojiBlast from './EmojiBlast.vue';
 import EmojiDock from './EmojiDock.vue';
 import LoiNoi from './LoiNoi.vue';
+import NguoiXemVan from './NguoiXemVan.vue';
 import { botChatBat } from '@/lib/bot-chat';
 
 const props = defineProps<{
@@ -144,7 +145,10 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
       @choi-lai="emit('choi-lai')"
       @quit="emit('quit')"
       @pause="s.pause()"
-    />
+    >
+      <!-- Có người đang xem ván (lib/xem-van.ts, 02.12.2026): viên con mắt + số, chỉ hiện khi có người xem -->
+      <template #them><NguoiXemVan /></template>
+    </HudBar>
 
     <PlayerStrip
       v-if="game.isMultiplayer"
