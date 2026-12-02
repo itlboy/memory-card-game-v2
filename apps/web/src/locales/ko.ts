@@ -1185,6 +1185,8 @@ const ko: TuDien = {
   'pm.nen.thien-ha': "은하",
   'pm.nen.anh-dao': "일본 · 벚꽃",
   'hn.canPremium': "왕관이 있는 테마는 프리미엄 전용입니다.",
+  'hn.tatCa': "모두 선택",
+  'hn.tatCaNen': "2개 이상 고르면 약 30분마다 바뀌어요",
   'cn.canPremium': "왕관이 있는 곡은 프리미엄 전용입니다.",
   'pm.vien.tang': "1개월 무료",
   'pm.vien.con': "{n}일 남음",

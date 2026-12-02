@@ -1188,6 +1188,8 @@ const id: TuDien = {
   'pm.nen.thien-ha': "Galaksi",
   'pm.nen.anh-dao': "Jepang · Bunga sakura",
   'hn.canPremium': "Tema bermahkota termasuk paket Premium.",
+  'hn.tatCa': "Pilih semua",
+  'hn.tatCaNen': "Pilih 2 atau lebih: berganti sekitar tiap 30 menit",
   'cn.canPremium': "Lagu bermahkota termasuk paket Premium.",
   'pm.vien.tang': "Gratis 1 bulan",
   'pm.vien.con': "Sisa {n} hari",

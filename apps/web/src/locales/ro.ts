@@ -1200,6 +1200,8 @@ const ro: TuDien = {
   'pm.nen.thien-ha': 'Galaxie',
   'pm.nen.anh-dao': 'Japonia · Cireși în floare',
   'hn.canPremium': 'Temele cu coroană fac parte din Premium.',
+  'hn.tatCa': "Selectează tot",
+  'hn.tatCaNen': "Alege 2 sau mai multe: se schimbă cam la 30 de minute",
   'cn.canPremium': 'Piesele cu coroană fac parte din Premium.',
   'pm.vien.tang': '1 lună gratuit',
   'pm.vien.con': (p) => `Mai sunt ${nr(p.n, 'zi', 'zile')}`,

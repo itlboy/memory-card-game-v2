@@ -1197,6 +1197,8 @@ const cs: TuDien = {
   'pm.nen.thien-ha': "Galaxie",
   'pm.nen.anh-dao': "Japonsko · Sakura",
   'hn.canPremium': "Motivy s korunkou jsou součástí Premium.",
+  'hn.tatCa': "Vybrat vše",
+  'hn.tatCaNen': "Vyber 2 a víc: střídají se zhruba každých 30 minut",
   'cn.canPremium': "Skladby s korunkou jsou součástí Premium.",
   'pm.vien.tang': "1 měsíc zdarma",
   'pm.vien.con': (p) => `${pl(p.n, 'Zbývá', 'Zbývají', 'Zbývá')} ${p.n} ${pl(p.n, 'den', 'dny', 'dní')}`,

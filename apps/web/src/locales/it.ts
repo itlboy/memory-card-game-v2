@@ -1189,6 +1189,8 @@ const it: TuDien = {
   'pm.nen.thien-ha': "Galassia",
   'pm.nen.anh-dao': "Giappone · Fiori di ciliegio",
   'hn.canPremium': "I temi con la corona fanno parte di Premium.",
+  'hn.tatCa': "Seleziona tutto",
+  'hn.tatCaNen': "Scegline 2 o più: cambiano circa ogni 30 minuti",
   'cn.canPremium': "I brani con la corona fanno parte di Premium.",
   'pm.vien.tang': "1 mese gratis",
   'pm.vien.con': "{n} giorni rimasti",

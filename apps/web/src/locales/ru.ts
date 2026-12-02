@@ -1205,6 +1205,8 @@ const ru: TuDien = {
   'pm.nen.thien-ha': "Галактика",
   'pm.nen.anh-dao': "Япония · Сакура",
   'hn.canPremium': "Темы с короной входят в Premium.",
+  'hn.tatCa': "Выбрать все",
+  'hn.tatCaNen': "Выберите 2 и больше: меняются примерно раз в 30 минут",
   'cn.canPremium': "Треки с короной входят в Premium.",
   'pm.vien.tang': "1 месяц даром",
   'pm.vien.con': "Осталось {n} дн.",

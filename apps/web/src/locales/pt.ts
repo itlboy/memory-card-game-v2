@@ -1187,6 +1187,8 @@ const pt: TuDien = {
   'pm.nen.thien-ha': "Galáxia",
   'pm.nen.anh-dao': "Japão · Flor de cerejeira",
   'hn.canPremium': "Temas com coroa fazem parte do Premium.",
+  'hn.tatCa': "Selecionar tudo",
+  'hn.tatCaNen': "Escolha 2 ou mais: trocam a cada 30 minutos aprox.",
   'cn.canPremium': "Faixas com coroa fazem parte do Premium.",
   'pm.vien.tang': "1 mês grátis",
   'pm.vien.con': "Faltam {n} dias",

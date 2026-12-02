@@ -1192,6 +1192,8 @@ const hu: TuDien = {
   'pm.nen.thien-ha': "Galaxis",
   'pm.nen.anh-dao': "Japán · Cseresznyevirág",
   'hn.canPremium': "A koronás témák a Premium részei.",
+  'hn.tatCa': "Összes kijelölése",
+  'hn.tatCaNen': "Válassz legalább 2-t: kb. 30 percenként váltakoznak",
   'cn.canPremium': "A koronás zenék a Premium részei.",
   'pm.vien.tang': "1 hónap ingyen",
   'pm.vien.con': "Még {n} nap",

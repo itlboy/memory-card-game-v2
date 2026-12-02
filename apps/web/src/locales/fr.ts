@@ -1191,6 +1191,8 @@ const fr: TuDien = {
   'pm.nen.thien-ha': "Galaxie",
   'pm.nen.anh-dao': "Japon · Cerisier en fleurs",
   'hn.canPremium': "Les thèmes avec une couronne font partie de Premium.",
+  'hn.tatCa': "Tout sélectionner",
+  'hn.tatCaNen': "2 thèmes ou plus : ils alternent toutes les 30 min environ",
   'cn.canPremium': "Les musiques avec une couronne font partie de Premium.",
   'pm.vien.tang': "1 mois offert",
   'pm.vien.con': "{n} jours restants",

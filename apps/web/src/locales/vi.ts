@@ -1199,6 +1199,8 @@ const vi = {
   'pm.nen.anh-dao': "Nhật Bản · Hoa anh đào",
   'pm.loiMua': "Không mua được. Hãy thử lại.",
   'hn.canPremium': "Chủ đề có vương miện thuộc gói Premium.",
+  'hn.tatCa': "Chọn tất cả",
+  'hn.tatCaNen': "Chọn từ 2 chủ đề: tự đổi khoảng 30 phút một lần",
   'cn.canPremium': "Bài có vương miện thuộc gói Premium.",
   'pm.vien.tang': "Tặng 1 tháng",
   'pm.vien.con': "Còn {n} ngày",

@@ -1185,6 +1185,8 @@ const ja: TuDien = {
   'pm.nen.thien-ha': "銀河",
   'pm.nen.anh-dao': "日本 · 桜",
   'hn.canPremium': "王冠付きのテーマはプレミアム限定です。",
+  'hn.tatCa': "すべて選択",
+  'hn.tatCaNen': "2つ以上選ぶと約30分ごとに切り替わります",
   'cn.canPremium': "王冠付きの曲はプレミアム限定です。",
   'pm.vien.tang': "1か月無料",
   'pm.vien.con': "残り{n}日",

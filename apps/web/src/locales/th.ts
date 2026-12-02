@@ -1186,6 +1186,8 @@ const th: TuDien = {
   'pm.nen.thien-ha': "กาแล็กซี",
   'pm.nen.anh-dao': "ญี่ปุ่น · ซากุระ",
   'hn.canPremium': "ธีมที่มีมงกุฎอยู่ในแพ็ก Premium",
+  'hn.tatCa': "เลือกทั้งหมด",
+  'hn.tatCaNen': "เลือก 2 ธีมขึ้นไป: สลับทุกประมาณ 30 นาที",
   'cn.canPremium': "เพลงที่มีมงกุฎอยู่ในแพ็ก Premium",
   'pm.vien.tang': "ฟรี 1 เดือน",
   'pm.vien.con': "เหลือ {n} วัน",

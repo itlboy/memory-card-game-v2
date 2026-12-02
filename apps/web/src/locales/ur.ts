@@ -1187,6 +1187,8 @@ const ur: TuDien = {
   'pm.nen.thien-ha': "کہکشاں",
   'pm.nen.anh-dao': "جاپان · چیری کے پھول",
   'hn.canPremium': "تاج والی تھیمز پریمیم کا حصہ ہیں۔",
+  'hn.tatCa': "سب منتخب کریں",
+  'hn.tatCaNen': "2 یا زیادہ چنیں: تقریباً ہر 30 منٹ بعد بدلیں گے",
   'cn.canPremium': "تاج والے گانے پریمیم کا حصہ ہیں۔",
   'pm.vien.tang': "1 مہینہ مفت",
   'pm.vien.con': "{n} دن باقی",

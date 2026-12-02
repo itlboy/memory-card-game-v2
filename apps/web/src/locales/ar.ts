@@ -1219,6 +1219,8 @@ const ar: TuDien = {
   'pm.nen.thien-ha': "مجرّة",
   'pm.nen.anh-dao': "اليابان · أزهار الكرز",
   'hn.canPremium': "السمات التي عليها تاج جزء من Premium.",
+  'hn.tatCa': "تحديد الكل",
+  'hn.tatCaNen': "اختر سمتين أو أكثر: تتبدّل كل 30 دقيقة تقريبًا",
   'cn.canPremium': "المقطوعات التي عليها تاج جزء من Premium.",
   'pm.vien.tang': "شهر مجاني",
   'pm.vien.con': (p) => `بقي ${yawm(p.n)}`,

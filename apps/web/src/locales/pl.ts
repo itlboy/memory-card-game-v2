@@ -1209,6 +1209,8 @@ const pl: TuDien = {
   'pm.nen.thien-ha': "Galaktyka",
   'pm.nen.anh-dao': "Japonia · Kwiat wiśni",
   'hn.canPremium': "Motywy z koroną są w Premium.",
+  'hn.tatCa': "Zaznacz wszystko",
+  'hn.tatCaNen': "Wybierz 2 lub więcej: zmiana mniej więcej co 30 minut",
   'cn.canPremium': "Utwory z koroną są w Premium.",
   'pm.vien.tang': "1 miesiąc gratis",
   'pm.vien.con': (p) => `${odm(p.n, 'Został', 'Zostały', 'Zostało')} ${p.n} ${odm(p.n, 'dzień', 'dni', 'dni')}`,

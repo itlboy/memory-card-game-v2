@@ -1186,6 +1186,8 @@ const ms: TuDien = {
   'pm.nen.thien-ha': "Galaksi",
   'pm.nen.anh-dao': "Jepun · Bunga sakura",
   'hn.canPremium': "Tema bermahkota adalah sebahagian daripada Premium.",
+  'hn.tatCa': "Pilih semua",
+  'hn.tatCaNen': "Pilih 2 atau lebih: bertukar kira-kira setiap 30 minit",
   'cn.canPremium': "Lagu bermahkota adalah sebahagian daripada Premium.",
   'pm.vien.tang': "1 bulan percuma",
   'pm.vien.con': "Tinggal {n} hari",

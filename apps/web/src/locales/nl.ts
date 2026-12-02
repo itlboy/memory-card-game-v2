@@ -1187,6 +1187,8 @@ const nl: TuDien = {
   'pm.nen.thien-ha': "Melkweg",
   'pm.nen.anh-dao': "Japan · Kersenbloesem",
   'hn.canPremium': "Thema’s met een kroon horen bij Premium.",
+  'hn.tatCa': "Alles selecteren",
+  'hn.tatCaNen': "Kies er 2 of meer: wisselt ongeveer elke 30 minuten",
   'cn.canPremium': "Nummers met een kroon horen bij Premium.",
   'pm.vien.tang': "1 maand gratis",
   'pm.vien.con': "Nog {n} dagen",

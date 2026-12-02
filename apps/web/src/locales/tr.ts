@@ -1188,6 +1188,8 @@ const tr: TuDien = {
   'pm.nen.thien-ha': "Galaksi",
   'pm.nen.anh-dao': "Japonya · Kiraz çiçeği",
   'hn.canPremium': "Taçlı temalar Premium'a dahildir.",
+  'hn.tatCa': "Tümünü seç",
+  'hn.tatCaNen': "2 veya daha fazla seç: yaklaşık 30 dakikada bir değişir",
   'cn.canPremium': "Taçlı parçalar Premium'a dahildir.",
   'pm.vien.tang': "1 ay ücretsiz",
   'pm.vien.con': "{n} gün kaldı",

@@ -1188,6 +1188,8 @@ const de: TuDien = {
   'pm.nen.thien-ha': "Galaxie",
   'pm.nen.anh-dao': "Japan · Kirschblüte",
   'hn.canPremium': "Themen mit Krone gehören zu Premium.",
+  'hn.tatCa': "Alle auswählen",
+  'hn.tatCaNen': "Ab 2 Themen: Wechsel etwa alle 30 Minuten",
   'cn.canPremium': "Titel mit Krone gehören zu Premium.",
   'pm.vien.tang': "1 Monat gratis",
   'pm.vien.con': "Noch {n} Tage",

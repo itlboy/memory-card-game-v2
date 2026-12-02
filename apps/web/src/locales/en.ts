@@ -1187,6 +1187,8 @@ const en: TuDien = {
   'pm.nen.thien-ha': "Galaxy",
   'pm.nen.anh-dao': "Japan · Cherry blossom",
   'hn.canPremium': "Themes with a crown are part of Premium.",
+  'hn.tatCa': "Select all",
+  'hn.tatCaNen': "Pick 2 or more: switches about every 30 minutes",
   'cn.canPremium': "Tracks with a crown are part of Premium.",
   'pm.vien.tang': "1 month free",
   'pm.vien.con': "{n} days left",

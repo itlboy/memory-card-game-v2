@@ -1199,6 +1199,8 @@ const he: TuDien = {
   'pm.nen.thien-ha': 'גלקסיה',
   'pm.nen.anh-dao': 'יפן · פריחת הדובדבן',
   'hn.canPremium': 'נושאים עם כתר הם חלק מ־Premium.',
+  'hn.tatCa': "בחר הכול",
+  'hn.tatCaNen': "בחרו 2 או יותר: מתחלפים בערך כל 30 דקות",
   'cn.canPremium': 'רצועות עם כתר הן חלק מ־Premium.',
   'pm.vien.tang': 'חודש חינם',
   'pm.vien.con': 'נותרו {n} ימים',

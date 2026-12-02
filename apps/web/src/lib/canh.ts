@@ -2,6 +2,7 @@ import { ref, watch } from 'vue';
 import { moChucNang } from './phan-tich';
 import { daMuaPremium } from './premium';
 import { ghiMocDoi } from './ngau-nhien';
+import { dangDebug } from './debug';
 
 /**
  * HÌNH NỀN (cảnh sau bàn chơi + trang chủ) của skin Kẹo — quyền lợi PREMIUM đang làm (25.11.2026).
@@ -62,6 +63,42 @@ function luuCanh(c: Canh): void {
   try { if (c === 'goc') localStorage.removeItem(KHOA); else localStorage.setItem(KHOA, c); } catch { /* chế độ riêng tư */ }
   ganCanh();
 }
+/*
+ * CHỌN NHIỀU (02.12.2026, chủ dự án: "cho người dùng chọn nhiều, chọn nhiều thành ngẫu nhiên trong các cái đó, nút ngẫu nhiên
+ * giờ thành chọn tất cả"): `canhChon` = các hình người chơi tích. MỘT hình = cố định; HAI trở lên = cứ ~30 phút đổi ngẫu nhiên
+ * TRONG các hình đó (`canhNgauNhien` = có từ 2 hình). Nút cũ "Ngẫu nhiên" thành "Chọn tất cả" (`datCanhNgauNhien`).
+ * Khoá `mm.canh.ds` (JSON); máy cũ chưa có khoá: đang ngẫu nhiên → tất cả, không thì đúng hình đang dùng.
+ */
+const KHOA_DS = 'mm.canh.ds';
+/** Các hình được phép bốc lúc này — cảnh quốc gia chỉ khi bật debug. */
+const coSan = (): readonly Canh[] => (dangDebug.value ? CANH_TAT_CA : CANH);
+export const canhChon = ref<Canh[]>((() => {
+  try {
+    const v = JSON.parse(localStorage.getItem(KHOA_DS) ?? 'null') as unknown;
+    if (Array.isArray(v)) { const ds = v.filter((x): x is Canh => (CANH_TAT_CA as readonly string[]).includes(x)); if (ds.length) return ds; }
+  } catch { /* hỏng thì dựng lại */ }
+  return canhNgauNhien.value ? [...CANH] : [canh.value];
+})());
+function luuDs(ds: Canh[]): void {
+  canhChon.value = ds;
+  try { localStorage.setItem(KHOA_DS, JSON.stringify(ds)); } catch { /* chế độ riêng tư */ }
+  luuNN(ds.length >= 2);
+}
+/** Đã tích hết mọi hình đang có chưa (nút "Chọn tất cả" sáng). */
+export const daChonHet = (): boolean => coSan().every((c) => canhChon.value.includes(c));
+/** Tích / bỏ tích một hình (người có Premium). Tích = hiện hình đó ngay; bỏ hình đang hiện = sang hình khác trong bộ.
+ *  Hình CUỐI CÙNG không bỏ được (phải còn một hình để hiện). */
+export function batCanh(c: Canh): void {
+  const co = canhChon.value.includes(c);
+  if (co && canhChon.value.length === 1) return;
+  const truoc = canhChon.value.length;
+  const ds = co ? canhChon.value.filter((x) => x !== c) : [...canhChon.value, c];
+  luuDs(ds);
+  if (!co) luuCanh(c);
+  else if (canh.value === c) luuCanh(ds[Math.floor(Math.random() * ds.length)]!);
+  if (truoc < 2 && ds.length >= 2) ghiMocDoi();
+  moChucNang('hinh_nen', { canh: c, bat: !co, so: ds.length });
+}
 function luuNN(bat: boolean): void {
   canhNgauNhien.value = bat;
   try { localStorage.setItem(KHOA_NN, bat ? '1' : '0'); } catch { /* chế độ riêng tư */ }   // '0' = đã tự tắt, khác với "chưa từng đụng"
@@ -69,14 +106,16 @@ function luuNN(bat: boolean): void {
 /** Đang bật ngẫu nhiên thì đổi sang một hình nền KHÁC hình đang dùng. Trả hình mới (hoặc null nếu không đổi). */
 export function doiCanhNgauNhien(): Canh | null {
   if (!canhNgauNhien.value || !daMuaPremium.value) return null;
-  const ung = CANH.filter((c) => c !== canh.value);
+  const sanCo = coSan();
+  let ung = canhChon.value.filter((c) => sanCo.includes(c) && c !== canh.value);
+  if (!ung.length) ung = CANH.filter((c) => c !== canh.value);   // bộ đã chọn hết hiệu lực (vd tắt debug) → như cũ
   const moi = ung[Math.floor(Math.random() * ung.length)]!;
   luuCanh(moi);
   return moi;
 }
 /** Bật/tắt mục "Ngẫu nhiên" ở bảng hình nền. Bật là đổi ngay một lần cho người chơi thấy. */
 export function datCanhNgauNhien(bat: boolean): void {
-  luuNN(bat);
+  luuDs(bat ? [...coSan()] : [canh.value]);
   moChucNang('hinh_nen', { canh: bat ? 'ngau-nhien' : canh.value });
   if (bat) { doiCanhNgauNhien(); ghiMocDoi(); }   // 30 phút tính từ lúc bật
 }
@@ -86,7 +125,7 @@ export function ganCanh(): void {
   else document.documentElement.dataset.canh = canh.value;
 }
 export function datCanh(c: Canh): void {
-  luuNN(false);   // chọn tay một hình = thôi ngẫu nhiên
+  luuDs([c]);   // chọn tay MỘT hình = thôi ngẫu nhiên
   luuCanh(c);
   moChucNang('hinh_nen', { canh: c });
 }
@@ -100,7 +139,7 @@ export function datCanh(c: Canh): void {
  */
 watch(daMuaPremium, (co) => {
   if (!co) { if (canh.value !== 'goc') { luuCanh('goc'); moChucNang('hinh_nen', { canh: 'goc' }); } return; }
-  luuNN(true);
+  luuDs([...CANH]);
   const ung = CANH.filter((c) => c !== 'goc' && c !== canh.value);
   if (ung.length) luuCanh(ung[Math.floor(Math.random() * ung.length)]!);
   ghiMocDoi();

@@ -1185,6 +1185,8 @@ const zh: TuDien = {
   'pm.nen.thien-ha': "银河",
   'pm.nen.anh-dao': "日本 · 樱花",
   'hn.canPremium': "带皇冠的主题属于 Premium。",
+  'hn.tatCa': "全选",
+  'hn.tatCaNen': "选 2 个以上：约每 30 分钟轮换一次",
   'cn.canPremium': "带皇冠的曲目属于 Premium。",
   'pm.vien.tang': "免费 1 个月",
   'pm.vien.con': "还剩 {n} 天",

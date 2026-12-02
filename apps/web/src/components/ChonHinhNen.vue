@@ -6,12 +6,12 @@ import { vChamNgoai } from '@/lib/cham-ngoai';
  * NGƯỜI CHƯA CÓ PREMIUM bấm hình khoá (đeo vương miện) → đóng bảng này, mở bảng Premium với đúng hình đó ở đầu bảng
  * (chủ dự án: "người dùng free bấm vào sẽ yêu cầu nâng cấp"). Có Premium thì áp ngay, bảng vẫn mở để đổi tiếp.
  */
-import { Check, Crown, Shuffle, X } from 'lucide-vue-next';
+import { Check, CheckCheck, Crown, X } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import { moChucNang } from '@/lib/phan-tich';
 import { t, td } from '@/lib/i18n';
 import { daMuaPremium, moPremium } from '@/lib/premium';
-import { CANH, CANH_TAT_CA, canh, canhNgauNhien, datCanh, datCanhNgauNhien, type Canh } from '@/lib/canh';
+import { CANH, CANH_TAT_CA, batCanh, canhChon, daChonHet, datCanhNgauNhien, type Canh } from '@/lib/canh';
 import { dangDebug } from '@/lib/debug';
 /** Hình nền theo quốc gia chỉ hiện khi bật debug (lib/canh.ts `CANH_QG`). */
 const dsCanh = computed<readonly Canh[]>(() => (dangDebug.value ? CANH_TAT_CA : CANH));
@@ -25,12 +25,13 @@ onMounted(() => { nutDong.value?.focus(); moChucNang('hinh_nen_mo'); });
 
 function chon(c: Canh): void {
   if (khoa(c)) { moChucNang('premium_nen_khoa', { canh: c }); emit('close'); moPremium('nen', c); return; }
-  if (canh.value !== c) datCanh(c);
+  batCanh(c);   // CHỌN NHIỀU (02.12.2026): bấm = tích / bỏ tích; từ 2 hình là tự đổi ngẫu nhiên trong các hình đã tích
 }
-/** Mục "Ngẫu nhiên": chưa có Premium thì cũng mời nâng cấp (chỉ một hình thì không có gì để đổi). Bấm lại là tắt. */
-function chonNgauNhien(): void {
+/** "Chọn tất cả" (thay mục "Ngẫu nhiên" cũ): tích hết; đang tích hết thì bấm lại = chỉ giữ hình đang hiện.
+ *  Chưa có Premium thì mời nâng cấp. */
+function chonTatCa(): void {
   if (!daMuaPremium.value) { moChucNang('premium_nen_khoa', { canh: 'ngau-nhien' }); emit('close'); moPremium('nen'); return; }
-  datCanhNgauNhien(!canhNgauNhien.value);
+  datCanhNgauNhien(!daChonHet());
 }
 </script>
 
@@ -42,23 +43,23 @@ function chonNgauNhien(): void {
         <button ref="nutDong" class="btn" :aria-label="t('dhd.dong')" type="button" @click="emit('close')"><X :size="20" /></button>
       </header>
       <div class="hn-lon">
-        <button v-for="c in dsCanh" :key="c" data-phang class="o lon" type="button" :aria-pressed="canh === c" @click="chon(c)">
+        <button v-for="c in dsCanh" :key="c" data-phang class="o lon" type="button" :aria-pressed="canhChon.includes(c)" @click="chon(c)">
           <span class="anh" :class="c" aria-hidden="true"><i class="l1" /><i class="l2" /><i class="l3" /></span>
           <!-- Tên KHÔNG cắt "…" (chủ dự án 02.12.2026: "tên theme bị ẩn mất"): cảnh quốc gia "Nước · Danh thắng" tách hai dòng. -->
           <span class="ten"><b>{{ tenCanh(c)[0] }}</b><small v-if="tenCanh(c)[1]">{{ tenCanh(c)[1] }}</small></span>
           <!-- Vương miện ở MỌI hình Premium, kể cả khi đã có Premium (chủ dự án 26.11.2026: "ngay cả người dùng premium — để
                họ hiểu quyền lợi của mình"); dấu ✓ đang chọn sang góc TRÁI để hai dấu không đè nhau. -->
           <span v-if="c !== 'goc'" class="vm" :aria-label="t('tp.premium')"><Crown :size="13" :stroke-width="2.8" aria-hidden="true" /></span>
-          <span v-if="canh === c && !canhNgauNhien" class="dang" aria-hidden="true"><Check :size="14" :stroke-width="3.4" /></span>
+          <span v-if="canhChon.includes(c)" class="dang" aria-hidden="true"><Check :size="14" :stroke-width="3.4" /></span>
         </button>
       </div>
-      <!-- NGẪU NHIÊN (26.11.2026): bật thì hình nền tự đổi mỗi lần mở app / về trang chủ sau một ván (lib/canh.ts).
-           Đang bật: dấu ✓ nằm ở dòng này, ô hình đang hiện chỉ còn viền vàng. -->
-      <button class="nn thach" :class="{ chon: canhNgauNhien }" type="button" :aria-pressed="canhNgauNhien" @click="chonNgauNhien">
-        <span class="nn-ic" aria-hidden="true"><Shuffle :size="20" :stroke-width="2.4" /></span>
-        <span class="nn-chu"><b>{{ t('cn.ngauNhien') }}</b><small>{{ t('cn.ngauNhienNen') }}</small></span>
+      <!-- CHỌN TẤT CẢ (02.12.2026, thay mục "Ngẫu nhiên" 26.11): tích hết các hình; từ 2 hình trở lên là tự đổi ~30 phút một lần
+           trong các hình đã tích (lib/canh.ts `canhChon`). Mỗi ô đã tích có ✓ + viền vàng. -->
+      <button class="nn thach" :class="{ chon: daChonHet() }" type="button" :aria-pressed="daChonHet()" @click="chonTatCa">
+        <span class="nn-ic" aria-hidden="true"><CheckCheck :size="20" :stroke-width="2.4" /></span>
+        <span class="nn-chu"><b>{{ t('hn.tatCa') }}</b><small>{{ t('hn.tatCaNen') }}</small></span>
         <span class="vm tinh" aria-hidden="true"><Crown :size="13" :stroke-width="2.8" /></span>
-        <span v-if="canhNgauNhien" class="dang tinh" aria-hidden="true"><Check :size="14" :stroke-width="3.4" /></span>
+        <span v-if="daChonHet()" class="dang tinh" aria-hidden="true"><Check :size="14" :stroke-width="3.4" /></span>
       </button>
       <p class="hn-chu"><Crown :size="14" :stroke-width="2.8" aria-hidden="true" />{{ t('hn.canPremium') }}</p>
     </div>

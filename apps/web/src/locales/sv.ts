@@ -1187,6 +1187,8 @@ const sv: TuDien = {
   'pm.nen.thien-ha': "Vintergatan",
   'pm.nen.anh-dao': "Japan · Körsbärsblom",
   'hn.canPremium': "Teman med krona ingår i Premium.",
+  'hn.tatCa': "Välj alla",
+  'hn.tatCaNen': "Välj 2 eller fler: byts ungefär var 30:e minut",
   'cn.canPremium': "Låtar med krona ingår i Premium.",
   'pm.vien.tang': "1 månad gratis",
   'pm.vien.con': "{n} dagar kvar",
