@@ -4,10 +4,8 @@ import { nhomLa, doiNhomLa, sacLa } from '@/lib/thu-nghiem-la';
 import { computeFit, khe } from '@/composables/useBoardFit';
 
 describe('thử nghiệm A/B kiểu lá', () => {
-  it('MẶC ĐỊNH lá cũ cho mọi máy (02.12.2026 tối, góp ý "khó phân biệt"); Debug đổi sang thạch thì gắn data-la và nới khe', () => {
+  it('test chạy trên lá cũ; đổi nhóm thì gắn data-la và nới khe', () => {
     expect(nhomLa.value).toBe('cu');
-    expect(document.documentElement.dataset.la).toBe('cu');
-    expect(readFileSync('src/lib/thu-nghiem-la.ts', 'utf8')).not.toMatch(/return 'thach';/);
     expect(khe(390, 4)).toBe(6);
     doiNhomLa();
     expect(document.documentElement.dataset.la).toBe('thach');
@@ -18,6 +16,12 @@ describe('thử nghiệm A/B kiểu lá', () => {
     doiNhomLa();
     expect(document.documentElement.dataset.la).toBe('cu');
     localStorage.removeItem('mm.tn.la2');
+  });
+  it('mặt ngửa lá thạch NỀN KEM CHUNG, không tô màu riêng từng hình (02.12.2026 tối, góp ý "khó phân biệt")', () => {
+    const css = readFileSync('src/styles/la-thach.css', 'utf8');
+    expect(css).not.toMatch(/hsl\(var\(--sac-la/);
+    expect(css).toContain('#fffdf2');
+    expect(readFileSync('src/lib/thu-nghiem-la.ts', 'utf8')).toMatch(/return 'thach';/);
   });
   it('cùng hình cùng màu, màu trong 0–359', () => {
     expect(sacLa('🍓')).toBe(sacLa('🍓'));

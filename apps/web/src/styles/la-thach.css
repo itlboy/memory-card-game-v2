@@ -22,13 +22,17 @@
 :root[data-la='thach'] .card.ban-lon { box-shadow: none; }
 :root[data-la='thach'] .card .face { border-radius: 14px; }
 
+/*
+ * MẶT NGỬA NỀN KEM CHUNG như lá cũ (02.12.2026 tối, góp ý người chơi: "hình và màu nền khó phân biệt"; chủ dự án: "giữ lá
+ * thạch chỉ đổi mặt về kem"). Bỏ màu riêng từng hình (`--sac-la`): nhiều hình ra sắc gần nhau, hình cùng tông với nền thì chìm.
+ */
 :root[data-la='thach'] .card .face.front {
-  background: radial-gradient(circle at 50% 38%, hsl(var(--sac-la, 210) 90% 93%), hsl(var(--sac-la, 210) 75% 80%) 85%);
+  background: radial-gradient(110% 80% at 50% 35%, #fffdf2, #fff1c9 90%);
   border: 0;
   box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, .5), inset 0 -10px 16px rgba(0, 0, 0, .12);
 }
 :root[data-la='thach'][data-theme='dark'] .card .face.front {
-  background: radial-gradient(circle at 50% 38%, hsl(var(--sac-la, 210) 70% 86%), hsl(var(--sac-la, 210) 55% 68%) 85%);
+  background: radial-gradient(110% 80% at 50% 35%, #ddd5bd, #c9bd9b 85%);
 }
 /* Chữ & số: nền giờ luôn sáng nên chữ đậm tối ở cả hai nền */
 :root[data-la='thach'] .card .face.front.chu { color: #1d2340; }
