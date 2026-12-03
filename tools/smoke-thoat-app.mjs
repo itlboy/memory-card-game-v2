@@ -41,13 +41,17 @@ const dong = async (c) => { c.ws.close(); await sleep(300); };
   const { playerId, token } = chao(a);
   await dong(a);
   await sleep(HOLD + 1500);
-  const r = tim(await liet(), code);
-  if (!r) chet('chủ phòng thoát app quá hạn giữ chỗ: phòng BIẾN khỏi danh sách');
-  if (r.chuPhong !== 'Kien') chet(`danh sách mất tên chủ phòng: ${r.chuPhong}`);
-  console.log('✓ thoát app quá hạn giữ chỗ: phòng vẫn trong danh sách, đúng tên chủ phòng');
+  // 03.12.2026 (chủ dự án): phòng chờ không còn người thật RỜI danh sách công khai ngay — người khác không vào phòng trống —
+  // nhưng phòng VẪN SỐNG cho người có link (luật cũ 15.10.2026 giữ phòng trên danh sách lúc chủ đi gửi link).
+  if (tim(await liet(), code)) chet('phòng chờ vắng (chủ thoát app) vẫn hiện trên danh sách công khai');
+  console.log('✓ thoát app quá hạn giữ chỗ: phòng rời danh sách công khai (vẫn sống cho link)');
 
   const a2 = await mk(code, 'Kien', token);
   await sleep(400);
+  const r = tim(await liet(), code);
+  if (!r) chet('chủ phòng quay lại mà phòng không lên lại danh sách');
+  if (r.chuPhong !== 'Kien') chet(`danh sách mất tên chủ phòng: ${r.chuPhong}`);
+  console.log('✓ chủ phòng quay lại: phòng lên lại danh sách, đúng tên chủ phòng');
   const w = chao(a2);
   if (w.playerId !== playerId) chet('quay lại thành NGƯỜI LẠ (id mới) trong phòng của chính mình');
   if (w.room.hostId !== playerId) chet('quay lại mà mất quyền chủ phòng');
