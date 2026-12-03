@@ -81,10 +81,19 @@ describe('chế độ debug trong menu Cài đặt', () => {
   it('bảng đo fps là công tắc riêng; "Tắt hết" tắt mọi công tắc thử, nút đỏ tắt debug', async () => {
     datPingSo(true);
     const w = mount(DebugMenu, { props: { doNhip: false } });
+    // MENU CON (03.12.2026): công tắc nằm trong trang con "Hiệu năng" — trang chính chỉ có các dòng nhóm
+    expect(w.findAll('.dbg-cong').some((b) => /fps/i.test(b.text()))).toBe(false);
+    const nhom = w.findAll('.dbg-dau');
+    await nhom[3]!.trigger('click');
+    expect(w.findAll('.dbg-dau')).toHaveLength(1);
+    expect(w.find('.dbg-tat').exists()).toBe(false);
     const fps = w.findAll('.dbg-cong').find((b) => /fps/i.test(b.text()))!;
     expect(fps.attributes('aria-checked')).toBe('false');
     await fps.trigger('click');
     expect(w.emitted('update:doNhip')).toEqual([[true]]);
+    // bấm dòng tiêu đề (‹) là về trang Debug chính
+    await w.find('.dbg-dau').trigger('click');
+    expect(w.findAll('.dbg-dau')).toHaveLength(5);
     await w.find('.dbg-tat-het').trigger('click');
     expect(pingSo.value).toBe(false);
     expect(w.emitted('update:doNhip')!.at(-1)).toEqual([false]);

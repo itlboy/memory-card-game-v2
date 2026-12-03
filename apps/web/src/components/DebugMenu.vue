@@ -4,7 +4,7 @@ import { MOC_BAC_TRI_NHO, bacTriNho } from '@mm/engine';
 import { datDiemGia, diemGia } from '@/lib/tri-nho';
 import { lat3dBat } from '@/lib/lat-3d-bat';
 import { nhomLa, doiNhomLa } from '@/lib/thu-nghiem-la';
-import { Brain, ChevronRight, CloudRain, Crown, FlaskConical, Gauge, Info, Palette, Power, RefreshCw, RotateCcw, Sparkles, Star, X } from 'lucide-vue-next';
+import { Brain, ChevronLeft, ChevronRight, CloudRain, Crown, FlaskConical, Gauge, Info, Palette, Power, RefreshCw, RotateCcw, Sparkles, Star, X } from 'lucide-vue-next';
 /**
  * CÔNG CỤ CHẾ ĐỘ DEBUG — nội dung trang Debug (DebugDialog). Bật debug: chạm 7 lần vào chữ "Cài đặt" trong menu (TopBar),
  * hoặc 7 lần vào dòng phiên bản trong Luật chơi, hoặc `?debug=1`.
@@ -100,6 +100,8 @@ const tomGiaoDien = computed(() => [lat3dBat.value ? t('dbg.lat3dBat') : '', boE
 const tomDo = computed(() => [props.doNhip ? t('dbg.nhip') : '', pingSo.value ? t('dbg.ping') : ''].filter(Boolean).join(' · ') || t('dbg.tat'));
 
 /** Nút "Hộp đánh giá": báo lại một dòng — app không biết hộp có thật sự hiện hay không. */
+/** Menu con đang mở (null = trang Debug chính). */
+const trang = ref<'giaLap' | 'fx' | 'gd' | 'do' | 'ct' | null>(null);
 const hopTB = ref('');
 async function thuHop(): Promise<void> {
   hopTB.value = (await thuHopDanhGia()) === 'da-goi' ? t('dbg.hopDaGoi') : t('dbg.hopKhongCo');
@@ -121,6 +123,7 @@ function veMacDinh(): void {
 <template>
   <div class="dbg" role="group" :aria-label="t('tb.debug')">
     <!-- 1. PHIÊN BẢN + CẬP NHẬT NÓNG -->
+    <template v-if="!trang">
     <div class="dbg-ota" :class="trangThaiOta.buoc" role="status">
       <i aria-hidden="true" />
       <span class="dbg-ota-chu">
@@ -159,11 +162,13 @@ function veMacDinh(): void {
       <button class="thach th-nho th-xanh" type="button" @click="emit('lai-thu-thach')"><RotateCcw :size="18" :stroke-width="2.4" aria-hidden="true" /><span>{{ t('dbg.laiThuThach') }}</span></button>
     </div>
     <p v-if="hopTB" class="dbg-tb" role="status">{{ hopTB }}</p>
+    </template>
 
-    <!-- 4. MỤC GẬP THEO VIỆC -->
-    <details class="dbg-nhom" name="dbg">
-      <summary><span class="vong hong" aria-hidden="true"><FlaskConical :size="15" :stroke-width="2.4" /></span><span class="ten"><b>{{ t('dbg.nhomGiaLap') }}</b><small>{{ tomGiaLap }}</small></span><ChevronRight class="mui" :size="18" :stroke-width="2.8" aria-hidden="true" /></summary>
-      <div class="dbg-than">
+    <!-- 4. MENU CON (03.12.2026, chủ dự án: "bấm vào là vào menu con chứ ko phải mở ra như hiện tại"): bấm một nhóm là
+         cả trang chỉ còn nhóm đó, dòng tiêu đề thành nút quay lại (‹). Trước đây là <details> mở xổ tại chỗ. -->
+    <section v-if="!trang || trang === 'giaLap'" class="dbg-nhom" :class="{ mo: trang === 'giaLap' }">
+      <button data-phang class="dbg-dau" type="button" :aria-expanded="trang === 'giaLap'" @click="trang = trang === 'giaLap' ? null : 'giaLap'"><span class="vong hong" aria-hidden="true"><FlaskConical :size="15" :stroke-width="2.4" /></span><span class="ten"><b>{{ t('dbg.nhomGiaLap') }}</b><small>{{ tomGiaLap }}</small></span><component :is="trang === 'giaLap' ? ChevronLeft : ChevronRight" class="mui" :size="18" :stroke-width="2.8" aria-hidden="true" /></button>
+      <div v-if="trang === 'giaLap'" class="dbg-than">
         <button data-phang class="dbg-cong" type="button" role="menuitemcheckbox" :aria-checked="daMuaPremium" @click="datPremiumThu(!daMuaPremium)">
           <span>{{ t('lc.premiumThu') }}</span><i class="sw" :class="{ bat: daMuaPremium }" aria-hidden="true" />
         </button>
@@ -177,11 +182,11 @@ function veMacDinh(): void {
           <button class="thach th-nho" type="button" :disabled="diemGia === null" @click="datDiemGia(null)">{{ t('dbg.dungDiemThat') }}</button>
         </div>
       </div>
-    </details>
+    </section>
 
-    <details class="dbg-nhom" name="dbg">
-      <summary><span class="vong ngoc" aria-hidden="true"><Sparkles :size="15" :stroke-width="2.4" /></span><span class="ten"><b>{{ t('dbg.nhomFx') }}</b><small>{{ t('dbg.fxTom', { n: soCanh }) }}</small></span><ChevronRight class="mui" :size="18" :stroke-width="2.8" aria-hidden="true" /></summary>
-      <div class="dbg-than">
+    <section v-if="!trang || trang === 'fx'" class="dbg-nhom" :class="{ mo: trang === 'fx' }">
+      <button data-phang class="dbg-dau" type="button" :aria-expanded="trang === 'fx'" @click="trang = trang === 'fx' ? null : 'fx'"><span class="vong ngoc" aria-hidden="true"><Sparkles :size="15" :stroke-width="2.4" /></span><span class="ten"><b>{{ t('dbg.nhomFx') }}</b><small>{{ t('dbg.fxTom', { n: soCanh }) }}</small></span><component :is="trang === 'fx' ? ChevronLeft : ChevronRight" class="mui" :size="18" :stroke-width="2.8" aria-hidden="true" /></button>
+      <div v-if="trang === 'fx'" class="dbg-than">
         <div v-for="h in HANG_FX" :key="h.loai" class="dbg-hang">
           <span class="dbg-hang-nhan" :class="h.loai">{{ h.nhan }}</span>
           <div class="dbg-hang-nut">
@@ -189,11 +194,11 @@ function veMacDinh(): void {
           </div>
         </div>
       </div>
-    </details>
+    </section>
 
-    <details class="dbg-nhom" name="dbg">
-      <summary><span class="vong tim" aria-hidden="true"><Palette :size="15" :stroke-width="2.4" /></span><span class="ten"><b>{{ t('dbg.nhomGd') }}</b><small>{{ tomGiaoDien }}</small></span><ChevronRight class="mui" :size="18" :stroke-width="2.8" aria-hidden="true" /></summary>
-      <div class="dbg-than">
+    <section v-if="!trang || trang === 'gd'" class="dbg-nhom" :class="{ mo: trang === 'gd' }">
+      <button data-phang class="dbg-dau" type="button" :aria-expanded="trang === 'gd'" @click="trang = trang === 'gd' ? null : 'gd'"><span class="vong tim" aria-hidden="true"><Palette :size="15" :stroke-width="2.4" /></span><span class="ten"><b>{{ t('dbg.nhomGd') }}</b><small>{{ tomGiaoDien }}</small></span><component :is="trang === 'gd' ? ChevronLeft : ChevronRight" class="mui" :size="18" :stroke-width="2.8" aria-hidden="true" /></button>
+      <div v-if="trang === 'gd'" class="dbg-than">
         <!-- LẬT 3D (THỬ, 30.11.2026): lá đang lật vẽ bằng three.js (lib/lat-3d) — chỉ trong debug -->
         <button data-phang class="dbg-cong" type="button" role="menuitemcheckbox" :aria-checked="lat3dBat" @click="lat3dBat = !lat3dBat">
           <span>{{ t('dbg.lat3d') }}</span><i class="sw" :class="{ bat: lat3dBat }" aria-hidden="true" />
@@ -216,11 +221,11 @@ function veMacDinh(): void {
           <button v-for="c in CANH" :key="c" class="thach th-nho th-chon" type="button" :aria-pressed="canh === c" @click="datCanh(c)">{{ td(`pm.nen.${c}`) }}</button>
         </div>
       </div>
-    </details>
+    </section>
 
-    <details class="dbg-nhom" name="dbg">
-      <summary><span class="vong cam" aria-hidden="true"><Gauge :size="15" :stroke-width="2.4" /></span><span class="ten"><b>{{ t('dbg.nhomHieuNang') }}</b><small>{{ tomDo }}</small></span><ChevronRight class="mui" :size="18" :stroke-width="2.8" aria-hidden="true" /></summary>
-      <div class="dbg-than">
+    <section v-if="!trang || trang === 'do'" class="dbg-nhom" :class="{ mo: trang === 'do' }">
+      <button data-phang class="dbg-dau" type="button" :aria-expanded="trang === 'do'" @click="trang = trang === 'do' ? null : 'do'"><span class="vong cam" aria-hidden="true"><Gauge :size="15" :stroke-width="2.4" /></span><span class="ten"><b>{{ t('dbg.nhomHieuNang') }}</b><small>{{ tomDo }}</small></span><component :is="trang === 'do' ? ChevronLeft : ChevronRight" class="mui" :size="18" :stroke-width="2.8" aria-hidden="true" /></button>
+      <div v-if="trang === 'do'" class="dbg-than">
         <button data-phang class="dbg-cong" type="button" role="menuitemcheckbox" :aria-checked="props.doNhip" @click="emit('update:doNhip', !props.doNhip)">
           <span>{{ t('lc.doNhip') }}</span><i class="sw" :class="{ bat: props.doNhip }" aria-hidden="true" />
         </button>
@@ -228,11 +233,11 @@ function veMacDinh(): void {
           <span>{{ t('lc.pingSo') }}</span><i class="sw" :class="{ bat: pingSo }" aria-hidden="true" />
         </button>
       </div>
-    </details>
+    </section>
 
-    <details class="dbg-nhom" name="dbg">
-      <summary><span class="vong troi" aria-hidden="true"><Info :size="15" :stroke-width="2.4" /></span><span class="ten"><b>{{ t('dbg.chiTiet') }}</b><small>{{ builtAt }} ({{ ago }})</small></span><ChevronRight class="mui" :size="18" :stroke-width="2.8" aria-hidden="true" /></summary>
-      <div class="dbg-than">
+    <section v-if="!trang || trang === 'ct'" class="dbg-nhom" :class="{ mo: trang === 'ct' }">
+      <button data-phang class="dbg-dau" type="button" :aria-expanded="trang === 'ct'" @click="trang = trang === 'ct' ? null : 'ct'"><span class="vong troi" aria-hidden="true"><Info :size="15" :stroke-width="2.4" /></span><span class="ten"><b>{{ t('dbg.chiTiet') }}</b><small>{{ builtAt }} ({{ ago }})</small></span><component :is="trang === 'ct' ? ChevronLeft : ChevronRight" class="mui" :size="18" :stroke-width="2.8" aria-hidden="true" /></button>
+      <div v-if="trang === 'ct'" class="dbg-than">
         <p class="dbg-ban">
           <b>v{{ version }}</b> · {{ builtAt }} <span>({{ ago }})</span>
           <template v-if="native"><br>{{ t('lc.banApp', { ban: native }) }}</template>
@@ -243,11 +248,13 @@ function veMacDinh(): void {
           <br><span class="ota">{{ chanDoanGa() }}</span>
         </p>
       </div>
-    </details>
+    </section>
 
     <!-- 5. TẮT DEBUG -->
+    <template v-if="!trang">
     <button class="thach th-nho th-do dbg-tat" type="button" @click="emit('tat')"><Power :size="16" :stroke-width="2.6" aria-hidden="true" />{{ t('dbg.tatDebug') }}</button>
     <p class="dbg-ghi">{{ t('dbg.tatDebugGhi') }}</p>
+    </template>
   </div>
 </template>
 
@@ -289,8 +296,11 @@ function veMacDinh(): void {
 
 /* 4. mục gập */
 .dbg-nhom { border-radius: 14px; background: var(--panel-soft); border: 1px solid var(--line); overflow: hidden; }
-.dbg-nhom > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; cursor: pointer; }
-.dbg-nhom > summary::-webkit-details-marker { display: none; }
+.dbg-nhom > .dbg-dau { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: start; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; cursor: pointer; }
+.dbg-nhom.mo { border: 0; background: none; }
+.dbg-nhom.mo > .dbg-dau { padding-inline: 2px; }
+.dbg-nhom.mo > .dbg-dau .mui { order: -1; }
+.dbg-nhom.mo > .dbg-than { padding-inline: 0; }
 .vong { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; }
 .vong.hong { background: color-mix(in srgb, #f7577f 18%, transparent); color: #cf3560; }
 .vong.ngoc { background: color-mix(in srgb, #1aa697 18%, transparent); color: #0f7a6e; }
@@ -301,7 +311,6 @@ function veMacDinh(): void {
 .dbg-nhom .ten b { font-size: 14px; font-weight: 800; }
 .dbg-nhom .ten small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 700; color: var(--muted); }
 .dbg-nhom .mui { flex: none; color: var(--muted); transition: transform .15s; }
-.dbg-nhom[open] .mui { transform: rotate(90deg); }
 .dbg-than { display: flex; flex-direction: column; gap: 6px; padding: 0 12px 12px; }
 
 .dbg-cong {
@@ -353,5 +362,4 @@ function veMacDinh(): void {
 [dir='rtl'] .dbg .sw::after { left: auto; right: 3px; }
 [dir='rtl'] .dbg .sw.bat::after { left: auto; right: 19px; }
 [dir='rtl'] .dbg .dbg-nhom .mui { transform: scaleX(-1); }
-[dir='rtl'] .dbg .dbg-nhom[open] .mui { transform: rotate(90deg); }
 </style>
