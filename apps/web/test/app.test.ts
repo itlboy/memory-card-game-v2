@@ -25,6 +25,9 @@ async function flush(times = 4): Promise<void> {
   // Màn tách file (App.vue `defineAsyncComponent`, 29.11.2026): chờ file nạp xong rồi cho Vue vẽ
   await vi.dynamicImportSettled();
   for (let i = 0; i < 2; i++) { await nextTick(); await Promise.resolve(); }
+  // Tấm "Trước khi vào màn" (02.12.2026, components/TruocVan.vue): bấm Bắt đầu như người chơi thật
+  const tv = wrapper?.find('.tv-nut .chinh');
+  if (tv?.exists()) { await tv.trigger('click'); for (let i = 0; i < times; i++) { await nextTick(); await Promise.resolve(); } }
 }
 
 let wrapper: VueWrapper;
@@ -369,14 +372,14 @@ describe('màn online (điều hướng, không cần server)', () => {
     await click('Chơi online');
     // Bước 1: nút tạo phòng + danh sách phòng công khai, chưa hiện form
     expect(wrapper.text()).toContain('Tạo phòng');
-    expect(wrapper.text()).toContain('Phòng đang chờ');
+    expect(wrapper.text()).toContain('Nhập mã 6 số');
     expect(wrapper.text()).toContain('Nhập mã 6 số');
     expect(wrapper.text()).not.toContain('Tên của bạn');
     await click('Tạo phòng');
     expect(wrapper.text()).toContain('Tên của bạn');
     await wrapper.find('[aria-label="Quay lại"]').trigger('click');
     await flush();
-    expect(wrapper.text()).toContain('Phòng đang chờ');   // quay lại bước chọn
+    expect(wrapper.text()).toContain('Nhập mã 6 số');   // quay lại bước chọn
     // Quay lại — trước đây multi-root trong <Transition> làm trắng trang
     await wrapper.find('[aria-label="Quay lại"]').trigger('click');
     await flush();
@@ -417,7 +420,7 @@ describe('màn online (điều hướng, không cần server)', () => {
     // Vào lại: phải là bước chọn việc, KHÔNG phải màn "được mời" của phòng cũ
     await click('Chơi online');
     expect(wrapper.text()).not.toContain('Bạn được mời vào phòng');
-    expect(wrapper.text()).toContain('Phòng đang chờ');
+    expect(wrapper.text()).toContain('Nhập mã 6 số');
     await click('Nhập mã 6 số');
     expect(wrapper.text()).toContain('Mã phòng');   // có chỗ nhập mã mới
     history.replaceState(null, '', '/');
@@ -425,7 +428,7 @@ describe('màn online (điều hướng, không cần server)', () => {
 });
 
 describe('bản đồ cấp của Chiến dịch', () => {
-  it('đủ 75 màn chia 5 chặng (chặng 5 Huyền thoại), cấp 1 là 4 thẻ và cấp cuối 88 thẻ', async () => {
+  it('đủ 90 màn chia 6 chặng (chặng 5 Huyền thoại, chặng 6 Thần thoại), cấp 1 là 4 thẻ và cấp cuối 88 thẻ', async () => {
     wrapper = mount(App);
     await flush();
     await click('Chiến dịch');
@@ -434,18 +437,21 @@ describe('bản đồ cấp của Chiến dịch', () => {
     expect(nodes[0]!.text()).toContain('4 thẻ');
     expect(nodes.at(-1)!.text()).toContain('88 thẻ');
     // Năm chặng, mỗi chặng một thẻ có tên riêng; chặng 5 khung vàng riêng
-    expect(wrapper.findAll('.chapter')).toHaveLength(5);
+    expect(wrapper.findAll('.chapter')).toHaveLength(6);
     expect(wrapper.text()).toContain('Chặng 1 · Nhập môn');
     expect(wrapper.text()).toContain('Chặng 4 · Bậc thầy');
     expect(wrapper.text()).toContain('Chặng 5 · Huyền thoại');
     expect(wrapper.findAll('.chapter.huyen-thoai')).toHaveLength(1);
+    expect(wrapper.text()).toContain('Chặng 6 · Thần thoại');
+    expect(wrapper.findAll('.chapter.than-thoai')).toHaveLength(1);
+    expect(nodes[76]!.find('.luat.ba .them').text()).toBe('+1');   // màn 77: 3 luật → 2 icon + "+1"
     // Chặng ghi khoảng số thẻ, và nói rõ mỗi màn trong chặng có luật riêng
     expect(wrapper.text()).toContain('4 – 20 thẻ');
     expect(wrapper.text()).toContain('mỗi màn một luật mới');
     // Mỗi màn một luật (27.10.2026): 12 vương miện màn trùm + chú giải luật
     // Màn trùm: một cái mỗi cỡ bàn từ 12 thẻ (bàn 4–6 thẻ không có), bàn 88 thẻ hai cái
-    // + 4 màn chốt của Huyền thoại (63 · 67 · 71 · 75)
-    expect(wrapper.findAll('.node.trum')).toHaveLength(15);
+    // + 4 màn chốt của Huyền thoại (63 · 67 · 71 · 75) + 3 của Thần thoại (80 · 85 · 90)
+    expect(wrapper.findAll('.node.trum')).toHaveLength(18);
     expect(wrapper.find('.chu-giai').text()).toContain('Trùm');
     expect(nodes[2]!.find('.luat').exists()).toBe(true);   // màn 3 = 6 thẻ, nhanh
     expect(nodes[0]!.find('.luat').exists()).toBe(false);  // màn 1 = trơn

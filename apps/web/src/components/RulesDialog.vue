@@ -11,6 +11,7 @@ import { t } from '@/lib/i18n';
 import { banNative } from '@/lib/ota';
 import OptionIcon from './OptionIcon.vue';
 import type { IconName } from './OptionIcon.vue';
+import DauDebug from './DauDebug.vue';
 
 const props = defineProps<{ debug: boolean }>();
 const emit = defineEmits<{ close: []; 'update:debug': [boolean] }>();
@@ -172,10 +173,10 @@ const POWERS = computed((): readonly { icon: IconName; name: string; text: strin
            tính năng chơi. CHỈ HIỆN khi debug đang bật (để tắt) — bật thì chạm 7 lần
            vào dòng phiên bản phía trên (`chamPhienBan`). -->
       <button
-        v-if="props.debug" data-phang class="nut-do" type="button"
+        v-if="props.debug" data-phang class="nut-do co-dau-debug" type="button"
         :aria-pressed="props.debug ? 'true' : 'false'"
         @click="emit('update:debug', !props.debug)"
-      >{{ props.debug ? t('lc.debugBat') : t('lc.debugTat') }}</button>
+      >{{ props.debug ? t('lc.debugBat') : t('lc.debugTat') }}<DauDebug /></button>
       <!--
         GHI CÔNG CC-BY 4.0 — giấy phép BẮT BUỘC ghi công nên không xoá hẳn được.
         Chủ dự án yêu cầu bỏ khỏi màn thường (11.10.2026: "đừng hiển thị nhiều

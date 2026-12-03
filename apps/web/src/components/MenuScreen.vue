@@ -16,7 +16,7 @@ const tr = t;
  */
 // dichGoiYTuyChon: lib/goi-y-tuy-chon.ts (dùng chung với OnlineScreen)
 import { BOARD_SIZES, BOT_SPECS, CAMPAIGN_LEVELS, LEVEL_KEYS, OPTION_KEYS, OPTION_LABELS, campaignSpec, levelSpec, optionSummary } from '@mm/engine';
-import { Bot, CalendarCheck, ChartColumn, Check, ChevronLeft, Crown, Flame, Globe, Map, Play, Target, Timer, Users, X } from 'lucide-vue-next';
+import { Bot, CalendarCheck, ChartColumn, Check, ChevronLeft, Crown, Flame, Gift, Globe, Map, Play, Target, Timer, Users, X } from 'lucide-vue-next';
 import { dangDebug } from '@/lib/debug';
 /** Tìm Thẻ hiện trong luồng chơi khi đã mở cho mọi người, hoặc với người đang bật DEBUG (chủ dự án 26.11.2026:
  *  "chỉ có debuger mới chơi được", "ghép vào trong màn chơi luôn" — không chơi riêng ở trang Debug). */
@@ -31,7 +31,9 @@ import { moChucNang, suKien } from '@/lib/phan-tich';
 import type { BoardOptions, BotLevel, Mode, OptLevel, OptionKey } from '@mm/engine';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { bayGio } from '@/lib/gio-may-chu';
-import { dinhDangCho } from '@/lib/thu-thach-ngay';
+import { dinhDangCho, type LuatNgay } from '@/lib/thu-thach-ngay';
+import IconLuat from './IconLuat.vue';
+import DongXu from './DongXu.vue';
 import MatBot from './MatBot.vue';
 import ChonMucMay from './ChonMucMay.vue';
 import Sao3D from './Sao3D.vue';
@@ -45,7 +47,7 @@ import { skin } from '@/lib/skin';
 const coKhungApp = typeof document !== 'undefined' && !!document.getElementById('app');
 import type { CardTheme } from '@/lib/themes';
 import { store } from '@/lib/storage';
-import { clock } from '@/lib/format';
+import { clock, num } from '@/lib/format';
 import { chiSoHomNay, hienTriNho, phienTriNho, tienDoCoDiem, vanConThieu } from '@/lib/tri-nho';
 import LevelMap from './LevelMap.vue';
 import LevelMapTim from './LevelMapTim.vue';
@@ -61,7 +63,6 @@ import { TIM_THE_MO, docChon, docKieu, luuChon, luuKieu, type KieuChoi, type Tim
 import ChonTimThe from './ChonTimThe.vue';
 import { nhanSoPhong, soPhongXem, useSoPhongCho } from '@/lib/so-phong-cho';
 import { soNguoiOnline } from '@/lib/sanh';
-import { ICON_LUAT, moTaLuat, tenLuatMan } from '@/lib/luat-man';
 
 const props = defineProps<{
   themes: CardTheme[];
@@ -88,8 +89,10 @@ const props = defineProps<{
   goiY?: { id: string; name: string } | null;
   chuoiNgay?: number;
   manChienDich?: number;
-  /** Ô THỬ THÁCH HÀNG NGÀY (chỉ debug — App chỉ truyền khi debug bật): cửa đang mở, số cửa, số cửa đã qua, tình trạng. */
-  thuThach?: { cua: number; soCua: number; qua: number; loai: 'choi' | 'cho' | 'xong' | 'het'; nhan: boolean; bac: number; heSo: number; moi: boolean; moLuc: number | null; xu: number } | null;
+  /** Ô THỬ THÁCH HÀNG NGÀY (mở cho mọi người 1.11.28): cửa đang mở, số cửa, số cửa đã qua, tình trạng. */
+  thuThach?: { cua: number; soCua: number; qua: number; loai: 'choi' | 'cho' | 'xong' | 'het'; nhan: boolean; bac: number; heSo: number; moi: boolean; moLuc: number | null; xu: number; luat: LuatNgay; chuoi: number; duKien?: number } | null;
+  /** Có tấm khác đang phủ trang chủ (màn Thử thách) — ẩn bong bóng chỉ nút Premium (03.12.2026). */
+  che?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -109,7 +112,7 @@ const emit = defineEmits<{
   'chinh-phuc': [string];
   /** Mở Sổ trí nhớ (thử nghiệm — viên chỉ hiện khi debug bật). */
   'so-tri-nho': [];
-  /** Mở màn Thử thách hàng ngày (chỉ debug). */
+  /** Mở màn Thử thách hàng ngày. */
   'thu-thach': [];
   /** Chạm mặt trời/trăng ở trang chủ — tính năng ẨN đổi sáng ↔ tối (18.10.2026). */
   'doi-nen': [];
@@ -131,7 +134,7 @@ const soPhongCho = useSoPhongCho();
 /** NHẮC trước khi hết quà (bảng Premium hứa "nhắc bạn trước khi hết quà", 26.11.2026): quà còn ≤ 3 ngày thì viên Premium đeo
  * chấm đỏ, chữ "Còn N ngày" — chấm đỏ cũng là thứ đã mời nhận quà, người chơi quen bấm vào. */
 const sapHetQua = computed(() => !!goiDangCo.value?.tang && ngayConLai() > 0 && ngayConLai() <= 3);
-/* Đếm ngược chờ lượt trên ô Thử thách (trang chủ gọn, chỉ debug): nhịp 1 giây CHỈ khi đang chờ */
+/* Đếm ngược chờ lượt trên ô Thử thách (trang chủ gọn): nhịp 1 giây CHỈ khi đang chờ */
 const nhipTT = ref(bayGio());
 let henTT: ReturnType<typeof setInterval> | undefined;
 watch(() => props.thuThach?.moLuc ?? null, (m) => {
@@ -139,6 +142,8 @@ watch(() => props.thuThach?.moLuc ?? null, (m) => {
   if (m) { nhipTT.value = bayGio(); henTT = setInterval(() => { nhipTT.value = bayGio(); }, 1000); }
 }, { immediate: true });
 onBeforeUnmount(() => clearInterval(henTT));
+/** Ô Thử thách ở trạng thái mời chơi (còn lượt chơi ngay) — kiểu thạch hồng có nút "Chơi" (03.12.2026). */
+const moiChoiTT = computed(() => props.thuThach?.loai === 'choi' && !props.thuThach.moLuc);
 const demTT = computed(() => dinhDangCho((props.thuThach?.moLuc ?? 0) - nhipTT.value));
 
 const chuVienPremium = computed(() => {
@@ -607,12 +612,6 @@ const spec = computed(() => (props.mode === 'campaign'
   ? campaignSpec(Math.min(props.level, CAMPAIGN_LEVELS))
   : levelSpec(Math.min(props.level, LEVEL_KEYS))));
 const pairsNeeded = computed(() => spec.value.pairs);
-/** Luật của màn Chiến dịch đang chọn — nói TRƯỚC khi vào ván, như mốc sao (27.10.2026). */
-const luatMan = computed(() => (props.mode === 'campaign' && spec.value.luat !== 'tron'
-  ? { ten: tenLuatMan(spec.value), moTa: moTaLuat(spec.value), trum: spec.value.luat === 'trum',
-      icon: ICON_LUAT[spec.value.cacLuat[0]!] }
-  : null));
-const VUONG_MIEN = anhEmoji('👑', true, 128);
 /** Mốc sao nói bằng "<": ★★★★ không quên · ★★★ quên < N · ★★ quên < M. Bàn nhỏ
  *  mà 3★ cũng đòi không quên thì gộp vào ★★★★, khỏi nói một điều hai lần. */
 const mocSao = computed(() => {
@@ -674,6 +673,26 @@ watch(() => props.themes.length, (n) => { if (n) taiTruocTheme(props.themes); },
 
 /** Nhãn có TỪ dài (≥10 ký tự, vd. tiếng Nga "компьютера") — ô hẹp thì chữ nhỏ lại thay vì bẻ giữa từ. */
 const tuDai = (s: string): boolean => s.split(/[\s-]+/).some((w) => [...w].length >= 10);
+
+/**
+ * THANH TRÁI CỦA GIAO DIỆN MÁY TÍNH (lib/giao-dien-may.ts, ThanhTrai.vue): App gọi `di()` để mở đúng lối như bấm ô ở trang
+ * chủ (cùng hàm pick*, cùng sự kiện phân tích), và đọc `muc` để tô mục đang mở.
+ */
+defineExpose({
+  di(k: 'nha' | 'chienDich' | 'dauMay' | 'nhanh'): void {
+    if (k === 'nha') { step.value = 'players'; return; }
+    if (k === 'chienDich') pickCampaign();
+    else if (k === 'dauMay') pickBotMode();
+    else pickPlayers();
+  },
+  muc: computed((): 'nha' | 'chienDich' | 'dauMay' | 'nhanh' | null => {
+    const b = buocHien.value;
+    if (b === 'players') return 'nha';
+    if (props.mode === 'campaign') return 'chienDich';
+    if (props.botLevel) return 'dauMay';
+    return 'nhanh';
+  })
+});
 
 const ICO3D = {
   // ⭐ thay 🗺️ (chủ dự án 18.10.2026): bản đồ xanh lá + xanh dương chìm vào ô xanh, lại rối chi tiết;
@@ -753,7 +772,7 @@ const ICO3D = {
           <!-- CHỈ CHỖ CÀI ĐẶT PREMIUM (27.11.2026): sau khi được tặng, một lần — soi sáng viên Premium + bong bóng chỉ vào -->
           <Teleport to="#app" :disabled="!coApp">
             <!-- CHỈ tắt bằng nút "Đã hiểu" (chủ dự án 27.11.2026: "bấm ra ngoài cũng bị tắt… chỉ bấm Đã hiểu mới tắt") — lớp phủ nuốt mọi chạm khác -->
-            <div v-if="chiNutPremium && khungPm" class="chi-pm" role="dialog" aria-modal="true" :aria-label="t('pm.chi.tieuDe')">
+            <div v-if="chiNutPremium && khungPm && !che" class="chi-pm" role="dialog" aria-modal="true" :aria-label="t('pm.chi.tieuDe')">
               <span class="chi-lo" :style="{ left: `${khungPm.x - 5}px`, top: `${khungPm.y - 5}px`, width: `${khungPm.w + 10}px`, height: `${khungPm.h + 10}px` }" aria-hidden="true" />
               <div class="chi-bong" :style="khungPm.duoiVien ? { right: `${khungPm.phai}px`, top: `${khungPm.tren + 18}px` } : { right: `${khungPm.phai}px`, bottom: `${khungPm.duoi + 18}px` }">
                 <KhungBong :canh="khungPm.duoiVien ? 'tren' : 'duoi'" :day="2" :r="16" :vt="khungPm.vt" />
@@ -800,19 +819,40 @@ const ICO3D = {
           </button>
         </div>
 
-        <!-- THỬ THÁCH HÀNG NGÀY (01.12.2026, chỉ debug): ô rộng NGAY DƯỚI ba ô chơi; thanh vạch = số cửa đã qua -->
-        <!-- TRANG CHỦ GỌN (01.12.2026, mockup duyệt https://claude.ai/artifact/WPVw6FMtv11ZmNXbtthEFc — chỉ debug): ô vào ĐÚNG chỗ thanh
+        <!-- THỬ THÁCH HÀNG NGÀY (01.12.2026, mở cho mọi người 1.11.28): ô rộng NGAY DƯỚI ba ô chơi; thanh vạch = số cửa đã qua -->
+        <!-- TRANG CHỦ GỌN (01.12.2026, mockup duyệt https://claude.ai/artifact/WPVw6FMtv11ZmNXbtthEFc — mở cho mọi người 1.11.28): ô vào ĐÚNG chỗ thanh
              lối tắt "Khởi đầu" (ẩn khi có ô này); chấm đỏ = đề mới chưa chơi, chờ lượt thì đếm ngược ngay trên ô, xong thì nhạt đi. -->
-        <button v-if="thuThach" class="o-tt thach" :class="{ 'o-tt-xong': thuThach.loai === 'xong' && !thuThach.nhan }" type="button" @click="sfx.select(); moChucNang('thu_thach_o'); emit('thu-thach')">
+        <!-- NỔI BẬT (02.12.2026, mockup duyệt https://claude.ai/artifact/6VNuw2oUsgmdF6Ueued3MK): chưa xong thì MỜI (viền thở + vệt sáng + icon lắc),
+             chờ lượt thì đồng hồ, có thưởng chờ nhận thì quà nhún + nút "Nhận", xong hẳn thì dịu lại. -->
+        <button
+          v-if="thuThach" class="o-tt thach" type="button"
+          :class="{ 'tt-moi-choi th-hong': moiChoiTT, 'tt-cho': !!thuThach.moLuc, 'tt-thuong': thuThach.loai === 'xong' && thuThach.nhan, 'tt-xong': (thuThach.loai === 'xong' && !thuThach.nhan) || thuThach.loai === 'het' }" @click="sfx.select(); moChucNang('thu_thach_o'); emit('thu-thach')">
           <i v-if="thuThach.moi" class="o-tt-moi" aria-hidden="true" />
-          <span class="o-tt-ic" aria-hidden="true"><Check v-if="thuThach.loai === 'xong' && !thuThach.nhan" :size="24" :stroke-width="3" /><CalendarCheck v-else :size="24" :stroke-width="2.4" /></span>
-          <span class="o-tt-chu">
-            <b>{{ thuThach.loai === 'xong' && !thuThach.nhan && thuThach.xu > 0 ? `${t('ttn.ten')} · +${thuThach.xu}` : t('ttn.ten') }}</b>
-            <small>{{ td(`tn.bac.${thuThach.bac}`) }} · {{ thuThach.loai === 'xong' ? (thuThach.nhan ? t('ttn.oNhan', { h: thuThach.heSo }) : t('ttn.oXong', { n: thuThach.soCua })) : thuThach.loai === 'het' ? t('ttn.oHet') : `${t('ttn.cua', { n: thuThach.cua + 1 })}/${thuThach.soCua}` }}</small>
+          <!-- LUẬT CỦA NGÀY (01.12.2026, chủ dự án duyệt mockup — artifact VpBA7GrSyguKMH1WHuqn1c): tên luật thay chữ
+               "Thử thách hôm nay", icon theo luật, ngọn lửa = chuỗi ngày (chờ lượt thì đồng hồ đếm ngược chiếm chỗ lửa). -->
+          <!-- `nhan` = CÒN NHẬN ĐƯỢC thưởng (nhanDuoc) — bản 1.11.37 hiểu ngược thành "đã nhận" -->
+          <span v-if="thuThach.loai === 'xong' && thuThach.nhan" class="o-tt-ic" aria-hidden="true"><Gift :size="24" :stroke-width="2.6" /></span>
+          <span v-else-if="thuThach.loai === 'xong'" class="o-tt-ic" aria-hidden="true"><Check :size="24" :stroke-width="3" /></span>
+          <!-- MỜI CHƠI (03.12.2026, mockup duyệt https://claude.ai/artifact/RzPi17jSC2rWZ4zTbnicwq — số liệu: ~1/9 người mở app có chơi):
+               ô thạch hồng, tên "Thử thách hôm nay" + luật + viên xu "+N" (xu nhận nếu qua hết từ giờ) + nút "Chơi" riêng. Trạng thái khác giữ như cũ. -->
+          <template v-else-if="moiChoiTT">
+            <IconLuat :luat="thuThach.luat" :co="46" vuong dao />
+            <span class="o-tt-chu">
+              <b>{{ t('ttn.ten') }}</b>
+              <small>{{ td(`ttn.luat.${thuThach.luat}`) }}{{ thuThach.qua > 0 ? ` · ${t('ttn.cua', { n: thuThach.cua + 1 })}/${thuThach.soCua}` : '' }}</small>
+              <span v-if="(thuThach.duKien ?? 0) > 0" class="o-tt-xu"><DongXu :size="15" />{{ t('ttn.qua4', { c: thuThach.soCua, n: `+${num(thuThach.duKien ?? 0)}` }) }}</span>
+            </span>
+            <span class="o-tt-choi"><Play :size="15" fill="currentColor" aria-hidden="true" />{{ t('ttn.choi') }}</span>
+          </template>
+          <IconLuat v-else :luat="thuThach.luat" :co="46" vuong />
+          <span v-if="!moiChoiTT" class="o-tt-chu">
+            <b>{{ t('ttn.ngayLuat', { ten: td(`ttn.luat.${thuThach.luat}`) }) }}</b>
+            <small>{{ thuThach.moi ? t('ttn.luatMoi') : `${t('ttn.ten')} · ${thuThach.loai === 'xong' ? (thuThach.nhan ? t('ttn.oNhan', { h: thuThach.heSo }) : t('ttn.oXong', { n: thuThach.soCua })) : thuThach.loai === 'het' ? t('ttn.oHet') : `${t('ttn.cua', { n: thuThach.cua + 1 })}/${thuThach.soCua}`}` }}</small>
             <span class="o-tt-vach" aria-hidden="true"><i v-for="i in thuThach.soCua" :key="i" :class="{ ok: i <= thuThach.qua, hong: thuThach.loai === 'het' && i === thuThach.cua + 1 }" /></span>
           </span>
-          <span v-if="thuThach.moLuc" class="o-tt-dem"><Timer :size="15" :stroke-width="2.8" aria-hidden="true" />{{ demTT }}</span>
-          <span v-else-if="thuThach.loai === 'choi'" class="o-tt-x">×{{ thuThach.heSo }}</span>
+          <span v-if="thuThach.loai === 'xong' && thuThach.nhan && thuThach.xu > 0" class="o-tt-nhan">{{ t('ttn.nhan', { n: `+${num(thuThach.xu)}` }) }}</span>
+          <span v-else-if="thuThach.moLuc" class="o-tt-dem"><Timer :size="15" :stroke-width="2.8" aria-hidden="true" />{{ demTT }}</span>
+          <span v-else-if="thuThach.chuoi > 0 && !moiChoiTT" class="o-tt-lua" :aria-label="t('ttn.chuoi', { n: thuThach.chuoi })"><IconLuat luat="lua" :co="22" />{{ thuThach.chuoi }}</span>
         </button>
 
         <!-- DẢI LỐI TẮT (11.10.2026): việc hay làm nhất, một chạm -->
@@ -1026,15 +1066,7 @@ const ICO3D = {
           {{ t('menu.thieuTheme', { ban: tenBan, n: pairsNeeded }) }}
         </p>
 
-        <!-- Luật màn này (Chiến dịch): ngay trên nút Bắt đầu — người chơi phải biết bàn
-             sẽ xáo / có mạng / có thẻ đặc biệt TRƯỚC khi bấm, không phải giữa ván -->
-        <div v-if="luatMan" class="luat-man" :class="{ trum: luatMan.trum }">
-          <img v-if="luatMan.trum && VUONG_MIEN" class="vm" :src="VUONG_MIEN" alt="" />
-          <span v-else-if="luatMan.trum" class="vm" aria-hidden="true">👑</span>
-          <OptionIcon v-else :name="luatMan.icon" :size="34" />
-          <span><b>{{ t('cd.luatTieuDe', { ten: luatMan.ten }) }}</b>{{ luatMan.moTa }}</span>
-        </div>
-
+        <!-- Ô "Luật màn này" đã bỏ (02.12.2026, chủ dự án: "có popup giới thiệu màn chơi rồi" — luật màn ở tấm Trước ván) -->
         <!-- Chiến dịch vào thẳng màn; chơi nhanh còn một bước đặt luật bàn -->
         <button
           class="btn-primary" :disabled="themeTooSmall" type="button"
@@ -1277,16 +1309,6 @@ section.panel.khung-vao { animation: khung-vao .14s ease; }
 .chip.compact { flex: 0 1 auto; min-width: 96px; }
 .warn { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13px;
   background: color-mix(in srgb, var(--bad) 14%, transparent); }
-.luat-man {
-  display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 9px 12px;
-  border-radius: var(--r-md); border: 2px solid color-mix(in srgb, var(--accent) 30%, var(--line));
-  background: color-mix(in srgb, var(--accent) 9%, var(--panel-solid)); color: var(--fg);
-  font-size: var(--text-sm); line-height: 1.35; text-align: start;
-}
-.luat-man.trum { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); background: color-mix(in srgb, var(--gold) 12%, var(--panel-solid)); }
-.luat-man b { display: block; font-family: var(--font-display); font-weight: 800; }
-.luat-man .vm { width: 34px; height: 34px; flex: none; font-size: 28px; line-height: 34px; text-align: center; }
-.luat-man :deep(.opt-ico) { flex: none; }
 .moc-sao { margin: 12px 0 0; text-align: center; font-weight: 700; font-size: 14px; color: var(--fg); }
 .best { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
 .moc-sao + .best { margin-top: 4px; }
@@ -1551,23 +1573,41 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 }
 .kieu-cd { margin: 0 0 10px; }
 .nut-kieu .moi-dan { position: absolute; top: -9px; right: 6px; font-size: 10.5px; padding: 1px 7px; text-shadow: none; }
-/* ===== TRANG CHỦ GỌN (01.12.2026, mockup duyệt WPVw6FMtv11ZmNXbtthEFc — chỉ debug: `.cd-khung.gon` khi có ô Thử thách) =====
+/* ===== TRANG CHỦ GỌN (01.12.2026, mockup duyệt WPVw6FMtv11ZmNXbtthEFc — mở cho mọi người 1.11.28: `.cd-khung.gon` khi có ô Thử thách) =====
    Hai viên to Chỉ số trí nhớ / Premium → hai nút tròn nhỏ hai mép, số nhỏ dán dưới. Số liệu 29.11–01.12: viên trí nhớ 8 người
    bấm, Premium 39, thanh "Khởi đầu" 13 (ẩn hẳn khi gọn). */
 .cd-khung.gon .vien-tn, .cd-khung.gon .vien-pm {
   flex-direction: column; gap: 3px; padding: 0; background: none !important; box-shadow: none !important; border: 0 !important;
   animation: none; max-width: none; bottom: calc(100% + 18px);
 }
+/* VIÊN CHỈ SỐ NGANG, SỐ TO BÊN PHẢI (02.12.2026, mockup duyệt https://claude.ai/artifact/PFWCc3Ybd75tU4bsotf4Jf; chủ dự án: "chỉ số trí nhớ
+   hơi bé và không nổi bật, cho số bên phải được không") — huy chương trái, tên nhỏ + số 26px + bậc + ▲▼ phải; nền viên đặc riêng
+   (selector có :root[data-skin] để thắng lớp tắt nền ở dưới). Premium giữ nút tròn. */
+.cd-khung.gon .vien-tn { flex-direction: row; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 22px; }
+:root .cd-khung.gon .vien-tn, :root[data-skin] .cd-khung.gon .vien-tn {
+  border-color: transparent !important; filter: none !important;
+  background: #fff !important; box-shadow: 0 4px 0 rgba(20, 30, 70, .18), inset 0 0 0 2px rgba(255, 255, 255, .6) !important;
+}
+:root[data-theme='dark'] .cd-khung.gon .vien-tn, :root[data-skin][data-theme='dark'] .cd-khung.gon .vien-tn {
+  background: #283377 !important; box-shadow: 0 4px 0 #19215a, inset 0 0 0 2px rgba(255, 255, 255, .12) !important;
+}
+.cd-khung.gon .vien-tn .vtn-chu small, .cd-khung.gon .vien-tn .vtn-bac, .cd-khung.gon .vien-tn .vtn-len { display: revert; }
+.cd-khung.gon .vien-tn .vtn-chu small { display: block; }
+.cd-khung.gon .vien-tn .vtn-chu b {
+  font: 900 26px/1 var(--font-display); padding: 0; background: none !important; box-shadow: none !important; color: inherit; max-width: none;
+}
+.cd-khung.gon .vien-tn .vtn-hc.khoa + .vtn-chu b { font-size: 14px; line-height: 1.25; }
+.cd-khung.gon .vien-tn .vtn-bac { display: inline-block; vertical-align: 4px; font-size: 11px; }
 .cd-khung.gon .vien-pm { flex-direction: column-reverse; }
 /* nền thạch của viên cũ (keo-thach.css, selector :root[data-skin]) — tắt hẳn kể cả lớp giả, chỉ còn huy hiệu + nhãn số */
-:root[data-skin] .cd-khung.gon .vien-tn, :root[data-skin] .cd-khung.gon .vien-pm { background: none !important; box-shadow: none !important; border-color: transparent !important; filter: none !important; }
+:root[data-skin] .cd-khung.gon .vien-pm { background: none !important; box-shadow: none !important; border-color: transparent !important; filter: none !important; }
 :root[data-skin] .cd-khung.gon .vien-tn::before, :root[data-skin] .cd-khung.gon .vien-tn::after,
 :root[data-skin] .cd-khung.gon .vien-pm::before, :root[data-skin] .cd-khung.gon .vien-pm::after { display: none !important; }
 .cd-khung.gon .vtn-hc { margin: 0; }
 .cd-khung.gon .vtn-chu small, .cd-khung.gon .vtn-bac, .cd-khung.gon .vtn-len { display: none; }
 .cd-khung.gon .vtn-chu b {
   font: 800 11px/1.3 var(--font-body, inherit); padding: 1px 7px; border-radius: 99px; background: #fff;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, .12); color: #1d2a5c; max-width: 86px; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .12); color: #1d2a5c; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 :root[data-theme='dark'] .cd-khung.gon .vtn-chu b { background: #262d5e; color: #eef1ff; box-shadow: 0 2px 0 #353d78; }
 .cd-khung.gon .vpm-vm {
@@ -1577,9 +1617,48 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 .cd-khung.gon .vpm-vm svg { width: 22px; height: 22px; }
 .cd-khung.gon .vpm-cham { top: 0; inset-inline-end: 0; }
 .o-tt { position: relative; }
-.o-tt-moi { position: absolute; top: -4px; inset-inline-start: 40px; width: 12px; height: 12px; border-radius: 50%; background: #ef4b5f; box-shadow: 0 0 0 2.5px var(--surface, #fff); }
+/* Nằm TRONG ô (góc icon): `.o-tt` overflow hidden cho vệt quét sáng — chấm lòi ra mép trên bị cắt mất nửa (02.12.2026) */
+.o-tt-moi { position: absolute; z-index: 2; top: 5px; inset-inline-start: 52px; width: 12px; height: 12px; border-radius: 50%; background: #ef4b5f; box-shadow: 0 0 0 2.5px var(--surface, #fff); }
+.o-tt-lua {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 3px; border-radius: 99px;
+  font: 800 14px var(--font-display); background: var(--surface-2, rgba(127, 140, 190, .14)); font-variant-numeric: tabular-nums;
+}
 .o-tt-x { flex: none; font: 900 16px var(--font-display); background: #ffc93c; color: #5a3a00; border-radius: 10px; padding: 2px 9px; box-shadow: 0 3px 0 #d99a00; }
 .o-tt-dem { flex: none; display: flex; align-items: center; gap: 4px; font: 900 16px var(--font-display); color: #ef4b5f; font-variant-numeric: tabular-nums; }
-.o-tt-xong { opacity: .75; }
-.o-tt-xong .o-tt-ic { background: #3fbf4a !important; color: #fff !important; box-shadow: 0 3px 0 #278a31 !important; }
+/* NỔI BẬT ô Thử thách (02.12.2026, mockup 6VNuw2oUsgmdF6Ueued3MK) */
+.o-tt { overflow: hidden; }
+.o-tt.tt-moi-choi { animation: tt-tho 2.4s ease-in-out infinite; }
+@keyframes tt-tho { 0%, 100% { outline: 0 solid rgba(239, 75, 95, 0); } 50% { outline: 5px solid rgba(239, 75, 95, .22); } }
+.o-tt.tt-moi-choi::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 60px; inset-inline-start: -80px; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6), transparent); animation: tt-quet 3.2s ease-in-out infinite;
+}
+:root[data-theme='dark'] .o-tt.tt-moi-choi::after { background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .16), transparent); }
+@keyframes tt-quet { 0%, 55% { inset-inline-start: -80px; } 85%, 100% { inset-inline-start: 110%; } }
+.o-tt.tt-moi-choi > :nth-child(2) { animation: tt-lac 3.2s ease-in-out infinite; }
+@keyframes tt-lac { 0%, 70%, 100% { rotate: 0deg; } 75% { rotate: -12deg; } 80% { rotate: 10deg; } 85% { rotate: -6deg; } 90% { rotate: 3deg; } }
+.o-tt.tt-thuong { outline: 3px solid rgba(255, 201, 60, .75); box-shadow: 0 0 18px rgba(255, 201, 60, .45); }
+.o-tt.tt-thuong .o-tt-ic { background: #ffc93c !important; color: #fff !important; box-shadow: 0 3px 0 #d99a00 !important; animation: tt-nhun .9s ease-in-out infinite; }
+@keyframes tt-nhun { 50% { translate: 0 -4px; } }
+.o-tt-nhan { flex: none; font: 900 15px var(--font-display); color: #fff; background: #3fbf4a; border-radius: 12px; padding: 7px 11px; box-shadow: 0 4px 0 #278a31; white-space: nowrap; }
+.o-tt.tt-xong { opacity: .78; }
+.o-tt.tt-xong .o-tt-ic { background: #3fbf4a !important; color: #fff !important; box-shadow: 0 3px 0 #278a31 !important; }
+
+/* MỜI CHƠI = THẠCH HỒNG (03.12.2026, mockup duyệt https://claude.ai/artifact/RzPi17jSC2rWZ4zTbnicwq): ô trắng nhạt cũ trông như ô đã tắt
+   (OpenPanel 01–03.12: ~1/9 người mở app có chơi). Màu lấy từ lớp skin `th-hong` (không tự viết màu), icon luật nền trắng (`dao`). */
+.o-tt.tt-moi-choi .o-tt-chu b { color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .18); }
+.o-tt.tt-moi-choi .o-tt-chu small { color: rgba(255, 255, 255, .95); }
+.o-tt.tt-moi-choi .o-tt-moi { box-shadow: 0 0 0 2.5px #fff; background: #ffc93c; }
+/* viền chữ của thạch màu (--th-chu) di truyền xuống — viên xu và nút Chơi nền sáng thì không viền */
+.o-tt.tt-moi-choi :is(.o-tt-xu, .o-tt-choi) { text-shadow: none !important; }
+.o-tt-xu {
+  display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-top: 3px; padding: 1px 9px 1px 2px; border-radius: 99px;
+  background: rgba(255, 255, 255, .95); color: #7a4b00; font: 900 14px/1.3 var(--font-display); font-variant-numeric: tabular-nums;
+}
+.o-tt-choi {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 9px 13px; border-radius: 14px; white-space: nowrap;
+  background: #fff; color: #d13a62; font: 900 16px var(--font-display); box-shadow: 0 4px 0 #a92a4f;
+}
+:root[data-theme='dark'] .o-tt-choi { background: #ffe7ee; box-shadow: 0 4px 0 #6e1a34; }
+@media (prefers-reduced-motion: reduce) { .o-tt.tt-moi-choi, .o-tt.tt-moi-choi::after, .o-tt.tt-moi-choi > :nth-child(2), .o-tt.tt-thuong .o-tt-ic { animation: none; } }
 </style>

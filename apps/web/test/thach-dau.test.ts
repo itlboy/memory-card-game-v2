@@ -87,8 +87,10 @@ describe('bảng xếp hạng: chữ gọn, online, thách đấu (cấu trúc)'
   });
   it('thách xong: phòng GIỮ công khai (chủ dự án) và mời đúng người với cờ thách', () => {
     const o = doc('components/OnlineScreen.vue');
-    expect(o).toContain('const kq = await moiNguoi(ma, o.layToken(), n.sid, true);');
-    const khoi = o.slice(o.indexOf('const LOI_THACH'), o.indexOf('const kq = await moiNguoi(ma, o.layToken(), n.sid, true);'));
+    // 02.12.2026: cờ thách trừ khi là lời mời THƯỜNG từ nút Mời ở sảnh (`thuong`)
+    expect(o).toContain('const kq = await moiNguoi(ma, o.layToken(), n.sid, !n.thuong);');
+    expect(o).toMatch(/thachCho\.value = \{ sid: n\.sid, ten: n\.ten, mat: n\.mat, thuong: true \}/);
+    const khoi = o.slice(o.indexOf('const LOI_THACH'), o.indexOf('const kq = await moiNguoi(ma, o.layToken(), n.sid, !n.thuong);'));
     expect(khoi).not.toContain('datCongKhai');
   });
 });

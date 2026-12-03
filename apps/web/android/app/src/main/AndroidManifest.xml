@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="true"
@@ -63,4 +64,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Android 13+: xin quyền hiện thông báo (chuông "có phòng mới", lib/thong-bao.ts) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Báo lượt Thử thách đã mở (lib/nhac-luot.ts, @capacitor/local-notifications, 01.12.2026): nhắc sau 30 phút không cần
+         báo ĐÚNG GIÂY — bỏ quyền báo thức chính xác plugin tự thêm (Android 14 mặc định từ chối, Play soi kỹ quyền này);
+         plugin tự lùi về báo thức không chính xác. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

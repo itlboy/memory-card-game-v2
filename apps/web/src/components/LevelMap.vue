@@ -103,7 +103,7 @@ watch(nextLevel, scrollToActive);
     <div ref="list" class="chapters">
       <section
         v-for="c in chapters" :key="c.id"
-        class="chapter" :class="{ active: c.active, locked: c.locked, done: c.done === c.list.length, 'huyen-thoai': c.id === 5 }"
+        class="chapter" :class="{ active: c.active, locked: c.locked, done: c.done === c.list.length, 'huyen-thoai': c.id === 5, 'than-thoai': c.id === 6 }"
       >
         <header>
           <h3>{{ t('cd.chang', { n: c.id, ten: c.name }) }}</h3>
@@ -148,6 +148,10 @@ watch(nextLevel, scrollToActive);
                 <img v-if="VUONG_MIEN" :src="VUONG_MIEN" alt="" /><template v-else>👑</template>
               </span>
               <!-- Huyền thoại: màn 2 luật không vương miện — hiện cả HAI icon luật ở góc (28.11.2026) -->
+              <!-- Thần thoại: 3–4 luật — hai icon nằm NGANG + chip "+N" (mockup duyệt 03.12.2026) -->
+              <span v-else-if="l.cacLuat.length > 2" class="luat ba" aria-hidden="true">
+                <OptionIcon v-for="x in l.cacLuat.slice(0, 2)" :key="x" :name="ICON_LUAT[x]" :size="14" /><b class="them">+{{ l.cacLuat.length - 2 }}</b>
+              </span>
               <span v-else-if="l.cacLuat.length" class="luat" :class="{ hai: l.cacLuat.length > 1 }" aria-hidden="true">
                 <OptionIcon v-for="x in l.cacLuat.slice(0, 2)" :key="x" :name="ICON_LUAT[x]" :size="l.cacLuat.length > 1 ? 14 : 16" />
               </span>
@@ -292,6 +296,19 @@ watch(nextLevel, scrollToActive);
   background: linear-gradient(160deg, color-mix(in srgb, var(--gold, #e6a10f) 14%, var(--panel-soft)), var(--panel-soft) 60%);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold, #e6a10f) 22%, transparent);
 }
+.luat.ba { display: flex; gap: 1px; right: -6px; bottom: -6px; }
+.luat .them {
+  min-width: 14px; height: 14px; padding: 0 2px; border-radius: 5px; outline: 2px solid #fff;
+  background: #64748b; color: #fff; font: 800 9px/14px system-ui, sans-serif; text-align: center;
+}
+/* CHẶNG 6 · THẦN THOẠI: khung tím-đỏ thẫm, khác vàng Huyền thoại — chặng cuối (mockup duyệt 03.12.2026) */
+.chapter.than-thoai {
+  --tt: #9b3dd6;
+  border: 2px solid var(--tt);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tt) 16%, var(--panel-soft)), var(--panel-soft) 70%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tt) 26%, transparent);
+}
+:root[data-theme='dark'] .chapter.than-thoai { --tt: #b468ec; }
 /* Đã mở nhưng không bộ theme nào đủ biểu tượng cho bàn này */
 .node.nosym {
   border-color: color-mix(in srgb, var(--warn) 60%, var(--line));

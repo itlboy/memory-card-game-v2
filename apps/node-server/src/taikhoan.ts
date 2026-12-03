@@ -52,6 +52,8 @@ export interface HoSo {
   name: string;
   avatar: string | null;
   totalScore: number;
+  /** Tổng xu tài khoản đã tiêu (sổ `xu_tieu`) — máy giữ số này để trừ phần tiêu ở máy khác (01.12.2026). */
+  xuDaTieu?: number;
   matches: number;
   wins: number;
   losses: number;
@@ -118,6 +120,38 @@ export const TAO_BANG_TAI_KHOAN = [
      PRIMARY KEY (week_start, is_guest, player),
      INDEX idx_weekly_rank (week_start, score)
    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+  /*
+   * SỔ TIÊU XU (01.12.2026, bỏ chờ Thử thách bằng xu — chủ dự án: tiêu xu "có tụt" trên bảng xếp hạng TỔNG, KHÔNG đụng
+   * bảng TUẦN). Mỗi lần tiêu một dòng, `ma` do máy sinh: gửi lặp (mạng chập chờn) cùng mã → UNIQUE chặn, không trừ hai
+   * lần. `users.total_score` trừ ngay khi ghi dòng; `users.xu_da_tieu` cộng dồn — dùng để chặn đồng bộ HOÀN xu (xem
+   * `ungVienDongBo`). Thống kê quản trị đọc bảng này. Khách chưa đăng nhập chỉ trừ trên máy, không có dòng ở đây.
+   */
+  `CREATE TABLE IF NOT EXISTS xu_tieu (
+     id      BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
+     user_id BIGINT      NOT NULL,
+     ma      VARCHAR(40) NOT NULL,
+     noi     VARCHAR(16) NOT NULL,
+     xu      INT         NOT NULL,
+     luc     BIGINT      NOT NULL,
+     UNIQUE KEY uq_xu_tieu_ma (user_id, ma),
+     INDEX idx_xu_tieu_luc (luc),
+     CONSTRAINT fk_xu_tieu_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+  /*
+   * SỔ THƯỞNG THỬ THÁCH (02.12.2026, chủ dự án: thưởng = 2% số xu, tối thiểu 2.000, tối đa 20.000; BẢNG TUẦN CHỈ CỘNG PHẦN CỐ
+   * ĐỊNH). `xu` cộng vào total_score, `tuan` (phần cố định) cộng vào weekly_scores. Mã do máy sinh → gửi lặp không cộng hai lần.
+   */
+  `CREATE TABLE IF NOT EXISTS xu_thuong (
+     id      BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
+     user_id BIGINT      NOT NULL,
+     ma      VARCHAR(40) NOT NULL,
+     xu      INT         NOT NULL,
+     tuan    INT         NOT NULL,
+     luc     BIGINT      NOT NULL,
+     UNIQUE KEY uq_xu_thuong_ma (user_id, ma),
+     INDEX idx_xu_thuong_luc (luc),
+     CONSTRAINT fk_xu_thuong_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
   `CREATE TABLE IF NOT EXISTS user_best (
      user_id   BIGINT      NOT NULL,
      board_key VARCHAR(32) NOT NULL,
@@ -143,8 +177,60 @@ export const TAO_BANG_TAI_KHOAN = [
 const NANG_CAP_USERS: [cot: string, cau: string][] = [
   ['apple_sub', 'ALTER TABLE users ADD COLUMN apple_sub VARCHAR(64) NULL AFTER google_sub, ADD UNIQUE KEY uq_users_apple (apple_sub)'],
   ['apple_refresh', 'ALTER TABLE users ADD COLUMN apple_refresh VARCHAR(512) NULL'],
-  ['apple_client', 'ALTER TABLE users ADD COLUMN apple_client VARCHAR(128) NULL']
+  ['apple_client', 'ALTER TABLE users ADD COLUMN apple_client VARCHAR(128) NULL'],
+  // tổng xu đã TIÊU của tài khoản (sổ `xu_tieu`) — total_score đã trừ sẵn; cột này chỉ để đồng bộ không hoàn xu
+  ['xu_da_tieu', 'ALTER TABLE users ADD COLUMN xu_da_tieu BIGINT NOT NULL DEFAULT 0']
 ];
+
+/* ---------- tiêu xu (01.12.2026) ---------- */
+/** Nơi tiêu xu hợp lệ — thêm nơi mới thì thêm vào đây. */
+export const NOI_TIEU = ['bo_cho'] as const;
+/** Một lần tiêu tối đa (chống gửi bậy) — 5% của trần 10 triệu xu. */
+export const TIEU_TOI_DA = 500_000;
+export interface TieuBao { ma: string; xu: number; noi: typeof NOI_TIEU[number] }
+/** Lọc thân `/api/me/tieu`: mã 8–40 ký tự [A-Za-z0-9_-], xu nguyên 1..TIEU_TOI_DA, nơi trong NOI_TIEU. */
+export function locTieu(x: unknown): TieuBao | null {
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  const xu = Number(o.xu);
+  if (typeof o.ma !== 'string' || !/^[A-Za-z0-9_-]{8,40}$/.test(o.ma)) return null;
+  if (!Number.isInteger(xu) || xu < 1 || xu > TIEU_TOI_DA) return null;
+  if (!(NOI_TIEU as readonly unknown[]).includes(o.noi)) return null;
+  return { ma: o.ma, xu, noi: o.noi as TieuBao['noi'] };
+}
+/* ---------- thưởng Thử thách (02.12.2026) ---------- */
+/** Trần một lần thưởng: 20.000 × hệ số lượt tối đa ×2 = 40.000 (để dư). Phần tuần: 2.000 × ×2 = 4.000. */
+export const THUONG_TOI_DA = 50_000;
+export const THUONG_TUAN_TOI_DA = 5_000;
+export interface ThuongBao { ma: string; xu: number; tuan: number }
+/** Lọc thân `/api/me/thuong`: mã như tiêu xu, xu nguyên 1..THUONG_TOI_DA, tuan nguyên 0..min(xu, THUONG_TUAN_TOI_DA). */
+export function locThuong(x: unknown): ThuongBao | null {
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  const xu = Number(o.xu), tuan = Number(o.tuan);
+  if (typeof o.ma !== 'string' || !/^[A-Za-z0-9_-]{8,40}$/.test(o.ma)) return null;
+  if (!Number.isInteger(xu) || xu < 1 || xu > THUONG_TOI_DA) return null;
+  if (!Number.isInteger(tuan) || tuan < 0 || tuan > Math.min(xu, THUONG_TUAN_TOI_DA)) return null;
+  return { ma: o.ma, xu, tuan };
+}
+/**
+ * Phần chênh điểm khách được CỘNG VÀO BẢNG TUẦN: chênh tổng trừ phần máy báo "không tính tuần" (`ngoaiTuan` — thưởng Thử thách
+ * ngoài phần cố định), không âm. App cũ không gửi `ngoaiTuan` → như trước.
+ */
+export function chenhTuanKhach(chenh: number, ngoaiTuan: unknown): number {
+  const ngoai = Math.max(0, Math.round(Number(ngoaiTuan) || 0));
+  return Math.max(0, chenh - Math.min(ngoai, Math.max(0, chenh)));
+}
+/**
+ * Số xu máy gửi ở `/api/me/dongbo` → số được phép NÂNG total_score lên (GREATEST). Máy gửi số dư của nó (đã trừ các lần
+ * tiêu nó biết); nếu tài khoản đã tiêu thêm ở máy KHÁC sau lần cuối máy này thấy (`daThay` < `daTieu` của server), số máy
+ * gửi đang cao hơn thật đúng phần chênh — trừ đi, không thì GREATEST HOÀN lại xu vừa tiêu. App CŨ không gửi `daThay` (= 0)
+ * → trừ hết số đã tiêu: chỉ có thể làm ứng viên THẤP đi, GREATEST giữ số server, không bao giờ hoàn.
+ */
+export function ungVienDongBo(soMay: number, daThay: number, daTieu: number): number {
+  const thay = Math.min(Math.max(0, daThay), Math.max(0, daTieu));
+  return Math.max(0, soMay - (Math.max(0, daTieu) - thay));
+}
 
 /* ---------- phiên: `uid.exp.chữký`, ký HMAC-SHA256 ---------- */
 
@@ -584,7 +670,7 @@ export async function moTaiKhoan(
     }
     return {
       id: Number(u.id), name: String(u.name), avatar: (u.avatar_url as string | null) ?? null,
-      totalScore: Number(u.total_score), matches: Number(u.matches),
+      totalScore: Number(u.total_score), xuDaTieu: Number(u.xu_da_tieu ?? 0), matches: Number(u.matches),
       wins: Number(u.wins), losses: Number(u.losses), draws: Number(u.draws),
       best, achievements: (achs as { achievement_id: string }[]).map((a) => a.achievement_id)
     };
@@ -1016,7 +1102,7 @@ export async function moTaiKhoan(
          * điểm từ trước khi có bảng → chỉ tính tối đa một ván, không ai mang cả kho điểm cũ vào top tuần.
          */
         await congTuan(true, ma,
-          cu ? d.total - cu.total : Math.min(d.total, DIEM_TOI_DA),
+          chenhTuanKhach(cu ? d.total - cu.total : Math.min(d.total, DIEM_TOI_DA), than.ngoaiTuan),
           cu ? d.wins - cu.wins : Math.min(d.wins, 1),
           cu ? d.matches - cu.matches : Math.min(d.matches, 1), now);
         json(res, { ok: true });
@@ -1090,6 +1176,64 @@ export async function moTaiKhoan(
       }
 
       /*
+       * TIÊU XU (01.12.2026, bỏ chờ Thử thách): máy đã trừ xu trên máy rồi gửi lên kèm MÃ riêng của lần tiêu. Ghi sổ
+       * `xu_tieu` (UNIQUE user_id+ma) rồi mới trừ total_score — gửi lặp cùng mã chỉ trả lại kết quả lần trước, không trừ
+       * hai lần. Không cho âm: trừ tối đa bằng số đang có. KHÔNG đụng weekly_scores (bảng tuần là điểm KIẾM được).
+       * Trả `daTru` = số thật đã trừ cho mã này + hồ sơ mới (totalScore, xuDaTieu).
+       */
+      if (p === '/api/me/tieu' && req.method === 'POST') {
+        const tieu = locTieu(await docThan(req));
+        if (!tieu) { json(res, { error: 'Lần tiêu không hợp lệ' }, 400); return true; }
+        const ket = await pool!.getConnection();
+        let daTru = 0;
+        try {
+          await ket.beginTransaction();
+          const [dong] = await ket.query('SELECT total_score FROM users WHERE id = ? FOR UPDATE', [uid]);
+          const u = (dong as { total_score: number }[])[0];
+          if (!u) { await ket.rollback(); json(res, { error: 'Tài khoản không còn' }, 401); return true; }
+          const [cu] = await ket.query('SELECT xu FROM xu_tieu WHERE user_id = ? AND ma = ?', [uid, tieu.ma]);
+          const daCo = (cu as { xu: number }[])[0];
+          if (daCo) daTru = Number(daCo.xu);   // gửi lặp: không trừ lần hai
+          else {
+            daTru = Math.min(tieu.xu, Math.max(0, Number(u.total_score)));
+            await ket.execute('INSERT INTO xu_tieu (user_id, ma, noi, xu, luc) VALUES (?, ?, ?, ?, ?)', [uid, tieu.ma, tieu.noi, daTru, now]);
+            await ket.execute('UPDATE users SET total_score = total_score - ?, xu_da_tieu = xu_da_tieu + ? WHERE id = ?', [daTru, daTru, uid]);
+          }
+          await ket.commit();
+        } catch (e) { await ket.rollback().catch(() => undefined); throw e; } finally { ket.release(); }
+        bxhCache = null;
+        json(res, { daTru, me: await hoSo(uid) });
+        return true;
+      }
+
+      /*
+       * THƯỞNG THỬ THÁCH (02.12.2026): máy đã cộng trên máy rồi gửi kèm MÃ. Ghi sổ `xu_thuong` (UNIQUE) rồi cộng total_score
+       * + phần cố định vào bảng tuần — gửi lặp cùng mã chỉ trả lại hồ sơ, không cộng hai lần.
+       */
+      if (p === '/api/me/thuong' && req.method === 'POST') {
+        const th = locThuong(await docThan(req));
+        if (!th) { json(res, { error: 'Thưởng không hợp lệ' }, 400); return true; }
+        const ket = await pool!.getConnection();
+        let moi = false;
+        try {
+          await ket.beginTransaction();
+          const [dong] = await ket.query('SELECT id FROM users WHERE id = ? FOR UPDATE', [uid]);
+          if (!(dong as unknown[])[0]) { await ket.rollback(); json(res, { error: 'Tài khoản không còn' }, 401); return true; }
+          const [cu] = await ket.query('SELECT id FROM xu_thuong WHERE user_id = ? AND ma = ?', [uid, th.ma]);
+          if (!(cu as unknown[])[0]) {
+            moi = true;
+            await ket.execute('INSERT INTO xu_thuong (user_id, ma, xu, tuan, luc) VALUES (?, ?, ?, ?, ?)', [uid, th.ma, th.xu, th.tuan, now]);
+            await ket.execute('UPDATE users SET total_score = LEAST(10000000, total_score + ?) WHERE id = ?', [th.xu, uid]);
+          }
+          await ket.commit();
+        } catch (e) { await ket.rollback().catch(() => undefined); throw e; } finally { ket.release(); }
+        if (moi) await congTuan(false, String(uid), th.tuan, 0, 0, now);
+        bxhCache = null;
+        json(res, { me: await hoSo(uid) });
+        return true;
+      }
+
+      /*
        * Đồng bộ bản lưu cục bộ lên tài khoản — gọi SAU MỖI lần đăng nhập, nhờ
        * thế người chơi lâu năm không mất gì khi mới tạo tài khoản, và đổi máy
        * thì kéo được thành tích về. Kỷ lục và danh hiệu hợp theo MAX/hợp nhất
@@ -1100,7 +1244,11 @@ export async function moTaiKhoan(
         const than = await docThan(req) as Record<string, unknown> | null;
         if (!than) { json(res, { error: 'Thân không hợp lệ' }, 400); return true; }
         const tong = Math.min(10_000_000, Math.max(0, Math.round(Number(than.totalScore) || 0)));
-        await pool!.execute('UPDATE users SET total_score = GREATEST(total_score, ?) WHERE id = ?', [tong, uid]);
+        // chặn HOÀN xu đã tiêu ở máy khác (sổ xu_tieu): `xuDaThay` = xu_da_tieu máy này đã thấy (app cũ không gửi → 0)
+        const daThay = Math.max(0, Math.round(Number(than.xuDaThay) || 0));
+        const [dongU] = await pool!.query('SELECT xu_da_tieu FROM users WHERE id = ?', [uid]);
+        const daTieu = Number((dongU as { xu_da_tieu?: number }[])[0]?.xu_da_tieu ?? 0);
+        await pool!.execute('UPDATE users SET total_score = GREATEST(total_score, ?) WHERE id = ?', [ungVienDongBo(tong, daThay, daTieu), uid]);
         const best = (than.best && typeof than.best === 'object' ? than.best : {}) as HoSo['best'];
         const achs = Array.isArray(than.achievements) ? than.achievements.filter((a): a is string => typeof a === 'string') : [];
         await ghiKyLucVaDanhHieu(uid, best, achs, now);

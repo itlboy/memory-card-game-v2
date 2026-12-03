@@ -18,14 +18,14 @@ import KhungBong from './KhungBong.vue';
  * tab / đổi ngày CHỈ ĐỔI SỐ (chủ dự án: "bấm cột khác… giao diện thì nhảy, tại sao phải làm thế?").
  * MÀU: phần chính lấy màu của BẬC; ngọc chỉ còn ở các cột — hai tông (đậm nền sáng, sáng nền tối) vì một tông chỉ đạt 2,7–3,0.
  */
-import { Check, ChartColumn, Crown, Play, Share2, X } from 'lucide-vue-next';
+import { Check, ChartColumn, Crown, Info, Play, Share2, X } from 'lucide-vue-next';
 import { LAN_MO_CHANG } from '@mm/engine';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { moChucNang } from '@/lib/phan-tich';
 import { bcp, t, td } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { store } from '@/lib/storage';
-import { NHOM_BAN, chiSo, chiSoTai, daXemTriNho, dayNgay, ngayTuKhoa } from '@/lib/tri-nho';
+import { MOC_CO_DIEM, NHOM_BAN, chiSo, chiSoTai, daXemTriNho, dayNgay, ngayTuKhoa } from '@/lib/tri-nho';
 import { ngayMay } from '@/lib/storage';
 import { daMuaPremium, moPremium, moiNangCap } from '@/lib/premium';
 import { veAnhTriNho } from '@/lib/anh-ket-qua';
@@ -240,6 +240,16 @@ const coNhan = (k: string, i: number): boolean =>
             <span v-else class="n cu"><span class="t1">{{ d.nhan }}</span><small>{{ d.tam }}</small></span>
           </template>
         </div>
+        <!-- ĐIỀU KIỆN THỨ HAI (02.12.2026, mockup duyệt https://claude.ai/artifact/BKqw1dTzfwv8mhkts2Gp9M; chủ dự án: "chơi đủ rồi sao
+             vẫn xám?"): ngoài 3 cỡ bàn còn cần MOC_CO_DIEM lần nhớ trong ngày — trước đây không hiện ở đâu. -->
+        <div v-if="laHomNay" class="lan-nho" :class="{ du: ky.coHoi >= MOC_CO_DIEM }">
+          <span class="t1"><Check v-if="ky.coHoi >= MOC_CO_DIEM" :size="14" :stroke-width="3.5" aria-hidden="true" />{{ t('tn.lanNho', { n: Math.min(ky.coHoi, MOC_CO_DIEM), m: MOC_CO_DIEM }) }}</span>
+          <span class="thanh" aria-hidden="true"><i :style="{ width: `${Math.min(100, ky.coHoi / MOC_CO_DIEM * 100)}%` }" /></span>
+          <small v-if="ky.coHoi < MOC_CO_DIEM">{{ t('tn.conLanNho', { n: MOC_CO_DIEM - ky.coHoi }) }}</small>
+        </div>
+        <!-- GHI CHÚ "CÒN THAY ĐỔI" (02.12.2026, mockup duyệt https://claude.ai/artifact/PFWCc3Ybd75tU4bsotf4Jf; chủ dự án: "note để người chơi
+             hiểu chỉ số này vẫn có thể thay đổi dựa vào kết quả tới đây") -->
+        <p class="ghi-doi"><Info :size="18" :stroke-width="2.4" aria-hidden="true" /><span>{{ t('tn.ghiChuDoi') }}</span></p>
         <!-- Không còn nút chơi lớn (27.11.2026, chủ dự án: "không cần nút đó nữa, vì có nút chơi nhỏ rồi") — chơi bằng 3 nút nhóm bàn -->
       </section>
 
@@ -445,7 +455,21 @@ const coNhan = (k: string, i: number): boolean =>
 .nhom3 .n { min-width: 0; min-height: 46px; padding: 4px; box-sizing: border-box; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 800 13.5px/1.1 var(--font-body); white-space: nowrap; overflow: hidden; }
 .nhom3 .t1 { display: inline-flex; align-items: center; gap: 4px; }
 .nhom3 small { font: 700 11px/1 var(--font-body); opacity: .8; font-variant-numeric: tabular-nums; }
-.nhom3 .n.choi { cursor: pointer; }   /* màu + vai: thạch xanh (th-xanh) của app */
+.nhom3 .n.choi { cursor: pointer; }
+.lan-nho { width: 100%; box-sizing: border-box; margin-top: 7px; padding: 7px 10px; border-radius: 14px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px;
+  border: 2px dashed #d99a00; color: #b07800; font: 800 13.5px/1.1 var(--font-body); }
+:root[data-theme='dark'] .lan-nho { border-color: #f2bf3a; color: #f2bf3a; }
+.lan-nho .t1 { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.lan-nho .thanh { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.lan-nho .thanh i { display: block; height: 100%; border-radius: inherit; background: #ffc93c; }
+.lan-nho small { grid-column: 1 / -1; font: 700 11.5px/1.2 var(--font-body); opacity: .85; }
+.lan-nho.du { border-style: solid; border-color: #3fbf4a; color: #2e9a38; }
+:root[data-theme='dark'] .lan-nho.du { color: #5fd36a; border-color: #3cb446; }
+.ghi-doi { width: 100%; box-sizing: border-box; margin: 8px 0 0; display: flex; gap: 8px; align-items: flex-start; padding: 9px 11px; border-radius: 14px;
+  background: rgba(122, 160, 255, .14); font: 600 12.5px/1.45 var(--font-body); text-align: start; }
+.ghi-doi svg { flex: none; color: #4f7be8; margin-top: 1px; }
+:root[data-theme='dark'] .ghi-doi svg { color: #8fb0ff; }
+.lan-nho.du .thanh i { background: #3fbf4a; }   /* màu + vai: thạch xanh (th-xanh) của app */
 /* Nút CHƠI là nút thạch: nhãn font Kẹo như mọi nút màu (rà font 29.11.2026); nhãn ✓ / xám và dòng số thẻ giữ font chữ thường */
 .nhom3 .n.choi .t1 { font-family: var(--font-display); }
 .nhom3 .n.da { color: #1f9e6a; background: color-mix(in srgb, #2fb57a 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #2fb57a 40%, transparent); }

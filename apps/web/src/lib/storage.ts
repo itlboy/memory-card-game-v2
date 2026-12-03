@@ -77,6 +77,9 @@ export interface Prefs {
 }
 
 export interface BestRecord { score: number; moves: number; seconds: number }
+/** Một lần tiêu xu chờ server nhận (`/api/me/tieu`). */
+export interface XuCho { ma: string; xu: number; noi: 'bo_cho'; uid: number }
+
 /** `hh`: ngôi sao thứ 4 — đã từng thắng màn này mà không quên lần nào. */
 export interface LevelProgress { stars: number; score: number; hh?: boolean }
 
@@ -90,6 +93,15 @@ interface Save {
   /** Chiến dịch TÌM THẺ (lib/chien-dich-tim.ts, 28.11.2026): tiến độ theo số màn — riêng với `levels` để không lẫn thang Lật cặp. */
   timCD?: Record<string, LevelProgress>;
   totalScore?: number;
+  /** Tổng xu đã TIÊU trên máy này (bỏ chờ Thử thách…) — chỉ còn là số thống kê. Từ 1.11.28 việc chống hoàn xu khi đồng
+   *  bộ đi qua sổ tiêu của TÀI KHOẢN (server `xu_tieu`, hàng chờ `xuCho`, mốc `xuThay`) — xem taikhoan.ts `keoVeMay`. */
+  xuDaTieu?: number;
+  /** Lần tiêu CHƯA được server xác nhận (đăng nhập lúc tiêu): mã riêng chống trừ hai lần, gửi lại tới khi được nhận. */
+  xuCho?: XuCho[];
+  /** Theo tài khoản: `xu_da_tieu` của server mà số xu trên máy này đã phản ánh — server cao hơn = máy khác vừa tiêu. */
+  xuThay?: Record<string, number>;
+  /** Đã chuyển sổ tiêu cũ (`xuDaTieu` của 1.11.26–27, chỉ trên máy) thành một lần tiêu gửi server. */
+  xuCuDaChuyen?: boolean;
   achievements?: string[];
   names?: string[];
   /** Định danh BỀN của trình duyệt này — xem `clientId()`. */
@@ -345,6 +357,35 @@ export const store = {
     write(s);
     diemVuaCong.value++;
   },
+
+  /** Tiêu xu (01.12.2026, bỏ chờ Thử thách) — đủ thì trừ và trả true, thiếu thì không đổi gì và trả false. */
+  tieuXu(n: number): boolean {
+    const x = Math.max(0, Math.round(n));
+    const s = read();
+    if (x <= 0 || (s.totalScore ?? 0) < x) return false;
+    s.totalScore = (s.totalScore ?? 0) - x;
+    s.xuDaTieu = (s.xuDaTieu ?? 0) + x;
+    write(s);
+    diemVuaCong.value++;
+    return true;
+  },
+  xuDaTieu(): number { return read().xuDaTieu ?? 0; },
+  /** Hạ xu trên máy (máy KHÁC của tài khoản vừa tiêu) — không ghi sổ, không xuống dưới 0. */
+  giamXu(n: number): void {
+    const x = Math.max(0, Math.round(n));
+    if (!x) return;
+    const s = read();
+    s.totalScore = Math.max(0, (s.totalScore ?? 0) - x);
+    write(s);
+    diemVuaCong.value++;
+  },
+  xuCho(): XuCho[] { return read().xuCho ?? []; },
+  ghiXuCho(ds: XuCho[]): void { const s = read(); s.xuCho = ds; write(s); },
+  /** null = máy chưa từng thấy số tiêu của tài khoản này. */
+  xuThay(uid: number): number | null { const v = read().xuThay?.[String(uid)]; return typeof v === 'number' ? v : null; },
+  ghiXuThay(uid: number, n: number): void { const s = read(); s.xuThay = { ...(s.xuThay ?? {}), [String(uid)]: Math.max(0, Math.round(n)) }; write(s); },
+  xuCuDaChuyen(): boolean { return !!read().xuCuDaChuyen; },
+  ghiXuCuDaChuyen(): void { const s = read(); s.xuCuDaChuyen = true; write(s); },
 
   /** Danh hiệu theme cũ (`theme-cats`…) đọc ra thành danh hiệu của nhóm mới (`theme-animals`). */
   achievements(): string[] { return [...new Set((read().achievements ?? []).map(doiDanhHieu))]; },

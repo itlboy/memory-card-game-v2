@@ -4,6 +4,8 @@ import { t, napTuDien, ngonNgu } from './i18n';
 import { sfx } from './audio';
 import { suKien } from './phan-tich';
 import { loaiTrang, nhoTrang } from './appUrl';
+import { store } from './storage';
+import { num } from './format';
 
 /**
  * CẬP NHẬT NÓNG (OTA) — app gói nhận bản web mới KHÔNG cần qua duyệt store
@@ -115,7 +117,7 @@ function ganCham(): void {
 }
 const ranhDu = (): boolean => Date.now() - lucCham >= RANH_MS;
 function ghiVuaAp(cach: 'phu' | 'nen'): void {
-  try { localStorage.setItem(VUA_AP_KEY, JSON.stringify({ cach, id: trangThaiOta.value.id })); } catch { /* bỏ qua */ }
+  try { localStorage.setItem(VUA_AP_KEY, JSON.stringify({ cach, id: trangThaiOta.value.id, luc: Date.now() })); } catch { /* bỏ qua */ }
 }
 const phuDuoc = (): boolean => !anTienDo || epBuoc;
 const DUNG_MS = 20_000;
@@ -164,7 +166,9 @@ function hienManPhu(pct: number, vaoBody = false): void {
      * 4 lá bài nhỏ bay ngang (lật mặt; bỏ bóng đổ 30.11.2026 — nền tối trông như vệt đen lỗi) → icon điện thoại nhún. Xong: lá mờ, ✓ nảy GIỮA LÀN, thanh đầy xanh —
      * chiều cao ô KHÔNG đổi (chủ dự án). Icon nét kiểu Lucide, không emoji.
      */
-    const la = ['🐼', '🍓', '🚀', '⭐'].map((e, i) => `<span class="mcn-la" style="--d:${i * 0.4}s;--e:'${e}'"></span>`).join('');
+    const la = ['🐼', '🍓', '🚀', '⭐'].map((e, i) => `<span class="mcn-la" style="--d:${i * 0.4}s;--e:'${e}'"></span>`).join('')
+      // XU THEO CẬP NHẬT (01.12.2026, mockup https://claude.ai/artifact/JHKcBRwpxMXVqfxdDnFfVt): đồng xu bay XEN giữa lá
+      + [0.2, 1.0].map((d) => `<span class="mcn-la mcn-dx" style="--d:${d}s"></span>`).join('');
     el.innerHTML = '<div class="mcn-the"><b class="mcn-chu"></b>'
       + '<div class="mcn-lan" aria-hidden="true">'
       + '<span class="mcn-dau"><svg viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span>'
@@ -173,7 +177,7 @@ function hienManPhu(pct: number, vaoBody = false): void {
       + '<span class="mcn-dom"><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b></span>'
       + '<span class="mcn-xong"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
       + '<span class="mcn-cuoi"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></span>'
-      + '</div><span class="mcn-thanh"><i></i></span><span class="mcn-pct"></span></div>';
+      + '</div><span class="mcn-thanh"><i></i></span><span class="mcn-duoi"><span class="mcn-pct"></span><span class="mcn-xu"><i class="mcn-dxi"></i><b></b></span></span></div>';
     el.querySelector('.mcn-chu')!.textContent = t('chung.dangCapNhat');
     // Chặn chạm xuyên xuống trang chủ (màn phủ là để KHÔNG dùng được gì khác)
     for (const ev of ['pointerdown', 'click', 'touchstart'] as const) el.addEventListener(ev, (e) => { e.stopPropagation(); e.preventDefault(); }, { passive: false });
@@ -183,6 +187,9 @@ function hienManPhu(pct: number, vaoBody = false): void {
   const p = Math.max(0, Math.min(100, Math.round(pct)));
   el.querySelector<HTMLElement>('.mcn-thanh > i')!.style.width = `${p}%`;
   el.querySelector('.mcn-pct')!.textContent = `${p}%`;
+  // "+N" xu chạy theo % (xu thật cộng khi gói mới chạy — `congXuCapNhat`)
+  const xu = el.querySelector<HTMLElement>('.mcn-xu');
+  if (xu) { xu.querySelector('b')!.textContent = `+${num(Math.round(XU_CAP_NHAT * p / 100))}`; xu.classList.toggle('co', p > 0); }
 }
 function anManPhu(): void { document.querySelector('.man-cap-nhat')?.remove(); }
 /*
@@ -206,8 +213,11 @@ async function baoXong(): Promise<void> {
   // Không ghi số bản (chủ dự án 30.11.2026: "bỏ thông tin bản bao nhiêu") — dòng % để trống, ô giữ nguyên cao
   el.querySelector('.mcn-chu')!.textContent = t('chung.capNhatXong');
   el.querySelector('.mcn-pct')!.textContent = '';
+  const xu = el.querySelector<HTMLElement>('.mcn-xu');
+  if (xu) { xu.querySelector('b')!.textContent = `+${num(XU_CAP_NHAT)}`; xu.classList.add('co'); }
   el.classList.add('xong');
   sfx.star(3);
+  setTimeout(() => sfx.muaXu(6), 380);   // "+1.000" nảy ra → mưa "keng
   await cho(it ? Math.min(700, xongMs) : xongMs - Math.min(250, xongMs));
 }
 /** Dòng nhỏ "Chưa cập nhật được" — tự tắt. */
@@ -273,8 +283,35 @@ export function baoVuaCapNhat(): void {
   let vua: { cach?: string; id?: string } | null = null, truoc: string | null = null;
   try { vua = JSON.parse(localStorage.getItem(VUA_AP_KEY) ?? 'null'); localStorage.removeItem(VUA_AP_KEY); } catch { vua = null; }
   try { truoc = localStorage.getItem(DA_CHAY_KEY); localStorage.setItem(DA_CHAY_KEY, __OTA_ID__); } catch { truoc = null; }
-  if (vua?.id === __OTA_ID__ && vua.cach === 'phu') { void noiTiepPhu(); return; }
-  if ((truoc !== null && truoc !== __OTA_ID__) || vua?.id === __OTA_ID__) khiHien(baoDaCapNhat);
+  const laCapNhat = (truoc !== null && truoc !== __OTA_ID__) || vua?.id === __OTA_ID__;
+  if (laCapNhat) {
+    // THỐNG KÊ (01.12.2026): gói mới chạy được — áp bằng cách nào, mất bao lâu từ lúc áp tới lúc gói mới chạy
+    suKien('ota_khoi_dong', {
+      tu: truoc ?? undefined, den: __OTA_ID__, cach: vua?.id === __OTA_ID__ ? (vua.cach ?? 'phu') : 'tat_mo',
+      ms_ap: vua?.id === __OTA_ID__ && typeof (vua as { luc?: number }).luc === 'number' ? Date.now() - (vua as { luc: number }).luc : undefined
+    });
+  }
+  if (vua?.id === __OTA_ID__ && vua.cach === 'phu') { void noiTiepPhu().then(() => congXuCapNhat(truoc)); return; }
+  if (laCapNhat) khiHien(() => { void baoDaCapNhat(); setTimeout(() => congXuCapNhat(truoc), 900); });
+}
+
+/*
+ * XU THEO CẬP NHẬT (01.12.2026, mockup duyệt https://claude.ai/artifact/JHKcBRwpxMXVqfxdDnFfVt; chủ dự án: "mỗi lần cập nhật
+ * là 1000 xu", "100 xu quá ít, một lần ăn thẻ đã 100 rồi"): MỖI GÓI mới chạy lần đầu → +1.000 xu, không nhân Giờ vàng.
+ * Sổ `mm.xuCapNhat` theo mã gói → mở lại app không nhận lặp; cài mới (chưa chạy gói nào) không có. Cộng SAU khi màn phủ
+ * tắt / trang đã hiện để viên xu trên cùng diễn "+1.000" (TopBar). Bản 30.11 (hộp quà, xu = số bản) đã bỏ — đừng dựng lại.
+ */
+export const XU_CAP_NHAT = 1000;
+const XU_CN_KEY = 'mm.xuCapNhat';
+export function congXuCapNhat(truoc: string | null, id = __OTA_ID__): number {
+  let so: string[] = [];
+  try { so = JSON.parse(localStorage.getItem(XU_CN_KEY) ?? '[]') as string[]; } catch { so = []; }
+  if (!Array.isArray(so) || so.includes(id)) return 0;
+  try { localStorage.setItem(XU_CN_KEY, JSON.stringify([...so, id].slice(-50))); } catch { return 0; }   // không ghi được sổ → không phát
+  store.addScore(XU_CAP_NHAT, false);
+  sfx.muaXu(4);                          // viên xu trên cùng diễn "+1.000"
+  suKien('xu_cap_nhat', { xu: XU_CAP_NHAT, tu: truoc ?? undefined, den: id });
+  return XU_CAP_NHAT;
 }
 
 function khiHien(f: () => void): void {
@@ -421,13 +458,49 @@ export async function nguonGoi(): Promise<{ loai: 'app' | 'ota'; luc?: string } 
  */
 let lucTaiOta = 0;
 let daBaoCuQua = false;
+/** Tải bằng đường nào (chenh_lech = từng file khác sha256 · zip = cả gói 19 MB) + số file trong gói — kèm `cap_nhat_ota`. */
+let kieuTai: 'chenh_lech' | 'zip' | undefined;
+let soFile: number | undefined;
 function baoOta(v: typeof trangThaiOta.value): void {
   if (v.buoc === 'tai' && !lucTaiOta) lucTaiOta = Date.now();
   const giay = lucTaiOta ? Math.round((Date.now() - lucTaiOta) / 1000) : undefined;
-  if (v.buoc === 'choMoLai') { suKien('cap_nhat_ota', { ket_qua: 'ok', tu: __OTA_ID__, den: v.id, giay }); lucTaiOta = 0; }
-  else if (v.buoc === 'loi') { suKien('cap_nhat_ota', { ket_qua: 'loi', tu: __OTA_ID__, den: v.id, giay, loi: (v.loi ?? '').slice(0, 60) }); lucTaiOta = 0; }
+  if (v.buoc === 'choMoLai') { suKien('cap_nhat_ota', { ket_qua: 'ok', tu: __OTA_ID__, den: v.id, giay, kieu_tai: kieuTai, so_file: soFile }); lucTaiOta = 0; }
+  else if (v.buoc === 'loi') { suKien('cap_nhat_ota', { ket_qua: 'loi', tu: __OTA_ID__, den: v.id, giay, kieu_tai: kieuTai, so_file: soFile, loi: (v.loi ?? '').slice(0, 60) }); lucTaiOta = 0; }
   else if (v.buoc === 'cuQua' && !daBaoCuQua) { daBaoCuQua = true; suKien('cap_nhat_ota', { ket_qua: 'cu_qua', tu: __OTA_ID__, den: v.id }); }
 }
+
+/**
+ * NẠP PLUGIN CÓ THỬ LẠI (02.12.2026). Máy chủ dự án, áp 1.11.45 ngay trong app: WebView khởi động HAI LẦN cách 0,1 giây, lần
+ * sau `await import('@capgo/capacitor-updater')` trả về null ("Cannot destructure property 'CapacitorUpdater' from null") →
+ * `notifyAppReady` không chạy → hết 10 giây plugin coi gói mới là HỎNG, lùi 1.11.44 rồi về gói cài sẵn ("ra giao diện mới rồi
+ * nháy về giao diện cũ"), gói bị dấu 'error' nên nút Cập nhật báo mất mạng mãi. Tắt mở lại thì chạy — gói không hỏng.
+ */
+type Updater = typeof import('@capgo/capacitor-updater')['CapacitorUpdater'];
+/*
+ * BỌC TRONG OBJECT, KHÔNG TRẢ PLUGIN TRẦN TỪ HÀM async (1.11.46 hỏng vì thế, 02.12.2026): plugin Capacitor là Proxy — mọi thuộc
+ * tính là một hàm native. Trả nó từ `async`/`resolve()` thì Promise hỏi `.then` → Proxy gọi native "CapacitorUpdater.then()
+ * is not implemented on ios" → luôn ném lỗi → notifyAppReady không bao giờ chạy → lùi gói sau 10 giây, tải lại, lặp mãi.
+ */
+async function napUpdater(): Promise<{ u: Updater }> {
+  let loi: unknown;
+  for (let i = 0; i < 6; i++) {
+    try {
+      const m = await import('@capgo/capacitor-updater');
+      if (m?.CapacitorUpdater) return { u: m.CapacitorUpdater };
+      loi = new Error('plugin null');
+    } catch (e) { loi = e; }
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  throw loi;
+}
+/** Báo plugin "gói này chạy được" SỚM NHẤT, độc lập với `kiemOta` (lỗi gì ở đó cũng không kéo theo lùi gói oan). */
+export async function baoSanSang(): Promise<void> {
+  if (!laApp || TAT_OTA_SOM) return;
+  for (let i = 0; i < 4; i++) {
+    try { await (await napUpdater()).u.notifyAppReady(); return; } catch { await new Promise((r) => setTimeout(r, 1000)); }
+  }
+}
+const TAT_OTA_SOM = import.meta.env.VITE_TAT_OTA === '1';
 
 let dangKiem = false;
 /** Bản THỬ dựng từ nhánh (workflow mobile.yml `ban_thu`): không cập nhật nóng — giữ nguyên code đang thử. */
@@ -445,7 +518,7 @@ export async function kiemOta(): Promise<void> {
   const dat = (v: typeof trangThaiOta.value): void => { trangThaiOta.value = v; baoOta(v); };
   dat({ buoc: 'kiem' });
   try {
-    const { CapacitorUpdater } = await import('@capgo/capacitor-updater');
+    const { u: CapacitorUpdater } = await napUpdater();
     void CapacitorUpdater.notifyAppReady();
     const { CapacitorHttp } = await import('@capacitor/core');
     const r = await CapacitorHttp.get({ url: `${SITE_URL}/ota/manifest.json?t=${Date.now()}`, headers: { 'Cache-Control': 'no-cache' } });
@@ -458,7 +531,10 @@ export async function kiemOta(): Promise<void> {
     const { App } = await import('@capacitor/app');
     if (soSanhBan((await App.getInfo()).version, m.minNative) < 0) { dat({ buoc: 'cuQua', id: m.id, ban: m.minNative }); return; }
     const { bundles } = await CapacitorUpdater.list();
-    if (bundles.some((b) => b.version === m.id && b.status === 'error')) { dat({ buoc: 'loi', id: m.id, loi: 'bundle error' }); return; }
+    const hongCu = bundles.find((b) => b.version === m.id && b.status === 'error');
+    // Bấm Cập nhật bằng tay: xoá dấu 'error' rồi tải lại — gói có thể bị dấu oan (xem `napUpdater`); tự động thì vẫn không tải lại
+    if (hongCu && epBuoc) await CapacitorUpdater.delete({ id: hongCu.id }).catch(() => undefined);
+    else if (hongCu) { dat({ buoc: 'loi', id: m.id, loi: 'bundle error' }); return; }
     const co = bundles.find((b) => b.version === m.id && b.status === 'success');
     let goi = co;
     if (!goi) {
@@ -476,6 +552,7 @@ export async function kiemOta(): Promise<void> {
             const rf = await CapacitorHttp.get({ url: new URL(m.files, SITE_URL).href });
             const ds = (typeof rf.data === 'string' ? JSON.parse(rf.data) : rf.data) as DanhSachFile;
             if (rf.status === 200 && Array.isArray(ds) && ds.length) {
+              soFile = ds.length; kieuTai = 'chenh_lech';
               goi = await CapacitorUpdater.download({
                 url: new URL(m.url, SITE_URL).href, version: m.id,
                 manifest: ds.map(([ten, h]) => ({ file_name: ten, file_hash: h, download_url: new URL(`/ota/f/${h}${duoiOta(ten)}`, SITE_URL).href }))
@@ -490,6 +567,7 @@ export async function kiemOta(): Promise<void> {
             if (hong) await CapacitorUpdater.delete({ id: hong.id }).catch(() => undefined);
           }
         }
+        if (!goi) kieuTai = 'zip';
         goi ??= await CapacitorUpdater.download({ url: new URL(m.url, SITE_URL).href, version: m.id, checksum: m.sha256 });
       } finally { void nghe.remove(); }
     }
@@ -533,4 +611,128 @@ export async function banNative(): Promise<string | null> {
     const i = await App.getInfo();
     return `${i.version} · ${i.build}`;
   } catch { return null; }
+}
+
+/*
+ * CẬP NHẬT BẢN WEB GIỐNG BẢN APP (03.12.2026, chủ dự án: "có cách nào yêu cầu bản web / desktop cập nhật ở trang chủ hệt như bản
+ * mobile ko? nhiều khi bản cũ vẫn chơi một lúc mới yêu cầu reload").
+ * Trước: service worker `autoUpdate` — trình duyệt chỉ hỏi bản mới khi tải lại / chuyển trang, tab để mở lâu chạy bản cũ mãi; tới lúc
+ * SW mới cài xong thì nó TỰ tải lại trang ở bất kỳ màn nào (kể cả giữa ván).
+ * Nay (vite.config `registerType: 'prompt'`): web đọc cùng `/ota/manifest.json` như app — lúc mở, mỗi khi tab hiện lại (≥ 1 phút
+ * sau lần trước) và mỗi 5 phút khi đang hiện. Có bản mới thì canh như app: CHỈ áp ở TRANG CHỦ thật (không hộp thoại), phủ "Đang
+ * cập nhật" + %, SW mới vào thế chỗ rồi tải lại; đang chơi / phòng online / wizard thì chờ. Gói mới chạy → "Cập nhật xong!" + 1.000
+ * xu như app (`baoVuaCapNhat`, cùng sổ). SW mới không tới trong `CHO_SW_MS` (Cloudflare chưa phát tán xong…) thì gỡ phủ, thử lại
+ * lần kiểm sau — KHÔNG tải lại mù (tải lại mà SW cũ vẫn phục vụ là vòng lặp). Bản Facebook / cổng nhúng: không có (main.ts).
+ */
+const KIEM_WEB_MS = 5 * 60_000;
+const CHO_SW_MS = 12_000;
+const THU_WEB_KEY = 'mm.webThu';
+let swReg: ServiceWorkerRegistration | undefined;
+let webMoi: string | null = null;
+let dangKiemWeb = false;
+let lucKiemWeb = 0;
+let henWeb: ReturnType<typeof setInterval> | undefined;
+let daGanWeb = false;
+
+/** main.ts gọi từ `registerSW`: bản đăng ký + hàm cho SW mới thế chỗ. */
+export function ganSwWeb(o: { reg?: ServiceWorkerRegistration }): void {
+  if (o.reg) swReg = o.reg;
+}
+/**
+ * SW MỚI ĐÃ THẾ CHỖ do TAB KHÁC cho phép (`onNeedReload`) — thư viện mặc định tải lại ngay tab này, kể cả giữa ván (đo được
+ * 03.12.2026: tab trang chủ cập nhật kéo tab đang chơi tải lại theo). Nay: ở trang chủ thì phủ + tải lại như thường; đang chơi thì
+ * chờ về trang chủ.
+ */
+/** Trang đã đổi sang SW mới (controllerchange) từ lúc mở. */
+let doiSw = false;
+/** Lúc mở trang đã có SW nắm trang chưa — lần đầu vào thì `clientsClaim` cũng bắn controllerchange, không phải bản mới. */
+const coSwLucMo = typeof navigator !== 'undefined' && !!navigator.serviceWorker?.controller;
+export function swThe(): void {
+  if (daAp) { location.reload(); return; }
+  if (!coSwLucMo) return;
+  webMoi = webMoi ?? 'sw';
+  canhWeb();
+}
+/** SW mới đã cài xong (`onNeedRefresh`, trình duyệt tự kiểm): hỏi manifest ngay. */
+export function swMoiCho(): void { void kiemWeb(true); }
+
+export async function kiemWeb(ep = false): Promise<void> {
+  if (laApp || typeof window === 'undefined' || dangKiemWeb || daAp) return;
+  if (!daGanWeb) {
+    daGanWeb = true;
+    baoVuaCapNhat();
+    // SW mới đã nắm trang (skipWaiting + clientsClaim): đang áp ở trang chủ thì tải lại; không thì chờ về trang chủ (`swThe`)
+    navigator.serviceWorker?.addEventListener('controllerchange', () => { doiSw = true; if (!daAp) swThe(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lucKiemWeb > KIEM_LAI_SAU_MS) void kiemWeb(); });
+    setInterval(() => { if (document.visibilityState === 'visible') void kiemWeb(); }, KIEM_WEB_MS);
+  }
+  if (!ep && Date.now() - lucKiemWeb < KIEM_LAI_SAU_MS && webMoi === null && lucKiemWeb > 0) return;
+  dangKiemWeb = true;
+  lucKiemWeb = Date.now();
+  try {
+    const r = await fetch(`/ota/manifest.json?t=${Date.now()}`, { cache: 'no-store' });
+    const m = r.ok ? (await r.json() as Manifest | null) : null;
+    if (!m?.id || m.id === __OTA_ID__) return;
+    // không hạ cấp (Cloudflare còn phục vụ manifest cũ vài giây sau khi phát hành)
+    if (/^\d+\.\d+\.\d+-/.test(m.id) && soSanhBan(m.id.split('-')[0]!, __APP_VERSION__) < 0) return;
+    // vừa tải lại sang bản này mà trang vẫn là bản cũ → đừng phủ lại liền (tránh vòng lặp); 2 phút sau thử tiếp. Sổ dùng chung
+    // mọi tab — 10 phút cũ làm tab khác nhịn theo (03.12.2026, Chrome chủ dự án: một tab thử trượt, tab còn lại đứng bản cũ)
+    try { const th = JSON.parse(localStorage.getItem(THU_WEB_KEY) ?? 'null') as { id?: string; luc?: number } | null; if (th?.id === m.id && Date.now() - (th.luc ?? 0) < 2 * 60_000) return; } catch { /* bỏ qua */ }
+    webMoi = m.id;
+    trangThaiOta.value = { buoc: 'tai', id: m.id, pct: 0 };
+    canhWeb();
+  } catch { /* mất mạng: lần sau */ } finally { dangKiemWeb = false; }
+}
+
+function canhWeb(): void {
+  if (henWeb) return;
+  henWeb = setInterval(() => {
+    if (!webMoi || daAp) { clearInterval(henWeb); henWeb = undefined; return; }
+    if (apDuocBayGio()) { clearInterval(henWeb); henWeb = undefined; void apWeb(webMoi); }
+  }, NHIP_MS);
+}
+
+async function apWeb(id: string): Promise<void> {
+  if (daAp) return;
+  daAp = true;
+  /*
+   * SW MỚI CHỈ ĐƯỢC KÉO VỀ Ở ĐÂY (đang ở trang chủ): `update()` → SW mới cài xong thì CHỜ → gửi SKIP_WAITING → nắm trang
+   * (`controllerchange`) → tải lại. Bản 1.11.89–1.11.94 chỉ gửi khi thư viện báo `onNeedRefresh`; SW mới đã chờ sẵn từ trước
+   * (đo trên Chrome của chủ dự án 03.12.2026: `reg.waiting` có sẵn, trang vẫn chạy bản cũ) thì không có báo → kẹt. Nay gửi thẳng. Trình duyệt không có SW thì tải lại thẳng. SW không tới trong `CHO_SW_MS` thì gỡ phủ, thử lần sau
+   * (không tải lại mù: SW cũ còn nắm trang sẽ trả lại bản cũ).
+   */
+  const coSw = !!swReg && !!navigator.serviceWorker?.controller;
+  suKien('cap_nhat_web', { tu: __OTA_ID__, den: id, sw: coSw ? 1 : 0 });
+  hienManPhu(0);
+  if (coSw) {
+    // SW mới kẹt ở trạng thái chờ từ bản trước: cho nó thế chỗ luôn
+    swReg!.waiting?.postMessage({ type: 'SKIP_WAITING' });
+    void swReg!.update().catch(() => undefined);
+    const batDau = Date.now();
+    let pct = 0;
+    while (!doiSw && Date.now() - batDau < CHO_SW_MS) {
+      pct = Math.min(90, pct + (90 - pct) * 0.12);
+      hienManPhu(pct);
+      swReg!.waiting?.postMessage({ type: 'SKIP_WAITING' });
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    if (!doiSw) {
+      /*
+       * SW mới đã cài xong mà KHÔNG thế chỗ được: tab Lật Thẻ khác đang giữ SW cũ (đo 03.12.2026 bằng hai tab; trên Chrome chủ dự
+       * án). Gỡ đăng ký rồi tải lại KHÔNG cứu được (Chrome đăng ký lại ngay, trang vẫn qua SW cũ — đã thử, 1.11.95). Nên chỉ gỡ phủ
+       * lặng lẽ, lần kiểm sau (≤ 5 phút) gửi SKIP_WAITING lại; tab kia về trang chủ / đóng là thông.
+       */
+      anManPhu(); if (!swReg!.waiting) baoChuaCapNhat();
+      daAp = false; webMoi = null; lucKiemWeb = Date.now();
+      suKien('cap_nhat_web_loi', { den: id, cho: swReg!.waiting ? 1 : 0 });
+      return;
+    }
+  } else await chayGia();
+  hienManPhu(100);
+  await baoXong();
+  trangThaiOta.value = { buoc: 'choMoLai', id };
+  ghiVuaAp('phu');
+  try { localStorage.setItem(THU_WEB_KEY, JSON.stringify({ id, luc: Date.now() })); } catch { /* bỏ qua */ }
+  nhoTrang();
+  location.reload();
 }

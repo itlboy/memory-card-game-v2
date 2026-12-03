@@ -1,83 +1,113 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { ICON_CANH, canh } from '@/lib/canh';
+import { LUNG } from '@/lib/lung-la';
 
 /*
- * ICON BAY LƠ LỬNG sau các màn menu (13.10.2026, chủ dự án: "icon ngộ nghĩnh
- * thay đổi và di chuyển nhẹ nhàng"). Ba luật:
- *  · CHỈ ở màn menu/online — App không mount nó trong lúc chơi: bàn 88 thẻ đã
- *    là ca nặng nhất, và icon trôi cạnh bàn là thứ kéo mắt khỏi việc nhớ thẻ;
- *  · chỉ chạy `translate` + `opacity`, không `will-change` — chín lớp GPU sống
- *    mãi là đúng thứ iOS hay thả thành ô trắng (xem luật "Ô TRẮNG TRƠN");
- *  · máy bật giảm chuyển động thì đứng yên và không đổi hình.
- * Thỉnh thoảng một icon mờ đi rồi hiện lại thành hình khác — "thay đổi".
+ * LÁ BÀI BAY sau các màn menu (03.12.2026, mockup duyệt https://claude.ai/artifact/RS2dqbF4wcSUNfLw7LVwjq — thay 9 icon emoji bay
+ * cũ của 13.10.2026; chủ dự án: "thay bằng các lá bài, lá bài nhỏ… úp rồi mở ra"). Vòng đời MỘT lá:
+ *  hiện ra TỪ TỪ (mờ dần + nở từ 60% + nổi lên, 1,4 giây) ở trạng thái ÚP — mặt lưng của chủ đề đang dùng → hiện hẳn rồi mới LẬT
+ *  MỞ (2–4 giây sau, xoay như lá trên bàn) thấy hình của bộ icon chủ đề → lơ lửng 8–16 giây → 1/4 số lá ÚP LẠI ("quên mất") →
+ *  tan từ từ → lá mới hiện ở chỗ khác. Mở app: các lá có sẵn đã ngửa (màn đầu không đầy mặt lưng tối).
+ * 5 lá, 24–32 px, ĐỤC HẲN (chủ dự án: bỏ trong suốt); ở dải trời + hai bên quạt ba lá, không chồng nhau.
+ * Giữ luật cũ: CHỈ ở màn menu/online (App không mount trong lúc chơi), không bấm được, không will-change; giảm chuyển động → đứng
+ * yên, không lật, không đổi. Tab ẩn → không sinh lá mới.
  */
 const KHO_GOC = ['🐼', '🦊', '🐸', '🍓', '🍩', '🌈', '⭐', '🎈', '🐙', '🦄', '🍉', '🐣', '🍭', '🐳', '🌸', '🎲', '🍀', '🐝'];
-/** Cảnh trọn bộ (Premium) mang bộ icon riêng: Thiên hà bay tên lửa và hành tinh, Hoa anh đào bay cánh hoa. */
 const kho = (): string[] => [...new Set(ICON_CANH[canh.value] ?? KHO_GOC)];
+const SO_LA = 5;
 
-/** Vị trí rải đều cột (%), cỡ, nhịp trôi — cố định để bố cục ổn định qua mỗi lần mở. */
-const CHO = [
-  { x: 8, y: 14, co: 30, nhip: 11 }, { x: 78, y: 9, co: 26, nhip: 13 },
-  { x: 46, y: 22, co: 22, nhip: 9 }, { x: 88, y: 34, co: 34, nhip: 12 },
-  { x: 4, y: 46, co: 28, nhip: 14 }, { x: 60, y: 52, co: 24, nhip: 10 },
-  { x: 26, y: 66, co: 32, nhip: 12 }, { x: 84, y: 74, co: 26, nhip: 11 },
-  { x: 12, y: 88, co: 24, nhip: 13 }
-];
+interface La { id: number; x: number; y: number; w: number; e: string; lung: string | null; ngua: boolean; an: boolean; nhip: number }
+const ds = ref<La[]>([]);
+const lop = ref<HTMLElement | null>(null);
+let idLa = 0;
+const henS = new Set<ReturnType<typeof setTimeout>>();
+function hen(f: () => void, ms: number): void { const h = setTimeout(() => { henS.delete(h); f(); }, ms); henS.add(h); }
+const NGAU = (a: number, b: number): number => a + Math.random() * (b - a);
+const giamCD = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bocLung = (): string | null => { const b = canh.value === 'goc' ? null : LUNG[canh.value]; return b?.length ? b[Math.floor(Math.random() * b.length)]! : null; };
+/** Hình chưa có trên lá nào đang hiện — không để hai lá trùng hình cùng lúc. */
+const bocHinh = (): string => { const dang = new Set(ds.value.map((l) => l.e)); const k = kho().filter((e) => !dang.has(e)); const tu = k.length ? k : kho(); return tu[Math.floor(Math.random() * tu.length)]!; };
 
-const tron = <T,>(a: T[]): T[] => a.map((v) => [Math.random(), v] as const).sort((p, q) => p[0] - q[0]).map(([, v]) => v);
-const hinh = ref<string[]>(tron(kho()).slice(0, CHO.length));
-watch(canh, () => { hinh.value = tron(kho()).slice(0, CHO.length); });
-const tat = ref<boolean[]>(CHO.map(() => false));
-
-let hen: ReturnType<typeof setInterval> | undefined;
-function doiMot(): void {
-  if (document.hidden) return;
-  const i = Math.floor(Math.random() * CHO.length);
-  tat.value[i] = true;
-  setTimeout(() => {
-    const dang = new Set(hinh.value);
-    const moi = kho().filter((e) => !dang.has(e));
-    hinh.value[i] = moi[Math.floor(Math.random() * moi.length)] ?? hinh.value[i]!;
-    tat.value[i] = false;
-  }, 700);
+function tha(dauTien: boolean, i = 0): void {
+  const W = lop.value?.clientWidth || 390, H = lop.value?.clientHeight || 844;
+  const w = (24 + Math.random() * 8) * Math.min(1.2, W / 390);
+  // NÉ QUẠT BA LÁ ở trang chủ (ảnh soát 03.12.2026: lá nhỏ lú ra sau quạt trông rối) — đo khung thật của từng lá quạt
+  const goc = lop.value?.getBoundingClientRect();
+  const ne = goc ? [...document.querySelectorAll('.quat .la-quat, .quat > *')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => {
+    const r = e.getBoundingClientRect();
+    return { x0: r.left - goc.left - 10, y0: r.top - goc.top - 10, x1: r.right - goc.left + 10, y1: r.bottom - goc.top + 10 };
+  }) : [];
+  const dung = (x: number, y: number): boolean => !ne.some((n) => x + w > n.x0 && x < n.x1 && y + w * 1.3 > n.y0 && y < n.y1);
+  let x = 0, y = 0;
+  for (let thu = 0; thu < 16; thu++) {
+    // dải trời + hai bên (giữa màn là quạt bài lớn); cách lá khác ≥ 2,2 lần bề ngang; không đè quạt
+    x = (Math.random() < 0.5 ? NGAU(0.03, 0.3) : NGAU(0.62, 0.9)) * W; y = NGAU(0.09, 0.44) * H;
+    if (dung(x, y) && ds.value.every((l) => Math.hypot(l.x - x, l.y - y) > w * 2.2)) break;
+  }
+  const la: La = { id: ++idLa, x, y, w, e: bocHinh(), lung: bocLung(), ngua: dauTien || giamCD, an: !giamCD, nhip: Math.random() * 4 };
+  ds.value = [...ds.value, la];
+  if (giamCD) return;   // giảm chuyển động: đứng yên, không lật, không đổi
+  requestAnimationFrame(() => requestAnimationFrame(() => sua(la.id, { an: false })));   // 2 khung: chắc chắn chuyển cảnh chạy
+  if (!dauTien) hen(() => sua(la.id, { ngua: true }), NGAU(2200, 3800));
+  hen(() => {
+    const quen = Math.random() < 0.25;
+    if (quen) sua(la.id, { ngua: false });
+    hen(() => {
+      sua(la.id, { an: true });
+      hen(() => {
+        ds.value = ds.value.filter((l) => l.id !== la.id);
+        hen(function lai() { if (document.hidden) hen(lai, 3000); else tha(false); }, NGAU(1000, 4000));
+      }, 1500);
+    }, quen ? 1200 : 0);
+  }, NGAU(8000, 16000) + (dauTien ? i * 1500 : 0));
 }
-onMounted(() => {
-  if (typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  hen = setInterval(doiMot, 2600);
-});
-onUnmounted(() => clearInterval(hen));
+function sua(id: number, doi: Partial<La>): void { ds.value = ds.value.map((l) => (l.id === id ? { ...l, ...doi } : l)); }
+function batDau(): void {
+  for (const h of henS) clearTimeout(h);
+  henS.clear();
+  ds.value = [];
+  for (let i = 0; i < SO_LA; i++) tha(true, i);
+}
+onMounted(batDau);
+onUnmounted(() => { for (const h of henS) clearTimeout(h); henS.clear(); });
+// Đổi chủ đề: lá mới theo mặt lưng + bộ hình mới
+watch(canh, batDau);
 </script>
 
 <template>
-  <div class="icon-bay" aria-hidden="true">
-    <span
-      v-for="(c, i) in CHO" :key="i" class="ib"
-      :style="{ left: `${c.x}%`, top: `${c.y}%`, fontSize: `${c.co}px`, animationDuration: `${c.nhip}s`, animationDelay: `${-i * 1.7}s` }"
-    ><span class="ib-hinh" :class="{ tat: tat[i] }">{{ hinh[i] }}</span></span>
+  <div ref="lop" class="icon-bay" aria-hidden="true">
+    <div
+      v-for="l in ds" :key="l.id" class="lb" :class="{ ngua: l.ngua, an: l.an }"
+      :style="{ width: `${l.w}px`, height: `${l.w * 1.3}px`, transform: `translate(${l.x}px, ${l.y}px)` }"
+    >
+      <div class="vao">
+        <div class="noi" :style="{ animationDelay: `-${l.nhip.toFixed(1)}s` }">
+          <div class="xoay">
+            <div class="lung la-nho-lung" :data-lung="l.lung ?? undefined" />
+            <div class="mat" :style="{ fontSize: `${l.w * 0.62}px` }">{{ l.e }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 /* Nằm trong #app (absolute), dưới mọi nội dung: <main>/thanh trên đứng sau trong DOM */
 .icon-bay { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-/* HAI LỚP (16.10.2026, iOS "giật"): `.ib` chỉ TRÔI (transform thuần trong keyframes);
-   `.ib-hinh` lo mờ + thu nhỏ khi đổi hình. Bản cũ để transition `scale` ngay trên phần
-   tử đang chạy `translate/rotate` — WebKit gộp chúng thành một animation biến hình, cứ
-   đổi hình là đồng bộ lại cả chuyển động trôi. */
-.ib {
-  position: absolute; line-height: 1;
-  animation: troi ease-in-out infinite alternate;
-}
-.ib-hinh {
-  display: block; opacity: var(--ib-mo, .6);
-  transition: opacity .7s ease, transform .7s ease;
-}
-.ib-hinh.tat { opacity: 0; transform: scale(.4); }
-@keyframes troi {
-  0%   { transform: translate(0, 0) rotate(-8deg); }
-  50%  { transform: translate(10px, -14px) rotate(6deg); }
-  100% { transform: translate(-6px, 8px) rotate(-3deg); }
-}
-@media (prefers-reduced-motion: reduce) { .ib { animation: none; } }
+.lb { position: absolute; left: 0; top: 0; perspective: 300px; transition: opacity 1.4s ease; }
+.lb.an { opacity: 0; }
+/* HIỆN / TAN nhẹ nhàng: lớp riêng lo nở + nổi (đừng gộp vào lớp đang chạy nhấp nhô — WebKit đồng bộ lại cả chuyển động, 16.10.2026) */
+.vao { position: absolute; inset: 0; transition: transform 1.4s cubic-bezier(.25, .8, .35, 1); }
+.lb.an .vao { transform: translateY(8px) scale(.6); }
+.noi { position: absolute; inset: 0; animation: nhap 4s ease-in-out infinite alternate; }
+@keyframes nhap { from { transform: translateY(-3px) rotate(-6deg); } to { transform: translateY(3px) rotate(6deg); } }
+.xoay { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3, 1.3, .5, 1); }
+.lb.ngua .xoay { transform: rotateY(180deg); }
+.lung, .mat { position: absolute; inset: 0; border-radius: 22%; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 2px 4px rgba(10, 20, 60, .25); }
+/* Mặt lưng: lớp chung .la-nho-lung (global.css) — màu lưng chủ đề + ngôi sao / hình mặt lưng của chủ đề */
+.lung { border: 1.5px solid #fff; }
+.mat { transform: rotateY(180deg); display: grid; place-items: center; line-height: 1; background: linear-gradient(#fffdf2, #fff1c9); border: 1.5px solid #6d8fdc; }
+@media (prefers-reduced-motion: reduce) { .noi { animation: none; } .xoay, .lb, .vao { transition: none; } }
 </style>

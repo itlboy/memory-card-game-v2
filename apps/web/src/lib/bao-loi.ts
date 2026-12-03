@@ -7,7 +7,7 @@
  * KHÔNG gửi tên người chơi, email tài khoản hay mã thiết bị bền: `cid` là mã khách GA (ngẫu nhiên, chỉ để chống spam).
  */
 import { laApp, nenApp, SERVER_URL } from './native';
-import { loiGanDay } from './phan-tich';
+import { loiGanDay, maNguoiHienTai } from './phan-tich';
 import { chupNhatKy } from './nhat-ky-may';
 import { ngonNgu } from './i18n';
 import { store } from './storage';
@@ -103,7 +103,13 @@ export interface ThuBl { loai: LoaiBl; noi: NoiBl; vanDe: VanDeBl[]; noiDung: st
 /** Gửi thư. 'ok' | 'nhieuQua' (quá 5 thư / giờ) | 'loi' (mạng / server). */
 export async function guiBaoLoi(thu: ThuBl): Promise<'ok' | 'nhieuQua' | 'loi'> {
   try {
-    const may = await thuThapMay();
+    /*
+     * AI GỬI (02.12.2026, chủ dự án: "nút báo lỗi add thêm thông tin người dùng" — để cảm ơn / tặng quà người góp ý mà không phải
+     * dò OpenPanel): mã người chơi ẩn danh (`u<id>` tài khoản / `k<16 hex>` khách — cùng mã của bảng xếp hạng, OpenPanel, hộp quà)
+     * + tên công khai (đã hiện trên bảng xếp hạng). Châu Âu không có mã (lib/phan-tich `chauAu`) → chỉ có tên.
+     */
+    const ma = maNguoiHienTai();
+    const may = { ...(await thuThapMay()), ...(ma ? { maNguoi: ma, taiKhoan: ma.startsWith('u') } : {}), tenNguoi: store.playerNames()[0] ?? '' };
     const r = await fetch(`${SERVER_URL}/api/baoloi`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...thu, anh: thu.anh ?? undefined, email: thu.email.trim() || undefined, may, cid: store.clientId() })

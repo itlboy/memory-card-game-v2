@@ -81,10 +81,19 @@ describe('chế độ debug trong menu Cài đặt', () => {
   it('bảng đo fps là công tắc riêng; "Tắt hết" tắt mọi công tắc thử, nút đỏ tắt debug', async () => {
     datPingSo(true);
     const w = mount(DebugMenu, { props: { doNhip: false } });
+    // MENU CON (03.12.2026): công tắc nằm trong trang con "Hiệu năng" — trang chính chỉ có các dòng nhóm
+    expect(w.findAll('.dbg-cong').some((b) => /fps/i.test(b.text()))).toBe(false);
+    const nhom = w.findAll('.dbg-dau');
+    await nhom[3]!.trigger('click');
+    expect(w.findAll('.dbg-dau')).toHaveLength(1);
+    expect(w.find('.dbg-tat').exists()).toBe(false);
     const fps = w.findAll('.dbg-cong').find((b) => /fps/i.test(b.text()))!;
     expect(fps.attributes('aria-checked')).toBe('false');
     await fps.trigger('click');
     expect(w.emitted('update:doNhip')).toEqual([[true]]);
+    // bấm dòng tiêu đề (‹) là về trang Debug chính
+    await w.find('.dbg-dau').trigger('click');
+    expect(w.findAll('.dbg-dau')).toHaveLength(5);
     await w.find('.dbg-tat-het').trigger('click');
     expect(pingSo.value).toBe(false);
     expect(w.emitted('update:doNhip')!.at(-1)).toEqual([false]);
@@ -104,9 +113,18 @@ describe('chế độ debug trong menu Cài đặt', () => {
     expect(w.find('.dbg-trong').exists()).toBe(true);
   });
 
-  it('nút "Hộp đánh giá" trên web báo không gọi được (chỉ app có hộp), không ghi lượt xin', async () => {
+  it('nút "Hộp đánh giá" mở hộp lời nhắn THỬ (không ăn lượt xin)', async () => {
+    const { hopDanhGia } = await import('../src/lib/xin-danh-gia');
+    hopDanhGia.value = null;
     const w = mount(DebugMenu, { props: { doNhip: false } });
     await w.find('.dbg-hop').trigger('click');
+    expect(hopDanhGia.value).toMatchObject({ thu: true });
+    expect(localStorage.getItem('mm.danhGia')).toBeNull();
+    hopDanhGia.value = null;
+  });
+  it('nút "Hộp của hệ thống" trên web báo không gọi được (chỉ app có hộp), không ghi lượt xin', async () => {
+    const w = mount(DebugMenu, { props: { doNhip: false } });
+    await w.find('.dbg-hop-ht').trigger('click');
     await new Promise((r) => setTimeout(r, 0));
     expect(w.find('.dbg-tb').exists()).toBe(true);
     expect(localStorage.getItem('mm.danhGia')).toBeNull();

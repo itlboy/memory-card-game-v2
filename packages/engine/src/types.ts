@@ -92,6 +92,11 @@ export interface GameConfig {
   /** Tỉ lệ cặp mang thẻ đặc biệt, 0–1 (mặc định 0 = tắt). */
   specialRate?: number;
   /**
+   * CHỈ những loại thẻ đặc biệt này (01.12.2026, Thử thách "luật của ngày": ngày Bom chỉ có bom, ngày Tráo đổi chỉ có
+   * tráo, ngày May mắn ×2 + mắt thần). Thiếu / rỗng = như cũ (chơi đơn: bom · tráo · ×2; nhiều người thêm đóng băng).
+   */
+  powers?: readonly Power[];
+  /**
    * Số lần XÁO THẺ trong cả ván (tuỳ chọn "Xáo thẻ"). 0 = tắt.
    *
    * Mỗi lần: hai thẻ chưa ghép đổi chỗ cho nhau. Trải đều theo số nước đi, xem

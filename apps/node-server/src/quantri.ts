@@ -4,6 +4,7 @@ import type { Pool } from 'mysql2/promise';
 import type { Cum } from './cum.js';
 import { doSucKhoe, mucCanhBao, type SucKhoe } from './suc-khoe-may.js';
 import type { BaoLoi } from './baoloi.js';
+import type { HopQua } from './qua.js';
 
 /**
  * API QUẢN TRỊ CỤM (28.11.2026, chủ dự án: "làm các api thống kê cần thiết để sau ko cần ssh vào redis hay db mysql").
@@ -55,6 +56,8 @@ export function moQuanTri(opts: {
   pool: Pool | null; cum: () => Cum | null; khoa: string | undefined; now?: () => number;
   /** Thư báo lỗi trong app (baoloi.ts). */
   baoLoi?: () => BaoLoi | null;
+  /** Hộp quà (qua.ts) — POST /api/quantri/qua { ma, xu, loi }. */
+  hopQua?: () => HopQua | null;
   /** Thông tin của chính pod nhận request (cho `/cum` khi chạy một pod không Redis). */
   podNay: () => { pod: string; phong: number; sanhKetNoi: number };
   /** "Ai đang online" — danh sách kết nối sảnh (chỉ pod giữ sảnh có; index.ts chuyển request về pod đó). */
@@ -112,7 +115,7 @@ export function moQuanTri(opts: {
     const sl = c ? await c.soLieu([]).catch(() => null) : null;
     const ra: Record<string, unknown> = {
       luc: new Date(t).toISOString(),
-      online: { sanh: c ? sl?.online ?? null : opts.podNay().sanhKetNoi, ghiChu: 'số app đang mở (nối sảnh) — người trong phòng tính riêng ở nguoiTrongPhong' }
+      online: { sanh: c ? sl?.online ?? null : opts.podNay().sanhKetNoi, ghiChu: 'số người đang mở app (nối sảnh, một danh tính một người) — người trong phòng tính riêng ở nguoiTrongPhong' }
     };
     if (c) {
       const pods = await c.podSong().catch(() => []);
@@ -147,12 +150,26 @@ export function moQuanTri(opts: {
     ra.nguoiChoi = { homNay: Number(choi[0]?.homNay ?? 0), bayNgay: Number(choi[0]?.bayNgay ?? 0), ghiChu: 'tài khoản + khách có ghi ván (cả offline)' };
     ra.taiKhoan = { tong: Number(tk[0]?.tong ?? 0), moiHomNay: Number(tk[0]?.moi ?? 0) };
     ra.khach = { tong: Number(khach[0]?.tong ?? 0), moiHomNay: Number(khach[0]?.moi ?? 0) };
+    // TIÊU XU (01.12.2026, bỏ chờ Thử thách): sổ xu_tieu của tài khoản (khách chỉ trừ trên máy → xem GA `tieu_xu`). Bảng
+    // chưa có (server chưa bật tài khoản) thì bỏ qua.
+    const xt = await q<{ xuHom: number; nguoiHom: number; lanHom: number; xu7: number; nguoi7: number; lan7: number }>(
+      `SELECT COALESCE(SUM(IF(luc >= ?, xu, 0)), 0) AS xuHom, COUNT(DISTINCT IF(luc >= ?, user_id, NULL)) AS nguoiHom, SUM(luc >= ?) AS lanHom,
+              COALESCE(SUM(xu), 0) AS xu7, COUNT(DISTINCT user_id) AS nguoi7, COUNT(*) AS lan7 FROM xu_tieu WHERE luc >= ?`,
+      [homNay, homNay, homNay, bayNgay]).catch(() => null);
+    if (xt) {
+      const r = xt[0];
+      ra.xuTieu = {
+        homNay: { xu: Number(r?.xuHom ?? 0), nguoi: Number(r?.nguoiHom ?? 0), lan: Number(r?.lanHom ?? 0) },
+        bayNgay: { xu: Number(r?.xu7 ?? 0), nguoi: Number(r?.nguoi7 ?? 0), lan: Number(r?.lan7 ?? 0) },
+        ghiChu: 'xu tài khoản đã tiêu (bỏ chờ Thử thách…); khách chưa đăng nhập không tính — xem GA tieu_xu'
+      };
+    }
     return ra;
   }
 
   /* ---------- MCP (Streamable HTTP, chỉ JSON — không SSE, không phiên) ---------- */
   const CONG_CU = [
-    { name: 'tong_quan', description: 'Tổng quan Lật Thẻ lúc này: người online, người trong phòng, số phòng theo trạng thái, ván online và người chơi hôm nay / 7 ngày, tài khoản, các pod.', inputSchema: { type: 'object', properties: {} } },
+    { name: 'tong_quan', description: 'Tổng quan Lật Thẻ lúc này: người online, người trong phòng, số phòng theo trạng thái, ván online và người chơi hôm nay / 7 ngày, tài khoản, xu tài khoản đã tiêu hôm nay / 7 ngày, các pod.', inputSchema: { type: 'object', properties: {} } },
     { name: 'danh_sach_phong', description: 'Các phòng online đang mở: mã, công khai/riêng, trạng thái, cấp, mở bao lâu, người chơi (tên, đang nối, máy), pod giữ, phòng ma.', inputSchema: { type: 'object', properties: {
       trangThai: { type: 'string', enum: ['lobby', 'playing', 'countdown', 'ended'], description: 'Lọc theo trạng thái' },
       congKhai: { type: 'boolean', description: 'true = chỉ phòng công khai, false = chỉ phòng riêng' },
@@ -161,7 +178,7 @@ export function moQuanTri(opts: {
     { name: 'bao_loi', description: 'Thư báo lỗi / góp ý người chơi gửi từ app (mới nhất trước): loại, ở đâu, chuyện gì xảy ra, nội dung, email nếu có, thông tin máy (dòng máy, hệ điều hành, màn hình, bản app, chẩn đoán), có ảnh không, trạng thái.', inputSchema: { type: 'object', properties: {
       soLuong: { type: 'number', description: 'Số thư (mặc định 10, tối đa 50)' },
       chiMoi: { type: 'boolean', description: 'Chỉ thư chưa xử lý (trạng thái khác "xong")' } } } },
-    { name: 'nguoi_online', description: 'Ai đang mở app lúc này (kết nối sảnh): tên, avatar, nền tảng, ngôn ngữ, nước, Google hay khách, đang làm gì (hd.l: chu trang chủ · menu đang chọn bàn · nhanh chơi nhanh · cd Chiến dịch màn hd.man · may đấu máy hd.may · tim Tìm Thẻ · timcd Chiến dịch Tìm Thẻ · mua Mưa Thẻ · online phòng hd.ma, hd.o = lobby/playing/xem/sanh), làm từ lúc nào (hdLuc), số xu / danh hiệu / màn Chiến dịch / Premium / bản app (tk), nối lúc nào (luc). App bản cũ không gửi hd/tk.', inputSchema: { type: 'object', properties: {} } },
+    { name: 'nguoi_online', description: 'Ai đang mở app lúc này (kết nối sảnh): tên, avatar, nền tảng, ngôn ngữ, nước, Google hay khách, đang làm gì (hd.l: chu trang chủ · menu đang chọn bàn · nhanh chơi nhanh · cd Chiến dịch màn hd.man · may đấu máy hd.may · tim Tìm Thẻ · timcd Chiến dịch Tìm Thẻ · mua Mưa Thẻ · ttn Thử thách hôm nay (hd.o choi = đang chơi cửa hd.cua lượt hd.luot / lo = xem lộ trình; hd.luat luật của ngày, hd.bac bậc 0–4) · online phòng hd.ma, hd.o = lobby/playing/xem/sanh), làm từ lúc nào (hdLuc), số xu / danh hiệu / màn Chiến dịch / Premium / bản app (tk), nối lúc nào (luc). App bản cũ không gửi hd/tk.', inputSchema: { type: 'object', properties: {} } },
     { name: 'cum_may_chu', description: 'Sức khoẻ cụm máy chủ: từng máy/pod với CPU, RAM, swap, ổ cứng của máy (%), RAM pod, số phòng giữ, ai giữ sảnh; Redis và MySQL + độ trễ; danh sách cảnh báo (≥ 80% vàng, ≥ 95% đỏ).', inputSchema: { type: 'object', properties: {} } }
   ];
   async function goiCongCu(ten: string, a: Record<string, unknown>): Promise<unknown> {
@@ -256,7 +273,8 @@ export function moQuanTri(opts: {
       if ((sai.get(ip)?.n ?? 0) >= SAI_TOI_DA) { json(res, { loi: 'thuQuaNhieu' }, 429); return true; }
       const laMcp = url.pathname === '/api/quantri/mcp';
       const mTt = url.pathname.match(/^\/api\/quantri\/baoloi\/(\d{1,12})\/trangthai$/);
-      if (!dungKhoa(req) || req.method !== (laMcp || mTt ? 'POST' : 'GET')) {
+      const laQua = url.pathname === '/api/quantri/qua';
+      if (!dungKhoa(req) || req.method !== (laMcp || mTt || laQua ? 'POST' : 'GET')) {
         const x = sai.get(ip) ?? { n: 0, tu: t };
         x.n++; sai.set(ip, x);
         if (sai.size > 10_000) sai.clear();
@@ -268,6 +286,16 @@ export function moQuanTri(opts: {
           if (body === undefined) { res.writeHead(status); res.end(); return; }
           json(res, body, status);
         }).catch(() => { if (!res.headersSent) json(res, { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400); });
+        return true;
+      }
+      // Tặng quà (xu + lời nhắn) cho một người chơi — qua.ts
+      if (laQua) {
+        const hq = opts.hopQua?.() ?? null;
+        if (!hq) { json(res, { loi: 'chưa bật hộp quà (cần MySQL)' }, 503); return true; }
+        docThan(req).then((b) => {
+          const x = (b ?? {}) as { ma?: unknown; xu?: unknown; loi?: unknown };
+          return hq.them(String(x.ma ?? ''), Number(x.xu), String(x.loi ?? '')).then((kq) => json(res, kq, 'loi' in kq ? 400 : 200));
+        }).catch((e) => { console.error('[quantri] quà:', (e as Error).message); if (!res.headersSent) json(res, { error: 'Lỗi server' }, 500); });
         return true;
       }
       // Báo lỗi: danh sách / ảnh / đổi trạng thái

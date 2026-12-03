@@ -327,7 +327,7 @@ h1{margin:0;font:800 28px/1.1 'Baloo 2',sans-serif;color:#fff}
 .ao-nm{font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(148,163,184,.18);color:#94a3b8;margin-left:5px;vertical-align:1px}
 .ao-hd{display:inline-block;padding:2px 9px;border-radius:9px;font-weight:900;font-size:12.5px;background:var(--o2);color:var(--mo)}
 .ao-hd.hd-online{background:rgba(34,197,94,.15);color:#22c55e}.ao-hd.hd-cd{background:rgba(234,179,8,.16);color:#eab308}.ao-hd.hd-nhanh{background:rgba(59,130,246,.15);color:#3b82f6}
-.ao-hd.hd-may{background:rgba(236,72,153,.15);color:#ec4899}.ao-hd.hd-tim{background:rgba(139,92,246,.16);color:#8b5cf6}.ao-hd.hd-mua{background:rgba(20,184,166,.15);color:#14b8a6}
+.ao-hd.hd-may{background:rgba(236,72,153,.15);color:#ec4899}.ao-hd.hd-tim{background:rgba(139,92,246,.16);color:#8b5cf6}.ao-hd.hd-mua{background:rgba(20,184,166,.15);color:#14b8a6}.ao-hd.hd-ttn{background:rgba(239,75,95,.15);color:#ef4b5f}
 .ao-so{font:800 15px 'Baloo 2',sans-serif}
 .ao-trong{color:var(--mo);font-weight:700;padding:12px 4px}
 @media (max-width:700px){
@@ -1300,7 +1300,7 @@ export const JS = String.raw`
       var d = el('div'); d.appendChild(el('b', null, so(x[0]))); d.appendChild(el('span', null, x[1])); dai.appendChild(d);
     });
     var ng = $('mcNgay'); ng.textContent = '';
-    [['Ván online hôm nay', v.homNay, '7 ngày ' + so(v.bayNgay)], ['Người chơi hôm nay', c.homNay, '7 ngày ' + so(c.bayNgay)], ['Tài khoản', tk.tong, 'khách ' + so(kh.tong)]].forEach(function (x) {
+    [['Ván online hôm nay', v.homNay, '7 ngày ' + so(v.bayNgay)], ['Người chơi hôm nay', c.homNay, '7 ngày ' + so(c.bayNgay)], ['Tài khoản', tk.tong, 'khách ' + so(kh.tong)]].concat(t.xuTieu ? [['Xu tiêu hôm nay', t.xuTieu.homNay.xu, so(t.xuTieu.homNay.nguoi) + ' người · 7 ngày ' + so(t.xuTieu.bayNgay.xu)]] : []).forEach(function (x) {
       var d = el('div'); d.appendChild(el('span', null, x[0])); d.appendChild(el('b', null, so(x[1]))); d.appendChild(el('small', null, x[2])); ng.appendChild(d);
     });
     veMay(t.cum);
@@ -1323,7 +1323,9 @@ export const JS = String.raw`
   var AO_PHONG = { lobby: 'Đang chờ trong phòng', countdown: 'Đếm ngược', playing: 'Đang chơi', ended: 'Hết ván', xem: 'Đang xem' };
   var AO_NT = { ios: 'iOS', android: 'Android', web: 'Web' };
   var AO_BUOC = { level: 'chọn số thẻ', theme: 'chọn bộ thẻ', options: 'luật bàn', names: 'đặt tên', count: 'số người', bot: 'chọn máy' };
-  var AO_NHOM = [['online', 'Online'], ['cd', 'Chiến dịch'], ['nhanh', 'Chơi nhanh'], ['may', 'Đấu máy'], ['tim', 'Tìm Thẻ'], ['mua', 'Mưa Thẻ'], ['chu', 'Trang chủ']];
+  var AO_LUAT = { xemTruoc: 'Xem trước', bom: 'Bom', trao: 'Tráo đổi', thep: 'Trí nhớ thép', mayMan: 'May mắn', xao: 'Xáo nhẹ', trum: 'Trùm tuần' };
+  var AO_BAC = ['Đồng', 'Bạc', 'Vàng', 'Bạch kim', 'Kim cương'];
+  var AO_NHOM = [['online', 'Online'], ['ttn', 'Thử thách'], ['cd', 'Chiến dịch'], ['nhanh', 'Chơi nhanh'], ['may', 'Đấu máy'], ['tim', 'Tìm Thẻ'], ['mua', 'Mưa Thẻ'], ['chu', 'Trang chủ']];
   var aoLoc = 'tat', aoDuLieu = null;
   function aoPhut(ms) { var g = Math.max(0, Math.round(ms / 1000)); return g < 60 ? g + ' giây' : g < 3600 ? Math.round(g / 60) + ' phút' : Math.floor(g / 3600) + ' giờ ' + Math.round((g % 3600) / 60) + ' phút'; }
   /** Hoạt động → [nhóm, chữ chính, chữ phụ]. App bản cũ (không có hd) đoán theo tt. */
@@ -1339,6 +1341,9 @@ export const JS = String.raw`
       case 'tim': return ['tim', 'Tìm Thẻ · ' + h.the + ' thẻ', (AO_TOC[h.kho] || '') + (h.doi && h.doi !== 'mot' ? ' · đấu ' + (AO_BOT[h.doi] || h.doi) : ' · một mình')];
       case 'timcd': return ['tim', 'Chiến dịch Tìm Thẻ · màn ' + h.man, ''];
       case 'mua': return ['mua', 'Mưa Thẻ', ''];
+      // Thử thách hôm nay (01.12.2026): o = choi (đang chơi cửa/lượt) | lo (đang xem lộ trình)
+      case 'ttn': return ['ttn', h.o === 'choi' ? 'Thử thách · cửa ' + h.cua + ' · lượt ' + h.luot : 'Thử thách · xem lộ trình (cửa ' + h.cua + ')',
+        [AO_LUAT[h.luat] ? 'Ngày ' + AO_LUAT[h.luat] : '', AO_BAC[h.bac] || '', the].filter(Boolean).join(' · ')];
       case 'online':
         if (!h.ma) return ['online', 'Online', 'đang xem danh sách phòng'];
         return ['online', 'Online · phòng ' + h.ma, [AO_PHONG[h.o] || h.o, h.n ? h.n + ' người' : '', the, h.kieu === 'tim' ? 'Tìm Thẻ' : '', h.doi ? 'đồng đội' : '', h.td ? 'thi đấu' : ''].filter(Boolean).join(' · ')];

@@ -159,17 +159,40 @@ export const HUYEN_THOAI: readonly { bang: number; cacLuat: readonly LuatDon[] }
   { bang: 11, cacLuat: ['xemTruoc', 'dacBiet'] }, { bang: 11, cacLuat: ['dacBiet', 'nhanh'] }, { bang: 11, cacLuat: ['xemTruoc', 'xao', 'dacBiet', 'nhanh'] },
   { bang: 11, cacLuat: ['xao', 'dacBiet', 'nhanh'] }
 ];
+/**
+ * CHẶNG 6 · THẦN THOẠI (màn 76–90, 03.12.2026, mockup duyệt https://claude.ai/artifact/41sXkLSkK9AKGFio5bKdoW): người
+ * chơi đầu tiên chạm màn 75 sau 4 ngày. Chỉ bàn 72 và 88 thẻ (bàn to nhất có), 3–5 luật/màn, màn 90 đủ cả 5. Lần đầu
+ * TIM trên bàn lớn — nhưng số tim do mô phỏng (≥ số lần quên của người khá ở p65) nên tim chỉ phạt lật lại lá đã thấy,
+ * không phạt mấy chục lần đoán mò đầu ván. Đích người khá qua ~25–40%. Màn chốt = mỗi màn thứ 5 (80 · 85 · 90).
+ * Chỉ số bàn: 10 = 72 thẻ · 11 = 88.
+ */
+export const THAN_THOAI: readonly { bang: number; cacLuat: readonly LuatDon[] }[] = [
+  { bang: 10, cacLuat: ['xao', 'dacBiet', 'nhanh'] }, { bang: 10, cacLuat: ['xemTruoc', 'xao', 'mang'] },
+  { bang: 10, cacLuat: ['dacBiet', 'nhanh', 'mang'] }, { bang: 10, cacLuat: ['xemTruoc', 'xao', 'dacBiet', 'nhanh'] },
+  { bang: 10, cacLuat: ['xao', 'dacBiet', 'nhanh', 'mang'] },
+  { bang: 11, cacLuat: ['xao', 'dacBiet', 'nhanh'] }, { bang: 11, cacLuat: ['xemTruoc', 'dacBiet', 'mang'] },
+  { bang: 11, cacLuat: ['xao', 'nhanh', 'mang'] }, { bang: 11, cacLuat: ['xemTruoc', 'xao', 'dacBiet', 'nhanh'] },
+  { bang: 11, cacLuat: ['xao', 'dacBiet', 'nhanh', 'mang'] },
+  { bang: 11, cacLuat: ['xemTruoc', 'xao', 'dacBiet', 'mang'] }, { bang: 11, cacLuat: ['xao', 'dacBiet', 'nhanh', 'mang'] },
+  { bang: 11, cacLuat: ['xemTruoc', 'xao', 'nhanh', 'mang'] }, { bang: 11, cacLuat: ['xemTruoc', 'xao', 'dacBiet', 'nhanh', 'mang'] },
+  { bang: 11, cacLuat: ['xemTruoc', 'xao', 'dacBiet', 'nhanh', 'mang'] }
+];
 /** Số màn của bốn chặng đầu (sự thật cũ "60 màn"); Huyền thoại nối sau. */
 export const MAN_GOC = LUAT_THEO_CO.reduce((n, ds) => n + ds.length, 0);
 
-/** Màn phẳng: cỡ bàn (chỉ số BOARDS) + các luật đơn — thứ tự đúng số màn 1..75. */
+/** Màn phẳng: cỡ bàn (chỉ số BOARDS) + các luật đơn — thứ tự đúng số màn 1..90. */
 export const MAN_PHANG: readonly { bang: number; cacLuat: readonly LuatDon[] }[] = [
   ...LUAT_THEO_CO.flatMap((ds, bang) => ds.map((cacLuat) => ({ bang, cacLuat }))),
-  ...HUYEN_THOAI
+  ...HUYEN_THOAI,
+  ...THAN_THOAI
 ];
+/** Màn đầu tiên của chặng 6 Thần thoại (76). */
+export const MAN_THAN_THOAI = MAN_GOC + HUYEN_THOAI.length + 1;
 /** Màn đội vương miện trên bản đồ: trùm của bốn chặng đầu, hoặc màn cuối mỗi cỡ bàn ở Huyền thoại. */
 export function laManChot(l: { id: number; cacLuat: readonly LuatDon[] }): boolean {
   if (l.id <= MAN_GOC) return l.cacLuat.length >= 2;
+  // Thần thoại: mỗi màn thứ 5 (80 · 85 · 90) — cả chặng 3–5 luật nên không theo số luật
+  if (l.id >= MAN_THAN_THOAI) return (l.id - MAN_THAN_THOAI + 1) % 5 === 0;
   // Huyền thoại: màn CUỐI của mỗi cỡ bàn (63 · 67 · 71 · 75) — đúng bốn vương miện như mockup duyệt
   const i = l.id - MAN_GOC - 1;
   return HUYEN_THOAI[i] !== undefined && HUYEN_THOAI[i + 1]?.bang !== HUYEN_THOAI[i]!.bang;
@@ -232,7 +255,7 @@ export function perfectScore(pairs: number): number {
  */
 export interface Chapter { id: number; name: string; from: number; to: number }
 const MAN_MOI_CHANG = 15;
-export const CHAPTERS: readonly Chapter[] = ['Nhập môn', 'Tăng tốc', 'Thử thách', 'Bậc thầy', 'Huyền thoại']
+export const CHAPTERS: readonly Chapter[] = ['Nhập môn', 'Tăng tốc', 'Thử thách', 'Bậc thầy', 'Huyền thoại', 'Thần thoại']
   .map((name, i) => ({ id: i + 1, name, from: i * MAN_MOI_CHANG + 1, to: (i + 1) * MAN_MOI_CHANG }));
 
 /**
@@ -360,6 +383,22 @@ const DO_MAN: readonly (readonly [number, number | null, number, number, number?
   [260, null, 33, 8],   // 73 · 88 thẻ · dacBiet+nhanh
   [245, null, 29, 7],   // 74 · 88 thẻ · xemTruoc+xao+dacBiet+nhanh
   [255, null, 32, 9],   // 75 · 88 thẻ · xao+dacBiet+nhanh
+  // — Chặng 6 · Thần thoại (đích người khá qua ~25–40%: giờ p25, có tim p30, tim p55+1; màn 90 giờ p20 tim p50) —
+  [185, null, 22, 7],   // 76 · 72 thẻ · xao+dacBiet+nhanh
+  [155, 19, 18, 4],   // 77 · 72 thẻ · xemTruoc+xao+mang
+  [180, 23, 22, 6],   // 78 · 72 thẻ · dacBiet+nhanh+mang
+  [170, null, 19, 5],   // 79 · 72 thẻ · xemTruoc+xao+dacBiet+nhanh
+  [185, 24, 23, 6],   // 80 · 72 thẻ · xao+dacBiet+nhanh+mang
+  [235, null, 32, 9],   // 81 · 88 thẻ · xao+dacBiet+nhanh
+  [220, 31, 29, 6],   // 82 · 88 thẻ · xemTruoc+dacBiet+mang
+  [220, 32, 30, 8],   // 83 · 88 thẻ · xao+nhanh+mang
+  [220, null, 29, 7],   // 84 · 88 thẻ · xemTruoc+xao+dacBiet+nhanh
+  [240, 34, 32, 9],   // 85 · 88 thẻ · xao+dacBiet+nhanh+mang
+  [225, 31, 29, 7],   // 86 · 88 thẻ · xemTruoc+xao+dacBiet+mang
+  [235, 33, 32, 9],   // 87 · 88 thẻ · xao+dacBiet+nhanh+mang
+  [205, 28, 26, 6],   // 88 · 88 thẻ · xemTruoc+xao+nhanh+mang
+  [225, 31, 29, 7],   // 89 · 88 thẻ · xemTruoc+xao+dacBiet+nhanh+mang
+  [215, 29, 28, 7],   // 90 · 88 thẻ · xemTruoc+xao+dacBiet+nhanh+mang
 ];
 
 /**

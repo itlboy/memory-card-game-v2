@@ -131,10 +131,13 @@ describe('chuỗi alarm: mọi hạn chót đều phải có mốc đánh thức
     expect(than, 'không được chỉ hẹn khi alarmLuc khác null').not.toMatch(/if \(alarmLuc !== null\) \{\s*void box/);
   });
 
-  it('phòng chờ vắng mà mọi người đã đi quá EMPTY_LOBBY_MS thì KHÔNG lên sổ công khai (phòng ma lúc chờ dọn)', () => {
+  it('phòng chờ không còn người thật (vắng / chỉ còn máy / im quá lâu) rời sổ công khai NGAY — phòng vẫn sống cho người có link', () => {
+    // 03.12.2026, chủ dự án: "bỏ trong list công khai — để người khác ko vào và ko thấy ai cả" (thay luật 28.11 còn hiện 15 phút)
     const at = src.indexOf('private chuKySo()');
     const than = src.slice(at, src.indexOf('\n  }', at));
-    expect(than).toMatch(/r\.emptyAt[\s\S]{0,300}EMPTY_LOBBY_MS[\s\S]{0,80}return ''/);
+    expect(than).toMatch(/r\.status === 'lobby' && \(r\.emptyAt \|\| !this\.conNguoiSong\(Date\.now\(\)\)\)\) return ''/);
+    // phòng vắng vẫn được giữ EMPTY_LOBBY_MS trước khi xoá
+    expect(schedule).toMatch(/emptyAt \+ EMPTY_LOBBY_MS/);
   });
 
   it('vẫn còn các mốc cũ: đồng hồ lượt, hết giờ, úp lại thẻ sai, hạn vào lại', () => {
@@ -154,8 +157,12 @@ describe('tỷ số loạt nằm ở server', () => {
   const client = readFileSync(resolve(process.cwd(), 'src/composables/useOnlineRoom.ts'), 'utf8');
   it('hết ván: +1 cho người đứng đầu, hoà thì không ai; đếm số ván của loạt', () => {
     expect(room).toMatch(/this\.room\.soVan = \(this\.room\.soVan \?\? 0\) \+ 1/);
-    expect(room).toMatch(/if \(nhat && !isDraw\(het\.summary\.ranking\)\)/);
+    // 01.12.2026: ván ĐỒNG ĐỘI cộng cho từng thành viên của đội đứng đầu (engine nguoiThangLoat — trước tra `doi-N` hụt)
+    expect(room).toMatch(/for \(const id of nguoiThangLoat\(het\.summary\.ranking, isDraw\(het\.summary\.ranking\)\)\)/);
     expect(room).toMatch(/p\.thang = \(p\.thang \?\? 0\) \+ 1/);
+  });
+  it('client: tỷ số theo tên có cả khoá TÊN ĐỘI (01.12.2026: đội thắng tra hụt → cuộn "-1 → 0")', () => {
+    expect(client).toMatch(/seriesWins\.value = thangLoatTheoTen\(r\.players\)/);
   });
   it('thông tin phòng mang `soVan` và `thang` của từng người', () => {
     expect(room).toMatch(/soVan: room\.soVan \?\? 0/);

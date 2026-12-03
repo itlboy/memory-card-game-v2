@@ -654,6 +654,12 @@ class Sfx {
   }
   vut(): void { this.voice(560, { dur: 0.28, type: 'sine', gain: 0.045, slideTo: 160 }); }
   nhayBoc(i: number): void { this.voice(660 + (i % 2) * 220 + i * 18, { dur: 0.06, type: 'square', gain: 0.022 }); }
+  /** Mưa xu: n tiếng "keng" nối nhau (xu theo cập nhật, nhận nhiều xu một lúc). */
+  muaXu(n = 6): void { for (let i = 0; i < n; i++) this.voice(1320 + (i % 3) * 180 + i * 30, { dur: 0.05, type: 'triangle', gain: 0.028, delay: i * 0.07 }); }
+  /** Đường lộ trình vẽ dần tới cửa mới (Thử thách): "vút" nhẹ đi LÊN. */
+  veDuong(): void { this.voice(330, { dur: 0.9, type: 'sine', gain: 0.03, slideTo: 760 }); this.voice(990, { dur: 0.12, type: 'triangle', gain: 0.022, delay: 0.85 }); }
+  /** Đồng xu thứ i chạm chỗ trả (lib/xu-bay — hiệu ứng tiêu xu): "keng" ngắn, mỗi đồng thấp dần một chút. */
+  xuRoi(i: number): void { this.voice(1480 - i * 45, { dur: 0.05, type: 'triangle', gain: 0.03 }); this.voice(2220 - i * 60, { dur: 0.03, type: 'sine', gain: 0.012, delay: 0.012 }); }
   chotThe(): void {
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.voice(f, { dur: 0.2, type: 'triangle', gain: 0.05, delay: i * 0.09, detune: 6 }));
     this.voice(1568, { dur: 0.35, type: 'sine', gain: 0.03, delay: 0.38 });

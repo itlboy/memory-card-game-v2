@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { tenNguoi } from '@/lib/ten';
 import { t, td } from '@/lib/i18n';
-import type { MemoryGame } from '@mm/engine';
+import { packView, publicView, type MemoryGame } from '@mm/engine';
+import { phatVan, soNguoiXem, thaEmojiChoNguoiXem, type GuongCap } from '@/lib/xem-van';
+import { tenToi } from '@/lib/ho-so';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { clock, num } from '@/lib/format';
 import { useBoardFit } from '@/composables/useBoardFit';
@@ -18,6 +20,8 @@ import { laBot, type useGameSession } from '@/composables/useGameSession';
 import { CalendarCheck } from 'lucide-vue-next';
 import EmojiBlast from './EmojiBlast.vue';
 import EmojiDock from './EmojiDock.vue';
+import LoiNoi from './LoiNoi.vue';
+import NguoiXemVan from './NguoiXemVan.vue';
 import { botChatBat } from '@/lib/bot-chat';
 
 const props = defineProps<{
@@ -26,8 +30,10 @@ const props = defineProps<{
   levelId?: number;
   /** Số ván thắng của từng người trong loạt (theo tên). */
   seriesWins?: Record<string, number>;
-  /** Dòng trên HUD — Thử thách hàng ngày: "Cửa 2/4 · lượt 1/4". */
+  /** Dòng trên HUD — Thử thách hàng ngày: "Ngày Bom · Cửa 2/4 · lượt 1/4". */
   nhanTren?: string;
+  /** Lượt Thử thách hôm nay: mất tim báo "Quên rồi! Còn N tim", xáo bài báo "Xáo bài!" (01.12.2026, luật của ngày). */
+  thuThach?: boolean;
 }>();
 
 const emit = defineEmits<{ quit: []; 'choi-lai': [] }>();
@@ -43,6 +49,17 @@ const s = props.session;
  * Tắt "Máy thả emoji" ở Cài đặt thì ẩn cả thanh. Hết ván thì ẩn thanh (bảng kết quả offline không chừa chỗ cho nó).
  */
 const coChat = computed(() => botChatBat.value && Object.keys(s.bots.value).length > 0);
+/*
+ * THẢ EMOJI LẠI CHO NGƯỜI XEM (02.12.2026, chủ dự án: "bên chơi cũng cho icon chat vào"): có người xem thì luôn có thanh emoji
+ * đáy màn; ván có máy thì emoji vừa tới máy (như cũ) vừa tới người xem.
+ */
+const coNguoiXem = computed(() => soNguoiXem.value > 0);
+const thanhEmoji = computed(() => {
+  const cuaMay = s.chat.thanh;
+  const choXem = (e: string): void => thaEmojiChoNguoiXem(e, tenToi.value || t('xem.ban'));
+  if (coChat.value) return { ...cuaMay, sendEmoji: (e: string) => { cuaMay.sendEmoji(e); choXem(e); } };
+  return { spectator: { value: true }, emojiReady: { value: true }, emojiCooldown: { value: 0 }, sendEmoji: choXem, sendSay: () => {} };
+});
 onUnmounted(() => s.chat.datLai());
 /* Rời app (chuyển tab, khoá máy, nghe điện thoại) thì TỰ tạm dừng: quay lại
    không thấy đã thua vì hết giờ lúc mình không nhìn. */
@@ -103,18 +120,61 @@ const { wrap, fitStyle, xoay } = useBoardFit(() => props.game.config);
  * dưới, không treo lơ lửng. Cùng luật với màn online (OnlineGame.vue).
  */
 const newest = ref<'toast' | 'banner'>('toast');
+/*
+ * LỜI BÁO XÁO BÀI Ở MỌI CHẾ ĐỘ (03.12.2026 — đánh giá App Store 1.10.134: "rõ ràng không có chế độ xáo bài mà bài cứ đổi chỗ").
+ * Màn Chiến dịch có luật "xao" xáo hai thẻ giữa ván, nhưng lời báo trước đây CHỈ hiện ở Thử thách ngày → người chơi tưởng lỗi.
+ * LẦN ĐẦU trên máy (`mm.meo.xao`): báo dài, giải thích luật, giữ lâu hơn; các lần sau chỉ "Xáo bài!".
+ */
+const KHOA_MEO_XAO = 'mm.meo.xao';
+const meoXao = ref(false);
+let henMeoXao: ReturnType<typeof setTimeout> | undefined;
+watch(() => s.xaoBai.value?.key, (k) => {
+  if (k === undefined) return;
+  try { if (localStorage.getItem(KHOA_MEO_XAO)) return; localStorage.setItem(KHOA_MEO_XAO, '1'); } catch { return; }
+  meoXao.value = true;
+  clearTimeout(henMeoXao);
+  henMeoXao = setTimeout(() => { meoXao.value = false; }, 4200);
+});
+onUnmounted(() => clearTimeout(henMeoXao));
 watch(
-  () => [s.lastPower.value?.index, s.lifeGain.value?.key, s.revealingAll.value] as const,
+  () => [s.lastPower.value?.index, s.lifeGain.value?.key, s.revealingAll.value, s.xaoBai.value?.key] as const,
   () => { newest.value = 'toast'; }
 );
 watch(() => s.turnBanner.value?.key, (k) => { if (k !== undefined) newest.value = 'banner'; });
 const bothShown = computed(() => {
-  const toast = s.revealingAll.value || !!s.lifeGain.value || !!s.lastPower.value;
+  const toast = s.revealingAll.value || !!s.lifeGain.value || !!s.lastPower.value || !!s.xaoBai.value || meoXao.value;
   return toast && !!s.turnBanner.value;
 });
 /** Nâng cái tới TRƯỚC lên tầng trên; cái tới SAU ở lại tầng dưới sát bàn thẻ,
  *  đúng chỗ mắt đang nhìn. Chỉ nâng khi CẢ HAI đang hiện. */
 const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.value !== who;
+
+/*
+ * XEM VÁN NGƯỜI KHÁC (lib/xem-van.ts, 02.12.2026 — chủ dự án: "giao diện người xem gần giống người đang chơi thật, tái sử
+ * dụng"): gói = bàn công khai (packView, như phòng online) + GƯƠNG — đúng các prop màn này đang đưa vào HudBar, PlayerStrip,
+ * BoardGrid, GhepFx. Bên xem (XemVanSolo) dùng lại CHÍNH các component đó với các prop này → cùng HUD, cùng điểm bay, cùng
+ * hiệu ứng lật sai / tráo. Chỉ lấy khi có người xem (xem-van tự lo).
+ */
+function goiCap(): object {
+  const g = props.game;
+  const guong: GuongCap = {
+    hud: {
+      score: soloScore.value, moves: s.moves.value, matched: s.matchedCount.value, totalPairs: s.totalPairs.value,
+      combo: s.combo.value, elapsed: s.elapsed.value, timeLeft: s.timeLeft.value, movesLeft: s.movesLeft.value,
+      lives: lives.value, lifeLostKey: s.lifeLost.value?.key ?? 0, ...(props.levelId ? { levelId: props.levelId } : {}),
+      multiplayer: g.isMultiplayer, ...(g.config.starMisses ? { starMisses: g.config.starMisses } : {}),
+      misses: s.players.value[0]?.quen ?? 0
+    },
+    // Dải người chơi CHỈ khi màn người chơi có (nhiều người / đấu máy) — ván một mình: điểm ở HUD như người chơi thấy
+    pl: g.isMultiplayer ? s.players.value.map((p) => ({ ...p })) : null,
+    cur: s.current.value?.id ?? '', turnLeft: s.turnTimeLeft.value, bonusFor: s.timeBonusFor.value,
+    wrong: s.wrongPair.value, swap: s.swapPair.value, vuaMo: s.vuaMo.value, rev: s.revealingAll.value,
+    back: s.backStyle.value, gain: s.lastGain.value, cols: g.config.cols, rows: g.config.rows
+  };
+  return { k: 'cap', ...packView(publicView(g, Date.now(), () => true)), g: guong };
+}
+onMounted(() => phatVan(goiCap));
+onUnmounted(() => phatVan(null));
 </script>
 
 <template>
@@ -141,7 +201,10 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
       @choi-lai="emit('choi-lai')"
       @quit="emit('quit')"
       @pause="s.pause()"
-    />
+    >
+      <!-- Có người đang xem ván (lib/xem-van.ts, 02.12.2026): viên con mắt + số, chỉ hiện khi có người xem -->
+      <template #them><NguoiXemVan /></template>
+    </HudBar>
 
     <PlayerStrip
       v-if="game.isMultiplayer"
@@ -161,6 +224,16 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
                hàng thẻ, mà đây đúng là lúc người chơi cần nhìn cả bàn. -->
           <OptionIcon name="peek" :size="20" /> {{ t('game.ghiNho') }}
           <b v-if="s.peekLeft.value !== null" class="peek-clock">{{ Math.ceil(s.peekLeft.value) }}s</b>
+        </p>
+        <p v-else-if="s.lifeLost.value && thuThach" :key="`hpq-${s.lifeLost.value.key}`" class="toast hurt" :class="{ raised: raised('toast') }" role="status">
+          <OptionIcon name="lives" :size="20" />
+          <b>{{ s.lifeLost.value.left > 0 ? t('ttn.quenRoi', { n: s.lifeLost.value.left }) : t('ttn.hetTim') }}</b>
+        </p>
+        <p v-else-if="meoXao" key="xao-meo" class="toast dai" :class="{ raised: raised('toast') }" role="status">
+          <OptionIcon name="shuffle" :size="20" /> <span><b>{{ t('ttn.xaoBai') }}</b> {{ t('game.xaoLanDau') }}</span>
+        </p>
+        <p v-else-if="s.xaoBai.value" :key="`xao-${s.xaoBai.value.key}`" class="toast" :class="{ raised: raised('toast') }" role="status">
+          <OptionIcon name="shuffle" :size="20" /> <b>{{ t('ttn.xaoBai') }}</b>
         </p>
         <p v-else-if="s.lifeLost.value" :key="`hp-${s.lifeLost.value.key}`" class="toast hurt" :class="{ raised: raised('toast') }" role="status">
           <OptionIcon name="lives" :size="20" />
@@ -243,10 +316,14 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
 
     <template v-if="coChat">
       <EmojiBlast :o="s.chat" />
-      <template v-if="!s.summary.value">
-        <EmojiDock :o="s.chat.thanh" />
-        <div class="eb-cho" aria-hidden="true" />
-      </template>
+      <!-- Câu nói nhanh của máy và của mình (01.12.2026, đề xuất 122 kịch bản) — cùng chỗ neo với bong bóng emoji -->
+      <LoiNoi :o="s.chat" />
+      <!-- GIỮ THANH CHAT CẢ LÚC XONG VÁN (02.12.2026, chủ dự án: "cuối màn ô chat biến mất làm bàn chơi bị giãn chiều cao,
+           cứ cho ô chat còn nguyên") — như phòng online; hộp kết quả đã chừa chỗ cho thanh (ResultDialog) -->
+    </template>
+    <template v-if="coChat || coNguoiXem">
+      <EmojiDock :o="thanhEmoji" />
+      <div class="eb-cho" aria-hidden="true" />
     </template>
   </section>
 </template>
@@ -373,6 +450,8 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
   backdrop-filter: blur(2px);
   pointer-events: none;
 }
+/* Lời báo LẦN ĐẦU (xáo bài) dài hơn một dòng: cho xuống dòng, chữ nhỏ hơn — mọc lên trên, không che bàn */
+.toast.dai { white-space: normal; width: min(92vw, 420px); border-radius: 20px; font-size: clamp(14px, 3.8vw, 17px); }
 .toast.peek { border-color: color-mix(in srgb, var(--warn) 65%, var(--line)); }
 /* Icon trong thông báo: canh giữa theo dòng chữ, không đẩy dải cao thêm */
 .toast, .ico-line { display: flex; align-items: center; justify-content: center; gap: 7px; }

@@ -21,6 +21,38 @@
   chọn server ở MỘT chỗ: `SERVER_URL` (`lib/native.ts`). Deploy web (`pnpm release`) KHÔNG khởi động
   lại server API; pod chỉ thay khi code server đổi.
 
+## CẬP NHẬT BẢN WEB NHƯ BẢN APP (03.12.2026, 1.11.89)
+
+Service worker `registerType: 'prompt'` (KHÔNG `autoUpdate`: nó chỉ hỏi bản mới khi tải lại trang, rồi TỰ tải lại ở bất kỳ màn nào
+— chủ dự án: "bản cũ vẫn chơi một lúc mới yêu cầu reload"). `lib/ota.ts` `kiemWeb`: đọc `/ota/manifest.json` lúc mở, khi tab hiện
+lại (≥ 1 phút) và mỗi 5 phút; có mã mới → chờ TRANG CHỦ (cùng `apDuocBayGio` như app) → phủ "Đang cập nhật" + % → SW mới
+thế chỗ → tải lại → "Cập nhật xong!" + 1.000 xu (cùng sổ với app).
+- **Bẫy đã đo (Playwright, hai tab):** tab A cho SW mới thế chỗ thì thư viện TỰ tải lại MỌI tab đang mở, kể cả tab đang chơi dở.
+  Chặn bằng `onNeedReload` → `swThe()`: tab đó chờ về trang chủ mới tải lại.
+- **Bẫy 1.11.89–1.11.94 (đo trên Chrome chủ dự án 03.12.2026):** SW mới đã CHỜ sẵn từ trước thì thư viện không báo `onNeedRefresh`
+  → trang không cho phép → kẹt bản cũ kể cả tải lại. Nay `apWeb` gửi thẳng `SKIP_WAITING` cho `reg.waiting`. Tab khác đang chơi giữ
+  SW cũ không cho thế chỗ (đo: 1 tab 0,2 giây, 2 tab có lúc đứng mãi). `unregister()` + tải lại KHÔNG cứu được (Chrome đăng ký
+  lại ngay, trang vẫn qua SW cũ — 1.11.95 đã thử, đo trên Chrome chủ dự án) → gỡ phủ lặng lẽ, ≤ 5 phút sau gửi lại. Sổ `mm.webThu`
+  dùng chung mọi tab nên chỉ nhịn 2 phút.
+  KHÔNG bật `skipWaiting` trong workbox: tab bản cũ chờ `onNeedRefresh` mãi → phủ rồi báo lỗi mỗi 5 phút.
+- **Có SW thì KHÔNG tải lại mù**: kể cả lần đầu vào (trang chưa do SW điều khiển), tải lại sẽ đi qua SW CŨ và ra bản cũ. Phải
+  chờ SW mới cài xong (`CHO_SW_MS`), không tới thì gỡ phủ và thử lần sau; sổ `mm.webThu` chặn phủ lại cùng mã trong 2 phút.
+- Thử ở máy: build với `OTA_ID=<mã>` (cả `vite build` lẫn `dong-goi-ota.mjs`), `vite preview`, build lại mã khác.
+
+## GIAO DIỆN MÁY TÍNH (03.12.2026, mockup duyệt https://claude.ai/artifact/FdJnCjf5nyntasvApHJjdE — 1.11.88, CHỈ DEBUG)
+
+Phương án A trong KHUNG BAO QUANH: `#app` thành khung bo tròn cách mép 16px (rộng tối đa 1680px), thanh trên trong suốt,
+THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ rồi bấm ô", trang chủ dồn CHỨC NĂNG CHÍNH vào cột giữa (chủ dự
+án: "các chức năng chính phải ở giữa"), màn chơi offline có CÁNH TRÁI (HUD + người chơi xếp dọc + thanh emoji).
+- Bật khi: cờ Debug "Giao diện máy tính" (`mm.tn.may`) **và** `(min-width: 1100px) and (hover: hover) and (pointer: fine)` —
+  `lib/giao-dien-may.ts` gắn `<html data-may>` (+ `data-may-gon` dưới 1300px: thanh trái chỉ còn icon). Điện thoại / iPad / app
+  không bao giờ khớp. Mọi luật ở `styles/may-tinh.css`, MỖI selector bắt đầu bằng `:root[data-may]`; logic ván không đọc cờ.
+- Responsive, KHÔNG phải hai bản: thành phần dùng chung, bản máy chỉ đổi cách xếp. Màn chưa có bố cục riêng tự thành bảng giữa
+  khung (≤ 760px). Tính năng mới thiết kế một lần như cũ; chỉ khi muốn màn đó dùng hết bề ngang mới cần mockup desktop.
+- Dùng thuộc tính LOGIC (`padding-inline-start`, `inset-inline-start`) — test/rtl.test.ts chặn left/right cố định.
+- Còn lại (đợt sau): màn chơi online (chat mở sẵn ở cánh phải), sảnh online dạng lưới, trang Cài đặt đầy đủ, danh sách phòng ở cột
+  phải trang chủ. Mở cho mọi người khi chủ dự án chốt.
+
 ## GIỜ VÀNG MỖI TỐI (28.11.2026, mockup duyệt https://claude.ai/artifact/TdLTzxW8Hc61MU3F23cvkk)
 
 Mục tiêu 100 người online: hẹn mọi người vào CÙNG một giờ. 20:00–21:00 **theo giờ máy** người chơi ("giờ vàng thế giới" — một
@@ -841,6 +873,15 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
   `HUYEN_THOAI` nối sau `LUAT_THEO_CO` (`MAN_GOC` = 60), chỉ bàn 42–88, 2–4 luật/màn; DO_MAN 61–75 SINH bằng `DO_CD=1`
   (nhánh `ht`: giờ p60, có tim p70). Vương miện = `laManChot` (màn cuối mỗi cỡ bàn: 63/67/71/75), KHÔNG theo `luat === 'trum'`.
   Danh hiệu campaign-65/70/75 tự sinh + `huyen-thoai` (3★ cả 15). Store vẫn ghi 60 màn tới lần nộp mô tả sau.
+- **CHẶNG 6 · THẦN THOẠI (03.12.2026, duyệt: https://claude.ai/artifact/41sXkLSkK9AKGFio5bKdoW)**: màn 76–90 = `THAN_THOAI`
+  (`MAN_THAN_THOAI` = 76), chỉ bàn 72/88, 3–5 luật/màn, màn 90 đủ 5. TIM TRÊN BÀN LỚN lần đầu — engine chỉ trừ tim khi lật sai
+  lá ĐÃ THẤY (`avoidable`), nên đoán mò đầu ván không mất tim; số tim = quên p55 + 1 của người khá (≥ mốc 2★, test canh).
+  DO_MAN 76–90 SINH bằng `DO_CD=1 TU_MAN=76` (nhánh `tt`: giờ p25, có tim p30; màn 90 giờ p20 tim p50 — cùng luật màn 89 nên
+  phải chặt hơn). BẪY: phân vị KHÔNG phải tỉ lệ qua — đồng hồ cộng giờ mỗi cặp, p45/p55 đo ra khá qua 50–69%; luôn chạy test
+  "kiểm bảng" (đo 03.12: khá qua 25–53%, màn 90 = 25%). Vương miện 80/85/90 (`laManChot` nhánh ≥76: mỗi màn thứ 5). Lần đầu
+  thắng màn 75 → `ThanThoaiDialog` trên bảng kết quả (xét TRƯỚC `saveLevel`), "Vào chặng 6" → bản đồ (`menuRef.di('chienDich')`);
+  GA/OpenPanel `mo_khoa_than_thoai` {chon: vao|de_sau}. Danh hiệu `than-thoai` (3★ cả 15) + campaign-80/85/90; `huyen-thoai`
+  nay chỉ đếm 61–75. Trang web + llms.txt ghi 90 màn; store vẫn 75 tới lần nộp mô tả sau.
 - **CHIẾN DỊCH TÌM THẺ (đợt 3, 28.11.2026, duyệt: https://claude.ai/artifact/BZWf4m2Ma6Tp6rGvnBWJrV)**: `lib/chien-dich-tim.ts`
   (30 màn `MAN_TIM`, 3 chặng × 10, trùm 10/20/30 luôn có máy). Sao theo lượt đúng ★3 ★★4 ★★★5 (ván 5 lượt); qua = ≥1★ và thắng máy nếu có.
   Tiến độ `Save.timCD` (RIÊNG với `levels` — đừng gộp, `unlockedKey` đếm mọi mode ≠ campaign). Bản đồ `LevelMapTim.vue`, thanh
@@ -932,19 +973,33 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
   vào tài khoản lần hai. Nay nhận ra "cùng ván" bằng mã phòng + moves/seconds/điểm từng người, nhớ ở
   localStorage `mm.vanDaXem` (10 ván gần nhất — app bị đóng hẳn ở nền thì mount lại từ đầu): đã xem thì
   hiện thẳng bảng kết quả, không KetCucFx, không ghi sổ.
-- **MÁY BIẾT CHAT BẰNG EMOJI (01.12.2026, đề xuất "Bot biết chat" chủ dự án duyệt — 20 tình huống, tính cách theo cấp)**:
-  logic THUẦN ở engine `bot-chat.ts` (`BOT_CHAT_EMOJI` từng cấp, `botChat`/`chonLoiBot`, `TheoDoiBotChat` đọc GameEvent → tình
-  huống: ăn may = 2 lá CHƯA TỪNG LỘ, máy quên, người cướp cặp, chuỗi, sát nút…; test `engine/test/bot-chat.test.ts`). Luật: ≤1
-  emoji/8 s mỗi máy, 30–45% mỗi tình huống (Gà mờ nhiều nhất, Rồng thần ít nhất), đáp emoji người ~60% sau 1–2 s, không lặp
-  liền, trễ 0,6–1,5 s; CHỈ emoji thường (test canh không premium). Máy vẫn mang nhãn/mặt máy — KHÔNG giả người.
-  · Đấu máy offline: `useGameSession` → `composables/useBotChat.ts` (cùng dạng `emojiBong` của online) → `EmojiBlast` neo
-    `data-chip-for` (PlayerStrip nay có) + `EmojiDock` đáy màn để người trêu/khen lại (thanh `spectator: true` CHỈ để ẩn nút
-    nói nhanh); hết ván ẩn thanh. Tìm Thẻ với máy: chỉ bong bóng, KHÔNG thêm thanh (màn chỉ có bàn thẻ).
-  · Online: máy trong phòng (room.ts `mayChat`/`ngheMay`) gửi ĐÚNG tin `emoji` như người, thêm `tinh` (app cũ bỏ qua).
-    `phong-bot.ts` (bot giả người, đã tắt) KHÔNG được gắn.
-  · Công tắc Cài đặt "Máy thả emoji" (`lib/bot-chat.ts`, `mm.botChat`) — tắt là máy im mọi nơi (online lọc ở client).
-  · GA: `bot_chat` {muc, tinh_huong, che_do: dau_may|tim_the|online}; `bot_chat_dap` khi người gửi emoji ≤5 s sau đó (+ giay).
-    `tinh_huong` CHƯA đăng ký custom dimension.
+- **MÁY BIẾT CHAT (01.12.2026, đề xuất "Bot biết chat" — 20 tình huống; CÙNG NGÀY chủ dự án duyệt đề xuất 122 kịch bản,
+  artifact GBEh7WXwWH9Wn8CwXWqaUK — bản 1.11.24)**: logic THUẦN ở engine `bot-chat.ts`: bảng `KICH_BAN` (một dòng một tình
+  huống, 5 cột theo cấp, ký hiệu như đề xuất: `@ma` = câu nói nhanh, `a→b` = combo, `—` = im) → `BOT_CHAT_EMOJI`; tên tình
+  huống `BOT_CHAT_TINH` đi vào GA — 22 tên đầu (1.11.17) GIỮ NGUYÊN, tên mới chỉ thêm. `TheoDoiBotChat` đọc GameEvent → tình
+  huống XẾP ƯU TIÊN (ăn may = 2 lá CHƯA TỪNG LỘ, quên, cướp cặp, đổi thế dẫn, thẻ đặc biệt, kết ván sát nút/đậm…);
+  `TheoDoiTimThe` cho Tìm Thẻ; `nhoDauVan`/`nhoKetVan` = NHỚ NGƯỜI CHƠI (tái đấu ≤10 phút, thắng cùng máy 3 ván liền, lần đầu
+  thắng Rồng thần / cấp cao hơn, ván đầu ngày, ván thứ 10, quay lại sau ≥3 ngày, chuỗi Thử thách ≥7 ngày — ván đầu ngày,
+  đọc `lib/thu-thach-ngay` `docChuoi`); `DemSpam` (≥3 emoji/5 s chỉ đáp 1 lần).
+  Test `engine/test/bot-chat.test.ts`.
+  Luật: ≤1 lời/8 s mỗi máy, 30–45% mỗi tình huống (Gà mờ nhiều nhất, Rồng thần ít nhất), đáp người ~60% sau 1–2 s, không lặp
+  emoji liền, trễ 0,6–1,5 s; câu nói nhanh ≤2/ván/máy (hết thì rơi về emoji), combo ≤1/ván/máy (phát hai sau 0,7 s). CHỈ emoji
+  thường + mã `QUICK_SAYS` có sẵn (test canh). Máy vẫn mang nhãn/mặt máy — KHÔNG giả người.
+  · `chonLoiLo(lô)`: mỗi máy RÚT THĂM MỘT LẦN mỗi lô (rớt ở tình huống trên KHÔNG thử lại ở dưới — giữ tỷ lệ), mỗi tình huống
+    một máy, máy thứ hai lệch thêm 1,2 s — không đồng thanh. Đừng gọi `chonLoiBot` từng việc một (thành nói nhiều gấp mấy lần).
+  · Đấu máy offline: `useGameSession` → `composables/useBotChat.ts` (`emojiBong` + `loiNoi` cùng dạng online) → `EmojiBlast` +
+    `LoiNoi` neo `data-chip-for`; `EmojiDock` đáy màn có NÚT NÓI NHANH (từ 1.11.24 máy đọc được «Chúc may mắn!», «Chờ mình chút
+    nhé»…). Nhớ người chơi chỉ khi đúng MỘT người thật (`lib/bot-chat.ts` `mm.botNho`; lần đầu dựng từ bộ đếm + danh hiệu hạ
+    máy để người chơi cũ không bị coi là "lần đầu"). Hết ván 10 s còn ngồi: lên bậc trí nhớ (`vuaDoi`) thì mừng, không thì rủ
+    ván nữa. Tìm Thẻ với máy: chỉ bong bóng, KHÔNG thêm thanh (màn chỉ có bàn thẻ).
+  · Online: máy trong phòng (room.ts `mayChatLo`/`ngheMay`) gửi ĐÚNG tin `emoji` / `say` như người, thêm `tinh` (+ `combo`) —
+    app cũ bỏ qua. Nhớ người chơi chỉ trong phạm vi phòng (không biết múi giờ). Server thêm: người vào phòng chờ sau máy, vào
+    lại giữa ván, rời phòng (còn người khác ngồi). Ván đồng đội KHÔNG chat (giữ như 1.11.17). `phong-bot.ts` KHÔNG được gắn.
+  · Kịch bản BỎ (không có nguồn dữ liệu): mắt thần ×2 (thẻ 'eye' tắt trong deck), 3 kịch bản đồng đội (ván đội tắt chat máy),
+    "cặp cuối tự lộ" (trùng khoảnh khắc kết ván).
+  · Công tắc Cài đặt "Máy thả emoji" (`lib/bot-chat.ts`, `mm.botChat`) — tắt là máy im mọi nơi (online lọc cả `emoji` lẫn `say`).
+  · GA: `bot_chat` {muc, tinh_huong, che_do: dau_may|tim_the|online, kieu: emoji|noi|combo}; `bot_chat_dap` khi người gửi
+    emoji/câu nói ≤5 s sau đó (+ giay, kieu). `tinh_huong`, `kieu` CHƯA đăng ký custom dimension.
 - **BẢNG EMOJI (nút ＋) LÀ KHUNG NHỎ (14.11.2026, chủ dự án: "đè lên màn chơi")**: neo góc trái trên nút ＋,
   rộng ≤292px, cao ≤30vh, 8 cột; KHÔNG có nhóm "Hay dùng" (trùng hàng ngoài). Đừng trải lại hết bề ngang.
 - **HẾT VÁN MÀ CẢ PHÒNG RA NGOÀI APP → PHÒNG CÒN (09.11.2026)**: trước đây ván xong + 0 socket là xoá
@@ -2372,17 +2427,110 @@ phòng chờ — trước đó bot đứng im từ ván thứ hai).
   `menu.nOnline`); chấm xanh nhịp khi có phòng đang chờ. Số phòng chờ / đang chơi chỉ còn trong aria-label và trong màn online.
   "1 online" là từ đồng nguyên ở en/pt/de/it/id (bảng `DONG_NGUYEN` của test i18n-man-hinh).
 
-## THỬ THÁCH HÀNG NGÀY (01.12.2026) — THỬ NGHIỆM, CHỈ KHI DEBUG BẬT
+## THỬ THÁCH HÀNG NGÀY (01.12.2026) — MỞ CHO MỌI NGƯỜI từ 1.11.28 (01.12.2026), kèm TRANG CHỦ GỌN
 
-- Luật thuần ở `lib/thu-thach-ngay.ts` (test `test/thu-thach-ngay.test.ts`): `SO_CUA` (3|4, mặc định 4), `BANG_CUA` (6/8/10/12 lá,
-  12/16/20/24 giây, xáo 1..4 lần). Ván chạy bằng ENGINE THƯỜNG (`cauHinhCua` → `mode: 'classic'` + `timeLimit` + `shuffleCount`),
+- **Mở cho mọi người** (chủ dự án 01.12.2026: "phát hành chiến dịch hàng ngày… làm đầy đủ cho các ngôn ngữ"; chỉ OTA). `thuThachO`
+  không còn gác `debug`, ThuThachNgay không còn `&& debug` → kéo theo **TRANG CHỦ GỌN** (mockup duyệt WPVw6FMtv11ZmNXbtthEFc):
+  có ô thử thách là `.cd-khung.gon` — ô `.o-tt` thay dải lối tắt "Khởi đầu", viên Chỉ số trí nhớ + Premium thành nút tròn
+  (Premium vẫn chỉ hiện theo `hienVienPremium`). Nút công cụ ↺ (DauDebug) vẫn chỉ khi debug. Vụ "bản OTA mất thử thách" (01.12)
+  = chủ dự án TẮT debug, không phải lỗi (đã soát trạng thái `mm.thuThach` cũ 1.11.21–27: thiếu bac/luotQua, `dang` treo, hỏng
+  JSON, hôm qua — đều không vỡ; `doc()` kẹp `bac` 0..4 để không hiện khoá thô "tn.bac.9").
+- **Cách chơi MỘT LẦN** cho người lần đầu: trang "Cách chơi" (4 cửa · 4 lượt dễ dần · chờ 30 phút/bỏ chờ · thưởng) đứng
+  TRƯỚC hộp luật của ngày trong cùng tấm; khoá riêng `mm.thuThach.daBiet` (không theo ngày, ↺ debug không xoá). Khoá `ttn.cach.*`.
+- **Dịch đủ 28 ngôn ngữ** (01.12.2026) mọi khoá `ttn.*` — test `test/i18n-ttn.test.ts`: khác bản en, placeholder khớp vi.
+  pl/cs/ru/uk né số nhiều bằng dạng "monety: {n}"; zh dùng 关 cho "cửa" (trùng chữ "màn" của chiến dịch — người bản xứ soát).
+
+- Luật thuần ở `lib/thu-thach-ngay.ts` (test `test/thu-thach-ngay.test.ts`): `SO_CUA` (3|4, mặc định 4), `BANG_BAC` (6/12/16/20 lá,
+  giờ gốc theo bậc — nay chỉ là giờ THAM CHIẾU cho bộ dò; giờ/tim/xáo thật theo thang lượt, xem dưới). Ván chạy bằng ENGINE THƯỜNG (`cauHinhCua` → `mode: 'classic'` + `timeLimit` + `shuffleCount`),
   seed theo NGÀY MÁY + số cửa (cả thế giới cùng bàn). 4 lượt/cửa: 1–2 liền, 3 và 4 chờ `CHO_MS` 30 phút sau lượt trượt trước.
 - Lưu localStorage `mm.thuThach` theo ngày; `dang` = lượt đang chơi — tắt app / bỏ ngang / ↻ giữa ván đều tính TRƯỢT (`donLuotDo`).
 - App rẽ nhánh kết ván khi `ttDang`: xu cửa GIỮ LẠI (không `addScore`, không bảng kết quả, không danh hiệu/kỷ lục), hết cảnh
   kết ván thì về màn lộ trình `ThuThachNgay.vue`. Qua hết → nút nhận tổng ×3 (`store.addScore`, giờ vàng vẫn nhân).
-- Ô vào: `.o-tt` NGAY DƯỚI ba ô chơi ở trang chủ, chỉ khi `debug`. GA: `thu_thach_ngay` {cua, luot, ket_qua thang|thua|bo, giay},
-  `thu_thach_nhan` {xu}, `mo_chuc_nang` thu_thach_ngay, `van_bat_dau` che_do=thu_thach_ngay. Mở cho mọi người: bỏ điều kiện
-  `debug` ở `thuThachO` + `v-if` của ThuThachNgay trong App.vue, đăng ký custom dimension `cua`, `luot`.
+- Ô vào: `.o-tt` NGAY DƯỚI ba ô chơi ở trang chủ (mọi người từ 1.11.28). GA: `thu_thach_ngay` {cua, luot, ket_qua thang|thua|bo, giay},
+  `thu_thach_nhan` {xu}, `mo_chuc_nang` thu_thach_ngay, `van_bat_dau` che_do=thu_thach_ngay. Custom dimension cần đăng ký:
+  `cua`, `luot`, `luat`, `cach`, `noi`, `lan`, `so_du_truoc` (+ chỉ số tuỳ chỉnh `xu`, kiểu sum).
+- **LUẬT CỦA NGÀY** (01.12.2026, mockup duyệt https://claude.ai/artifact/VpBA7GrSyguKMH1WHuqn1c): `LUAT_THEO_THU` theo thứ của ngày
+  VN — T2 xemTruoc · T3 bom · T4 trao · T5 thep · T6 mayMan · T7 xao · CN trum (cặp `CAP_TRUM` đổi theo số tuần). Vai cửa: 1 trơn ·
+  2 luật · 3 không luật · 4 luật (`luatCua`); tim/giờ/xáo mọi cửa theo bảng thang lượt (xem THANG ĐỘ KHÓ THEO LƯỢT), bậc còn đổi
+  `XEM_TRUOC`. Thẻ đặc biệt riêng loại qua `GameConfig.powers` của
+  engine (thiếu = như cũ). Chuỗi ngày `mm.thuThach.chuoi` (qua cửa 1 = giữ lửa; `ghiChuoi` cùng ngày không cộng lần 2 → nút ↺
+  debug an toàn; mốc `MOC_CHUOI` 3·7·30 cộng `store.addScore`). Khoe = chữ kiểu Wordle (`chuChiaSe`, `chiaSeChu` ở anh-ket-qua.ts).
+  GA thêm `luat` ở `thu_thach_ngay`, sự kiện `thu_thach_chuoi` {moc, xu}; bảng `ttn_luat` của tools/thong-ke-chuc-nang.mjs.
+- **ĐỘ KHÓ ĐO ĐƯỢC** (01.12.2026, chủ dự án: "Ngày Bom vẫn hơi dễ"; "trước mắt phải xác định được thế nào là dễ, thế nào là khó —
+  không xác định được thì khó lòng làm tốt"). Thước ở `test/do-thu-thach.test.ts`: người chơi chuẩn của bậc = máy (Đồng–Vàng Gà
+  cứng · Bạch kim Báo đen · Kim cương Rồng thần, 1,25 s/lá, mô hình `choi` của engine/test/do-chien-dich.test.ts); p1 = % qua MỘT
+  ván với cấu hình của lượt đó; thang Rất dễ ≥90 · Dễ 70–90 · Vừa 40–70 · Khó 15–40 · Rất khó <15.
+- **THANG ĐỘ KHÓ THEO LƯỢT** (01.12.2026, chủ dự án: "mỗi vòng có tối đa 4 lần chơi; các lần sẽ là các mức khó khác nhau, càng về
+  sau càng dễ hơn, nhưng người chơi phải chờ 30 phút; lần 1 sẽ khó cực hạn; lấy thời gian / tim làm con số chính, xáo thẻ cũng có
+  nhưng đừng nhiều quá gây chán"). Mục tiêu p1 theo LƯỢT, như nhau ở mọi cửa (cửa vẫn to dần 6/12/16/20 lá): `MUC_TIEU_LUOT` =
+  10 / 30 / 55 / 80 (cực hạn · khó · vừa · dễ); ngày May mắn +15 (tối đa 95). Bảng SINH TỰ ĐỘNG `lib/thu-thach-do-kho.ts`:
+  khoá luật/cặp CN × bậc 0..4 × cửa 0..3 × lượt 0..3 = [tim | 0 không đếm, giây gốc, số lần xáo] — đừng sửa tay:
+  `DO_TTN=1 CHINH=o GHI=1 N=150 pnpm --filter web exec vitest run test/do-thu-thach.test.ts -t "từng ô"` (~1 phút), rồi đo kiểm
+  `DO_TTN=1 … -t "luật × bậc"` (in p1 bốn lượt + % qua cửa trong 4 lượt + % trọn ngày). `cauHinhCua(cua, ngay, sym, bac, luot)`,
+  `gioCua/timCua/xaoCua(…, luot)` nhận lượt 0-based (App truyền `tt.luot − 1`); seed KHÔNG đổi theo lượt (cùng bàn, chỉ nới).
+  Xáo ÍT: `tranXao` — lượt 1 ≤ 1, lượt 2 ≤ 1 chỉ từ cửa 3, lượt 3–4 không; ngày Xáo nhẹ 2·2·1·0; cửa 1 (khởi động) không xáo.
+  Cách dò: Đồng–Vàng quét tim 1..6/không đếm ở giờ bậc (BANG_BAC), chọn sát mục tiêu; dễ quá 8 điểm → rút giờ; rơi vào khoảng
+  trống giữa hai mức tim → lấy mức dễ hơn rồi rút giờ. Bạch kim/Kim cương 1 tim (lượt 3–4 tới 3 tim) + dò giờ, trần giờ = giờ Đồng.
+  Sàn giờ = số lá × 1,0 s. **Dò NGƯỢC lượt 4 → 1**: lượt dễ hơn là trần cho lượt trước → đơn điệu ngay từ cách dò (test canh: giờ,
+  tim không giảm; xáo không tăng). Thưởng: xu cửa × `HE_SO_LUOT` [2, 1.5, 1.2, 1] theo lượt qua (trong `ghiKetQua`), hệ số bậc
+  khi nhận tổng giữ nguyên. Màn lộ trình hiện giờ + tim của LƯỢT KẾ TIẾP; tấm trượt "Lượt 2: +12 giây, +1 tim".
+  CHỖ CHƯA ĐẠT (đo 01.12, N=300): cửa 1 (6 lá) lượt 2–3 ~55–58% — bàn 3 cặp đường p1 theo giờ là bậc thang 7%→58%→86%, không
+  có điểm giữa; Xem trước cửa 2 luôn 74–100% (mô phỏng nhớ bàn hé quá dễ, chạm sàn giờ); Kim cương nhiều ô chỉ có 10% hoặc 56–96%
+  (Rồng thần không quên → chỉ còn vách giờ). Chỉnh bằng GA thật.
+  BẪY đã gặp: (1) rút giờ "tới giờ nhỏ nhất còn đạt" luôn dừng ở VÁCH TỐC ĐỘ TAY — máy đi đều 1,25 s/lá nên đường p1 theo giờ là
+  BẬC THANG; chỉ lượt 1 được đứng phía dưới vách (gần mục tiêu hơn), lượt 2–4 luôn phía trên; (2) Xem trước: mô phỏng không có
+  trục "hé bao lâu"; (3) mỗi cặp ghép đúng engine +2 giây (`MATCH_TIME_BONUS_MS`), giờ trong bảng là giờ GỐC; (4) mô phỏng từng bỏ
+  ván khi mắt thần ngửa cả bàn → đã sửa `continue`; (5) dò xuôi rồi ép đơn điệu từng kẹt: Bom cửa 4 lượt 2 = 6 tim/95 s → lượt 3
+  phải ≥ 95 s mà 6 tim 24%, không đếm 97% → ra 98% thay vì 55% — nên dò ngược; (6) Bạch kim lượt 4 từng ra 140–190 s khi 1 tim
+  không chạm 80% (trần giờ ×2) → trần = giờ Đồng, chọn số tim cho p1 gần nhất.
+- **LỐI VÀO + XU TỪNG CỬA + TRẦN GIÁ BỎ CHỜ (03.12.2026, 1.11.84, mockup duyệt https://claude.ai/artifact/RzPi17jSC2rWZ4zTbnicwq)**.
+  Số liệu OpenPanel 01–03.12: ~1/9 người mở app có chơi; mở màn lộ trình 11 → vào ván 6. (1) Ô trang chủ ở trạng thái mời chơi
+  (`moiChoiTT`: loai 'choi', không chờ) = thạch `th-hong`, "Thử thách hôm nay" + tên luật + viên xu "+N" (`duKien` = `duKienXu`) + nút
+  "Chơi"; icon luật `IconLuat dao` (nền trắng, khác màu ô); viên xu/nút Chơi tắt `text-shadow` (viền chữ thạch màu di truyền). Trạng
+  thái khác (chờ / nhận / xong / hết) giữ như cũ. (2) Bản đồ: xu TỪNG CỬA (`xuCua` = `xuMotCua(lượt sắp chơi)`, đã qua xanh) — chủ dự
+  án chọn 03.12 thay bản 1.11.52 "chỉ cửa cuối", KHÔNG dải tổng ở đầu (đã bỏ từ 1.11.49); hàng 4 lượt `.hang-luot` thay câu "Lượt 1
+  khó nhất…"; nút chính kèm "+N". Bớt chữ: bỏ "lượt x/4" ở dòng phụ, bỏ dòng "Lượt 1 và 2 chơi liền…", ghi chú tim ngắn `ttn.timNgan`,
+  tấm trượt "Lượt {l} mở sau:" (`ttn.luotMoSau`). (3) **Trần giá bỏ chờ**: `giaBoCho(soXu, lan, tran)` với `tran = tranBoCho(s, now)` =
+  xu cửa đang chờ ở lượt sắp mở → qua được cửa là không lỗ; dưới nút ghi "Qua cửa: +N xu". Chủ dự án chọn trần THAY CHO hoàn xu khi qua
+  hết — hoàn xu làm mất móc 30 phút kéo người chơi quay lại trong ngày. (4) Bong bóng "Cài đặt Premium ở đây" ẩn khi màn Thử thách mở
+  (prop `che`); người thật vốn không chạm xuyên lớp phủ được — chỉ là chốt phòng.
+  **1.11.85**: xu cửa chỉ GIỮ (qua đủ 4 cửa mới nhận, trượt hẳn mất) — cửa đã qua ghi "Đang giữ N" (`ttn.dangGiu`, đã nhận thì "+N"),
+  ô trang chủ ghi "Qua 4 cửa: +N" (`ttn.qua4`), trượt hẳn thì bản đồ không ghi xu. Chủ dự án chọn giữ luật, chỉ sửa chữ (03.12.2026).
+- **LỘ TRÌNH = CON ĐƯỜNG NGOẰN NGOÈO** (01.12.2026, chủ dự án chê bản danh sách, duyệt mockup https://claude.ai/artifact/LkKA9SFuCEvfE7kHDU72WY).
+  `.lo` lưới 4 hàng, cửa xen trái/phải (`.cua.phai` = row-reverse + justify-self end, tự đảo ở RTL), đường chấm SVG nối TÂM THẬT
+  của từng `.o-cua` (đo bằng offset* + ResizeObserver — không dùng khung 100×100 x=16/84 như bản 1.11.15, lệch tâm khi đổi bề rộng;
+  không dùng getBoundingClientRect vì lệch khi tấm đang phóng to). Ô cửa co theo `--oc: clamp(42px, 100cqh/n − 18px, 64px)`
+  (`.lo` là container size) để màn thấp không chồng hàng. `.ttc` nền `--panel-solid` để che đường chấm chạy qua chữ. Viên tim
+  hồng góc trên (inset-inline-start), huy hiệu luật góc dưới (inset-inline-end). Dòng phụ trả về MẢNG, mỗi mẩu bọc `<bdi>` —
+  nối một chuỗi thì RTL đảo số ("cards · 25 s 16"). Gợi ý lượt ("Lượt 1 khó nhất…") nằm TRÊN nút, dưới nút là ghi chú 30 phút.
+- **BỎ CHỜ BẰNG XU + BÁO KHI LƯỢT MỞ** (01.12.2026, chủ dự án duyệt). Tấm chờ / đáy lộ trình có nút "Chơi ngay · N xu"
+  (hàng riêng dưới đồng hồ đếm ngược; thiếu xu thì nút xám + "Thiếu N xu"). `boCho(s, now)` ghi `boCho = lượt` + tăng
+  `lanBoCho` → `tinhTrang` bỏ chờ lượt đó; qua cửa thì xoá `boCho` (đếm lần giữ cả ngày).
+  **GIÁ THEO SỐ XU** (chủ dự án: "lần 1 là 1%, lần 2 là 2%, lần 3 là 5%"): `giaBoCho(soXu, lanThu)` — lần thứ n TRONG NGÀY
+  (đếm chung mọi cửa, `lanBoCho` của `mm.thuThach` → ngày mới / ↺ debug tự về 0) × `TI_LE_BO_CHO` [1%, 2%, 5% từ lần 3],
+  làm tròn LÊN (làm tròn 1e-6 trước: 700×0,01 = 7,000…01), tối thiểu `BO_CHO_TOI_THIEU` 20 xu.
+  **TIÊU XU "CÓ TỤT" BXH TỔNG, KHÔNG ĐỤNG BẢNG TUẦN** (chủ dự án chốt 01.12.2026). App gọi `tieuXu(xu, 'bo_cho')` của
+  lib/taikhoan.ts: trừ trên máy (`store.tieuXu`); đang đăng nhập thì thêm hàng chờ `xuCho` {ma, xu, noi, uid} và gửi
+  `POST /api/me/tieu`. Server ghi sổ `xu_tieu` (UNIQUE user_id+ma → gửi lặp cùng mã chỉ trả lại `daTru` cũ), trừ
+  `users.total_score` (không âm, transaction FOR UPDATE), cộng `users.xu_da_tieu`; KHÔNG đụng weekly_scores. Khách chưa đăng
+  nhập: chỉ trừ trên máy (server khách giữ GREATEST — bảng khách không tụt).
+  **BẪY HOÀN XU**: server nâng total_score bằng GREATEST ở `/api/me/dongbo`. Chặn bằng `ungVienDongBo(soMay, xuDaThay, daTieu)`:
+  máy gửi `xuDaThay` = `xu_da_tieu` mà xu máy đã phản ánh (`store.xuThay(uid)`); server trừ phần chênh (máy khác tiêu sau đó).
+  App CŨ không gửi → coi như 0 → trừ hết số đã tiêu: ứng viên chỉ THẤP đi, không bao giờ hoàn. `keoVeMay`: hàng chờ trống mà
+  `me.xuDaTieu` > mốc đã thấy → HẠ xu máy đúng phần chênh (máy khác vừa tiêu); khi nâng thì trừ tổng hàng chờ chưa được nhận.
+  Hàng chờ gửi lại lúc mở app (trước đồng bộ), quay lại app, lần tiêu sau; 400 thì bỏ, mạng/404/5xx thì giữ. Sổ cũ chỉ-trên-máy
+  `xuDaTieu` (1.11.26–27) chuyển MỘT lần thành lần tiêu mã `socu-<uid>-<xu>`. Test: test/tieu-xu-tai-khoan.test.ts (server giả
+  đúng ngữ nghĩa) + tools/smoke-tieu-xu.mjs trên MySQL thật (CI docker.yml, bước smoke hồ sơ). Game Center / Play Games chưa có
+  bảng điểm (chưa code) — khi làm: bảng điểm hệ điều hành chỉ giữ điểm CAO NHẤT, không hạ được khi tiêu.
+  GA: `thu_thach_cho` {cach: bo_cho, xu, lan} + sự kiện CHUNG `tieu_xu` {noi, xu, lan, so_du_truoc (bậc 0-1k/1k-10k/10k-100k/
+  100k-1tr/>1tr — `bacSoDu`), cua, luot} → bảng `tieu_xu` (noi × lan) của tools/thong-ke-chuc-nang.mjs. Quản trị:
+  `/api/quantri/tong` (và MCP `tong_quan`) có `xuTieu` {homNay, bayNgay: xu, nguoi, lan}; trang admin dòng "Xu tiêu hôm nay".
+  Thông báo CỤC BỘ `lib/nhac-luot.ts` (plugin `@capacitor/local-notifications`, có từ bản app SAU 1.11.25 — cần ra bản app; gói
+  OTA trên app cũ `isPluginAvailable` = false → im lặng, web bỏ qua): `dongBoHen(s)` so với `henCanCo(s, now)` — đang chờ và lượt
+  mở trước 0h VN thì hẹn (ID 7301, khoá `mm.thuThach.hen`), còn lại (vào chơi, bỏ chờ, qua ngày) thì huỷ. Xin quyền LẦN ĐẦU phải
+  chờ, không xin lúc mở app. Android bỏ `SCHEDULE_EXACT_ALARM` (manifest `tools:node="remove"`) — plugin lùi về báo thức không
+  chính xác, nhắc 30 phút không cần đúng giây. GA `thu_thach_cho` {cua, luot, cach: cho | bo_cho | quay_lai} (bảng `ttn_cho`;
+  cần đăng ký dimension `cach` nếu chưa có) — % quay lại = quay_lai / cho; chủ dự án rút còn 15 phút hoặc bỏ chờ nếu < ~30%.
 
 ## Trang Debug làm lại (01.12.2026, mockup duyệt https://claude.ai/artifact/272QARDH7niwF2ekab2UKg)
 Chủ dự án: 5 mục gập cũ "vẫn hơi rối", rồi "mọi nút đều dạng nhỏ, đừng cho to quá". `DebugMenu.vue`, từ trên xuống:
@@ -2390,6 +2538,11 @@ phiên bản + cập nhật nóng (luôn thấy) · khay **Đang bật trên má
 Về mặc định cũ, chỉ hiện khi có gì bật) · **Mở nhanh** 4 nút thạch nhỏ (Mưa Thẻ, Chỉ số trí nhớ, Premium, **Hộp đánh giá**) ·
 5 mục gập theo VIỆC (Giả lập tài khoản · Xem thử cảnh kết ván · Giao diện thử nghiệm · Đo hiệu năng · Phiên bản chi tiết) ·
 nút đỏ Tắt chế độ debug. Mọi nút cỡ nhỏ (30–38px). Chữ `dbg.*` ở các ngôn ngữ khác tiếng Việt để tiếng Anh (trang chỉ chủ dự án dùng).
+- **DẤU DEBUG** (01.12.2026, chủ dự án: "các nút của chế độ debug phải cho dấu hiệu vào nhé"): **nút công cụ chỉ có khi debug
+  phải mang dấu debug** — `<DauDebug />` (components/DauDebug.vue: vòng cam + FlaskConical góc trên-cuối, title/aria
+  `dbg.chiDebug`) làm con cuối của nút, nút thêm lớp `.co-dau-debug`. Không gắn trong trang Debug (mọi thứ ở đó đã là debug),
+  không gắn cho cả một tính năng thử nghiệm (màn Thử thách). Đã gắn: ↺ chơi lại thử thách (ThuThachNgay), nút "Debug" trong menu
+  (TopBar), Hình nền / Nhạc nền khi chỉ hiện nhờ debug (TopBar), nút Tắt debug (RulesDialog), "Tắt Premium thử" (BangPremium).
 - **Hộp đánh giá** = `thuHopDanhGia()` (lib/xin-danh-gia.ts): gọi THẲNG hộp chấm sao của hệ điều hành, bỏ qua điều kiện, KHÔNG
   ghi `mm.danhGia`, KHÔNG gửi GA. iOS/Google vẫn tự quyết có hiện: TestFlight không bao giờ hiện, Android phải cài từ Play.
 - **BẪY `:global()` trong `<style scoped>`**: Vue biên dịch `:global(x) .y {…}` thành `x {…}` — NUỐT phần `.y`. Từng có

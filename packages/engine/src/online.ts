@@ -798,9 +798,11 @@ export type ServerMsg =
   | { t: 'countdown'; endsInMs: number; firstId: string; firstName: string }
   | { t: 'events'; events: PublicEvent[]; view: GameView | WireView }
   /** `ten`: chỉ có khi NGƯỜI XEM gửi (`from` = `xem:<tên>`, không ứng với người chơi nào) — client hiện tên này. App cũ bỏ qua.
-   *  `tinh`: chỉ có khi MÁY gửi (bot-chat.ts, 01.12.2026) — tình huống máy phản ứng, client chỉ dùng để đo GA. App cũ bỏ qua. */
-  | { t: 'emoji'; from: string; emoji: QuickEmoji; ten?: string; tinh?: string }
-  | { t: 'say'; from: string; id: QuickSay }
+   *  `tinh`: chỉ có khi MÁY gửi (bot-chat.ts, 01.12.2026) — tình huống máy phản ứng, client chỉ dùng để đo GA. App cũ bỏ qua.
+   *  `combo`: phát ĐẦU của combo hai phát (đề xuất 122 kịch bản, 01.12.2026) — chỉ để GA đếm kiểu lời; phát sau không mang `tinh`. */
+  | { t: 'emoji'; from: string; emoji: QuickEmoji; ten?: string; tinh?: string; combo?: boolean }
+  /** `tinh` / `combo`: như `emoji` — máy nói câu nói nhanh từ 01.12.2026 (app cũ vẫn vẽ bong bóng câu như của người). */
+  | { t: 'say'; from: string; id: QuickSay; tinh?: string; combo?: boolean }
   /** ĐỒNG ĐỘI: đồng đội chỉ một lá úp — server CHỈ gửi cho đồng đội của `from` (đội kia không nhận). */
   | { t: 'chi'; from: string; index: number }
 
@@ -819,4 +821,34 @@ export type ServerMsg =
 export function anhHopLe(s: string | null | undefined): string | undefined {
   if (!s || s.length > 512) return undefined;
   return /^https:\/\/lh[3-6]\.googleusercontent\.com\/[A-Za-z0-9_\-/=.~%]+$/.test(s) ? s : undefined;
+}
+
+/*
+ * TỶ SỐ LOẠT VỚI ĐỒNG ĐỘI (01.12.2026, chủ dự án: "có lần tôi chơi với bot online thấy tỷ số bot thắng từ -1 rồi tăng lên 0 —
+ * bug này có vẻ chưa được giải quyết"). Từ 23.11.2026 server tự đếm `thang` theo NGƯỜI trong phòng, nhưng ván ĐỒNG ĐỘI thì
+ * người đứng đầu bảng là ĐỘI (`doi-1`…) — server tra `room.players` theo mã đội, hụt → không ai được +1. Client tra tỷ số
+ * theo TÊN ĐỘI ("Kiên & Máy") → cũng hụt → đội thắng có số 0, bảng kết quả cuộn số cũ `n - 1` = "-1 → 0".
+ * (Lần sửa 28.11.2026 ở Tìm Thẻ — tra theo "Bạn" thay tên thật — là cùng triệu chứng, khác chỗ.)
+ */
+/** Ai được +1 tỷ số loạt khi ván xong: người đứng đầu, hay MỌI thành viên của đội đứng đầu. Hoà thì không ai. */
+export function nguoiThangLoat(ranking: readonly { id: string; thanhVien?: readonly string[] }[], hoa: boolean): string[] {
+  const nhat = ranking[0];
+  if (!nhat || hoa) return [];
+  return nhat.thanhVien?.length ? [...nhat.thanhVien] : [nhat.id];
+}
+/**
+ * Tỷ số loạt theo TÊN từ `RoomInfo.players` (server đếm). Phòng có đội ghép (hai người cùng số đội) thì thêm khoá TÊN ĐỘI —
+ * ghép tên thành viên theo thứ tự vào phòng bằng " & " như server dựng ván — giá trị = số ván ÍT NHẤT của thành viên (đội
+ * giữ nguyên suốt loạt thì mọi thành viên bằng nhau; đổi đội giữa loạt thì chỉ tính ván cả đội cùng thắng).
+ */
+export function thangLoatTheoTen(players: readonly { name: string; thang?: number; doiSo?: DoiId }[]): Record<string, number> {
+  const ra: Record<string, number> = Object.fromEntries(players.map((p) => [p.name, Math.max(0, p.thang ?? 0)]));
+  const doi = new Map<DoiId, { name: string; thang?: number }[]>();
+  for (const p of players) if (p.doiSo) doi.set(p.doiSo, [...(doi.get(p.doiSo) ?? []), p]);
+  if (![...doi.values()].some((tv) => tv.length > 1)) return ra;
+  for (const tv of doi.values()) {
+    if (tv.length < 2) continue;
+    ra[tv.map((p) => p.name).join(' & ')] = Math.min(...tv.map((p) => Math.max(0, p.thang ?? 0)));
+  }
+  return ra;
 }

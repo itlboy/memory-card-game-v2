@@ -141,9 +141,7 @@
     /* mặt trời + quầng — KHÔNG tia nắng (chủ dự án 17.10.2026). Tâm ở 118px CỐ ĐỊNH (dưới thanh trên),
        không theo % chiều cao: máy cao (iPhone 15 Pro Max) 11% rơi đúng chỗ nút ☰ và bị che. */
     var(--thien-the),
-    /* MỘT đám mây NHỎ, MỜ góc trên trái (chủ dự án 17.10.2026: "một đám mây nhỏ mờ là đủ") */
-    radial-gradient(40px 15px at 16% 17%, rgba(255, 255, 255, .55) 97%, transparent),
-    radial-gradient(26px 12px at 25% 15%, rgba(255, 255, 255, .55) 97%, transparent),
+    /* Mây: lớp trôi riêng MayTroi.vue (03.12.2026) — không vẽ cứng ở đây nữa */
     /* lấp lánh */
     radial-gradient(circle 2.5px at 44% 9%, #fff 95%, transparent),
     radial-gradient(circle 2px at 8% 34%, #fff 95%, transparent),

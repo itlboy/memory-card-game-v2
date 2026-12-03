@@ -12,7 +12,7 @@
  */
 import { describe, it } from 'vitest';
 import { MemoryGame } from '../src/game.js';
-import { BOARD_SIZES, MAN_GOC, MAN_PHANG, allLevels, giayXemTruoc, levelConfig, soLanXao, tiLeDacBiet } from '../src/campaign.js';
+import { BOARD_SIZES, CAMPAIGN_LEVELS, MAN_GOC, MAN_THAN_THOAI, MAN_PHANG, allLevels, giayXemTruoc, levelConfig, soLanXao, tiLeDacBiet } from '../src/campaign.js';
 import { Rng } from '../src/rng.js';
 import { MATCH_TIME_BONUS_MS } from '../src/scoring.js';
 import type { GameConfig, GameEvent } from '../src/types.js';
@@ -69,7 +69,8 @@ export function choi(cfg: Omit<GameConfig, 'symbols' | 'seed' | 'mode'>, seed: n
     for (const c of g.cards) if (g.isMatched(c.index)) nho.delete(c.index);
     const up = g.cards.filter((c) => g.isFaceUp(c.index) && !g.isMatched(c.index));
     const down = g.cards.filter((c) => !c.blank && !g.isMatched(c.index) && !g.isFaceUp(c.index)).map((c) => c.index);
-    if (!down.length) break;
+    // Mắt thần ngửa cả bàn vài giây: chưa có lá úp nào nhưng ván CHƯA xong — chờ tiếp, đừng bỏ ván (01.12.2026)
+    if (!down.length) continue;
     const recall = new Map<number, string>();
     for (const [i, v] of nho) if (down.includes(i) && rng.next() < m.retain ** Math.max(0, g.moves - v.at)) recall.set(i, v.sym);
     let pick: number | null = null;
@@ -94,6 +95,8 @@ export function choi(cfg: Omit<GameConfig, 'symbols' | 'seed' | 'mode'>, seed: n
 const pv = (xs: number[], p: number): number => { const a = [...xs].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p * a.length))]!; };
 
 const N = 300;
+/** Chỉ đo từ màn này (vd TU_MAN=76 khi thêm chặng mới — khỏi chạy lại 75 màn cũ). */
+const TU_MAN = Number(process.env.TU_MAN ?? 1);
 type Luat = 'tron' | 'xao' | 'dacBiet' | 'xaoDacBiet';
 function cauHinh(luat: Luat, b: (typeof BOARD_SIZES)[number], xao: number, rate: number): Omit<GameConfig, 'symbols' | 'seed' | 'mode'> {
   const c: Omit<GameConfig, 'symbols' | 'seed' | 'mode'> = { cols: b.cols, rows: b.rows, pairs: b.pairs };
@@ -112,6 +115,7 @@ describe.skipIf(!process.env.DO_CD)('đo Chiến dịch mỗi màn một luật'
   it('sinh bảng DO_MAN', () => {
     const dong: string[] = [];
     MAN_PHANG.forEach(({ bang, cacLuat }, i) => {
+      if (i + 1 < TU_MAN) return;
       const b = BOARD_SIZES[bang]!;
       const cfg: Omit<GameConfig, 'symbols' | 'seed' | 'mode'> = { cols: b.cols, rows: b.rows, pairs: b.pairs };
       if (cacLuat.includes('xao')) cfg.shuffleCount = soLanXao(b.pairs);
@@ -127,14 +131,19 @@ describe.skipIf(!process.env.DO_CD)('đo Chiến dịch mỗi màn một luật'
       // Màn trơn cũng không trừ: đó là màn "thở" của mỗi cỡ, phải rộng giờ nhất (test canh)
       const thuong = b.pairs <= 3 || cacLuat.length === 0 ? 0 : (MATCH_TIME_BONUS_MS / 1000) * b.pairs;
       // HUYỀN THOẠI (màn 61+): đích người khá qua ~55–65% — giờ p60 (có tim thì p70, tim p75)
-      const ht = i >= MAN_GOC;
-      const gio = tron5(Math.max(b.pairs * 2, -thuong + (ht ? pv(g, cacLuat.includes('mang') ? 0.7 : 0.6) : cacLuat.length === 0 ? pv(g, 0.99) * 1.25
+      // THẦN THOẠI (màn 76+, 03.12.2026): đích người khá qua ~25–40% — giờ p25 (có tim p30: tim cũng đánh rớt). Đo 03.12: p45/p55 ra khá qua 50–69% (đồng hồ cộng giờ mỗi cặp nên phân vị phải thấp hơn đích)
+      // Trùm cuối (màn 90) cùng 5 luật với màn 89 → chặt hơn một nấc (giờ p20, tim p50), không thì hai màn y nhau
+      const ht = i >= MAN_GOC, tt = i + 1 >= MAN_THAN_THOAI, cuoi = i + 1 === CAMPAIGN_LEVELS;
+      const gio = tron5(Math.max(b.pairs * 2, -thuong + (tt ? pv(g, cuoi ? 0.2 : cacLuat.includes('mang') ? 0.3 : 0.25)
+        : ht ? pv(g, cacLuat.includes('mang') ? 0.7 : 0.6) : cacLuat.length === 0 ? pv(g, 0.99) * 1.25
         // Bàn tí hon (≤3 cặp) phương sai lớn: p75 chỉ 9 giây, nửa người chơi trượt màn 3 — p95
         : nhanh ? pv(g, b.pairs <= 3 ? 0.95 : trum ? 0.65 : 0.75)
         // Trùm có tim đã khó vì tim; trùm không tim thì đồng hồ phải gắt hơn mới ra trùm
         : trum ? pv(g, cacLuat.includes('mang') ? 0.85 : 0.75)
         : cacLuat[0] === 'xemTruoc' ? pv(g, 0.9) : pv(g, 0.95) * 1.1)));
-      const tim = cacLuat.includes('mang') ? Math.max(2, pv(q, ht ? 0.75 : trum ? 0.8 : 0.85) + 1) : null;
+      // Thần thoại: tim p55 + 1 — đủ cho lần lật sai không tránh được (đoán mò đầu ván không tính là quên),
+      // chỉ phạt quên nhiều hơn người khá thường quên
+      const tim = cacLuat.includes('mang') ? Math.max(2, pv(q, cuoi ? 0.5 : tt ? 0.55 : ht ? 0.75 : trum ? 0.8 : 0.85) + 1) : null;
       const s3 = pv(qg, 0.25), s2 = Math.max(s3 + 1, pv(q, 0.5));
       dong.push(`  [${gio}, ${tim}, ${s2}, ${s3}],   // ${String(i + 1).padStart(2)} · ${b.pairs * 2} thẻ · ${cacLuat.join('+') || 'trơn'}`);
     });
@@ -143,6 +152,7 @@ describe.skipIf(!process.env.DO_CD)('đo Chiến dịch mỗi màn một luật'
 
   it('kiểm bảng: tỉ lệ qua màn với đồng hồ + tim thật', () => {
     for (const l of allLevels()) {
+      if (l.id < TU_MAN) continue;
       const { mode: _m, symbols: _s, seed: _d, ...cfg } = levelConfig(l, SYMBOLS, 1);
       const kha = Array.from({ length: 300 }, (_, k) => choi(cfg, 90000 + l.id * 1000 + k, KHA_TT, NGHI_TT));
       const gioi = Array.from({ length: 300 }, (_, k) => choi(cfg, 95000 + l.id * 1000 + k, GIOI_TT, NGHI_TT));

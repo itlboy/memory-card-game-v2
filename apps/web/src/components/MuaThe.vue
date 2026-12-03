@@ -19,6 +19,8 @@ import { num } from '@/lib/format';
 import DongXu from './DongXu.vue';
 import TamDung from './TamDung.vue';
 import { Pause, Trophy, X } from 'lucide-vue-next';
+import { phatVan, type GoiMua } from '@/lib/xem-van';
+import NguoiXemVan from './NguoiXemVan.vue';
 
 const props = defineProps<{ themes: CardTheme[] }>();
 const emit = defineEmits<{
@@ -202,13 +204,24 @@ function cham(l: La): void {
 function tamDung(): void { if (buoc.value === 'choi') buoc.value = 'dung'; }
 function anTrang(): void { if (document.hidden) tamDung(); }
 
+/* XEM VÁN NGƯỜI KHÁC (lib/xem-van.ts, gói `k: 'mua'`): lá rơi liên tục nên gửi dày hơn (150ms), bên xem trượt mượt giữa hai gói */
+function goiMua(): GoiMua | null {
+  const v = van.value;
+  if (!v) return null;
+  return {
+    k: 'mua', soCot: v.soCot, soHang: v.soHang, diem: v.diem, cap: v.cap, chuoi: v.chuoi, xong: buoc.value === 'cuoi',
+    la: v.la.map((l) => [l.id, l.cot, Math.round(l.y * 100) / 100, v.ngua(l) ? l.sym : '', (l.chon ? 1 : 0) | (l.an ? 2 : 0) | (v.sai(l) ? 4 : 0)])
+  };
+}
 onMounted(() => {
+  phatVan(goiMua, 150);
   ro = new ResizeObserver(doGieng);
   if (gieng.value) ro.observe(gieng.value);
   document.addEventListener('visibilitychange', anTrang);
   raf = requestAnimationFrame((ms) => { truoc = ms; raf = requestAnimationFrame(khung); });
 });
 onUnmounted(() => {
+  phatVan(null);
   ro?.disconnect();
   cancelAnimationFrame(raf);
   henDon.forEach(clearTimeout);
@@ -231,6 +244,7 @@ defineExpose({
       <div v-if="van" class="vien cap">{{ t('mt.cap', { n: van.cap }) }}</div>
       <div v-if="van && van.chuoi > 1 && buoc === 'choi'" :key="van.soCap" class="vien combo">×{{ comboMultiplier(van.chuoi).toLocaleString(bcp()) }}</div>
       <span class="gian" />
+      <NguoiXemVan />
       <div class="vien nhat" :title="t('mt.kyLuc')"><Trophy :size="15" :stroke-width="2.5" aria-hidden="true" /><b>{{ num(kyLuc) }}</b></div>
       <button class="tron thach nut-dung" type="button" :aria-label="t('hud.tamDung')" :disabled="buoc !== 'choi'" @click="tamDung"><Pause :size="18" /></button>
     </div>

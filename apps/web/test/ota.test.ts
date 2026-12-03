@@ -11,7 +11,9 @@ const goi = { notifyAppReady: vi.fn(async () => ({})), list: vi.fn(), download: 
 let manifest: Record<string, string> | null = null;
 let banApp = '1.3.0';
 vi.mock('@/lib/native', () => ({ laApp: true, nenApp: 'ios', SITE_URL: 'https://flipmatch.cozypi.com' }));
-vi.mock('@capgo/capacitor-updater', () => ({ CapacitorUpdater: goi }));
+// Plugin thật là PROXY: hỏi thuộc tính lạ (vd `then` khi bị trả từ hàm async) là gọi native và NÉM — 1.11.46 chết vì thế
+const goiProxy = new Proxy(goi, { get: (t, k) => { if (k === 'then') throw new Error('"CapacitorUpdater.then()" is not implemented on ios'); return (t as Record<string | symbol, unknown>)[k]; } });
+vi.mock('@capgo/capacitor-updater', () => ({ CapacitorUpdater: goiProxy }));
 let dsFile: [string, string][] | null = null;
 vi.mock('@capacitor/core', () => ({ CapacitorHttp: { get: vi.fn(async ({ url }: { url: string }) =>
   url.includes('.files.json') ? { status: dsFile ? 200 : 404, data: dsFile } : { status: manifest ? 200 : 404, data: manifest }) } }));
@@ -69,7 +71,9 @@ describe('cập nhật nóng', () => {
     expect(phu?.querySelector('.mcn-pct')?.textContent, 'không ghi số bản (30.11.2026)').toBe('');
     expect(phu?.querySelector('.mcn-xong')).not.toBeNull();
     // Làn lá bài bay (1.11, mockup duyệt): mây → 4 lá → điện thoại, ✓ nằm giữa làn
-    expect(phu?.querySelectorAll('.mcn-lan .mcn-la')).toHaveLength(4);
+    expect(phu?.querySelectorAll('.mcn-lan .mcn-la:not(.mcn-dx)')).toHaveLength(4);
+    expect(phu?.querySelectorAll('.mcn-lan .mcn-dx')).toHaveLength(2);   // đồng xu bay xen lá (xu theo cập nhật)
+    expect(phu?.querySelector('.mcn-xu')).not.toBeNull();
     expect(phu?.querySelector('.mcn-lan .mcn-xong')).not.toBeNull();
     expect(document.querySelector('.bcn-so'), 'không còn đếm 3·2·1').toBeNull();
   });
@@ -186,6 +190,29 @@ describe('cập nhật nóng', () => {
     expect(goi.download).not.toHaveBeenCalled();
   });
 
+  it('gói bị dấu hỏng (có thể oan): BẤM Cập nhật bằng tay thì xoá dấu và tải lại, không báo mất mạng mãi (02.12.2026)', async () => {
+    manifest = MOI;
+    goi.list.mockResolvedValue({ bundles: [{ id: 'x', version: 'moi', status: 'error' }] });
+    const m = await import('@/lib/ota');
+    m.huyApKhiRanh(true);
+    const kq = await m.kiemTraThuCong();
+    expect(goi.delete).toHaveBeenCalledWith({ id: 'x' });
+    expect(goi.download).toHaveBeenCalled();
+    expect(kq).not.toBe('matMang');
+  });
+
+  it('báo sẵn sàng có thử lại: plugin nạp ra rỗng / lỗi lần đầu vẫn gọi được notifyAppReady', async () => {
+    goi.notifyAppReady.mockRejectedValueOnce(new Error('plugin null'));
+    const { baoSanSang } = await import('@/lib/ota');
+    vi.useFakeTimers();
+    try {
+      const p = baoSanSang();
+      await vi.advanceTimersByTimeAsync(3000);
+      await p;
+    } finally { vi.useRealTimers(); }
+    expect(goi.notifyAppReady.mock.calls.length).toBeGreaterThanOrEqual(2);
+  });
+
   it('đã tải sẵn từ lần trước: dùng lại, không tải lần nữa', async () => {
     manifest = MOI;
     goi.list.mockResolvedValue({ bundles: [{ id: 'cu', version: 'moi', status: 'success' }] });
@@ -245,7 +272,7 @@ describe('cập nhật nóng', () => {
 
   it('main.ts LUÔN gọi kiemOta lúc khởi động (không điều kiện, không chờ màn nào)', () => {
     const main = readFileSync(resolve(process.cwd(), 'src/main.ts'), 'utf8');
-    expect(main).toMatch(/^void import\('\.\/lib\/ota'\)\.then\(\(m\) => m\.kiemOta\(\)\);$/m);
+    expect(main).toMatch(/^void import\('\.\/lib\/ota'\)\.then\(\(m\) => \{ void m\.baoSanSang\(\); return m\.kiemOta\(\); \}\);$/m);
   });
 
   it('MÃ GÓI theo COMMIT, một hàm chung cho vite.config (app) và dong-goi-ota (manifest) — 18.10.2026', { timeout: 20000 }, async () => {
@@ -416,7 +443,7 @@ describe('cập nhật nóng', () => {
         await vi.advanceTimersByTimeAsync(1500);
         expect(goi.set).toHaveBeenCalledWith({ id: 'b1' });
         expect(phu(), 'khởi động lại DƯỚI màn phủ').not.toBeNull();
-        expect(JSON.parse(localStorage.getItem('mm.otaVuaAp')!)).toEqual({ cach: 'phu', id: 'moi' });
+        expect(JSON.parse(localStorage.getItem('mm.otaVuaAp')!)).toMatchObject({ cach: 'phu', id: 'moi', luc: expect.any(Number) });
       } finally { ota.datAnTienDo(false); vi.useRealTimers(); localStorage.removeItem('mm.otaVuaAp'); }
     });
 

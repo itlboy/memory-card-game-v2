@@ -33,6 +33,8 @@ export interface HoSo {
   name: string;
   avatar: string | null;
   totalScore: number;
+  /** Tổng xu tài khoản đã tiêu (server mới, 01.12.2026) — thiếu = server cũ. */
+  xuDaTieu?: number;
   matches: number;
   wins: number;
   losses: number;
@@ -229,6 +231,8 @@ export async function khoiDong(): Promise<void> {
   if (docToken()) {
     const moi = await meP;   // 401 thì goi() đã xoá token + hồ sơ
     if (moi) me.value = moi;
+    await guiXuCho();   // lần tiêu còn chờ (mất mạng lần trước) đi TRƯỚC đồng bộ
+    await guiThuongCho();
     /*
      * ĐỒNG BỘ NGAY LÚC MỞ APP, không chỉ lúc đăng nhập. Một tài khoản hai máy:
      * máy B chơi, máy A mở lên phải thấy điểm mới. Bản đầu chỉ nạp hồ sơ để
@@ -247,6 +251,8 @@ export async function khoiDong(): Promise<void> {
 export async function lamMoi(): Promise<void> {
   if (!me.value) return;
   try {
+    await guiXuCho();
+    await guiThuongCho();
     const r = await goi<{ me: HoSo }>('/api/me');
     me.value = r.me;
     keoVeMay(r.me);
@@ -301,6 +307,8 @@ export async function dongBo(): Promise<void> {
       method: 'POST',
       body: JSON.stringify({
         totalScore: store.totalScore(), best: store.allBest(), achievements: store.achievements(),
+        // số tiêu của tài khoản mà xu máy này đã phản ánh — server trừ phần máy khác tiêu sau đó, không HOÀN xu (ungVienDongBo)
+        xuDaThay: store.xuThay(me.value.id) ?? 0,
         khach: store.khach(false)?.id   // từng lên bảng dạng khách → server gộp và bỏ dòng khách
       })
     });
@@ -317,11 +325,103 @@ export async function dongBo(): Promise<void> {
  * người chơi đã có.
  */
 function keoVeMay(h: HoSo): void {
-  const thieu = h.totalScore - store.totalScore();
+  chuyenSoCu(h.id);
+  const cho = store.xuCho().filter((x) => x.uid === h.id);
+  /* TIÊU Ở MÁY KHÁC (01.12.2026): server tiêu nhiều hơn mốc máy này đã thấy → hạ xu máy này đúng phần chênh. Chỉ khi hàng chờ
+     trống: còn lần tiêu chưa được nhận thì không phân biệt được phần nào của máy này → để lần sau. Lần đầu thấy → chỉ ghi mốc. */
+  if (typeof h.xuDaTieu === 'number') {
+    const thay = store.xuThay(h.id);
+    if (thay === null) store.ghiXuThay(h.id, h.xuDaTieu);
+    else if (!cho.length && h.xuDaTieu > thay) { store.giamXu(h.xuDaTieu - thay); store.ghiXuThay(h.id, h.xuDaTieu); }
+  }
+  // xu đã tiêu trên máy mà server CHƯA nhận (hàng chờ) — trừ ra, không thì đồng bộ hoàn lại xu vừa tiêu
+  const thieu = h.totalScore - cho.reduce((a, x) => a + x.xu, 0) - store.totalScore();
   if (thieu > 0) store.addScore(thieu, false);   // đồng bộ từ server — đã tính giờ vàng lúc ghi ván, không nhân lại
   // Lặng lẽ: đồng bộ không phải là vừa đạt được gì
   moKhoa(h.achievements, { im: true });
   store.mergeBest(h.best);
+}
+
+/* ---------- TIÊU XU (01.12.2026, bỏ chờ Thử thách) — chủ dự án: tiêu là TỤT cả trên bảng xếp hạng tổng ----------
+ * Trừ trên máy ngay; đang đăng nhập thì thêm vào hàng chờ `xuCho` (mã riêng) và gửi `/api/me/tieu`. Server ghi sổ `xu_tieu`
+ * (UNIQUE mã → gửi lặp không trừ hai lần), trừ total_score (không âm), KHÔNG đụng bảng tuần. Mất mạng / server cũ (404) thì
+ * giữ hàng chờ, gửi lại lúc mở app / quay lại app / lần tiêu sau. Khách chưa đăng nhập: chỉ trừ trên máy. */
+const maTieu = (): string => `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+/** Tiêu `xu` ở `noi`. Thiếu xu → false, không đổi gì. */
+export function tieuXu(xu: number, noi: 'bo_cho'): boolean {
+  if (!store.tieuXu(xu)) return false;
+  const uid = me.value?.id;
+  if (uid) {
+    store.ghiXuCho([...store.xuCho(), { ma: maTieu(), xu: Math.round(xu), noi, uid }]);
+    void guiXuCho();
+  }
+  return true;
+}
+/*
+ * THƯỞNG THỬ THÁCH (02.12.2026): bảng TUẦN chỉ cộng phần cố định (`tuan`), bảng TỔNG cộng đủ (`xu`). App đã cộng `xu` trên máy.
+ *  - Tài khoản: hàng chờ `mm.thuongCho` → POST /api/me/thuong (mã chống cộng hai lần), giữ lại khi lỗi mạng / server cũ.
+ *  - Khách: server tính tuần = phần CHÊNH tổng → máy cộng dồn phần ngoài tuần (`mm.xuNgoaiTuan`) và gửi kèm `/api/khach`.
+ */
+interface ThuongCho { ma: string; xu: number; tuan: number; uid: number }
+const KHOA_THUONG = 'mm.thuongCho', KHOA_NGOAI_TUAN = 'mm.xuNgoaiTuan';
+const docThuongCho = (): ThuongCho[] => { try { const v = JSON.parse(localStorage.getItem(KHOA_THUONG) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const ghiThuongCho = (d: ThuongCho[]): void => { try { localStorage.setItem(KHOA_THUONG, JSON.stringify(d.slice(-20))); } catch { /* bỏ qua */ } };
+const docNgoaiTuan = (): number => { try { return Math.max(0, Number(localStorage.getItem(KHOA_NGOAI_TUAN)) || 0); } catch { return 0; } };
+const ghiNgoaiTuan = (n: number): void => { try { localStorage.setItem(KHOA_NGOAI_TUAN, String(Math.max(0, Math.round(n)))); } catch { /* bỏ qua */ } };
+export function ghiThuong(xu: number, tuan: number): void {
+  const uid = me.value?.id;
+  if (uid) { ghiThuongCho([...docThuongCho(), { ma: maTieu(), xu: Math.round(xu), tuan: Math.round(tuan), uid }]); void guiThuongCho(); }
+  else { ghiNgoaiTuan(docNgoaiTuan() + Math.max(0, xu - tuan)); void guiKhach(); }
+}
+let dangGuiThuong: Promise<void> | null = null;
+export function guiThuongCho(): Promise<void> {
+  if (!dangGuiThuong) dangGuiThuong = (async () => {
+    const uid = me.value?.id;
+    if (!uid) return;
+    for (let x = docThuongCho().find((c) => c.uid === uid); x; x = docThuongCho().find((c) => c.uid === uid)) {
+      let r: { me: HoSo };
+      try { r = await goi<{ me: HoSo }>('/api/me/thuong', { method: 'POST', body: JSON.stringify({ ma: x.ma, xu: x.xu, tuan: x.tuan }) }); }
+      catch (e) { if ((e as Error).message === '400') ghiThuongCho(docThuongCho().filter((c) => c.ma !== x.ma)); return; }
+      ghiThuongCho(docThuongCho().filter((c) => c.ma !== x.ma));
+      me.value = r.me;
+      keoVeMay(r.me);
+    }
+  })().finally(() => { dangGuiThuong = null; });
+  return dangGuiThuong;
+}
+let dangGuiXu: Promise<void> | null = null;
+/** Gửi hàng chờ tiêu xu của tài khoản đang đăng nhập — tuần tự, dừng ở lỗi mạng đầu tiên. Gọi chồng thì chờ chung một lượt. */
+export function guiXuCho(): Promise<void> {
+  if (!dangGuiXu) dangGuiXu = guiXuChoTho().finally(() => { dangGuiXu = null; });
+  return dangGuiXu;
+}
+async function guiXuChoTho(): Promise<void> {
+  const uid = me.value?.id;
+  if (!uid) return;
+  {
+    for (let x = store.xuCho().find((c) => c.uid === uid); x; x = store.xuCho().find((c) => c.uid === uid)) {
+      let r: { daTru: number; me: HoSo };
+      try {
+        r = await goi<{ daTru: number; me: HoSo }>('/api/me/tieu', { method: 'POST', body: JSON.stringify({ ma: x.ma, xu: x.xu, noi: x.noi }) });
+      } catch (e) {
+        // 400 = server từ chối hẳn (không bao giờ nhận) → bỏ; còn lại (mạng, 404 server cũ, 5xx) → giữ, gửi lại sau
+        if ((e as Error).message === '400') store.ghiXuCho(store.xuCho().filter((c) => c.ma !== x.ma));
+        return;
+      }
+      store.ghiXuCho(store.xuCho().filter((c) => c.ma !== x.ma));
+      const thay = store.xuThay(uid);
+      store.ghiXuThay(uid, thay === null ? (r.me.xuDaTieu ?? r.daTru) : thay + r.daTru);
+      me.value = r.me;
+      keoVeMay(r.me);
+    }
+  }
+}
+/** Sổ tiêu cũ chỉ trên máy (1.11.26–27, chỉ debug) → một lần tiêu gửi server, MỘT lần. */
+function chuyenSoCu(uid: number): void {
+  if (store.xuCuDaChuyen()) return;
+  store.ghiXuCuDaChuyen();
+  const cu = store.xuDaTieu();
+  if (cu > 0) store.ghiXuCho([...store.xuCho(), { ma: `socu-${uid}-${cu}`, xu: Math.min(cu, 500_000), noi: 'bo_cho', uid }]);
 }
 
 export function dangXuat(): void {
@@ -434,13 +534,15 @@ export async function guiKhach(): Promise<void> {
   const hs = store.hoSo();
   const body = JSON.stringify({ id: k.id, name: store.playerNames()[0] ?? '', totalScore: store.totalScore(), wins: d.wins, matches: Math.max(d.van ?? 0, d.wins), an: !!k.an,
     // Hồ sơ người chơi (25.11.2026): avatar + màu tự chọn lên bảng xếp hạng
-    ...(hs?.xong ? { mat: hs.mat, mau: hs.mau } : {}), hh: huyHieuDangDeo.value });
+    ...(hs?.xong ? { mat: hs.mat, mau: hs.mau } : {}), hh: huyHieuDangDeo.value, ...(docNgoaiTuan() ? { ngoaiTuan: docNgoaiTuan() } : {}) });
   // Y hệt lần vừa gửi xong → bỏ: mở bảng xếp hạng ngay sau ván khỏi chờ thêm một vòng mạng
   if (body === khachDaGui) return;
   try {
+    const ngoai = docNgoaiTuan();
     await goi<{ ok: boolean }>('/api/khach', { method: 'POST', body });
     khachDaGui = body;
-    maKhachTrenBang.value = k.id;   // sảnh đã nối TRƯỚC khi có mã (ván thắng đầu) → lib/sanh.ts khai lại danh tính
+    maKhachTrenBang.value = k.id;
+    if (ngoai) ghiNgoaiTuan(docNgoaiTuan() - ngoai);   // phần đã báo server; phần mới cộng trong lúc gửi giữ lại   // sảnh đã nối TRƯỚC khi có mã (ván thắng đầu) → lib/sanh.ts khai lại danh tính
     void capNhatMaGa();   // khách vừa có dòng trên bảng → có mã để gắn GA
   } catch { /* lần sau gửi tiếp — tổng điểm nên không mất gì */ }
 }

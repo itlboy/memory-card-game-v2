@@ -11,7 +11,7 @@
  * Đồng hồ tự cộng `dt` trong vòng rAF nên TẠM DỪNG là đứng hẳn (không dùng setTimeout cho nhịp ván).
  * Thanh giờ ghi thẳng `transform` — Vue chỉ vẽ lại khi nhịp / lựa chọn đổi (`rev`).
  */
-import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch, watchEffect } from 'vue';
 import { useMeoTimThe } from '@/lib/meo-tim-the';
 import {
   BOT_SPECS, TIM_THE_CHO_MS, TIM_THE_DAP_AN_MS, TIM_THE_NOI_MS, TIM_THE_SO_LUOT, TIM_THE_UP_MS, VanTimThe,
@@ -43,7 +43,10 @@ import DemNguocPhu from './DemNguocPhu.vue';
 import { Check, Ellipsis, Pause, TimerOff, X, Zap } from 'lucide-vue-next';
 import EmojiBlast from './EmojiBlast.vue';
 import { useBotChat } from '@/composables/useBotChat';
+import { TheoDoiTimThe } from '@mm/engine';
 import { botChatBat } from '@/lib/bot-chat';
+import { datKetQuaPhat, phatVan, type GoiTim } from '@/lib/xem-van';
+import NguoiXemVan from './NguoiXemVan.vue';
 
 const props = defineProps<{
   /** Hình của bộ thẻ người chơi đang chọn (đã loại trùng). Thiếu thì dùng bộ dự phòng. */
@@ -75,6 +78,8 @@ const chat = useBotChat({
   tenCua: (id) => van.value?.nguoi.find((p) => p.id === id)?.ten ?? '',
   cheDo: 'tim_the'
 });
+/** Đọc ván Tìm Thẻ → tình huống (đề xuất 122 kịch bản, 01.12.2026): máy thắng 3 câu liền, cả hai sai, câu cuối quyết định… */
+let theoDoiTim = new TheoDoiTimThe();
 const kyLuc = ref(docKyLuc(chon.value.soThe, chon.value.doKho));
 
 const giayGon = (ms: number): string => (ms / 1000).toLocaleString(bcp(), { maximumFractionDigits: 1 });
@@ -180,7 +185,7 @@ function khung(ms: number): void {
     if (nhip.value === 'cho' && tNhip >= TIM_THE_CHO_MS) { demSo.value = 0; hinhHien.value = [...v.the]; vaoNhip('xem'); sfx.flip(); }
     else if (nhip.value === 'xem' && tNhip >= v.xemMs) { vaoNhip('up'); sfx.swap(); }
     else if (nhip.value === 'up' && tNhip >= TIM_THE_UP_MS) { vaoNhip('noi'); sfx.timGiua(); }
-    else if (nhip.value === 'noi' && tNhip >= TIM_THE_NOI_MS) { v.moHoi(); soDaChon = 0; daNghe.clear(); vaoNhip('hoi'); }
+    else if (nhip.value === 'noi' && tNhip >= TIM_THE_NOI_MS) { v.moHoi(); soDaChon = 0; daNghe.clear(); vaoNhip('hoi'); chat.noiLo(theoDoiTim.cauHoi(v, TOI)); }
     else if (nhip.value === 'hoi') {
       const k = v.nguoi.filter((p) => v.daChon(p.id, tNhip)).length;
       if (k !== soDaChon) {
@@ -258,6 +263,7 @@ function batDau(): void {
   tVan = 0; ketVan.value = null; diemHien.value = 0; clearTimeout(henBay);
   buoc.value = 'choi';
   chat.datLai();
+  theoDoiTim = new TheoDoiTimThe();
   chat.noi({ tinh: 'chao' });
   luotMoi(v);
   emit('bat-dau', { ...c });
@@ -284,9 +290,9 @@ function chot(v: VanTimThe): void {
   // Chốt điểm của máy sau tiếng của mình một nhịp
   const may = tatCa.find((k) => k.id !== TOI);
   if (may) setTimeout(() => { if (may.ketCuc === 'dung') sfx.timChotDung(1); else sfx.timChotSai(); }, 420);
-  // Máy đúng mà nhanh hơn (hoặc mình không đúng) → khoe; máy chọn sai → tự trách. Hết giờ chưa chọn: im.
-  if (may?.ketCuc === 'dung' && (may.nhanhNhat || kq?.ketCuc !== 'dung')) chat.noi({ tinh: 'timNhanh', bot: may.id });
-  else if (may?.ketCuc === 'sai') chat.noi({ tinh: 'timSai', bot: may.id });
+  // Máy đúng mà nhanh hơn (hoặc mình không đúng) → khoe (3 câu liền thì khoe to); máy chọn sai → tự trách; cả hai sai;
+  // mình nhanh hơn máy; mình sai — engine `TheoDoiTimThe.chot`
+  chat.noiLo(theoDoiTim.chot(tatCa, TOI));
   ketToi.value = kq;
   if (kq?.ketCuc === 'dung' && kq.viTri != null) void bayDiem(kq.viTri, kq.diem, kq.ms ?? 0);
   vaoNhip('dap-an');
@@ -300,7 +306,7 @@ function ketThuc(v: VanTimThe): void {
   const p = v.nguoi.find((x) => x.id === TOI)!;
   const may = v.nguoi.find((x) => x.id === MAY);
   const ketQua = !may ? 'xong' : p.diem > may.diem ? 'thang' : p.diem < may.diem ? 'thua' : 'hoa';
-  if (may) chat.noi({ tinh: ketQua === 'thang' ? 'mayThua' : ketQua === 'thua' ? 'mayThang' : 'hoa', bot: may.id });
+  if (may && ketQua !== 'xong') chat.noiLo(theoDoiTim.ketVan(ketQua, may.id));
   const kyLucMoi = !may && p.diem > 0 && ghiKyLuc(c.soThe, c.doKho, p.diem);
   if (kyLucMoi) kyLuc.value = p.diem;
   const kq: TimTheKetVan = {
@@ -351,12 +357,39 @@ const mauCuaTim = (id: string): string | undefined => (id === TOI ? hoSo.value.m
 function tamDung(): void { if (buoc.value === 'choi') buoc.value = 'dung'; }
 function anTrang(): void { if (document.hidden) tamDung(); }
 
+/* XEM VÁN NGƯỜI KHÁC (lib/xem-van.ts, gói `k: 'tim'`): đúng những gì BanVongTim của mình đang vẽ — chỉ hình đang lộ */
+function goiTim(): GoiTim | null {
+  const v = van.value;
+  if (!v) return null;
+  const n = nhip.value as GoiTim['nhip'];
+  return {
+    k: 'tim', soThe: v.cfg.soThe, hinh: [...dsThe.value],
+    hinhDich: n !== 'cho' && n !== 'xem' && n !== 'up' ? v.hinhDich : null, dich: n === 'dap-an' ? v.dich : null,
+    nhip: n, chon: chonCuaToi.value, luot: v.luot, soLuot: v.cfg.soLuot,
+    nguoi: v.nguoi.map((p) => ({ ten: p.may ? tenBot(p.may) : p.ten, diem: p.diem, ...(p.may ? { may: p.may } : {}) }))
+  };
+}
+/* Kết quả cho người xem (03.12.2026, lib/xem-van.ts `ketQuaPhat`) — đúng các prop bảng kết quả bên dưới đang dùng */
+watchEffect(() => {
+  const s = tomTat.value, k = ketVan.value;
+  if (buoc.value !== 'cuoi' || !k || !hienKq.value || !s) { datKetQuaPhat(null); return; }
+  datKetQuaPhat({
+    s, rec: k.kyLucMoi, sao: !!props.man, mp: nhieu.value, dh: [], tt: k.soLuot,
+    ...(nhieu.value && fx.value?.loai ? { kc: fx.value.loai } : {}),
+    ...(ghiChuSao.value ? { gcs: ghiChuSao.value } : {}),
+    ...(nhieu.value ? { nc: s.ranking.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar })) } : {}),
+    ...(props.man ? { lv: props.man.id } : {})
+  });
+});
 onMounted(() => {
+  phatVan(goiTim);
   document.addEventListener('visibilitychange', anTrang);
   raf = requestAnimationFrame((ms) => { truoc = ms; raf = requestAnimationFrame(khung); });
   if (!props.man) batDau();   // Chiến dịch: chờ bấm "Bắt đầu" ở tờ Trước khi chơi
 });
 onUnmounted(() => {
+  datKetQuaPhat(null);
+  phatVan(null);
   clearTimeout(henKq);
   clearTimeout(henBay);
   cancelAnimationFrame(raf);
@@ -385,6 +418,8 @@ defineExpose({
       <div :key="nay" class="vien diem" :class="{ nay: nay > 0 }" :title="t('mt.diem')"><DongXu :size="22" /><b>{{ num(diemHien) }}</b></div>
       <div v-if="heSo > 1 && buoc === 'choi'" :key="heSo" class="vien combo" :title="t('tt.heSo')">×{{ heSo.toLocaleString(bcp()) }}</div>
       <span class="gian" />
+      <!-- Có người đang xem ván (lib/xem-van.ts) -->
+      <NguoiXemVan />
       <div class="vien luot">{{ t('tt.luot', { n: Math.min((van?.luot ?? 0) + 1, van?.cfg.soLuot ?? TIM_THE_SO_LUOT), tong: van?.cfg.soLuot ?? TIM_THE_SO_LUOT }) }}</div>
       <button class="tron thach nut-dung" type="button" :aria-label="t('hud.tamDung')" :disabled="buoc !== 'choi'" @click="tamDung"><Pause :size="18" /></button>
     </div>

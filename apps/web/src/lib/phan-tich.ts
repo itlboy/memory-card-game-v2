@@ -1,11 +1,13 @@
 import { BOT_LEVELS, type BotLevel } from '@mm/engine';
-import { laApp, nenApp } from './native';
+import { laApp, nenApp, SITE_URL } from './native';
 import { laCong, tenCong } from './nen-fb';
 
 /** Nền tảng gửi lên GA (tham số + user property `nen_tang`): ios / android / web, bản cổng game là `cong_<tên cổng>`. */
 const nenGa: string = laCong ? `cong_${tenCong}` : nenApp;
 import { store } from './storage';
+import { nhomLa } from './thu-nghiem-la';
 import { gaDem, taoGaTrucTiep } from './ga-truc-tiep';
+import { batOp, ganHanhTrinh, opThemChung, tenMay, opBuocMenu, opDem, opNguoi, opSuKien } from './openpanel';
 
 /**
  * GOOGLE ANALYTICS 4 — game web + app (app nhận qua cập nhật nóng, không cần bản store).
@@ -48,11 +50,14 @@ let kieuGui: 'off' | 'gtag' | 'direct' = 'off';
  * server (`/api/thongke/ten`, khoá THONGKE_KEY). Châu Âu (không cookie) thì KHÔNG gắn mã. lib/taikhoan tính + gọi `datMaNguoi`.
  */
 let maNguoi: string | null = null;
+/** Mã người chơi ẩn danh hiện tại (`u…` / `k…`, null = chưa có / châu Âu) — thư báo lỗi gửi kèm để biết ai gửi. */
+export const maNguoiHienTai = (): string | null => maNguoi;
 const upChung: Record<string, string> = {};
 export function datMaNguoi(ma: string | null): void {
   if (ma === maNguoi) return;
   maNguoi = chauAu() ? null : ma;
   if (maNguoi) upChung.ma_nguoi = maNguoi; else delete upChung.ma_nguoi;
+  opNguoi(maNguoi);
   if (kieuGui === 'gtag' && gtag) {
     gtag('set', { user_id: maNguoi ?? undefined });
     gtag('set', 'user_properties', { ma_nguoi: maNguoi ?? undefined });
@@ -69,13 +74,23 @@ export function chanDoanGa(): string {
   let phat = 0;
   try { phat = performance.getEntriesByType('resource').filter((e) => e.name.includes('/g/collect')).length; } catch { /* bỏ qua */ }
   const them = kieuGui === 'direct' ? ` ok ${gaDem.xong} err ${gaDem.loi}` : '';
-  return `GA ${location.protocol} ${kieuGui} · call ${soGoi} · net ${phat}${them}`;
+  return `GA ${location.protocol} ${kieuGui} · call ${soGoi} · net ${phat}${them} · OP ${opDem.goi}/${opDem.xong}/${opDem.loi}`;
 }
 
 export function batPhanTich(): void {
   if (gtag || !/^G-[A-Z0-9]{6,}$/.test(GA_ID) || typeof window === 'undefined') return;
   if (import.meta.env.MODE === 'test' || import.meta.env.DEV || navigator.webdriver) return;
   if (!laApp && /^(localhost|127\.|\[::1\])/.test(location.hostname)) return;
+  // OpenPanel tự dựng chạy song song GA, qua đúng các chốt chặn trên (lib/openpanel.ts)
+  batOp({
+    duong: laApp ? `/app/${nenApp}` : laCong ? `/cong/${tenCong}` : location.pathname,
+    nguon: laApp ? undefined : document.referrer || undefined,
+    maMay: chauAu() ? null : store.clientId(),
+    chung: { nen_tang: nenGa, ban_web: __OTA_ID__, nhom_la: nhomLa.value }
+  });
+  opSuKien('mo_app', { lan_dau: lanDau });
+  ganHanhTrinh();
+  void docThietBi();
   /*
    * APP iOS (`capacitor://localhost`): gtag.js huỷ mọi sự kiện khi trang không chạy trên http/https
    * → 0 người ở /app/ios suốt từ khi công khai (15.11.2026). Tự gửi thẳng — xem lib/ga-truc-tiep.ts.
@@ -120,7 +135,7 @@ export function batPhanTich(): void {
       page_location: URL_DAU
     } : {})
   });
-  gtag('set', 'user_properties', { nen_tang: nenGa, ban_web: __OTA_ID__, ...(maNguoi ? { ma_nguoi: maNguoi } : {}) });
+  gtag('set', 'user_properties', { nen_tang: nenGa, ban_web: __OTA_ID__, nhom_la: nhomLa.value, ...(maNguoi ? { ma_nguoi: maNguoi } : {}) });
   if (maNguoi) gtag('set', { user_id: maNguoi });
   for (const [ten, thamSo] of choGui.splice(0)) gtag('event', ten, thamSo);
   const s = document.createElement('script');
@@ -129,11 +144,18 @@ export function batPhanTich(): void {
   document.head.appendChild(s);
 }
 
+/** Bậc số dư xu cho GA (`tieu_xu` so_du_truoc, 01.12.2026) — không gửi số chính xác. */
+export function bacSoDu(xu: number): string {
+  return xu < 1_000 ? '0-1k' : xu < 10_000 ? '1k-10k' : xu < 100_000 ? '10k-100k' : xu < 1_000_000 ? '100k-1tr' : '>1tr';
+}
+
 /** Một sự kiện. Tên snake_case ≤ 40 ký tự, tham số là số/chuỗi ngắn — KHÔNG dữ liệu cá nhân. */
 export function suKien(ten: string, thamSo: Record<string, string | number | boolean | undefined> = {}): void {
   soGoi++;
+  opSuKien(ten, thamSo);
+  if (ten === 'buoc_menu' && typeof thamSo.buoc === 'string') opBuocMenu(thamSo.buoc);
   if (!gtag) { if (choGui.length < CHO_TOI_DA) choGui.push([ten, { nen_tang: nenGa, ...thamSo }]); return; }
-  try { gtag('event', ten, { nen_tang: nenGa, ...thamSo }); } catch { /* không bao giờ làm hỏng game */ }
+  try { gtag('event', ten, { nen_tang: nenGa, nhom_la: nhomLa.value, ...thamSo }); } catch { /* không bao giờ làm hỏng game */ }
 }
 
 /**
@@ -260,4 +282,67 @@ export function ketQuaTheoDiem(ds: readonly { id: string; diem: number }[], toi:
   const cao = Math.max(...ds.map((n) => n.diem));
   if (minh.diem < cao) return 'thua';
   return ds.filter((n) => n.diem === cao).length > 1 ? 'hoa' : 'thang';
+}
+
+/** Hãng / đời máy / hệ điều hành thật cho OpenPanel (lib/openpanel `opThemChung`). Lỗi gì cũng bỏ qua. */
+/*
+ * QUỐC GIA "🇻🇳 Việt Nam" (02.12.2026, chủ dự án: "ghi hẳn tên quốc gia và gắn cờ"): OpenPanel chỉ có mã nước ("VN") ở cột
+ * country. Đọc mã từ Cloudflare `/cdn-cgi/trace` (`loc=VN`, cùng tên miền game) → cờ + tên tiếng Việt (Intl.DisplayNames), gắn
+ * vào MỌI sự kiện thành "Quốc gia". App: CapacitorHttp (không vướng CORS); web: chỉ khi đang ở tên miền của mình (trace không
+ * có CORS). Nhớ 1 ngày. Chỉ OpenPanel, không GA (GA tự có quốc gia).
+ */
+const KHOA_NUOC = 'mm.op.nuoc';
+const coNuoc = (ma: string): string => ma.toUpperCase().replace(/./g, (c) => String.fromCodePoint(0x1f1a5 + c.charCodeAt(0)));
+export function tenNuoc(ma: string): string {
+  if (!/^[A-Z]{2}$/i.test(ma) || /^(XX|T1)$/i.test(ma)) return ma;
+  let ten = ma.toUpperCase();
+  try { ten = new Intl.DisplayNames(['vi'], { type: 'region' }).of(ten) ?? ten; } catch { /* trình duyệt cũ: giữ mã */ }
+  return `${coNuoc(ma)} ${ten}`;
+}
+async function docQuocGia(): Promise<void> {
+  try {
+    const nho = JSON.parse(localStorage.getItem(KHOA_NUOC) ?? 'null') as { ma?: string; luc?: number } | null;
+    let ma = nho?.ma && Date.now() - Number(nho.luc) < 864e5 ? nho.ma : '';
+    if (!ma) {
+      let chu = '';
+      if (laApp) {
+        const { CapacitorHttp } = await import('@capacitor/core');
+        const r = await CapacitorHttp.get({ url: `${SITE_URL}/cdn-cgi/trace` });
+        chu = typeof r.data === 'string' ? r.data : '';
+      } else if (/(^|\.)(cozypi\.com|hello314\.com)$/.test(location.hostname)) {
+        chu = await (await fetch('/cdn-cgi/trace')).text();
+      }
+      ma = /^loc=([A-Z]{2})$/m.exec(chu)?.[1] ?? '';
+      if (ma) localStorage.setItem(KHOA_NUOC, JSON.stringify({ ma, luc: Date.now() }));
+    }
+    if (ma) opThemChung({ quoc_gia: tenNuoc(ma) });
+  } catch { /* không bao giờ làm hỏng game */ }
+}
+/*
+ * NGÔN NGỮ (02.12.2026, chủ dự án: "có nên thống kê theo ngôn ngữ thay vì IP?"): quốc gia theo IP lệch khi người chơi dùng VPN
+ * (vd người chơi Trung Quốc hiện là Mỹ), còn ngôn ngữ cho biết nhóm văn hoá nhưng trải nhiều nước. Ghi CẢ HAI để đối chiếu:
+ * `ngon_ngu` = ngôn ngữ app đang dùng (i18n đặt <html lang>, đổi là ghi lại), `ngon_ngu_may` = ngôn ngữ hệ điều hành.
+ */
+function ganNgonNgu(): void {
+  if (typeof document === 'undefined') return;
+  const ghi = (): void => opThemChung({ ngon_ngu: document.documentElement.lang || '', ngon_ngu_may: (navigator.language || '').slice(0, 12) });
+  ghi();
+  try { new MutationObserver(ghi).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch { /* bỏ qua */ }
+}
+async function docThietBi(): Promise<void> {
+  void docQuocGia();
+  ganNgonNgu();
+  try {
+    if (laApp) {
+      const { Device } = await import('@capacitor/device');
+      const i = await Device.getInfo();
+      opThemChung({ hang: i.manufacturer, thiet_bi: tenMay(i.model), ma_may: i.model, hdh: i.operatingSystem, ban_hdh: i.osVersion });
+      return;
+    }
+    const uad = (navigator as Navigator & { userAgentData?: { getHighEntropyValues(k: string[]): Promise<Record<string, string>> } }).userAgentData;
+    if (uad?.getHighEntropyValues) {
+      const v = await uad.getHighEntropyValues(['model', 'platform', 'platformVersion']);
+      opThemChung({ thiet_bi: v.model || undefined, hdh: v.platform, ban_hdh: v.platformVersion });
+    }
+  } catch { /* không bao giờ làm hỏng game */ }
 }

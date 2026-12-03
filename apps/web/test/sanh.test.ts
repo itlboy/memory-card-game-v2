@@ -26,7 +26,7 @@ beforeEach(async () => {
   gio = 1_000_000;
   dsCongKhai = []; soLanDoc = 0;
   phong = {
-    '482913': { status: 'lobby', hostToken: 'tok-chu', host: { ten: 'Hổ Con', mat: '🐯' }, nguoi: 2, toiDa: 4, soThe: 12 }
+    '482913': { status: 'lobby', hostToken: 'tok-chu', host: { ten: 'Hổ Con', mat: '🐯' }, nguoi: 2, may: 1, toiDa: 4, soThe: 12 }
   };
   sanh = moSanh({
     xemPhong: (ma) => phong[ma] ?? null, avatars: ['🦊'], now: () => gio,
@@ -130,8 +130,16 @@ describe('server: sanh.ts', () => {
 
   it('phòng đầy / đang chơi / người đã thoát thì không mời được; mỗi phòng tối đa MOI_MOI_PHUT lời mời một phút', async () => {
     const a = await may('A');
-    phong['482913']!.nguoi = 4;
+    // 02.12.2026: chỉ mời khi đúng 1 người thật — 2 người thật trở lên thì chặn; kín ghế vì máy vẫn mời được (người vào thế chỗ máy)
+    phong['482913'] = { ...phong['482913']!, nguoi: 2, may: 0 };
+    expect((await post('/api/sanh/moi', { ...CHU, sid: a.sid })).j.loi).toBe('duNguoi');
+    phong['482913'] = { ...phong['482913']!, nguoi: 4, may: 0 };
+    expect((await post('/api/sanh/moi', { ...CHU, sid: a.sid })).j.loi).toBe('duNguoi');
+    phong['482913'] = { ...phong['482913']!, nguoi: 1, may: 0, toiDa: 1 };
     expect((await post('/api/sanh/moi', { ...CHU, sid: a.sid })).j.loi).toBe('day');
+    phong['482913'] = { ...phong['482913']!, nguoi: 4, may: 3, toiDa: 4 };
+    expect((await post('/api/sanh/moi', { ...CHU, sid: 'khong-co' })).j.loi).toBe('khongCo');   // đã qua chốt phòng đầy
+    phong['482913'] = { ...phong['482913']!, nguoi: 2, may: 1 };
     phong['482913'] = { ...phong['482913']!, nguoi: 2, status: 'playing' };
     expect((await post('/api/sanh/moi', { ...CHU, sid: a.sid })).j.loi).toBe('dangChoi');
     expect((await post('/api/sanh/ds', CHU)).j.ds).toEqual([]);
@@ -209,13 +217,74 @@ describe('server: sanh.ts', () => {
   });
 });
 
+describe('một người = một dòng: "đôi khi lỗi 2 Kiên" (01.12.2026)', () => {
+  const PH = '&ph=abc123def456';
+  it('cùng phiên app nối lại khi socket cũ chưa đóng (iPhone vào nền / đổi 5G): socket cũ bị đóng, danh sách + số chỉ còn 1', async () => {
+    // Socket cũ "treo": app tưởng đã đóng nhưng server chưa biết — ở trang chủ
+    const cu = await may('Kiên béo', 'chu', PH);
+    let cuDong = false;
+    cu.ws.addEventListener('close', () => { cuDong = true; });
+    // App mở lại, vào phòng chờ của chính mình
+    const moi = await may('Kiên béo', 'phong', PH);
+    expect(moi.tin.find((m) => m.t === 'chao')?.tong).toBe(1);
+    const { j } = await post('/api/sanh/ds', { ...CHU, v: 2 });
+    expect((j.ds as { sid: string }[]).map((d) => d.sid)).toEqual([moi.sid]);
+    expect(j.tong).toBe(1);
+    expect(sanh.soNguoi()).toBe(1);
+    expect((await post('/api/sanh/moi', { ...CHU, sid: cu.sid })).j.loi).toBe('khongCo');
+    await cho(100);
+    expect(cuDong).toBe(true);
+    expect(sanh.soKetNoi()).toBe(1);
+  });
+  it('khác phiên mà cùng danh tính: KHÔNG đóng (có thể là hai máy thật) nhưng chỉ bản mới nhất lên danh sách / số; bản mới đóng thì bản cũ hiện lại', async () => {
+    const a = await may('Kiên béo', 'chu', '&ph=mayaaaaaaaaa');
+    a.ws.send(JSON.stringify({ t: 'ai', token: 'phien-7' }));
+    await cho();
+    const b = await may('Kiên béo', 'phong', '&ph=maybbbbbbbbb');
+    b.ws.send(JSON.stringify({ t: 'ai', token: 'phien-7' }));
+    const khac = await may('Người khác');
+    await cho();
+    expect(sanh.soKetNoi()).toBe(3);
+    expect(sanh.soNguoi()).toBe(2);
+    const { j } = await post('/api/sanh/ds', { ...CHU, v: 2 });
+    expect((j.ds as { sid: string }[]).map((d) => d.sid).sort()).toEqual([b.sid, khac.sid].sort());
+    expect(j.tong).toBe(2);
+    expect(sanh.dsQuanTri().map((d) => d.sid).sort()).toEqual([b.sid, khac.sid].sort());
+    // Số đẩy cho mọi máy cũng là số NGƯỜI
+    await cho(1_100);
+    expect(khac.tin.filter((m) => m.t === 'so').at(-1)?.tong).toBe(2);
+    b.ws.close();
+    await cho(100);
+    expect(sanh.trangThai('u:7')).toEqual({ sid: a.sid, ban: false });
+    expect(((await post('/api/sanh/ds', { ...CHU, v: 2 })).j.ds as { sid: string }[]).map((d) => d.sid).sort()).toEqual([a.sid, khac.sid].sort());
+  });
+  it('chủ phòng gửi `toi` (sid của mình): bản khác của CHÍNH MÌNH không bao giờ lên danh sách mời', async () => {
+    const toi = await may('Kiên béo', 'phong', '&ph=mayaaaaaaaaa');
+    toi.ws.send(JSON.stringify({ t: 'ai', token: 'phien-7' }));
+    await cho();
+    const mayKia = await may('Kiên béo', 'chu', '&ph=maybbbbbbbbb');
+    mayKia.ws.send(JSON.stringify({ t: 'ai', token: 'phien-7' }));
+    await cho();
+    const ds = (await post('/api/sanh/ds', { ...CHU, v: 2, toi: toi.sid })).j.ds as { sid: string }[];
+    expect(ds.map((d) => d.sid)).toEqual([]);
+  });
+  it('client: gửi mã phiên app (sessionStorage, không phải mã máy) khi nối, và `toi` khi hỏi danh sách mời', () => {
+    const s = doc('lib/sanh.ts');
+    expect(s).toMatch(/sessionStorage\.getItem\(KHOA_PHIEN\)/);
+    expect(s).toMatch(/ph: phien \|\| \(phien = maPhien\(\)\)/);
+    expect(s).toMatch(/toi: sidToi\.value/);
+  });
+});
+
 describe('client: nối sảnh đúng lúc, giao diện', () => {
   it('lib/sanh.ts: giữ kết nối khi app đang hiện và bật nhận lời mời; ở phòng online thì báo `phong` (không đóng)', () => {
     const s = doc('lib/sanh.ts');
     // 29.11.2026: nối MỖI KHI app hiện (admin thấy cả người tắt lời mời); tắt nhận lời mời thì khai `nm=0`
     expect(s).toMatch(/const nenMo = \(\): boolean => typeof document !== 'undefined' && document\.visibilityState === 'visible';/);
     expect(s).toContain("nm: nhanLoiMoi.value ? '1' : '0'");
-    expect(s).toContain("trongPhongOnline.value ? 'phong'");
+    // phòng online chỉ có mình với máy (02.12.2026): khai `choi` → vẫn mời được
+    expect(s).toContain("trongPhongOnline.value && !phongChiMay.value ? 'phong'");
+    expect(s).toContain("(!trongPhongOnline.value || phongChiMay.value)");
     // danh tính đi trong tin nhắn sau `chao`, KHÔNG trên URL
     expect(s).toContain("gui({ t: 'ai', ...danhTinhSanh() })");
     // đã nối thì gửi lại trạng thái hiện tại — tin `tt` gửi lúc socket còn CONNECTING bị rơi
@@ -234,7 +303,9 @@ describe('client: nối sảnh đúng lúc, giao diện', () => {
   });
   it('phòng chờ: nút mời chỉ cho chủ phòng, phòng đang chờ và còn chỗ', () => {
     const o = doc('components/OnlineScreen.vue');
-    expect(o).toMatch(/coTheMoi = computed\(\(\) => o\.isHost\.value && o\.room\.value\?\.status === 'lobby' && conCho\.value > 0/);
+    // 02.12.2026: chủ phòng, phòng chờ, ĐÚNG 1 người thật, còn ghế hoặc có máy để nhường ghế
+    expect(o).toMatch(/coTheMoi = computed\(\(\) => o\.isHost\.value && o\.room\.value\?\.status === 'lobby'/);
+    expect(o).toMatch(/soNguoiThat\.value === 1 && \(conCho\.value > 0 \|\| coMay\.value\)/);
   });
   it('Cài đặt là trang con TRONG menu (24.11.2026): trang chính giữ Giao diện/Âm thanh/Nhạc + Luật chơi | Cập nhật; Rung, Ngôn ngữ, lời mời ở trang con', () => {
     const tb = doc('components/TopBar.vue');

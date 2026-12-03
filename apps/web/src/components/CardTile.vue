@@ -7,6 +7,7 @@ import OptionIcon from './OptionIcon.vue';
 import type { IconName } from './OptionIcon.vue';
 import { anhDaSan, anhEmoji, laKyTuChu } from '@/lib/emoji';
 import { dungLat3D } from '@/lib/lat-3d-bat';
+import { sacLa } from '@/lib/thu-nghiem-la';
 
 const props = defineProps<{
   card: Card;
@@ -431,6 +432,7 @@ const label = computed(() => {
       'loe-doi': loeDoi, 'giu-dau': giuDau, an3d }"
     :style="{
       '--wob': card.index % 2 ? 1 : -1,
+      '--sac-la': sacLa(card.symbol),
       ...(swapFrom ? {
         '--sx': `${swapFrom.dx}px`,
         '--sy': `${swapFrom.dy}px`,

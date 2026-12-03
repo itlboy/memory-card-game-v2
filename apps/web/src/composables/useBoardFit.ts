@@ -1,3 +1,4 @@
+import { nhomLa } from '@/lib/thu-nghiem-la';
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue';
 
 /**
@@ -50,10 +51,21 @@ export function gapFor(availW: number): number {
   return availW < 420 ? 6 : 8;
 }
 
+/**
+ * Lá "thạch" (thử nghiệm A/B, lib/thu-nghiem-la): khe THEO CỠ LÁ, ~14% bề rộng lá, kẹp 5–16px. Bản 1.11.41–43 cố
+ * định 12px → bàn 4×4 thoáng nhưng bàn 88 lá (lá ~40px) thưa hẳn (chủ dự án 02.12.2026: "88 thẻ lá bài lại thưa quá").
+ */
+export function khe(availW: number, cols: number): number {
+  const goc = gapFor(availW);
+  if (nhomLa.value !== 'thach') return goc;
+  const laW = (availW - goc * (cols - 1)) / cols;
+  return Math.round(Math.min(16, Math.max(5, laW * 0.14)));
+}
+
 export function computeFit(
   availW: number, availH: number, cols: number, rows: number
 ): { aspect: number; width: number; height: number; gap: number; rowGap: number } {
-  const gap = gapFor(availW);
+  const gap = khe(availW, cols);
   const cellW = (availW - gap * (cols - 1)) / cols;
   const cellH = (availH - gap * (rows - 1)) / rows;
   // Ưu tiên lấp cả hai chiều; kẹp trong khoảng dáng thẻ chấp nhận được

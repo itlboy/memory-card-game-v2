@@ -1,5 +1,6 @@
 import { nextTick, onScopeDispose, ref, watchEffect } from 'vue';
 import { ghiUrl, urlApp } from '@/lib/appUrl';
+import { ghiLichSu } from '@/lib/lich-su';
 
 /**
  * NÚT BACK CỦA TRÌNH DUYỆT không được ném người chơi ra khỏi web.
@@ -52,8 +53,8 @@ function canDong(): Chot | null {
 
 function batChot(): void {
   if (daBat || typeof history === 'undefined') return;
-  daBat = true;
-  history.pushState({ mmBack: 1 }, '', location.href);
+  // Qua cửa có hạn mức (lib/lich-su.ts): vòng lặp nào gọi dồn dập cũng không chạm giới hạn 100 lần/10 giây của Safari
+  if (ghiLichSu('push', { mmBack: 1 }, location.href)) daBat = true;
 }
 
 /**
@@ -65,7 +66,19 @@ function batChot(): void {
 export const dangLuiBack = ref(false);
 let henLui: ReturnType<typeof setTimeout> | undefined;
 
+/*
+ * POPSTATE DỒN DẬP (02.12.2026, máy chủ dự án: vòng ghi lịch sử ~30 lần/giây ngay sau khi mở bản mới → Safari chặn → app tự
+ * lùi gói). Người thật không bấm Back quá vài lần mỗi giây: quá `POP_TOI_DA` lần trong `POP_CUA_MS` thì coi là vòng lặp —
+ * bỏ qua (không đóng, không đặt chốt mới), vòng tự tắt. Lịch sử vẫn có hạn mức ở lib/lich-su.ts.
+ */
+const POP_CUA_MS = 2_000;
+const POP_TOI_DA = 8;
+let mocPop: number[] = [];
 function onPop(): void {
+  const bay = Date.now();
+  mocPop = mocPop.filter((t) => bay - t < POP_CUA_MS);
+  mocPop.push(bay);
+  if (mocPop.length > POP_TOI_DA) return;
   daBat = false;               // chốt vừa bị tiêu
   dangLuiBack.value = true;
   clearTimeout(henLui);
@@ -118,6 +131,7 @@ export function coTheLui(): boolean {
 
 /** Chỉ dùng cho test: quên hết chốt giữa hai lần dựng app. */
 export function _resetBackGuard(): void {
+  mocPop = [];
   chots.length = 0;
   daBat = false;
 }

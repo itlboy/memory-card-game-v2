@@ -3,8 +3,10 @@ import { maPhongDangDo } from '@/lib/phien-online';
 import { boEmojiVeMacDinh } from '@/lib/emoji';
 import { skinVeMacDinh } from '@/lib/skin';
 import { datPingSo } from '@/lib/ping-so';
-import { MemoryGame, presetConfig, configFromOptions, isDraw, CAMPAIGN_LEVELS, LEVEL_KEYS } from '@mm/engine';
-import { baoTaiXong, batPhanTich, doiCaiDat, moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
+import { MemoryGame, presetConfig, configFromOptions, isDraw, CAMPAIGN_LEVELS, LEVEL_KEYS, MAN_THAN_THOAI } from '@mm/engine';
+import ThanThoaiDialog from './components/ThanThoaiDialog.vue';
+import { datKetQuaPhat, phatVan } from './lib/xem-van';
+import { bacSoDu, baoTaiXong, batPhanTich, doiCaiDat, moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
 import { BOARD_SIZES, BOT_SPECS, OPTION_KEYS, Rng, campaignSpec, laManChot, xoayNguoiDau } from '@mm/engine';
 import type { BoardOptions, BotLevel, GameConfig, Mode, PlayerInit } from '@mm/engine';
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue';
@@ -12,6 +14,8 @@ import KetCucFx from './components/KetCucFx.vue';
 import ConfirmDialog from './components/ConfirmDialog.vue';
 import GameScreen from './components/GameScreen.vue';
 import MenuScreen from './components/MenuScreen.vue';
+import ThanhTrai, { type MucTrai } from './components/ThanhTrai.vue';
+import { laMay } from '@/lib/giao-dien-may';
 const OnlineScreen = defineAsyncComponent(() => import('./components/OnlineScreen.vue'));
 import ResultDialog from './components/ResultDialog.vue';
 const RulesDialog = defineAsyncComponent(() => import('./components/RulesDialog.vue'));
@@ -24,9 +28,11 @@ import { TIM_THE_MO, cheDoGa, dangTimOnline, docChon, luuChon, type TimTheChon, 
 const SoTriNho = defineAsyncComponent(() => import('./components/SoTriNho.vue'));
 const ThuThachNgay = defineAsyncComponent(() => import('./components/ThuThachNgay.vue'));
 import * as thuThach from './lib/thu-thach-ngay';
+import { dongBoHen } from './lib/nhac-luot';
 import { bayGio, dongBoGio } from './lib/gio-may-chu';
 // Bậc trí nhớ cho Thử thách hàng ngày: chỉ số chính thức → điểm tạm → Đồng (01.12.2026, chủ dự án: tự xếp, không cho chọn)
 thuThach.datLayBac(() => { const c = chiSoHomNay(); return c.bac ?? c.bacTho ?? 0; });
+thuThach.datLaySoXu(() => store.totalScore());   // thưởng Thử thách = 2% số xu (02.12.2026)
 const BangPremium = defineAsyncComponent(() => import('./components/BangPremium.vue'));
 import LaRoi from './components/LaRoi.vue';
 const ChonHinhNen = defineAsyncComponent(() => import('./components/ChonHinhNen.vue'));
@@ -37,7 +43,12 @@ import { bocLungVan } from './lib/lung-la';
 import { canhNgauNhien, doiCanhNgauNhien } from './lib/canh';
 import { denGioDoi, ghiMocDoi } from './lib/ngau-nhien';
 import { tenBaiNhac } from './lib/ten-bai-nhac';
-import { boVuaThang, ghiKhoanhKhac, ghiVuaThang, thuXinDanhGia } from './lib/xin-danh-gia';
+import { boVuaThang, ghiKhoanhKhac, ghiVuaThang, hopDanhGia, thuXinDanhGia } from './lib/xin-danh-gia';
+import HopDanhGia from './components/HopDanhGia.vue';
+import HopQua from './components/HopQua.vue';
+import { kiemQua } from './lib/qua';
+import TruocVan from './components/TruocVan.vue';
+import { thongTinTruocVan, type NguCanhTruocVan, type ThongTinTruocVan } from './lib/truoc-van';
 import { lanX2, nenHoiNhac, vuaThang as vuaThangGv } from './lib/gio-vang';
 import { coChuong, gioVangBat } from './lib/thong-bao';
 const HoiNhacGioVang = defineAsyncComponent(() => import('./components/HoiNhacGioVang.vue'));
@@ -51,11 +62,13 @@ import { baoNoi } from './lib/dai-bao';
 import DaiBao from './components/DaiBao.vue';
 const BaoLoiDialog = defineAsyncComponent(() => import('./components/BaoLoiDialog.vue'));
 import { ghiManGanNhat, type NoiBl } from './lib/bao-loi';
-import { guiHoSo } from '@/lib/taikhoan';
+import { ghiThuong, guiHoSo, tieuXu } from '@/lib/taikhoan';
 import { canMoChao, hoSo, mauTaiMay, tenToi } from '@/lib/ho-so';
 import { chiSoHomNay, ghiVanTriNho, hienTriNho } from './lib/tri-nho';
 const CaiAppDialog = defineAsyncComponent(() => import('./components/CaiAppDialog.vue'));
 import { hienCai, moCai } from './lib/cai-app';
+import { opManHinh, opTen } from './lib/openpanel';
+import { guiHoSoOp } from './lib/op-ho-so';
 import type { XemFx } from './components/DebugMenu.vue';
 import type OnlineScreenT from './components/OnlineScreen.vue';
 import type MuaTheT from './components/MuaThe.vue';
@@ -64,7 +77,7 @@ import { useBackCloser } from '@/composables/useBackGuard';
 import { ghiQuery, urlApp } from '@/lib/appUrl';
 import { laApp } from '@/lib/native';
 import { giuSang } from '@/lib/giu-sang';
-import { ngonNgu, t } from '@/lib/i18n';
+import { ngonNgu, t, td } from '@/lib/i18n';
 import { ganTenNeuChua } from '@/lib/ten-ngau-nhien';
 import IconDefs from './components/IconDefs.vue';
 /*
@@ -95,12 +108,14 @@ watch(doNhip, (v) => store.savePrefs({ doNhip: v }));
 import TopBar from './components/TopBar.vue';
 import LoiMoi from './components/LoiMoi.vue';
 const ThiDau = defineAsyncComponent(() => import('./components/ThiDau.vue'));
-import { baoLaiTk, batDauSanh, buocMenu, choiMotMinh, dangChoiOffline, datLayTk, hoatDong, nhanMoi, thachCho, trongPhongOnline, type HoatDong, type ThachDau } from './lib/sanh';
+import { baoLaiTk, batDauSanh, buocMenu, choiMotMinh, dangChoiOffline, phongChiMay, datLayTk, hoatDong, nhanMoi, thachCho, trongPhongOnline, type HoatDong, type ThachDau } from './lib/sanh';
 import { goiDangCo } from './lib/premium';
 import { docKieu } from './lib/tim-the';
 import { tongSaoTim } from './lib/chien-dich-tim';
 import { tdTran } from './lib/thidau';
 import IconBay from './components/IconBay.vue';
+import MayTroi from './components/MayTroi.vue';
+import VatDong from './components/VatDong.vue';
 import { BOT_ID, laBot, maBot, useGameSession } from './composables/useGameSession';
 import {
   ACHIEVEMENTS, dhAn, dsHien, byId, daCo, dangKhoe, earned, earnedTim, vuaMo, goiY as chonGoiY, levelChoCells, moKhoa, napLaiDaCo, thongKeHienTai, xetThongKe,
@@ -248,7 +263,8 @@ function vaoManTim(id: number): void { timMan.value = id; nhoBuocTruoc(); screen
 const laManRieng = (sc: string = screen.value): boolean => sc === 'mua-the' || sc === 'tim-the';
 /** Đang ở BÀN CHƠI (ván offline, Mưa/Tìm Thẻ, bàn online đang chơi / xem / vừa xong) — nền thôi bay icon, thôi rơi lá. */
 const dangChoiNen = computed(() => screen.value === 'game' || laManRieng() || dangTimOnline.value
-  || (screen.value === 'online' && ['playing', 'ended', 'xem'].includes(String(hoatDong.value.o ?? ''))));
+  // `xemvan` = đang xem ván chơi một mình của người khác (XemVanSolo, 02.12.2026) — cũng là bàn chơi: thôi lá rơi Hoa anh đào
+  || (screen.value === 'online' && ['playing', 'ended', 'xem', 'xemvan'].includes(String(hoatDong.value.o ?? ''))));
 const manRieng = (): { dangDo: () => boolean; tamDung: () => void; veLai: () => void } | null =>
   screen.value === 'mua-the' ? muaTheRef.value : screen.value === 'tim-the' ? timTheRef.value : null;
 const onlineRef = ref<InstanceType<typeof OnlineScreenT> | null>(null);
@@ -260,7 +276,8 @@ const vanDangChay = computed(() => (screen.value === 'game' && !session.summary.
   || (screen.value === 'online' && !!onlineRef.value?.dangChoi)
   || laManRieng());
 /** Đang trong VÁN (offline hoặc online đang chơi) — nhạc nền nhỏ dần rồi tắt (16.10.2026). */
-const trongVan = computed(() => screen.value === 'game' || laManRieng() || (screen.value === 'online' && !!onlineRef.value?.dangChoi));
+// Đang XEM ván người khác (XemVanSolo) cũng là trong ván: tắt nhạc nền như khi xem phòng online (02.12.2026)
+const trongVan = computed(() => screen.value === 'game' || laManRieng() || (screen.value === 'online' && !!(onlineRef.value?.dangChoi || onlineRef.value?.dangXemVan)));
 
 /*
  * MỜI NGƯỜI ONLINE (21.11.2026, lib/sanh.ts): mời được ai KHÔNG ở phòng online nào — trang chủ hay đang chơi
@@ -268,15 +285,20 @@ const trongVan = computed(() => screen.value === 'game' || laManRieng() || (scre
  */
 const onlineKey = ref(0);
 watchEffect(() => { trongPhongOnline.value = screen.value === 'online' && !!onlineRef.value?.trongPhong; });
+watchEffect(() => { phongChiMay.value = screen.value === 'online' && !!onlineRef.value?.chiCoMay; });
 watchEffect(() => { dangChoiOffline.value = screen.value === 'game' || laManRieng(); });
 /*
  * "AI ĐANG ONLINE" trên trang quản trị (28.11.2026, mockup duyệt https://claude.ai/artifact/3TE9pgPE7keg4BhyMSVj7c): màn đang mở
  * → `hoatDong` (lib/sanh gửi lên sảnh). Chỉ vài thông số ngắn: số thẻ, số người, mức máy, màn — không gửi gì riêng tư.
  */
+/** Thử thách hôm nay đang mở / đang chơi (01.12.2026, chủ dự án: "cho thêm trạng thái đang chơi thử thách") — đặt ở khối
+ * thử thách bên dưới (ttDang/showThuThach khai báo sau), ưu tiên hơn màn đang hiện. */
+const hdThuThach = ref<HoatDong | null>(null);
 watchEffect(() => {
   const sc = screen.value;
   let hd: HoatDong;
-  if (sc === 'game') {
+  if (hdThuThach.value) hd = hdThuThach.value;
+  else if (sc === 'game') {
     const g = session.game.value;
     const the = g?.cards.length ?? 0, n = g?.players.length ?? playerCount.value;
     const luat = OPTION_KEYS.filter((k) => options.value[k] > 0).join(',');
@@ -311,6 +333,12 @@ watch(() => tdTran.value?.id, (id) => {
   else if (manRieng()?.dangDo()) manRieng()!.tamDung();
 });
 if (import.meta.env.MODE !== 'test') onMounted(batDauSanh);
+// HỘP QUÀ (lib/qua.ts): hỏi sau khi mở 4 giây (danh tính đã nạp), khi đăng nhập / đổi tài khoản, và mỗi lần quay lại app
+if (import.meta.env.MODE !== 'test') {
+  onMounted(() => { setTimeout(() => { void kiemQua(); }, 4000); });
+  watch(taiKhoanMe, () => { void kiemQua(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void kiemQua(); });
+}
 const hoiBoVanMoi = ref(false);
 let maMoiCho = '';
 /*
@@ -318,6 +346,7 @@ let maMoiCho = '';
  * Đang dở ván offline: dừng và hỏi như khi nhận lời mời (cùng hộp thoại "Bỏ ván này…").
  */
 let thachSau = false;
+
 function thachDau(n: ThachDau): void {
   showBxh.value = false;
   thachCho.value = n;
@@ -347,6 +376,8 @@ function vaoPhongMoi(): void {
   sfx.select();
   if (screen.value === 'game' && session.game.value && !session.game.value.finished) { session.pause(); hoiBoVanMoi.value = true; return; }
   if (manRieng()?.dangDo()) { manRieng()!.tamDung(); hoiBoVanMoi.value = true; return; }
+  // Đang đấu với máy ở phòng online: hỏi như ván offline ("Bỏ ván này…"), đồng ý thì đầu hàng + rời phòng
+  if (screen.value === 'online' && onlineRef.value?.chiCoMay && onlineRef.value.dangChoi) { hoiBoVanMoi.value = true; return; }
   diVaoPhongMoi();
 }
 function diVaoPhongMoi(): void {
@@ -354,6 +385,8 @@ function diVaoPhongMoi(): void {
   if (!maMoiCho) return;
   // Đang ở ván offline / Mưa Thẻ (đã đồng ý bỏ) hay màn kết quả: dọn như lối "về trang chủ" rồi mới sang
   if (screen.value === 'game' || laManRieng()) backToMenu();
+  // Phòng online chỉ có mình với máy: rời hẳn (báo server) rồi mới sang phòng được mời
+  if (screen.value === 'online' && onlineRef.value?.chiCoMay) onlineRef.value.roiNgay();
   joinCode.value = maMoiCho;
   maMoiCho = '';
   onlineKey.value++;          // đang ở danh sách phòng: dựng lại màn online theo lối "được mời"
@@ -388,6 +421,8 @@ const soVanLoat = ref(0);
 const freshAchievements = ref<string[]>([]);
 /** Ăn mừng 5 giây trước rồi mới hiện popup kết quả. */
 const showResult = ref(false);
+/** Popup mở khoá chặng 6 Thần thoại — lần đầu thắng màn 75 (03.12.2026). */
+const showThanThoai = ref(false);
 let resultTimer: ReturnType<typeof setTimeout> | undefined;
 
 const session = useGameSession();
@@ -396,6 +431,28 @@ const session = useGameSession();
  * ván khác (bắt đầu, chơi lại, khôi phục sau F5); ván online = phòng chuyển sang đang chơi.
  */
 watch(() => session.game.value, (g, cu) => { if (g && g !== cu) bocLungVan(); });
+/*
+ * XEM VÁN NGƯỜI KHÁC (02.12.2026, lib/xem-van.ts): đang ở bàn chơi offline (một mình, đấu máy, Chiến dịch, Thử thách ngày, nhiều
+ * người cùng máy) → phát cho sảnh. Bàn CHỈ được lấy khi có người xem (xem-van tự lo), dạng gói như phòng online (packView).
+ */
+watchEffect(() => {
+  // Mỗi màn chơi tự phát gói của nó (GameScreen `cap` + gương, TimThe `tim`, MuaThe `mua`); ra khỏi các màn đó thì thôi phát
+  if (screen.value === 'game' || screen.value === 'tim-the' || screen.value === 'mua-the') return;
+  phatVan(null);
+});
+/* KẾT QUẢ CHO NGƯỜI XEM (03.12.2026, lib/xem-van.ts `ketQuaPhat`): bảng kết quả mở → gói bàn gửi kèm đúng số liệu bảng này;
+   ván mới / rời bàn → bỏ (người xem thấy "… vào ván mới!"). */
+watchEffect(() => {
+  const s = session.summary.value, g = session.game.value;
+  if (!s || !showResult.value || screen.value !== 'game') { datKetQuaPhat(null); return; }
+  datKetQuaPhat({
+    s, rec: isRecord.value, sao: !!levelId.value, mp: !!g?.isMultiplayer, dh: [...freshAchievements.value],
+    ...(g?.config.starMisses ? { sm: g.config.starMisses } : {}),
+    ...(session.minhKetCuc.value ? { kc: session.minhKetCuc.value } : {}),
+    ...(g?.isMultiplayer ? { nc: g.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar })), sw: { ...seriesWins.value } } : {}),
+    ...(levelId.value ? { lv: levelId.value } : {})
+  });
+});
 watch(() => !!onlineRef.value?.dangChoi, (v) => { if (v) bocLungVan(); });
 /* Nhạc dồn dần về cuối ván: tiến độ cặp đã ghép, hoặc gấp nhất khi đồng hồ còn
    ≤ 15 giây. Làm tròn để watch không chạy mỗi khung hình theo đồng hồ. */
@@ -434,7 +491,29 @@ const showNhac = ref(false);
  * đóng là mất luôn"). Hai bảng mở TỪ menu nên đóng (nút ✕, chạm ngoài, nút Back) phải trả người chơi về menu. Ngoại lệ: bảng
  * đóng để nhường chỗ cho bảng Premium (bấm mục khoá) — lúc đó `showPremium` đã bật, không mở menu chồng lên.
  */
-const topBar = ref<{ moMenu: (trang?: 'cd') => void } | null>(null);
+const topBar = ref<{ moMenu: (trang?: 'cd', trai?: boolean) => void } | null>(null);
+
+/* GIAO DIỆN MÁY TÍNH (lib/giao-dien-may.ts): thanh trái chỉ ở màn menu; mỗi mục mở đúng lối như bấm ô / nút sẵn có. */
+const menuRef = ref<{ di: (k: 'nha' | 'chienDich' | 'dauMay' | 'nhanh') => void; muc: 'nha' | 'chienDich' | 'dauMay' | 'nhanh' | null } | null>(null);
+// Sảnh / phòng chờ online cũng có thanh trái (chủ dự án 03.12.2026: "bấm chơi online bị mất sidebar… ko giống các thể loại chơi
+// khác"); bàn đang chơi / xem ván thì không (`dangChoiNen`).
+const coThanhTrai = computed(() => laMay.value && (screen.value === 'menu' || (screen.value === 'online' && !dangChoiNen.value)));
+const mucTrai = computed((): MucTrai | null => (screen.value === 'online' ? 'online' : menuRef.value?.muc ?? null));
+function diTrai(k: MucTrai): void {
+  moChucNang('thanh_trai', { muc: k });
+  if (k === 'nha' || k === 'chienDich' || k === 'dauMay' || k === 'nhanh') {
+    // Đang ở sảnh online: rời về menu (OnlineScreen tự hỏi nếu đang trong phòng), về được rồi mới mở đúng lối
+    if (screen.value === 'online') { goHome(); void nextTick(() => { if (screen.value === 'menu') menuRef.value?.di(k); }); return; }
+    menuRef.value?.di(k);
+  }
+  else if (k === 'online') screen.value = 'online';
+  else if (k === 'thuThach') moThuThach();
+  else if (k === 'danhHieu') showDanhHieu.value = true;
+  // Menu CHÍNH (có Giao diện / Âm thanh / Nhạc nền + dòng vào trang Cài đặt con) — mở thẳng trang con thì thiếu Giao diện (03.12.2026)
+  else if (k === 'caiDat') topBar.value?.moMenu(undefined, true);
+  else if (k === 'luat') showRules.value = true;
+  else showBaoLoi.value = true;
+}
 /** Bảng con mở từ mục "Cài đặt Premium" ở trang Cài đặt của menu ☰ — đóng lại thì về lại trang Cài đặt. */
 let tuCaiDat = false;
 function moTuCaiDat(muc: 'nen' | 'nhac' | 'hh'): void {
@@ -472,7 +551,7 @@ const showHoSo = ref(false);
 useBackCloser(31, () => showHoSo.value, () => { showHoSo.value = false; });
 useBackCloser(31, () => showSoTriNho.value, () => { showSoTriNho.value = false; });
 
-/* ---------- THỬ THÁCH HÀNG NGÀY (01.12.2026, CHỈ DEBUG) — luật ở lib/thu-thach-ngay.ts ---------- */
+/* ---------- THỬ THÁCH HÀNG NGÀY (01.12.2026; MỞ CHO MỌI NGƯỜI 1.11.28) — luật ở lib/thu-thach-ngay.ts ---------- */
 const showThuThach = ref(false);
 const ttTrangThai = ref(thuThach.doc());
 /** Kết quả lượt vừa chơi (mở tấm trượt / qua cửa ở màn lộ trình). */
@@ -480,6 +559,24 @@ const ttVuaXong = ref<'thang' | 'thua' | null>(null);
 const ttXuVua = ref(0);
 /** Ván đang chạy là một lượt thử thách — App rẽ nhánh kết ván (xu GIỮ LẠI, không cộng tổng, không bảng kết quả). */
 const ttDang = ref<{ cua: number; luot: number } | null>(null);
+watchEffect(() => {
+  const d = ttDang.value, s = ttTrangThai.value;
+  hdThuThach.value = d && screen.value === 'game'
+    ? { l: 'ttn', o: 'choi', cua: d.cua + 1, luot: d.luot, luat: thuThach.luatNgay(s.ngay), bac: s.bac ?? 0, the: session.game.value?.cards.length ?? 0 }
+    : showThuThach.value ? { l: 'ttn', o: 'lo', cua: Math.min(s.cua + 1, thuThach.SO_CUA), luat: thuThach.luatNgay(s.ngay), bac: s.bac ?? 0 } : null;
+});
+/* LUẬT CỦA NGÀY (01.12.2026, chủ dự án duyệt mockup — artifact VpBA7GrSyguKMH1WHuqn1c): chuỗi ngày (qua cửa 1 là giữ lửa,
+   mốc 3 · 7 · 30 thưởng xu qua store.addScore như thưởng thử thách). Lưu riêng khoá KHOA_CHUOI — nút ↺ debug không đụng tới. */
+const ttChuoi = ref(thuThach.docChuoi());
+const ttMocVua = ref<{ n: number; x: number } | null>(null);
+/** Dòng trên HUD khi đang chơi một lượt: "Ngày Bom · Cửa 2/4 · lượt 1/4". */
+const nhanTrenTT = computed(() => {
+  const d = ttDang.value;
+  if (!d) return undefined;
+  const ten = td(`ttn.luat.${thuThach.luatNgay(ttTrangThai.value.ngay)}`);
+  return `${t('ttn.ngayLuat', { ten })} · ${t('ttn.trongVan', { c: d.cua + 1, n: thuThach.SO_CUA, l: d.luot, m: thuThach.LUOT_TOI_DA })}`;
+});
+const chuoiTT = computed(() => thuThach.chuoiHienTai(ttChuoi.value, ttTrangThai.value.ngay));
 useBackCloser(31, () => showThuThach.value, () => { showThuThach.value = false; });
 // Lượt dở từ phiên trước (tắt app giữa ván) → tính là trượt
 {
@@ -489,28 +586,60 @@ useBackCloser(31, () => showThuThach.value, () => { showThuThach.value = false; 
     try { sessionStorage.removeItem('mm.resume'); } catch { /* ván dở không khôi phục thành ván thường */ }
   }
 }
-/** Ô ở trang chủ — chỉ khi debug. */
+/** Ô ở trang chủ (mở cho mọi người 01.12.2026, 1.11.28 — kéo theo TRANG CHỦ GỌN của MenuScreen). */
 const thuThachO = computed(() => {
-  if (!debug.value) return null;
   const s = ttTrangThai.value;
   const tt = thuThach.tinhTrang(s, bayGio());
   return {
     cua: Math.min(s.cua, thuThach.SO_CUA - 1), soCua: thuThach.SO_CUA, qua: s.cua, loai: tt.loai, nhan: thuThach.nhanDuoc(s),
     // trang chủ gọn (01.12.2026, mockup duyệt trang-chu-ttn.html): bậc, hệ số, chấm "mới", đếm ngược khi chờ lượt
     bac: s.bac ?? 2, heSo: thuThach.heSoThuong(s), moi: s.cua === 0 && s.thua.length === 0 && !s.dang,
-    moLuc: tt.loai === 'cho' ? tt.moLuc : null, xu: thuThach.thuongCuoi(s)
+    moLuc: tt.loai === 'cho' ? tt.moLuc : null, xu: thuThach.thuongCuoi(s),
+    luat: thuThach.luatNgay(s.ngay), chuoi: chuoiTT.value,
+    // ô trang chủ (03.12.2026, mockup RzPi17jSC2rWZ4zTbnicwq): "+N" = xu nhận nếu qua hết từ giờ
+    duKien: thuThach.duKienXu(s, totalScore.value)
   };
 });
 /** Debug: xoá lượt hôm nay rồi mở lại từ cửa 1 — bậc chốt lại theo Chỉ số / điểm giả đang đặt. */
+/** Đổi số này để dựng lại màn thử thách sau nút ↺ (xoá trạng thái tấm đã đóng). */
+const ttLai = ref(0);
 function laiThuThach(): void {
   try { localStorage.removeItem(thuThach.KHOA); } catch { /* không ghi được thì thôi */ }
   moThuThach();
 }
 function moThuThach(): void {
   ttTrangThai.value = thuThach.doc();
+  henBaoThuThach(ttTrangThai.value);
+  ttChuoi.value = thuThach.docChuoi();
   ttVuaXong.value = null;
+  ttMocVua.value = null;
   showThuThach.value = true;
   moChucNang('thu_thach_ngay');
+}
+/** Hẹn / huỷ thông báo "lượt đã mở" theo trạng thái (lib/nhac-luot.ts) — gọi sau mọi lần trạng thái thử thách đổi. */
+function henBaoThuThach(s: thuThach.TrangThaiTT): void {
+  const ten = t('ttn.ngayLuat', { ten: td(`ttn.luat.${thuThach.luatNgay(s.ngay)}`) });
+  void dongBoHen(s, bayGio(), (l) => ({ tieuDe: t('ttn.ten'), than: t('ttn.baoMo', { l, ten }) }));
+}
+henBaoThuThach(ttTrangThai.value);   // mở app: qua ngày / đã hết chờ → huỷ hẹn cũ
+/** Bỏ chờ 30 phút bằng xu (giá = % số xu đang có theo lần trong ngày, trần = thưởng cửa đó — `giaBoCho`) — trừ qua store.tieuXu, mở lượt ngay. */
+function boChoThuThach(): void {
+  const now = bayGio();
+  const s = thuThach.doc();
+  const tt = thuThach.tinhTrang(s, now);
+  const lan = thuThach.lanBoChoKe(s);
+  const soDu = store.totalScore();
+  const gia = thuThach.giaBoCho(soDu, lan, thuThach.tranBoCho(s, now, soDu));
+  // tieuXu (taikhoan.ts): trừ trên máy + đang đăng nhập thì ghi sổ tiêu lên tài khoản (BXH tổng tụt theo, bảng tuần không)
+  if (tt.loai !== 'cho' || !tieuXu(gia, 'bo_cho')) return;
+  const s2 = thuThach.boCho(s, now);
+  thuThach.luu(s2);
+  ttTrangThai.value = s2;
+  totalScore.value = store.totalScore();
+  suKien('thu_thach_cho', { cua: tt.cua + 1, luot: tt.luot, cach: 'bo_cho', xu: gia, lan });
+  // sự kiện CHUNG mọi lần tiêu xu (chủ dự án: "thống kê cả việc người chơi bỏ xu ra tiêu") — số dư theo bậc, không lộ số thật
+  suKien('tieu_xu', { noi: 'bo_cho', xu: gia, lan, so_du_truoc: bacSoDu(soDu), cua: tt.cua + 1, luot: tt.luot });
+  henBaoThuThach(s2);
 }
 function vaoCuaThuThach(): void {
   const now = Date.now();
@@ -518,10 +647,27 @@ function vaoCuaThuThach(): void {
   const tt = thuThach.tinhTrang(s, now);
   if (tt.loai !== 'choi') return;
   try {
-    const cfg = thuThach.cauHinhCua(tt.cua, s.ngay, symbols.value, s.bac);
+    // thang lượt: lượt 1 khó nhất, lượt sau dễ dần (lib/thu-thach-do-kho.ts)
+    const cfg = thuThach.cauHinhCua(tt.cua, s.ngay, symbols.value, s.bac, tt.luot - 1);
+    const dsLuat = thuThach.luatCua(tt.cua, s.ngay);
+    hoiTruocVan({
+      cfg, kieu: 'ttn', ttn: { cua: tt.cua, luot: tt.luot, soLuot: thuThach.LUOT_TOI_DA, heSo: thuThach.heSoLuot(tt.luot - 1),
+        tenLuat: td(`ttn.luat.${thuThach.luatNgay(s.ngay)}`), moTaLuat: dsLuat.map((x) => td(`ttn.moTa.${x}`)).join(' ') }
+    }, () => vaoCuaThuThachThat(cfg));
+  } catch { /* theme không đủ biểu tượng: ở lại màn lộ trình */ }
+}
+function vaoCuaThuThachThat(cfg: GameConfig): void {
+  const now = Date.now();
+  let s = thuThach.doc();
+  const tt = thuThach.tinhTrang(s, now);
+  if (tt.loai !== 'choi') return;
+  try {
+    // đã chờ đủ 30 phút rồi quay lại (không trả xu) — đo % quay lại sau chờ
+    if (tt.luot > thuThach.LUOT_LIEN && s.boCho !== tt.luot) suKien('thu_thach_cho', { cua: tt.cua + 1, luot: tt.luot, cach: 'quay_lai' });
     s = thuThach.batDau(s, now);
     thuThach.luu(s);
     ttTrangThai.value = s;
+    henBaoThuThach(s);
     ttDang.value = { cua: tt.cua, luot: tt.luot };
     ttVuaXong.value = null;
     showThuThach.value = false;
@@ -532,16 +678,40 @@ function vaoCuaThuThach(): void {
   } catch { /* theme không đủ biểu tượng: ở lại màn lộ trình */ }
 }
 /** Ghi một lượt thử thách: thắng giữ xu + sang cửa sau, thua thêm một lượt trượt (bỏ ngang cũng là trượt). */
-function ghiLuotThuThach(thang: boolean, xu: number, cach: 'thang' | 'thua' | 'bo', giay: number): void {
+function ghiLuotThuThach(thang: boolean, xu: number, cach: 'thang' | 'thua' | 'bo', giay: number, quen = 0): void {
   const d = ttDang.value;
   if (!d) return;
   ttDang.value = null;
-  const s = thuThach.ghiKetQua(thuThach.doc(), thang, xu, bayGio());
+  const s = thuThach.ghiKetQua(thuThach.doc(), thang, xu, bayGio(), thuThach.SO_CUA, quen);
   thuThach.luu(s);
   ttTrangThai.value = s;
   ttVuaXong.value = thang ? 'thang' : 'thua';
-  ttXuVua.value = thang ? xu : 0;
-  suKien('thu_thach_ngay', { bac: s.bac ?? 2, cua: d.cua + 1, luot: d.luot, ket_qua: cach, giay, het: s.het || undefined, xong: s.cua >= thuThach.SO_CUA || undefined });
+  // phần cửa này góp vào thưởng: ¼ × 2% số xu × hệ số lượt qua (×2 lượt 1 … ×1 lượt 4)
+  ttXuVua.value = thang ? thuThach.xuMotCua(s.luotQua[s.luotQua.length - 1] ?? 1) : 0;
+  const ttSau = thuThach.tinhTrang(s, bayGio());
+  if (!thang && ttSau.loai === 'cho') suKien('thu_thach_cho', { cua: ttSau.cua + 1, luot: ttSau.luot, cach: 'cho' });
+  henBaoThuThach(s);
+  ttMocVua.value = null;
+  // Qua cửa 1 = giữ lửa hôm nay. Cùng ngày ghi lại (sau nút ↺ debug) thì ghiChuoi trả nguyên, không cộng/thưởng lần hai.
+  if (thang && d.cua === 0) {
+    const { chuoi, moc } = thuThach.ghiChuoi(thuThach.docChuoi(), s.ngay);
+    thuThach.luuChuoi(chuoi);
+    ttChuoi.value = chuoi;
+    if (moc) {
+      const x = thuThach.MOC_CHUOI[moc]!;
+      store.addScore(x);
+      totalScore.value = store.totalScore();
+      ttMocVua.value = { n: moc, x };
+      suKien('thu_thach_chuoi', { moc, xu: x });
+    }
+  }
+  suKien('thu_thach_ngay', { bac: s.bac ?? 2, luat: thuThach.luatNgay(s.ngay), cua: d.cua + 1, luot: d.luot, ket_qua: cach, giay, het: s.het || undefined, xong: s.cua >= thuThach.SO_CUA || undefined });
+}
+/** Đã xem hộp giới thiệu luật của ngày — không hiện lại tới hết ngày (trừ khi ↺ debug). */
+function daXemLuatThuThach(): void {
+  const s = { ...thuThach.doc(), daGioiThieu: true };
+  thuThach.luu(s);
+  ttTrangThai.value = s;
 }
 function veLoTrinhThuThach(): void {
   session.stop();
@@ -553,19 +723,22 @@ function veLoTrinhThuThach(): void {
 /** Bỏ ngang lượt thử thách (thoát / chơi lại giữa ván) = trượt lượt đó. */
 function boThuThach(): void {
   const g = session.game.value;
-  if (g && !g.finished) ghiLuotThuThach(false, 0, 'bo', Math.round(session.elapsed.value));
+  if (g && !g.finished) ghiLuotThuThach(false, 0, 'bo', Math.round(session.elapsed.value), g.players[0]?.quen ?? 0);
   ttDang.value = null;
   veLoTrinhThuThach();
 }
 function nhanThuThach(): void {
   const s = thuThach.doc();
   if (!thuThach.nhanDuoc(s)) return;
+  // 2% số xu (2.000–20.000) × hệ số lượt — KHÔNG nhân Giờ vàng; bảng tuần chỉ phần cố định (02.12.2026)
   const xu = thuThach.thuongCuoi(s);
-  store.addScore(xu);
+  const tuan = thuThach.thuongTuan(s);
+  store.addScore(xu, false);
+  ghiThuong(xu, tuan);
   thuThach.luu(thuThach.daNhanThuong(s));
   ttTrangThai.value = thuThach.doc();
   totalScore.value = store.totalScore();
-  suKien('thu_thach_nhan', { xu });
+  suKien('thu_thach_nhan', { xu, tuan });
 }
 /* ĐO LƯỢT DÙNG Chỉ số trí nhớ (25.11.2026, chủ dự án hỏi "có nhiều người dùng không" mà chưa có số): mở màn + bấm "Luyện ngay". */
 watch(showSoTriNho, (mo) => { if (mo) moChucNang('tri_nho'); });
@@ -624,6 +797,27 @@ for (const [r, ten] of [
   [showRules, 'luat_choi'], [showAccount, 'tai_khoan'], [showBxh, 'xep_hang'], [showDanhHieu, 'danh_hieu'], [hienCai, 'cai_app']
 ] as const) watch(r, (v) => { if (v) moChucNang(ten); });
 watch(nen, (v) => doiCaiDat('nen', v));
+/* OPENPANEL — màn đang hiện cho luồng đi (lib/openpanel `opManHinh`, chỉ OpenPanel, không GA). Hộp thoại trên cùng
+   thắng màn chính; thứ tự dưới = ưu tiên (hộp mở SAU thường đè lên). Thêm hộp thoại mới thì thêm một dòng. */
+const manOp = computed((): string => {
+  for (const [r, d] of [
+    [showDebug, '/debug'], [showBaoLoi, '/bao-loi'], [showResult, '/ket-qua'], [showPremium, '/premium'],
+    [showHoSo, '/ho-so'], [showAccount, '/tai-khoan'], [showBxh, '/xep-hang'], [showDanhHieu, '/danh-hieu'],
+    [showHuyHieu, '/huy-hieu'], [showSoTriNho, '/tri-nho'], [showThuThach, '/thu-thach'], [showHinhNen, '/hinh-nen'],
+    [showNhac, '/nhac'], [showRules, '/luat-choi'], [hienCai, '/cai-app']
+  ] as const) if (r.value) return d;
+  const sc = screen.value;
+  // Ván: theo CHẾ ĐỘ (chơi nhanh / đấu máy mức… / chiến dịch / thử thách) chứ không theo luật bàn — "/van/classic" không nói ván gì (02.12.2026)
+  return sc === 'game' ? `/van/${ttDang.value ? 'thu_thach_ngay' : kieuVan()}` : `/${sc}`;
+});
+watch(manOp, opManHinh, { immediate: true });
+watch(tenToi, opTen, { immediate: true });   // tên công khai → hồ sơ OpenPanel (lib/openpanel `opTen`)
+/* Thông tin hồ sơ OpenPanel (lib/op-ho-so): lúc mở app, khi xu đổi (gom 4 giây), khi về trang chủ */
+let henHoSo: ReturnType<typeof setTimeout> | undefined;
+const hoSoSau = (ms: number): void => { clearTimeout(henHoSo); henHoSo = setTimeout(() => guiHoSoOp(nen.value), ms); };
+onMounted(() => hoSoSau(3000));
+watch(totalScore, () => hoSoSau(4000));
+watch(screen, (sc) => { if (sc === 'menu') hoSoSau(1500); });
 /* BÁO LỖI: nhớ màn chơi gần nhất để hộp báo lỗi chọn sẵn "Ở đâu" (người chơi thường báo SAU khi rời màn gặp lỗi). Trang
    chủ không ghi đè — mở menu từ trang chủ vẫn giữ màn vừa rời. */
 watch([screen, mode, botLevel], () => {
@@ -1241,7 +1435,32 @@ const mauKetQua = (id: string): string | undefined => {
 /** Vào một cấp. MỌI chế độ đều qua đây, nên chế độ nào cũng có cấp tiếp theo
  *  để chơi tiếp — trước đây chỉ Chiến dịch có, các chế độ khác chơi xong chỉ
  *  còn "chơi lại" và "về trang chủ". */
-function startLevel(id: number): void {
+/*
+ * TẤM TRƯỚC KHI VÀO MÀN (02.12.2026, mockup duyệt https://claude.ai/artifact/TpLf89Gfid5hhYWtP1iiF2 — components/TruocVan.vue,
+ * lib/truoc-van.ts). Hiện TRƯỚC mọi việc ghi (lượt Thử thách, van_bat_dau, nhớ tuỳ chọn): bấm "Bắt đầu" mới chạy `tiep`; nút phụ
+ * (Về bản đồ / Đổi bàn / Về lộ trình) chỉ đóng tấm, không mất lượt, không tính ván bỏ dở. "Chơi lại" ở màn kết quả bỏ qua tấm.
+ */
+const truocVan = ref<ThongTinTruocVan | null>(null);
+let tiepTruocVan: (() => void) | null = null;
+function hoiTruocVan(n: NguCanhTruocVan, tiep: () => void): void {
+  truocVan.value = thongTinTruocVan(n);
+  tiepTruocVan = tiep;
+  suKien('truoc_van', { hanh_dong: 'hien', kieu: n.kieu });
+}
+function batDauTruocVan(): void {
+  const f = tiepTruocVan;
+  const kieu = truocVan.value?.kieu;
+  truocVan.value = null; tiepTruocVan = null;
+  suKien('truoc_van', { hanh_dong: 'bat_dau', kieu });
+  f?.();
+}
+function dongTruocVan(): void {
+  suKien('truoc_van', { hanh_dong: 'thoat', kieu: truocVan.value?.kieu });
+  truocVan.value = null; tiepTruocVan = null;
+}
+useBackCloser(32, () => !!truocVan.value, dongTruocVan);
+
+function startLevel(id: number, boQuaTruocVan = false): void {
   // Engine ném lỗi nếu theme đang chọn không đủ biểu tượng cho bàn của cấp —
   // không bắt thì Vue chết giữa render và người chơi nhận màn hình trắng.
   // Bản đồ đã chặn các cấp đó, đây là lưới an toàn cuối.
@@ -1251,6 +1470,17 @@ function startLevel(id: number): void {
     const cfg = mode.value === 'campaign'
       ? presetConfig({ mode: 'campaign', level: id, symbols: symbols.value, seed: newSeed(), players: playerList() })
       : configFromOptions({ options: options.value, level: id, symbols: symbols.value, seed: newSeed(), players: playerList() });
+    const vao = (): void => { try { vaoLevel(id, cfg); } catch { /* như dưới */ } };
+    if (boQuaTruocVan) { vao(); return; }
+    hoiTruocVan({
+      cfg, kieu: mode.value === 'campaign' ? 'chien_dich' : botLevel.value ? 'may' : playerCount.value > 1 ? 'nhieu' : 'nhanh',
+      level: mode.value === 'campaign' ? campaignSpec(id) : undefined, bot: botLevel.value
+    }, vao);
+  } catch { /* bản đồ hiện cảnh báo "cần thêm theme" */ }
+}
+/** Phần THẬT của vào cấp (sau tấm Trước khi vào màn). */
+function vaoLevel(id: number, cfg: GameConfig): void {
+  {
     xoayLuotDau(cfg);
     suKien('van_bat_dau', {
       ...thamSoVanDau(),
@@ -1268,7 +1498,7 @@ function startLevel(id: number): void {
     if (mode.value !== 'campaign' && botLevel.value) store.savePrefs({ dauMay: { bot: botLevel.value, level: id } });
     session.setBots(banDoMay());
     launch(cfg);
-  } catch { /* bản đồ hiện cảnh báo "cần thêm theme" */ }
+  }
 }
 
 /**
@@ -1329,6 +1559,14 @@ onUnmounted(() => window.removeEventListener('pagehide', khiRoiTrang));
 /** Nút người chơi bấm ở bảng kết quả. */
 const chonKetQua = (h: string): void => { suKien('ket_qua_chon', { hanh_dong: h, che_do: kieuVan() }); };
 
+/** Popup Thần thoại → "Vào chặng 6": về bản đồ Chiến dịch (LevelMap tự cuộn tới màn kế = 76). */
+function vaoThanThoai(): void {
+  showThanThoai.value = false;
+  suKien('mo_khoa_than_thoai', { chon: 'vao' });
+  backToMenu();
+  void nextTick(() => menuRef.value?.di('chienDich'));
+}
+
 function nextLevel(): void {
   if (levelId.value && levelId.value < tranCap()) startLevel(levelId.value + 1);
   else backToMenu();
@@ -1336,7 +1574,7 @@ function nextLevel(): void {
 
 function replay(): void {
   if (ttDang.value) { boThuThach(); return; }
-  startLevel(levelId.value ?? level.value);
+  startLevel(levelId.value ?? level.value, true);   // "Chơi lại": vừa xem tấm rồi — bỏ qua
 }
 
 /** Nút ↻ trên HUD (ván một mình / đấu máy): LUÔN hỏi trước khi ván chưa xong (chủ dự án
@@ -1374,7 +1612,7 @@ watch(session.summary, (s) => {
   if (!s || !game) return;
   if (ttDang.value) {
     // Lượt THỬ THÁCH: xu giữ lại (không cộng tổng), không bảng kết quả — hết cảnh kết ván thì về màn lộ trình
-    ghiLuotThuThach(s.status === 'won', s.score, s.status === 'won' ? 'thang' : 'thua', s.seconds);
+    ghiLuotThuThach(s.status === 'won', s.score, s.status === 'won' ? 'thang' : 'thua', s.seconds, game.players[0]?.quen ?? 0);
     resultTimer = setTimeout(veLoTrinhThuThach, HIEN_BANG_MS[canhVan()]);
     return;
   }
@@ -1394,6 +1632,9 @@ watch(session.summary, (s) => {
     const id = levelId.value ?? level.value;
     // Cấp và kỷ lục ghi RIÊNG: saveLevel mở cấp sau (chế độ không xếp sao thì
     // 1 sao = đã qua), saveResult giữ kỷ lục và cộng điểm vào tổng.
+    // Lần ĐẦU thắng màn 75 (chặng 6 chưa mở): popup mở khoá Thần thoại — xét TRƯỚC saveLevel (nó mở màn 76)
+    showThanThoai.value = s.status === 'won' && game.config.mode === 'campaign' && id === MAN_THAN_THOAI - 1
+      && store.unlockedLevel() <= id;
     if (s.status === 'won') store.saveLevel(game.config.mode, id, Math.max(1, s.stars), s.score, !!s.hoanHao);
     isRecord.value = s.status === 'won'
       && store.saveResult(game.config.mode, id, {
@@ -1508,6 +1749,10 @@ const hasNext = computed(() => {
 <template>
   <!-- Icon bay lơ lửng sau các màn menu — KHÔNG có trong lúc chơi (xem IconBay.vue) -->
   <!-- …kể cả Mưa Thẻ: icon bay giữa các lá đang rơi trông như một lá nữa -->
+  <!-- Mây trôi (03.12.2026, MayTroi.vue): lớp riêng sau lá bài bay; trong ván thì đứng yên -->
+  <!-- Vật động trên hình nền quốc gia (03.12.2026, VatDong.vue): thuyền, cáp treo, xe trên cầu…; trong ván đứng yên -->
+  <VatDong :dung="dangChoiNen" />
+  <MayTroi :dung="dangChoiNen" />
   <IconBay v-if="!dangChoiNen" />
   <!-- Lá bài rơi như cánh hoa — riêng hình nền Hoa anh đào (LaRoi.vue), cùng luật với icon bay: không rơi lúc đang chơi
        (kể cả bàn online). GIỮ component, chỉ bật `dung`: lá đang rơi rơi hết rồi nghỉ, không biến mất giữa trời -->
@@ -1544,8 +1789,10 @@ const hasNext = computed(() => {
   <!-- ĐỔI MÀN TỨC THÌ, KHÔNG HIỆU ỨNG (chủ dự án 16.10.2026: thoát ván mà còn thấy
        trang trượt/mờ là "không được nhanh"). Bản cũ mờ + trượt 10px ~0,3 giây, hai màn
        chồng nhau một nhịp — đừng dựng lại. -->
-  <main>
+  <ThanhTrai v-if="coThanhTrai" :muc="mucTrai" :co-thu-thach="!!thuThachO" :thu-thach-moi="!!thuThachO?.moi" @di="diTrai" />
+  <main :class="{ 'co-trai': coThanhTrai }">
     <MenuScreen
+      ref="menuRef"
       @doi-nen="nen = dark ? 'sang' : 'toi'"
       v-if="screen === 'menu'"
       :key="menuKey"
@@ -1573,7 +1820,7 @@ const hasNext = computed(() => {
       @tim-the="nhoBuocTruoc(); timMan = null; screen = 'tim-the'"
       @tim-man="vaoManTim"
       @so-tri-nho="showSoTriNho = true"
-      :thu-thach="thuThachO" @thu-thach="moThuThach"
+      :thu-thach="thuThachO" @thu-thach="moThuThach" :che="showThuThach"
       :goi-y="goiYTrangChu" :chuoi-ngay="chuoiNgayNay" :man-chien-dich="manChienDich"
       @chinh-phuc="(id: string) => { const a = byId(id); if (a) chinhPhuc(a); }"
     />
@@ -1613,7 +1860,8 @@ const hasNext = computed(() => {
       :game="session.game.value"
       :level-id="levelId ?? undefined"
       :series-wins="seriesWins"
-      :nhan-tren="ttDang ? t('ttn.trongVan', { c: ttDang.cua + 1, n: thuThach.SO_CUA, l: ttDang.luot, m: thuThach.LUOT_TOI_DA }) : undefined"
+      :nhan-tren="nhanTrenTT"
+      :thu-thach="!!ttDang"
       @quit="thoatVan"
       @choi-lai="choiLaiVan"
     />
@@ -1651,7 +1899,7 @@ const hasNext = computed(() => {
       @tim-the="nhoBuocTruoc(); timMan = null; screen = 'tim-the'"
       @tim-man="vaoManTim"
       @so-tri-nho="showSoTriNho = true"
-      :thu-thach="thuThachO" @thu-thach="moThuThach"
+      :thu-thach="thuThachO" @thu-thach="moThuThach" :che="showThuThach"
       :goi-y="goiYTrangChu" :chuoi-ngay="chuoiNgayNay" :man-chien-dich="manChienDich"
       @chinh-phuc="(id: string) => { const a = byId(id); if (a) chinhPhuc(a); }"
     />
@@ -1687,9 +1935,18 @@ const hasNext = computed(() => {
     @tat="debug = false; showDebug = false"
   />
   <SoTriNho v-if="showSoTriNho" @close="showSoTriNho = false" @luyen="luyenTriNho" />
+  <!-- Tấm trước khi vào màn (lib/truoc-van, 02.12.2026) -->
+  <TruocVan v-if="truocVan" :tt="truocVan" @bat-dau="batDauTruocVan" @phu="dongTruocVan" />
+  <!-- Hộp lời nhắn xin đánh giá (lib/xin-danh-gia, 02.12.2026) -->
+  <!-- Quà từ Lật Thẻ (lib/qua.ts) — vd cảm ơn góp ý -->
+  <HopQua />
+  <HopDanhGia v-if="hopDanhGia" :ly="hopDanhGia.ly" :lan="hopDanhGia.lan" :thu="hopDanhGia.thu" @dong="hopDanhGia = null" />
   <ThuThachNgay
-    v-if="showThuThach && debug" :trang-thai="ttTrangThai" :vua-xong="ttVuaXong" :xu-vua="ttXuVua"
+    v-if="showThuThach" :key="`ttn-${ttTrangThai.ngay}-${ttLai}`" :trang-thai="ttTrangThai" :vua-xong="ttVuaXong" :xu-vua="ttXuVua"
+    :chuoi="chuoiTT" :moc-vua="ttMocVua" :debug="debug"
     @close="showThuThach = false; ttVuaXong = null" @vao="vaoCuaThuThach" @nhan="nhanThuThach"
+    :xu="totalScore" @bo-cho="boChoThuThach"
+    @da-xem="daXemLuatThuThach" @lai="ttLai++; laiThuThach()"
   />
   <MatKhauDebug v-if="hoiMkDebug" @dung="hoiMkDebug = false; debug = true" @dong="hoiMkDebug = false" />
   <BangPremium v-if="showPremium && (debug || hienVienPremium)" :tu="premiumTu" :nhac-hien="nhacHien" :nhac-dang="nhacBat && soundLevel !== 'off' ? baiThat : null" @close="if (premiumTu === 'qua') batChiNutPremium(); showPremium = false" @mo="moTuPremium" />
@@ -1779,6 +2036,11 @@ const hasNext = computed(() => {
     @next="chonKetQua('man_tiep'); nextLevel()"
     @menu="chonKetQua('ve_menu'); backToMenu()"
     @doi-ban="chonKetQua('doi_ban'); doiBan()"
+  />
+  <ThanThoaiDialog
+    v-if="showThanThoai && showResult && session.summary.value"
+    @vao="vaoThanThoai"
+    @dong="showThanThoai = false; suKien('mo_khoa_than_thoai', { chon: 'de_sau' })"
   />
 </template>
 

@@ -69,7 +69,7 @@ describe('client: khách trên bảng', () => {
 
   it('viên đồng xu là NÚT mở bảng xếp hạng', () => {
     const tb = goc('src/components/TopBar.vue');
-    expect(tb).toMatch(/<button class="total thach"[\s\S]{0,300}@click="moBxh"/);
+    expect(tb).toMatch(/<button class="total thach"[\s\S]{0,500}@click="moBxh"/);
     expect(tb).toMatch(/function moBxh\(\)[\s\S]{0,120}emit\('xep-hang'\)/);
     expect(goc('src/App.vue')).toMatch(/@xep-hang="showBxh = true"/);
   });

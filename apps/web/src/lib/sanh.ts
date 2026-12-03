@@ -7,6 +7,7 @@ import { ngonNgu } from './i18n';
 import { hoSo, tenToi } from './ho-so';
 import { maMayHienTai } from './thong-bao';
 import { coThiDau, datCuaGui, goiYThiDau, nhanTinThiDau, quenThiDau } from './thidau';
+import { datCuaGuiXv, matNoiXv, nhanTinXv, noiLaiXv } from './xem-van';
 
 /**
  * SẢNH — MỜI NGƯỜI ĐANG ONLINE (21.11.2026, mockup duyệt https://claude.ai/artifact/GGvThzwyg8EtsVTE6p7YpU
@@ -51,6 +52,8 @@ export const coSanh = ref((() => { try { return localStorage.getItem(KHOA_CO_SAN
 watch(coSanh, (v) => { try { localStorage.setItem(KHOA_CO_SANH, v ? '1' : '0'); } catch { /* bỏ qua */ } });
 /** Đang ở phòng chờ / ván online (kể cả đang xem) — App.vue đặt. */
 export const trongPhongOnline = ref(false);
+/** Phòng online đó chỉ có MÌNH với máy (App.vue đặt) — vẫn mời được, khai `choi` (02.12.2026). */
+export const phongChiMay = ref(false);
 /** Đang chơi một ván offline — chỉ để danh sách của chủ phòng ghi "Đang chơi". */
 export const dangChoiOffline = ref(false);
 /** Ván offline đó chỉ có MỘT người thật (một mình / đấu máy / Mưa Thẻ) — thi đấu vẫn hỏi người này (thidau.ts `mot`). */
@@ -111,6 +114,23 @@ export function ghiSoOnline(n: unknown): void {
 }
 
 const WS_SANH = `${SERVER_URL.replace(/^http/, 'ws')}/ws/sanh`;
+/*
+ * MÃ PHIÊN APP (01.12.2026, chủ dự án: "đôi khi lỗi 2 Kiên" — bảng mời của chủ phòng có chính mình hai lần). iPhone vào nền /
+ * đổi mạng: app đóng socket sảnh nhưng khung đóng có thể không tới server, mở lại app là nối socket MỚI trong khi server còn
+ * giữ socket cũ (nhịp tim 15–30 giây) → hai dòng. Gửi kèm mã ngẫu nhiên của phiên app (sessionStorage: tải lại trang / OTA
+ * vẫn cùng mã; tắt hẳn app là mã mới) — server thấy cùng mã thì đóng hẳn socket cũ. KHÔNG phải mã máy, không bền.
+ */
+const KHOA_PHIEN = 'mm.sanh.ph';
+function maPhien(): string {
+  try {
+    const c = sessionStorage.getItem(KHOA_PHIEN);
+    if (c && /^[a-z0-9]{12}$/.test(c)) return c;
+  } catch { /* không có sessionStorage */ }
+  const m = Array.from({ length: 12 }, () => '0123456789abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 36)]).join('');
+  try { sessionStorage.setItem(KHOA_PHIEN, m); } catch { /* bỏ qua */ }
+  return m;
+}
+let phien = '';
 let ws: WebSocket | null = null;
 let henNoi: ReturnType<typeof setTimeout> | undefined;
 let henHet: ReturnType<typeof setTimeout> | undefined;
@@ -122,14 +142,14 @@ let daBatDau = false;
 // server không đưa mình lên danh sách mời / bảng xếp hạng, không gửi lời mời; admin hiện nhãn "không nhận mời".
 const nenMo = (): boolean => typeof document !== 'undefined' && document.visibilityState === 'visible';
 const guiGy = (): void => gui({ t: 'gy', bat: goiYThiDau.value, ...(maMayHienTai() ? { tb: maMayHienTai() } : {}) });
-const ttHienTai = (): 'chu' | 'choi' | 'phong' => (trongPhongOnline.value ? 'phong' : dangChoiOffline.value ? 'choi' : 'chu');
+const ttHienTai = (): 'chu' | 'choi' | 'phong' => (trongPhongOnline.value && !phongChiMay.value ? 'phong' : trongPhongOnline.value || dangChoiOffline.value ? 'choi' : 'chu');
 
 function gui(tin: unknown): void { try { if (ws?.readyState === 1) ws.send(JSON.stringify(tin)); } catch { /* bỏ qua */ } }
 
 function mo(): void {
   if (ws || !nenMo() || typeof WebSocket === 'undefined') return;
   clearTimeout(henNoi);
-  const q = new URLSearchParams({ ten: store.playerNames()[0] ?? '', tt: ttHienTai(), mot: choiMotMinh.value ? '1' : '0', td: '1', nt: nenApp, nn: ngonNgu.value, nm: nhanLoiMoi.value ? '1' : '0' });
+  const q = new URLSearchParams({ ten: store.playerNames()[0] ?? '', tt: ttHienTai(), mot: choiMotMinh.value ? '1' : '0', td: '1', nt: nenApp, nn: ngonNgu.value, nm: nhanLoiMoi.value ? '1' : '0', ph: phien || (phien = maPhien()) });
   // Hồ sơ người chơi: con vật + màu mình chọn hiện ở danh sách "Đang online" và lời mời của người khác (server ≥ 1.10.3)
   const hs = store.hoSo();
   if (hs?.xong) { q.set('mat', hs.mat); q.set('mau', hs.mau); }
@@ -153,6 +173,7 @@ function mo(): void {
       gui({ t: 'ai', ...danhTinhSanh() });
       guiHd();
       if (muonXemPhong) gui({ t: 'xemPhong', bat: true });   // nối lại giữa lúc đang xem danh sách: khai lại
+      noiLaiXv(m.xv === 1);   // xem ván người khác (lib/xem-van.ts): khai lại ván đang phát / ván đang xem
       return;
     }
     // Danh sách phòng server đẩy khi đổi (29.11.2026) — màn Online thôi hỏi định kỳ
@@ -160,7 +181,8 @@ function mo(): void {
     // Số online server đẩy ngay khi có người vào / ra sảnh (28.11.2026) — không chờ lần hỏi 20 giây
     if (m.t === 'so') { ghiSoOnline(m.tong); return; }
     if (nhanTinThiDau(m)) return;
-    if (m.t === 'moi' && /^\d{6}$/.test(String(m.ma)) && !trongPhongOnline.value) {
+    if (nhanTinXv(m)) return;
+    if (m.t === 'moi' && /^\d{6}$/.test(String(m.ma)) && (!trongPhongOnline.value || phongChiMay.value)) {
       const han = Number(m.han) || 20_000;
       loiMoi.value = {
         id: String(m.id), ma: String(m.ma), han, het: Date.now() + han,
@@ -172,7 +194,7 @@ function mo(): void {
     }
   };
   s.onclose = () => {
-    if (ws === s) { ws = null; dangNoiSanh.value = false; phongDay.value = null; quenThiDau(); }
+    if (ws === s) { ws = null; dangNoiSanh.value = false; phongDay.value = null; quenThiDau(); matNoiXv(); }
     // Server không có sảnh (bản Cloudflare) hay mất mạng: thử lại thưa dần, tối đa 60 giây/lần
     if (nenMo()) { henNoi = setTimeout(mo, lui); lui = Math.min(60_000, lui * 2); }
   };
@@ -183,6 +205,7 @@ function dong(): void {
   dangNoiSanh.value = false;
   phongDay.value = null;
   quenThiDau();
+  matNoiXv();
   try { s?.close(1000); } catch { /* đã đóng */ }
 }
 function canBang(): void { if (nenMo()) mo(); else dong(); }
@@ -210,7 +233,8 @@ export function batDauSanh(): void {
   watch(nhanLoiMoi, () => { dong(); canBang(); });
   watch(goiYThiDau, () => { canBang(); guiGy(); });
   datCuaGui(gui);
-  watch([trongPhongOnline, dangChoiOffline, choiMotMinh], () => gui({ t: 'tt', tt: ttHienTai(), mot: choiMotMinh.value }));
+  datCuaGuiXv(gui);
+  watch([trongPhongOnline, phongChiMay, dangChoiOffline, choiMotMinh], () => gui({ t: 'tt', tt: ttHienTai(), mot: choiMotMinh.value }));
   // Đăng nhập / đăng xuất: danh tính trên bảng đổi theo
   watch(me, () => gui({ t: 'ai', ...danhTinhSanh() }));
   // Khách vừa có mã trên bảng (sau ván có điểm đầu tiên) khi sảnh đã nối: khai lại, không thì hiện "chưa có mã"
@@ -222,7 +246,7 @@ export function batDauSanh(): void {
     gui({ t: 'ten', ten: store.playerNames()[0] ?? '', ...(hs.xong ? { mat: hs.mat, mau: hs.mau } : {}) });
   }, { deep: true });
   // Vào phòng online thì thẻ mời cũ thôi hiện (đang ở phòng rồi)
-  watch(trongPhongOnline, (v) => { if (v) loiMoi.value = null; });
+  watch([trongPhongOnline, phongChiMay], ([v, chiMay]) => { if (v && !chiMay) loiMoi.value = null; });
   canBang();
 }
 
@@ -245,7 +269,7 @@ export function tuChoiMoi(): void {
 /* ---------- phía chủ phòng ---------- */
 
 /** `tt: 'phong'` = đang ở phòng / ván online — KHÔNG mời được (server chỉ gửi cho client `v: 2`). */
-export interface NguoiOnline { sid: string; ten: string; mat: string; mau?: string; tt: 'chu' | 'choi' | 'phong'; daMoi?: number; choMoi?: number; tuChoi?: true }
+export interface NguoiOnline { sid: string; ten: string; mat: string; mau?: string; tt: 'chu' | 'choi' | 'phong'; daMoi?: number; choMoi?: number; tuChoi?: true; may?: true }
 /** Lần tải danh sách mời gần nhất: TỔNG số đang online (khớp ô Chơi online) và số người tắt nhận lời mời (chỉ đếm). */
 export const dsTong = ref(0);
 export const dsAn = ref(0);
@@ -262,10 +286,26 @@ async function post<T>(duong: string, body: unknown): Promise<T | null> {
 }
 /** null = server không có sảnh / mất mạng (ẩn nút). */
 export async function dsOnline(ma: string, token: string): Promise<NguoiOnline[] | null> {
-  const r = await post<{ ds?: NguoiOnline[]; tong?: number; an?: number }>('/api/sanh/ds', { ma, token, v: 2 });
+  const r = await post<{ ds?: NguoiOnline[]; tong?: number; an?: number }>('/api/sanh/ds', { ma, token, v: 2, ...(sidToi.value ? { toi: sidToi.value } : {}) });
   if (r?.ds) coSanh.value = true;
   if (r?.ds) { dsTong.value = Math.max(r.tong ?? 0, r.ds.length + (r.an ?? 0)); dsAn.value = r.an ?? 0; ghiSoOnline(r.tong); }
   return r?.ds ?? null;
+}
+/**
+ * Danh sách người online TỪ SẢNH, chưa có phòng (02.12.2026 — nút "Mời" ở sảnh: chọn người trước, bấm Mời mới tạo phòng).
+ * Gọi riêng, KHÔNG qua `post`: server cũ chưa có đường này trả 404 — `post` sẽ tắt `coSanh` và ẩn luôn nút mời trong phòng.
+ * null = chưa nối sảnh / server cũ / mất mạng.
+ */
+export async function dsSanh(): Promise<NguoiOnline[] | null> {
+  if (!sidToi.value) return null;
+  try {
+    const r = await fetch(`${SERVER_URL}/api/sanh/ds-sanh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ toi: sidToi.value }) });
+    if (!r.ok) return null;
+    const j = (await r.json()) as { ds?: NguoiOnline[]; tong?: number; an?: number };
+    if (!j.ds) return null;
+    dsTong.value = Math.max(j.tong ?? 0, j.ds.length + (j.an ?? 0)); dsAn.value = j.an ?? 0; ghiSoOnline(j.tong);
+    return j.ds;
+  } catch { return null; }
 }
 export async function moiNguoi(ma: string, token: string, sid: string, thach = false): Promise<KetQuaMoi> {
   return (await post<KetQuaMoi>('/api/sanh/moi', { ma, token, sid, ...(thach ? { thach: true } : {}) })) ?? { loi: 'mang' };
@@ -277,7 +317,8 @@ export async function moiNguoi(ma: string, token: string, sid: string, thach = f
  * phòng chờ thì mời đúng người đó (`moiNguoi(..., thach = true)`). `daThach` nhớ lúc đã thách ai để nút "Thách"
  * hiện vạch chờ (cùng khoảng `CACH_MOI_LAI_MS` như nút Mời) — nhớ theo TÊN vì `sid` đổi mỗi lần người kia nối lại.
  */
-export interface ThachDau { sid: string; ten: string; mat: string }
+/** `thuong`: lời mời THƯỜNG (nút Mời ở sảnh) — không gắn cờ "thách đấu" lên thẻ mời. */
+export interface ThachDau { sid: string; ten: string; mat: string; thuong?: boolean }
 export const thachCho = ref<ThachDau | null>(null);
 export const daThach = ref<Record<string, number>>({});
 export function ghiDaThach(ten: string, het = Date.now() + CACH_MOI_LAI_MS): void { daThach.value = { ...daThach.value, [ten]: het }; }

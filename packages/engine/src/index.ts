@@ -6,10 +6,12 @@ export {
 } from './bot.js';
 export type { BotLevel, BotMemory, BotSpec } from './bot.js';
 export {
-  BOT_CHAT_CACH_MS, BOT_CHAT_EMOJI, BOT_CHAT_TI_LE, BOT_CHAT_TI_LE_CHAO, BOT_CHAT_TI_LE_DAP, BOT_CHAT_TRE, BOT_CHAT_TRE_DAP, EMOJI_KHEN, EMOJI_TREU,
-  TheoDoiBotChat, botChat, chonLoiBot, taoBotChatNho, tinhCuaEmojiNguoi
+  BOT_CHAT_CACH_MS, BOT_CHAT_COMBO_MS, BOT_CHAT_COMBO_TOI_DA, BOT_CHAT_EMOJI, BOT_CHAT_KET_VAN, BOT_CHAT_LECH_MS, BOT_CHAT_NOI_TOI_DA, BOT_CHAT_TINH,
+  BOT_CHAT_TI_LE, BOT_CHAT_TI_LE_CHAO, BOT_CHAT_TI_LE_DAP, BOT_CHAT_TRE, BOT_CHAT_TRE_DAP, BOT_CHAT_VUA_AN_MS, DemSpam, EMOJI_KHEN, EMOJI_TREU,
+  TheoDoiBotChat, TheoDoiTimThe, botChat, chonLoiBot, chonLoiLo, gopLoiKetVan, loiDapMay, nhoDauVan, nhoKetVan, taoBotChatNho, taoNhoNguoiChoi,
+  tinhCuaCauNguoi, tinhCuaEmojiNguoi, tinhDauVan, vanMoiBotChat
 } from './bot-chat.js';
-export type { BotChatBan, BotChatNho, BotChatTinh, BotChatViec, LoiBot } from './bot-chat.js';
+export type { BotChatBan, BotChatMau, BotChatNho, BotChatTinh, BotChatViec, LoiBot, LoiBotChon, NhoNguoiChoi } from './bot-chat.js';
 export { buildDeck } from './deck.js';
 export { THEME_GOP, doiDanhHieu, doiThemeIds, themeMoi } from './theme-gop.js';
 export { xoayNguoiDau } from './xoay.js';
@@ -19,7 +21,7 @@ export {
   bacTriNho, chiSoTriNho, chiSoVan, coHoiNho, comboMultiplier, isDraw, nhomTuoi, pairScore, rankPlayers, rongNhomTuoi, starsByMisses, starsFor, timeBonus
 } from './scoring.js';
 export {
-  BOARD_SIZES, CAMPAIGN_LEVELS, LEVEL_KEYS, LUAT_THEO_CO, HUYEN_THOAI, MAN_GOC, laManChot, campaignSpec, CAMPAIGN_MAX_PAIRS, CHAPTERS, allLevels, boardForLevel,
+  BOARD_SIZES, CAMPAIGN_LEVELS, LEVEL_KEYS, LUAT_THEO_CO, HUYEN_THOAI, THAN_THOAI, MAN_GOC, MAN_THAN_THOAI, laManChot, campaignSpec, CAMPAIGN_MAX_PAIRS, CHAPTERS, allLevels, boardForLevel,
   levelConfig, levelSpec, pairsForLevel, perfectScore, sizeForLevel
 } from './campaign.js';
 export { TURN_LIMIT_SEC, peekMsFor, presetConfig } from './presets.js';
@@ -36,7 +38,7 @@ export type {
 export {
   BANG_MAU_BACK, BANG_MAU_DUNG, BANG_MAU_TAT, CARD_BACKS, CARD_BACKS_CU, CARD_BACKS_DUNG, HOA_TIET_DUNG, HOA_TIET_TAT, DEFAULT_ROOM_CONFIG, HOA_TIET_BACK,
   QUICK_EMOJIS, EMOJI_NHOM, EMOJI_PREMIUM, EMOJI_PHO_BIEN, QUICK_SAYS, NOI_NHANH, ROOM_LIMITS, THI_DAU_SO_THE, chiaTran, CHON_THE_MS, luaChonSoThe, chotSoThe, ketQuaChon, lichChot, CHOT_RUT_MS, CHOT_NGHI_MS, CHOT_NHAY_MS, CHOT_DUNG_MS, CHOT_GIU_MS, NHAC_CACH_MS, BOT_LEVELS, GIAY_MOI_LA, DOI_IDS, laBotId, backVeCu,
-  anhHopLe, backForSeed, packView, predealSymbols, publicEvents, publicPlayer, publicView, unpackView
+  anhHopLe, backForSeed, packView, predealSymbols, publicEvents, publicPlayer, publicView, unpackView, nguoiThangLoat, thangLoatTheoTen
 } from './online.js';
 export type {
   CardBack, ClientMsg, GameView, NguoiXem, PredealMsg, PublicCard, PublicEvent, PublicPlayer,

@@ -56,7 +56,7 @@ Find Pairs Online with Friends
 
 **Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
 ```
-Play online with up to 4 friends — iPhone and Android at the same table. Or try Find the Card: remember a ring of cards, then tap the match fast. Solo and vs bot too.
+Play online with up to 4 friends. Or try Find the Card: remember a ring of cards, then tap the match fast. Solo and vs bot too.
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -133,7 +133,7 @@ Ghép cặp với bạn bè, đấu máy
 
 **Promotional text** (170)
 ```
-Chơi online tối đa 4 người, iPhone và Android chung một bàn. Thử thêm Tìm Thẻ: nhớ vòng thẻ rồi chạm thật nhanh vào thẻ giống. Chơi một mình hay đấu máy cũng được.
+Chơi online tối đa 4 người, bạn bè ở đâu cũng chung một bàn. Thử thêm Tìm Thẻ: nhớ vòng thẻ rồi chạm thật nhanh vào thẻ giống. Chơi một mình hay đấu máy cũng được.
 ```
 
 **Keywords** (100)
@@ -215,7 +215,7 @@ Flip Match: Memorama Parejas
 
 **Promotional text** (170)
 ```
-Juega online hasta 4 personas, iPhone y Android en la misma mesa. Prueba también Encuentra la carta: memoriza un círculo de cartas y toca la igual. Solo o contra un bot.
+Juega online hasta 4 personas. Prueba también Encuentra la carta: memoriza un círculo de cartas y toca la igual. Solo o contra un bot.
 ```
 
 **Keywords** (100)
@@ -292,7 +292,7 @@ Encontre os pares com amigos
 
 **Promotional text** (170)
 ```
-Jogue online com até 4 pessoas, iPhone e Android na mesma mesa. Experimente também Ache a carta: lembre um círculo de cartas e toque na igual. Sozinho ou contra o bot.
+Jogue online com até 4 pessoas. Experimente também Ache a carta: lembre um círculo de cartas e toque na igual. Sozinho ou contra o bot.
 ```
 
 **Keywords** (100)
@@ -369,7 +369,7 @@ Trouvez les paires entre amis
 
 **Promotional text** (170)
 ```
-Jouez en ligne jusqu'à 4, iPhone et Android à la même table. Essayez aussi Trouve la carte : retenez un cercle de cartes et touchez la bonne. Seul ou contre un bot.
+Jouez en ligne jusqu'à 4. Essayez aussi Trouve la carte : retenez un cercle de cartes et touchez la bonne. Seul ou contre un bot.
 ```
 
 **Keywords** (100)
@@ -451,7 +451,7 @@ Flip Match: Memo Paare finden
 
 **Promotional text** (170)
 ```
-Online mit bis zu 4 Spielern – iPhone und Android am selben Tisch. Dazu Karte finden: Kartenkreis merken, dann schnell die gleiche antippen. Auch allein oder gegen Bot.
+Online mit bis zu 4 Spielern. Dazu Karte finden: Kartenkreis merken, dann schnell die gleiche antippen. Auch allein oder gegen Bot.
 ```
 
 **Keywords** (100)
@@ -533,7 +533,7 @@ Flip Match: 神経衰弱 脳トレ
 
 **Promotional text** (170)
 ```
-オンラインで最大4人対戦。iPhoneとAndroidが同じテーブルで遊べます。「カードさがし」では円に並んだカードを覚えて、同じカードをすばやくタップ。ひとりでもCPU対戦でも。
+オンラインで最大4人対戦。「カードさがし」では円に並んだカードを覚えて、同じカードをすばやくタップ。ひとりでもCPU対戦でも。
 ```
 
 **Keywords** (100)
@@ -615,7 +615,7 @@ Flip Match: 같은그림찾기 짝맞추기
 
 **Promotional text** (170)
 ```
-온라인으로 최대 4명이 함께! iPhone과 Android가 한 테이블에서 대결해요. ‘카드 찾기’ 모드: 둥글게 놓인 카드를 외우고 같은 카드를 빠르게 탭. 혼자서, 봇과 대결도 가능해요.
+온라인으로 최대 4명이 함께! ‘카드 찾기’ 모드: 둥글게 놓인 카드를 외우고 같은 카드를 빠르게 탭. 혼자서, 봇과 대결도 가능해요.
 ```
 
 **Keywords** (100)
@@ -697,7 +697,7 @@ Flip Match: 记忆翻牌配对
 
 **Promotional text** (170)
 ```
-在线最多 4 人同桌，iPhone 和 Android 一起玩。还有“找卡片”模式：记住一圈卡牌，再飞快点出相同的那张。也可以单人玩或对战电脑。
+在线最多 4 人同桌。还有“找卡片”模式：记住一圈卡牌，再飞快点出相同的那张。也可以单人玩或对战电脑。
 ```
 
 **Keywords** (100)
@@ -779,7 +779,7 @@ Flip Match: Найди пару
 
 **Promotional text** (170)
 ```
-Онлайн до 4 игроков: iPhone и Android за одним столом. А в режиме «Найди карту» запомни круг карточек и быстро найди нужную. Можно и одному, и против бота.
+Онлайн до 4 игроков. А в режиме «Найди карту» запомни круг карточек и быстро найди нужную. Можно и одному, и против бота.
 ```
 
 **Keywords** (100)
@@ -856,7 +856,7 @@ Cocokkan gambar & asah otak
 
 **Promotional text** (170)
 ```
-Main online sampai 4 orang, iPhone dan Android di satu meja. Coba juga Cari Kartu: hafalkan lingkaran kartu lalu ketuk yang sama secepatnya. Bisa sendiri atau lawan bot.
+Main online sampai 4 orang. Coba juga Cari Kartu: hafalkan lingkaran kartu lalu ketuk yang sama secepatnya. Bisa sendiri atau lawan bot.
 ```
 
 **Keywords** (100)
@@ -938,7 +938,7 @@ Flip Match เกมจับคู่ภาพความจำ
 
 **Promotional text** (170)
 ```
-เล่นออนไลน์ได้สูงสุด 4 คน iPhone กับ Android เล่นโต๊ะเดียวกันได้ ลองโหมดหาการ์ด จำการ์ดรอบวงแล้วแตะใบที่เหมือนให้เร็วที่สุด เล่นคนเดียวหรือท้าบอทก็ได้
+เล่นออนไลน์ได้สูงสุด 4 คน ลองโหมดหาการ์ด จำการ์ดรอบวงแล้วแตะใบที่เหมือนให้เร็วที่สุด เล่นคนเดียวหรือท้าบอทก็ได้
 ```
 
 **Keywords** (100)
@@ -1020,7 +1020,7 @@ Flip Match: Memoria e Coppie
 
 **Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
 ```
-Gioca online fino a 4 persone, iPhone e Android allo stesso tavolo. Prova Trova la carta: ricorda un cerchio di carte e tocca quella uguale. Da solo o contro il bot.
+Gioca online fino a 4 persone. Prova Trova la carta: ricorda un cerchio di carte e tocca quella uguale. Da solo o contro il bot.
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -1097,7 +1097,7 @@ Kartları eşleştir, eşini bul
 
 **Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
 ```
-Çevrim içi 4 kişiye kadar oyna, iPhone ve Android aynı masada. Kartı Bul'u da dene: çemberdeki kartları aklında tut, aynısına hızla dokun. Tek başına ya da bota karşı.
+Çevrim içi 4 kişiye kadar oyna. Kartı Bul'u da dene: çemberdeki kartları aklında tut, aynısına hızla dokun. Tek başına ya da bota karşı.
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -1179,7 +1179,7 @@ Flip Match：記憶翻牌配對
 
 **Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
 ```
-線上最多 4 人同桌，iPhone 和 Android 一起玩！還有「找卡片」模式：記住一圈卡牌，再飛快點出相同的那張。也能單人玩或對戰電腦。
+線上最多 4 人同桌！還有「找卡片」模式：記住一圈卡牌，再飛快點出相同的那張。也能單人玩或對戰電腦。
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -1263,7 +1263,7 @@ Find Pairs Online with Friends
 
 **Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
 ```
-Play online with up to 4 friends — iPhone and Android at the same table. Or try Find the Card: remember a ring of cards, then tap the match fast. Solo and vs bot too.
+Play online with up to 4 friends. Or try Find the Card: remember a ring of cards, then tap the match fast. Solo and vs bot too.
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -1349,7 +1349,7 @@ Flip Match: Memorama Parejas
 
 **Promotional text** (170)
 ```
-Juega online hasta 4 personas, iPhone y Android en la misma mesa. Prueba también Encuentra la carta: memoriza un círculo de cartas y toca la igual. Solo o contra un bot.
+Juega online hasta 4 personas. Prueba también Encuentra la carta: memoriza un círculo de cartas y toca la igual. Solo o contra un bot.
 ```
 
 **Keywords** (100)
@@ -1431,7 +1431,7 @@ Kaartspel met vrienden online
 
 **Promotional text** (170) — App Store
 ```
-Speel online met tot 4 vrienden – iPhone en Android aan dezelfde tafel. Of probeer Zoek de kaart: onthoud een kring kaarten en tik snel het paar. Ook solo en tegen bot.
+Speel online met tot 4 vrienden. Of probeer Zoek de kaart: onthoud een kring kaarten en tik snel het paar. Ook solo en tegen bot.
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, không lặp từ trong Name
@@ -1513,7 +1513,7 @@ Kortspel online med vänner
 
 **Promotional text** (170) — App Store
 ```
-Spela online med upp till 4 vänner – iPhone och Android vid samma bord. Eller testa Hitta kortet: minns en ring av kort och tryck snabbt på paret. Även solo och mot bot.
+Spela online med upp till 4 vänner. Eller testa Hitta kortet: minns en ring av kort och tryck snabbt på paret. Även solo och mot bot.
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, không lặp từ trong Name
@@ -1595,7 +1595,7 @@ Pary online ze znajomymi
 
 **Promotional text** (170) — App Store
 ```
-Graj online z maks. 4 osobami — iPhone i Android przy jednym stole. Albo spróbuj Znajdź kartę: zapamiętaj krąg kart i szybko stuknij parę. Jest też solo i bot.
+Graj online z maks. 4 osobami. Albo spróbuj Znajdź kartę: zapamiętaj krąg kart i szybko stuknij parę. Jest też solo i bot.
 ```
 
 **Keywords** (100) — App Store
@@ -1677,7 +1677,7 @@ Hledej páry online s přáteli
 
 **Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
 ```
-Hraj online až se 4 přáteli – iPhone i Android u jednoho stolu. Nebo zkus Najdi kartu: zapamatuj si kruh karet a rychle klepni na pár. Hraj i sólo a s robotem.
+Hraj online až se 4 přáteli. Nebo zkus Najdi kartu: zapamatuj si kruh karet a rychle klepni na pár. Hraj i sólo a s robotem.
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -1759,7 +1759,7 @@ Perechi online cu prietenii
 
 **Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
 ```
-Joacă online cu până la 4 prieteni — iPhone și Android la aceeași masă. Sau joacă Găsește cartea: reții un cerc de cărți, atingi rapid perechea. Și singur sau cu botul.
+Joacă online cu până la 4 prieteni. Sau joacă Găsește cartea: reții un cerc de cărți, atingi rapid perechea. Și singur sau cu botul.
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -1841,7 +1841,7 @@ Párkeresés online barátokkal
 
 **Promotional text** (170) — App Store
 ```
-Játssz online akár 4 baráttal — iPhone és Android egy asztalnál. Vagy próbáld a Kártyakeresőt: jegyezd meg a kört, és koppints a párra. Egyedül és gép ellen is.
+Játssz online akár 4 baráttal. Vagy próbáld a Kártyakeresőt: jegyezd meg a kört, és koppints a párra. Egyedül és gép ellen is.
 ```
 
 **Keywords** (100) — App Store
@@ -1923,7 +1923,7 @@ Flip Match: Βρες τα ζευγάρια
 
 **Promotional text** (170) — App Store
 ```
-Παίξε online με έως 4 φίλους — iPhone και Android στο ίδιο τραπέζι. Ή δοκίμασε το «Βρες την κάρτα»: θυμήσου τον κύκλο, πάτα γρήγορα το ταίρι. Και σόλο ή με μποτ.
+Παίξε online με έως 4 φίλους. Ή δοκίμασε το «Βρες την κάρτα»: θυμήσου τον κύκλο, πάτα γρήγορα το ταίρι. Και σόλο ή με μποτ.
 ```
 
 **Keywords** (100) — App Store
@@ -2005,7 +2005,7 @@ Flip Match: знайди пару
 
 **Promotional text** (170) — App Store
 ```
-Грай онлайн до 4 гравців — iPhone і Android за одним столом. Або спробуй «Знайди картку»: запам’ятай коло карток і швидко торкнись пари. Є соло й бот.
+Грай онлайн до 4 гравців. Або спробуй «Знайди картку»: запам’ятай коло карток і швидко торкнись пари. Є соло й бот.
 ```
 
 **Keywords** (100) — App Store
@@ -2087,7 +2087,7 @@ Flip Match: کارڈ جوڑنے کا کھیل
 
 **Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
 ```
-4 دوستوں تک آن لائن کھیلیں — iPhone اور Android ایک ہی میز پر۔ یا کارڈ ڈھونڈیں آزمائیں: کارڈز کا دائرہ یاد کریں، پھر جوڑا تیزی سے ٹیپ کریں۔ اکیلے اور بوٹ سے بھی۔
+4 دوستوں تک آن لائن کھیلیں۔ یا کارڈ ڈھونڈیں آزمائیں: کارڈز کا دائرہ یاد کریں، پھر جوڑا تیزی سے ٹیپ کریں۔ اکیلے اور بوٹ سے بھی۔
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -2169,7 +2169,7 @@ Flip Match: जोड़ी मिलाओ गेम
 
 **Promotional text** (170) — App Store
 ```
-4 दोस्तों तक के साथ ऑनलाइन खेलें — iPhone और Android एक ही टेबल पर। या कार्ड ढूँढो आज़माएँ: कार्डों का घेरा याद करें, फिर जल्दी जोड़ी टैप करें। अकेले और बॉट से भी।
+4 दोस्तों तक के साथ ऑनलाइन खेलें। या कार्ड ढूँढो आज़माएँ: कार्डों का घेरा याद करें, फिर जल्दी जोड़ी टैप करें। अकेले और बॉट से भी।
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -2251,7 +2251,7 @@ Cari Pasangan, Main Online
 
 **Promotional text** (170) — App Store
 ```
-Main online dengan hingga 4 kawan — iPhone dan Android di meja sama. Atau cuba Cari Kad: ingat bulatan kad, lalu ketik pasangannya pantas. Ada solo dan lawan bot.
+Main online dengan hingga 4 kawan. Atau cuba Cari Kad: ingat bulatan kad, lalu ketik pasangannya pantas. Ada solo dan lawan bot.
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -2333,7 +2333,7 @@ Flip Match: لعبة الذاكرة
 
 **Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
 ```
-العب أونلاين مع حتى 4 أصدقاء — iPhone وAndroid على الطاولة نفسها. أو جرّب «ابحث عن البطاقة»: احفظ الحلقة ثم اضغط الشبيهة بسرعة. وفردي وضد الروبوت.
+العب أونلاين مع حتى 4 أصدقاء. أو جرّب «ابحث عن البطاقة»: احفظ الحلقة ثم اضغط الشبيهة بسرعة. وفردي وضد الروبوت.
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -2415,7 +2415,7 @@ Flip Match: משחק זיכרון בקלפים
 
 **Promotional text** (170) — App Store, sửa được bất cứ lúc nào không cần duyệt
 ```
-משחקים אונליין עם עד 4 חברים — iPhone ו־Android ליד אותו שולחן. או "מצאו את הקלף": זוכרים טבעת קלפים ומקישים מהר על התואם. יש גם סולו ונגד בוט.
+משחקים אונליין עם עד 4 חברים. או "מצאו את הקלף": זוכרים טבעת קלפים ומקישים מהר על התואם. יש גם סולו ונגד בוט.
 ```
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
@@ -2581,4 +2581,31 @@ Khớp với `apps/web/public/privacy.html`:
   Mã người dùng (tuỳ chọn; App functionality + Account management, Email thêm Developer communications), Ảnh (tuỳ chọn,
   App functionality), App interactions (GA, bắt buộc, Analytics), Other user-generated content (tuỳ chọn), Other actions
   (điểm/tiến trình, bắt buộc, App functionality) — không chia sẻ, không xử lý tạm thời, mã hoá khi truyền.
+- **Từ 1.11.34 (OpenPanel tự dựng `tk.cozypi.com`, 01.12.2026)**: song song GA, gửi về MÁY CHỦ CỦA MÌNH (bên thứ nhất, không
+  chia sẻ, không quảng cáo): mọi sự kiện GA + màn đã xem, nút đã bấm (chữ trên nút, không chữ người dùng gõ), mở/ẩn app, đời
+  máy + bản hệ điều hành, vùng gần đúng (IP → quốc gia/thành phố, không lưu IP), và — TRỪ châu Âu — mã người chơi ẩn danh
+  (`u<id tài khoản>` / `k<băm khách>` / `m<mã máy>`) + TÊN CÔNG KHAI. Hệ quả: dữ liệu thống kê nay **GẮN DANH TÍNH**.
+  **TÌNH TRẠNG 01.12.2026:** Google Play — ĐÃ GỬI DUYỆT (Data safety: thêm Analytics cho Tên + Mã nhận dạng người dùng;
+  Mã thiết bị, Chẩn đoán, Tương tác, Vị trí ước chừng vốn đã có Analytics). Apple — CHƯA SỬA ĐƯỢC: App Privacy khoá khi
+  có bản đang "In Review" (iOS 1.11.3) — sửa ngay sau khi 1.11.3 duyệt xong; thêm luôn **Coarse Location** (đang THIẾU
+  dù GA thu từ 15.10.2026). Bản khai Apple hiện tại: Name/Email/User ID/Gameplay/Customer Support/Other Diagnostic =
+  Linked; Device ID/Product Interaction/Crash/Performance = Analytics, NOT linked → đổi sang Linked như dưới.
+  **Danh sách sửa (lưu lại để đối chiếu):**
+  - Apple App Privacy (App Store Connect → App Privacy → Edit), mỗi loại chọn "Linked to the user", KHÔNG "Used for tracking":
+    · **Name** — thêm mục đích **Analytics** (giữ App Functionality).
+    · **User ID** — thêm **Analytics**.
+    · **Device ID** — Analytics, đổi sang **Linked**.
+    · **Product Interaction** — Analytics, đổi sang **Linked**.
+    · **Coarse Location** — Analytics, đổi sang **Linked**.
+    · **Other Diagnostic Data** — đã Linked; giữ App Functionality + Analytics.
+    Xong bấm **Publish** (không cần nộp bản mới).
+  - Google Play Data safety (Play Console → App content → Data safety → Edit), mọi loại: Collected, **không** Shared,
+    không xử lý tạm thời, mã hoá khi truyền, người dùng yêu cầu xoá được (email hỗ trợ):
+    · **Personal info › Name** — thêm mục đích **Analytics** (giữ App functionality, Account management); tuỳ chọn.
+    · **Personal info › User IDs** — thêm **Analytics**.
+    · **Device or other IDs** — thêm **Analytics**.
+    · **App activity › App interactions** — Analytics (đã có), bắt buộc.
+    · **App info and performance › Diagnostics** — thêm, **Analytics**, bắt buộc (đời máy, bản hệ điều hành, lỗi JS).
+    · **Location › Approximate location** — Analytics (đã có).
+    Lưu rồi **gửi duyệt cùng đợt nộp kế tiếp** (gửi riêng lúc đang có đợt duyệt sẽ huỷ đợt đó — xem ghi chú 28.11).
 - Dữ liệu mã hoá khi truyền: CÓ. Người dùng xoá được: CÓ (trong app).

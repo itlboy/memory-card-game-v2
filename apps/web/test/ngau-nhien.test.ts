@@ -30,7 +30,7 @@ describe('hình nền ngẫu nhiên', () => {
     c.datCanhNgauNhien(true);
     expect(c.canh.value).not.toBe('goc');
     expect(localStorage.getItem('mm.canh.nn')).toBe('1');
-    for (let i = 0; i < 20; i++) { const cu = c.canh.value; expect(c.doiCanhNgauNhien()).not.toBe(cu); expect(c.CANH).toContain(c.canh.value); }
+    for (let i = 0; i < 20; i++) { const cu = c.canh.value; expect(c.doiCanhNgauNhien()).not.toBe(cu); expect(c.CANH_TAT_CA).toContain(c.canh.value); }
     const c2 = await napCanh(true, { 'mm.canh.nn': '1', 'mm.canh': 'thien-ha' });
     expect(c2.canhNgauNhien.value).toBe(true);
   });
@@ -63,7 +63,7 @@ describe('hình nền ngẫu nhiên', () => {
     expect(c.canh.value).toBe('goc');
   });
 
-  it('bảng Hình nền: dòng Ngẫu nhiên bật/tắt; chưa Premium thì mời nâng cấp', async () => {
+  it('bảng Hình nền: "Chọn tất cả" tích hết / bấm lại còn một; chưa Premium thì mời nâng cấp', async () => {
     await napCanh(true, { 'mm.canh.nn': '0' });
     const Chon = (await import('@/components/ChonHinhNen.vue')).default;
     const c = await import('@/lib/canh');
@@ -71,9 +71,10 @@ describe('hình nền ngẫu nhiên', () => {
     await w.find('.nn').trigger('click');
     expect(c.canhNgauNhien.value).toBe(true);
     expect(w.find('.nn').attributes('aria-pressed')).toBe('true');
-    expect(w.findAll('.hn-lon .dang'), 'đang ngẫu nhiên: dấu ✓ không nằm ở ô hình').toHaveLength(0);
+    expect(w.findAll('.hn-lon .dang'), 'chọn tất cả: ô nào cũng có ✓').toHaveLength(c.CANH_TAT_CA.length);
     await w.find('.nn').trigger('click');
     expect(c.canhNgauNhien.value).toBe(false);
+    expect(c.canhChon.value).toEqual([c.canh.value]);
     w.unmount();
 
     await napCanh(false);
@@ -85,6 +86,40 @@ describe('hình nền ngẫu nhiên', () => {
     expect(pm.yeuCauPremium.value?.tu).toBe('nen');
     expect(localStorage.getItem('mm.canh.nn'), 'chưa Premium bấm vào: không ghi gì').toBeNull();
     w2.unmount();
+  });
+});
+
+describe('hình nền chọn nhiều (02.12.2026)', () => {
+  it('bấm ô = tích/bỏ tích; từ 2 hình là ngẫu nhiên TRONG các hình đã tích; hình cuối không bỏ được', async () => {
+    const c = await napCanh(true, { 'mm.canh.nn': '0' });
+    expect(c.canhChon.value).toEqual(['goc']);
+    c.batCanh('goc');
+    expect(c.canhChon.value, 'hình cuối cùng không bỏ được').toEqual(['goc']);
+    c.batCanh('anh-dao');
+    expect(c.canh.value, 'tích là hiện ngay').toBe('anh-dao');
+    expect(c.canhNgauNhien.value).toBe(true);
+    for (let i = 0; i < 10; i++) { c.doiCanhNgauNhien(); expect(['goc', 'anh-dao']).toContain(c.canh.value); }
+    c.batCanh('anh-dao'); c.batCanh('goc');
+    expect(c.canhChon.value.length).toBe(1);
+    expect(c.canhNgauNhien.value, 'còn một hình = cố định').toBe(false);
+    expect(c.doiCanhNgauNhien()).toBeNull();
+    const c2 = await napCanh(true, { 'mm.canh.ds': JSON.stringify(['thien-ha', 'anh-dao']), 'mm.canh.nn': '1' });
+    expect(c2.canhChon.value, 'nhớ bộ đã tích qua lần mở app').toEqual(['thien-ha', 'anh-dao']);
+  });
+});
+
+describe('chủ đề mới tự được tích (02.12.2026)', () => {
+  it('đang chọn nhiều: chủ đề chưa biết được thêm; chọn một hình cố định thì giữ; đã tự bỏ thì không thêm lại', async () => {
+    const biet = JSON.stringify(['goc', 'thien-ha', 'anh-dao']);
+    const c = await napCanh(true, { 'mm.canh.ds': JSON.stringify(['goc', 'anh-dao']), 'mm.canh.nn': '1', 'mm.canh.biet': biet });
+    expect(c.canhChon.value).toEqual(['goc', 'anh-dao', ...c.CANH_QG]);
+    const c2 = await napCanh(true, { 'mm.canh.ds': JSON.stringify(['anh-dao']), 'mm.canh.nn': '0', 'mm.canh': 'anh-dao', 'mm.canh.biet': biet });
+    expect(c2.canhChon.value, 'một hình cố định').toEqual(['anh-dao']);
+    const c3 = await napCanh(true, { 'mm.canh.ds': JSON.stringify(['goc', 'anh-dao']), 'mm.canh.nn': '1', 'mm.canh.biet': JSON.stringify(c.CANH_TAT_CA) });
+    expect(c3.canhChon.value, 'đã biết hết, đã tự bỏ: không thêm').toEqual(['goc', 'anh-dao']);
+    const c4 = await napCanh(true, { 'mm.canh.ds': JSON.stringify(['goc', 'anh-dao']), 'mm.canh.nn': '1' });
+    expect(c4.canhChon.value, 'chưa có khoá biet: không đụng').toEqual(['goc', 'anh-dao']);
+    expect(JSON.parse(localStorage.getItem('mm.canh.biet') ?? '[]')).toEqual([...c4.CANH_TAT_CA]);
   });
 });
 

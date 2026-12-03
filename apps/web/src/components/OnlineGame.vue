@@ -8,6 +8,7 @@ import { t } from '@/lib/i18n';
 import { earned, moKhoa, thongKeHienTai } from '@/lib/achievements';
 import { store } from '@/lib/storage';
 import { ghiVanTriNho, hienTriNho } from '@/lib/tri-nho';
+import { ghiVanNv } from '@/lib/nhiem-vu-online';
 import { HIEN_BANG_MS, chonCanh, type LoaiKetCuc } from '@/lib/ketcuc-fx';
 import type { Card, Summary } from '@mm/engine';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
@@ -391,6 +392,8 @@ watch(() => o.view.value?.summary, (s) => {
   // hạng là của cả đội). Người xem không có dòng nào mang mã mình nên tự bỏ qua.
   // Luôn gọi: ván không chấm (đội / người xem / debug tắt) thì `vuaDoi` về null — bảng kết quả không hiện số của ván trước
   ghiVanTriNho(hienTriNho.value && !laDoi.value && !o.spectator.value ? s.ranking.find((r) => r.id === o.myId.value) : undefined, soCapVan.value);
+  // NHIỆM VỤ ONLINE 3 VÁN (lib/nhiem-vu-online): tính khi có ít nhất 1 người thật khác trong phòng (máy không tính), cả ván đội
+  if (!o.spectator.value) ghiVanNv(!!o.room.value?.players.some((p) => p.id !== o.myId.value && !p.may));
   if (laDoi.value && !coMay && !o.spectator.value) {
     store.ghiVanBoDem({ thang: loaiKetCuc.value === 'thang', online: true });
     if (loaiKetCuc.value === 'thang') ghiVuaThang();   // xin đánh giá lúc về trang chủ (lib/xin-danh-gia.ts)

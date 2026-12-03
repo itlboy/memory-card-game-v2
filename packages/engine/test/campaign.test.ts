@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BOARD_SIZES, CAMPAIGN_LEVELS, CHAPTERS, LEVEL_KEYS, LUAT_THEO_CO, MAN_GOC, laManChot, allLevels, campaignSpec, levelConfig,
+  BOARD_SIZES, CAMPAIGN_LEVELS, CHAPTERS, LEVEL_KEYS, LUAT_THEO_CO, MAN_GOC, MAN_THAN_THOAI, laManChot, allLevels, campaignSpec, levelConfig,
   levelSpec, perfectScore
 } from '../src/campaign.js';
 import { starsByMisses } from '../src/scoring.js';
@@ -24,7 +24,7 @@ describe('Campaign (SP-03)', () => {
 
   it('bàn không bao giờ nhỏ lại qua các cấp', () => {
     for (let i = 1; i < levels.length; i++) {
-      if (i === MAN_GOC) continue;   // Huyền thoại mở lại từ bàn 42 thẻ — leo lại tới 88 trong chặng
+      if (i === MAN_GOC || i === MAN_THAN_THOAI - 1) continue;   // Huyền thoại mở lại từ 42 thẻ, Thần thoại từ 72 — leo lại trong chặng
       expect(levels[i]!.pairs, `cấp ${i + 1}`).toBeGreaterThanOrEqual(levels[i - 1]!.pairs);
     }
   });
@@ -33,9 +33,10 @@ describe('Campaign (SP-03)', () => {
 
 
 
-  it('số màn theo ĐỘ SÂU: bàn nhỏ ít màn, bàn to nhiều màn, cỡ nào cũng có, tổng 60 + 15 Huyền thoại', () => {
+  it('số màn theo ĐỘ SÂU: bàn nhỏ ít màn, bàn to nhiều màn, cỡ nào cũng có, tổng 60 + 15 Huyền thoại + 15 Thần thoại', () => {
     expect(MAN_GOC).toBe(60);
-    expect(CAMPAIGN_LEVELS).toBe(75);
+    expect(CAMPAIGN_LEVELS).toBe(90);
+    expect(MAN_THAN_THOAI).toBe(76);
     expect(LUAT_THEO_CO).toHaveLength(BOARD_SIZES.length);
     const soMan = BOARD_SIZES.map((b) => levels.filter((l) => l.id <= MAN_GOC && l.pairs === b.pairs).length);
     expect(soMan[0], 'bàn 4 thẻ chỉ một màn — không quên nổi lần nào, lặp là vô nghĩa').toBe(1);
@@ -52,19 +53,34 @@ describe('Campaign (SP-03)', () => {
   });
 
   it('HUYỀN THOẠI (61–75): chỉ bàn 42–88, mỗi màn 2–4 luật, màn chốt (vương miện) = màn cuối mỗi cỡ bàn — đúng 63/67/71/75', () => {
-    const ht = levels.filter((l) => l.id > MAN_GOC);
+    const ht = levels.filter((l) => l.id > MAN_GOC && l.id < MAN_THAN_THOAI);
     expect(ht).toHaveLength(15);
     for (const l of ht) {
       expect(l.pairs * 2, `màn ${l.id}`).toBeGreaterThanOrEqual(42);
       expect(l.cacLuat.length, `màn ${l.id}`).toBeGreaterThanOrEqual(2);
     }
-    expect(levels.filter((l) => l.id > MAN_GOC && laManChot(l)).map((l) => l.id)).toEqual([63, 67, 71, 75]);
+    expect(levels.filter((l) => l.id > MAN_GOC && l.id < MAN_THAN_THOAI && laManChot(l)).map((l) => l.id)).toEqual([63, 67, 71, 75]);
     expect(levels.filter((l) => l.id <= MAN_GOC).every((l) => laManChot(l) === (l.cacLuat.length >= 2))).toBe(true);
-    expect(CHAPTERS).toHaveLength(5);
+    expect(CHAPTERS).toHaveLength(6);
+  });
+
+  it('THẦN THOẠI (76–90): chỉ bàn 72–88, mỗi màn 3–5 luật, màn 90 đủ 5, màn chốt 80/85/90, khó hơn Huyền thoại', () => {
+    const tt = levels.filter((l) => l.id >= MAN_THAN_THOAI);
+    expect(tt).toHaveLength(15);
+    for (const l of tt) {
+      expect(l.pairs * 2, `màn ${l.id}`).toBeGreaterThanOrEqual(72);
+      expect(l.cacLuat.length, `màn ${l.id}`).toBeGreaterThanOrEqual(3);
+    }
+    expect(tt.at(-1)!.cacLuat).toHaveLength(5);
+    expect(tt.filter((l) => laManChot(l)).map((l) => l.id)).toEqual([80, 85, 90]);
+    expect(CHAPTERS.at(-1)).toMatchObject({ id: 6, from: 76, to: 90 });
+    // Tim trên bàn lớn: đủ cho số lần quên của người khá (không thành bẫy đoán mò) — luôn ≥ mốc 2★
+    for (const l of tt.filter((x) => x.lives !== null)) expect(l.lives!, `màn ${l.id}`).toBeGreaterThanOrEqual(l.starMisses![0]);
   });
 
   it('tim CHỈ ở bàn 16–42 thẻ, và ít: không quá 12 tim (nhiều tim = luật trang trí)', () => {
-    for (const l of levels.filter((x) => x.lives !== null)) {
+    // Trừ Thần thoại (76+): tim trên bàn lớn là đòn khó CỐ Ý (03.12.2026), số tim theo mô phỏng — test riêng ở trên
+    for (const l of levels.filter((x) => x.lives !== null && x.id < MAN_THAN_THOAI)) {
       expect(l.pairs * 2, `màn ${l.id}`).toBeGreaterThanOrEqual(16);
       expect(l.pairs * 2, `màn ${l.id}`).toBeLessThanOrEqual(42);
       expect(l.lives!, `màn ${l.id}`).toBeLessThanOrEqual(12);

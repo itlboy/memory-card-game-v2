@@ -269,8 +269,16 @@ if (process.env.NOP_DUYET === '1') {
   const sub = cu ?? (await api('POST', '/v1/reviewSubmissions', {
     data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: app.id } } } }
   })).data;
+  /*
+   * NỘP LẠI SAU KHI BỊ TỪ CHỐI (02.12.2026, 1.11.3 bị từ chối 2.3.10 → nộp 1.11.61): lượt nộp cũ nằm ở UNRESOLVED_ISSUES và ĐÃ
+   * chứa chính phiên bản này (cùng appStoreVersion, chỉ đổi số) — thêm mục là 409 "does not allow adding more items". Phiên bản
+   * đã có trong lượt thì bỏ bước thêm, gửi lại lượt đó.
+   */
+  const coSan = cu ? ((await api('GET', `/v1/reviewSubmissions/${cu.id}/items?include=appStoreVersion&limit=20`)).data ?? [])
+    .some((it) => it.relationships?.appStoreVersion?.data?.id === version.id) : false;
+  if (coSan) console.log(`  (phiên bản đã nằm trong lượt nộp ${cu.attributes?.state ?? ''} — gửi lại lượt đó)`);
   // Ảnh VỪA tải lên Apple còn xử lý (ASSET_IN_POST_PROCESSING) thì chưa nộp được — chờ tới 15 phút.
-  for (let lan = 0; ; lan++) {
+  for (let lan = 0; !coSan; lan++) {
     try {
       await api('POST', '/v1/reviewSubmissionItems', {
         data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: version.id } } } }
@@ -290,6 +298,19 @@ if (process.env.NOP_DUYET === '1') {
     // nên chỉ thấy "does not have any items" ở bước sau (09.11.2026).
     if (!/already|ENTITY_ERROR\.RELATIONSHIP\.UNIQUE|duplicate/i.test(String(e))) throw e;
   }
-  await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } });
+  // Ảnh vừa tải còn xử lý → Apple trả 409 "Version is not ready to be submitted yet" (02.12.2026) — chờ, thử lại tới 20 phút
+  for (let lan = 0; ; lan++) {
+    try {
+      await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } });
+      break;
+    } catch (e) {
+      if (/not ready to be submitted yet/i.test(String(e)) && lan < 40) {
+        console.log(`  (Apple chưa sẵn sàng nhận phiên bản — chờ 30s, lần ${lan + 1})`);
+        await new Promise((ok) => setTimeout(ok, 30000));
+        continue;
+      }
+      throw e;
+    }
+  }
   console.log(`✓ ĐÃ NỘP APPLE DUYỆT phiên bản ${pkgVer} (build ${builds[0].attributes.version})`);
 }

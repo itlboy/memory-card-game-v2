@@ -64,10 +64,10 @@ describe('bảng chọn nhạc nền', () => {
 
 describe('dấu Premium hiện cho cả người đã có Premium', () => {
   const doc = (f: string): string => readFileSync(resolve(process.cwd(), 'src/components', f), 'utf8');
-  it('hình nền: vương miện theo HÌNH (không theo "chưa mua"), dòng giải thích luôn hiện', () => {
+  it('hình nền: vương miện trên TỪNG ô Premium, cả người đã có Premium (chủ dự án 03.12.2026: "giữ như cũ")', () => {
     const s = doc('ChonHinhNen.vue');
-    expect(s).toContain(`<span v-if="c !== 'goc'" class="vm"`);
-    expect(s).not.toMatch(/v-if="!daMuaPremium" class="hn-chu"/);
+    expect(s).toMatch(/<span class="nhom-ten"><Crown /);
+    expect(s).toContain(`<span class="vm" :aria-label="t('tp.premium')">`);
   });
   it('menu: dòng Hình nền và Nhạc nền luôn đeo vương miện', () => {
     const s = doc('TopBar.vue');

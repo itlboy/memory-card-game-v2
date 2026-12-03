@@ -26,12 +26,16 @@ window.addEventListener('vite:preloadError', (e) => {
 import './styles/fonts';   // font đóng gói sẵn — xem styles/fonts.ts
 import './styles/global.css';
 import './styles/card-backs.css';
+import './styles/la-thach.css';
 import './styles/theme-grid.css';
 import './styles/ketcuc-fx.css';
 import './styles/skins/keo.css';
 import './styles/skins/keo-thach.css';
 import './styles/skins/keo-canh.css';
 import './styles/skins/keo-lung.css';
+import './styles/may-tinh.css';
+import './lib/giao-dien-may';
+import './styles/skins/keo-canh-qg.css';   // hình nền theo quốc gia (debug) — SINH bởi tools/canh-quoc-gia.mjs
 import './styles/skins/keo-la.css';
 import { ganSkin } from './lib/skin';
 import { ganCanh } from './lib/canh';
@@ -39,11 +43,14 @@ import { ganLung } from './lib/lung-la';
 import { napTuDien, ngonNgu } from './lib/i18n';
 import { ganBatLoi, guiLoi, suKien } from './lib/phan-tich';
 import { ketQuaVeTrang } from './lib/appUrl';
+import { datBaoLichSu } from './lib/lich-su';
 import { ganNhatKyMay } from './lib/nhat-ky-may';
 import { xoaKyLucCu } from './lib/tim-the';
 
 // Lỗi JS → GA (lib/phan-tich.ts `guiLoi`) — gắn SỚM NHẤT để bắt cả lỗi lúc nạp
 ganBatLoi();
+// Vòng lặp ghi lịch sử chạm hạn mức (lib/lich-su.ts, 02.12.2026 — Safari 100 lần/10 giây làm app tự lùi gói): báo MỘT lần kèm ngăn xếp
+datBaoLichSu((chiTiet) => suKien('ls_qua_nhieu', { chi_tiet: chiTiet }));
 // Mốc nền / treo / mất mạng cho nhật ký sự cố online (lib/nhat-ky-may.ts) — gắn sớm để có cả mốc trước khi vào phòng
 ganNhatKyMay();
 // Kỷ lục Tìm Thẻ theo giờ xem cũ (trước 28.11.2026) — chủ dự án: "Xoá đi"
@@ -64,7 +71,17 @@ for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
 // tab); bản mới tự thay khi có deploy. Thiếu SW cũng không sao — app vẫn chạy.
 // Trong app iOS gói bằng Capacitor web nằm sẵn trong máy, SW chỉ thêm một lớp cache lệch bản.
 // Bản Facebook: không service worker (khung của Meta, origin không phải của mình)
-if (!laApp && !laNhung) void registerSW({ immediate: true });
+// 03.12.2026: SW KHÔNG tự tải lại trang (vite.config `registerType: 'prompt'` + skipWaiting) — lib/ota `kiemWeb` canh trang chủ
+// rồi mới kéo SW mới về + phủ "Đang cập nhật" + tải lại, y như bản app.
+if (!laApp && !laNhung) {
+  registerSW({
+    immediate: true,
+    onNeedRefresh() { void import('./lib/ota').then((m) => m.swMoiCho()); },
+    onNeedReload() { void import('./lib/ota').then((m) => m.swThe()); },
+    onRegisteredSW(_url, reg) { void import('./lib/ota').then((m) => m.ganSwWeb({ reg })); }
+  });
+  void import('./lib/ota').then((m) => m.kiemWeb());
+}
 
 // Mở sẵn cho console: `sfx.volume = 2.5` để thử âm lượng (giá trị được nhớ lại).
 // Không có dòng này thì `sfx` chỉ là biến trong module, console không thấy.
@@ -101,7 +118,7 @@ ganLinkMoi();
 // Chuông "báo tôi khi có phòng mới" (lib/thong-bao.ts) — chỉ app có plugin + server bật
 if (laApp) void import('./lib/thong-bao').then((m) => m.khoiDongThongBao());
 // Cập nhật nóng: báo gói chạy được NGAY (không thì plugin quay về gói trước), rồi kiểm bản mới
-void import('./lib/ota').then((m) => m.kiemOta());
+void import('./lib/ota').then((m) => { void m.baoSanSang(); return m.kiemOta(); });
 // Gói cài bằng zip OTA thiếu ảnh emoji 512 (zip phải < 25MiB) → dùng 256 (lib/emoji.ts)
 if (laApp) void import('./lib/emoji').then((m) => m.kiemCo512());
 

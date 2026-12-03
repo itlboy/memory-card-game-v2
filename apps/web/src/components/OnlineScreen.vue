@@ -7,14 +7,17 @@ import DauPremium from './DauPremium.vue';
 import {
   BOARD_SIZES, CAMPAIGN_LEVELS, DEFAULT_ROOM_CONFIG, OPTION_KEYS, OPTION_LABELS, ROOM_LIMITS, levelSpec, optionSummary
 } from '@mm/engine';
-import { Bell, BellRing, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings2, Swords, Timer, Users, WifiOff, X } from 'lucide-vue-next';
+import { Bot, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings, Settings2, Swords, Target, Timer, Users, WifiOff, X } from 'lucide-vue-next';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useBackCloser } from '@/composables/useBackGuard';
-import { batChuong, coChuong, dangBat, tatChuong } from '@/lib/thong-bao';
 import { ghiUrl, urlApp } from '@/lib/appUrl';
-import { CACH_MOI_LAI_MS, coSanh, soNguoiOnline, dsOnline, ghiDaThach, moiNguoi, thachCho, phongDay, xemPhong, type NguoiOnline } from '@/lib/sanh';
+import { CACH_MOI_LAI_MS, coSanh, soNguoiOnline, dsOnline, dsSanh, ghiDaThach, moiNguoi, thachCho, phongDay, xemPhong, type NguoiOnline } from '@/lib/sanh';
 import { gioVang } from '@/lib/gio-vang';
 import MoiOnline from './MoiOnline.vue';
+import XemVanSolo from './XemVanSolo.vue';
+import CaiDatOnline from './CaiDatOnline.vue';
+import { dsVan } from '@/lib/xem-van';
+import { tenLoaiVan } from '@/lib/ten-loai-van';
 import { t, td, ngonNgu } from '@/lib/i18n';
 import { tenTheme } from '@/lib/achievements';
 /** Bí danh của `t` cho chỗ đã đặt tên biến cục bộ là `t`. */
@@ -44,6 +47,9 @@ import OnlineGame from './OnlineGame.vue';
 import DaiBao from './DaiBao.vue';
 import NhacSanSang from './NhacSanSang.vue';
 import BongNgo from './BongNgo.vue';
+import DongXu from './DongXu.vue';
+import { num } from '@/lib/format';
+import { lamMoiNv, nhanDuocNv, nhanNv, nvOnline, SO_VAN_NV, thuongNv } from '@/lib/nhiem-vu-online';
 import ChonSoThe from './ChonSoThe.vue';
 import ChonTimThe from './ChonTimThe.vue';
 import OnlineTimThe from './OnlineTimThe.vue';
@@ -60,7 +66,7 @@ import OptionIcon from './OptionIcon.vue';
 import type { IconName } from './OptionIcon.vue';
 import { useOnlineRoom } from '@/composables/useOnlineRoom';
 import { hauToMay, ketQuaTheoDiem, moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
-import { store } from '@/lib/storage';
+import { diemVuaCong, store } from '@/lib/storage';
 import { sfx } from '@/lib/audio';
 import { anhEmoji } from '@/lib/emoji';
 /** Quả địa cầu Noto 3D ở ô trống danh sách phòng (phong cách 3D nổi khối, 18.10.2026). */
@@ -304,6 +310,33 @@ function luuTen(): void {
 /** Danh sách công khai tách hai nhóm (19.11.2026): phòng ĐANG CHỜ (vào chơi) và ĐANG CHƠI (vào xem). */
 const phongCho = computed(() => o.phongCongKhai.value.filter((r) => !r.dangChoi));
 const phongXem = computed(() => o.phongCongKhai.value.filter((r) => r.dangChoi));
+/** Sảnh mới: phòng ĐÔNG NGƯỜI lên trước (sắp đủ người là sắp được chơi), cùng số người thì phòng mới trước. */
+const phongChoXep = computed(() => [...phongCho.value].sort((a, b) => b.nguoi - a.nguoi || b.luc - a.luc));
+/** Có phòng chờ thì nhóm "đang chơi" gom một dòng — bấm mới mở. */
+const moXem = ref(false);
+/*
+ * XEM VÁN NGƯỜI KHÁC (02.12.2026, lib/xem-van.ts): ván CHƠI MỘT MÌNH của người bật "Cho người khác xem" lên chung nhóm
+ * "Đang chơi" với phòng online (chấm đỏ + nút Xem). Bấm Xem → màn XemVanSolo thay chỗ sảnh.
+ */
+const vanXem = computed(() => dsVan.value);
+const soDangChoi = computed(() => phongXem.value.length + vanXem.value.length);
+const xemVanSid = ref<string | null>(null);
+/** Hoạt động của ván lúc bấm Xem (số thẻ, loại) — XemVanSolo dựng sẵn bàn úp khi chờ gói đầu. */
+const xemVanHd = ref<Record<string, string | number | boolean> | null>(null);
+function moXemVan(sid: string): void { sfx.select(); xemVanHd.value = vanXem.value.find((x) => x.sid === sid)?.hd ?? null; xemVanSid.value = sid; }
+function moiTuXemVan(n: { sid: string; ten: string; mat: string }): void {
+  xemVanSid.value = null;
+  moiTuSanh({ sid: n.sid, ten: n.ten, mat: n.mat, tt: 'choi' });
+}
+/** Bảng "Cài đặt online" (nút bánh răng ở đầu sảnh, 02.12.2026 — chủ dự án: "cài đặt trong phần online"). */
+const moCaiDat = ref(false);
+/* NHIỆM VỤ ONLINE: số xu thưởng theo số xu đang có; mở sảnh là đọc lại (qua 0h sang ngày mới) */
+const xuNv = computed(() => { void diemVuaCong.value; return thuongNv(store.totalScore()); });   // diemVuaCong: xu đổi thì tính lại
+lamMoiNv();
+function nhanThuongNv(): void {
+  const xu = nhanNv();
+  if (xu > 0) { sfx.muaXu(4); baoNoi({ loai: 'tot', ic: 'goiY', chu: t('nv.daNhan', { n: num(xu) }) }); }
+}
 const conCho = computed(() => Math.max(0, ROOM_LIMITS.maxPlayers - (o.room.value?.players.length ?? 0)));
 
 /*
@@ -316,13 +349,20 @@ const HOI_DS_MO_MS = 5_000;
 // Biết server có sảnh thì nút hiện NGAY (danh sách rỗng, số người điền sau lượt hỏi đầu) — không chờ mạng
 const dsMoi = ref<NguoiOnline[] | null>(coSanh.value ? [] : null);
 const moMoiOnline = ref(false);
-const coTheMoi = computed(() => o.isHost.value && o.room.value?.status === 'lobby' && conCho.value > 0 && !!o.room.value?.code);
+/** Đã có lượt tải danh sách mời nào về chưa — chưa thì bảng mời hiện vòng tải, không báo "chưa có ai". */
+const daTaiDsMoi = ref(false);
+/* MỜI NGƯỜI ONLINE (02.12.2026, chủ dự án: "cho phép mời người online khác nếu phòng chỉ có họ và toàn bot; có 2 người trở lên
+   thì không mời được nữa"): đúng 1 người thật (chủ phòng) + còn ghế HOẶC có máy để nhường ghế (server cho người vào thế chỗ máy). */
+const soNguoiThat = computed(() => o.room.value?.players.filter((p) => !p.may).length ?? 0);
+const coMay = computed(() => !!o.room.value?.players.some((p) => p.may));
+const coTheMoi = computed(() => o.isHost.value && o.room.value?.status === 'lobby' && !!o.room.value?.code
+  && soNguoiThat.value === 1 && (conCho.value > 0 || coMay.value));
 const soMoiDuoc = computed(() => (dsMoi.value ?? []).filter((n) => !n.tuChoi).length);
 let henDs: ReturnType<typeof setTimeout> | undefined;
 async function taiDsMoi(): Promise<void> {
   clearTimeout(henDs);
   if (!coTheMoi.value) { moMoiOnline.value = false; return; }
-  if (document.visibilityState === 'visible') dsMoi.value = await dsOnline(o.room.value!.code, o.layToken());
+  if (document.visibilityState === 'visible') { dsMoi.value = await dsOnline(o.room.value!.code, o.layToken()); daTaiDsMoi.value = true; }
   if (coTheMoi.value) henDs = setTimeout(() => { void taiDsMoi(); }, moMoiOnline.value ? HOI_DS_MO_MS : HOI_DS_MS);
 }
 watch(coTheMoi, (co) => { if (co) void taiDsMoi(); else { clearTimeout(henDs); moMoiOnline.value = false; } }, { immediate: true });
@@ -335,14 +375,14 @@ onUnmounted(() => clearTimeout(henDs));
  * phòng thường (chủ dự án 22.11.2026: "cứ để phòng công khai, không cần riêng tư"). Ghế trống ghi "Đang mời X…" +
  * vạch 20 giây.
  */
-const LOI_THACH: Record<string, string> = { day: 'moi.loi.day', vuaMoi: 'moi.loi.vuaMoi', banMoi: 'moi.loi.banMoi', nhieuQua: 'moi.loi.nhieuQua', tuChoi: 'moi.tuChoi', banPhong: 'moi.loi.banPhong' };
+const LOI_THACH: Record<string, string> = { day: 'moi.loi.day', duNguoi: 'moi.loi.day', vuaMoi: 'moi.loi.vuaMoi', banMoi: 'moi.loi.banMoi', nhieuQua: 'moi.loi.nhieuQua', tuChoi: 'moi.tuChoi', banPhong: 'moi.loi.banPhong' };
 const dangThach = ref<{ ten: string; han: number } | null>(null);
 let henThach: ReturnType<typeof setTimeout> | undefined;
 watch(() => (o.isHost.value && o.room.value?.status === 'lobby' ? o.room.value.code : ''), async (ma) => {
   const n = thachCho.value;
   if (!ma || !n) return;
   thachCho.value = null;
-  const kq = await moiNguoi(ma, o.layToken(), n.sid, true);
+  const kq = await moiNguoi(ma, o.layToken(), n.sid, !n.thuong);
   if ('ok' in kq) {
     ghiDaThach(n.ten, Date.now() + (kq.cach ?? CACH_MOI_LAI_MS));
     dangThach.value = { ten: n.ten, han: kq.han };
@@ -379,6 +419,31 @@ function hoiMoiRa(id: string, ten: string, dangKetNoi: boolean): void {
   };
 }
 
+/*
+ * NÚT "MỜI" Ở SẢNH (02.12.2026, chủ dự án: "bấm mời thì hiện danh sách người chơi để mời, bấm mời ai đó mới tạo phòng và gửi lời
+ * mời; nút mời làm thành nút"): mở bảng "Đang online" (danh sách từ sảnh — lib/sanh `dsSanh`, CHƯA có phòng). Bấm Mời một người →
+ * đặt `thachCho` (lời mời THƯỜNG) rồi tạo phòng — vào phòng chờ là watcher bên dưới gửi lời mời đúng người đó.
+ */
+const moMoiSanh = ref(false);
+const dsMoiSanh = ref<NguoiOnline[] | null>(null);
+const daTaiDsSanh = ref(false);
+let henDsSanh: ReturnType<typeof setTimeout> | undefined;
+async function taiDsSanh(): Promise<void> {
+  clearTimeout(henDsSanh);
+  if (!moMoiSanh.value) return;
+  const ds = await dsSanh();
+  if (ds) dsMoiSanh.value = ds;
+  daTaiDsSanh.value = true;
+  if (moMoiSanh.value) henDsSanh = setTimeout(() => { void taiDsSanh(); }, HOI_DS_MO_MS);
+}
+function moBangMoiSanh(): void { sfx.select(); moChucNang('online_moi_sanh'); dsMoiSanh.value = dsMoiSanh.value ?? []; moMoiSanh.value = true; void taiDsSanh(); }
+function moiTuSanh(n: NguoiOnline): void {
+  moMoiSanh.value = false;
+  clearTimeout(henDsSanh);
+  thachCho.value = { sid: n.sid, ten: n.ten, mat: n.mat, thuong: true };
+  if (name.value.trim()) create(); else entryStep.value = 'create';
+}
+onUnmounted(() => clearTimeout(henDsSanh));
 function batDauTao(): void {
   if (name.value.trim()) { create(); return; }
   sfx.select();
@@ -534,25 +599,6 @@ function quit(sau: () => void = exit): void {
  * chèn vào bảng kết quả "trông xấu quá". Chỉ ghi giá trị MỚI của những gì đổi.
  */
 
-/*
- * CHUÔNG "BÁO TÔI KHI CÓ PHÒNG MỚI" (18.11.2026, lib/thong-bao.ts). Một nút bật/tắt cạnh tiêu đề
- * danh sách — bấm lần nữa là TẮT (chủ dự án: "nhớ có nút tắt thông báo"), và dòng báo lúc bật
- * nói rõ điều đó. Kết quả hiện bằng cùng dòng nổi với thông báo đổi bàn.
- */
-const tbDangLam = ref(false);
-/** Kết quả bấm chuông → DẢI BÁO CHUNG (19.11.2026; trước là dòng nổi riêng). */
-function baoTb(chu: string, loai: 'tot' | 'roi' | 'can' = 'tot'): void {
-  baoNoi({ loai, ic: 'nhac', chu });
-}
-async function bamChuong(): Promise<void> {
-  if (tbDangLam.value) return;
-  tbDangLam.value = true;
-  try {
-    if (dangBat.value) { await tatChuong(); baoTb(t('on.tb.daTat'), 'roi'); return; }
-    const kq = await batChuong();
-    baoTb(t(kq === 'bat' ? 'on.tb.daBat' : kq === 'chan' ? 'on.tb.biChan' : 'on.tb.loi'), kq === 'bat' ? 'tot' : 'can');
-  } finally { tbDangLam.value = false; }
-}
 function khacBiet(a: RoomConfig, b: RoomConfig, boSoThe = false): string[] {
   const ra: string[] = [];
   if (a.level !== b.level && !boSoThe) ra.push(t('on.soThe', { n: levelSpec(b.level).pairs * 2 }));
@@ -600,6 +646,7 @@ function requestBack(): void {
 /** Cho trang quản trị "Ai đang online" (lib/sanh `hoatDong`): đang ở sảnh online hay phòng nào, đang chờ / chơi / xem. */
 const hoatDong = computed((): Record<string, string | number | boolean> => {
   const r = o.room.value;
+  if (xemVanSid.value) return { l: 'online', o: 'xemvan' };
   if (!r || !trongPhong.value) return { l: 'online', o: 'sanh' };
   const c = BOARD_SIZES.find((b) => b.level === r.config.level);
   return {
@@ -608,7 +655,18 @@ const hoatDong = computed((): Record<string, string | number | boolean> => {
     ...(r.config.doi ? { doi: true } : {}), ...(r.thiDau ? { td: true } : {}), ...(r.congKhai ? { ck: true } : {})
   };
 });
-defineExpose({ requestHome: () => quit(), requestBack, isBusy, dangChoi, trongPhong, hoatDong });
+/*
+ * ĐANG Ở PHÒNG CHỈ CÓ MÌNH VỚI MÁY (02.12.2026, chủ dự án: "người chơi online mà chơi với toàn bot thì cũng gửi lời mời được"):
+ * lib/sanh khai `choi` thay vì `phong` → người khác mời được; nhận lời thì App gọi `roiNgay` (đang chơi: đầu hàng) rồi sang phòng mới.
+ */
+const chiCoMay = computed(() => trongPhong.value && !o.spectator.value && soNguoiThat.value === 1
+  && (o.room.value?.players.length ?? 0) > 1);
+function roiNgay(): void {
+  if (o.phase.value === 'playing' && !o.spectator.value) o.surrender();
+  o.thoatPhong();
+}
+const dangXemVan = computed(() => !!xemVanSid.value);
+defineExpose({ requestHome: () => quit(), requestBack, isBusy, dangChoi, trongPhong, hoatDong, chiCoMay, roiNgay, dangXemVan });
 
 /** Link mời mang TÊN người mời + ngôn ngữ: Worker dựng thẻ chia sẻ riêng ("Kiên mời bạn đấu
  *  Lật Thẻ! · Phòng 482193") từ hai tham số này — apps/server/src/index.ts `theMoi`. */
@@ -1185,11 +1243,18 @@ function openCfgWizard(): void {
   </section>
 
   <!-- VÀO ONLINE: bước 1 chọn việc, bước 2 điền form -->
-  <section v-if="!wizard && (o.phase.value === 'idle' || o.phase.value === 'error' || o.phase.value === 'connecting')" class="panel">
+  <!-- XEM VÁN CHƠI MỘT MÌNH của người khác (lib/xem-van.ts) — thay chỗ sảnh -->
+  <XemVanSolo
+    v-if="xemVanSid && !wizard && (o.phase.value === 'idle' || o.phase.value === 'error')" :key="xemVanSid"
+    :sid="xemVanSid" :hd="xemVanHd" :co-moi="coSanh" @thoat="xemVanSid = null" @moi="moiTuXemVan"
+  />
+  <section v-if="!xemVanSid && !wizard && (o.phase.value === 'idle' || o.phase.value === 'error' || o.phase.value === 'connecting')" class="panel">
     <div class="head">
       <button class="btn back" :aria-label="t('menu.quayLai')" type="button" @click="backEntry"><ChevronLeft :size="22" /></button>
       <h2>{{ entryStep === 'choose' ? t('menu.online') : entryStep === 'create' ? t('on.taoPhongMoi') : t('on.vaoPhong') }}</h2>
+      <button v-if="entryStep === 'choose'" class="btn nut-cd thach th-nho" type="button" :aria-label="t('xv.caiDatOnline')" @click="sfx.select(); moCaiDat = true; moChucNang('online_cai_dat')"><Settings :size="20" /></button>
     </div>
+    <CaiDatOnline v-if="moCaiDat" @dong="moCaiDat = false" />
 
     <!--
       BƯỚC 1: nút tạo phòng + DANH SÁCH PHÒNG ĐANG CHỜ.
@@ -1200,113 +1265,144 @@ function openCfgWizard(): void {
       thành một dòng ở dưới, dành cho phòng riêng tư.
     -->
     <template v-if="entryStep === 'choose'">
-      <!-- 23.11.2026: số người đang online — thấy có người là chủ động tạo phòng rồi "Mời người online" -->
-      <!-- (28.11.2026) Từng có dải "Giờ vàng đang diễn ra" ở đây — chủ dự án bỏ: giờ vàng chỉ báo ở nhãn dưới viên xu (TopBar) -->
-      <p v-if="soNguoiOnline > 0" class="on-so-ol"><i aria-hidden="true" />{{ t('bxh.dangOnline', { n: soNguoiOnline }) }}</p>
-      <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
-        <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
-        <template v-else><Plus :size="22" /> {{ t('on.taoPhong') }}</template>
-      </button>
-
-      <div class="list-head">
-        <h3>{{ t('on.phongDangCho') }}</h3>
-        <span v-if="phongCho.length" class="count">{{ phongCho.length }}</span>
-        <button
-          v-if="coChuong" class="chuong thach th-nho" :class="{ bat: dangBat, 'th-xanh': dangBat }" type="button"
-          :disabled="tbDangLam" :aria-pressed="dangBat" @click="bamChuong()"
-        >
-          <BellRing v-if="dangBat" :size="16" aria-hidden="true" /><Bell v-else :size="16" aria-hidden="true" />
-          <span>{{ dangBat ? t('on.tb.dangBao') : t('on.tb.baoToi') }}</span>
-        </button>
+      <!--
+        SẢNH MỚI (02.12.2026, mockup duyệt https://claude.ai/artifact/EsdTH59uAmwMYHubQAMW4i): dòng "đang online" + số phòng, dòng
+        NHIỆM VỤ 3 VÁN (gọn một hàng), giữa là danh sách CUỘN TRONG KHUNG (phòng đông người lên trước, dòng gọn; phòng đang chơi gom
+        một dòng chấm đỏ khi đã có phòng chờ), đáy GHIM nút Tạo phòng + Nhập mã. Trống: khối mời tạo phòng + chuông báo.
+      -->
+      <div class="sanh-song">
+        <i class="cham-xanh" aria-hidden="true" />
+        <span class="ss-chu">
+          <b>{{ soNguoiOnline > 0 ? t('bxh.dangOnline', { n: soNguoiOnline }) : t('menu.online') }}</b>
+          <!-- Ít chữ (02.12.2026, chủ dự án: "text trùng lặp quá… ít text thôi đỡ đau đầu"): số phòng đã thấy ngay ở danh sách bên dưới -->
+        </span>
+        <!-- NÚT MỜI THẬT: mở danh sách người online; chọn người rồi mới tạo phòng + gửi lời mời -->
+        <button v-if="soNguoiOnline > 0 && coSanh" class="ss-moi thach th-nho th-xanh" type="button" @click="moBangMoiSanh">{{ t('on.sanh.moiNgay') }}</button>
       </div>
 
-      <!-- Đang tải LẦN ĐẦU: khung xám thay vì chữ "đang tải" — người chơi thấy
-           ngay danh sách sắp có mấy dòng, và không bị nhấp nháy khi nó hiện ra. -->
-      <ul v-if="o.dangTaiPhong.value" class="rooms" aria-busy="true">
-        <li v-for="i in 4" :key="i" class="room sk">
-          <span class="av-sk"></span>
-          <span class="body"><span class="bar w1"></span><span class="bar w2"></span></span>
-        </li>
-      </ul>
+      <!-- NHIỆM VỤ ONLINE 3 VÁN (lib/nhiem-vu-online) — một dòng; đủ 3 ván thì nút Nhận ngay tại chỗ -->
+      <div class="nv-dong" :class="{ xong: nvOnline.daNhan }">
+        <span class="nv-ic" aria-hidden="true"><Check v-if="nvOnline.daNhan" :size="14" :stroke-width="3" /><Target v-else :size="14" :stroke-width="2.6" /></span>
+        <span class="nv-chu">
+          <template v-if="nvOnline.daNhan">{{ t('nv.daXong') }}</template>
+          <!-- Tiến độ đọc bằng 3 vạch bên phải (chữ "· 1/3" làm chật dòng ở máy hẹp) — số vẫn có cho trình đọc màn hình -->
+          <template v-else><b>{{ t('nv.ten', { n: SO_VAN_NV }) }}</b><span class="sr-only"> · {{ nvOnline.van }}/{{ SO_VAN_NV }}</span></template>
+        </span>
+        <span class="nv-pip" aria-hidden="true"><i v-for="k in SO_VAN_NV" :key="k" :class="{ ok: k <= nvOnline.van }" /></span>
+        <button v-if="nhanDuocNv" class="nv-nhan thach th-nho th-vang" type="button" @click="nhanThuongNv"><DongXu :size="14" />+{{ num(xuNv) }}</button>
+        <span v-else-if="!nvOnline.daNhan" class="nv-qua"><DongXu :size="13" />+{{ num(xuNv) }}</span>
+      </div>
 
-      <ul v-else-if="phongCho.length" class="rooms">
-        <li v-for="r in phongCho" :key="r.code">
-          <!-- Dòng ĐANG VÀO tự báo lấy: mũi tên thành vòng quay, chữ đổi theo.
-               Báo ở chính chỗ ngón tay vừa chạm thì không phải đi tìm xem
-               chuyện gì đang xảy ra. Các dòng khác mờ đi để khỏi bấm nhầm. -->
-          <button
-            class="room thach" type="button"
-            :class="{ vao: dangVaoPhong === r.code, mo: dangVaoPhong && dangVaoPhong !== r.code }"
-            :disabled="!!dangVaoPhong"
-            @click="vaoPhongCongKhai(r.code)"
-          >
-            <span class="av" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
-            <span class="body">
-              <span class="rname">{{ r.chuPhong }}</span>
-              <span class="meta">
-                <template v-if="dangVaoPhong === r.code">{{ t('on.dangVaoPhong') }}</template>
-                <template v-else>
-                  <i><LayoutGrid :size="14" /> {{ t('on.soThe', { n: r.the }) }}</i>
-                  <i><Users :size="14" /> {{ r.nguoi }}/{{ r.toiDa }}</i>
-                </template>
-              </span>
-            </span>
-            <span v-if="dangVaoPhong !== r.code" class="slots" :class="{ tight: r.toiDa - r.nguoi <= 1 }">
-              <b>{{ r.toiDa - r.nguoi }}</b><small>{{ t('on.cho') }}</small>
-            </span>
-            <RefreshCw v-if="dangVaoPhong === r.code" :size="18" class="go quay" />
-            <ChevronRight v-else :size="18" class="go" />
-          </button>
-        </li>
-      </ul>
+      <div class="sanh-giua">
+        <!-- Đang tải LẦN ĐẦU: khung xám thay vì chữ "đang tải" -->
+        <ul v-if="o.dangTaiPhong.value" class="rooms" aria-busy="true">
+          <li v-for="i in 4" :key="i" class="room sk">
+            <span class="av-sk"></span>
+            <span class="body"><span class="bar w1"></span><span class="bar w2"></span></span>
+          </li>
+        </ul>
 
-      <!-- Trống vì LỖI ≠ trống vì không có phòng nào: nói khác nhau, vì cách xử
-           lý của người chơi cũng khác (bấm thử lại / tự tạo phòng). -->
-      <div v-else class="empty">
-        <span class="art th-vang"><img v-if="anhDiaCau" :src="anhDiaCau" alt="" /><Globe v-else :size="36" :stroke-width="1.9" /></span>
-        <template v-if="o.loiTaiPhong.value">
+        <template v-else-if="phongCho.length">
+          <div class="list-head">
+            <h3>{{ t('on.phongDangCho') }}</h3>
+            <!-- Chuông "báo khi có phòng mới" chuyển vào Cài đặt online (02.12.2026) -->
+          </div>
+          <ul class="rooms">
+            <li v-for="r in phongChoXep" :key="r.code">
+              <!-- Dòng ĐANG VÀO tự báo lấy: mũi tên thành vòng quay; các dòng khác mờ đi để khỏi bấm nhầm -->
+              <button
+                class="room gon thach" type="button"
+                :class="{ vao: dangVaoPhong === r.code, mo: dangVaoPhong && dangVaoPhong !== r.code }"
+                :disabled="!!dangVaoPhong"
+                @click="vaoPhongCongKhai(r.code)"
+              >
+                <span class="av" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
+                <span class="body">
+                  <span class="rname">{{ r.chuPhong }}</span>
+                  <span class="meta">
+                    <template v-if="dangVaoPhong === r.code">{{ t('on.dangVaoPhong') }}</template>
+                    <template v-else>{{ t('on.soThe', { n: r.the }) }} · {{ t('on.sanh.nguoi', { n: r.nguoi, max: r.toiDa }) }}</template>
+                  </span>
+                </span>
+                <RefreshCw v-if="dangVaoPhong === r.code" :size="18" class="go quay" />
+                <span v-else class="nut-vao">{{ t('on.sanh.vao') }}</span>
+              </button>
+            </li>
+          </ul>
+        </template>
+
+        <!-- Trống vì LỖI ≠ trống vì không có phòng nào: nói khác nhau, vì cách xử lý cũng khác -->
+        <div v-else-if="o.loiTaiPhong.value" class="empty">
+          <span class="art th-vang"><img v-if="anhDiaCau" :src="anhDiaCau" alt="" /><Globe v-else :size="36" :stroke-width="1.9" /></span>
           <h4>{{ t('on.loiDs.tieuDe') }}</h4>
           <p>{{ t('on.loiDs.than') }}</p>
           <button class="btn" type="button" @click="o.taiPhongCongKhai()">{{ t('on.thuLai') }}</button>
-        </template>
+        </div>
+        <!-- CHƯA CÓ PHÒNG CHỜ: khối mời tạo phòng (người online nhận lời mời ngay) + chuông báo phòng mới -->
         <template v-else>
-          <h4>{{ t('on.trong.tieuDe') }}</h4>
-          <p>{{ t('on.trong.than') }}</p>
+          <div class="sanh-trong">
+            <b>{{ t('on.trong.tieuDe') }}</b>
+            <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
+              <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
+              <template v-else><Plus :size="20" /> {{ soNguoiOnline > 0 ? t('on.sanh.taoVaMoi') : t('on.taoPhong') }}</template>
+            </button>
+          </div>
+        </template>
+
+        <!-- ĐANG CHƠI — VÀO XEM: chưa có phòng chờ thì hiện luôn; có phòng chờ thì gom MỘT dòng chấm đỏ, bấm mới mở -->
+        <template v-if="soDangChoi && !o.dangTaiPhong.value">
+          <button v-if="phongCho.length && !moXem" data-phang class="gom-xem" type="button" @click="moXem = true">
+            <span class="cham-do" aria-hidden="true" />{{ t('on.sanh.nPhongChoi', { n: soDangChoi }) }}<span class="gx-mo">{{ t('on.xem') }} ›</span>
+          </button>
+          <template v-else>
+            <div class="list-head xem-head"><span class="cham-do" aria-hidden="true" /><h3>{{ t('on.dangChoiXem') }}</h3><span class="count">{{ soDangChoi }}</span></div>
+            <ul class="rooms">
+              <!-- Ván chơi một mình (người bật "Cho người khác xem") -->
+              <li v-for="vn in vanXem" :key="`v-${vn.sid}`">
+                <button class="room gon thach dang-choi" type="button" :disabled="!!dangVaoPhong" @click="moXemVan(vn.sid)">
+                  <span class="cham-do" aria-hidden="true" />
+                  <span class="av" :class="{ 'vong-mau': !!vn.mau }" :style="vn.mau ? { '--m': vn.mau } : undefined"><MatNguoi :mat="vn.mat" /></span>
+                  <span class="body">
+                    <span class="rname">{{ vn.ten }}</span>
+                    <span class="meta">{{ tenLoaiVan(vn.hd) }}<template v-if="vn.n"> · <Eye :size="12" class="mat-xem" aria-hidden="true" />{{ vn.n }}</template></span>
+                  </span>
+                  <span class="nut-xem">{{ t('on.xem') }}</span>
+                </button>
+              </li>
+              <li v-for="r in phongXem" :key="r.code">
+                <button
+                  class="room gon thach dang-choi" type="button"
+                  :class="{ vao: dangVaoPhong === r.code, mo: dangVaoPhong && dangVaoPhong !== r.code }"
+                  :disabled="!!dangVaoPhong" @click="vaoPhongCongKhai(r.code)"
+                >
+                  <span class="cham-do" aria-hidden="true" />
+                  <span class="av" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
+                  <span class="body">
+                    <span class="rname">{{ r.ten?.length ? r.ten.join(', ') : r.chuPhong }}</span>
+                    <span class="meta">
+                      <template v-if="dangVaoPhong === r.code">{{ t('on.dangVaoPhong') }}</template>
+                      <template v-else>{{ t('on.soThe', { n: r.the }) }}</template>
+                    </span>
+                  </span>
+                  <RefreshCw v-if="dangVaoPhong === r.code" :size="18" class="go quay" />
+                  <span v-else class="nut-xem">{{ t('on.xem') }}</span>
+                </button>
+              </li>
+            </ul>
+          </template>
         </template>
       </div>
 
-      <!-- ĐANG CHƠI — VÀO XEM (19.11.2026, chủ dự án: "phòng đã bắt đầu vẫn ở danh sách, cho người khác vào
-           xem"). Dòng ghi tên người đang chơi + chấm đỏ "Đang chơi"; nút Xem vào thẳng làm người xem. -->
-      <template v-if="phongXem.length && !o.dangTaiPhong.value">
-        <div class="list-head xem-head"><h3>{{ t('on.dangChoiXem') }}</h3><span class="count">{{ phongXem.length }}</span></div>
-        <ul class="rooms">
-          <li v-for="r in phongXem" :key="r.code">
-            <button
-              class="room thach dang-choi" type="button"
-              :class="{ vao: dangVaoPhong === r.code, mo: dangVaoPhong && dangVaoPhong !== r.code }"
-              :disabled="!!dangVaoPhong" @click="vaoPhongCongKhai(r.code)"
-            >
-              <span class="av" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
-              <span class="body">
-                <span class="rname">{{ r.ten?.length ? r.ten.join(', ') : r.chuPhong }}</span>
-                <span class="meta">
-                  <template v-if="dangVaoPhong === r.code">{{ t('on.dangVaoPhong') }}</template>
-                  <template v-else>
-                    <i class="live"><span class="cham-do" aria-hidden="true" />{{ t('on.dangChoi') }}</i>
-                    <i><LayoutGrid :size="14" /> {{ t('on.soThe', { n: r.the }) }}</i>
-                  </template>
-                </span>
-              </span>
-              <RefreshCw v-if="dangVaoPhong === r.code" :size="18" class="go quay" />
-              <span v-else class="nut-xem thach th-troi th-nho"><BongNgo :size="18" />{{ t('on.xem') }}</span>
-            </button>
-          </li>
-        </ul>
-      </template>
-
-      <button class="link-row thach th-nho" type="button" @click="entryStep = 'join'">
-        <Hash :size="18" /> {{ t('on.nhapMa') }}
-      </button>
+      <!-- ĐÁY GHIM: Tạo phòng (khi đã có phòng — trống thì nút nằm trong khối mời) + Nhập mã -->
+      <div class="sanh-day">
+        <button v-if="phongCho.length || o.dangTaiPhong.value" class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
+          <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
+          <template v-else><Plus :size="22" /> {{ t('on.taoPhong') }}</template>
+        </button>
+        <button class="link-row thach th-nho" type="button" @click="entryStep = 'join'">
+          <Hash :size="18" /> {{ t('on.nhapMa') }}
+        </button>
+      </div>
     </template>
 
     <!-- BƯỚC 2a: tạo phòng — chỉ cần tên -->
@@ -1431,11 +1527,19 @@ function openCfgWizard(): void {
 
     <div class="ds-dau">
       <span>{{ t('on.nguoiChoiN', { n: o.room.value?.players.length ?? 0, max: ROOM_LIMITS.maxPlayers }) }}</span>
+      <!-- NHIỆM VỤ 3 VÁN ở phòng chờ (mockup duyệt EsdTH59uAmwMYHubQAMW4i): ván này có tính không — cần ≥1 người thật khác -->
+      <span v-if="!nvOnline.daNhan && nvOnline.van < SO_VAN_NV" class="nv-chip" :class="{ chua: soNguoiThat < 2 }">
+        <Target :size="13" :stroke-width="2.8" aria-hidden="true" />{{ soNguoiThat >= 2 ? t('nv.vanNayTinh', { n: nvOnline.van + 1, m: SO_VAN_NV }) : t('nv.canNguoiThat') }}
+      </span>
     </div>
 
-    <!-- Mỗi dòng có ô "Đội N": ai cũng tự đổi đội mình (chủ phòng đổi được cả máy và người khác);
-         cùng số là cùng đội, mỗi người một số là ván thường. -->
-    <ul class="lobby-list">
+    <!--
+      PHÒNG CHỜ DẠNG Ô GHẾ (02.12.2026, mockup duyệt https://claude.ai/artifact/EsdTH59uAmwMYHubQAMW4i): lưới 2 cột, mỗi người một
+      ô — avatar to giữa, tên dưới (tên mình = nút đổi tên, tên máy = chọn mức), chấm sẵn sàng ở góc avatar, vương miện trên đỉnh,
+      ô Đội góc phải, ✕ mời ra góc trái. Ghế trống = ô viền đứt: ô đầu "Mời", ô sau "Thêm máy" (chủ phòng).
+      Mỗi ô có "Đội N": ai cũng tự đổi đội mình (chủ phòng đổi được cả máy và người khác); cùng số là cùng đội.
+    -->
+    <ul class="lobby-list ghe">
       <li
         v-for="p in o.room.value?.players" :key="p.id" :data-chip-for="p.id"
         :class="[{ off: !p.connected, toi: p.id === o.myId.value, may: !!p.may, san: p.ready && p.connected && p.id !== o.room.value?.hostId && !p.may }, doiGhep(p.doiSo) ? `vd-${p.doiSo}` : '']"
@@ -1513,20 +1617,37 @@ function openCfgWizard(): void {
           <Crown v-if="p.id === o.room.value?.hostId" :size="17" class="crown" />
         </span>
       </li>
-      <!-- Ô chỗ trống + Thêm máy (chủ phòng). Trần phòng đọc từ ROOM_LIMITS, đừng ghi cứng. -->
-      <li v-if="conCho > 0" class="empty">
-        <span v-if="dangThach" class="cho-chu dang-thach" role="status">
-          <Swords :size="14" :stroke-width="2.6" aria-hidden="true" /><span class="dt-chu">{{ t('moi.dangMoiTen', { ten: dangThach.ten }) }}</span>
-          <i class="dt-vach" aria-hidden="true"><b :style="{ animationDuration: `${dangThach.han}ms` }" /></i>
-        </span>
-        <span v-else class="cho-chu">{{ t('on.conCho', { n: conCho }) }}</span>
+      <!-- GHẾ TRỐNG: mỗi chỗ một ô. Ô đầu = Mời (mời người online nếu được, không thì mở bảng chia sẻ link); ô sau = Thêm máy (chủ
+           phòng). Phòng chỉ còn 1 chỗ mà là chủ phòng: ô đó có cả hai. Trần phòng đọc từ ROOM_LIMITS, đừng ghi cứng. -->
+      <li v-for="k in conCho" :key="`trong-${k}`" class="empty ghe-trong">
+        <template v-if="k === 1">
+          <span v-if="dangThach" class="cho-chu dang-thach" role="status">
+            <Swords :size="14" :stroke-width="2.6" aria-hidden="true" /><span class="dt-chu">{{ t('moi.dangMoiTen', { ten: dangThach.ten }) }}</span>
+            <i class="dt-vach" aria-hidden="true"><b :style="{ animationDuration: `${dangThach.han}ms` }" /></i>
+          </span>
+          <!-- Mời người đang online (lib/sanh.ts) — số = người đang rảnh có thể mời -->
+          <button
+            v-else-if="coTheMoi && dsMoi !== null" data-phang class="o-ghe moi-online" type="button"
+            @click="sfx.select(); moMoiOnline = true"
+          ><span class="cong"><Plus :size="22" :stroke-width="2.8" /></span><span class="chu">{{ t('moi.nut') }}</span><b v-if="soMoiDuoc" class="so">{{ soMoiDuoc > 9 ? '9+' : soMoiDuoc }}</b></button>
+          <button v-else data-phang class="o-ghe" type="button" @click="sfx.select(); moMoi = true; moChonCK = false">
+            <span class="cong"><Link2 :size="20" :stroke-width="2.6" /></span><span class="chu">{{ t('on.moiBan') }}</span>
+          </button>
+          <button
+            v-if="conCho === 1 && o.isHost.value && o.room.value?.status === 'lobby'" class="them-may thach th-nho th-tim" type="button"
+            @click="sfx.select(); o.themMay()"
+          ><Plus :size="14" :stroke-width="2.8" /> {{ t('on.themMay') }}</button>
+        </template>
         <button
-          v-if="o.isHost.value && o.room.value?.status === 'lobby'" class="them-may thach th-nho th-tim" type="button"
+          v-else-if="o.isHost.value && o.room.value?.status === 'lobby'" data-phang class="o-ghe may" type="button"
           @click="sfx.select(); o.themMay()"
-        ><Plus :size="15" :stroke-width="2.8" /> {{ t('on.themMay') }}</button>
-        <!-- Mời người đang online (lib/sanh.ts) — số = người đang rảnh có thể mời -->
+        ><span class="cong"><Bot :size="22" :stroke-width="2.4" /></span><span class="chu">{{ t('on.themMay') }}</span></button>
+        <span v-else class="cho-chu">{{ t('on.choTrongMot') }}</span>
+      </li>
+      <!-- Kín ghế vì MÁY mà mới có mình mình: vẫn mời được — người vào thế chỗ máy (cả hàng) -->
+      <li v-if="conCho === 0 && coTheMoi && dsMoi !== null" class="empty ca-hang">
         <button
-          v-if="coTheMoi && dsMoi !== null" class="them-may moi-online thach th-nho th-xanh" type="button"
+          class="them-may moi-online thach th-nho th-xanh" type="button"
           @click="sfx.select(); moMoiOnline = true"
         ><i class="song" aria-hidden="true" /><span class="chu">{{ t('moi.nut') }}</span><b v-if="soMoiDuoc" class="so">{{ soMoiDuoc > 9 ? '9+' : soMoiDuoc }}</b></button>
       </li>
@@ -1637,8 +1758,13 @@ function openCfgWizard(): void {
 
   <!-- DẢI BÁO CHUNG — mọi thông báo về người trong phòng, một chỗ một kiểu (lib/dai-bao.ts) -->
   <DaiBao />
+  <!-- Bảng mời TỪ SẢNH (chưa có phòng): bấm Mời = tạo phòng + mời người đó -->
   <MoiOnline
-    v-if="moMoiOnline && coTheMoi && dsMoi !== null" :ds="dsMoi" :ma="o.room.value?.code ?? ''" :token="o.layToken()"
+    v-if="moMoiSanh && dsMoiSanh !== null && entryStep === 'choose'" :ds="dsMoiSanh" ma="" token="" tao-phong :dang-tai="!daTaiDsSanh"
+    @dong="moMoiSanh = false" @tai-lai="taiDsSanh()" @moi-tao="moiTuSanh"
+  />
+  <MoiOnline
+    v-if="moMoiOnline && coTheMoi && dsMoi !== null" :ds="dsMoi" :ma="o.room.value?.code ?? ''" :token="o.layToken()" :dang-tai="!daTaiDsMoi"
     @dong="moMoiOnline = false" @tai-lai="taiDsMoi()"
   />
 
@@ -1700,6 +1826,50 @@ function openCfgWizard(): void {
   display: flex; align-items: center; justify-content: center; gap: 8px;
 }
 .list-head { display: flex; align-items: center; gap: 8px; margin: 18px 0 10px; }
+/* ===== SẢNH MỚI (02.12.2026, mockup duyệt EsdTH59uAmwMYHubQAMW4i) ===== */
+.sanh-song { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 16px; background: var(--panel-soft); margin-bottom: 8px; }
+.cham-xanh { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #3fd36a; box-shadow: 0 0 0 3px rgba(63, 211, 106, .25); animation: cham-song 1.6s infinite; }
+@keyframes cham-song { 50% { box-shadow: 0 0 0 6px rgba(63, 211, 106, 0); } }
+.ss-moi { margin-inline-start: auto; flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; font: 900 14px var(--font-display); }
+.ss-chu { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.ss-chu b { font: 800 14px var(--font-display); }
+.ss-chu small { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.nv-dong { display: flex; align-items: center; gap: 9px; padding: 6px 8px 6px 6px; border-radius: 16px; background: var(--panel-soft); box-shadow: 0 3px 0 var(--line); margin-bottom: 10px; }
+.nv-ic { flex: none; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; color: #fff; background: #c2410c; box-shadow: 0 2px 0 #8a2d08; }
+.nv-dong.xong .nv-ic { background: #2e9a38; box-shadow: 0 2px 0 #1f6b27; }
+.nv-chu { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-chu b { font-weight: 900; }
+.nv-pip { flex: none; display: flex; gap: 4px; }
+.nv-pip i { width: 14px; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 16%, transparent); }
+.nv-pip i.ok { background: #e8590c; }
+.nv-dong.xong .nv-pip i { background: #3fbf4a; }
+.nv-qua { flex: none; display: inline-flex; align-items: center; gap: 4px; font: 900 13.5px var(--font-display); color: #8a5a00; background: #ffe08a; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+:root[data-theme='dark'] .nv-qua { color: #ffd35a; background: rgba(255, 201, 60, .16); }
+.nv-nhan { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 6px 11px; font: 900 14px var(--font-display); white-space: nowrap; }
+.sanh-giua { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; margin: 0 -4px; padding: 0 4px 6px; }
+.sanh-giua .list-head { margin-top: 4px; }
+/* Trong sảnh mới CHỈ vùng giữa cuộn — hai danh sách không tự cuộn riêng (lồng cuộn → tiêu đề "Đang chơi" đè lên danh sách) */
+.sanh-giua .rooms { flex: none; overflow: visible; }.sanh-day { flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+.sanh-day .link-row { margin-top: 0; }
+/* dòng phòng GỌN một hàng: avatar · tên + "16 thẻ · 2/4 người" · nút Vào */
+.room.gon { min-height: 0; padding: 7px 8px; gap: 9px; }
+.room.gon .av { width: 36px; height: 36px; font-size: 20px; border-radius: 11px; }
+.room.gon .meta { font-size: 11.5px; }
+.nut-vao { flex: none; padding: 7px 14px; border-radius: 13px; font: 900 15px var(--font-display); color: #fff; background: linear-gradient(#5aa2ff, #2f6fe0); box-shadow: 0 3px 0 #1f4fae; }
+.room.dang-choi .cham-do { flex: none; }
+/* nút Xem có màu (chủ dự án: "nút đó có màu chút đi") — cùng sắc đỏ với chấm đang chơi, chỉ chữ */
+.room .nut-xem { padding: 7px 14px; border-radius: 13px; font: 900 15px var(--font-display); color: #fff; background: linear-gradient(#ff7a8e, #e5506a); box-shadow: 0 3px 0 #b3364c; }
+.gom-xem { display: flex; align-items: center; gap: 9px; width: 100%; margin-top: 8px; padding: 10px 12px; border: 0; border-radius: 14px; cursor: pointer;
+  background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg); font: 800 13.5px var(--font-body); text-align: start; }
+.gx-mo { margin-inline-start: auto; color: #e5506a; font-weight: 900; }
+.xem-head .cham-do { flex: none; }
+/* chưa có phòng chờ: khối mời tạo phòng */
+.sanh-trong { display: flex; flex-direction: column; align-items: stretch; text-align: center; gap: 2px; padding: 10px 12px 12px; border-radius: 18px; border: 2px dashed var(--line); }
+/* GỌN (02.12.2026, chủ dự án: "chưa có phòng nào chờ cho bé lại, tốn diện tích quá"): bỏ hình ba lá, nút cỡ thường */
+.sanh-trong b { font: 900 15px var(--font-display); margin-bottom: 8px; }
+.sanh-trong p { margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.35; }
+.sanh-trong .tao-phong { width: 100%; min-height: 46px; font-size: 17px; }
+@media (prefers-reduced-motion: reduce) { .cham-xanh { animation: none; } }
 /* Nhóm ĐANG CHƠI — vào xem (19.11.2026) */
 .xem-head { margin-top: 22px; }
 .room.dang-choi .live { color: #c8102e; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
@@ -1708,18 +1878,9 @@ function openCfgWizard(): void {
 .nut-xem { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 14px; font: 800 15px var(--font-display); }
 @media (prefers-reduced-motion: reduce) { .cham-do { animation: none; } }
 .list-head h3 { flex: 1; margin: 0; font-family: var(--font-display); font-size: var(--text-md); }
-.list-head .chuong {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
-  border-radius: var(--r-full); border: 2px solid var(--line); background: var(--panel-solid);
-  font-family: var(--font-display); font-weight: 700; font-size: var(--text-xs); color: var(--muted);
-  position: relative; cursor: pointer; flex: none; white-space: nowrap;
-}
 /* Chữ nút dài (de, ru) thì TIÊU ĐỀ nhường chỗ, không xuống dòng làm cao hàng */
 .list-head h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Vùng chạm 44px mà không phình nút (luật "Vùng chạm ≠ HÌNH của nút") */
-.list-head .chuong::after { content: ''; position: absolute; inset: -5px -2px; }
-.list-head .chuong.bat { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: var(--accent-soft); }
-.list-head .chuong:disabled { opacity: .6; }
 .list-head .count {
   font-size: var(--text-xs); font-weight: 800; color: var(--accent);
   background: var(--accent-soft); padding: 3px 9px; border-radius: var(--r-full);
@@ -1886,6 +2047,8 @@ function openCfgWizard(): void {
 
 .head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
 .head h2 { flex: 1; margin: 0; font-size: 19px; }
+.nut-cd { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 12px; }
+.mat-xem { vertical-align: -1px; margin-inline-end: 2px; }
 .back { font-size: 22px; line-height: 1; padding: 4px 12px; }
 .code {
   display: inline-flex; align-items: center; gap: 6px;
@@ -2190,12 +2353,85 @@ input:focus { outline: none; border-color: var(--accent); }
   background: color-mix(in srgb, #4bb033 13%, var(--panel-soft));
   border-color: color-mix(in srgb, #4bb033 60%, var(--line));
 }
+/* ===== PHÒNG CHỜ DẠNG Ô GHẾ (02.12.2026, mockup duyệt EsdTH59uAmwMYHubQAMW4i) ===== */
+.lobby-list.ghe { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding-top: 9px; }
+.lobby-list.ghe li {
+  position: relative; flex-direction: column; justify-content: center; gap: 3px; min-height: 104px; padding: 12px 6px 9px;
+  border-radius: 20px; text-align: center; box-shadow: 0 3px 0 var(--line);
+}
+.lobby-list.ghe li.vd-1, .lobby-list.ghe li.vd-2, .lobby-list.ghe li.vd-3, .lobby-list.ghe li.vd-4 { border-inline-start-width: 2px; border-top-width: 5px; }
+.lobby-list.ghe li.vd-1 { border-top-color: #ff8a3d; } .lobby-list.ghe li.vd-2 { border-top-color: #3d9bff; }
+.lobby-list.ghe li.vd-3 { border-top-color: #3fbf6b; } .lobby-list.ghe li.vd-4 { border-top-color: #a66bff; }
+.lobby-list.ghe .avatar { width: 52px; height: 52px; font-size: 30px; border-radius: 16px; flex: none; }
+.lobby-list.ghe .ten-cot { flex: none; width: 100%; align-items: center; }
+.lobby-list.ghe .ten-cot > b, .lobby-list.ghe .ten-cot button { max-width: 100%; }
+.lobby-list.ghe .ten-cot > b { font-family: var(--font-display); font-weight: 900; font-size: 15px; }
+/* chấm sẵn sàng ở GÓC avatar (thay cột riêng) */
+.lobby-list.ghe .cot-san { position: absolute; top: 44px; left: calc(50% + 14px); width: 26px; height: 26px; z-index: 1; }
+/* Avatar hạ xuống cho thoáng vương miện trên đỉnh; ô CỦA MÌNH không tô vàng nữa — mọi ô cùng kiểu cho cân (chủ dự án 02.12.2026:
+   "cho icon avatar xuống thấp xíu… không cần active avatar của mình, cho nó cân đối") */
+.lobby-list.ghe li { padding-top: 18px; }
+.lobby-list.ghe li.toi { background: var(--panel-soft); border-color: var(--line); }
+/* …nhưng VẠCH MÀU ĐỘI vẫn giữ trên ô của mình (chủ dự án 02.12.2026: "cùng đội không cùng màu, nhìn Kiên béo") */
+.lobby-list.ghe li.toi.vd-1 { border-top-color: #ff8a3d; border-inline-start-color: #ff8a3d; }
+.lobby-list.ghe li.toi.vd-2 { border-top-color: #3d9bff; border-inline-start-color: #3d9bff; }
+.lobby-list.ghe li.toi.vd-3 { border-top-color: #3fbf6b; border-inline-start-color: #3fbf6b; }
+.lobby-list.ghe li.toi.vd-4 { border-top-color: #a66bff; border-inline-start-color: #a66bff; }
+/* Màn THẤP (≤ 780px): ô gọn lại để hai hàng ghế vừa khung, không bị cắt (luật không-scroll) */
+@media (max-height: 780px) {
+  .lobby-list.ghe { gap: 7px; }
+  .lobby-list.ghe li { min-height: 88px; padding: 14px 5px 6px; gap: 2px; }
+  .lobby-list.ghe .avatar { width: 42px; height: 42px; font-size: 24px; border-radius: 13px; }
+  .lobby-list.ghe .cot-san { top: 35px; left: calc(50% + 11px); width: 22px; height: 22px; }
+  .lobby-list.ghe .ten-cot > b, .lobby-list.ghe .ten-cot button b { font-size: 13.5px; }
+  .lobby-list.ghe .chip-doi { min-height: 20px; font-size: 11px; }
+  .o-ghe .cong { width: 36px; height: 36px; border-radius: 12px; }
+}
+.lobby-list.ghe .cot-san.trong { display: none; }
+/* vương miện chủ phòng trên đỉnh ô; ô đội góc phải; ✕ mời ra góc trái; ping góc dưới */
+.lobby-list.ghe .cho-moi-ra { position: absolute; top: -11px; left: 50%; translate: -50% 0; width: auto; }
+.lobby-list.ghe .crown { position: absolute; top: -11px; left: 50%; translate: -50% 0; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .25)); }
+.lobby-list.ghe .cho-moi-ra .crown { position: static; translate: none; }
+/* ô Đội DƯỚI tên (đặt ở góc thì đè lên avatar — ô chỉ ~170px ở điện thoại) */
+.lobby-list.ghe .chip-doi { position: static; margin-top: 1px; min-height: 24px; padding: 0 10px; font-size: 11.5px; }
+.lobby-list.ghe .nut-moi-ra { position: absolute; top: 6px; left: 6px; }
+.lobby-list.ghe .ping { position: absolute; bottom: 6px; right: 8px; }
+/* đang sửa tên: ô nhập cả bề ngang, hai nút lưu/huỷ dưới */
+/* Đang sửa tên: avatar một hàng, dưới là [ô nhập | ✓ | ✕] CÙNG MỘT HÀNG (xuống hàng thì hai nút rơi ra ngoài ô); ẩn ô đội */
+.lobby-list.ghe li:has(.sua-ten) { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4px; }
+.lobby-list.ghe li:has(.sua-ten) .avatar { margin: 0 calc(50% - 26px); }
+.lobby-list.ghe li:has(.sua-ten) :is(.chip-doi, .cot-san, .cho-moi-ra, .ping) { display: none; }
+.lobby-list.ghe .sua-ten { flex: 1 1 0; min-width: 0; height: 32px; padding: 0 6px; text-align: center; }
+.lobby-list.ghe li:has(.sua-ten) :is(.nut-luu, .nut-huy) { flex: none; width: 30px; height: 32px; min-height: 0; padding: 0; display: grid; place-items: center; }
+/* GHẾ TRỐNG: ô viền đứt, nút to giữa ô */
+.lobby-list.ghe li.ghe-trong { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; box-shadow: none; background: transparent; border-width: 2.5px; }
+.o-ghe { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; color: var(--muted); font: 800 12.5px var(--font-body); cursor: pointer; padding: 4px; max-width: 100%; }
+.o-ghe .cong { width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center; background: var(--panel-soft); box-shadow: 0 3px 0 var(--line); color: var(--fg); }
+.o-ghe.moi-online .cong { background: linear-gradient(#8fd35f, #5fae3a); box-shadow: 0 3px 0 #3f8a24; color: #fff; }
+.o-ghe.may .cong { color: #8a5cf6; }
+.o-ghe .chu { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.o-ghe .so { font-size: 11px; min-width: 18px; padding: 0 6px; border-radius: 999px; background: #3fbf4a; color: #fff; }
+.lobby-list.ghe li.ghe-trong .them-may { min-height: 28px; font-size: 12px; }
+.lobby-list.ghe li.ca-hang { grid-column: 1 / -1; min-height: 0; padding: 8px; display: flex; }
+.lobby-list.ghe li.ca-hang .moi-online { width: 100%; justify-content: center; }
+.lobby-list.ghe .cho-chu.dang-thach { flex-direction: column; text-align: center; }
+/* chip nhiệm vụ ở hàng "Người chơi n/4" */
+.nv-chip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 3px 9px; border-radius: 99px; font: 800 11.5px var(--font-body);
+  color: #b4470b; background: rgba(232, 89, 12, .12); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nv-chip svg { flex: none; }
+.nv-chip.chua { color: var(--muted); background: color-mix(in srgb, var(--fg) 7%, transparent); }
+:root[data-theme='dark'] .nv-chip { color: #ffb27a; background: rgba(232, 89, 12, .2); }
+:root[data-theme='dark'] .nv-chip.chua { color: var(--muted); background: color-mix(in srgb, var(--fg) 8%, transparent); }
 .nut-bat-dau { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
 .nut-bat-dau.cho-nguoi { --nhan-nen: #dde5f2; --nhan-chu: #2d3c66; box-shadow: none; }
 :root[data-skin='keo'] .nut-bat-dau.cho-nguoi {
   --b1: #f4f7fc; --b2: #dde5f2; --b3: #a9b6d2; --b4: #f4f7fc; --bc: #2d3c66; --th-chu: none;
 }
-.nut-bat-dau.sang { outline: 5px solid rgba(120, 211, 90, .35); outline-offset: 3px; }
+/* VÒNG SÁNG "đủ người — bấm đi" (02.12.2026, chủ dự án: "nút vẫn lệch"): `outline` chỉ bám KHUNG nút, còn GỜ 6px của nút thạch
+   (skin Kẹo: box-shadow `0 var(--th-d) 0`) nằm ngoài khung → đáy hở ít hơn ba cạnh kia. Vẽ vòng bằng box-shadow của chính nút:
+   dời xuống nửa gờ (3px) + nới 8px → ôm cả gờ, bốn cạnh đều. Không skin (không gờ) thì vẫn outline. */
+:root[data-skin='keo'] .nut-bat-dau.sang { --th-ngoai: 0 3px 0 8px rgba(120, 211, 90, .35), 0 10px 16px rgba(10, 20, 60, .22); }
+:root:not([data-skin='keo']) .nut-bat-dau.sang { outline: 5px solid rgba(120, 211, 90, .35); outline-offset: 3px; }
 .nut-san { --nhan-nen: linear-gradient(#ffd45c, #f5a823); --nhan-chu: #3b2a00; }
 .nut-san.nhay { animation: nut-nhay 1s ease-in-out 4; }
 @keyframes nut-nhay { 50% { outline: 6px solid rgba(245, 168, 35, .45); outline-offset: 4px; transform: scale(1.03); } }

@@ -22,6 +22,7 @@ import { chonPod } from './chon-pod.js';
 import { moQuanTri, type QuanTri } from './quantri.js';
 import { doSucKhoe } from './suc-khoe-may.js';
 import { moBaoLoi, type BaoLoi } from './baoloi.js';
+import { moHopQua, type HopQua } from './qua.js';
 import {
   MmRequestResponsePair, MmResponse, MmSocket, makePairFactory, taoBoiCanh, type RoomBox
 } from './cf-shim.js';
@@ -102,6 +103,8 @@ const THI_DAU_BAT = process.env.THI_DAU === '1';
 const AVATAR_SANH = ['🦊', '🐼', '🐯', '🐸', '🐵', '🐨', '🦁', '🐷', '🐧', '🐙'] as const;
 const sanh = moSanh({
   avatars: AVATAR_SANH,
+  // Xem ván người khác (xem-van.ts, 02.12.2026) — tốn quá thì đặt XEM_VAN=0 rồi khởi động lại: app tự ẩn tính năng
+  xemVan: process.env.XEM_VAN !== '0',
   // Danh sách phòng đẩy qua sảnh (29.11.2026) — sổ phòng CẢ CỤM, cùng nguồn với `/api/rooms/public?v=2`. Đọc lúc gọi (soPhong dựng sau)
   dsPhong: () => soPhong.liet(),
   // taiKhoan mở SAU (await) — đọc lúc gọi, không lúc dựng
@@ -144,7 +147,7 @@ function xemPhongTaiCho(ma: string): XemPhong | null {
     return {
       status: r.status ?? '', hostToken: chu.token,
       host: { ten: chu.name, mat: chu.avatar ?? '🙂', ...(chu.anh ? { anh: chu.anh } : {}), ...(chu.mau ? { mau: chu.mau } : {}) },
-      nguoi: r.players?.length ?? 0, toiDa: ROOM_LIMITS.maxPlayers, soThe: cap ? cap.pairs * 2 : 0
+      nguoi: r.players?.length ?? 0, may: r.players?.filter((p) => p.may).length ?? 0, toiDa: ROOM_LIMITS.maxPlayers, soThe: cap ? cap.pairs * 2 : 0
     };
 }
 
@@ -674,8 +677,9 @@ const server = createServer((req: IncomingMessage, res: ServerResponse) => {
     // Phòng ĐANG CHƠI chỉ cho client khai `?v=2` (client cũ vẽ nó như phòng còn chỗ) — PublicRoom.dangChoi
     const v2 = url.searchParams.get('v') === '2';
     // `online` = số app đang nối sảnh (23.11.2026: ô Chơi online + màn Online hiện "N người đang online").
+    // Từ 01.12.2026 đếm NGƯỜI (sanh.soNguoi — một danh tính một người, bỏ kết nối cũ chờ đóng), không đếm socket: "lỗi 2 Kiên".
     // Nhiều pod: pod giữ sảnh ghi số vào Redis mỗi nhịp, pod khác đọc từ đó.
-    void Promise.all([soPhong.liet(), cum && !sanhCuaToi ? cum.docOnline() : Promise.resolve(sanh.soKetNoi())])
+    void Promise.all([soPhong.liet(), cum && !sanhCuaToi ? cum.docOnline() : Promise.resolve(sanh.soNguoi())])
       .then(([rooms, online]) => json(res, { rooms: rooms.filter((r) => v2 || !r.dangChoi), online }))
       .catch(() => json(res, { error: 'Lỗi server' }, 500));
     return;
@@ -740,6 +744,7 @@ function xuLyHttpTiep(req: IncomingMessage, res: ServerResponse, url: URL): void
   if (tkThiDau?.xuLy(req, res, url, json)) return;
   if (quanTri?.xuLy(req, res, url, json)) return;
   if (baoLoi?.xuLy(req, res, url, json)) return;
+  if (hopQua?.xuLy(req, res, url, json)) return;
   if (tkTen?.xuLy(req, res, url, json)) return;
 
   if (url.pathname === '/api/ping' && req.method === 'GET') {
@@ -827,6 +832,8 @@ let tkThiDau: TkThiDau | null = null;
 let quanTri: QuanTri | null = null;
 /** Báo lỗi / góp ý trong app (baoloi.ts) — cần MySQL. */
 let baoLoi: BaoLoi | null = null;
+/** Hộp quà (qua.ts) — cần MySQL. */
+let hopQua: HopQua | null = null;
 /** Tra mã người chơi GA → tên (tk-ten.ts). */
 let tkTen: ReturnType<typeof moTkTen> | null = null;
 
@@ -955,7 +962,7 @@ if (cum) {
       else boPhong(ma);
     },
     () => {
-      if (sanhCuaToi) void cum?.ghiOnline(sanh.soKetNoi()).catch(() => undefined);
+      if (sanhCuaToi) void cum?.ghiOnline(sanh.soNguoi()).catch(() => undefined);
       // Sức khoẻ máy + pod cho bảng máy chủ (admin / API quản trị)
       void doSucKhoe().then((sk) => cum?.ghiSucKhoe(sk)).catch(() => undefined);
     }
@@ -966,10 +973,11 @@ if (cum) {
   await khoiPhuc();
 }
 batBao = true;
+hopQua = await moHopQua(kho?.pool ?? null, (k, t) => taiKhoan?.aiTu(k, t) ?? null).catch((e) => { console.error('[qua] không mở được:', (e as Error).message); return null; });
 baoLoi = await moBaoLoi(kho?.pool ?? null).catch((e) => { console.error('[baoloi] không mở được:', (e as Error).message); return null; });
 quanTri = process.env.QUANTRI_KEY ? moQuanTri({
-  pool: kho?.pool ?? null, cum: () => cum, khoa: process.env.QUANTRI_KEY, baoLoi: () => baoLoi,
-  podNay: () => ({ pod: cum?.pod ?? 'mot-pod', phong: phongs.size, sanhKetNoi: sanh.soKetNoi() }),
+  pool: kho?.pool ?? null, cum: () => cum, khoa: process.env.QUANTRI_KEY, baoLoi: () => baoLoi, hopQua: () => hopQua,
+  podNay: () => ({ pod: cum?.pod ?? 'mot-pod', phong: phongs.size, sanhKetNoi: sanh.soNguoi() }),
   nguoiOnline: () => sanh.dsQuanTri()
 }) : null;
 console.log(quanTri ? '  API quản trị: BẬT (/api/quantri/*)' : '  API quản trị: TẮT (cần QUANTRI_KEY)');

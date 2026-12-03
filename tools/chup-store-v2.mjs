@@ -160,7 +160,9 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
   await trangChu(); await bam(L.nhanh); await cho(700);
   await bam(L.thuong); await cho(400);
   await batDongHo20();
-  await bam(L.batDau); await cho(3200);
+  await bam(L.batDau); await cho(1200);
+  // Tấm "Trước khi vào màn" (1.11.40+) chắn bàn — bấm Bắt đầu của tấm (theo class, chữ khác nhau từng ngôn ngữ)
+  await js(`document.querySelector('.tv-nut .chinh')?.click(); true`); await cho(3200);
   const cap = await cacCap(js);
   for (const [a, b] of cap.slice(0, 6)) { await bamThe(js, a); await cho(450); await bamThe(js, b); await cho(700); }
   await cho(2600);   // viên "Chuỗi N" tắt hẳn — không che đồng hồ / điểm trên HUD

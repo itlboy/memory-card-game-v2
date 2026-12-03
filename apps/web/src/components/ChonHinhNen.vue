@@ -6,12 +6,22 @@ import { vChamNgoai } from '@/lib/cham-ngoai';
  * NGƯỜI CHƯA CÓ PREMIUM bấm hình khoá (đeo vương miện) → đóng bảng này, mở bảng Premium với đúng hình đó ở đầu bảng
  * (chủ dự án: "người dùng free bấm vào sẽ yêu cầu nâng cấp"). Có Premium thì áp ngay, bảng vẫn mở để đổi tiếp.
  */
-import { Check, Crown, Shuffle, X } from 'lucide-vue-next';
-import { onMounted, ref } from 'vue';
+import { Check, CheckCheck, Crown, X } from 'lucide-vue-next';
+import { computed, onMounted, ref } from 'vue';
 import { moChucNang } from '@/lib/phan-tich';
 import { t, td } from '@/lib/i18n';
 import { daMuaPremium, moPremium } from '@/lib/premium';
-import { CANH, canh, canhNgauNhien, datCanh, datCanhNgauNhien, type Canh } from '@/lib/canh';
+import { CANH_TAT_CA, batCanh, canhChon, canhNuocMinh, daChonHet, datCanhNgauNhien, type Canh } from '@/lib/canh';
+/* BỐ CỤC GỌN (03.12.2026, chủ dự án: "trang settings theme đẹp hơn ko bị thừa"): Mặc định (miễn phí) thành MỘT DÒNG trên cùng,
+   các hình Premium nằm dưới tiêu đề "Premium" thành lưới 3 cột đủ hàng (9 hình) — bỏ vương miện lặp trên từng ô và dòng ghi
+   chú cuối bảng (tiêu đề nhóm đã nói rõ). Cảnh của NƯỚC MÌNH (`canhNuocMinh`) đứng đầu lưới. */
+const nha = canhNuocMinh();
+const dsCanh = computed<readonly Canh[]>(() => {
+  const ds: Canh[] = CANH_TAT_CA.filter((c) => c !== 'goc');
+  return nha && ds.includes(nha) ? [nha, ...ds.filter((c) => c !== nha)] : ds;
+});
+
+const tenCanh = (c: Canh): [string, string] => { const [a, ...b] = td(`pm.nen.${c}`).split(' · '); return [a ?? '', b.join(' · ')]; };
 
 const emit = defineEmits<{ close: [] }>();
 const khoa = (c: Canh): boolean => c !== 'goc' && !daMuaPremium.value;
@@ -20,12 +30,13 @@ onMounted(() => { nutDong.value?.focus(); moChucNang('hinh_nen_mo'); });
 
 function chon(c: Canh): void {
   if (khoa(c)) { moChucNang('premium_nen_khoa', { canh: c }); emit('close'); moPremium('nen', c); return; }
-  if (canh.value !== c) datCanh(c);
+  batCanh(c);   // CHỌN NHIỀU (02.12.2026): bấm = tích / bỏ tích; từ 2 hình là tự đổi ngẫu nhiên trong các hình đã tích
 }
-/** Mục "Ngẫu nhiên": chưa có Premium thì cũng mời nâng cấp (chỉ một hình thì không có gì để đổi). Bấm lại là tắt. */
-function chonNgauNhien(): void {
+/** "Chọn tất cả" (thay mục "Ngẫu nhiên" cũ): tích hết; đang tích hết thì bấm lại = chỉ giữ hình đang hiện.
+ *  Chưa có Premium thì mời nâng cấp. */
+function chonTatCa(): void {
   if (!daMuaPremium.value) { moChucNang('premium_nen_khoa', { canh: 'ngau-nhien' }); emit('close'); moPremium('nen'); return; }
-  datCanhNgauNhien(!canhNgauNhien.value);
+  datCanhNgauNhien(!daChonHet());
 }
 </script>
 
@@ -37,24 +48,30 @@ function chonNgauNhien(): void {
         <button ref="nutDong" class="btn" :aria-label="t('dhd.dong')" type="button" @click="emit('close')"><X :size="20" /></button>
       </header>
       <div class="hn-lon">
-        <button v-for="c in CANH" :key="c" data-phang class="o lon" type="button" :aria-pressed="canh === c" @click="chon(c)">
-          <span class="anh" :class="c" aria-hidden="true"><i class="l1" /><i class="l2" /><i class="l3" /></span>
-          <span class="ten"><b>{{ td(`pm.nen.${c}`) }}</b></span>
-          <!-- Vương miện ở MỌI hình Premium, kể cả khi đã có Premium (chủ dự án 26.11.2026: "ngay cả người dùng premium — để
-               họ hiểu quyền lợi của mình"); dấu ✓ đang chọn sang góc TRÁI để hai dấu không đè nhau. -->
-          <span v-if="c !== 'goc'" class="vm" :aria-label="t('tp.premium')"><Crown :size="13" :stroke-width="2.8" aria-hidden="true" /></span>
-          <span v-if="canh === c && !canhNgauNhien" class="dang" aria-hidden="true"><Check :size="14" :stroke-width="3.4" /></span>
+        <button data-phang class="o goc-hang" type="button" :aria-pressed="canhChon.includes('goc')" @click="chon('goc')">
+          <span class="anh goc" aria-hidden="true"><i class="l1" /><i class="l2" /><i class="l3" /></span>
+          <span class="ten"><b>{{ tenCanh('goc')[0] }}</b><small>{{ t('tp.mienPhi') }}</small></span>
+          <span v-if="canhChon.includes('goc')" class="dang tinh" aria-hidden="true"><Check :size="14" :stroke-width="3.4" /></span>
         </button>
+        <!-- NHÓM PREMIUM: tiêu đề + nút "Chọn tất cả" gọn (02.12.2026 thay mục "Ngẫu nhiên"): tích hết; từ 2 hình là tự đổi ~30 phút
+             một lần trong các hình đã tích (lib/canh.ts `canhChon`). -->
+        <div class="nhom">
+          <span class="nhom-ten"><Crown :size="15" :stroke-width="2.8" aria-hidden="true" />{{ t('tp.premium') }}</span>
+          <button class="nn thach" :class="{ chon: daChonHet() }" type="button" :aria-pressed="daChonHet()" @click="chonTatCa">
+            <CheckCheck :size="16" :stroke-width="2.6" aria-hidden="true" />{{ t('hn.tatCa') }}
+          </button>
+        </div>
+        <p class="nhom-chu">{{ t('hn.tatCaNen') }}</p>
+        <div class="luoi">
+          <button v-for="c in dsCanh" :key="c" data-phang class="o lon" type="button" :aria-pressed="canhChon.includes(c)" @click="chon(c)">
+            <span class="anh" :class="c" aria-hidden="true"><i class="l1" /><i class="l2" /><i class="l3" /></span>
+            <!-- Tên KHÔNG cắt "…" (02.12.2026): cảnh quốc gia "Nước · Danh thắng" tách hai dòng; ô nào cũng chừa đủ 2 dòng cho thẳng hàng. -->
+            <span class="ten"><b>{{ tenCanh(c)[0] }}</b><small>{{ tenCanh(c)[1] || '\u00a0' }}</small></span>
+            <span class="vm" :aria-label="t('tp.premium')"><Crown :size="12" :stroke-width="2.8" aria-hidden="true" /></span>
+            <span v-if="canhChon.includes(c)" class="dang" aria-hidden="true"><Check :size="13" :stroke-width="3.4" /></span>
+          </button>
+        </div>
       </div>
-      <!-- NGẪU NHIÊN (26.11.2026): bật thì hình nền tự đổi mỗi lần mở app / về trang chủ sau một ván (lib/canh.ts).
-           Đang bật: dấu ✓ nằm ở dòng này, ô hình đang hiện chỉ còn viền vàng. -->
-      <button class="nn thach" :class="{ chon: canhNgauNhien }" type="button" :aria-pressed="canhNgauNhien" @click="chonNgauNhien">
-        <span class="nn-ic" aria-hidden="true"><Shuffle :size="20" :stroke-width="2.4" /></span>
-        <span class="nn-chu"><b>{{ t('cn.ngauNhien') }}</b><small>{{ t('cn.ngauNhienNen') }}</small></span>
-        <span class="vm tinh" aria-hidden="true"><Crown :size="13" :stroke-width="2.8" /></span>
-        <span v-if="canhNgauNhien" class="dang tinh" aria-hidden="true"><Check :size="14" :stroke-width="3.4" /></span>
-      </button>
-      <p class="hn-chu"><Crown :size="14" :stroke-width="2.8" aria-hidden="true" />{{ t('hn.canPremium') }}</p>
     </div>
   </div>
 </template>
@@ -67,26 +84,38 @@ function chonNgauNhien(): void {
 }
 .hn {
   --vang: #f0b429; --ke: #e3e7f5;
-  width: min(410px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  width: min(410px, 100%); max-height: 100%; overflow: hidden; display: flex; flex-direction: column; gap: 12px;
   padding: 16px; background: var(--panel-solid, #fff); border-radius: 28px;
 }
 :global([data-theme='dark'] .hn) { --ke: #343c80; }
 .hn > * { flex-shrink: 0; }
 .hn header { display: flex; align-items: center; justify-content: space-between; }
 .hn h2 { margin: 0; font-size: var(--text-xl); }
-.hn-lon { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+/* CHỈ LƯỚI ẢNH CUỘN (chủ dự án 02.12.2026: "settings theme bị scroll" — cả bảng cuộn làm tiêu đề + nút đóng trôi mất):
+   tiêu đề, dòng Ngẫu nhiên, ghi chú đứng yên. Đệm 3px để viền vàng ô đang chọn không bị cắt. */
+.hn-lon { display: flex; flex-direction: column; gap: 8px; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -3px; padding: 3px 3px 4px; }
+.luoi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.o.goc-hang { flex-direction: row; align-items: center; gap: 12px; padding: 5px 12px 5px 5px; text-align: start; }
+.o.goc-hang .anh { width: 52px; flex: none; aspect-ratio: 1; }
+.o.goc-hang .ten { flex: 1; }
+.o.goc-hang .ten b { font-size: 15px; }
+.nhom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.nhom-ten { display: inline-flex; align-items: center; gap: 6px; font: 900 16px/1.2 var(--font-display); }
+.nhom-ten svg { color: #d99a00; }
+.nhom-chu { margin: -4px 0 2px; color: var(--muted); font: 600 12px/1.35 var(--font-body); }
 .o { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 5px 5px 8px; border: 2px solid var(--ke); border-radius: 18px; background: none; color: inherit; cursor: pointer; text-align: center; }
 .o[aria-pressed='true'] { border-color: var(--vang); box-shadow: 0 3px 0 color-mix(in srgb, var(--vang) 55%, transparent); }
 .anh { position: relative; display: block; overflow: hidden; border-radius: 13px; aspect-ratio: 5 / 4; background: linear-gradient(#0a1238, #1c2a70); }
-.o.lon .anh { aspect-ratio: 3 / 5; }
+.o.lon .anh { aspect-ratio: 1; }
 .anh i { position: absolute; }
 .ten { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding-inline: 2px; }
-.ten b { font: 800 13px/1.2 var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ten b { font: 800 13px/1.2 var(--font-body); overflow-wrap: anywhere; text-wrap: balance; }
 .o.lon .ten b { font-size: 13.5px; }
 .ten small { font: 600 11.5px/1.3 var(--font-body); color: var(--muted); text-wrap: balance; }
-.vm, .dang { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; }
+.o.lon .ten { min-height: calc(13.5px * 1.2 + 11.5px * 1.3 * 2 + 1px); }
+.vm, .dang { position: absolute; top: 9px; right: 9px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; }
 .vm { background: linear-gradient(180deg, #ffe08a, #f5b324); color: #5b3d00; box-shadow: 0 2px 0 #c98f12; }
-.dang { right: auto; left: 10px; background: #1f9d6b; color: #fff; }
+.dang { right: auto; left: 9px; background: #1f9d6b; color: #fff; }
 /* MẶC ĐỊNH thu nhỏ: trời xanh, mặt trời, đồi, ba lá xoè */
 .anh.goc .l1 { left: 22%; top: 46%; width: 26%; aspect-ratio: 3 / 4; border-radius: 16%; border: 2px solid #fff; background: #2b4c9b; rotate: -14deg; }
 .anh.goc .l2 { left: 52%; top: 45%; width: 26%; aspect-ratio: 3 / 4; border-radius: 16%; border: 2px solid #fff; background: #2b4c9b; rotate: 12deg; }
@@ -102,13 +131,8 @@ function chonNgauNhien(): void {
 .anh.anh-dao .l1 { left: 10%; bottom: 0; width: 80%; aspect-ratio: 2 / 1; background: linear-gradient(#d98ab6, rgba(246, 195, 216, 0)); clip-path: polygon(0 100%, 30% 40%, 43% 15%, 50% 11%, 57% 15%, 70% 40%, 100% 100%); }
 .anh.anh-dao .l2 { left: 14%; top: 22%; width: 22%; aspect-ratio: 3 / 4; border-radius: 16%; border: 2px solid #fff; background: linear-gradient(155deg, #ff9dc0, #e2558c); rotate: -22deg; }
 .anh.anh-dao .l3 { left: 56%; top: 46%; width: 16%; aspect-ratio: 3 / 4; border-radius: 16%; border: 2px solid #fff; background: linear-gradient(155deg, #ff9dc0, #e2558c); rotate: 26deg; opacity: .85; }
-.nn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 7px 12px 7px 8px; border-radius: 16px; color: inherit; cursor: pointer; text-align: start; }
+.nn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 999px; color: inherit; cursor: pointer; font: 800 13.5px/1 var(--font-body); white-space: nowrap; }
 .nn.chon { outline: 2.5px solid var(--vang); outline-offset: 1px; }
-.nn-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #7a5af0; color: #fff; }
-.nn-chu { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.nn-chu b { font: 800 15px/1.25 var(--font-body); }
-.nn-chu small { font: 600 12px/1.3 var(--font-body); color: var(--muted); }
+.nn svg { color: #7a5af0; }
 .vm.tinh, .dang.tinh { position: static; flex: none; }
-.hn-chu { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; color: var(--muted); font: 700 12.5px/1.35 var(--font-body); text-align: center; }
-.hn-chu svg { flex: none; color: #d99a00; }
 </style>

@@ -8,7 +8,8 @@ import type { Pool } from 'mysql2/promise';
  *   POST /api/baoloi   { loai, noi, vanDe[], noiDung?, email?, anh?, may{…}, cid? }  → { ok: true, id }
  *
  * Người chơi chạm chọn là chính (loại, ở đâu, chuyện gì xảy ra) — chữ, ảnh, email KHÔNG bắt buộc. App gửi kèm thông tin
- * máy / màn hình / bản app / chẩn đoán (`may`, xem apps/web/src/lib/bao-loi.ts), KHÔNG gửi tên người chơi.
+ * máy / màn hình / bản app / chẩn đoán (`may`, xem apps/web/src/lib/bao-loi.ts). Từ 02.12.2026 kèm AI GỬI trong `may`: `maNguoi`
+ * (`u<id>` / `k<16 hex>` — dùng cho hộp quà qua.ts), `taiKhoan`, `tenNguoi` (tên công khai trên bảng xếp hạng).
  * Đọc: API quản trị `/api/quantri/baoloi*` (quantri.ts) → trang admin tab Kỹ thuật, MCP `bao_loi`.
  *
  * CHỐNG SPAM: mỗi máy (cid) và mỗi IP tối đa `TOI_DA_GIO` thư / giờ (đếm trong RAM của pod; nhiều pod thì trần nhân theo

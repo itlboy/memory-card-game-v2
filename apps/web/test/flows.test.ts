@@ -38,6 +38,9 @@ async function flush(times = 4): Promise<void> {
   // Màn tách file (App.vue `defineAsyncComponent`, 29.11.2026): chờ file nạp xong rồi cho Vue vẽ
   await vi.dynamicImportSettled();
   for (let i = 0; i < 2; i++) { await nextTick(); await Promise.resolve(); }
+  // Tấm "Trước khi vào màn" (02.12.2026, components/TruocVan.vue): bấm Bắt đầu như người chơi thật
+  const tv = wrapper?.find('.tv-nut .chinh');
+  if (tv?.exists()) { await tv.trigger('click'); for (let i = 0; i < times; i++) { await nextTick(); await Promise.resolve(); } }
 }
 
 let wrapper: VueWrapper;
@@ -736,7 +739,7 @@ describe('F5 giữ bước wizard (?w= trên URL)', () => {
     expect(location.search).toBe('?online=1');
     wrapper.unmount();
     await mountApp();
-    expect(wrapper.text()).toContain('Phòng đang chờ');   // đứng ở màn online
+    expect(wrapper.text()).toContain('Nhập mã 6 số');   // đứng ở màn online
   });
 });
 

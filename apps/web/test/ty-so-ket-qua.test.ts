@@ -45,6 +45,11 @@ describe('tỷ số loạt ở màn kết quả', () => {
     expect(cot[0]!.find('.dm').text()).toBe('320 điểm');
   });
 
+  it('số cũ cuộn lên KHÔNG BAO GIỜ âm (01.12.2026: "tỷ số bot thắng từ -1 rồi tăng lên 0") — tra tỷ số hụt vẫn cuộn từ 0', () => {
+    const w = dung({ seriesWins: {} });
+    expect(w.findAll('.loat .cot')[0]!.find('b.cuon').attributes('data-cu')).toBe('0');
+  });
+
   it('ván hoà: không số nào cuộn', () => {
     const w = dung({ summary: van([kien, { ...an, score: 320, pairs: 8, bestStreak: 3 }]), seriesWins: { Kiên: 1 } });
     expect(w.find('b.cuon').exists()).toBe(false);
