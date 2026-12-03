@@ -51,8 +51,10 @@
 :root[data-may] .step-body.home > .quat { grid-column: 1; grid-row: 1; align-self: stretch; }
 :root[data-may] .step-body.home > .cd-khung { grid-column: 1; grid-row: 2; width: 100%; max-width: 720px; justify-self: center; }
 :root[data-may] .step-body.home > .ba-o { grid-column: 1; grid-row: 3; width: 100%; max-width: 720px; justify-self: center; }
-:root[data-may] .step-body.home > .o-tt { grid-row: 1; }
-:root[data-may] .step-body.home > .loi-tat { grid-row: 2; flex-wrap: wrap; }
+/* Ô Thử thách + lối tắt ở ĐÁY cột phải, ngang cụm nút — góc trên phải để trống cho mặt trời / mặt trăng / hành tinh của hình nền
+   (chủ dự án 03.12.2026: "nhiều hình nền bị mất" — ô Thử thách ở đầu cột che kín thiên thể). */
+:root[data-may] .step-body.home > .o-tt { grid-row: 2 / 4; align-self: end; }
+:root[data-may] .step-body.home > .loi-tat { grid-row: 1; align-self: end; flex-wrap: wrap; }
 
 /* ---------- màn chơi (một mình / đấu máy): cánh trái + bàn ---------- */
 :root[data-may] main:has(> .game:not(.khung-online)) { padding: 12px 20px 20px; }
