@@ -3,7 +3,8 @@ import { maPhongDangDo } from '@/lib/phien-online';
 import { boEmojiVeMacDinh } from '@/lib/emoji';
 import { skinVeMacDinh } from '@/lib/skin';
 import { datPingSo } from '@/lib/ping-so';
-import { MemoryGame, presetConfig, configFromOptions, isDraw, CAMPAIGN_LEVELS, LEVEL_KEYS } from '@mm/engine';
+import { MemoryGame, presetConfig, configFromOptions, isDraw, CAMPAIGN_LEVELS, LEVEL_KEYS, MAN_THAN_THOAI } from '@mm/engine';
+import ThanThoaiDialog from './components/ThanThoaiDialog.vue';
 import { datKetQuaPhat, phatVan } from './lib/xem-van';
 import { bacSoDu, baoTaiXong, batPhanTich, doiCaiDat, moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
 import { BOARD_SIZES, BOT_SPECS, OPTION_KEYS, Rng, campaignSpec, laManChot, xoayNguoiDau } from '@mm/engine';
@@ -420,6 +421,8 @@ const soVanLoat = ref(0);
 const freshAchievements = ref<string[]>([]);
 /** Ăn mừng 5 giây trước rồi mới hiện popup kết quả. */
 const showResult = ref(false);
+/** Popup mở khoá chặng 6 Thần thoại — lần đầu thắng màn 75 (03.12.2026). */
+const showThanThoai = ref(false);
 let resultTimer: ReturnType<typeof setTimeout> | undefined;
 
 const session = useGameSession();
@@ -1556,6 +1559,14 @@ onUnmounted(() => window.removeEventListener('pagehide', khiRoiTrang));
 /** Nút người chơi bấm ở bảng kết quả. */
 const chonKetQua = (h: string): void => { suKien('ket_qua_chon', { hanh_dong: h, che_do: kieuVan() }); };
 
+/** Popup Thần thoại → "Vào chặng 6": về bản đồ Chiến dịch (LevelMap tự cuộn tới màn kế = 76). */
+function vaoThanThoai(): void {
+  showThanThoai.value = false;
+  suKien('mo_khoa_than_thoai', { chon: 'vao' });
+  backToMenu();
+  void nextTick(() => menuRef.value?.di('chienDich'));
+}
+
 function nextLevel(): void {
   if (levelId.value && levelId.value < tranCap()) startLevel(levelId.value + 1);
   else backToMenu();
@@ -1621,6 +1632,9 @@ watch(session.summary, (s) => {
     const id = levelId.value ?? level.value;
     // Cấp và kỷ lục ghi RIÊNG: saveLevel mở cấp sau (chế độ không xếp sao thì
     // 1 sao = đã qua), saveResult giữ kỷ lục và cộng điểm vào tổng.
+    // Lần ĐẦU thắng màn 75 (chặng 6 chưa mở): popup mở khoá Thần thoại — xét TRƯỚC saveLevel (nó mở màn 76)
+    showThanThoai.value = s.status === 'won' && game.config.mode === 'campaign' && id === MAN_THAN_THOAI - 1
+      && store.unlockedLevel() <= id;
     if (s.status === 'won') store.saveLevel(game.config.mode, id, Math.max(1, s.stars), s.score, !!s.hoanHao);
     isRecord.value = s.status === 'won'
       && store.saveResult(game.config.mode, id, {
@@ -2022,6 +2036,11 @@ const hasNext = computed(() => {
     @next="chonKetQua('man_tiep'); nextLevel()"
     @menu="chonKetQua('ve_menu'); backToMenu()"
     @doi-ban="chonKetQua('doi_ban'); doiBan()"
+  />
+  <ThanThoaiDialog
+    v-if="showThanThoai && showResult && session.summary.value"
+    @vao="vaoThanThoai"
+    @dong="showThanThoai = false; suKien('mo_khoa_than_thoai', { chon: 'de_sau' })"
   />
 </template>
 

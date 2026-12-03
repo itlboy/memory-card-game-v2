@@ -7,7 +7,7 @@
 export const TEN_SU_KIEN: Record<string, string> = {
   mo_app: 'Mở app', ve_nen: 'Ẩn app', tro_lai: 'Quay lại app', bam_nut: 'Bấm nút', tai_xong: 'Tải xong',
   buoc_menu: 'Bước menu', doi_cai_dat: 'Đổi cài đặt', loi_js: 'Lỗi JS', ls_qua_nhieu: 'Lỗi: ghi lịch sử quá nhiều',
-  van_bat_dau: 'Bắt đầu ván', van_ket_thuc: 'Kết thúc ván', van_bo_do: 'Bỏ ván giữa chừng', ket_qua_chon: 'Chọn ở màn kết quả',
+  van_bat_dau: 'Bắt đầu ván', van_ket_thuc: 'Kết thúc ván', van_bo_do: 'Bỏ ván giữa chừng', mo_khoa_than_thoai: 'Mở khoá Thần thoại', ket_qua_chon: 'Chọn ở màn kết quả',
   mua_the_bat_dau: 'Mưa Thẻ: bắt đầu', mua_the_ket_thuc: 'Mưa Thẻ: kết thúc', mua_the_bo_do: 'Mưa Thẻ: bỏ giữa chừng',
   thu_thach_ngay: 'Thử thách: chơi cửa', thu_thach_cho: 'Thử thách: chờ / bỏ chờ', thu_thach_nhan: 'Thử thách: nhận thưởng', nv_online_van: 'Nhiệm vụ online: xong ván', nv_online_nhan: 'Nhiệm vụ online: nhận thưởng',
   thu_thach_chuoi: 'Thử thách: mốc chuỗi ngày', tieu_xu: 'Tiêu xu', xu_cap_nhat: 'Nhận xu cập nhật',

@@ -871,6 +871,15 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
   `HUYEN_THOAI` nối sau `LUAT_THEO_CO` (`MAN_GOC` = 60), chỉ bàn 42–88, 2–4 luật/màn; DO_MAN 61–75 SINH bằng `DO_CD=1`
   (nhánh `ht`: giờ p60, có tim p70). Vương miện = `laManChot` (màn cuối mỗi cỡ bàn: 63/67/71/75), KHÔNG theo `luat === 'trum'`.
   Danh hiệu campaign-65/70/75 tự sinh + `huyen-thoai` (3★ cả 15). Store vẫn ghi 60 màn tới lần nộp mô tả sau.
+- **CHẶNG 6 · THẦN THOẠI (03.12.2026, duyệt: https://claude.ai/artifact/41sXkLSkK9AKGFio5bKdoW)**: màn 76–90 = `THAN_THOAI`
+  (`MAN_THAN_THOAI` = 76), chỉ bàn 72/88, 3–5 luật/màn, màn 90 đủ 5. TIM TRÊN BÀN LỚN lần đầu — engine chỉ trừ tim khi lật sai
+  lá ĐÃ THẤY (`avoidable`), nên đoán mò đầu ván không mất tim; số tim = quên p55 + 1 của người khá (≥ mốc 2★, test canh).
+  DO_MAN 76–90 SINH bằng `DO_CD=1 TU_MAN=76` (nhánh `tt`: giờ p25, có tim p30; màn 90 giờ p20 tim p50 — cùng luật màn 89 nên
+  phải chặt hơn). BẪY: phân vị KHÔNG phải tỉ lệ qua — đồng hồ cộng giờ mỗi cặp, p45/p55 đo ra khá qua 50–69%; luôn chạy test
+  "kiểm bảng" (đo 03.12: khá qua 25–53%, màn 90 = 25%). Vương miện 80/85/90 (`laManChot` nhánh ≥76: mỗi màn thứ 5). Lần đầu
+  thắng màn 75 → `ThanThoaiDialog` trên bảng kết quả (xét TRƯỚC `saveLevel`), "Vào chặng 6" → bản đồ (`menuRef.di('chienDich')`);
+  GA/OpenPanel `mo_khoa_than_thoai` {chon: vao|de_sau}. Danh hiệu `than-thoai` (3★ cả 15) + campaign-80/85/90; `huyen-thoai`
+  nay chỉ đếm 61–75. Trang web + llms.txt ghi 90 màn; store vẫn 75 tới lần nộp mô tả sau.
 - **CHIẾN DỊCH TÌM THẺ (đợt 3, 28.11.2026, duyệt: https://claude.ai/artifact/BZWf4m2Ma6Tp6rGvnBWJrV)**: `lib/chien-dich-tim.ts`
   (30 màn `MAN_TIM`, 3 chặng × 10, trùm 10/20/30 luôn có máy). Sao theo lượt đúng ★3 ★★4 ★★★5 (ván 5 lượt); qua = ≥1★ và thắng máy nếu có.
   Tiến độ `Save.timCD` (RIÊNG với `levels` — đừng gộp, `unlockedKey` đếm mọi mode ≠ campaign). Bản đồ `LevelMapTim.vue`, thanh
