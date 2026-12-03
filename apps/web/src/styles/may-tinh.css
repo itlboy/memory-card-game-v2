@@ -89,3 +89,8 @@
 /* ---------- online: CHƯA có bố cục riêng (đợt sau: chat mở sẵn ở cánh phải) — tạm giữ bề rộng như cột điện thoại rộng ---------- */
 :root[data-may] main > .online { max-width: 760px; margin-inline: auto; }
 :root[data-may] main > .online:has(.khung-online) { max-width: 1100px; }
+
+/* HÌNH NỀN QUỐC GIA: trên điện thoại cảnh danh thắng nằm đúng chỗ quạt lá nên quạt bị ẩn (keo-canh-qg.css). Trên khung máy tính
+   cảnh dọc 300×600 phủ theo BỀ NGANG nên danh thắng rơi xuống dưới cụm nút — giữa trang chỉ còn trời, trống trải (chủ dự án
+   03.12.2026, ảnh chụp cảnh Vạn Lý Trường Thành). Máy tính luôn hiện quạt lá ở giữa như mockup duyệt. */
+:root[data-may][data-skin='keo'][data-canh^='qg-'] .la-quat { display: block; }
