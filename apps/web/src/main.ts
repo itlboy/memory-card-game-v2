@@ -71,16 +71,16 @@ for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
 // tab); bản mới tự thay khi có deploy. Thiếu SW cũng không sao — app vẫn chạy.
 // Trong app iOS gói bằng Capacitor web nằm sẵn trong máy, SW chỉ thêm một lớp cache lệch bản.
 // Bản Facebook: không service worker (khung của Meta, origin không phải của mình)
-// 03.12.2026: SW KHÔNG tự tải lại trang nữa (vite.config `registerType: 'prompt'`) — lib/ota `kiemWeb` canh trang chủ rồi mới
-// cho SW mới thế chỗ + phủ "Đang cập nhật", y như bản app.
+// 03.12.2026: SW KHÔNG tự tải lại trang (vite.config `registerType: 'prompt'` + skipWaiting) — lib/ota `kiemWeb` canh trang chủ
+// rồi mới kéo SW mới về + phủ "Đang cập nhật" + tải lại, y như bản app.
 if (!laApp && !laNhung) {
-  const capNhat = registerSW({
+  registerSW({
     immediate: true,
     onNeedRefresh() { void import('./lib/ota').then((m) => m.swMoiCho()); },
     onNeedReload() { void import('./lib/ota').then((m) => m.swThe()); },
     onRegisteredSW(_url, reg) { void import('./lib/ota').then((m) => m.ganSwWeb({ reg })); }
   });
-  void import('./lib/ota').then((m) => { m.ganSwWeb({ capNhat }); return m.kiemWeb(); });
+  void import('./lib/ota').then((m) => m.kiemWeb());
 }
 
 // Mở sẵn cho console: `sfx.volume = 2.5` để thử âm lượng (giá trị được nhớ lại).

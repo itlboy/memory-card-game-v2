@@ -628,8 +628,6 @@ const KIEM_WEB_MS = 5 * 60_000;
 const CHO_SW_MS = 12_000;
 const THU_WEB_KEY = 'mm.webThu';
 let swReg: ServiceWorkerRegistration | undefined;
-let swCapNhat: ((reload?: boolean) => Promise<void>) | undefined;
-let swCho = false;
 let webMoi: string | null = null;
 let dangKiemWeb = false;
 let lucKiemWeb = 0;
@@ -637,30 +635,34 @@ let henWeb: ReturnType<typeof setInterval> | undefined;
 let daGanWeb = false;
 
 /** main.ts gọi từ `registerSW`: bản đăng ký + hàm cho SW mới thế chỗ. */
-export function ganSwWeb(o: { reg?: ServiceWorkerRegistration; capNhat?: (reload?: boolean) => Promise<void> }): void {
+export function ganSwWeb(o: { reg?: ServiceWorkerRegistration }): void {
   if (o.reg) swReg = o.reg;
-  if (o.capNhat) swCapNhat = o.capNhat;
 }
 /**
  * SW MỚI ĐÃ THẾ CHỖ do TAB KHÁC cho phép (`onNeedReload`) — thư viện mặc định tải lại ngay tab này, kể cả giữa ván (đo được
  * 03.12.2026: tab trang chủ cập nhật kéo tab đang chơi tải lại theo). Nay: ở trang chủ thì phủ + tải lại như thường; đang chơi thì
  * chờ về trang chủ.
  */
-let swDaThe = false;
+/** Trang đã đổi sang SW mới (controllerchange) từ lúc mở. */
+let doiSw = false;
+/** Lúc mở trang đã có SW nắm trang chưa — lần đầu vào thì `clientsClaim` cũng bắn controllerchange, không phải bản mới. */
+const coSwLucMo = typeof navigator !== 'undefined' && !!navigator.serviceWorker?.controller;
 export function swThe(): void {
   if (daAp) { location.reload(); return; }
-  swDaThe = true; swCho = true;
+  if (!coSwLucMo) return;
   webMoi = webMoi ?? 'sw';
   canhWeb();
 }
-/** SW mới đã cài xong, đang chờ (`onNeedRefresh`). */
-export function swMoiCho(): void { swCho = true; void kiemWeb(true); }
+/** SW mới đã cài xong (`onNeedRefresh`, trình duyệt tự kiểm): hỏi manifest ngay. */
+export function swMoiCho(): void { void kiemWeb(true); }
 
 export async function kiemWeb(ep = false): Promise<void> {
   if (laApp || typeof window === 'undefined' || dangKiemWeb || daAp) return;
   if (!daGanWeb) {
     daGanWeb = true;
     baoVuaCapNhat();
+    // SW mới đã nắm trang (skipWaiting + clientsClaim): đang áp ở trang chủ thì tải lại; không thì chờ về trang chủ (`swThe`)
+    navigator.serviceWorker?.addEventListener('controllerchange', () => { doiSw = true; if (!daAp) swThe(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lucKiemWeb > KIEM_LAI_SAU_MS) void kiemWeb(); });
     setInterval(() => { if (document.visibilityState === 'visible') void kiemWeb(); }, KIEM_WEB_MS);
   }
@@ -677,7 +679,6 @@ export async function kiemWeb(ep = false): Promise<void> {
     try { const th = JSON.parse(localStorage.getItem(THU_WEB_KEY) ?? 'null') as { id?: string; luc?: number } | null; if (th?.id === m.id && Date.now() - (th.luc ?? 0) < 10 * 60_000) return; } catch { /* bỏ qua */ }
     webMoi = m.id;
     trangThaiOta.value = { buoc: 'tai', id: m.id, pct: 0 };
-    void swReg?.update().catch(() => undefined);
     canhWeb();
   } catch { /* mất mạng: lần sau */ } finally { dangKiemWeb = false; }
 }
@@ -693,38 +694,51 @@ function canhWeb(): void {
 async function apWeb(id: string): Promise<void> {
   if (daAp) return;
   daAp = true;
-  // Có SW (kể cả trang chưa do nó điều khiển — lần đầu vào): tải lại lúc này sẽ đi qua SW CŨ và ra bản cũ, nên PHẢI chờ SW mới
-  // cài xong rồi cho nó thế chỗ. Không có SW nào (trình duyệt không hỗ trợ) thì tải lại thẳng.
-  const coSw = !!swReg && !!(swReg.active || swReg.waiting || swReg.installing);
-  if (swReg?.waiting) swCho = true;
+  /*
+   * SW MỚI CHỈ ĐƯỢC KÉO VỀ Ở ĐÂY (đang ở trang chủ): `update()` → SW mới cài xong thì CHỜ → gửi SKIP_WAITING → nắm trang
+   * (`controllerchange`) → tải lại. Bản 1.11.89–1.11.94 chỉ gửi khi thư viện báo `onNeedRefresh`; SW mới đã chờ sẵn từ trước
+   * (đo trên Chrome của chủ dự án 03.12.2026: `reg.waiting` có sẵn, trang vẫn chạy bản cũ) thì không có báo → kẹt. Nay gửi thẳng. Trình duyệt không có SW thì tải lại thẳng. SW không tới trong `CHO_SW_MS` thì gỡ phủ, thử lần sau
+   * (không tải lại mù: SW cũ còn nắm trang sẽ trả lại bản cũ).
+   */
+  const coSw = !!swReg && !!navigator.serviceWorker?.controller;
   suKien('cap_nhat_web', { tu: __OTA_ID__, den: id, sw: coSw ? 1 : 0 });
-  const batDau = Date.now();
-  let pct = 0;
   hienManPhu(0);
-  // SW mới cần tải đủ file mới: thanh chạy dần tới 90% trong lúc chờ
-  while (coSw && !swCho && Date.now() - batDau < CHO_SW_MS) {
-    pct = Math.min(90, pct + (90 - pct) * 0.12);
-    hienManPhu(pct);
-    if (Date.now() - batDau > 2000 && Date.now() - batDau < 2600) void swReg?.update().catch(() => undefined);
-    await new Promise((r) => setTimeout(r, 300));
-  }
-  if (coSw && !swCho) {
-    // không tới: gỡ phủ, báo nhỏ, lần kiểm sau thử lại
-    anManPhu(); baoChuaCapNhat();
-    daAp = false; webMoi = null; lucKiemWeb = Date.now();
-    suKien('cap_nhat_web_loi', { den: id });
-    return;
-  }
-  if (!coSw) await chayGia();
+  if (coSw) {
+    // SW mới kẹt ở trạng thái chờ từ bản trước: cho nó thế chỗ luôn
+    swReg!.waiting?.postMessage({ type: 'SKIP_WAITING' });
+    void swReg!.update().catch(() => undefined);
+    const batDau = Date.now();
+    let pct = 0;
+    let lucCho = 0;
+    while (!doiSw && Date.now() - batDau < CHO_SW_MS) {
+      // SW mới đã cài xong mà 2,5 giây vẫn đứng chờ → có tab khác giữ, sang đường dự phòng ngay (khỏi bắt chờ đủ CHO_SW_MS)
+      if (swReg!.waiting) { lucCho ||= Date.now(); if (Date.now() - lucCho > 2500) break; }
+      pct = Math.min(90, pct + (90 - pct) * 0.12);
+      hienManPhu(pct);
+      swReg!.waiting?.postMessage({ type: 'SKIP_WAITING' });
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    if (!doiSw && swReg!.waiting) {
+      /*
+       * SW mới đã cài xong nhưng KHÔNG thế chỗ được: một tab khác đang chơi giữ SW cũ bận (đo 03.12.2026 bằng hai tab — một tab
+       * thì 0,2 giây là xong). Gỡ đăng ký SW cũ rồi tải lại: trang này lấy thẳng bản mới từ mạng và đăng ký lại SW; tab đang chơi
+       * vẫn chạy tiếp bằng SW cũ tới khi nó về trang chủ / đóng.
+       */
+      await swReg!.unregister().catch(() => false);
+      doiSw = true;
+    }
+    if (!doiSw) {
+      anManPhu(); baoChuaCapNhat();
+      daAp = false; webMoi = null; lucKiemWeb = Date.now();
+      suKien('cap_nhat_web_loi', { den: id });
+      return;
+    }
+  } else await chayGia();
   hienManPhu(100);
   await baoXong();
   trangThaiOta.value = { buoc: 'choMoLai', id };
   ghiVuaAp('phu');
   try { localStorage.setItem(THU_WEB_KEY, JSON.stringify({ id, luc: Date.now() })); } catch { /* bỏ qua */ }
   nhoTrang();
-  if (swDaThe) location.reload();
-  else if (coSw && swCapNhat) {
-    void swCapNhat(true);
-    setTimeout(() => location.reload(), 4000);   // dự phòng: trình duyệt không bắn `controllerchange`
-  } else location.reload();
+  location.reload();
 }

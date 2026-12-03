@@ -206,12 +206,14 @@ const menuEl = ref<HTMLElement | null>(null);
 function dong(): void { open.value = false; }
 /** App gọi khi bảng Hình nền / Nhạc nền đóng lại: người chơi quay về đúng menu họ vừa rời (xem App.vue `veMenuKhiDong`). */
 /** `cd`: mở thẳng trang Cài đặt (đóng bảng con mở từ mục Cài đặt Premium ở trang đó thì về lại đây). */
-defineExpose({ moMenu: (trang?: 'cd'): void => { open.value = true; if (trang === 'cd') void nextTick(() => { trangCd.value = true; }); } });
+/** Mở từ THANH TRÁI của giao diện máy tính (ThanhTrai.vue): menu mọc cạnh thanh trái thay vì góc phải (styles/may-tinh.css `.menu-trai`). */
+const menuTrai = ref(false);
+defineExpose({ moMenu: (trang?: 'cd', trai = false): void => { menuTrai.value = trai; open.value = true; if (trang === 'cd') void nextTick(() => { trangCd.value = true; }); } });
 /* Vừa cập nhật xong từ menu / trang Cài đặt: mở lại đúng chỗ đó (lib/appUrl `menuKhoiPhuc`) */
 onMounted(() => { if (menuKhoiPhuc) { const m = menuKhoiPhuc; setTimeout(() => { open.value = true; if (m === 'cd') void nextTick(() => { moTrangCd(); }); }, 400); } });
 /** Menu đang hiện bảng chọn ngôn ngữ thay cho danh sách cài đặt; đóng menu là về danh sách. */
 const chonNN = ref(false);
-watch(open, (v) => { if (!v) { chonNN.value = false; trangCd.value = false; } else if (kiemCN.value !== 'dang') kiemCN.value = ''; });
+watch(open, (v) => { if (!v) { chonNN.value = false; trangCd.value = false; menuTrai.value = false; } else if (kiemCN.value !== 'dang') kiemCN.value = ''; });
 /** Đã có bản mới đang tải/chờ áp — chấm đỏ ở nút menu và nút Cập nhật. */
 /** Nút "Đánh giá Lật Thẻ": iOS mở thẳng ô viết đánh giá, Android trang app trên Play (Play không có link viết thẳng). */
 const LINK_DANH_GIA = nenApp === 'ios' ? `${STORE_APP.ios.url}?action=write-review`
@@ -505,7 +507,7 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
         CÀI ĐẶT dạng công tắc — người chơi thấy trạng thái cả ba thứ một lúc
         thay vì phải bấm xoay vòng để đoán. Bấm công tắc thì menu ở lại.
       -->
-      <div v-if="open" class="menu" :class="{ 'menu-cd': trangCd }" :style="trangCd && rongMenu ? { width: `${rongMenu}px` } : undefined" role="menu" @keydown.esc="dong">
+      <div v-if="open" class="menu" :class="{ 'menu-cd': trangCd, 'menu-trai': menuTrai }" :style="trangCd && rongMenu ? { width: `${rongMenu}px` } : undefined" role="menu" @keydown.esc="dong">
         <Transition :name="trangCd ? 'cd-vao' : 'cd-ra'" mode="out-in">
         <div v-if="!trangCd" key="chinh" class="mat">
           <!-- HỒ SƠ (25.11.2026): avatar + màu + tên của mình, chạm là mở tấm sửa (HoSoDialog) -->

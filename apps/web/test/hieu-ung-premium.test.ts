@@ -66,7 +66,7 @@ describe('Cài đặt Premium trong trang Cài đặt của menu ☰', () => {
     const tb = doc('src/components/TopBar.vue');
     expect(tb).toContain('<template v-if="daMuaPremium || moiNangCap">');
     for (const m of ['nen', 'nhac', 'hh']) expect(tb).toContain(`@click="emit('mo-pm', '${m}')"`);
-    expect(tb).toMatch(/moMenu: \(trang\?: 'cd'\): void => \{ open\.value = true; if \(trang === 'cd'\)/);
+    expect(tb).toMatch(/moMenu: \(trang\?: 'cd', trai = false\): void => \{ menuTrai\.value = trai; open\.value = true; if \(trang === 'cd'\)/);
     const app = doc('src/App.vue');
     expect(app).toContain('@mo-pm="moTuCaiDat"');
     expect(app).toContain("topBar.value?.moMenu(veCaiDat ? 'cd' : undefined)");

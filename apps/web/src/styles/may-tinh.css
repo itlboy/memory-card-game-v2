@@ -90,7 +90,10 @@
 :root[data-may] main > .online { max-width: 760px; margin-inline: auto; }
 :root[data-may] main > .online:has(.khung-online) { max-width: 1100px; }
 
-/* HÌNH NỀN QUỐC GIA: trên điện thoại cảnh danh thắng nằm đúng chỗ quạt lá nên quạt bị ẩn (keo-canh-qg.css). Trên khung máy tính
-   cảnh dọc 300×600 phủ theo BỀ NGANG nên danh thắng rơi xuống dưới cụm nút — giữa trang chỉ còn trời, trống trải (chủ dự án
-   03.12.2026, ảnh chụp cảnh Vạn Lý Trường Thành). Máy tính luôn hiện quạt lá ở giữa như mockup duyệt. */
-:root[data-may][data-skin='keo'][data-canh^='qg-'] .la-quat { display: block; }
+/* Menu Cài đặt mở từ THANH TRÁI: mọc ngay cạnh thanh trái, đáy ngang nút Cài đặt (chủ dự án 03.12.2026: "bấm settings lại hiện menu
+   sang bên phải"). Mép khung = max(16px, (100vw − 1680px) / 2) + viền 3px; thanh trái cách khung 20px, rộng 216px (gọn: 64px). */
+:root[data-may] .topbar .menu.menu-trai {
+  position: fixed; top: auto; bottom: 60px;
+  inset-inline-start: calc(max(16px, (100vw - 1680px) / 2) + 3px + 20px + 216px + 12px); inset-inline-end: auto;
+}
+:root[data-may][data-may-gon] .topbar .menu.menu-trai { inset-inline-start: calc(max(16px, (100vw - 1680px) / 2) + 3px + 20px + 64px + 12px); }

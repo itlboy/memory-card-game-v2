@@ -488,7 +488,7 @@ const showNhac = ref(false);
  * đóng là mất luôn"). Hai bảng mở TỪ menu nên đóng (nút ✕, chạm ngoài, nút Back) phải trả người chơi về menu. Ngoại lệ: bảng
  * đóng để nhường chỗ cho bảng Premium (bấm mục khoá) — lúc đó `showPremium` đã bật, không mở menu chồng lên.
  */
-const topBar = ref<{ moMenu: (trang?: 'cd') => void } | null>(null);
+const topBar = ref<{ moMenu: (trang?: 'cd', trai?: boolean) => void } | null>(null);
 
 /* GIAO DIỆN MÁY TÍNH (lib/giao-dien-may.ts): thanh trái chỉ ở màn menu; mỗi mục mở đúng lối như bấm ô / nút sẵn có. */
 const menuRef = ref<{ di: (k: 'nha' | 'chienDich' | 'dauMay' | 'nhanh') => void; muc: 'nha' | 'chienDich' | 'dauMay' | 'nhanh' | null } | null>(null);
@@ -507,7 +507,7 @@ function diTrai(k: MucTrai): void {
   else if (k === 'thuThach') moThuThach();
   else if (k === 'danhHieu') showDanhHieu.value = true;
   // Menu CHÍNH (có Giao diện / Âm thanh / Nhạc nền + dòng vào trang Cài đặt con) — mở thẳng trang con thì thiếu Giao diện (03.12.2026)
-  else if (k === 'caiDat') topBar.value?.moMenu();
+  else if (k === 'caiDat') topBar.value?.moMenu(undefined, true);
   else if (k === 'luat') showRules.value = true;
   else showBaoLoi.value = true;
 }

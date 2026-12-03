@@ -29,6 +29,10 @@ lại (≥ 1 phút) và mỗi 5 phút; có mã mới → chờ TRANG CHỦ (cùn
 thế chỗ → tải lại → "Cập nhật xong!" + 1.000 xu (cùng sổ với app).
 - **Bẫy đã đo (Playwright, hai tab):** tab A cho SW mới thế chỗ thì thư viện TỰ tải lại MỌI tab đang mở, kể cả tab đang chơi dở.
   Chặn bằng `onNeedReload` → `swThe()`: tab đó chờ về trang chủ mới tải lại.
+- **Bẫy 1.11.89–1.11.94 (đo trên Chrome chủ dự án 03.12.2026):** SW mới đã CHỜ sẵn từ trước thì thư viện không báo `onNeedRefresh`
+  → trang không cho phép → kẹt bản cũ kể cả tải lại. Nay `apWeb` gửi thẳng `SKIP_WAITING` cho `reg.waiting`. Tab khác đang chơi giữ
+  SW cũ không cho thế chỗ (đo: 1 tab 0,2 giây, 2 tab đứng mãi) → sau 2,5 giây `unregister()` rồi tải lại (trang lấy thẳng bản mới).
+  KHÔNG bật `skipWaiting` trong workbox: tab bản cũ chờ `onNeedRefresh` mãi → phủ rồi báo lỗi mỗi 5 phút.
 - **Có SW thì KHÔNG tải lại mù**: kể cả lần đầu vào (trang chưa do SW điều khiển), tải lại sẽ đi qua SW CŨ và ra bản cũ. Phải
   chờ SW mới cài xong (`CHO_SW_MS`), không tới thì gỡ phủ và thử lần sau; sổ `mm.webThu` chặn phủ lại cùng mã trong 10 phút.
 - Thử ở máy: build với `OTA_ID=<mã>` (cả `vite build` lẫn `dong-goi-ota.mjs`), `vite preview`, build lại mã khác.

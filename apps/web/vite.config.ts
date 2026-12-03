@@ -86,6 +86,8 @@ export default defineConfig({
         ]
       },
       workbox: {
+        // KHÔNG skipWaiting (03.12.2026, đã thử): SW tự thế chỗ thì tab mở bản 1.11.89–1.11.94 chờ `onNeedRefresh` mãi → phủ
+        // "Đang cập nhật" rồi báo lỗi mỗi 5 phút. Giữ SW CHỜ; lib/ota `apWeb` gửi SKIP_WAITING ở trang chủ (tab cũ cũng gửi được).
         globPatterns: ['**/*.{js,css,html,json,png,svg,woff2}'],
         // 665 SVG mặt bài chỉ máy không-Apple dùng (lib/emoji.ts): không nhét vào
         // precache (iPhone tải ~1MB vô ích), nạp dần lúc chơi và giữ trong cache.
