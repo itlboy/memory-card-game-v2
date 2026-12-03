@@ -566,7 +566,9 @@ const thuThachO = computed(() => {
     // trang chủ gọn (01.12.2026, mockup duyệt trang-chu-ttn.html): bậc, hệ số, chấm "mới", đếm ngược khi chờ lượt
     bac: s.bac ?? 2, heSo: thuThach.heSoThuong(s), moi: s.cua === 0 && s.thua.length === 0 && !s.dang,
     moLuc: tt.loai === 'cho' ? tt.moLuc : null, xu: thuThach.thuongCuoi(s),
-    luat: thuThach.luatNgay(s.ngay), chuoi: chuoiTT.value
+    luat: thuThach.luatNgay(s.ngay), chuoi: chuoiTT.value,
+    // ô trang chủ (03.12.2026, mockup RzPi17jSC2rWZ4zTbnicwq): "+N" = xu nhận nếu qua hết từ giờ
+    duKien: thuThach.duKienXu(s, totalScore.value)
   };
 });
 /** Debug: xoá lượt hôm nay rồi mở lại từ cửa 1 — bậc chốt lại theo Chỉ số / điểm giả đang đặt. */
@@ -591,14 +593,14 @@ function henBaoThuThach(s: thuThach.TrangThaiTT): void {
   void dongBoHen(s, bayGio(), (l) => ({ tieuDe: t('ttn.ten'), than: t('ttn.baoMo', { l, ten }) }));
 }
 henBaoThuThach(ttTrangThai.value);   // mở app: qua ngày / đã hết chờ → huỷ hẹn cũ
-/** Bỏ chờ 30 phút bằng xu (giá = % số xu đang có theo lần trong ngày, `giaBoCho`) — trừ qua store.tieuXu, mở lượt ngay. */
+/** Bỏ chờ 30 phút bằng xu (giá = % số xu đang có theo lần trong ngày, trần = thưởng cửa đó — `giaBoCho`) — trừ qua store.tieuXu, mở lượt ngay. */
 function boChoThuThach(): void {
   const now = bayGio();
   const s = thuThach.doc();
   const tt = thuThach.tinhTrang(s, now);
   const lan = thuThach.lanBoChoKe(s);
   const soDu = store.totalScore();
-  const gia = thuThach.giaBoCho(soDu, lan);
+  const gia = thuThach.giaBoCho(soDu, lan, thuThach.tranBoCho(s, now, soDu));
   // tieuXu (taikhoan.ts): trừ trên máy + đang đăng nhập thì ghi sổ tiêu lên tài khoản (BXH tổng tụt theo, bảng tuần không)
   if (tt.loai !== 'cho' || !tieuXu(gia, 'bo_cho')) return;
   const s2 = thuThach.boCho(s, now);
@@ -1772,7 +1774,7 @@ const hasNext = computed(() => {
       @tim-the="nhoBuocTruoc(); timMan = null; screen = 'tim-the'"
       @tim-man="vaoManTim"
       @so-tri-nho="showSoTriNho = true"
-      :thu-thach="thuThachO" @thu-thach="moThuThach"
+      :thu-thach="thuThachO" @thu-thach="moThuThach" :che="showThuThach"
       :goi-y="goiYTrangChu" :chuoi-ngay="chuoiNgayNay" :man-chien-dich="manChienDich"
       @chinh-phuc="(id: string) => { const a = byId(id); if (a) chinhPhuc(a); }"
     />
@@ -1851,7 +1853,7 @@ const hasNext = computed(() => {
       @tim-the="nhoBuocTruoc(); timMan = null; screen = 'tim-the'"
       @tim-man="vaoManTim"
       @so-tri-nho="showSoTriNho = true"
-      :thu-thach="thuThachO" @thu-thach="moThuThach"
+      :thu-thach="thuThachO" @thu-thach="moThuThach" :che="showThuThach"
       :goi-y="goiYTrangChu" :chuoi-ngay="chuoiNgayNay" :man-chien-dich="manChienDich"
       @chinh-phuc="(id: string) => { const a = byId(id); if (a) chinhPhuc(a); }"
     />

@@ -33,6 +33,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { bayGio } from '@/lib/gio-may-chu';
 import { dinhDangCho, type LuatNgay } from '@/lib/thu-thach-ngay';
 import IconLuat from './IconLuat.vue';
+import DongXu from './DongXu.vue';
 import MatBot from './MatBot.vue';
 import ChonMucMay from './ChonMucMay.vue';
 import Sao3D from './Sao3D.vue';
@@ -89,7 +90,9 @@ const props = defineProps<{
   chuoiNgay?: number;
   manChienDich?: number;
   /** Ô THỬ THÁCH HÀNG NGÀY (mở cho mọi người 1.11.28): cửa đang mở, số cửa, số cửa đã qua, tình trạng. */
-  thuThach?: { cua: number; soCua: number; qua: number; loai: 'choi' | 'cho' | 'xong' | 'het'; nhan: boolean; bac: number; heSo: number; moi: boolean; moLuc: number | null; xu: number; luat: LuatNgay; chuoi: number } | null;
+  thuThach?: { cua: number; soCua: number; qua: number; loai: 'choi' | 'cho' | 'xong' | 'het'; nhan: boolean; bac: number; heSo: number; moi: boolean; moLuc: number | null; xu: number; luat: LuatNgay; chuoi: number; duKien?: number } | null;
+  /** Có tấm khác đang phủ trang chủ (màn Thử thách) — ẩn bong bóng chỉ nút Premium (03.12.2026). */
+  che?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -139,6 +142,8 @@ watch(() => props.thuThach?.moLuc ?? null, (m) => {
   if (m) { nhipTT.value = bayGio(); henTT = setInterval(() => { nhipTT.value = bayGio(); }, 1000); }
 }, { immediate: true });
 onBeforeUnmount(() => clearInterval(henTT));
+/** Ô Thử thách ở trạng thái mời chơi (còn lượt chơi ngay) — kiểu thạch hồng có nút "Chơi" (03.12.2026). */
+const moiChoiTT = computed(() => props.thuThach?.loai === 'choi' && !props.thuThach.moLuc);
 const demTT = computed(() => dinhDangCho((props.thuThach?.moLuc ?? 0) - nhipTT.value));
 
 const chuVienPremium = computed(() => {
@@ -747,7 +752,7 @@ const ICO3D = {
           <!-- CHỈ CHỖ CÀI ĐẶT PREMIUM (27.11.2026): sau khi được tặng, một lần — soi sáng viên Premium + bong bóng chỉ vào -->
           <Teleport to="#app" :disabled="!coApp">
             <!-- CHỈ tắt bằng nút "Đã hiểu" (chủ dự án 27.11.2026: "bấm ra ngoài cũng bị tắt… chỉ bấm Đã hiểu mới tắt") — lớp phủ nuốt mọi chạm khác -->
-            <div v-if="chiNutPremium && khungPm" class="chi-pm" role="dialog" aria-modal="true" :aria-label="t('pm.chi.tieuDe')">
+            <div v-if="chiNutPremium && khungPm && !che" class="chi-pm" role="dialog" aria-modal="true" :aria-label="t('pm.chi.tieuDe')">
               <span class="chi-lo" :style="{ left: `${khungPm.x - 5}px`, top: `${khungPm.y - 5}px`, width: `${khungPm.w + 10}px`, height: `${khungPm.h + 10}px` }" aria-hidden="true" />
               <div class="chi-bong" :style="khungPm.duoiVien ? { right: `${khungPm.phai}px`, top: `${khungPm.tren + 18}px` } : { right: `${khungPm.phai}px`, bottom: `${khungPm.duoi + 18}px` }">
                 <KhungBong :canh="khungPm.duoiVien ? 'tren' : 'duoi'" :day="2" :r="16" :vt="khungPm.vt" />
@@ -801,22 +806,33 @@ const ICO3D = {
              chờ lượt thì đồng hồ, có thưởng chờ nhận thì quà nhún + nút "Nhận", xong hẳn thì dịu lại. -->
         <button
           v-if="thuThach" class="o-tt thach" type="button"
-          :class="{ 'tt-moi-choi': thuThach.loai === 'choi' && !thuThach.moLuc, 'tt-cho': !!thuThach.moLuc, 'tt-thuong': thuThach.loai === 'xong' && thuThach.nhan, 'tt-xong': (thuThach.loai === 'xong' && !thuThach.nhan) || thuThach.loai === 'het' }" @click="sfx.select(); moChucNang('thu_thach_o'); emit('thu-thach')">
+          :class="{ 'tt-moi-choi th-hong': moiChoiTT, 'tt-cho': !!thuThach.moLuc, 'tt-thuong': thuThach.loai === 'xong' && thuThach.nhan, 'tt-xong': (thuThach.loai === 'xong' && !thuThach.nhan) || thuThach.loai === 'het' }" @click="sfx.select(); moChucNang('thu_thach_o'); emit('thu-thach')">
           <i v-if="thuThach.moi" class="o-tt-moi" aria-hidden="true" />
           <!-- LUẬT CỦA NGÀY (01.12.2026, chủ dự án duyệt mockup — artifact VpBA7GrSyguKMH1WHuqn1c): tên luật thay chữ
                "Thử thách hôm nay", icon theo luật, ngọn lửa = chuỗi ngày (chờ lượt thì đồng hồ đếm ngược chiếm chỗ lửa). -->
           <!-- `nhan` = CÒN NHẬN ĐƯỢC thưởng (nhanDuoc) — bản 1.11.37 hiểu ngược thành "đã nhận" -->
           <span v-if="thuThach.loai === 'xong' && thuThach.nhan" class="o-tt-ic" aria-hidden="true"><Gift :size="24" :stroke-width="2.6" /></span>
           <span v-else-if="thuThach.loai === 'xong'" class="o-tt-ic" aria-hidden="true"><Check :size="24" :stroke-width="3" /></span>
+          <!-- MỜI CHƠI (03.12.2026, mockup duyệt https://claude.ai/artifact/RzPi17jSC2rWZ4zTbnicwq — số liệu: ~1/9 người mở app có chơi):
+               ô thạch hồng, tên "Thử thách hôm nay" + luật + viên xu "+N" (xu nhận nếu qua hết từ giờ) + nút "Chơi" riêng. Trạng thái khác giữ như cũ. -->
+          <template v-else-if="moiChoiTT">
+            <IconLuat :luat="thuThach.luat" :co="46" vuong dao />
+            <span class="o-tt-chu">
+              <b>{{ t('ttn.ten') }}</b>
+              <small>{{ td(`ttn.luat.${thuThach.luat}`) }}{{ thuThach.qua > 0 ? ` · ${t('ttn.cua', { n: thuThach.cua + 1 })}/${thuThach.soCua}` : '' }}</small>
+              <span v-if="(thuThach.duKien ?? 0) > 0" class="o-tt-xu"><DongXu :size="15" />+{{ num(thuThach.duKien ?? 0) }}</span>
+            </span>
+            <span class="o-tt-choi"><Play :size="15" fill="currentColor" aria-hidden="true" />{{ t('ttn.choi') }}</span>
+          </template>
           <IconLuat v-else :luat="thuThach.luat" :co="46" vuong />
-          <span class="o-tt-chu">
+          <span v-if="!moiChoiTT" class="o-tt-chu">
             <b>{{ t('ttn.ngayLuat', { ten: td(`ttn.luat.${thuThach.luat}`) }) }}</b>
             <small>{{ thuThach.moi ? t('ttn.luatMoi') : `${t('ttn.ten')} · ${thuThach.loai === 'xong' ? (thuThach.nhan ? t('ttn.oNhan', { h: thuThach.heSo }) : t('ttn.oXong', { n: thuThach.soCua })) : thuThach.loai === 'het' ? t('ttn.oHet') : `${t('ttn.cua', { n: thuThach.cua + 1 })}/${thuThach.soCua}`}` }}</small>
             <span class="o-tt-vach" aria-hidden="true"><i v-for="i in thuThach.soCua" :key="i" :class="{ ok: i <= thuThach.qua, hong: thuThach.loai === 'het' && i === thuThach.cua + 1 }" /></span>
           </span>
           <span v-if="thuThach.loai === 'xong' && thuThach.nhan && thuThach.xu > 0" class="o-tt-nhan">{{ t('ttn.nhan', { n: `+${num(thuThach.xu)}` }) }}</span>
           <span v-else-if="thuThach.moLuc" class="o-tt-dem"><Timer :size="15" :stroke-width="2.8" aria-hidden="true" />{{ demTT }}</span>
-          <span v-else-if="thuThach.chuoi > 0" class="o-tt-lua" :aria-label="t('ttn.chuoi', { n: thuThach.chuoi })"><IconLuat luat="lua" :co="22" />{{ thuThach.chuoi }}</span>
+          <span v-else-if="thuThach.chuoi > 0 && !moiChoiTT" class="o-tt-lua" :aria-label="t('ttn.chuoi', { n: thuThach.chuoi })"><IconLuat luat="lua" :co="22" />{{ thuThach.chuoi }}</span>
         </button>
 
         <!-- DẢI LỐI TẮT (11.10.2026): việc hay làm nhất, một chạm -->
@@ -1607,5 +1623,22 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 .o-tt-nhan { flex: none; font: 900 15px var(--font-display); color: #fff; background: #3fbf4a; border-radius: 12px; padding: 7px 11px; box-shadow: 0 4px 0 #278a31; white-space: nowrap; }
 .o-tt.tt-xong { opacity: .78; }
 .o-tt.tt-xong .o-tt-ic { background: #3fbf4a !important; color: #fff !important; box-shadow: 0 3px 0 #278a31 !important; }
+
+/* MỜI CHƠI = THẠCH HỒNG (03.12.2026, mockup duyệt https://claude.ai/artifact/RzPi17jSC2rWZ4zTbnicwq): ô trắng nhạt cũ trông như ô đã tắt
+   (OpenPanel 01–03.12: ~1/9 người mở app có chơi). Màu lấy từ lớp skin `th-hong` (không tự viết màu), icon luật nền trắng (`dao`). */
+.o-tt.tt-moi-choi .o-tt-chu b { color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .18); }
+.o-tt.tt-moi-choi .o-tt-chu small { color: rgba(255, 255, 255, .95); }
+.o-tt.tt-moi-choi .o-tt-moi { box-shadow: 0 0 0 2.5px #fff; background: #ffc93c; }
+/* viền chữ của thạch màu (--th-chu) di truyền xuống — viên xu và nút Chơi nền sáng thì không viền */
+.o-tt.tt-moi-choi :is(.o-tt-xu, .o-tt-choi) { text-shadow: none !important; }
+.o-tt-xu {
+  display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-top: 3px; padding: 1px 9px 1px 2px; border-radius: 99px;
+  background: rgba(255, 255, 255, .95); color: #7a4b00; font: 900 14px/1.3 var(--font-display); font-variant-numeric: tabular-nums;
+}
+.o-tt-choi {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 9px 13px; border-radius: 14px; white-space: nowrap;
+  background: #fff; color: #d13a62; font: 900 16px var(--font-display); box-shadow: 0 4px 0 #a92a4f;
+}
+:root[data-theme='dark'] .o-tt-choi { background: #ffe7ee; box-shadow: 0 4px 0 #6e1a34; }
 @media (prefers-reduced-motion: reduce) { .o-tt.tt-moi-choi, .o-tt.tt-moi-choi::after, .o-tt.tt-moi-choi > :nth-child(2), .o-tt.tt-thuong .o-tt-ic { animation: none; } }
 </style>

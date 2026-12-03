@@ -2442,6 +2442,17 @@ phòng chờ — trước đó bot đứng im từ ván thứ hai).
   ván khi mắt thần ngửa cả bàn → đã sửa `continue`; (5) dò xuôi rồi ép đơn điệu từng kẹt: Bom cửa 4 lượt 2 = 6 tim/95 s → lượt 3
   phải ≥ 95 s mà 6 tim 24%, không đếm 97% → ra 98% thay vì 55% — nên dò ngược; (6) Bạch kim lượt 4 từng ra 140–190 s khi 1 tim
   không chạm 80% (trần giờ ×2) → trần = giờ Đồng, chọn số tim cho p1 gần nhất.
+- **LỐI VÀO + XU TỪNG CỬA + TRẦN GIÁ BỎ CHỜ (03.12.2026, 1.11.84, mockup duyệt https://claude.ai/artifact/RzPi17jSC2rWZ4zTbnicwq)**.
+  Số liệu OpenPanel 01–03.12: ~1/9 người mở app có chơi; mở màn lộ trình 11 → vào ván 6. (1) Ô trang chủ ở trạng thái mời chơi
+  (`moiChoiTT`: loai 'choi', không chờ) = thạch `th-hong`, "Thử thách hôm nay" + tên luật + viên xu "+N" (`duKien` = `duKienXu`) + nút
+  "Chơi"; icon luật `IconLuat dao` (nền trắng, khác màu ô); viên xu/nút Chơi tắt `text-shadow` (viền chữ thạch màu di truyền). Trạng
+  thái khác (chờ / nhận / xong / hết) giữ như cũ. (2) Bản đồ: xu TỪNG CỬA (`xuCua` = `xuMotCua(lượt sắp chơi)`, đã qua xanh) — chủ dự
+  án chọn 03.12 thay bản 1.11.52 "chỉ cửa cuối", KHÔNG dải tổng ở đầu (đã bỏ từ 1.11.49); hàng 4 lượt `.hang-luot` thay câu "Lượt 1
+  khó nhất…"; nút chính kèm "+N". Bớt chữ: bỏ "lượt x/4" ở dòng phụ, bỏ dòng "Lượt 1 và 2 chơi liền…", ghi chú tim ngắn `ttn.timNgan`,
+  tấm trượt "Lượt {l} mở sau:" (`ttn.luotMoSau`). (3) **Trần giá bỏ chờ**: `giaBoCho(soXu, lan, tran)` với `tran = tranBoCho(s, now)` =
+  xu cửa đang chờ ở lượt sắp mở → qua được cửa là không lỗ; dưới nút ghi "Qua cửa: +N xu". Chủ dự án chọn trần THAY CHO hoàn xu khi qua
+  hết — hoàn xu làm mất móc 30 phút kéo người chơi quay lại trong ngày. (4) Bong bóng "Cài đặt Premium ở đây" ẩn khi màn Thử thách mở
+  (prop `che`); người thật vốn không chạm xuyên lớp phủ được — chỉ là chốt phòng.
 - **LỘ TRÌNH = CON ĐƯỜNG NGOẰN NGOÈO** (01.12.2026, chủ dự án chê bản danh sách, duyệt mockup https://claude.ai/artifact/LkKA9SFuCEvfE7kHDU72WY).
   `.lo` lưới 4 hàng, cửa xen trái/phải (`.cua.phai` = row-reverse + justify-self end, tự đảo ở RTL), đường chấm SVG nối TÂM THẬT
   của từng `.o-cua` (đo bằng offset* + ResizeObserver — không dùng khung 100×100 x=16/84 như bản 1.11.15, lệch tâm khi đổi bề rộng;

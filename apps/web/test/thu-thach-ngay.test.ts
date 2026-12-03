@@ -288,6 +288,26 @@ describe('luật của ngày', () => {
     expect(m.thieuXuBoCho(m.BO_CHO_TOI_THIEU)).toBe(0);
   });
 
+  it('trần giá bỏ chờ = xu thưởng của cửa đó ở lượt sắp mở (03.12.2026) — qua cửa là không lỗ', async () => {
+    const m = await import('@/lib/thu-thach-ngay');
+    // 1 triệu xu: gốc kẹp 5.000 → cửa lượt 3 = 5.000/4 × 1,2 = 1.500 · lượt 4 = 1.250
+    expect(m.xuMotCua(3, 1_000_000)).toBe(1500);
+    expect(m.giaBoCho(1_000_000, 1, m.xuMotCua(3, 1_000_000))).toBe(1500);   // 10.000 → 1.500
+    expect(m.giaBoCho(1_000_000, 2, m.xuMotCua(4, 1_000_000))).toBe(1250);   // 20.000 → 1.250
+    expect(m.giaBoCho(1_000_000, 3, m.xuMotCua(3, 1_000_000))).toBe(1500);   // 50.000 → 1.500
+    // ít xu: giá cũ rẻ hơn trần → giữ nguyên; trần không kéo xuống dưới tối thiểu 20
+    expect(m.giaBoCho(20_000, 1, m.xuMotCua(3, 20_000))).toBe(200);
+    expect(m.giaBoCho(0, 1, 5)).toBe(m.BO_CHO_TOI_THIEU);
+    expect(m.thieuXuBoCho(1_000, 1, 1500)).toBe(0);                            // 1% của 1.000 = 10 → tối thiểu 20, đủ
+    expect(m.thieuXuBoCho(1_000, 3, 1500)).toBe(0);
+    // tranBoCho: chỉ có trần khi đang chờ; lượt sắp mở lấy từ trạng thái
+    let s = m.moi('2026-12-01', 2);
+    expect(m.tranBoCho(s, 0, 1_000_000)).toBe(Infinity);
+    s = m.ghiKetQua(m.ghiKetQua(s, false, 0, 0), false, 0, 1);                // trượt 2 lượt → chờ lượt 3
+    expect(m.tranBoCho(s, 2, 1_000_000)).toBe(1500);
+    expect(m.tranBoCho(s, 2 + m.CHO_MS, 1_000_000)).toBe(Infinity);           // hết chờ → không trần
+  });
+
   it('giá bỏ chờ = 1% · 2% · 5% số xu đang có theo lần trong ngày, làm tròn lên, tối thiểu 20', async () => {
     const m = await import('@/lib/thu-thach-ngay');
     expect(m.giaBoCho(11_240, 1)).toBe(113);           // 112,4 → 113

@@ -212,12 +212,22 @@ export function ghiKetQua(s: TrangThaiTT, thang: boolean, xu: number, now: numbe
  */
 export const TI_LE_BO_CHO: readonly number[] = [0.01, 0.02, 0.05];
 export const BO_CHO_TOI_THIEU = 20;
-/** Giá bỏ chờ lần `lanThu` (1-based) trong ngày khi đang có `soXu` xu. */
-export function giaBoCho(soXu: number, lanThu: number): number {
+/**
+ * Giá bỏ chờ lần `lanThu` (1-based) trong ngày khi đang có `soXu` xu.
+ * TRẦN GIÁ (03.12.2026, chủ dự án duyệt mockup RzPi17jSC2rWZ4zTbnicwq, chọn thay cho "hoàn xu khi qua hết"): giá không vượt
+ * `tran` = số xu thưởng của chính cửa đó ở lượt sắp chơi (`tranBoCho`) — qua được cửa là không lỗ; ai muốn tiết kiệm vẫn chờ
+ * 30 phút (móc kéo người chơi quay lại trong ngày, nên KHÔNG hoàn xu). Vẫn tối thiểu `BO_CHO_TOI_THIEU`.
+ */
+export function giaBoCho(soXu: number, lanThu: number, tran: number = Infinity): number {
   const ti = TI_LE_BO_CHO[Math.min(TI_LE_BO_CHO.length, Math.max(1, Math.round(lanThu))) - 1]!;
   // làm tròn 1e-6 trước khi ceil: 700 × 0,01 = 7,000000000000001 không được thành 8
   const gia = Math.ceil(Math.round(Math.max(0, soXu) * ti * 1e6) / 1e6);
-  return Math.max(BO_CHO_TOI_THIEU, gia);
+  return Math.max(BO_CHO_TOI_THIEU, Math.min(gia, tran));
+}
+/** Trần giá bỏ chờ lúc này: xu thưởng cửa đang chờ nếu qua ở lượt sắp mở. Không đang chờ → không trần. */
+export function tranBoCho(s: TrangThaiTT, now: number, soXu: number = laySoXu(), soCua: number = SO_CUA): number {
+  const tt = tinhTrang(s, now, soCua);
+  return tt.loai === 'cho' ? xuMotCua(tt.luot, soXu, soCua) : Infinity;
 }
 /** Lần bỏ chờ KẾ TIẾP hôm nay (1-based). */
 export const lanBoChoKe = (s: Pick<TrangThaiTT, 'lanBoCho'>): number => (s.lanBoCho ?? 0) + 1;
@@ -227,7 +237,7 @@ export function boCho(s: TrangThaiTT, now: number, soCua: number = SO_CUA): Tran
   return tt.loai === 'cho' ? { ...s, boCho: tt.luot, lanBoCho: lanBoChoKe(s) } : s;
 }
 /** Thiếu bao nhiêu xu để bỏ chờ lần `lanThu` (0 = đủ). */
-export const thieuXuBoCho = (xu: number, lanThu = 1): number => Math.max(0, giaBoCho(xu, lanThu) - Math.max(0, xu));
+export const thieuXuBoCho = (xu: number, lanThu = 1, tran = Infinity): number => Math.max(0, giaBoCho(xu, lanThu, tran) - Math.max(0, xu));
 /**
  * Thông báo cần hẹn lúc này: đang chờ lượt và lượt mở TRƯỚC 0:00 giờ VN (qua ngày là đề mới, lượt cũ hết nghĩa) → hẹn;
  * còn lại (đã vào chơi, đã bỏ chờ, qua ngày, xong/hết) → null = huỷ hẹn cũ.

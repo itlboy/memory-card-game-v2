@@ -23,7 +23,7 @@ import { phaoGiay } from '@/lib/phao-giay';
 import { sfx } from '@/lib/audio';
 import {
   EMOJI_LUAT, giaBoCho, lanBoChoKe, LUOT_LIEN, heSoLuot, thieuXuBoCho, LUOT_TOI_DA, SO_CUA, VAI, cacCua, cacLuatNgay, chuChiaSe, conToiMai, dinhDangCho, heSoThuong,
-  gioCua, gocThuong, luatCua, luatNgay, ngayMai, nhanDuoc, oKetQua, soThuThach, thuongCuoi, timCua, tinhTrang, duKienXu,
+  gioCua, gocThuong, luatCua, luatNgay, ngayMai, nhanDuoc, oKetQua, soThuThach, thuongCuoi, timCua, tinhTrang, tranBoCho, xuMotCua,
   type LuatNgay, type TrangThaiTT
 } from '@/lib/thu-thach-ngay';
 
@@ -128,8 +128,23 @@ const goiYLuot = computed(() => {
   return x.luot === 1 ? t('ttn.luot1Kho') : t('ttn.luotThuong', { l: x.luot, h: heSoLuot(x.luot - 1).toLocaleString(bcp()) });
 });
 const lanBo = computed(() => lanBoChoKe(s.value));
-const giaBo = computed(() => giaBoCho(props.xu ?? 0, lanBo.value));
-const thieuXu = computed(() => thieuXuBoCho(props.xu ?? 0, lanBo.value));
+/* TRẦN GIÁ BỎ CHỜ (03.12.2026, mockup duyệt RzPi17jSC2rWZ4zTbnicwq): giá ≤ xu thưởng của cửa đang chờ ở lượt sắp mở; dưới nút ghi
+ * "Qua cửa: +N xu" để người chơi tự so. */
+const tranBo = computed(() => tranBoCho(s.value, bay.value, props.xu ?? 0));
+const giaBo = computed(() => giaBoCho(props.xu ?? 0, lanBo.value, tranBo.value));
+const thieuXu = computed(() => thieuXuBoCho(props.xu ?? 0, lanBo.value, tranBo.value));
+const xuQuaCuaCho = computed(() => (tt.value.loai === 'cho' ? xuMotCua(tt.value.luot, props.xu ?? 0) : 0));
+/*
+ * XU TỪNG CỬA (03.12.2026, chủ dự án: "ghi rõ số xu thưởng", duyệt mockup RzPi17jSC2rWZ4zTbnicwq — xu từng cửa, KHÔNG dải tổng ở
+ * đầu): đã qua = số đã nhận (+, xanh) · đang mở = số nhận nếu qua ở lượt sắp chơi · chưa mở = lượt 1. Thay bản 1.11.52 chỉ ghi ở cửa cuối.
+ */
+const xuCua = (i: number): number => xuMotCua(luotHien(i) + 1, props.xu ?? 0);
+/** Hàng 4 ô lượt (thay câu "Lượt 1 khó nhất · qua sớm thưởng ×2"): xu mỗi cửa theo lượt, ô lượt sắp chơi sáng viền. */
+const hangLuot = computed(() => {
+  const x = tt.value;
+  if (x.loai !== 'choi' && x.loai !== 'cho') return [];
+  return Array.from({ length: LUOT_TOI_DA }, (_, k) => ({ l: k + 1, xu: xuMotCua(k + 1, props.xu ?? 0), on: k + 1 === x.luot, qua: k + 1 < x.luot }));
+});
 /** "2 và 4" — số cửa (1-based) nối bằng "và" của ngôn ngữ. */
 type Loai = 'xong' | 'dang' | 'cho' | 'truot' | 'khoa';
 function loaiCua(i: number): Loai {
@@ -146,9 +161,7 @@ function dongPhu(i: number): string[] {
   const c = ds.value[i]!;
   const l = loaiCua(i);
   if (l === 'xong') return [t('ttn.la', { n: c.the }), t('ttn.qua1', { n: s.value.luotQua[i] ?? 1 })];
-  const phan = [t('ttn.la', { n: c.the }), t('ttn.giay', { n: gio(i) })];
-  if (l === 'dang' || l === 'cho') phan.push(t('ttn.luot', { n: `${s.value.thua.length + 1}/${LUOT_TOI_DA}` }));
-  return phan;
+  return [t('ttn.la', { n: c.the }), t('ttn.giay', { n: gio(i) })];
 }
 /** Bốn ô lượt dưới cửa đang mở: đỏ = đã trượt · vòng đồng hồ = lượt phải chờ · trống = còn. */
 function oLuot(i: number): string[] {
@@ -303,7 +316,7 @@ async function khoe(): Promise<void> {
         <div class="bl-chu">
           <b>{{ tenNgay(s.ngay) }}</b>
           <p>{{ moTa }}</p>
-          <small class="bl-tim"><Heart :size="12" fill="currentColor" :stroke-width="2.4" aria-hidden="true" />{{ t('ttn.gtTimGhi') }}</small>
+          <small class="bl-tim"><Heart :size="12" fill="currentColor" :stroke-width="2.4" aria-hidden="true" />{{ t('ttn.timNgan') }}</small>
         </div>
         <!-- Bỏ số tổng ở đầu (02.12.2026, chủ dự án: "ghi cho đơn giản hơn, hiển thị số xu ở mỗi cửa là đủ, hiện trên bản đồ") -->
       </div>
@@ -329,14 +342,15 @@ async function khoe(): Promise<void> {
           <div class="ttc">
             <b>{{ td(`ttn.vai.${VAI[i]}`) }}</b>
             <span class="so"><template v-for="(m, k) in dongPhu(i)" :key="k">{{ k ? ' · ' : '' }}<bdi>{{ m }}</bdi></template></span>
-            <!-- XU CỦA CỬA: đã qua = số đã nhận (+, xanh); đang mở / chưa mở = số nhận được nếu qua ở lượt hiện tại -->
-            <!-- XU CHỈ Ở CỬA CUỐI (chủ dự án: "ghi số tiền ở cuối cửa 4 là đủ"): số nhận nếu qua hết từ giờ; qua hết = "+", xanh -->
-            <span v-if="i === ds.length - 1 && !s.het" class="xu-c" :class="{ da: s.cua >= ds.length }"><DongXu :size="13" />{{ s.cua >= ds.length ? '+' : '' }}{{ num(s.cua >= ds.length ? thuong : duKienXu(s, xu ?? 0, ds.length)) }}</span>
+            <!-- XU TỪNG CỬA (03.12.2026): đã qua = số đã nhận (xanh); còn lại = số nhận nếu qua ở lượt sắp chơi -->
+            <span v-if="!s.het || i < s.cua" class="xu-c" :class="{ da: i < s.cua }"><DongXu :size="13" />+{{ num(xuCua(i)) }}</span>
             <span v-if="oLuot(i).length" class="luot" aria-hidden="true"><span v-for="(o, k) in oLuot(i)" :key="k" :class="o" /></span>
           </div>
         </div>
       </div>
-      <p v-if="goiYLuot" class="goi">{{ goiYLuot }}</p>
+      <div v-if="hangLuot.length" class="hang-luot" :aria-label="goiYLuot">
+        <span v-for="o in hangLuot" :key="o.l" :class="{ on: o.on, qua: o.qua }">{{ t('ttn.luotO', { n: o.l }) }}<b>{{ num(o.xu) }}</b></span>
+      </div>
 
       <div class="day">
         <div :class="{ hai: khoeDuoc }">
@@ -345,13 +359,15 @@ async function khoe(): Promise<void> {
             <Play v-if="tt.loai === 'choi'" :size="20" fill="currentColor" aria-hidden="true" />
             <Timer v-else-if="tt.loai === 'cho'" :size="20" aria-hidden="true" />
             {{ nutChinh.chu }}
+            <span v-if="tt.loai === 'choi'" class="nut-xu"><DongXu :size="15" />+{{ num(xuCua(s.cua)) }}</span>
           </button>
         </div>
         <!-- bỏ chờ bằng xu: hàng riêng dưới nút đếm ngược (không che đồng hồ, không chật ở 360px) -->
         <template v-if="tt.loai === 'cho'"><button class="nut-to thach bo-cho" :class="thieuXu > 0 ? 'tat' : 'th-vang'" type="button" :disabled="thieuXu > 0" @click="boCho">
             <Coins :size="18" aria-hidden="true" />{{ t('ttn.boCho', { n: num(giaBo) }) }}
           </button></template>
-        <p class="ghi" role="status">{{ bao || (xongHet || tt.loai === 'het' ? maiLuat : tt.loai === 'cho' && thieuXu > 0 ? t('ttn.thieuXu', { n: num(thieuXu) }) : t('ttn.ghiLien')) }}</p>
+        <!-- Bỏ dòng "Lượt 1 và 2 chơi liền…" (03.12.2026, bớt chữ): tấm trượt đã có đồng hồ; khi chờ thì ghi xu qua cửa để tự so giá -->
+        <p class="ghi" role="status">{{ bao || (xongHet || tt.loai === 'het' ? maiLuat : tt.loai === 'cho' ? (thieuXu > 0 ? t('ttn.thieuXu', { n: num(thieuXu) }) : t('ttn.quaCuaXu', { n: num(xuQuaCuaCho) })) : '') }}</p>
       </div>
 
       <!-- TẤM: giới thiệu luật · trượt · hết lượt · qua cửa · hoàn thành -->
@@ -361,7 +377,7 @@ async function khoe(): Promise<void> {
             <div class="bieu do" aria-hidden="true"><HeartCrack :size="30" :stroke-width="2.6" /></div>
             <h3>{{ t('ttn.truotTieuDe', { n: s.cua + 1 }) }}</h3>
             <template v-if="choCon">
-              <p>{{ t('ttn.conLuotCho', { n: conLuot, l: s.thua.length + 1 }) }}</p>
+              <p>{{ t('ttn.luotMoSau', { l: s.thua.length + 1 }) }}</p>
               <div class="dem">{{ choCon }}</div>
             </template>
             <p v-else>{{ t('ttn.conLuotNgay', { n: conLuot }) }}</p>
@@ -376,7 +392,7 @@ async function khoe(): Promise<void> {
             <template v-if="choCon"><button class="nut-to thach bo-cho" :class="thieuXu > 0 ? 'tat' : 'th-vang'" type="button" :disabled="thieuXu > 0" @click="boCho">
             <Coins :size="18" aria-hidden="true" />{{ t('ttn.boCho', { n: num(giaBo) }) }}
           </button></template>
-            <p v-if="choCon && thieuXu > 0" class="ghi">{{ t('ttn.thieuXu', { n: num(thieuXu) }) }}</p>
+            <p v-if="choCon" class="ghi" :class="{ loi: thieuXu <= 0 }">{{ thieuXu > 0 ? t('ttn.thieuXu', { n: num(thieuXu) }) : t('ttn.quaCuaXu', { n: num(xuQuaCuaCho) }) }}</p>
           </template>
           <template v-else-if="tam === 'qua'">
             <div class="bieu xanh" aria-hidden="true"><span class="vong-sang" /><Check :size="30" :stroke-width="3.2" /></div>
@@ -511,10 +527,22 @@ async function khoe(): Promise<void> {
 .ttc { min-width: 0; flex: 0 1 auto; position: relative; padding: 2px 6px; border-radius: 12px; background: var(--panel-solid, #fff); display: flex; flex-direction: column; }
 .bl-tim { display: flex; align-items: flex-start; gap: 5px; margin-top: 4px; font: 600 11.5px/1.35 var(--font-body); color: var(--muted); }
 .bl-tim svg { flex: none; margin-top: 2px; color: #ef4b5f; }
-.xu-c { display: inline-flex; align-items: center; gap: 3px; font: 800 12.5px/1.2 var(--font-display); font-variant-numeric: tabular-nums; color: var(--muted); }
-.cua.phai .xu-c { justify-content: flex-end; }
-.xu-c.da { color: #2e9a38; }
-:root[data-theme='dark'] .xu-c.da { color: #6fdc8c; }
+/* viên xu từng cửa (03.12.2026): vàng = sẽ nhận, xanh = đã nhận */
+.xu-c { display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; margin-top: 2px; padding: 1px 7px 1px 2px; border-radius: 99px; font: 800 12.5px/1.25 var(--font-display); font-variant-numeric: tabular-nums; background: #fff1bf; color: #7a4b00; }
+.cua.phai .xu-c { align-self: flex-end; }
+.xu-c.da { background: #ddf5dd; color: #22762c; }
+:root[data-theme='dark'] .xu-c { background: #4a3a10; color: #ffe08a; }
+:root[data-theme='dark'] .xu-c.da { background: #1d4a26; color: #8fe6a3; }
+/* hàng 4 lượt: xu mỗi cửa theo lượt, ô sắp chơi viền xanh (thay câu "Lượt 1 khó nhất…") */
+.hang-luot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 2px 0 6px; }
+.hang-luot span { display: flex; flex-direction: column; align-items: center; padding: 3px 2px; border-radius: 9px; background: var(--surface-2, rgba(127, 140, 190, .14)); font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1.2; }
+.hang-luot b { font: 800 13px var(--font-display); color: var(--fg); font-variant-numeric: tabular-nums; }
+.hang-luot span.qua { opacity: .45; }
+.hang-luot span.on { background: #e4f7dc; color: #22631a; box-shadow: inset 0 0 0 2px #5cc23e; }
+:root[data-theme='dark'] .hang-luot span.on { background: #1f4a1f; color: #bff0a8; }
+.nut-xu { display: inline-flex; align-items: center; gap: 3px; margin-inline-start: 4px; padding: 1px 8px 1px 3px; border-radius: 99px; background: rgba(255, 255, 255, .92); color: #7a4b00; font-size: 14px; text-shadow: none; font-variant-numeric: tabular-nums; }
+.ghi.loi { color: #2e9a38; font-weight: 800; }
+:root[data-theme='dark'] .ghi.loi { color: #8fe6a3; }
 .ttc b { font-size: 13.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .so {
   font-size: 11px; line-height: 1.3; color: var(--muted); font-weight: 600; overflow-wrap: anywhere;
