@@ -189,7 +189,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const [ma, l] of Object.entries(c.lung)) {
       css += `:root[data-skin='keo'] { --lg-${ma}: ${uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 96">${l.ve}</svg>`)}; }\n`;
       css += `[data-lung='${ma}'] { --lung-hinh: var(--lg-${ma}); --lung-co: 46%; }\n`;
-      css += `:root[data-skin='keo'][data-lung='${ma}'], :root[data-skin='keo'][data-theme='dark'][data-lung='${ma}'] { --card-back: linear-gradient(155deg, ${l.nen[0]}, ${l.nen[1]}); }\n`;
+      css += `:root[data-skin='keo'][data-lung='${ma}'], :root[data-skin='keo'][data-theme='dark'][data-lung='${ma}'], .la-nho-lung[data-lung='${ma}'] { --card-back: linear-gradient(155deg, ${l.nen[0]}, ${l.nen[1]}); }\n`;
     }
   }
   const ra = new URL('../apps/web/src/styles/skins/keo-canh-qg.css', import.meta.url);

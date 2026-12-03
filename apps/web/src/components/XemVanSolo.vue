@@ -248,7 +248,7 @@ function moi(): void {
           v-else-if="coBanCho" :cards="theCho" :cols="coBanCho.cols" :xoay="xoay" :face-up="rong" :matched="rong"
           :wrong-pair="[]" :revealing-all="false" :locked="true"
         />
-        <p class="xv-noi" role="status"><span class="xv-lat" aria-hidden="true"><i /><i /><i /></span>{{ t('xv.dangNoi') }}</p>
+        <p class="xv-noi" role="status"><span class="xv-lat" aria-hidden="true"><i class="la-nho-lung" /><i class="la-nho-lung" /><i class="la-nho-lung" /></span>{{ t('xv.dangNoi') }}</p>
       </template>
       <BanVongTim
         v-else-if="tim" :so-the="tim.soThe" :hinh="tim.hinh" :hinh-dich="tim.hinhDich" :dich="tim.dich"
@@ -256,7 +256,7 @@ function moi(): void {
       />
       <div v-else-if="mua" ref="gieng" class="xv-gieng">
         <div
-          v-for="l in laMua" :key="l.id" class="xv-la" :class="{ ngua: !!l.sym, chon: l.chon, an: l.an, sai: l.sai }"
+          v-for="l in laMua" :key="l.id" class="xv-la" :class="{ 'la-nho-lung': !l.sym, ngua: !!l.sym, chon: l.chon, an: l.an, sai: l.sai }"
           :style="{ transform: l.tf, width: `${l.w}px`, height: `${l.w}px` }"
         >
           <img v-if="l.sym && anhEmoji(l.sym, undefined, 128)" :src="anhEmoji(l.sym, undefined, 128)!" alt="" draggable="false">
@@ -273,7 +273,7 @@ function moi(): void {
       <!-- Điểm bay khi ăn cặp — cùng GhepFx với người chơi -->
       <GhepFx v-if="guong" :gain="guong.gain" :dich="diemDich" @cap-ben="scoreBump++" />
       <!-- Đã bấm "Xem ván tiếp": chờ trên bàn -->
-      <p v-if="kq && anKq && !vanHet && dangXem" class="xv-noi" role="status"><span class="xv-lat" aria-hidden="true"><i /><i /><i /></span>{{ t('xv.choTiep', { ten: dangXem.ten }) }}</p>
+      <p v-if="kq && anKq && !vanHet && dangXem" class="xv-noi" role="status"><span class="xv-lat" aria-hidden="true"><i class="la-nho-lung" /><i class="la-nho-lung" /><i class="la-nho-lung" /></span>{{ t('xv.choTiep', { ten: dangXem.ten }) }}</p>
       <!-- Người chơi vào ván mới -->
       <p v-if="vanMoi > 0 && dangXem" class="xv-moi khay" role="status">
         <span class="xv-ai" :class="{ 'vong-mau': !!dangXem.mau }" :style="dangXem.mau ? { '--m': dangXem.mau } : undefined"><MatNguoi :mat="dangXem.mat" /></span>
@@ -348,7 +348,7 @@ function moi(): void {
 .xv-pop small { font-weight: 700; font-size: 13px; color: var(--muted); }
 /* Ba lá lật lần lượt — báo đang chờ, không phải lỗi */
 .xv-lat { display: flex; gap: 6px; height: 34px; align-items: center; }
-.xv-lat i { width: 22px; height: 30px; border-radius: 6px; background: linear-gradient(var(--bk-1, #5d7bff), var(--bk-2, #4060e6)); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35); animation: xv-lat 1.2s ease-in-out infinite; }
+.xv-lat i { width: 22px; height: 30px; border-radius: 6px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35); animation: xv-lat 1.2s ease-in-out infinite; }
 .xv-lat i:nth-child(2) { animation-delay: .15s; }
 .xv-lat i:nth-child(3) { animation-delay: .3s; }
 @keyframes xv-lat { 0%, 60%, 100% { transform: rotateY(0); } 30% { transform: rotateY(180deg); } }
@@ -356,7 +356,7 @@ function moi(): void {
 .xv-gieng { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 16px; background: var(--panel-soft); }
 .xv-la {
   position: absolute; left: 0; top: 0; border-radius: 12px; display: grid; place-items: center;
-  background: linear-gradient(var(--bk-1, #5d7bff), var(--bk-2, #4060e6)); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .3);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .3);
   transition: transform .15s linear, opacity .3s;
 }
 .xv-la.ngua { background: var(--panel-solid); box-shadow: inset 0 0 0 2px var(--line); }

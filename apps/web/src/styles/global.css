@@ -519,3 +519,17 @@ button {
 .canh-la.c2 { transform: translateZ(calc(var(--day-la) * -.25)); }
 .canh-la.c3 { transform: translateZ(calc(var(--day-la) * .25)); }
 .canh-la.c4 { transform: translateZ(calc(var(--day-la) * .75)); }
+
+/*
+ * LÁ BÀI NHỎ TRANG TRÍ (03.12.2026, chủ dự án: "lá bài ở phần loading chờ vào xem ko có ngôi sao ở mặt lưng"): mặt lưng giống lá
+ * thật — màu lưng của chủ đề (--card-back) + NGÔI SAO giữa lá (cùng hình sao + màu --quat-hoa của quạt ba lá trang chủ). Chủ đề có
+ * mặt lưng riêng (data-lung trên <html> hoặc trên chính lá) thì hiện hình mặt lưng đó thay ngôi sao. Dùng cho: ba lá chờ của màn
+ * xem ván, lá úp khi xem Mưa Thẻ, lá bài bay trang chủ (IconBay). Lá nhỏ mới thêm sau này: gắn lớp này, đừng tô gradient trơn.
+ */
+.la-nho-lung { position: relative; background: var(--lung-hinh, none) center / 66% no-repeat, var(--card-back); }
+.la-nho-lung::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  background: var(--quat-hoa, #ffcb2e);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+:root[data-lung] .la-nho-lung::before, .la-nho-lung[data-lung]::before { display: none; }

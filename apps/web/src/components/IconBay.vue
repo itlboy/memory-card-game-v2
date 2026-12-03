@@ -84,7 +84,7 @@ watch(canh, batDau);
       <div class="vao">
         <div class="noi" :style="{ animationDelay: `-${l.nhip.toFixed(1)}s` }">
           <div class="xoay">
-            <div class="lung" :data-lung="l.lung ?? undefined" :class="{ sao: !l.lung }" />
+            <div class="lung la-nho-lung" :data-lung="l.lung ?? undefined" />
             <div class="mat" :style="{ fontSize: `${l.w * 0.62}px` }">{{ l.e }}</div>
           </div>
         </div>
@@ -106,9 +106,8 @@ watch(canh, batDau);
 .xoay { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3, 1.3, .5, 1); }
 .lb.ngua .xoay { transform: rotateY(180deg); }
 .lung, .mat { position: absolute; inset: 0; border-radius: 22%; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 2px 4px rgba(10, 20, 60, .25); }
-/* Mặt lưng: màu lưng của chủ đề (--card-back) + hình trắng của mặt lưng (data-lung → --lung-hinh); Mặc định: ngôi sao vàng */
-.lung { border: 1.5px solid #fff; background: var(--lung-hinh, none) center / 70% no-repeat, var(--card-back); }
-.lung.sao { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 96'%3E%3Cpath d='M50 14 60 38 86 40 66 57 72 83 50 69 28 83 34 57 14 40 40 38Z' fill='%23ffcf3a' stroke='%23c98f12' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center / 72% no-repeat, linear-gradient(155deg, #3a5fc4, #1b2f73); }
+/* Mặt lưng: lớp chung .la-nho-lung (global.css) — màu lưng chủ đề + ngôi sao / hình mặt lưng của chủ đề */
+.lung { border: 1.5px solid #fff; }
 .mat { transform: rotateY(180deg); display: grid; place-items: center; line-height: 1; background: linear-gradient(#fffdf2, #fff1c9); border: 1.5px solid #6d8fdc; }
 @media (prefers-reduced-motion: reduce) { .noi { animation: none; } .xoay, .lb, .vao { transition: none; } }
 </style>
