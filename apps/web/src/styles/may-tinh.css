@@ -97,3 +97,20 @@
   inset-inline-start: calc(max(16px, (100vw - 1680px) / 2) + 3px + 20px + 216px + 12px); inset-inline-end: auto;
 }
 :root[data-may][data-may-gon] .topbar .menu.menu-trai { inset-inline-start: calc(max(16px, (100vw - 1680px) / 2) + 3px + 20px + 64px + 12px); }
+
+/*
+ * HÌNH NỀN QUỐC GIA TRÊN MÁY TÍNH (03.12.2026, chủ dự án: "cái cầu ở đâu?", "hình như nó bị trôi tít xuống dưới"). Cảnh dọc 300×600
+ * vẽ `center top / cover` — khung máy tính rộng + thấp nên cảnh phóng theo BỀ NGANG và danh thắng (y ≈ 210–360 của khung 70–670)
+ * rơi xuống dưới cụm nút. Máy tính: cảnh vẫn rộng bằng khung nhưng KÉO LÊN `--qg-dy` để tâm danh thắng (y ≈ 300) nằm ở ~42% chiều
+ * cao khung. Vật động (VatDong.vue, cùng viewBox + slice neo trên) kéo lên ĐÚNG chừng đó: cao thêm Δ và lùi lên Δ → giữ cùng tỉ lệ
+ * (vẫn phóng theo bề ngang), khớp chỗ với cảnh. `--anh-canh` = ảnh cảnh (keo-canh-qg.css, sinh bởi tools/canh-quoc-gia.mjs).
+ */
+:root[data-may][data-skin='keo'][data-canh^='qg-'] #app {
+  --qg-w: min(100vw - 32px, 1680px);
+  --qg-dy: max(0px, calc(var(--qg-w) * 230 / 300 - (100dvh - 32px) * .42));
+  background: var(--thien-the), var(--anh-canh) center calc(-1 * var(--qg-dy)) / 100% auto no-repeat, rgba(255, 255, 255, .12);
+}
+:root[data-may][data-skin='keo'][data-theme='dark'][data-canh^='qg-'] #app {
+  background: var(--thien-the), var(--anh-canh) center calc(-1 * var(--qg-dy)) / 100% auto no-repeat, rgba(16, 24, 66, .3);
+}
+:root[data-may][data-canh^='qg-'] .vat-dong { top: calc(-1 * var(--qg-dy, 0px)); height: calc(100% + var(--qg-dy, 0px)); }

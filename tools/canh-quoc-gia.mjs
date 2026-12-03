@@ -260,7 +260,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const dem of [false, true]) {
       const p = dem ? c.dem : c.ngay;
       const sel = `:root[data-skin='keo']${dem ? "[data-theme='dark']" : ''}[data-canh='${id}']`;
-      css += `${sel} {\n  --bg: ${p.bg};\n  --canh-troi: linear-gradient(${p.troi.join(', ')});\n  --canh-doi: none;\n  --canh-deco: var(--thien-the), ${dem ? uri(svg(c.ve(p, dem, coDong), p.day)) : `var(--anh-${id})`} center top / cover no-repeat;\n  --nen-man: linear-gradient(${p.troi[0]}, ${p.troi[2]});\n  --card-back: linear-gradient(155deg, ${p.lung[0]}, ${p.lung[1]});\n  --quat-vien: 3px solid #fff;\n}\n`;
+      css += `${sel} {\n  --bg: ${p.bg};\n  --canh-troi: linear-gradient(${p.troi.join(', ')});\n  --canh-doi: none;\n  --anh-canh: ${dem ? uri(svg(c.ve(p, dem, coDong), p.day)) : `var(--anh-${id})`};\n  --canh-deco: var(--thien-the), var(--anh-canh) center top / cover no-repeat;\n  --nen-man: linear-gradient(${p.troi[0]}, ${p.troi[2]});\n  --card-back: linear-gradient(155deg, ${p.lung[0]}, ${p.lung[1]});\n  --quat-vien: 3px solid #fff;\n}\n`;
     }
     css += `:root[data-skin='keo'][data-canh='${id}'] .la-quat { display: none; }\n`;
     // Ô xem trước ở bảng chọn hình nền (ChonHinhNen) — bản ngày
