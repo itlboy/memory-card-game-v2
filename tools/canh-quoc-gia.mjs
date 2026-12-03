@@ -21,7 +21,42 @@ const mayCu = (x, y0, s, dem = false) => {
   const tron = (mau, dy) => cum.map(([cx, cy, cr]) => `<circle cx="${x + cx * s}" cy="${y + cy * s + dy}" r="${cr * s}" fill="${mau}"/>`).join('');
   return `<g opacity="${op}"><clipPath id="m${x}${y}"><rect x="${x - 2.2 * s}" y="${y - 2 * s}" width="${4.4 * s}" height="${2.45 * s}"/></clipPath><g clip-path="url(#m${x}${y})">${tron(bong, s * .12)}${tron(sang, 0)}</g><rect x="${x - 1.55 * s}" y="${y + .38 * s}" width="${3.1 * s}" height="${.07 * s}" rx="${.035 * s}" fill="${bong}"/></g>`;
 };
-const troi = (p) => `<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.troi[0]}"/><stop offset=".6" stop-color="${p.troi[1]}"/><stop offset="1" stop-color="${p.troi[2]}"/></linearGradient>${p.nuoc ? `<linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.nuoc[0]}"/><stop offset="1" stop-color="${p.nuoc[1]}"/></linearGradient>` : ''}</defs><rect width="300" height="600" fill="url(#t)"/>`;
+/*
+ * GHÉP LỚP THEO KHỔ (03.12.2026, chủ dự án: "tách ra làm 2 thành phần để ghép nó cho phù hợp với mobile và desktop… ko phải vẽ mới").
+ * Cảnh vẽ MỘT LẦN trong khổ 300 (điện thoại); mỗi phần khai thuộc lớp nào, bộ ghép đặt nó vào khổ W bất kỳ:
+ *   nen  — trời, nước, đồi chân trời, mặt cầu: KÉO GIÃN theo bề ngang (scale W/300, 1)
+ *   giua — danh thắng chính: giữ nguyên cỡ, đặt GIỮA
+ *   trai / phai — vật ở mép: giữ cỡ, BÁM mép trái / phải
+ *   lap  — sao, đèn, núi xa, sóng: NHÂN BẢN mỗi 300 đơn vị, lấy bản gốc làm tâm
+ * Khổ 300: mọi lớp trả nguyên chuỗi → cảnh điện thoại không đổi. Máy tính dùng khổ `W_NGANG` (khung ≈ 1,6 : 1).
+ */
+export const K300 = { W: 300 };
+export const W_NGANG = 960;
+const lech = (k) => (k.W - 300) / 2;
+const nen = (k, s) => (k.W === 300 ? s : `<g transform="scale(${k.W / 300} 1)">${s}</g>`);
+const giua = (k, s) => (k.W === 300 ? s : `<g transform="translate(${lech(k)} 0)">${s}</g>`);
+const trai = (_k, s) => s;
+const phai = (k, s) => (k.W === 300 ? s : `<g transform="translate(${k.W - 300} 0)">${s}</g>`);
+const lap = (k, s) => {
+  if (k.W === 300 || !s) return s;
+  const dau = lech(k) - 300 * Math.ceil(lech(k) / 300);
+  let r = '';
+  for (let o = dau; o < k.W; o += 300) r += `<g transform="translate(${o} 0)">${s}</g>`;
+  return r;
+};
+/** Vật động theo lớp: `nen` → toạ độ x (và tu/den, điểm đường) giãn W/300; `giua` → dời giữa; `phai` → dời sát mép phải. */
+const vatTheoKho = (v, k) => {
+  if (k.W === 300) return v;
+  const lop = v.lop ?? 'giua';
+  const fx = lop === 'nen' ? (x) => x * k.W / 300 : lop === 'phai' ? (x) => x + k.W - 300 : lop === 'trai' ? (x) => x : (x) => x + lech(k);
+  const doi = { ...v, x: lop === 'nen' ? v.x * k.W / 300 : fx(v.x) };
+  if (lop === 'nen' && v.tu !== undefined) { doi.tu = v.tu * k.W / 300; doi.den = v.den * k.W / 300; doi.giay = Math.round((v.giay ?? 10) * k.W / 300); }
+  if (v.duong) doi.duong = v.duong.map(([x, y]) => [fx(x), y]);
+  if (v.diem) doi.diem = v.diem.map(([x, y]) => [fx(x), y]);
+  return doi;
+};
+
+const troi = (p, k = K300) => `<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.troi[0]}"/><stop offset=".6" stop-color="${p.troi[1]}"/><stop offset="1" stop-color="${p.troi[2]}"/></linearGradient>${p.nuoc ? `<linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.nuoc[0]}"/><stop offset="1" stop-color="${p.nuoc[1]}"/></linearGradient>` : ''}</defs><rect width="${k.W}" height="600" fill="url(#t)"/>`;
 
 /*
  * VẬT ĐỘNG (03.12.2026, chủ dự án: "hình nền làm 1/2 vật thể di chuyển"): mỗi cảnh khai `dong(p, dem)` = các vật TÁCH được
@@ -48,20 +83,22 @@ export const CANH = {
     dong: (p, dem) => {
       const xe = (mau, lat) => `<g transform="scale(${lat ? -1 : 1} 1)"><rect x="-8" y="-6" width="16" height="5" rx="1.6" fill="${mau}"/><path d="M-4.5 -6 L-2.5 -9.5 H3.5 L5.5 -6Z" fill="${mau}"/><path d="M-2 -6.4 L-1 -8.6 H3 L4.3 -6.4Z" fill="${dem ? '#ffe9a8' : '#cfeeff'}"/><circle cx="-4.5" cy="-1" r="1.6" fill="#222"/><circle cx="4.5" cy="-1" r="1.6" fill="#222"/>${dem ? '<circle cx="8.4" cy="-3.6" r="1.4" fill="#fff6c0"/><path d="M9 -3.6 L22 -6 V-1.2Z" fill="#fff6c0" opacity=".35"/>' : ''}</g>`;
       return [
-        { id: 'xe0', tinh: false, x: 0, y: 318, kieu: 'troi', tu: -30, den: 330, giay: 16, svg: `<g transform="scale(1.3)">${xe('#2f6fd6', false)}</g>` },
-        { id: 'xe1', tinh: false, x: 0, y: 324, kieu: 'troi', tu: 330, den: -30, giay: 19, svg: `<g transform="scale(1.3)">${xe('#f2b33a', true)}</g>` },
-        { id: 'xe2', tinh: false, x: 0, y: 318, kieu: 'troi', tu: -120, den: 420, giay: 24, svg: `<g transform="scale(1.3)">${xe('#ffffff', false)}</g>` },
-        { id: 'xe3', tinh: false, x: 0, y: 324, kieu: 'troi', tu: 420, den: -120, giay: 28, svg: `<g transform="scale(1.3)">${xe('#e04a3a', true)}</g>` }
+        { id: 'xe0', lop: 'nen', tinh: false, x: 0, y: 318, kieu: 'troi', tu: -30, den: 330, giay: 16, svg: `<g transform="scale(1.3)">${xe('#2f6fd6', false)}</g>` },
+        { id: 'xe1', lop: 'nen', tinh: false, x: 0, y: 324, kieu: 'troi', tu: 330, den: -30, giay: 19, svg: `<g transform="scale(1.3)">${xe('#f2b33a', true)}</g>` },
+        { id: 'xe2', lop: 'nen', tinh: false, x: 0, y: 318, kieu: 'troi', tu: -120, den: 420, giay: 24, svg: `<g transform="scale(1.3)">${xe('#ffffff', false)}</g>` },
+        { id: 'xe3', lop: 'nen', tinh: false, x: 0, y: 324, kieu: 'troi', tu: 420, den: -120, giay: 28, svg: `<g transform="scale(1.3)">${xe('#e04a3a', true)}</g>` }
       ];
     },
-    ve: (p, dem, boDong = false) => `${troi(p)}${dem ? sao(40, 7) + may(90, 120, 20, true) : may(70, 110, 22) + may(150, 72, 14)}
-      <path d="M0 330 Q70 290 140 320 T300 300 V360 H0Z" fill="${p.doi2}"/>
-      <rect y="340" width="300" height="260" fill="url(#n)"/>
-      <path d="M0 312 Q60 250 92 232 Q150 300 208 232 Q240 250 300 312" stroke="${p.cau}" fill="none" stroke-width="2"/>
-      <g fill="${p.cau}"><rect x="86" y="210" width="12" height="150" rx="2"/><rect x="202" y="210" width="12" height="150" rx="2"/><rect x="83" y="230" width="18" height="6"/><rect x="199" y="230" width="18" height="6"/><rect x="83" y="270" width="18" height="6"/><rect x="199" y="270" width="18" height="6"/><rect x="0" y="318" width="300" height="7"/></g>
-      <g stroke="${p.cau}" stroke-width="1" opacity=".7">${Array.from({ length: 14 }, (_, i) => { const x = 104 + i * 7; return `<line x1="${x}" y1="${262 + Math.abs(i - 6.5) * 6}" x2="${x}" y2="318"/>`; }).join('')}</g>
-      <path d="M0 360 Q40 330 90 352 L90 380 H0Z" fill="${p.doi}"/>
-      ${dem ? '<g fill="#ffd77a">' + Array.from({ length: 12 }, (_, i) => `<circle cx="${8 + i * 25}" cy="318" r="1.6"/>`).join('') + '</g>' : ''}`,
+    ngang: true,
+    ve: (p, dem, boDong = false, k = K300) => `${troi(p, k)}${dem ? lap(k, sao(40, 7)) + may(90, 120, 20, true) : may(70, 110, 22) + may(150, 72, 14)}
+      ${nen(k, `<path d="M0 330 Q70 290 140 320 T300 300 V360 H0Z" fill="${p.doi2}"/>`)}
+      ${nen(k, '<rect y="340" width="300" height="260" fill="url(#n)"/>')}
+      ${giua(k, `<path d="M0 312 Q60 250 92 232 Q150 300 208 232 Q240 250 300 312" stroke="${p.cau}" fill="none" stroke-width="2"/>
+      <g fill="${p.cau}"><rect x="86" y="210" width="12" height="150" rx="2"/><rect x="202" y="210" width="12" height="150" rx="2"/><rect x="83" y="230" width="18" height="6"/><rect x="199" y="230" width="18" height="6"/><rect x="83" y="270" width="18" height="6"/><rect x="199" y="270" width="18" height="6"/></g>`)}
+      ${nen(k, `<rect x="0" y="318" width="300" height="7" fill="${p.cau}"/>`)}
+      ${giua(k, `<g stroke="${p.cau}" stroke-width="1" opacity=".7">${Array.from({ length: 14 }, (_, i) => { const x = 104 + i * 7; return `<line x1="${x}" y1="${262 + Math.abs(i - 6.5) * 6}" x2="${x}" y2="318"/>`; }).join('')}</g>`)}
+      ${trai(k, `<path d="M0 360 Q40 330 90 352 L90 380 H0Z" fill="${p.doi}"/>`)}
+      ${dem ? lap(k, '<g fill="#ffd77a">' + Array.from({ length: 12 }, (_, i) => `<circle cx="${8 + i * 25}" cy="318" r="1.6"/>`).join('') + '</g>') : ''}`,
     lung: {
       'us-sao': { nen: ['#2f5bd6', '#14287a'], ve: '<path d="M50 10 61 38 92 39 67 57 76 88 50 70 24 88 33 57 8 39 39 38Z" fill="#fff"/>' },
       'us-thap': { nen: ['#e0553a', '#9e2a18'], ve: '<g fill="#fff"><rect x="28" y="12" width="12" height="78" rx="2"/><rect x="60" y="12" width="12" height="78" rx="2"/><rect x="24" y="26" width="52" height="7"/><rect x="24" y="48" width="52" height="7"/><rect x="24" y="70" width="52" height="7"/></g>' }
@@ -70,17 +107,18 @@ export const CANH = {
   vn: {
     ngay: { troi: ['#7fd0f0', '#bfe9f5', '#eef9f2'], nuoc: ['#3fb5b0', '#1f7f8f'], nui: ['#6fae7e', '#4f8f63', '#3a7550'], buom: '#c8572e', mt: '#fff6c8', day: '#1f7f8f', bg: '#9adcf2', lung: ['#2aa3a8', '#14606e'] },
     dem: { troi: ['#0b1838', '#1c3466', '#355a7a'], nuoc: ['#173d55', '#0b2236'], nui: ['#2a4a48', '#1f3a3a', '#152c2c'], buom: '#a8492a', mt: '#f3efd6', day: '#0b2236', bg: '#132a52', lung: ['#1d7a80', '#0b3a44'] },
-    dong: (p, dem) => [...(dem ? [] : [{ id: 'chim', tinh: false, x: 0, y: 170, kieu: 'troi', tu: -60, den: 900, giay: 75, nhap: 3,
+    dong: (p, dem) => [...(dem ? [] : [{ id: 'chim', lop: 'trai', tinh: false, x: 0, y: 170, kieu: 'troi', tu: -60, den: 900, giay: 75, nhap: 3,
       svg: '<g fill="none" stroke="#2d4a5a" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>' }]),
-      { id: 'thuyen', x: 176, y: 336, kieu: 'troi', tu: -246, den: 144, giay: 90, nhap: 1.2,
+      { id: 'thuyen', lop: 'nen', x: 176, y: 336, kieu: 'troi', tu: -246, den: 144, giay: 90, nhap: 1.2,
       svg: `<path d="M0 22 H54 L46 30 H8Z" fill="#6b3a22"/><path d="M14 22 V-14 L4 20Z M28 22 V-26 L14 20Z M42 22 V-12 L32 20Z" fill="${p.buom}"/><g stroke="#5a2c18" stroke-width="1.2"><line x1="14" y1="22" x2="14" y2="-14"/><line x1="28" y1="22" x2="28" y2="-26"/><line x1="42" y1="22" x2="42" y2="-12"/></g>` }],
-    ve: (p, dem, boDong = false) => `${troi(p)}${dem ? sao(36, 11) + may(200, 110, 18, true) : may(120, 98, 22) + may(48, 62, 12)}
-      <g fill="${p.nui[0]}" opacity=".75"><path d="M150 330 C150 250 172 236 182 238 C196 242 200 280 200 330Z"/><path d="M220 330 C222 270 236 262 246 266 C258 272 262 300 262 330Z"/></g>
-      <g fill="${p.nui[1]}"><path d="M20 340 C18 240 46 214 62 222 C80 232 84 290 86 340Z"/><path d="M240 345 C238 262 262 240 276 248 C292 258 296 300 298 345Z"/></g>
-      <rect y="330" width="300" height="270" fill="url(#n)"/>
-      <path d="M100 360 C98 290 118 270 132 276 C146 284 150 320 152 360Z" fill="${p.nui[2]}"/>
-      ${boDong ? '' : datVat(CANH.vn.dong(p, dem))}
-      <g stroke="#fff" stroke-opacity="${dem ? .18 : .35}" stroke-width="2" stroke-linecap="round"><line x1="30" y1="400" x2="80" y2="400"/><line x1="160" y1="430" x2="230" y2="430"/><line x1="60" y1="470" x2="120" y2="470"/></g>`,
+    ngang: true,
+    ve: (p, dem, boDong = false, k = K300) => `${troi(p, k)}${dem ? lap(k, sao(36, 11)) + may(200, 110, 18, true) : may(120, 98, 22) + may(48, 62, 12)}
+      ${lap(k, `<g fill="${p.nui[0]}" opacity=".75"><path d="M150 330 C150 250 172 236 182 238 C196 242 200 280 200 330Z"/><path d="M220 330 C222 270 236 262 246 266 C258 272 262 300 262 330Z"/></g>`)}
+      ${trai(k, `<g fill="${p.nui[1]}"><path d="M20 340 C18 240 46 214 62 222 C80 232 84 290 86 340Z"/>`)}${k.W === 300 ? '' : '</g>'}${k.W === 300 ? '' : `<g fill="${p.nui[1]}">`}${phai(k, '<path d="M240 345 C238 262 262 240 276 248 C292 258 296 300 298 345Z"/></g>')}
+      ${nen(k, '<rect y="330" width="300" height="270" fill="url(#n)"/>')}
+      ${giua(k, `<path d="M100 360 C98 290 118 270 132 276 C146 284 150 320 152 360Z" fill="${p.nui[2]}"/>`)}
+      ${boDong ? '' : giua(k, datVat(CANH.vn.dong(p, dem)))}
+      ${lap(k, `<g stroke="#fff" stroke-opacity="${dem ? .18 : .35}" stroke-width="2" stroke-linecap="round"><line x1="30" y1="400" x2="80" y2="400"/><line x1="160" y1="430" x2="230" y2="430"/><line x1="60" y1="470" x2="120" y2="470"/></g>`)}`,
     lung: {
       'vn-non': { nen: ['#e8a33a', '#a8621a'], ve: '<path d="M50 14 92 70 Q50 82 8 70Z" fill="#fff"/><path d="M30 62 Q50 72 70 62" stroke="#a8621a" stroke-width="2" fill="none" opacity=".5"/>' },
       'vn-thuyen': { nen: ['#2aa3a8', '#14606e'], ve: '<path d="M14 72 H86 L76 84 H24Z" fill="#fff"/><path d="M34 70 V20 L20 68Z M52 70 V8 L36 68Z M70 70 V26 L56 68Z" fill="#fff"/>' }
@@ -243,7 +281,7 @@ export const CANH = {
    mặt trời khổng lồ, mây mất mép (ảnh soát 02.12.2026). Neo trên + phủ kín: màn dài hơn thì chỉ hụt chút mép trái/phải.
    Dời cả cảnh LÊN 70 đơn vị (khung bắt đầu ở y=70): danh thắng nằm trên cụm nút trang chủ (thuyền Hạ Long từng bị nút Chiến dịch
    che); phần dưới đáy hụt được phủ bằng màu chân cảnh (`day`), vốn nằm sau các nút. */
-const svg = (body, day = '#000') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 70 300 600" preserveAspectRatio="xMidYMin slice"><rect y="560" width="300" height="140" fill="${day}"/>${body.replace(/\s*\n\s*/g, '')}</svg>`;
+const svg = (body, day = '#000', k = K300) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 70 ${k.W} 600" preserveAspectRatio="xMidYMin slice"><rect y="560" width="${k.W}" height="140" fill="${day}"/>${body.replace(/\s*\n\s*/g, '')}</svg>`;
 const uri = (s) => `url("data:image/svg+xml,${encodeURIComponent(s).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29')}")`;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -257,6 +295,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     css += `:root { --anh-${id}: ${uri(svg(c.ve(c.ngay, false, coDong), c.ngay.day))}; }\n`;
     if (coDong) css += `:root { --anh-xem-${id}: ${uri(svg(c.ve(c.ngay, false, false), c.ngay.day))}; }\n`;
     if (coDong) dongRa[id] = { ngay: c.dong(c.ngay, false), dem: c.dong(c.dem, true) };
+    /* KHỔ NGANG cho máy tính (cảnh khai `ngang: true` + đánh dấu lớp): ảnh `--anh-canh-ngang` + vật động đã dời theo lớp.
+       Luật trong khung máy tính (`data-may`) THẮNG luật kéo-lên chung ở may-tinh.css nhờ lặp [data-canh] (độ đặc cao hơn). */
+    if (c.ngang) {
+      const kN = { W: W_NGANG };
+      if (coDong) dongRa[id].ngang = { W: W_NGANG, ngay: c.dong(c.ngay, false).map((v) => vatTheoKho(v, kN)), dem: c.dong(c.dem, true).map((v) => vatTheoKho(v, kN)) };
+      for (const dem of [false, true]) {
+        const p = dem ? c.dem : c.ngay;
+        const sel = `:root[data-skin='keo'][data-may]${dem ? "[data-theme='dark']" : ''}[data-canh='${id}'][data-canh]`;
+        css += `${sel} #app {\n  background: var(--thien-the), ${uri(svg(c.ve(p, dem, coDong, kN), p.day, kN))} center top / cover no-repeat, ${dem ? 'rgba(16, 24, 66, .3)' : 'rgba(255, 255, 255, .12)'};\n}\n`;
+      }
+      css += `:root[data-skin='keo'][data-may][data-canh='${id}'][data-canh] .vat-dong { top: 0; height: 100%; }\n`;
+    }
     for (const dem of [false, true]) {
       const p = dem ? c.dem : c.ngay;
       const sel = `:root[data-skin='keo']${dem ? "[data-theme='dark']" : ''}[data-canh='${id}']`;
@@ -278,7 +328,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const raDong = new URL('../apps/web/src/lib/vat-dong-data.ts', import.meta.url);
   writeFileSync(raDong, `/* SINH TỰ ĐỘNG bởi tools/canh-quoc-gia.mjs — ĐỪNG SỬA TAY. Vật chuyển động trên hình nền quốc gia (VatDong.vue). */\n`
     + `import type { Vat } from './vat-dong';\n`
-    + `export const VAT_DONG: Record<string, { ngay: Vat[]; dem: Vat[] }> = ${JSON.stringify(dongRa)};\n`);
+    + `export const VAT_DONG: Record<string, { ngay: Vat[]; dem: Vat[]; ngang?: { W: number; ngay: Vat[]; dem: Vat[] } }> = ${JSON.stringify(dongRa)};\n`);
   console.log('✓', raDong.pathname, Math.round(JSON.stringify(dongRa).length / 1024), 'KB');
   console.log('✓', ra.pathname, Math.round(css.length / 1024), 'KB');
 }

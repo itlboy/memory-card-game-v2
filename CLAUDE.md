@@ -47,11 +47,27 @@ THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ 
 - Bật khi: cờ Debug "Giao diện máy tính" (`mm.tn.may`) **và** `(min-width: 1100px) and (hover: hover) and (pointer: fine)` —
   `lib/giao-dien-may.ts` gắn `<html data-may>` (+ `data-may-gon` dưới 1300px: thanh trái chỉ còn icon). Điện thoại / iPad / app
   không bao giờ khớp. Mọi luật ở `styles/may-tinh.css`, MỖI selector bắt đầu bằng `:root[data-may]`; logic ván không đọc cờ.
-- Responsive, KHÔNG phải hai bản: thành phần dùng chung, bản máy chỉ đổi cách xếp. Màn chưa có bố cục riêng tự thành bảng giữa
-  khung (≤ 760px). Tính năng mới thiết kế một lần như cũ; chỉ khi muốn màn đó dùng hết bề ngang mới cần mockup desktop.
+- Responsive, KHÔNG phải hai bản: thành phần dùng chung, bản máy chỉ đổi cách xếp. Màn chưa có bố cục riêng tự thành bảng ở
+  cột giữa. Tính năng mới thiết kế một lần như cũ; chỉ khi muốn màn đó dùng hết bề ngang mới cần mockup desktop.
+- **BA CỘT ĐỐI XỨNG, NỘI DUNG CHÍNH LUÔN Ở GIỮA** (mockup bản 6 https://claude.ai/artifact/PbbfxB24bmVrV9N34fWZNh, chủ dự án
+  03.12.2026: "nội dung chính luôn ở giữa… hai side bar cũng ko cách nội dung chính quá xa"): [thanh trái] khe [cột giữa] khe
+  [sidebar phải]. Tâm cột giữa = tâm khung trên MỌI màn (trang chủ, trang con, sảnh online, popup, bàn chơi) — trang không có
+  sidebar phải vẫn GIỮ tâm, cột phải để trống. Bản 4 từng căn mỗi màn theo vùng riêng → nhảy 56–170px khi chuyển màn.
+- **CO GIÃN CÓ GIỚI HẠN, không fix cứng** (chủ dự án: "ko nên fix cứng"): biến ở đầu khối "BA CỘT" trong may-tinh.css —
+  `--rail` 200–240, `--giua` 600–860, `--cot-phai` 280–320 (dưới 280 chữ "2/4 người" bị cắt), `--khe` 20–32. Mọi vị trí (thanh
+  trái, thanh trên, popup, menu Cài đặt, thiên thể `--tt-x`) tính từ `--x0` = (bề rộng trong khung − `--giua`) / 2. Đổi bề rộng
+  là đổi biến, ĐỪNG viết số px rời. Cửa sổ < 1300px: thanh trái chỉ icon, khay phòng ẩn.
+- **Màn chơi**: bàn ở giữa (`--ban`), cánh trái `--canh-trai` bám MÉP BÀN THẬT (`--bu` từ `--fit-ban` mà useBoardFit đặt lên
+  `<html>`). Lá giữ dáng ĐỨNG: useBoardFit truyền trần `TRAN_MAY_TINH` 0,8 (bàn ≥ 42 lá: 1,0) — trần 1,25 của điện thoại làm lá
+  NẰM NGANG trên màn rộng. Bàn xoay hàng ↔ cột tự chọn lá to nhất.
+- **BẪY đã dính**: (1) tên biến CSS trùng skin — `--canh` là ẢNH NỀN CẢNH của skin tối, đặt `--canh: 300px` làm lưới màn chơi
+  vô hiệu CHỈ ở nền tối (bàn 2 người lệch 157px). Biến mới soát `grep -rn -e "--tên:" apps/web/src` trước. (2) `.board-wrap` là ô
+  lưới: thiếu `min-width: 0` thì bàn cũ đẩy khung rộng ra rồi ResizeObserver đo theo → bàn tràn cột.
+- Kiểm trước phát hành: đo tự động (Playwright) tâm `#app` / `.cd-khung` / trang con / `.tv-nen > *` / `.board` ở 1100, 1366,
+  1440, 1920, 2560 — phải trùng nhau; khe trái = khe phải.
 - Dùng thuộc tính LOGIC (`padding-inline-start`, `inset-inline-start`) — test/rtl.test.ts chặn left/right cố định.
-- Còn lại (đợt sau): màn chơi online (chat mở sẵn ở cánh phải), sảnh online dạng lưới, trang Cài đặt đầy đủ, danh sách phòng ở cột
-  phải trang chủ. Mở cho mọi người khi chủ dự án chốt.
+- Còn lại (đợt sau): màn chơi online (chat mở sẵn ở cánh phải), sảnh online dạng lưới, Danh hiệu/Xếp hạng thành trang trong cột
+  giữa, hình nền ghép lớp cho br/tr/cn/mx/th, khoảng trống dọc giữa quạt lá và nút Chiến dịch. Mở cho mọi người khi chủ dự án chốt.
 
 ## GIỜ VÀNG MỖI TỐI (28.11.2026, mockup duyệt https://claude.ai/artifact/TdLTzxW8Hc61MU3F23cvkk)
 

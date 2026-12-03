@@ -10,10 +10,14 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { canh } from '@/lib/canh';
 import { viTri, type Vat } from '@/lib/vat-dong';
 import { VAT_DONG } from '@/lib/vat-dong-data';
+import { laMay } from '@/lib/giao-dien-may';
 
 const props = defineProps<{ dung: boolean }>();
 const dem = ref(false);
-const ds = computed<Vat[]>(() => { const d = VAT_DONG[canh.value]; return d ? (dem.value ? d.dem : d.ngay) : []; });
+/* Giao diện máy tính + cảnh có KHỔ NGANG (tools/canh-quoc-gia.mjs ghép lớp): vật đã dời theo lớp, khung nhìn rộng `W` — khớp ảnh nền ngang */
+const ngang = computed(() => (laMay.value ? VAT_DONG[canh.value]?.ngang ?? null : null));
+const ds = computed<Vat[]>(() => { const d = ngang.value ?? VAT_DONG[canh.value]; return d ? (dem.value ? d.dem : d.ngay) : []; });
+const viewBox = computed(() => `0 70 ${ngang.value?.W ?? 300} 600`);
 /** Mỗi vật một nhịp lệch ngẫu nhiên (đổi cảnh thì bốc lại) — vật không cùng lúc xuất hiện. */
 const pha = ref<number[]>([]);
 watch(ds, (d) => { pha.value = d.map(() => Math.random() * 10); }, { immediate: true });
@@ -55,7 +59,7 @@ watch(ds, () => requestAnimationFrame(() => { ve(); xet(); }), { flush: 'post' }
 </script>
 
 <template>
-  <svg v-if="ds.length" class="vat-dong" viewBox="0 70 300 600" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+  <svg v-if="ds.length" class="vat-dong" :viewBox="viewBox" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
     <!-- eslint-disable-next-line vue/no-v-html — SVG sinh từ tools/canh-quoc-gia.mjs, không có dữ liệu người dùng -->
     <g v-for="(v, i) in ds" :key="`${canh}-${dem}-${v.id}`" :ref="(el) => { if (el) nhom[i] = el as SVGGElement; }" v-html="v.svg" />
   </svg>

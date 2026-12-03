@@ -18,6 +18,8 @@ export const demPhongCho = (rooms: PublicRoom[]): number => rooms.filter((r) => 
  */
 export const demPhongXem = (rooms: PublicRoom[]): number => rooms.filter((r) => r.dangChoi).length;
 export const soPhongXem = ref(0);
+/** Danh sách phòng công khai của lần hỏi mới nhất — khay "Phòng đang mở" ở trang chủ máy tính (PhongMo.vue) đọc, không hỏi thêm. */
+export const dsPhong = ref<PublicRoom[]>([]);
 /** Hiện trên chấm: 0 = ẩn, 10 trở lên = "9+". */
 export const nhanSoPhong = (n: number): string => (n <= 0 ? '' : n > 9 ? '9+' : String(n));
 
@@ -35,6 +37,7 @@ export function useSoPhongCho() {
           const d = (await r.json()) as { rooms?: PublicRoom[]; online?: number };
           so.value = demPhongCho(d.rooms ?? []);
           soPhongXem.value = demPhongXem(d.rooms ?? []);
+          dsPhong.value = d.rooms ?? [];
           ghiSoOnline(d.online);
         }
       } catch { /* mất mạng: giữ số cũ */ }

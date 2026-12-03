@@ -498,18 +498,20 @@ const menuRef = ref<{ di: (k: 'nha' | 'chienDich' | 'dauMay' | 'nhanh') => void;
 // Sảnh / phòng chờ online cũng có thanh trái (chủ dự án 03.12.2026: "bấm chơi online bị mất sidebar… ko giống các thể loại chơi
 // khác"); bàn đang chơi / xem ván thì không (`dangChoiNen`).
 const coThanhTrai = computed(() => laMay.value && (screen.value === 'menu' || (screen.value === 'online' && !dangChoiNen.value)));
-const mucTrai = computed((): MucTrai | null => (screen.value === 'online' ? 'online' : menuRef.value?.muc ?? null));
+// Mục đang mở: hộp Danh hiệu / Xếp hạng / Chỉ số trí nhớ đang mở thì tô mục đó, không tô Trang chủ (review bố cục 03.12.2026)
+const mucTrai = computed((): MucTrai | null => (showDanhHieu.value ? 'danhHieu' : showBxh.value ? 'xepHang' : showSoTriNho.value ? 'triNho'
+  : screen.value === 'menu' && menuRef.value?.muc === 'nha' ? 'nha' : null));
 function diTrai(k: MucTrai): void {
   moChucNang('thanh_trai', { muc: k });
-  if (k === 'nha' || k === 'chienDich' || k === 'dauMay' || k === 'nhanh') {
-    // Đang ở sảnh online: rời về menu (OnlineScreen tự hỏi nếu đang trong phòng), về được rồi mới mở đúng lối
-    if (screen.value === 'online') { goHome(); void nextTick(() => { if (screen.value === 'menu') menuRef.value?.di(k); }); return; }
-    menuRef.value?.di(k);
+  if (k === 'nha') {
+    // Đang ở sảnh online: rời về menu (OnlineScreen tự hỏi nếu đang trong phòng)
+    if (screen.value === 'online') { goHome(); return; }
+    menuRef.value?.di('nha');
   }
-  else if (k === 'online') screen.value = 'online';
-  else if (k === 'thuThach') moThuThach();
   else if (k === 'danhHieu') showDanhHieu.value = true;
-  // Menu CHÍNH (có Giao diện / Âm thanh / Nhạc nền + dòng vào trang Cài đặt con) — mở thẳng trang con thì thiếu Giao diện (03.12.2026)
+  else if (k === 'xepHang') showBxh.value = true;
+  else if (k === 'triNho') showSoTriNho.value = true;
+  // Menu CHÍNH (có Giao diện / Âm thanh / Nhạc nền + dòng vào trang Cài đặt con), mọc cạnh thanh trái
   else if (k === 'caiDat') topBar.value?.moMenu(undefined, true);
   else if (k === 'luat') showRules.value = true;
   else showBaoLoi.value = true;
@@ -1789,7 +1791,7 @@ const hasNext = computed(() => {
   <!-- ĐỔI MÀN TỨC THÌ, KHÔNG HIỆU ỨNG (chủ dự án 16.10.2026: thoát ván mà còn thấy
        trang trượt/mờ là "không được nhanh"). Bản cũ mờ + trượt 10px ~0,3 giây, hai màn
        chồng nhau một nhịp — đừng dựng lại. -->
-  <ThanhTrai v-if="coThanhTrai" :muc="mucTrai" :co-thu-thach="!!thuThachO" :thu-thach-moi="!!thuThachO?.moi" @di="diTrai" />
+  <ThanhTrai v-if="coThanhTrai" :muc="mucTrai" @di="diTrai" />
   <main :class="{ 'co-trai': coThanhTrai }">
     <MenuScreen
       ref="menuRef"
@@ -1816,6 +1818,7 @@ const hasNext = computed(() => {
       @update:options="options = $event"
       @start-level="startLevel"
       @online="screen = 'online'"
+      @vao-phong="(ma: string) => { sfx.select(); vaoPhongThiDau(ma); }"
       @mua-the="nhoBuocTruoc(); screen = 'mua-the'"
       @tim-the="nhoBuocTruoc(); timMan = null; screen = 'tim-the'"
       @tim-man="vaoManTim"

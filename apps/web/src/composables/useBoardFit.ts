@@ -1,4 +1,5 @@
 import { nhomLa } from '@/lib/thu-nghiem-la';
+import { laMay } from '@/lib/giao-dien-may';
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue';
 
 /**
@@ -62,14 +63,21 @@ export function khe(availW: number, cols: number): number {
   return Math.round(Math.min(16, Math.max(5, laW * 0.14)));
 }
 
+/**
+ * GIAO DIỆN MÁY TÍNH (03.12.2026, chủ dự án: "tại sao có màn chơi ở giữa có cái lại ngang?"): màn máy tính rộng nên lá hay
+ * chạm trần 1,25 → thẻ NẰM NGANG ở cửa sổ này, đứng ở cửa sổ khác. Máy tính không thiếu chỗ chạm như điện thoại → giữ dáng
+ * lá bài ĐỨNG (trần 0,8); bàn tự xoay hàng ↔ cột (nenXoay) để lá to nhất. Điện thoại không truyền `tran` → y như cũ.
+ */
+export const TRAN_MAY_TINH = 0.8;
+
 export function computeFit(
-  availW: number, availH: number, cols: number, rows: number
+  availW: number, availH: number, cols: number, rows: number, tran?: number
 ): { aspect: number; width: number; height: number; gap: number; rowGap: number } {
   const gap = khe(availW, cols);
   const cellW = (availW - gap * (cols - 1)) / cols;
   const cellH = (availH - gap * (rows - 1)) / rows;
   // Ưu tiên lấp cả hai chiều; kẹp trong khoảng dáng thẻ chấp nhận được
-  const aspect = Math.min(tranTyLe(cols, rows), Math.max(MIN_ASPECT, cellW / cellH));
+  const aspect = Math.min(tran ?? tranTyLe(cols, rows), Math.max(MIN_ASPECT, cellW / cellH));
   const cardH = Math.min(cellH, cellW / aspect);
   /* KHE HÀNG GIÃN THEO CHỖ DƯ (01.12.2026, chủ dự án: "bàn 2 hàng hai hàng sát nhau, trên dưới thừa nhiều chỗ").
      Lá bị bề NGANG giới hạn (dáng đã kẹp MAX_ASPECT) thì chiều dọc còn dư: chia đều dư đó cho các khe giữa hàng
@@ -94,13 +102,13 @@ export function computeFit(
  * Màn dọc (điện thoại thường) không bao giờ thoả nên giữ y như cũ.
  */
 export const NGUONG_XOAY = 1.15;
-export function nenXoay(availW: number, availH: number, cols: number, rows: number): boolean {
+export function nenXoay(availW: number, availH: number, cols: number, rows: number, tran?: number): boolean {
   if (rows <= cols || availW <= availH) return false;
   const dienTich = (f: ReturnType<typeof computeFit>, c: number): number => {
     const w = (f.width - f.gap * (c - 1)) / c;
     return w * (w / f.aspect);
   };
-  return dienTich(computeFit(availW, availH, rows, cols), rows) >= dienTich(computeFit(availW, availH, cols, rows), cols) * NGUONG_XOAY;
+  return dienTich(computeFit(availW, availH, rows, cols, tran), rows) >= dienTich(computeFit(availW, availH, cols, rows, tran), cols) * NGUONG_XOAY;
 }
 
 export interface BoardFit {
@@ -132,14 +140,18 @@ export function useBoardFit(size: () => { cols: number; rows: number } | null): 
     const availW = el.clientWidth;
     const availH = el.clientHeight;
     if (!availW || !availH) return;
-    const x = nenXoay(availW, availH, s.cols, s.rows);
+    // bàn lớn (≥ 42 lá) được vuông — lá đứng 0,8 ở bàn 88 chỉ còn ~47px
+    const tran = laMay.value ? (s.cols * s.rows >= NGUONG_BAN_LON ? 1 : TRAN_MAY_TINH) : undefined;
+    const x = nenXoay(availW, availH, s.cols, s.rows, tran);
     xoay.value = x;
-    const fit = x ? computeFit(availW, availH, s.rows, s.cols) : computeFit(availW, availH, s.cols, s.rows);
+    const fit = x ? computeFit(availW, availH, s.rows, s.cols, tran) : computeFit(availW, availH, s.cols, s.rows, tran);
     cardAspect.value = fit.aspect;
     boardWidth.value = fit.width;
     boardHeight.value = fit.height;
     boardGap.value = fit.gap;
     boardRowGap.value = fit.rowGap;
+    // Máy tính: bề rộng bàn thật cho CSS ngoài .game (thanh emoji ở #app bám mép bàn — styles/may-tinh.css `--fit-ban`)
+    if (laMay.value) document.documentElement.style.setProperty('--fit-ban', `${fit.width}px`);
   }
 
   let ro: ResizeObserver | undefined;
@@ -148,10 +160,11 @@ export function useBoardFit(size: () => { cols: number; rows: number } | null): 
     ro = new ResizeObserver(measure);
     if (wrap.value) ro.observe(wrap.value);
   });
-  onBeforeUnmount(() => ro?.disconnect());
+  onBeforeUnmount(() => { ro?.disconnect(); document.documentElement.style.removeProperty('--fit-ban'); });
   // Đổi cấp là đổi cỡ bàn: phải đo lại, ResizeObserver không nổ nếu khung bao
   // giữ nguyên kích thước
   watch(() => { const s = size(); return s ? [s.cols, s.rows] : null; }, measure);
+  watch(laMay, measure);
 
   const fitStyle = computed(() => ({
     '--card-ar': String(cardAspect.value),

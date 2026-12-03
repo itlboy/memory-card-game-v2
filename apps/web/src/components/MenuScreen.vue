@@ -55,6 +55,8 @@ import { SO_MAN_TIM, docKieuCD, luuKieuCD, moToiTim } from '@/lib/chien-dich-tim
 import SizeGrid from './SizeGrid.vue';
 import ThemePicker from './ThemePicker.vue';
 import QuatLa from './QuatLa.vue';
+import PhongMo from './PhongMo.vue';
+import { laMay } from '@/lib/giao-dien-may';
 import OptionIcon from './OptionIcon.vue';
 import BanChon from './BanChon.vue';
 import type { IconName } from './OptionIcon.vue';
@@ -96,6 +98,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+  /** Khay Phòng đang mở (máy tính): vào phòng công khai bằng mã — App đi lối lời mời */
+  'vao-phong': [string];
   'update:mode': [Mode];
   'update:level': [number];
   'update:themeIds': [string[]];
@@ -819,6 +823,9 @@ const ICO3D = {
           </button>
         </div>
 
+        <!-- PHÒNG ĐANG MỞ (03.12.2026) — chỉ giao diện máy tính: khay cột phải, cân với thanh trái (styles/may-tinh.css) -->
+        <PhongMo v-if="laMay" @vao="(ma: string) => emit('vao-phong', ma)" @online="sfx.select(); emit('online')" />
+
         <!-- THỬ THÁCH HÀNG NGÀY (01.12.2026, mở cho mọi người 1.11.28): ô rộng NGAY DƯỚI ba ô chơi; thanh vạch = số cửa đã qua -->
         <!-- TRANG CHỦ GỌN (01.12.2026, mockup duyệt https://claude.ai/artifact/WPVw6FMtv11ZmNXbtthEFc — mở cho mọi người 1.11.28): ô vào ĐÚNG chỗ thanh
              lối tắt "Khởi đầu" (ẩn khi có ô này); chấm đỏ = đề mới chưa chơi, chờ lượt thì đếm ngược ngay trên ô, xong thì nhạt đi. -->
@@ -1136,7 +1143,7 @@ const ICO3D = {
 
 /* Nút vô hình trùng mặt trời/trăng (tính năng ẩn đổi sáng/tối) — dưới thanh trên (z 15) */
 .nut-troi {
-  position: absolute; z-index: 14; left: calc(87% - 32px); top: calc(var(--tam-troi) - 32px);
+  position: absolute; z-index: 14; left: calc(var(--tt-x, 87%) - 32px); top: calc(var(--tam-troi) - 32px);
   width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: none;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }

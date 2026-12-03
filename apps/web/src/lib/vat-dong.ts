@@ -6,6 +6,8 @@
  */
 export interface Vat {
   id: string; x: number; y: number; svg: string; kieu: 'troi' | 'cap' | 'nhap' | 'lac' | 'duong';
+  /** Lớp khi ghép khổ ngang (tools/canh-quoc-gia.mjs `vatTheoKho`) — dữ liệu khổ ngang đã dời sẵn, app không đọc trường này. */
+  lop?: 'nen' | 'giua' | 'trai' | 'phai';
   xoay?: number; tinh?: boolean; tinhX?: number;
   /** troi: lệch từ tu → den (đơn vị khung), mỗi vòng `giay` giây; khuHoi = đi rồi về (không dùng nữa); nhap = biên dập dềnh */
   tu?: number; den?: number; giay?: number; khuHoi?: boolean; nhap?: number;

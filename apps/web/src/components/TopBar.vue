@@ -471,6 +471,7 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
     <span
       v-if="gioVang.dang || gioVang.truocPhut !== null" class="nhan-gv"
       :aria-label="gioVang.dang ? t('gv.dang') : t('gv.sau', { t: dinhDangCon(gioVang.truocPhut ?? 0) })"
+      :title="gioVang.dang ? t('gv.dang') : t('gv.sau', { t: dinhDangCon(gioVang.truocPhut ?? 0) })"
     ><component :is="gioVang.dang ? Flame : Clock" :size="11" :stroke-width="2.8" aria-hidden="true" />{{ gioVang.dang ? t('gv.x2Ngan') : '20:00' }}</span>
     <Transition name="nhac-xu">
       <div v-if="meo && !doiHang" class="nhac-xu meo-xu" role="note">

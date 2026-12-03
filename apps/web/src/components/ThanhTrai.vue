@@ -5,27 +5,16 @@
  * Danh hiệu ở trên; Cài đặt, Luật chơi, Báo lỗi dồn xuống đáy. Cửa sổ hẹp (`data-may-gon`) chỉ còn icon, tên ở `title`.
  * Mỗi mục là thạch trắng, mục đang mở là thạch vàng (ngôn ngữ nổi khối). Không có trong lúc chơi (App.vue chỉ dựng ở trang chủ).
  */
-import { computed } from 'vue';
-import { CircleHelp, Heart, House, MessageSquareWarning, Settings2 } from 'lucide-vue-next';
+import { ChartColumn, CircleHelp, House, MessageSquareWarning, Settings2, Trophy } from 'lucide-vue-next';
 import { t } from '@/lib/i18n';
 import { anhEmoji } from '@/lib/emoji';
-import { tn } from '@/lib/nen-fb';
 
-export type MucTrai = 'nha' | 'chienDich' | 'dauMay' | 'nhanh' | 'online' | 'thuThach' | 'danhHieu' | 'caiDat' | 'luat' | 'baoLoi';
+/** (03.12.2026, góp ý độc lập: thanh trái từng lặp 5/7 nút giữa) — nay chỉ giữ ĐÍCH ĐẾN; kiểu chơi chỉ ở cột giữa như điện thoại. */
+export type MucTrai = 'nha' | 'danhHieu' | 'xepHang' | 'triNho' | 'caiDat' | 'luat' | 'baoLoi';
 
-const props = defineProps<{ muc: MucTrai | null; coThuThach?: boolean; thuThachMoi?: boolean }>();
+const props = defineProps<{ muc: MucTrai | null }>();
 const emit = defineEmits<{ di: [MucTrai] }>();
-
-const ANH = {
-  chienDich: anhEmoji('⭐', true, 128) ?? '', nhanh: anhEmoji('🚀', true, 128) ?? '',
-  dauMay: tn('/img/robot.svg'), online: anhEmoji('🌍', true, 128) ?? '', danhHieu: anhEmoji('🏆', true, 128) ?? ''
-};
-const tren = computed(() => [
-  { k: 'chienDich' as const, ten: t('menu.chienDich'), anh: ANH.chienDich },
-  { k: 'dauMay' as const, ten: t('menu.dauMay'), anh: ANH.dauMay },
-  { k: 'nhanh' as const, ten: t('menu.choiNhanh'), anh: ANH.nhanh },
-  { k: 'online' as const, ten: t('menu.online'), anh: ANH.online }
-]);
+const ANH_DH = anhEmoji('🏆', true, 128) ?? '';
 </script>
 
 <template>
@@ -33,18 +22,14 @@ const tren = computed(() => [
     <button class="tt-muc thach" :class="{ 'th-vang': props.muc === 'nha' }" type="button" :title="t('tb.trangChu')" :aria-current="props.muc === 'nha' ? 'page' : undefined" @click="emit('di', 'nha')">
       <span class="tt-vong v-troi" aria-hidden="true"><House :size="18" :stroke-width="2.6" /></span><span class="tt-ten">{{ t('tb.trangChu') }}</span>
     </button>
-    <button
-      v-for="m in tren" :key="m.k" class="tt-muc thach" :class="{ 'th-vang': props.muc === m.k }" type="button"
-      :title="m.ten" :aria-current="props.muc === m.k ? 'page' : undefined" @click="emit('di', m.k)"
-    >
-      <img class="tt-anh" :src="m.anh" alt="" aria-hidden="true"><span class="tt-ten">{{ m.ten }}</span>
+    <button class="tt-muc thach" :class="{ 'th-vang': props.muc === 'danhHieu' }" type="button" :title="t('dhd.danhHieu')" @click="emit('di', 'danhHieu')">
+      <img class="tt-anh" :src="ANH_DH" alt="" aria-hidden="true"><span class="tt-ten">{{ t('dhd.danhHieu') }}</span>
     </button>
-    <button v-if="props.coThuThach" class="tt-muc thach" type="button" :title="t('ttn.ten')" @click="emit('di', 'thuThach')">
-      <span class="tt-vong v-hong" aria-hidden="true"><Heart :size="17" :stroke-width="2.6" fill="currentColor" /></span><span class="tt-ten">{{ t('ttn.ten') }}</span>
-      <i v-if="props.thuThachMoi" class="tt-cham" aria-hidden="true" />
+    <button class="tt-muc thach" :class="{ 'th-vang': props.muc === 'xepHang' }" type="button" :title="t('tk.xepHang')" @click="emit('di', 'xepHang')">
+      <span class="tt-vong v-vang" aria-hidden="true"><Trophy :size="17" :stroke-width="2.6" /></span><span class="tt-ten">{{ t('tk.xepHang') }}</span>
     </button>
-    <button class="tt-muc thach" type="button" :title="t('dhd.danhHieu')" @click="emit('di', 'danhHieu')">
-      <img class="tt-anh" :src="ANH.danhHieu" alt="" aria-hidden="true"><span class="tt-ten">{{ t('dhd.danhHieu') }}</span>
+    <button class="tt-muc thach" :class="{ 'th-vang': props.muc === 'triNho' }" type="button" :title="t('tn.ten')" @click="emit('di', 'triNho')">
+      <span class="tt-vong v-ngoc" aria-hidden="true"><ChartColumn :size="17" :stroke-width="2.6" /></span><span class="tt-ten">{{ t('tn.ten') }}</span>
     </button>
 
     <span class="tt-gian" aria-hidden="true" />
@@ -79,6 +64,8 @@ const tren = computed(() => [
 }
 .v-troi { background: linear-gradient(#5fbfff, #2a8ee0); box-shadow: 0 2px 0 #1f6fb3; }
 .v-hong { background: linear-gradient(#ff8fb4, #e8457c); box-shadow: 0 2px 0 #b52f5f; }
+.v-vang { background: linear-gradient(#ffd35a, #f0a816); box-shadow: 0 2px 0 #c0820b; color: #5a3d00; }
+.v-ngoc { background: linear-gradient(#4fd1c5, #1fa59a); box-shadow: 0 2px 0 #157a72; }
 .v-xam { background: linear-gradient(#aab3cc, #7d88a8); box-shadow: 0 2px 0 #646f8f; }
 .tt-cham { position: absolute; right: -3px; top: -3px; width: 12px; height: 12px; border-radius: 50%; background: #ee3a5e; border: 2px solid #fff; }
 .tt-gian { flex: 1; }

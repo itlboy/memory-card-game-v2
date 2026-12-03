@@ -51,3 +51,20 @@ export function datCoMay(bat: boolean): void {
   try { if (bat) localStorage.setItem(KHOA, '1'); else localStorage.removeItem(KHOA); } catch { /* bỏ qua */ }
   apDung();
 }
+
+/*
+ * BẤM NỀN LÀ ĐÓNG POPUP (03.12.2026, chủ dự án: "các popup bấm ra ngoài ko tự tắt"). Trên điện thoại nhiều hộp (Thử thách,
+ * Danh hiệu, Luật chơi…) là màn phủ kín cột, không có "bên ngoài"; trên khung máy tính chúng thành hộp giữa màn nên cần đóng
+ * khi bấm nền. Một cửa chung: bấm ĐÚNG lớp nền `.overlay[aria-modal]` → bắn phím Esc lên nó — mọi hộp đã tự đóng bằng Esc theo
+ * cách riêng của nó (hỏi lại, quay về bước trước…). Hộp đã có `@click.self` (Báo lỗi…) đóng trước, Esc bắn vào phần tử đã gỡ, vô hại.
+ * Trừ màn BẮT BUỘC: cập nhật (`.man-cap-nhat`, không phải .overlay), chào hồ sơ lần đầu (`.hs-phu.chao`).
+ */
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => {
+    if (!laMay.value) return;
+    const el = e.target;
+    if (!(el instanceof HTMLElement) || !el.classList.contains('overlay') || el.getAttribute('aria-modal') !== 'true') return;
+    if (el.matches('.hs-phu.chao')) return;
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  });
+}
