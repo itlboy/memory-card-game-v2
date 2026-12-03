@@ -1480,6 +1480,7 @@ const id: TuDien = {
   'ttn.quenRoi': "Lupa! Sisa {n} nyawa",
   'ttn.hetTim': "Lupa! Nyawa habis",
   'ttn.xaoBai': "Kocok!",
+  'game.xaoLanDau': "Level ini mengocok: sesekali 2 kartu yang belum cocok bertukar tempat.",
   'ttn.chuoi': "{n} hari beruntun",
   'ttn.quen': "lupa {n} kali",
   'ttn.chiaDau': "{app} · Tantangan #{n}",

@@ -1477,6 +1477,7 @@ const ja: TuDien = {
   'ttn.quenRoi': "忘れた！残りハート{n}",
   'ttn.hetTim': "忘れた！ハートなし",
   'ttn.xaoBai': "シャッフル！",
+  'game.xaoLanDau': "このステージはシャッフルあり：ときどき未そろいのカード2枚が入れ替わります。",
   'ttn.chuoi': "{n}日連続",
   'ttn.quen': "{n}回忘れた",
   'ttn.chiaDau': "{app} · チャレンジ #{n}",

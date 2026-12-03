@@ -1478,6 +1478,7 @@ const ms: TuDien = {
   'ttn.quenRoi': "Lupa! Tinggal {n} nyawa",
   'ttn.hetTim': "Lupa! Nyawa sudah habis",
   'ttn.xaoBai': "Kocok!",
+  'game.xaoLanDau': "Tahap ini mengocok: sekali-sekala 2 kad yang belum padan bertukar tempat.",
   'ttn.chuoi': "Rentetan {n} hari",
   'ttn.quen': "lupa {n} kali",
   'ttn.chiaDau': "{app} · Cabaran #{n}",

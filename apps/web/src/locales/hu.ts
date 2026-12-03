@@ -1484,6 +1484,7 @@ const hu: TuDien = {
   'ttn.quenRoi': "Elfelejtetted! Még {n} szív",
   'ttn.hetTim': "Elfelejtetted! Nincs több szív",
   'ttn.xaoBai': "Keverés!",
+  'game.xaoLanDau': "Ez a pálya kever: időnként 2 párosítatlan kártya helyet cserél.",
   'ttn.chuoi': "{n} napos sorozat",
   'ttn.quen': "{n} felejtés",
   'ttn.chiaDau': "{app} · Kihívás #{n}",

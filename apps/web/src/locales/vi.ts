@@ -1491,6 +1491,7 @@ const vi = {
   'ttn.quenRoi': "Quên rồi! Còn {n} tim",
   'ttn.hetTim': "Quên rồi! Hết tim",
   'ttn.xaoBai': "Xáo bài!",
+  'game.xaoLanDau': "Màn này có luật xáo: thỉnh thoảng 2 thẻ chưa ghép tự đổi chỗ.",
   'ttn.chuoi': "{n} ngày liền",
   'ttn.quen': "quên {n} lần",
   'ttn.chiaDau': "{app} · Thử thách #{n}",

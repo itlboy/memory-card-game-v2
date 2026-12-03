@@ -1501,6 +1501,7 @@ const pl: TuDien = {
   'ttn.quenRoi': "Zapomniane! Zostały serca: {n}",
   'ttn.hetTim': "Zapomniane! Brak serc",
   'ttn.xaoBai': "Tasowanie!",
+  'game.xaoLanDau': "Ten poziom tasuje: co jakiś czas 2 niedopasowane karty zamieniają się miejscami.",
   'ttn.chuoi': "Seria dni: {n}",
   'ttn.quen': "pomyłki: {n}",
   'ttn.chiaDau': "{app} · Wyzwanie #{n}",

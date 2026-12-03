@@ -1479,6 +1479,7 @@ const es: TuDien = {
   'ttn.quenRoi': "¡Olvidada! Quedan {n} corazones",
   'ttn.hetTim': "¡Olvidada! Sin corazones",
   'ttn.xaoBai': "¡Barajando!",
+  'game.xaoLanDau': "Este nivel baraja: de vez en cuando 2 cartas sin pareja cambian de sitio.",
   'ttn.chuoi': "{n} días seguidos",
   'ttn.quen': "{n} olvidos",
   'ttn.chiaDau': "{app} · Reto #{n}",

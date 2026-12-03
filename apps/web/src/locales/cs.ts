@@ -1489,6 +1489,7 @@ const cs: TuDien = {
   'ttn.quenRoi': "Zapomenuto! Zbývající srdce: {n}",
   'ttn.hetTim': "Zapomenuto! Žádná srdce",
   'ttn.xaoBai': "Míchání!",
+  'game.xaoLanDau': "Tato úroveň míchá: občas si 2 nespárované karty vymění místa.",
   'ttn.chuoi': "Série dní: {n}",
   'ttn.quen': "zapomenuto {n}×",
   'ttn.chiaDau': "{app} · Výzva #{n}",

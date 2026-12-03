@@ -1479,6 +1479,7 @@ const ur: TuDien = {
   'ttn.quenRoi': "بھول گئے! {n} دل باقی",
   'ttn.hetTim': "بھول گئے! دل ختم",
   'ttn.xaoBai': "ردوبدل!",
+  'game.xaoLanDau': "اس لیول میں پتے ملتے ہیں: کبھی کبھی 2 بغیر جوڑی کے پتے جگہ بدل لیتے ہیں۔",
   'ttn.chuoi': "لگاتار {n} دن",
   'ttn.quen': "{n} بار بھولے",
   'ttn.chiaDau': "{app} · چیلنج #{n}",

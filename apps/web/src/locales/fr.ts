@@ -1483,6 +1483,7 @@ const fr: TuDien = {
   'ttn.quenRoi': "Oublié ! Encore {n} cœurs",
   'ttn.hetTim': "Oublié ! Plus de cœurs",
   'ttn.xaoBai': "Mélange !",
+  'game.xaoLanDau': "Ce niveau mélange : de temps en temps, 2 cartes non trouvées échangent leur place.",
   'ttn.chuoi': "{n} jours d’affilée",
   'ttn.quen': "{n} oublis",
   'ttn.chiaDau': "{app} · Défi #{n}",

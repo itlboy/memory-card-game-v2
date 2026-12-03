@@ -1492,6 +1492,7 @@ const ro: TuDien = {
   'ttn.quenRoi': "Ai uitat! Mai ai {n} vieți",
   'ttn.hetTim': "Ai uitat! Nu mai ai vieți",
   'ttn.xaoBai': "Amestecare!",
+  'game.xaoLanDau': "Acest nivel amestecă: din când în când 2 cărți nepereche își schimbă locul.",
   'ttn.chuoi': "Serie de {n} zile",
   'ttn.quen': "uitat de {n} ori",
   'ttn.chiaDau': "{app} · Provocarea #{n}",

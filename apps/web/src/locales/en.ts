@@ -1479,6 +1479,7 @@ const en: TuDien = {
   'ttn.quenRoi': "Forgot! {n} hearts left",
   'ttn.hetTim': "Forgot! No hearts left",
   'ttn.xaoBai': "Shuffle!",
+  'game.xaoLanDau': "This level shuffles: now and then 2 unmatched cards swap places.",
   'ttn.chuoi': "{n}-day streak",
   'ttn.quen': "forgot {n} times",
   'ttn.chiaDau': "{app} · Challenge #{n}",

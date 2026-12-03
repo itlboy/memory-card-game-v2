@@ -1477,6 +1477,7 @@ const ko: TuDien = {
   'ttn.quenRoi': "잊었어요! 하트 {n}개 남음",
   'ttn.hetTim': "잊었어요! 하트 없음",
   'ttn.xaoBai': "섞기!",
+  'game.xaoLanDau': "이 단계는 섞기가 있어요: 가끔 짝을 못 찾은 카드 2장이 자리를 바꿔요.",
   'ttn.chuoi': "{n}일 연속",
   'ttn.quen': "{n}번 잊음",
   'ttn.chiaDau': "{app} · 도전 #{n}",

@@ -1480,6 +1480,7 @@ const de: TuDien = {
   'ttn.quenRoi': "Vergessen! Noch {n} Herzen",
   'ttn.hetTim': "Vergessen! Keine Herzen mehr",
   'ttn.xaoBai': "Gemischt!",
+  'game.xaoLanDau': "Dieses Level mischt: ab und zu tauschen 2 noch nicht gefundene Karten die Plätze.",
   'ttn.chuoi': "{n} Tage in Folge",
   'ttn.quen': "{n}× vergessen",
   'ttn.chiaDau': "{app} · Tagesaufgabe #{n}",

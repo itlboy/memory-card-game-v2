@@ -1479,6 +1479,7 @@ const sv: TuDien = {
   'ttn.quenRoi': "Glömt! {n} hjärtan kvar",
   'ttn.hetTim': "Glömt! Inga hjärtan kvar",
   'ttn.xaoBai': "Blanda!",
+  'game.xaoLanDau': "Den här nivån blandar: ibland byter 2 omatchade kort plats.",
   'ttn.chuoi': "{n} dagar i rad",
   'ttn.quen': "glömde {n} gånger",
   'ttn.chiaDau': "{app} · Utmaning #{n}",

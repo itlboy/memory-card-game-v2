@@ -1491,6 +1491,7 @@ const he: TuDien = {
   'ttn.quenRoi': "שכחת! נשארו {n} לבבות",
   'ttn.hetTim': "שכחת! נגמרו הלבבות",
   'ttn.xaoBai': "ערבוב!",
+  'game.xaoLanDau': "בשלב הזה הקלפים מתערבבים: מדי פעם 2 קלפים שלא הותאמו מחליפים מקום.",
   'ttn.chuoi': "{n} ימים ברצף",
   'ttn.quen': "שכחת {n} פעמים",
   'ttn.chiaDau': "{app} · אתגר #{n}",

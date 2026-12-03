@@ -1480,6 +1480,7 @@ const tr: TuDien = {
   'ttn.quenRoi': "Unuttun! {n} can kaldı",
   'ttn.hetTim': "Unuttun! Can kalmadı",
   'ttn.xaoBai': "Kartlar karışıyor!",
+  'game.xaoLanDau': "Bu bölümde kartlar karışır: arada bir eşleşmemiş 2 kart yer değiştirir.",
   'ttn.chuoi': "{n} günlük seri",
   'ttn.quen': "{n} kez unutma",
   'ttn.chiaDau': "{app} · Görev #{n}",

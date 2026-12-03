@@ -1481,6 +1481,7 @@ const it: TuDien = {
   'ttn.quenRoi': "Dimenticata! Restano {n} cuori",
   'ttn.hetTim': "Dimenticata! Cuori finiti",
   'ttn.xaoBai': "Mescolata!",
+  'game.xaoLanDau': "Questo livello mescola: ogni tanto 2 carte non abbinate si scambiano di posto.",
   'ttn.chuoi': "{n} giorni di fila",
   'ttn.quen': "{n} dimenticanze",
   'ttn.chiaDau': "{app} · Sfida #{n}",

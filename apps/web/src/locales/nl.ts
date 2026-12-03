@@ -1479,6 +1479,7 @@ const nl: TuDien = {
   'ttn.quenRoi': "Vergeten! Nog {n} harten",
   'ttn.hetTim': "Vergeten! Geen harten meer",
   'ttn.xaoBai': "Schudden!",
+  'game.xaoLanDau': "Dit level schudt: af en toe wisselen 2 niet-gevonden kaarten van plek.",
   'ttn.chuoi': "{n} dagen op rij",
   'ttn.quen': "{n}× vergeten",
   'ttn.chiaDau': "{app} · Uitdaging #{n}",

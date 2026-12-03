@@ -67,7 +67,7 @@ function chonTatCa(): void {
             <span class="anh" :class="c" aria-hidden="true"><i class="l1" /><i class="l2" /><i class="l3" /></span>
             <!-- Tên KHÔNG cắt "…" (02.12.2026): cảnh quốc gia "Nước · Danh thắng" tách hai dòng; ô nào cũng chừa đủ 2 dòng cho thẳng hàng. -->
             <span class="ten"><b>{{ tenCanh(c)[0] }}</b><small>{{ tenCanh(c)[1] || '\u00a0' }}</small></span>
-            <span v-if="!daMuaPremium" class="vm" :aria-label="t('tp.premium')"><Crown :size="12" :stroke-width="2.8" aria-hidden="true" /></span>
+            <span class="vm" :aria-label="t('tp.premium')"><Crown :size="12" :stroke-width="2.8" aria-hidden="true" /></span>
             <span v-if="canhChon.includes(c)" class="dang" aria-hidden="true"><Check :size="13" :stroke-width="3.4" /></span>
           </button>
         </div>

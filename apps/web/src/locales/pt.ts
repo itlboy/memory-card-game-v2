@@ -1479,6 +1479,7 @@ const pt: TuDien = {
   'ttn.quenRoi': "Esqueceu! Restam {n} corações",
   'ttn.hetTim': "Esqueceu! Sem corações",
   'ttn.xaoBai': "Embaralhando!",
+  'game.xaoLanDau': "Este nível embaralha: de vez em quando 2 cartas sem par trocam de lugar.",
   'ttn.chuoi': "{n} dias seguidos",
   'ttn.quen': "esqueceu {n}×",
   'ttn.chiaDau': "{app} · Desafio #{n}",

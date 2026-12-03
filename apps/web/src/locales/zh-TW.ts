@@ -1480,6 +1480,7 @@ const zhTW: TuDien = {
   'ttn.quenRoi': "忘了！還剩 {n} 顆心",
   'ttn.hetTim': "忘了！心用完了",
   'ttn.xaoBai': "洗牌！",
+  'game.xaoLanDau': "本關有洗牌規則：未配對的兩張牌會不時互換位置。",
   'ttn.chuoi': "連續 {n} 天",
   'ttn.quen': "忘了 {n} 次",
   'ttn.chiaDau': "{app} · 挑戰 #{n}",

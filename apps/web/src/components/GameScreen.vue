@@ -120,13 +120,29 @@ const { wrap, fitStyle, xoay } = useBoardFit(() => props.game.config);
  * dưới, không treo lơ lửng. Cùng luật với màn online (OnlineGame.vue).
  */
 const newest = ref<'toast' | 'banner'>('toast');
+/*
+ * LỜI BÁO XÁO BÀI Ở MỌI CHẾ ĐỘ (03.12.2026 — đánh giá App Store 1.10.134: "rõ ràng không có chế độ xáo bài mà bài cứ đổi chỗ").
+ * Màn Chiến dịch có luật "xao" xáo hai thẻ giữa ván, nhưng lời báo trước đây CHỈ hiện ở Thử thách ngày → người chơi tưởng lỗi.
+ * LẦN ĐẦU trên máy (`mm.meo.xao`): báo dài, giải thích luật, giữ lâu hơn; các lần sau chỉ "Xáo bài!".
+ */
+const KHOA_MEO_XAO = 'mm.meo.xao';
+const meoXao = ref(false);
+let henMeoXao: ReturnType<typeof setTimeout> | undefined;
+watch(() => s.xaoBai.value?.key, (k) => {
+  if (k === undefined) return;
+  try { if (localStorage.getItem(KHOA_MEO_XAO)) return; localStorage.setItem(KHOA_MEO_XAO, '1'); } catch { return; }
+  meoXao.value = true;
+  clearTimeout(henMeoXao);
+  henMeoXao = setTimeout(() => { meoXao.value = false; }, 4200);
+});
+onUnmounted(() => clearTimeout(henMeoXao));
 watch(
   () => [s.lastPower.value?.index, s.lifeGain.value?.key, s.revealingAll.value, s.xaoBai.value?.key] as const,
   () => { newest.value = 'toast'; }
 );
 watch(() => s.turnBanner.value?.key, (k) => { if (k !== undefined) newest.value = 'banner'; });
 const bothShown = computed(() => {
-  const toast = s.revealingAll.value || !!s.lifeGain.value || !!s.lastPower.value || (!!props.thuThach && !!s.xaoBai.value);
+  const toast = s.revealingAll.value || !!s.lifeGain.value || !!s.lastPower.value || !!s.xaoBai.value || meoXao.value;
   return toast && !!s.turnBanner.value;
 });
 /** Nâng cái tới TRƯỚC lên tầng trên; cái tới SAU ở lại tầng dưới sát bàn thẻ,
@@ -213,7 +229,10 @@ onUnmounted(() => phatVan(null));
           <OptionIcon name="lives" :size="20" />
           <b>{{ s.lifeLost.value.left > 0 ? t('ttn.quenRoi', { n: s.lifeLost.value.left }) : t('ttn.hetTim') }}</b>
         </p>
-        <p v-else-if="s.xaoBai.value && thuThach" :key="`xao-${s.xaoBai.value.key}`" class="toast" :class="{ raised: raised('toast') }" role="status">
+        <p v-else-if="meoXao" key="xao-meo" class="toast dai" :class="{ raised: raised('toast') }" role="status">
+          <OptionIcon name="shuffle" :size="20" /> <span><b>{{ t('ttn.xaoBai') }}</b> {{ t('game.xaoLanDau') }}</span>
+        </p>
+        <p v-else-if="s.xaoBai.value" :key="`xao-${s.xaoBai.value.key}`" class="toast" :class="{ raised: raised('toast') }" role="status">
           <OptionIcon name="shuffle" :size="20" /> <b>{{ t('ttn.xaoBai') }}</b>
         </p>
         <p v-else-if="s.lifeLost.value" :key="`hp-${s.lifeLost.value.key}`" class="toast hurt" :class="{ raised: raised('toast') }" role="status">
@@ -431,6 +450,8 @@ onUnmounted(() => phatVan(null));
   backdrop-filter: blur(2px);
   pointer-events: none;
 }
+/* Lời báo LẦN ĐẦU (xáo bài) dài hơn một dòng: cho xuống dòng, chữ nhỏ hơn — mọc lên trên, không che bàn */
+.toast.dai { white-space: normal; width: min(92vw, 420px); border-radius: 20px; font-size: clamp(14px, 3.8vw, 17px); }
 .toast.peek { border-color: color-mix(in srgb, var(--warn) 65%, var(--line)); }
 /* Icon trong thông báo: canh giữa theo dòng chữ, không đẩy dải cao thêm */
 .toast, .ico-line { display: flex; align-items: center; justify-content: center; gap: 7px; }
