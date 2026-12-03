@@ -21,6 +21,18 @@
   chọn server ở MỘT chỗ: `SERVER_URL` (`lib/native.ts`). Deploy web (`pnpm release`) KHÔNG khởi động
   lại server API; pod chỉ thay khi code server đổi.
 
+## CẬP NHẬT BẢN WEB NHƯ BẢN APP (03.12.2026, 1.11.89)
+
+Service worker `registerType: 'prompt'` (KHÔNG `autoUpdate`: nó chỉ hỏi bản mới khi tải lại trang, rồi TỰ tải lại ở bất kỳ màn nào
+— chủ dự án: "bản cũ vẫn chơi một lúc mới yêu cầu reload"). `lib/ota.ts` `kiemWeb`: đọc `/ota/manifest.json` lúc mở, khi tab hiện
+lại (≥ 1 phút) và mỗi 5 phút; có mã mới → chờ TRANG CHỦ (cùng `apDuocBayGio` như app) → phủ "Đang cập nhật" + % → SW mới
+thế chỗ → tải lại → "Cập nhật xong!" + 1.000 xu (cùng sổ với app).
+- **Bẫy đã đo (Playwright, hai tab):** tab A cho SW mới thế chỗ thì thư viện TỰ tải lại MỌI tab đang mở, kể cả tab đang chơi dở.
+  Chặn bằng `onNeedReload` → `swThe()`: tab đó chờ về trang chủ mới tải lại.
+- **Có SW thì KHÔNG tải lại mù**: kể cả lần đầu vào (trang chưa do SW điều khiển), tải lại sẽ đi qua SW CŨ và ra bản cũ. Phải
+  chờ SW mới cài xong (`CHO_SW_MS`), không tới thì gỡ phủ và thử lần sau; sổ `mm.webThu` chặn phủ lại cùng mã trong 10 phút.
+- Thử ở máy: build với `OTA_ID=<mã>` (cả `vite build` lẫn `dong-goi-ota.mjs`), `vite preview`, build lại mã khác.
+
 ## GIAO DIỆN MÁY TÍNH (03.12.2026, mockup duyệt https://claude.ai/artifact/FdJnCjf5nyntasvApHJjdE — 1.11.88, CHỈ DEBUG)
 
 Phương án A trong KHUNG BAO QUANH: `#app` thành khung bo tròn cách mép 16px (rộng tối đa 1680px), thanh trên trong suốt,

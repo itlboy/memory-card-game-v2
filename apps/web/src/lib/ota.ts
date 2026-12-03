@@ -612,3 +612,119 @@ export async function banNative(): Promise<string | null> {
     return `${i.version} · ${i.build}`;
   } catch { return null; }
 }
+
+/*
+ * CẬP NHẬT BẢN WEB GIỐNG BẢN APP (03.12.2026, chủ dự án: "có cách nào yêu cầu bản web / desktop cập nhật ở trang chủ hệt như bản
+ * mobile ko? nhiều khi bản cũ vẫn chơi một lúc mới yêu cầu reload").
+ * Trước: service worker `autoUpdate` — trình duyệt chỉ hỏi bản mới khi tải lại / chuyển trang, tab để mở lâu chạy bản cũ mãi; tới lúc
+ * SW mới cài xong thì nó TỰ tải lại trang ở bất kỳ màn nào (kể cả giữa ván).
+ * Nay (vite.config `registerType: 'prompt'`): web đọc cùng `/ota/manifest.json` như app — lúc mở, mỗi khi tab hiện lại (≥ 1 phút
+ * sau lần trước) và mỗi 5 phút khi đang hiện. Có bản mới thì canh như app: CHỈ áp ở TRANG CHỦ thật (không hộp thoại), phủ "Đang
+ * cập nhật" + %, SW mới vào thế chỗ rồi tải lại; đang chơi / phòng online / wizard thì chờ. Gói mới chạy → "Cập nhật xong!" + 1.000
+ * xu như app (`baoVuaCapNhat`, cùng sổ). SW mới không tới trong `CHO_SW_MS` (Cloudflare chưa phát tán xong…) thì gỡ phủ, thử lại
+ * lần kiểm sau — KHÔNG tải lại mù (tải lại mà SW cũ vẫn phục vụ là vòng lặp). Bản Facebook / cổng nhúng: không có (main.ts).
+ */
+const KIEM_WEB_MS = 5 * 60_000;
+const CHO_SW_MS = 12_000;
+const THU_WEB_KEY = 'mm.webThu';
+let swReg: ServiceWorkerRegistration | undefined;
+let swCapNhat: ((reload?: boolean) => Promise<void>) | undefined;
+let swCho = false;
+let webMoi: string | null = null;
+let dangKiemWeb = false;
+let lucKiemWeb = 0;
+let henWeb: ReturnType<typeof setInterval> | undefined;
+let daGanWeb = false;
+
+/** main.ts gọi từ `registerSW`: bản đăng ký + hàm cho SW mới thế chỗ. */
+export function ganSwWeb(o: { reg?: ServiceWorkerRegistration; capNhat?: (reload?: boolean) => Promise<void> }): void {
+  if (o.reg) swReg = o.reg;
+  if (o.capNhat) swCapNhat = o.capNhat;
+}
+/**
+ * SW MỚI ĐÃ THẾ CHỖ do TAB KHÁC cho phép (`onNeedReload`) — thư viện mặc định tải lại ngay tab này, kể cả giữa ván (đo được
+ * 03.12.2026: tab trang chủ cập nhật kéo tab đang chơi tải lại theo). Nay: ở trang chủ thì phủ + tải lại như thường; đang chơi thì
+ * chờ về trang chủ.
+ */
+let swDaThe = false;
+export function swThe(): void {
+  if (daAp) { location.reload(); return; }
+  swDaThe = true; swCho = true;
+  webMoi = webMoi ?? 'sw';
+  canhWeb();
+}
+/** SW mới đã cài xong, đang chờ (`onNeedRefresh`). */
+export function swMoiCho(): void { swCho = true; void kiemWeb(true); }
+
+export async function kiemWeb(ep = false): Promise<void> {
+  if (laApp || typeof window === 'undefined' || dangKiemWeb || daAp) return;
+  if (!daGanWeb) {
+    daGanWeb = true;
+    baoVuaCapNhat();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lucKiemWeb > KIEM_LAI_SAU_MS) void kiemWeb(); });
+    setInterval(() => { if (document.visibilityState === 'visible') void kiemWeb(); }, KIEM_WEB_MS);
+  }
+  if (!ep && Date.now() - lucKiemWeb < KIEM_LAI_SAU_MS && webMoi === null && lucKiemWeb > 0) return;
+  dangKiemWeb = true;
+  lucKiemWeb = Date.now();
+  try {
+    const r = await fetch(`/ota/manifest.json?t=${Date.now()}`, { cache: 'no-store' });
+    const m = r.ok ? (await r.json() as Manifest | null) : null;
+    if (!m?.id || m.id === __OTA_ID__) return;
+    // không hạ cấp (Cloudflare còn phục vụ manifest cũ vài giây sau khi phát hành)
+    if (/^\d+\.\d+\.\d+-/.test(m.id) && soSanhBan(m.id.split('-')[0]!, __APP_VERSION__) < 0) return;
+    // vừa thử áp đúng bản này mà trang vẫn là bản cũ → đừng phủ lại liền (tránh vòng lặp); 10 phút sau thử tiếp
+    try { const th = JSON.parse(localStorage.getItem(THU_WEB_KEY) ?? 'null') as { id?: string; luc?: number } | null; if (th?.id === m.id && Date.now() - (th.luc ?? 0) < 10 * 60_000) return; } catch { /* bỏ qua */ }
+    webMoi = m.id;
+    trangThaiOta.value = { buoc: 'tai', id: m.id, pct: 0 };
+    void swReg?.update().catch(() => undefined);
+    canhWeb();
+  } catch { /* mất mạng: lần sau */ } finally { dangKiemWeb = false; }
+}
+
+function canhWeb(): void {
+  if (henWeb) return;
+  henWeb = setInterval(() => {
+    if (!webMoi || daAp) { clearInterval(henWeb); henWeb = undefined; return; }
+    if (apDuocBayGio()) { clearInterval(henWeb); henWeb = undefined; void apWeb(webMoi); }
+  }, NHIP_MS);
+}
+
+async function apWeb(id: string): Promise<void> {
+  if (daAp) return;
+  daAp = true;
+  // Có SW (kể cả trang chưa do nó điều khiển — lần đầu vào): tải lại lúc này sẽ đi qua SW CŨ và ra bản cũ, nên PHẢI chờ SW mới
+  // cài xong rồi cho nó thế chỗ. Không có SW nào (trình duyệt không hỗ trợ) thì tải lại thẳng.
+  const coSw = !!swReg && !!(swReg.active || swReg.waiting || swReg.installing);
+  if (swReg?.waiting) swCho = true;
+  suKien('cap_nhat_web', { tu: __OTA_ID__, den: id, sw: coSw ? 1 : 0 });
+  const batDau = Date.now();
+  let pct = 0;
+  hienManPhu(0);
+  // SW mới cần tải đủ file mới: thanh chạy dần tới 90% trong lúc chờ
+  while (coSw && !swCho && Date.now() - batDau < CHO_SW_MS) {
+    pct = Math.min(90, pct + (90 - pct) * 0.12);
+    hienManPhu(pct);
+    if (Date.now() - batDau > 2000 && Date.now() - batDau < 2600) void swReg?.update().catch(() => undefined);
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  if (coSw && !swCho) {
+    // không tới: gỡ phủ, báo nhỏ, lần kiểm sau thử lại
+    anManPhu(); baoChuaCapNhat();
+    daAp = false; webMoi = null; lucKiemWeb = Date.now();
+    suKien('cap_nhat_web_loi', { den: id });
+    return;
+  }
+  if (!coSw) await chayGia();
+  hienManPhu(100);
+  await baoXong();
+  trangThaiOta.value = { buoc: 'choMoLai', id };
+  ghiVuaAp('phu');
+  try { localStorage.setItem(THU_WEB_KEY, JSON.stringify({ id, luc: Date.now() })); } catch { /* bỏ qua */ }
+  nhoTrang();
+  if (swDaThe) location.reload();
+  else if (coSw && swCapNhat) {
+    void swCapNhat(true);
+    setTimeout(() => location.reload(), 4000);   // dự phòng: trình duyệt không bắn `controllerchange`
+  } else location.reload();
+}

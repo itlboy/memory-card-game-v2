@@ -66,7 +66,8 @@ export default defineConfig({
     ...(laNhung ? [htmlFacebook()] : []),
     VitePWA({
       disable: laNhung,
-      registerType: 'autoUpdate',
+      // 'prompt' (03.12.2026): SW mới CHỜ; lib/ota `kiemWeb` quyết định lúc thế chỗ (chỉ ở trang chủ) — autoUpdate tải lại giữa ván
+      registerType: 'prompt',
       includeAssets: ['data/themes.json'],
       manifest: {
         name: 'Lật Thẻ — Game Thẻ Bài Trí Nhớ',
