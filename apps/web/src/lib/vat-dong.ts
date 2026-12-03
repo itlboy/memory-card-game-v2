@@ -41,6 +41,8 @@ export function viTri(v: Vat, t: number, pha: number): { tf: string; mo: number 
       const chu = 2 * (giay + dung), tt = (t + pha) % chu;
       const u = tt < giay ? em(tt / giay) : tt < giay + dung ? 1 : tt < 2 * giay + dung ? 1 - em((tt - giay - dung) / giay) : 0;
       [x, y] = diemCap(v.duong, u);
+      const dangChay = tt < giay || (tt > giay + dung && tt < 2 * giay + dung);
+      r += dangChay ? Math.sin(t * 2.2) * 2 : Math.sin(t * 1.4) * 0.8;   // lắc nhẹ trên cáp
     }
     y += v.moc ?? 0;
   } else if (v.kieu === 'nhap') {

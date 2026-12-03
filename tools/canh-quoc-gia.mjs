@@ -27,8 +27,8 @@ const troi = (p) => `<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><s
  * VẬT ĐỘNG (03.12.2026, chủ dự án: "hình nền làm 1/2 vật thể di chuyển"): mỗi cảnh khai `dong(p, dem)` = các vật TÁCH được
  * (vẽ ở gốc toạ độ của chính nó) + vị trí gốc (x, y) trong khung 300×600 + kiểu chuyển động. `ve(p, dem, boDong)`: boDong = true
  * thì cảnh KHÔNG vẽ các vật đó (lớp động vẽ thay, cùng viewBox nên khớp chỗ); false = vẽ đứng yên ở vị trí gốc như trước.
- * Kiểu: `troi` (trôi ngang tu→den rồi RA KHỎI MÀN, dập dềnh) · `cap` (chạy theo dây cáp bezier `duong`; motChieu: đi một chiều,
- * vào ga thì mờ đi, ga dưới hiện cabin mới) · `nhap` (nhấp nhô tại chỗ) · `lac` (lắc quanh điểm treo, biên `bien` độ — cờ). Chủ dự án 03.12.2026: vật đi một chiều, không đưa đi đưa lại.
+ * Kiểu: `troi` (trôi ngang tu→den rồi RA KHỎI MÀN, dập dềnh) · `cap` (chạy theo dây cáp bezier `duong`, đi rồi về, dừng ở mỗi ga —
+ * cáp treo thật chạy vậy; motChieu: một chiều, vào ga mờ đi) · `nhap` (nhấp nhô tại chỗ) · `lac` (lắc quanh điểm treo, biên `bien` độ — cờ). Chủ dự án 03.12.2026: vật đi một chiều, không đưa đi đưa lại.
  */
 // Cảnh tĩnh: vật đặt ở `tinhX` (vị trí cũ) nếu có; vật chỉ có ở lớp động (xe, chim) khai `tinh: false`
 const datVat = (ds) => ds.filter((v) => v.tinh !== false).map((v) => `<g transform="translate(${v.tinhX ?? v.x} ${v.y})${v.xoay ? ` rotate(${v.xoay})` : ''}">${v.svg}</g>`).join('');
@@ -87,7 +87,7 @@ export const CANH = {
       // Thuyền buồm nhỏ trên biển (03.12.2026, chủ dự án: "brazil cho thêm một cái thuyền nhỏ ở biển") — chỉ ở lớp động
       { id: 'thuyen', tinh: false, x: 0, y: 360, kieu: 'troi', tu: 340, den: -40, giay: 85, nhap: .8,
         svg: `<path d="M-11 0 H11 L8 4 H-8Z" fill="${dem ? '#5a4030' : '#8a5a3a'}"/><path d="M0 0 V-17" stroke="${dem ? '#5a4030' : '#6b4226'}" stroke-width="1"/><path d="M1 -16 L10 -2 H1Z" fill="${dem ? '#c9cfe6' : '#ffffff'}"/><path d="M-1 -13 L-8 -2 H-1Z" fill="${dem ? '#b0b8d8' : '#f1f4fa'}"/><path d="M0 -17 L5 -15.5 L0 -14Z" fill="#e04a3a"/>${dem ? '<circle cx="-9" cy="-1.5" r="1.3" fill="#ffd77a"/>' : ''}` },
-      { id: 'cabin', x: 154, y: 241, xoay: -8, kieu: 'cap', motChieu: true, duong: [[101, 264], [158, 248], [213, 196]], moc: 2, giay: 18, dung: 2,
+      { id: 'cabin', x: 154, y: 241, xoay: -8, kieu: 'cap', duong: [[101, 264], [158, 248], [213, 196]], moc: 2, giay: 16, dung: 3,   // cáp treo CHẠY ĐI RỒI VỀ (chủ dự án 03.12.2026: ngoại lệ của luật "đi một chiều")
       svg: `<path d="M0 -2 V7" stroke="#444" stroke-width="1.4"/><circle cx="0" cy="-2" r="1.6" fill="#444"/><rect x="-11" y="6" width="22" height="3" rx="1.5" fill="#9a2a20"/><rect x="-10" y="8" width="20" height="15" rx="4" fill="#e04a3a"/><g fill="${dem ? '#ffcf6a' : '#cfeeff'}"><rect x="-7" y="11" width="5.5" height="6" rx="1"/><rect x="-.5" y="11" width="5.5" height="6" rx="1"/><rect x="6" y="11" width="2" height="6" rx="1"/></g><rect x="-10" y="19" width="20" height="2" fill="#b83226"/>` }
     ],
     ve: (p, dem, boDong = false) => `${troi(p)}${dem ? sao(36, 23) + may(90, 100, 18, true) : may(90, 96, 22) + may(170, 60, 12)}
