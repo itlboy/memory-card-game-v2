@@ -146,10 +146,11 @@
 
 /* NỀN TỐI: khay sáng hơn nền 1 bậc + viền nhạt cho tách lớp; ô vàng (Chơi online) bớt xỉn. NỀN SÁNG: khay Phòng đang chờ trong
    mờ, đỡ trắng loá giữa cảnh (03.12.2026, góp ý độc lập). */
-:root[data-may][data-theme='dark'] :is(.thanh-trai .tt-muc:not(.th-vang), .phong-mo, .game:not(.khung-online)::before) { border-color: rgba(160, 185, 255, .28) !important; }
-:root[data-may][data-theme='dark'] .phong-mo, :root[data-may][data-theme='dark'] .game:not(.khung-online)::before { background: #26346e; }
+:root[data-may][data-theme='dark'] :is(.thanh-trai .tt-muc:not(.th-vang), .phong-mo, .xh-mini),
+:root[data-may][data-theme='dark'] .game:not(.khung-online)::before { border-color: rgba(160, 185, 255, .28) !important; }
+:root[data-may][data-theme='dark'] :is(.phong-mo, .xh-mini), :root[data-may][data-theme='dark'] .game:not(.khung-online)::before { background: #26346e; }
 :root[data-may][data-skin='keo'][data-theme='dark'] .step-body.home .o-vuong.g-blue { --th-trong: inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -4px 6px rgba(0, 0, 0, .08); filter: saturate(1.15); }
-:root[data-may]:not([data-theme='dark']) .phong-mo { background: rgba(255, 255, 255, .82); backdrop-filter: blur(6px); }
+:root[data-may]:not([data-theme='dark']) :is(.phong-mo, .xh-mini) { background: rgba(255, 255, 255, .82); backdrop-filter: blur(6px); }
 
 /* CÂN ĐỐI (03.12.2026, chủ dự án: "mọi thứ đang hiện ko cân đối", ảnh màn Chơi nhanh):
    · Hộp "Trước ván" (TruocVan.vue, fixed giữa CỬA SỔ) lệch khỏi bảng nội dung vì bảng nằm giữa vùng BÊN PHẢI thanh trái → dời
@@ -165,8 +166,6 @@
 :root[data-may][data-may-gon]:has(.thanh-trai) :is(.tv-nen, .overlay[aria-modal='true']) { padding-inline-start: 96px; }
 :root[data-may]:has(.thanh-trai) .overlay[aria-modal='true'] > * { max-height: 100%; }
 /* Lá trang trí bay (IconBay) không lọt vào thanh trái / khay */
-:root[data-may] .icon-bay { clip-path: inset(0 0 0 260px); }
-:root[data-may][data-may-gon] .icon-bay { clip-path: inset(0 0 0 108px); }
 :root[data-may] .step-body.home .vien-tn { display: none; }
 :root[data-may] .phong-mo.pm-rong .pm-trong { padding: 28px 0 18px; }
 
@@ -210,13 +209,12 @@
 :root[data-may] .topbar { padding-inline: calc(var(--x0) - var(--khe) - var(--rail)) calc(var(--x0) - var(--khe) - var(--cot-phai)); }
 :root[data-may] main.co-trai,
 :root[data-may][data-may-gon] main.co-trai { padding-inline: var(--x0); }
-/* trang chủ: bảng trang chủ lấn sang phải đúng một sidebar để chứa khay phòng, cột giữa vẫn đúng --giua */
-:root[data-may] main > section.panel.trang-chu { margin-inline: 0 calc(-1 * (var(--khe) + var(--cot-phai))); }
-:root[data-may] .step-body.home { grid-template-columns: var(--giua) var(--cot-phai); column-gap: var(--khe); }
-:root[data-may] .step-body.home > :is(.cd-khung, .ba-o, .o-tt, .loi-tat) { max-width: none; }
+/* trang chủ: MỘT cột (--giua); khay phòng + xếp hạng nằm ở SidebarPhai.vue (cấp App, như thanh trái) */
+:root[data-may] main > section.panel.trang-chu,
 :root[data-may][data-may-gon] main > section.panel.trang-chu { margin-inline: 0; }
+:root[data-may] .step-body.home,
 :root[data-may][data-may-gon] .step-body.home { grid-template-columns: var(--giua); column-gap: 0; }
-:root[data-may][data-may-gon] .step-body.home > .phong-mo { display: none; }
+:root[data-may] .step-body.home > :is(.cd-khung, .ba-o, .o-tt, .loi-tat) { max-width: none; }
 /* thiên thể: góc trên phải CỘT GIỮA */
 :root[data-may],
 :root[data-may][data-may-gon] { --tt-x: calc(100% - var(--x0) - 60px); --tt-phai-sao-tho: calc(var(--x0) - 15px); }
@@ -227,14 +225,13 @@
 }
 :root[data-may] .topbar .menu.menu-trai,
 :root[data-may][data-may-gon] .topbar .menu.menu-trai { inset-inline-start: calc(var(--mep-khung) + var(--x0) - var(--khe) + 12px); }
-:root[data-may] .icon-bay,
-:root[data-may][data-may-gon] .icon-bay { clip-path: inset(0 0 0 calc(var(--x0) - var(--khe) + 4px)); }
 
 /* MÀN CHƠI: bàn thẻ là nội dung chính → ĐÚNG GIỮA ở MỌI cỡ cửa sổ; cánh trái (giờ, người chơi) bám sát bên trái bàn, cột phải
    để trống. Logo thanh trên thẳng mép cánh trái. Lá giữ dáng ĐỨNG (composables/useBoardFit TRAN_MAY_TINH). Cửa sổ gọn: cánh
    hẹp lại 220px (nút HUD xuống hai hàng) để bàn vẫn đủ chỗ. */
 :root[data-may] {
-  --canh-trai: clamp(280px, 19vw, 320px);
+  /* cánh trái màn chơi rộng BẰNG sidebar phải → bàn đúng giữa, hai bên cân */
+  --canh-trai: var(--cot-phai);
   --ban: min(1100px, var(--kv) - 40px - 2 * (var(--canh-trai) + var(--khe)));
   --x0-ban: calc((var(--kv) - var(--ban)) / 2);
   --le-ban: calc(var(--x0-ban) - var(--khe) - var(--canh-trai));
@@ -261,3 +258,18 @@
    cứng 720px trong khi cột giữa trang chủ 600–860px). */
 :root[data-may] .thanh-trai { width: var(--rail); }
 :root[data-may] main > section.panel:not(.trang-chu), :root[data-may] main > .online:not(:has(.khung-online)) { max-width: var(--giua); }
+
+/* SIDEBAR PHẢI (SidebarPhai.vue): menu bám mép phải CỘT GIỮA; trong ván bám mép phải BÀN THẬT (đối xứng cánh trái `--bu`). */
+:root[data-may] .sidebar-phai { inset-inline-start: calc(var(--x0) + var(--giua) + var(--khe)); width: var(--cot-phai); }
+:root[data-may] .sidebar-phai.trong-ban { inset-inline-start: calc((var(--kv) + var(--fit-ban, var(--ban))) / 2 + var(--khe)); }
+:root[data-may] #app:has(main > .tim-the) .sidebar-phai.trong-ban { inset-inline-start: calc((var(--kv) + var(--ban)) / 2 + var(--khe)); }
+/* TÌM THẺ (chủ dự án 03.12.2026: "tìm thẻ quá to" — vòng lá trải hết khung 1680px): gói vào đúng bề rộng bàn ở giữa */
+:root[data-may] main:has(> .tim-the) { padding-inline: calc((var(--kv) - var(--ban)) / 2); }
+:root[data-may] #app:has(main > .tim-the) .topbar { padding-inline: calc((var(--kv) - var(--ban)) / 2 - var(--khe) - var(--cot-phai)); }
+/* DẢI BÁO (DaiBao.vue, fixed trên cùng cửa sổ) → TRONG VÙNG NỘI DUNG: dưới thanh trên, rộng tối đa cột giữa (chủ dự án 03.12.2026:
+   "thông báo các thứ cho hiện trong khu vực content chính cho dễ đọc") */
+:root[data-may] .dai-bao { top: calc(var(--mep-tren, 19px) + 84px); max-width: min(560px, var(--giua)); }
+/* TẠM DỪNG (.tam-dung, keo.css: vẽ lại `--canh` = cảnh KHỔ ĐIỆN THOẠI phóng cover → trên khung rộng thành hai chân cầu khổng lồ,
+   chủ dự án 03.12.2026: "bấm thoát ra hình nền cũ kỳ lạ"): máy tính dùng KÍNH MỜ trên chính hình nền đang hiện — vẫn che kín bàn. */
+:root[data-may][data-skin='keo'] .tam-dung { background: rgba(255, 255, 255, .38); backdrop-filter: blur(26px) saturate(1.1); -webkit-backdrop-filter: blur(26px) saturate(1.1); }
+:root[data-may][data-skin='keo'][data-theme='dark'] .tam-dung { background: rgba(14, 20, 56, .55); }

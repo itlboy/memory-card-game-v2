@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { laMay } from '@/lib/giao-dien-may';
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { ICON_CANH, canh } from '@/lib/canh';
 import { LUNG } from '@/lib/lung-la';
@@ -31,7 +32,9 @@ const bocHinh = (): string => { const dang = new Set(ds.value.map((l) => l.e)); 
 
 function tha(dauTien: boolean, i = 0): void {
   const W = lop.value?.clientWidth || 390, H = lop.value?.clientHeight || 844;
-  const w = (24 + Math.random() * 8) * Math.min(1.2, W / 390);
+  // Máy tính (03.12.2026, chủ dự án: "thẻ xuất hiện ngẫu nhiên bị mất giữa… sidebar trái và content", "nên to hơn"): lá to hơn
+  // và CHỈ hiện trong vùng giữa hai sidebar — trước đây 3% bề ngang khung là nằm dưới thanh trái, bị cắt mất.
+  const w = laMay.value ? NGAU(40, 52) : (24 + Math.random() * 8) * Math.min(1.2, W / 390);
   // NÉ QUẠT BA LÁ ở trang chủ (ảnh soát 03.12.2026: lá nhỏ lú ra sau quạt trông rối) — đo khung thật của từng lá quạt
   const goc = lop.value?.getBoundingClientRect();
   const ne = goc ? [...document.querySelectorAll('.quat .la-quat, .quat > *')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => {
@@ -40,9 +43,18 @@ function tha(dauTien: boolean, i = 0): void {
   }) : [];
   const dung = (x: number, y: number): boolean => !ne.some((n) => x + w > n.x0 && x < n.x1 && y + w * 1.3 > n.y0 && y < n.y1);
   let x = 0, y = 0;
+  let L = 0, R = W;
+  if (laMay.value && goc) {
+    const tr = document.querySelector('.thanh-trai')?.getBoundingClientRect();
+    const ph = document.querySelector('.sidebar-phai')?.getBoundingClientRect();
+    if (tr?.width) L = tr.right - goc.left + 16;
+    R = (ph?.width ? ph.left - goc.left : W) - 16;
+  }
   for (let thu = 0; thu < 16; thu++) {
     // dải trời + hai bên (giữa màn là quạt bài lớn); cách lá khác ≥ 2,2 lần bề ngang; không đè quạt
-    x = (Math.random() < 0.5 ? NGAU(0.03, 0.3) : NGAU(0.62, 0.9)) * W; y = NGAU(0.09, 0.44) * H;
+    x = laMay.value ? L + (Math.random() < 0.5 ? NGAU(0, 0.26) : NGAU(0.66, 0.92)) * (R - L - w) / 0.92
+      : (Math.random() < 0.5 ? NGAU(0.03, 0.3) : NGAU(0.62, 0.9)) * W;
+    y = NGAU(0.09, 0.44) * H;
     if (dung(x, y) && ds.value.every((l) => Math.hypot(l.x - x, l.y - y) > w * 2.2)) break;
   }
   const la: La = { id: ++idLa, x, y, w, e: bocHinh(), lung: bocLung(), ngua: dauTien || giamCD, an: !giamCD, nhip: Math.random() * 4 };

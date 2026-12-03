@@ -15,7 +15,8 @@ import ConfirmDialog from './components/ConfirmDialog.vue';
 import GameScreen from './components/GameScreen.vue';
 import MenuScreen from './components/MenuScreen.vue';
 import ThanhTrai, { type MucTrai } from './components/ThanhTrai.vue';
-import { laMay } from '@/lib/giao-dien-may';
+import SidebarPhai from './components/SidebarPhai.vue';
+import { laMay, laMayGon } from '@/lib/giao-dien-may';
 const OnlineScreen = defineAsyncComponent(() => import('./components/OnlineScreen.vue'));
 import ResultDialog from './components/ResultDialog.vue';
 const RulesDialog = defineAsyncComponent(() => import('./components/RulesDialog.vue'));
@@ -498,6 +499,9 @@ const menuRef = ref<{ di: (k: 'nha' | 'chienDich' | 'dauMay' | 'nhanh') => void;
 // Sảnh / phòng chờ online cũng có thanh trái (chủ dự án 03.12.2026: "bấm chơi online bị mất sidebar… ko giống các thể loại chơi
 // khác"); bàn đang chơi / xem ván thì không (`dangChoiNen`).
 const coThanhTrai = computed(() => laMay.value && (screen.value === 'menu' || (screen.value === 'online' && !dangChoiNen.value)));
+// Sidebar phải (SidebarPhai.vue): cùng các màn có thanh trái + TRONG VÁN offline / Tìm Thẻ (chủ dự án 03.12.2026: "giữ 2 sidebar
+// kể cả khi vào bàn"); bàn online có khung riêng. Cửa sổ gọn (< 1300px) không đủ chỗ → ẩn.
+const coSidebarPhai = computed(() => laMay.value && !laMayGon.value && (coThanhTrai.value || screen.value === 'game' || screen.value === 'tim-the'));
 // Mục đang mở: hộp Danh hiệu / Xếp hạng / Chỉ số trí nhớ đang mở thì tô mục đó, không tô Trang chủ (review bố cục 03.12.2026)
 const mucTrai = computed((): MucTrai | null => (showDanhHieu.value ? 'danhHieu' : showBxh.value ? 'xepHang' : showSoTriNho.value ? 'triNho'
   : screen.value === 'menu' && menuRef.value?.muc === 'nha' ? 'nha' : null));
@@ -516,6 +520,19 @@ function diTrai(k: MucTrai): void {
   else if (k === 'luat') showRules.value = true;
   else showBaoLoi.value = true;
 }
+/* BẤM RA NGOÀI THÌ THOÁT TRANG CON (máy tính, chủ dự án 03.12.2026: "bấm chơi nhanh hay các menu rồi bấm ra ngoài ko tự thoát"):
+   trang con (Chơi nhanh, Đấu máy, Chiến dịch…) là bảng giữa khung — bấm đúng NỀN (main / #app, không phải bảng, thanh trái, sidebar,
+   hộp thoại) là về trang chủ, như nút ‹. Điện thoại: trang con kín màn, không có "bên ngoài". */
+function bamNgoaiTrangCon(e: MouseEvent): void {
+  if (!laMay.value || screen.value !== 'menu') return;
+  const muc = menuRef.value?.muc;
+  if (!muc || muc === 'nha') return;
+  const el = e.target as HTMLElement | null;
+  if (!el || !(el.tagName === 'MAIN' || el.id === 'app')) return;
+  menuRef.value?.di('nha');
+}
+onMounted(() => document.addEventListener('click', bamNgoaiTrangCon));
+onUnmounted(() => document.removeEventListener('click', bamNgoaiTrangCon));
 /** Bảng con mở từ mục "Cài đặt Premium" ở trang Cài đặt của menu ☰ — đóng lại thì về lại trang Cài đặt. */
 let tuCaiDat = false;
 function moTuCaiDat(muc: 'nen' | 'nhac' | 'hh'): void {
@@ -1792,7 +1809,11 @@ const hasNext = computed(() => {
        trang trượt/mờ là "không được nhanh"). Bản cũ mờ + trượt 10px ~0,3 giây, hai màn
        chồng nhau một nhịp — đừng dựng lại. -->
   <ThanhTrai v-if="coThanhTrai" :muc="mucTrai" @di="diTrai" />
-  <main :class="{ 'co-trai': coThanhTrai }">
+  <SidebarPhai
+    v-if="coSidebarPhai" :ban="screen !== 'menu' && screen !== 'online'"
+    @vao="(ma: string) => { sfx.select(); vaoPhongThiDau(ma); }" @online="sfx.select(); screen = 'online'" @bxh="showBxh = true"
+  />
+  <main :class="{ 'co-trai': coThanhTrai, 'co-phai': coSidebarPhai }">
     <MenuScreen
       ref="menuRef"
       @doi-nen="nen = dark ? 'sang' : 'toi'"

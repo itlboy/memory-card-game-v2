@@ -1,0 +1,28 @@
+<script setup lang="ts">
+/**
+ * SIDEBAR PHẢI — giao diện máy tính (lib/giao-dien-may.ts), đối xứng với thanh trái (ThanhTrai.vue). Mockup bản 7
+ * https://claude.ai/artifact/PbbfxB24bmVrV9N34fWZNh (chủ dự án 03.12.2026: "bên phải hơi trống có lẽ nên hiện bảng xếp hạng",
+ * "tôi vẫn muốn giữ 2 sidebar kể cả khi vào bàn").
+ *  · Màn menu / sảnh: Phòng đang chờ + Xếp hạng tuần.
+ *  · Trong ván (`ban`): CHỈ Xếp hạng — danh sách phòng kéo mắt khỏi bàn (luật "không mất tập trung").
+ * Vị trí: styles/may-tinh.css (.sidebar-phai) — bám sát mép phải cột giữa / mép bàn thật.
+ */
+import PhongMo from './PhongMo.vue';
+import XepHangMini from './XepHangMini.vue';
+
+defineProps<{ ban?: boolean }>();
+const emit = defineEmits<{ vao: [string]; online: []; bxh: [] }>();
+</script>
+
+<template>
+  <aside class="sidebar-phai" :class="{ 'trong-ban': ban }">
+    <PhongMo v-if="!ban" @vao="(ma: string) => emit('vao', ma)" @online="emit('online')" />
+    <XepHangMini @mo="emit('bxh')" />
+  </aside>
+</template>
+
+<style scoped>
+.sidebar-phai { position: absolute; z-index: 5; top: 84px; bottom: 22px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.sidebar-phai > * { flex: none; }
+.sidebar-phai > :last-child { flex: 0 1 auto; min-height: 0; }
+</style>

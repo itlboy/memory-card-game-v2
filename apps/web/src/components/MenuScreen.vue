@@ -55,7 +55,6 @@ import { SO_MAN_TIM, docKieuCD, luuKieuCD, moToiTim } from '@/lib/chien-dich-tim
 import SizeGrid from './SizeGrid.vue';
 import ThemePicker from './ThemePicker.vue';
 import QuatLa from './QuatLa.vue';
-import PhongMo from './PhongMo.vue';
 import { laMay } from '@/lib/giao-dien-may';
 import OptionIcon from './OptionIcon.vue';
 import BanChon from './BanChon.vue';
@@ -824,7 +823,6 @@ const ICO3D = {
         </div>
 
         <!-- PHÒNG ĐANG MỞ (03.12.2026) — chỉ giao diện máy tính: khay cột phải, cân với thanh trái (styles/may-tinh.css) -->
-        <PhongMo v-if="laMay" @vao="(ma: string) => emit('vao-phong', ma)" @online="sfx.select(); emit('online')" />
 
         <!-- THỬ THÁCH HÀNG NGÀY (01.12.2026, mở cho mọi người 1.11.28): ô rộng NGAY DƯỚI ba ô chơi; thanh vạch = số cửa đã qua -->
         <!-- TRANG CHỦ GỌN (01.12.2026, mockup duyệt https://claude.ai/artifact/WPVw6FMtv11ZmNXbtthEFc — mở cho mọi người 1.11.28): ô vào ĐÚNG chỗ thanh

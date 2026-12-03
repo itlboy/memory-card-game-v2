@@ -63,6 +63,13 @@ THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ 
 - **BẪY đã dính**: (1) tên biến CSS trùng skin — `--canh` là ẢNH NỀN CẢNH của skin tối, đặt `--canh: 300px` làm lưới màn chơi
   vô hiệu CHỈ ở nền tối (bàn 2 người lệch 157px). Biến mới soát `grep -rn -e "--tên:" apps/web/src` trước. (2) `.board-wrap` là ô
   lưới: thiếu `min-width: 0` thì bàn cũ đẩy khung rộng ra rồi ResizeObserver đo theo → bàn tràn cột.
+- **SIDEBAR PHẢI** (`SidebarPhai.vue`, cấp App như thanh trái — KHÔNG nằm trong lưới trang chủ): menu/sảnh = Phòng đang chờ +
+  Xếp hạng tuần (`XepHangMini.vue`); TRONG VÁN offline + Tìm Thẻ = chỉ Xếp hạng (chủ dự án: "giữ 2 sidebar kể cả khi vào bàn";
+  phòng chờ trong ván kéo mắt khỏi bàn). Trong ván bám mép BÀN THẬT (`--fit-ban`); cánh trái màn chơi rộng = `--cot-phai` cho cân.
+- Máy tính riêng: dải báo (DaiBao) nằm dưới thanh trên trong cột giữa; bấm NỀN (main / #app) ở trang con = về trang chủ
+  (App.vue `bamNgoaiTrangCon`); lá bài bay (IconBay) to 40–52px, chỉ hiện giữa hai sidebar; tạm dừng (`.tam-dung`) là kính mờ — bản
+  điện thoại vẽ lại `--canh` khổ dọc, trên khung rộng thành hai chân cầu khổng lồ. Tìm Thẻ gói trong `--ban`.
+- BẪY: `::before` (pseudo-element) đặt trong `:is(...)` làm CẢ luật vô hiệu — tách selector riêng.
 - Kiểm trước phát hành: đo tự động (Playwright) tâm `#app` / `.cd-khung` / trang con / `.tv-nen > *` / `.board` ở 1100, 1366,
   1440, 1920, 2560 — phải trùng nhau; khe trái = khe phải.
 - Dùng thuộc tính LOGIC (`padding-inline-start`, `inset-inline-start`) — test/rtl.test.ts chặn left/right cố định.
