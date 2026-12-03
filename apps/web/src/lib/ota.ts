@@ -675,8 +675,9 @@ export async function kiemWeb(ep = false): Promise<void> {
     if (!m?.id || m.id === __OTA_ID__) return;
     // không hạ cấp (Cloudflare còn phục vụ manifest cũ vài giây sau khi phát hành)
     if (/^\d+\.\d+\.\d+-/.test(m.id) && soSanhBan(m.id.split('-')[0]!, __APP_VERSION__) < 0) return;
-    // vừa thử áp đúng bản này mà trang vẫn là bản cũ → đừng phủ lại liền (tránh vòng lặp); 10 phút sau thử tiếp
-    try { const th = JSON.parse(localStorage.getItem(THU_WEB_KEY) ?? 'null') as { id?: string; luc?: number } | null; if (th?.id === m.id && Date.now() - (th.luc ?? 0) < 10 * 60_000) return; } catch { /* bỏ qua */ }
+    // vừa tải lại sang bản này mà trang vẫn là bản cũ → đừng phủ lại liền (tránh vòng lặp); 2 phút sau thử tiếp. Sổ dùng chung
+    // mọi tab — 10 phút cũ làm tab khác nhịn theo (03.12.2026, Chrome chủ dự án: một tab thử trượt, tab còn lại đứng bản cũ)
+    try { const th = JSON.parse(localStorage.getItem(THU_WEB_KEY) ?? 'null') as { id?: string; luc?: number } | null; if (th?.id === m.id && Date.now() - (th.luc ?? 0) < 2 * 60_000) return; } catch { /* bỏ qua */ }
     webMoi = m.id;
     trangThaiOta.value = { buoc: 'tai', id: m.id, pct: 0 };
     canhWeb();
@@ -709,28 +710,21 @@ async function apWeb(id: string): Promise<void> {
     void swReg!.update().catch(() => undefined);
     const batDau = Date.now();
     let pct = 0;
-    let lucCho = 0;
     while (!doiSw && Date.now() - batDau < CHO_SW_MS) {
-      // SW mới đã cài xong mà 2,5 giây vẫn đứng chờ → có tab khác giữ, sang đường dự phòng ngay (khỏi bắt chờ đủ CHO_SW_MS)
-      if (swReg!.waiting) { lucCho ||= Date.now(); if (Date.now() - lucCho > 2500) break; }
       pct = Math.min(90, pct + (90 - pct) * 0.12);
       hienManPhu(pct);
       swReg!.waiting?.postMessage({ type: 'SKIP_WAITING' });
       await new Promise((r) => setTimeout(r, 300));
     }
-    if (!doiSw && swReg!.waiting) {
-      /*
-       * SW mới đã cài xong nhưng KHÔNG thế chỗ được: một tab khác đang chơi giữ SW cũ bận (đo 03.12.2026 bằng hai tab — một tab
-       * thì 0,2 giây là xong). Gỡ đăng ký SW cũ rồi tải lại: trang này lấy thẳng bản mới từ mạng và đăng ký lại SW; tab đang chơi
-       * vẫn chạy tiếp bằng SW cũ tới khi nó về trang chủ / đóng.
-       */
-      await swReg!.unregister().catch(() => false);
-      doiSw = true;
-    }
     if (!doiSw) {
-      anManPhu(); baoChuaCapNhat();
+      /*
+       * SW mới đã cài xong mà KHÔNG thế chỗ được: tab Lật Thẻ khác đang giữ SW cũ (đo 03.12.2026 bằng hai tab; trên Chrome chủ dự
+       * án). Gỡ đăng ký rồi tải lại KHÔNG cứu được (Chrome đăng ký lại ngay, trang vẫn qua SW cũ — đã thử, 1.11.95). Nên chỉ gỡ phủ
+       * lặng lẽ, lần kiểm sau (≤ 5 phút) gửi SKIP_WAITING lại; tab kia về trang chủ / đóng là thông.
+       */
+      anManPhu(); if (!swReg!.waiting) baoChuaCapNhat();
       daAp = false; webMoi = null; lucKiemWeb = Date.now();
-      suKien('cap_nhat_web_loi', { den: id });
+      suKien('cap_nhat_web_loi', { den: id, cho: swReg!.waiting ? 1 : 0 });
       return;
     }
   } else await chayGia();

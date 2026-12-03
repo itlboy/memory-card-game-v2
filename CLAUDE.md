@@ -31,10 +31,12 @@ thế chỗ → tải lại → "Cập nhật xong!" + 1.000 xu (cùng sổ vớ
   Chặn bằng `onNeedReload` → `swThe()`: tab đó chờ về trang chủ mới tải lại.
 - **Bẫy 1.11.89–1.11.94 (đo trên Chrome chủ dự án 03.12.2026):** SW mới đã CHỜ sẵn từ trước thì thư viện không báo `onNeedRefresh`
   → trang không cho phép → kẹt bản cũ kể cả tải lại. Nay `apWeb` gửi thẳng `SKIP_WAITING` cho `reg.waiting`. Tab khác đang chơi giữ
-  SW cũ không cho thế chỗ (đo: 1 tab 0,2 giây, 2 tab đứng mãi) → sau 2,5 giây `unregister()` rồi tải lại (trang lấy thẳng bản mới).
+  SW cũ không cho thế chỗ (đo: 1 tab 0,2 giây, 2 tab có lúc đứng mãi). `unregister()` + tải lại KHÔNG cứu được (Chrome đăng ký
+  lại ngay, trang vẫn qua SW cũ — 1.11.95 đã thử, đo trên Chrome chủ dự án) → gỡ phủ lặng lẽ, ≤ 5 phút sau gửi lại. Sổ `mm.webThu`
+  dùng chung mọi tab nên chỉ nhịn 2 phút.
   KHÔNG bật `skipWaiting` trong workbox: tab bản cũ chờ `onNeedRefresh` mãi → phủ rồi báo lỗi mỗi 5 phút.
 - **Có SW thì KHÔNG tải lại mù**: kể cả lần đầu vào (trang chưa do SW điều khiển), tải lại sẽ đi qua SW CŨ và ra bản cũ. Phải
-  chờ SW mới cài xong (`CHO_SW_MS`), không tới thì gỡ phủ và thử lần sau; sổ `mm.webThu` chặn phủ lại cùng mã trong 10 phút.
+  chờ SW mới cài xong (`CHO_SW_MS`), không tới thì gỡ phủ và thử lần sau; sổ `mm.webThu` chặn phủ lại cùng mã trong 2 phút.
 - Thử ở máy: build với `OTA_ID=<mã>` (cả `vite build` lẫn `dong-goi-ota.mjs`), `vite preview`, build lại mã khác.
 
 ## GIAO DIỆN MÁY TÍNH (03.12.2026, mockup duyệt https://claude.ai/artifact/FdJnCjf5nyntasvApHJjdE — 1.11.88, CHỈ DEBUG)
