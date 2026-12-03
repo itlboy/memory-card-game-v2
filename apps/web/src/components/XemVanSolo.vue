@@ -26,7 +26,9 @@ import { t } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
 import { clock, num } from '@/lib/format';
 import { moChucNang } from '@/lib/phan-tich';
-import { banXem, dangXem, emojiXem, goiXem, loaiXem, thaEmoji, thoiXemVan, vanHet, xemVanCua, type GoiMua, type GoiTim, type GuongCap } from '@/lib/xem-van';
+import { banXem, daCoKetQua, dangXem, emojiXem, goiXem, ketQuaXem, loaiXem, thaEmoji, thoiXemVan, vanHet, xemVanCua, type GoiMua, type GoiTim, type GuongCap } from '@/lib/xem-van';
+import ResultDialog from './ResultDialog.vue';
+import { laBotId } from '@mm/engine';
 import { tenLoaiVan } from '@/lib/ten-loai-van';
 
 /** `hd`: hoạt động của ván lấy từ dòng sảnh (số thẻ, loại) — dựng sẵn bàn úp lúc chờ gói đầu. */
@@ -119,10 +121,43 @@ const bongEmoji = { emojiBong: computed(() => {
   return [...theoAi.values()];
 }) };
 
-// Ván hết / người chơi rời: báo 2,5 giây rồi về sảnh
+/*
+ * KẾT QUẢ CHO NGƯỜI XEM (03.12.2026, mockup duyệt https://claude.ai/artifact/JtDggu7xCDgSw8uGmJ5fEV): gói mang `kq` → ĐÚNG bảng kết
+ * quả của người chơi (ResultDialog chế độ `nguoiXem`): thắng/thua, sao, điểm, tỉ số; hàng phản ứng (tối đa `PU_TOI_DA` mỗi
+ * bảng); "Xem ván tiếp của …" (ẩn bảng, chờ trên bàn) / "Về sảnh". KHÔNG đẩy người xem ra nữa: người chơi Chơi lại → dải
+ * "… vào ván mới!" đếm 3-2-1; về trang chủ → "… đã nghỉ"; thoát giữa ván → "… đã rời ván" (cả hai tự về sảnh sau 5 giây).
+ */
+const PU_TOI_DA = 3;
+const kq = computed(() => ketQuaXem.value);
+const kqKhoa = computed(() => { const k = kq.value; return k ? `${k.s.score}|${k.s.moves}|${k.s.seconds}|${k.lv ?? ''}|${k.s.reason}` : ''; });
+const anKq = ref(false);
+const soPu = ref(0);
+const vanMoi = ref(0);
+let henMoi: ReturnType<typeof setInterval> | undefined;
+watch(kqKhoa, (k, cu) => {
+  if (k) { anKq.value = false; soPu.value = 0; moChucNang('xv_ket_qua', { thang: kq.value?.kc ? kq.value.kc === 'thang' : kq.value?.s.status === 'won' }); return; }
+  if (cu && !vanHet.value) {
+    // Người chơi vào ván mới (bảng kết quả bên họ đóng) — đếm 3-2-1 trên bàn
+    clearInterval(henMoi);
+    vanMoi.value = 3;
+    henMoi = setInterval(() => { vanMoi.value -= 1; if (vanMoi.value <= 0) clearInterval(henMoi); }, 1000);
+  }
+});
+function phanUng(e: string): void {
+  if (soPu.value >= PU_TOI_DA) return;
+  soPu.value += 1;
+  thaEmoji(e);
+  moChucNang('xv_phan_ung', { e });
+}
+function xemTiep(): void { sfx.select(); anKq.value = true; moChucNang('xv_xem_tiep'); }
+function veSanh(): void { moChucNang('xv_ve_sanh'); thoat(); }
+const mauCuaKq = (id: string): string | undefined => (laBotId(id) ? undefined : dangXem.value?.mau);
+
+// Ván hết / người chơi rời: báo (đã nghỉ / rời ván) rồi 5 giây sau về sảnh
 const henVe = ref<ReturnType<typeof setTimeout> | undefined>();
-watch(vanHet, (h) => { if (h) henVe.value = setTimeout(() => emit('thoat'), 2500); });
-onUnmounted(() => clearTimeout(henVe.value));
+const nghi = ref(false);
+watch(vanHet, (h) => { if (!h) return; nghi.value = daCoKetQua.value; clearInterval(henMoi); vanMoi.value = 0; henVe.value = setTimeout(() => emit('thoat'), 5000); });
+onUnmounted(() => { clearTimeout(henVe.value); clearInterval(henMoi); });
 
 /*
  * ÂM THANH NHƯ NGƯỜI CHƠI (02.12.2026, chủ dự án: "vào màn chơi chưa có âm thanh"): so gói mới với gói trước —
@@ -237,17 +272,38 @@ function moi(): void {
       />
       <!-- Điểm bay khi ăn cặp — cùng GhepFx với người chơi -->
       <GhepFx v-if="guong" :gain="guong.gain" :dich="diemDich" @cap-ben="scoreBump++" />
+      <!-- Đã bấm "Xem ván tiếp": chờ trên bàn -->
+      <p v-if="kq && anKq && !vanHet && dangXem" class="xv-noi" role="status"><span class="xv-lat" aria-hidden="true"><i /><i /><i /></span>{{ t('xv.choTiep', { ten: dangXem.ten }) }}</p>
+      <!-- Người chơi vào ván mới -->
+      <p v-if="vanMoi > 0 && dangXem" class="xv-moi khay" role="status">
+        <span class="xv-ai" :class="{ 'vong-mau': !!dangXem.mau }" :style="dangXem.mau ? { '--m': dangXem.mau } : undefined"><MatNguoi :mat="dangXem.mat" /></span>
+        <b>{{ t('xv.vanMoi', { ten: dangXem.ten }) }}</b><span class="xv-dem" aria-hidden="true">{{ vanMoi }}</span>
+      </p>
     </div>
     <!-- CHỜ GÓI ĐẦU / VÁN HẾT: popup giữa màn trên lớp mờ (chủ dự án 02.12.2026: "lúc kết nối hiện background trống không như
          lỗi, hãy hiện popup lên") — không để bàn trống trơn -->
     <div v-if="vanHet" class="xv-phu" role="status" aria-live="polite">
-      <div class="xv-pop khay"><b>{{ t('xv.vanHet') }}</b></div>
+      <div class="xv-pop khay">
+        <span v-if="dangXem" class="xv-ai lon" :class="{ 'vong-mau': !!dangXem.mau }" :style="dangXem.mau ? { '--m': dangXem.mau } : undefined"><MatNguoi :mat="dangXem.mat" /></span>
+        <b>{{ dangXem ? t(nghi ? 'xv.nghi' : 'xv.roi', { ten: dangXem.ten }) : t('xv.vanHet') }}</b>
+        <small>{{ t(nghi ? 'xv.nghiChu' : 'xv.roiChu') }}</small>
+        <button class="btn xv-ve" type="button" @click="thoat">{{ t('xv.veSanhNgay') }}</button>
+      </div>
     </div>
+    <!-- BẢNG KẾT QUẢ của người đang được xem — đúng ResultDialog của người chơi -->
+    <ResultDialog
+      v-if="kq && !anKq && !vanHet && dangXem"
+      :summary="kq.s" :is-record="kq.rec" :show-stars="kq.sao" :multiplayer="kq.mp" :fresh-achievements="kq.dh"
+      :star-misses="kq.sm" :minh-ket-cuc="kq.kc" :tim-the="kq.tt" :ghi-chu-sao="kq.gcs" :nguoi-choi="kq.nc" :series-wins="kq.sw"
+      :has-next="false" :level-id="kq.lv" :mau-cua="mauCuaKq"
+      :nguoi-xem="{ ten: dangXem.ten, mat: dangXem.mat, mau: dangXem.mau, tuongTac: !!dangXem.tt, conPhanUng: PU_TOI_DA - soPu }"
+      @phan-ung="phanUng" @xem-tiep="xemTiep" @lobby="veSanh" @menu="veSanh"
+    />
 
 
     <!-- Bong bóng emoji của người xem — CÙNG EmojiBlast với phòng online -->
     <EmojiBlast :o="bongEmoji" />
-    <EmojiDock :o="thanh" />
+    <EmojiDock v-if="!(kq && !anKq) && !vanHet" :o="thanh" />
     <div class="eb-cho" aria-hidden="true" />
   </section>
 </template>
@@ -272,6 +328,14 @@ function moi(): void {
   padding: max(24px, env(safe-area-inset-top, 0px)) 24px max(24px, env(safe-area-inset-bottom, 0px)); }
 .xv-pop { min-width: min(280px, 100%); padding: 20px 22px 18px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; animation: xv-pop .22s ease-out; }
 @keyframes xv-pop { from { transform: scale(.92); opacity: 0; } }
+.xv-ai.lon { width: 52px; height: 52px; border-radius: 50%; font-size: 30px; }
+.xv-ve { width: 100%; margin-top: 6px; }
+.xv-pop small { max-width: 260px; }
+/* Dải "… vào ván mới!" trên bàn (03.12.2026) */
+.xv-moi { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 9; margin: 0; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 8px; border-radius: 18px; white-space: nowrap; animation: xv-pop .22s ease-out; }
+.xv-moi b { font-family: var(--font-display); font-weight: 900; font-size: 16px; }
+.xv-moi .xv-ai { width: 34px; height: 34px; border-radius: 50%; font-size: 19px; }
+.xv-dem { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--accent, #3a63d8); color: #fff; font-family: var(--font-display); font-weight: 900; font-size: 20px; }
 .xv-noi {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; margin: 0;
   display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 12px; border-radius: 999px; white-space: nowrap;

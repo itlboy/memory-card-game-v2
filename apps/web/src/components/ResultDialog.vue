@@ -15,7 +15,7 @@ import { clock, num } from '@/lib/format';
 import DongXu from './DongXu.vue';
 import Sao3D from './Sao3D.vue';
 import type { LoaiKetCuc } from '@/lib/ketcuc-fx';
-import { ChartColumn, ChevronDown, Flame, Hand, LogOut, Pointer, Settings2, Share, Timer, Zap } from 'lucide-vue-next';
+import { ChartColumn, ChevronDown, Eye, Flame, Hand, LogOut, Pointer, Settings2, Share, Timer, Zap } from 'lucide-vue-next';
 import { chiSoHomNay, hienTriNho, vuaDoi } from '@/lib/tri-nho';
 import { MOC_BAC_TRI_NHO } from '@mm/engine';
 import HuyHieuBac from './HuyHieuBac.vue';
@@ -97,9 +97,24 @@ const props = defineProps<{
   timThe?: number;
   /** Chiến dịch Tìm Thẻ: dòng dưới hàng sao (thiếu mấy lượt đúng / vì sao chưa qua) thay cho dòng "quên" của Lật cặp. */
   ghiChuSao?: string;
+  /**
+   * NGƯỜI XEM (03.12.2026, mockup duyệt https://claude.ai/artifact/JtDggu7xCDgSw8uGmJ5fEV): đây là bảng kết quả của NGƯỜI KHÁC mà
+   * mình đang xem (XemVanSolo). Tiêu đề ngôi thứ ba ("Mia thắng!"), bỏ phần riêng của người chơi (Chỉ số trí nhớ, Chinh phục,
+   * Lưu/Chia sẻ, Chơi lại…), thêm hàng PHẢN ỨNG + "Xem ván tiếp của …" / "Về sảnh". `conPhanUng` = số phản ứng còn gửi được.
+   */
+  nguoiXem?: { ten: string; mat?: string; mau?: string; tuongTac: boolean; conPhanUng: number };
 }>();
 
-const emit = defineEmits<{ replay: []; next: []; menu: []; 'doi-ban': []; lobby: []; chinh: []; 'chinh-phuc': [Achievement]; 'chi-so': [] }>();
+const emit = defineEmits<{ replay: []; next: []; menu: []; 'doi-ban': []; lobby: []; chinh: []; 'chinh-phuc': [Achievement]; 'chi-so': []; 'phan-ung': [string]; 'xem-tiep': [] }>();
+/** Phản ứng của người xem: thắng → chúc mừng; thua → động viên (mockup 03.12.2026). */
+const PU_THANG = ['👏', '🎉', '🔥', '😮', '💯'] as const;
+const PU_THUA = ['💪', '❤️', '😮', '😢', '👏'] as const;   // chỉ emoji máy chủ nhận (QUICK_EMOJIS) — 🤗 không có
+const daPhanUng = ref<string | null>(null);
+function phanUng(e: string): void {
+  if (!props.nguoiXem?.tuongTac || props.nguoiXem.conPhanUng <= 0) return;
+  daPhanUng.value = e;
+  emit('phan-ung', e);
+}
 const primary = ref<HTMLButtonElement | null>(null);
 const shownStars = ref(0);
 /** Mốc của ngôi sao KẾ TIẾP — nói cho người chơi biết lần sau cần gì. */
@@ -207,7 +222,7 @@ const moGiaiThich = ref(false);
 const vFocus = { mounted: (el: HTMLElement) => el.focus() };
 const triNho = computed(() => {
   const v = vuaDoi.value;
-  if (!hienTriNho.value || !props.soCap || chungMay.value || !v) return null;
+  if (props.nguoiXem || !hienTriNho.value || !props.soCap || chungMay.value || !v) return null;
   return { van: v.van };
 });
 
@@ -278,7 +293,9 @@ const choiLai = computed(() => {
  * đẳng thắng!", dòng dưới lại khen người chơi mở hết cặp.
  */
 const reasonText = computed(() =>
-  props.timThe ? t('tt.xongVan', { n: props.timThe }) : props.multiplayer && props.summary.reason === 'cleared'
+  props.nguoiXem && !props.multiplayer && !props.timThe && props.summary.reason === 'cleared'
+    ? t('kq.x.banSach', { ten: props.nguoiXem.ten })
+    : props.timThe ? t('tt.xongVan', { n: props.timThe }) : props.multiplayer && props.summary.reason === 'cleared'
     ? t('kq.banSach')
     : td(`kq.ly.${props.summary.reason}`));
 
@@ -331,6 +348,14 @@ const title = computed(() => {
   // Bằng điểm thì phải nói HOÀ: lấy người đầu danh sách rồi tuyên bố thắng là
   // sai, thứ tự đó chỉ do sort quyết định.
   if (draw.value || props.minhKetCuc === 'hoa') return t('kq.hoa');
+  const x = props.nguoiXem;
+  if (x) {
+    // Ngôi thứ ba: người xem muốn biết NGƯỜI KIA ra sao (minhKetCuc ở đây là kết cục của người chơi đó)
+    if (props.minhKetCuc) return t(props.minhKetCuc === 'thang' ? 'kq.x.thang' : 'kq.x.thua', { ten: x.ten });
+    if (props.multiplayer) return t('kq.thang', { ten: tenNguoi(props.summary.ranking[0]) });
+    if (props.summary.status !== 'won') return t('kq.x.chuaXong', { ten: x.ten });
+    return t(props.isRecord ? 'kq.x.kyLuc' : 'kq.x.xong', { ten: x.ten });
+  }
   if (props.minhKetCuc) return props.minhKetCuc === 'thang' ? t('kq.banThang') : t('kq.banThua');
   if (props.multiplayer) return t('kq.thang', { ten: tenNguoi(props.summary.ranking[0]) });
   if (props.summary.status !== 'won') return t('kq.chuaXong');
@@ -392,6 +417,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
       <div v-if="loat" class="dau-kq">
         <small v-if="soVan">{{ t('kq.van', { n: soVan }) }}</small>
       </div>
+      <p v-if="nguoiXem" class="x-dau"><span class="x-chip"><Eye :size="14" :stroke-width="2.8" aria-hidden="true" />{{ t('kq.x.dangXem') }}</span><span class="x-mat" :class="{ 'vong-mau': !!nguoiXem.mau }" :style="nguoiXem.mau ? { '--m': nguoiXem.mau } : undefined"><MatNguoi :mat="nguoiXem.mat" /></span><b>{{ nguoiXem.ten }}</b></p>
       <h2 id="resTitle">{{ title }}</h2>
       <!-- Nhiều người: "Bàn đã dọn sạch" là chuyện thường, bỏ cho gọn; chỉ nói khi ván dừng vì lý do khác -->
       <p v-if="!loat || summary.reason !== 'cleared'" class="reason">{{ reasonText }}</p>
@@ -531,7 +557,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
         <span class="cs-di" aria-hidden="true">›</span>
       </button>
 
-      <dl v-if="!multiplayer && !triNho" class="stats">
+      <dl v-if="!multiplayer && !triNho && !nguoiXem" class="stats">
         <div v-if="summary.timeBonus"><dt>{{ t('kq.thuongGio') }}</dt><dd>+{{ summary.timeBonus }}</dd></div>
         <div><dt>{{ timThe ? t('tt.dungNhan') : t('kq.soLuot') }}</dt><dd>{{ timThe ? `${summary.moves}/${timThe}` : summary.moves }}</dd></div>
         <div><dt>{{ t('kq.thoiGian') }}</dt><dd>{{ clock(summary.seconds) }}</dd></div>
@@ -540,8 +566,8 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
       <!-- CÓ ĐIỂM TRÍ NHỚ (thử nghiệm, debug): các chỉ số là MỘT BẢNG HÀNG — cột biểu tượng thẳng hàng bên trái,
            đường chấm dẫn mắt sang con số canh phải (chủ dự án 23.11.2026: "hiện thành hàng, có gì để dóng
            thẳng dễ nhìn"; bản thêm một ô rời bị chê "xấu và loạn"). Trí nhớ là hàng ĐẦU, tô xanh ngọc. -->
-      <dl v-else-if="triNho" class="stats bang">
-        <div v-if="!theCs" class="h-tn">
+      <dl v-else-if="triNho || (nguoiXem && !multiplayer)" class="stats bang">
+        <div v-if="!theCs && triNho" class="h-tn">
           <ChartColumn :size="18" :stroke-width="2.4" aria-hidden="true" />
           <dt>{{ t('tn.ten') }}</dt>
           <i aria-hidden="true" />
@@ -568,7 +594,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
         <li v-if="freshAchievements.length > 2" class="them">{{ t('kq.themDanhHieu', { n: freshAchievements.length - 2 }) }}</li>
       </ul>
       <!-- Lời mời đi tiếp, ngay lúc người chơi còn hứng: một cú bấm là vào ván -->
-      <div v-if="goiY" class="goi-y" :title="goiY.hint">
+      <div v-if="goiY && !nguoiXem" class="goi-y" :title="goiY.hint">
         <span class="txt"><IconVong ic="goiY" :size="24" class="gy-ic" /> <b>{{ goiY.name }}</b><small>{{ goiY.hint }}</small></span>
         <button class="di thach th-xanh th-nho" type="button" :aria-label="t('kq.chinhPhucAria', { ten: goiY.name })" @click="emit('chinh-phuc', goiY)">{{ t('kq.chinhPhuc') }}</button>
       </div>
@@ -578,10 +604,27 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
         cấp sau bên phải. "Về menu" xuống hàng dưới vì nó là lối RA, không phải
         lối tiếp; để chung một hàng thì ba nút ngang nhau, mắt không biết chọn gì.
       -->
-      <button v-if="hienLcs && !loat" class="nut-lcs btn thach th-vang th-nho" type="button" @click="moLcs = true; moChucNang('luu_chia_se_anh')">
+      <button v-if="hienLcs && !loat && !nguoiXem" class="nut-lcs btn thach th-vang th-nho" type="button" @click="moLcs = true; moChucNang('luu_chia_se_anh')">
         <Share :size="18" aria-hidden="true" />{{ t('kq.luuChiaSe') }}
       </button>
 
+      <!-- NGƯỜI XEM: hàng phản ứng (khoá khi người chơi tắt tương tác / hết lượt) + hai lối đi -->
+      <template v-if="nguoiXem">
+        <div class="x-pu" :class="{ khoa: !nguoiXem.tuongTac }">
+          <p>{{ !nguoiXem.tuongTac ? t('kq.x.khoaPu', { ten: nguoiXem.ten }) : summary.status === 'won' && minhKetCuc !== 'thua' ? t('kq.x.phanUng', { ten: nguoiXem.ten }) : t('kq.x.dongVien', { ten: nguoiXem.ten }) }}</p>
+          <div class="x-hang">
+            <button
+              v-for="e in (summary.status === 'won' && minhKetCuc !== 'thua' ? PU_THANG : PU_THUA)" :key="e" type="button" class="thach x-e" :class="{ da: daPhanUng === e }"
+              :disabled="!nguoiXem.tuongTac || nguoiXem.conPhanUng <= 0" :aria-label="e" @click="phanUng(e)"
+            >{{ e }}</button>
+          </div>
+        </div>
+        <button ref="primary" class="btn btn-primary x-tiep" type="button" @click="emit('xem-tiep')">
+          {{ t('kq.x.xemTiep', { ten: nguoiXem.ten }) }}<small>{{ t('kq.x.xemTiepNho', { ten: nguoiXem.ten }) }}</small>
+        </button>
+        <button class="btn" type="button" @click="emit('lobby')">{{ t('kq.x.veSanh') }}</button>
+      </template>
+      <template v-else>
       <!-- Hết người để chơi lại: nói thẳng (nút Chơi lại biến mất). Tiến độ chơi lại nay là HÀNG BIỂU TƯỢNG trong khung tỷ số. -->
       <p v-if="multiplayerOnline && khongDu" class="cl-dai roi" role="status"><LogOut :size="16" :stroke-width="2.5" class="ic-n" aria-hidden="true" /> {{ t('kq.cl.khongDu') }}</p>
 
@@ -657,6 +700,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
       <p v-if="rematchBlocked && !multiplayerOnline" class="waiting" role="status">
         <LogOut :size="16" :stroke-width="2.5" class="ic-n" aria-hidden="true" /> {{ t('kq.doiThuRoi') }}
       </p>
+      </template>
 
     </div>
     <!-- Teleport ra body: nằm trong lớp phủ kết quả (z 17) thì z-index 40 của nó chỉ tính TRONG lớp đó, thanh emoji (z 18 ở
@@ -675,6 +719,23 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
 </template>
 
 <style scoped>
+/* NGƯỜI XEM (03.12.2026) */
+.x-dau { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+.x-dau b { font-weight: 800; font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.x-chip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--muted); font: 800 11.5px/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase; }
+.x-mat { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; font-size: 18px; overflow: hidden; }
+.x-mat.vong-mau { background: var(--m); box-shadow: 0 0 0 2.5px #fff; }
+.x-pu { margin-top: 4px; padding: 10px 10px 11px; border-radius: 18px; border: 2px dashed color-mix(in srgb, #7a5af0 55%, transparent); background: color-mix(in srgb, var(--fg) 5%, transparent); }
+.x-pu p { margin: 0 0 8px; text-align: center; color: var(--muted); font: 800 12.5px/1.25 var(--font-body); }
+.x-hang { display: flex; justify-content: space-between; gap: 6px; }
+.x-e { width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; font-size: 24px; line-height: 1; cursor: pointer; }
+.x-e:active:not(:disabled) { transform: scale(.9); }
+.x-e.da { outline: 3px solid #f0b429; outline-offset: 1px; }
+.x-e:disabled { opacity: .45; cursor: default; }
+.x-pu.khoa .x-e { filter: grayscale(1); }
+.x-tiep { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 10px; width: 100%; }
+.x-tiep small { font: 700 11.5px/1.2 var(--font-body); opacity: .92; }
+.x-tiep + .btn { width: 100%; margin-top: 8px; }
 .waiting {
   margin: 10px 0 0; text-align: center; color: var(--muted);
   font-size: var(--text-sm);

@@ -11,7 +11,7 @@
  * Đồng hồ tự cộng `dt` trong vòng rAF nên TẠM DỪNG là đứng hẳn (không dùng setTimeout cho nhịp ván).
  * Thanh giờ ghi thẳng `transform` — Vue chỉ vẽ lại khi nhịp / lựa chọn đổi (`rev`).
  */
-import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch, watchEffect } from 'vue';
 import { useMeoTimThe } from '@/lib/meo-tim-the';
 import {
   BOT_SPECS, TIM_THE_CHO_MS, TIM_THE_DAP_AN_MS, TIM_THE_NOI_MS, TIM_THE_SO_LUOT, TIM_THE_UP_MS, VanTimThe,
@@ -45,7 +45,7 @@ import EmojiBlast from './EmojiBlast.vue';
 import { useBotChat } from '@/composables/useBotChat';
 import { TheoDoiTimThe } from '@mm/engine';
 import { botChatBat } from '@/lib/bot-chat';
-import { phatVan, type GoiTim } from '@/lib/xem-van';
+import { datKetQuaPhat, phatVan, type GoiTim } from '@/lib/xem-van';
 import NguoiXemVan from './NguoiXemVan.vue';
 
 const props = defineProps<{
@@ -369,6 +369,18 @@ function goiTim(): GoiTim | null {
     nguoi: v.nguoi.map((p) => ({ ten: p.may ? tenBot(p.may) : p.ten, diem: p.diem, ...(p.may ? { may: p.may } : {}) }))
   };
 }
+/* Kết quả cho người xem (03.12.2026, lib/xem-van.ts `ketQuaPhat`) — đúng các prop bảng kết quả bên dưới đang dùng */
+watchEffect(() => {
+  const s = tomTat.value, k = ketVan.value;
+  if (buoc.value !== 'cuoi' || !k || !hienKq.value || !s) { datKetQuaPhat(null); return; }
+  datKetQuaPhat({
+    s, rec: k.kyLucMoi, sao: !!props.man, mp: nhieu.value, dh: [], tt: k.soLuot,
+    ...(nhieu.value && fx.value?.loai ? { kc: fx.value.loai } : {}),
+    ...(ghiChuSao.value ? { gcs: ghiChuSao.value } : {}),
+    ...(nhieu.value ? { nc: s.ranking.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar })) } : {}),
+    ...(props.man ? { lv: props.man.id } : {})
+  });
+});
 onMounted(() => {
   phatVan(goiTim);
   document.addEventListener('visibilitychange', anTrang);
@@ -376,6 +388,7 @@ onMounted(() => {
   if (!props.man) batDau();   // Chiến dịch: chờ bấm "Bắt đầu" ở tờ Trước khi chơi
 });
 onUnmounted(() => {
+  datKetQuaPhat(null);
   phatVan(null);
   clearTimeout(henKq);
   clearTimeout(henBay);

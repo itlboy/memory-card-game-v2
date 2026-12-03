@@ -1,5 +1,5 @@
 import { computed, ref, shallowRef, watch } from 'vue';
-import { unpackView, type GameView, type NguoiXem, type WireView } from '@mm/engine';
+import { unpackView, type GameView, type NguoiXem, type PlayerInit, type Summary, type WireView } from '@mm/engine';
 
 /**
  * XEM VÁN NGƯỜI KHÁC (02.12.2026, mockup duyệt https://claude.ai/artifact/LFxgEJ3vLzAfZuDUQSk2cC; máy chủ:
@@ -40,6 +40,19 @@ export interface GoiMua {
   k: 'mua'; soCot: number; soHang: number; la: [number, number, number, string, number][];
   diem: number; cap: number; chuoi: number; xong: boolean;
 }
+/*
+ * KẾT QUẢ CHO NGƯỜI XEM (03.12.2026, mockup duyệt https://claude.ai/artifact/JtDggu7xCDgSw8uGmJ5fEV — chủ dự án: "lúc kết thúc hơi
+ * hụt hẫng… ko biết người đó thắng hay thua"). Màn chơi đặt `ketQuaPhat` lúc bảng kết quả của người chơi MỞ; mọi gói bàn gửi kèm
+ * `kq` (ghép cặp + Tìm Thẻ, chưa áp Mưa Thẻ). Người xem vẽ ĐÚNG ResultDialog (chế độ `nguoiXem`) từ đây. Chỉ số liệu ván —
+ * không có gì riêng tư. `dh` = mã danh hiệu vừa đạt.
+ */
+export interface KetQuaXem {
+  s: Summary; rec: boolean; sao: boolean; mp: boolean; dh: string[];
+  sm?: readonly [number, number]; kc?: 'thang' | 'thua' | 'hoa'; tt?: number; gcs?: string;
+  nc?: PlayerInit[]; sw?: Record<string, number>; lv?: number;
+}
+export const ketQuaPhat = shallowRef<KetQuaXem | null>(null);
+export function datKetQuaPhat(kq: KetQuaXem | null): void { ketQuaPhat.value = kq; }
 export interface DongVan {
   sid: string; ten: string; mat: string; mau?: string;
   hd: Record<string, string | number | boolean> | null;
@@ -93,6 +106,7 @@ function guiBan(): void {
   let v: object | null;
   try { v = layBan(); } catch { return; }
   if (!v) return;
+  if (ketQuaPhat.value) v = { ...v, kq: ketQuaPhat.value };
   const j = JSON.stringify(v);
   if (j === banCuoi || j.length > TRAN_BAN) return;
   banCuoi = j;
@@ -108,13 +122,33 @@ function xetNhip(): void {
  * rời bàn → null. Đổi nhịp giữa chừng (sang chế độ khác) thì chạy lại vòng gửi.
  */
 export function phatVan(f: (() => object | null) | null, nhip2 = NHIP_BAN_MS): void {
+  /*
+   * CHỜ TẮT (03.12.2026): người chơi bấm "Chơi lại" / "Cấp tiếp theo" là màn chơi dựng lại → phatVan(null) rồi phatVan(f) ngay.
+   * Tắt liền thì máy chủ báo người xem "hết ván" và đẩy họ ra. Nay chờ `CHO_TAT_MS`: có ván mới trong khoảng đó → phát tiếp,
+   * người xem ở lại và thấy "… vào ván mới!".
+   */
+  if (!f) {
+    layBan = null;
+    if (dangPhat.value && !henTat) henTat = setTimeout(tatPhat, CHO_TAT_MS);
+    return;
+  }
+  clearTimeout(henTat); henTat = undefined;
   const truoc = dangPhat.value;
   layBan = f;
   if (nhip2 !== nhipMs) { nhipMs = nhip2; if (nhip) { clearInterval(nhip); nhip = undefined; } }
-  dangPhat.value = !!f;
+  dangPhat.value = true;
   banCuoi = '';
-  if (f && !truoc) khai();
-  if (!f && truoc) { if (coXemVan.value) gui({ t: 'vs', bat: false }); soNguoiXem.value = 0; dsNguoiXem.value = []; emojiDen.value = []; }
+  if (!truoc) khai();
+  xetNhip();
+}
+export const CHO_TAT_MS = 2500;
+let henTat: ReturnType<typeof setTimeout> | undefined;
+function tatPhat(): void {
+  henTat = undefined;
+  if (!dangPhat.value) return;
+  dangPhat.value = false; layBan = null; ketQuaPhat.value = null;
+  if (coXemVan.value) gui({ t: 'vs', bat: false });
+  soNguoiXem.value = 0; dsNguoiXem.value = []; emojiDen.value = [];
   xetNhip();
 }
 watch([choXemVan, choTuongTac], ([cho], [choCu]) => {
@@ -135,15 +169,20 @@ export const banXem = computed<GameView | null>(() => (loaiXem.value === 'cap' ?
 /** Ván vừa kết thúc / người chơi rời (để màn xem báo rồi đưa về sảnh). */
 export const vanHet = ref(false);
 export const emojiXem = ref<{ e: string; id: number; toi?: boolean; ten?: string }[]>([]);
+/** Kết quả ván người đang được xem (gói mới nhất mang `kq`). */
+export const ketQuaXem = computed<KetQuaXem | null>(() => (goiXem.value?.kq as KetQuaXem | undefined) ?? null);
+/** Lần cuối thấy kết quả — `vsHet` tới sau đó = người chơi đã nghỉ (khác rời giữa ván). */
+export const daCoKetQua = ref(false);
+watch(ketQuaXem, (k) => { if (k) daCoKetQua.value = true; });
 let muonXem: string | null = null;
 
 export function xemVanCua(sid: string): void {
-  muonXem = sid; vanHet.value = false; goiXem.value = null; dangXem.value = null; emojiXem.value = [];
+  muonXem = sid; vanHet.value = false; goiXem.value = null; dangXem.value = null; emojiXem.value = []; daCoKetQua.value = false;
   gui({ t: 'vsXem', sid });
 }
 export function thoiXemVan(): void {
   if (muonXem) gui({ t: 'vsBo' });
-  muonXem = null; dangXem.value = null; goiXem.value = null; emojiXem.value = []; vanHet.value = false;
+  muonXem = null; dangXem.value = null; goiXem.value = null; emojiXem.value = []; vanHet.value = false; daCoKetQua.value = false;
 }
 export function thaEmoji(e: string): void { if (dangXem.value?.tt) gui({ t: 'vsEm', e }); }
 /** Người chơi thả emoji cho người xem — hiện bong bóng của chính mình ngay (như phòng online). */

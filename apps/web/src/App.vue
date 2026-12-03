@@ -4,7 +4,7 @@ import { boEmojiVeMacDinh } from '@/lib/emoji';
 import { skinVeMacDinh } from '@/lib/skin';
 import { datPingSo } from '@/lib/ping-so';
 import { MemoryGame, presetConfig, configFromOptions, isDraw, CAMPAIGN_LEVELS, LEVEL_KEYS } from '@mm/engine';
-import { phatVan } from './lib/xem-van';
+import { datKetQuaPhat, phatVan } from './lib/xem-van';
 import { bacSoDu, baoTaiXong, batPhanTich, doiCaiDat, moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
 import { BOARD_SIZES, BOT_SPECS, OPTION_KEYS, Rng, campaignSpec, laManChot, xoayNguoiDau } from '@mm/engine';
 import type { BoardOptions, BotLevel, GameConfig, Mode, PlayerInit } from '@mm/engine';
@@ -432,6 +432,19 @@ watchEffect(() => {
   // Mỗi màn chơi tự phát gói của nó (GameScreen `cap` + gương, TimThe `tim`, MuaThe `mua`); ra khỏi các màn đó thì thôi phát
   if (screen.value === 'game' || screen.value === 'tim-the' || screen.value === 'mua-the') return;
   phatVan(null);
+});
+/* KẾT QUẢ CHO NGƯỜI XEM (03.12.2026, lib/xem-van.ts `ketQuaPhat`): bảng kết quả mở → gói bàn gửi kèm đúng số liệu bảng này;
+   ván mới / rời bàn → bỏ (người xem thấy "… vào ván mới!"). */
+watchEffect(() => {
+  const s = session.summary.value, g = session.game.value;
+  if (!s || !showResult.value || screen.value !== 'game') { datKetQuaPhat(null); return; }
+  datKetQuaPhat({
+    s, rec: isRecord.value, sao: !!levelId.value, mp: !!g?.isMultiplayer, dh: [...freshAchievements.value],
+    ...(g?.config.starMisses ? { sm: g.config.starMisses } : {}),
+    ...(session.minhKetCuc.value ? { kc: session.minhKetCuc.value } : {}),
+    ...(g?.isMultiplayer ? { nc: g.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar })), sw: { ...seriesWins.value } } : {}),
+    ...(levelId.value ? { lv: levelId.value } : {})
+  });
 });
 watch(() => !!onlineRef.value?.dangChoi, (v) => { if (v) bocLungVan(); });
 /* Nhạc dồn dần về cuối ván: tiến độ cặp đã ghép, hoặc gấp nhất khi đồng hồ còn
