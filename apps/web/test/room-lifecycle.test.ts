@@ -131,10 +131,13 @@ describe('chuỗi alarm: mọi hạn chót đều phải có mốc đánh thức
     expect(than, 'không được chỉ hẹn khi alarmLuc khác null').not.toMatch(/if \(alarmLuc !== null\) \{\s*void box/);
   });
 
-  it('phòng chờ vắng mà mọi người đã đi quá EMPTY_LOBBY_MS thì KHÔNG lên sổ công khai (phòng ma lúc chờ dọn)', () => {
+  it('phòng chờ không còn người thật (vắng / chỉ còn máy / im quá lâu) rời sổ công khai NGAY — phòng vẫn sống cho người có link', () => {
+    // 03.12.2026, chủ dự án: "bỏ trong list công khai — để người khác ko vào và ko thấy ai cả" (thay luật 28.11 còn hiện 15 phút)
     const at = src.indexOf('private chuKySo()');
     const than = src.slice(at, src.indexOf('\n  }', at));
-    expect(than).toMatch(/r\.emptyAt[\s\S]{0,300}EMPTY_LOBBY_MS[\s\S]{0,80}return ''/);
+    expect(than).toMatch(/r\.status === 'lobby' && \(r\.emptyAt \|\| !this\.conNguoiSong\(Date\.now\(\)\)\)\) return ''/);
+    // phòng vắng vẫn được giữ EMPTY_LOBBY_MS trước khi xoá
+    expect(schedule).toMatch(/emptyAt \+ EMPTY_LOBBY_MS/);
   });
 
   it('vẫn còn các mốc cũ: đồng hồ lượt, hết giờ, úp lại thẻ sai, hạn vào lại', () => {

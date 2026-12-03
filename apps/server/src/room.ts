@@ -520,11 +520,11 @@ export class RoomDO extends DurableObject<Env> {
     /* PHÒNG MA KHÔNG LÊN SỔ (28.11.2026): phòng chờ vắng mà MỌI người đã đi quá EMPTY_LOBBY_MS (thấy lần cuối / lúc rớt) —
        vd phòng nằm im nhiều ngày vừa được alarm đánh thức để dọn — đã hiện lên danh sách suốt 15 phút chờ dọn (18 phòng ma
        trên màn Chơi online). Phòng vừa vắng (chủ đi gửi link) thì người còn mới → vẫn hiện như cũ. */
-    if (r.status === 'lobby' && r.emptyAt) {
-      const now = Date.now();
-      const conMoi = r.players.some((p) => !p.may && now - (p.disconnectedAt ?? p.lastSeen ?? 0) < EMPTY_LOBBY_MS);
-      if (!conMoi) return '';
-    }
+    /* PHÒNG CHỜ VẮNG RỜI SỔ NGAY (03.12.2026, chủ dự án: "ko xóa ngay cũng được nhưng bỏ trong list công khai — để người khác ko
+       vào và ko thấy ai cả"): không còn NGƯỜI THẬT đang ở trong phòng (rớt / im quá lâu / chỉ còn máy) → không hiện trên danh
+       sách. Phòng VẪN SỐNG EMPTY_LOBBY_MS cho ai có link (chủ đi gửi link rồi quay lại); có người vào lại → lên sổ lại. Thay luật
+       28.11 (phòng vừa vắng vẫn hiện 15 phút). */
+    if (r.status === 'lobby' && (r.emptyAt || !this.conNguoiSong(Date.now()))) return '';
     // Nhịp 5 phút: phòng chờ không ai vào/ra vẫn phải khai lại định kỳ, không
     // thì bản ghi quá HAN_BAN_GHI_MS và phòng đang sống rơi khỏi danh sách.
     const nhip = Math.floor(Date.now() / 300_000);
