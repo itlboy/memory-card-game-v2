@@ -33,6 +33,13 @@ const troi = (p) => `<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><s
 // Cảnh tĩnh: vật đặt ở `tinhX` (vị trí cũ) nếu có; vật chỉ có ở lớp động (xe, chim) khai `tinh: false`
 const datVat = (ds) => ds.filter((v) => v.tinh !== false).map((v) => `<g transform="translate(${v.tinhX ?? v.x} ${v.y})${v.xoay ? ` rotate(${v.xoay})` : ''}">${v.svg}</g>`).join('');
 
+/* Mặt trên tường thành Trung Quốc: lấy mẫu đường cong của tường (M0 372 C60 322 100 288 150 308 C200 328 236 280 300 290), nhô
+   lên 9 đơn vị, kéo dài ra ngoài hai mép (người đi ra khỏi màn) — cho vật kiểu `duong`. */
+const bez3 = (a, b, c, d, u) => (1 - u) ** 3 * a + 3 * (1 - u) ** 2 * u * b + 3 * (1 - u) * u * u * c + u ** 3 * d;
+const matTuong = [[-24, 393]].concat(...[[[0, 372], [60, 322], [100, 288], [150, 308]], [[150, 308], [200, 328], [236, 280], [300, 290]]].map(([a, b, c, d], k) =>
+  Array.from({ length: 24 }, (_, i) => { const u = (i + (k ? 1 : 0)) / 24; return [+bez3(a[0], b[0], c[0], d[0], u).toFixed(1), +(bez3(a[1], b[1], c[1], d[1], u) - 9).toFixed(1)]; })),
+  [[300, 281], [324, 285]]);
+
 export const CANH = {
   us: {
     ngay: { troi: ['#ff9a6a', '#ffcf8a', '#ffe7c4'], nuoc: ['#3d8fd0', '#2563a8'], doi: '#5b7f3c', doi2: '#7aa04a', cau: '#d9462b', mt: '#ffef9e', day: '#2563a8', bg: '#ffb27a', lung: ['#2f5bd6', '#14287a'] },
@@ -126,8 +133,14 @@ export const CANH = {
   cn: {
     ngay: { troi: ['#8fd3f4', '#c6ebf7', '#f1fbf4'], nui: ['#a9cfa4', '#6fa86a', '#4f8a4f'], tuong: '#c9a36b', bong: '#9c7a48', mt: '#fff6c8', day: '#4f8a4f', bg: '#a6dcf3', lung: ['#d6453a', '#8f1f18'] },
     dem: { troi: ['#0a1432', '#1b2d5e', '#34507a'], nui: ['#2a3f4c', '#1d3138', '#14252a'], tuong: '#6a5a48', bong: '#4a3e32', mt: '#f3efd6', day: '#14252a', bg: '#122650', lung: ['#a8302a', '#5a1210'] },
-    // Chim bay ngang trời trên tường thành (03.12.2026) — hai đàn, mỗi đàn một chiều cao + tốc độ; đêm: bóng chim mờ
+    // Chim bay ngang trời trên tường thành (03.12.2026) — hai đàn, mỗi đàn một chiều cao + tốc độ; đêm: bóng chim mờ.
+    // NGƯỜI LEO TƯỜNG (chủ dự án: "làm gì đó di chuyển trên tường"): đi DỌC mặt tường (kiểu `duong` — đường gấp khúc lấy mẫu từ
+    // chính đường cong của tường, nhô lên 9 đơn vị = mặt trên tường), một chiều rồi ra khỏi màn; đêm cầm đèn lồng.
     dong: (p, dem) => [
+      ...[[0, '#d6453a', 95, false], [1, '#3a7bd5', 120, true], [2, '#f2b33a', 140, false]].map(([i, ao, giay, nguoc]) => ({
+        id: `nguoi${i}`, tinh: false, x: 0, y: 0, kieu: 'duong', diem: matTuong, giay, nguoc,
+        svg: `<g transform="scale(${nguoc ? -1.7 : 1.7} 1.7)"><path d="M-.9 0 L-.3 -2.6 M.9 0 L.3 -2.6" stroke="#4a3e32" stroke-width=".8" stroke-linecap="round"/><rect x="-1.3" y="-6.2" width="2.6" height="3.8" rx="1" fill="${ao}"/><circle cx="0" cy="-7.6" r="1.25" fill="#e8b98a"/>${dem ? '<path d="M1.4 -4.6 L2.6 -3.4" stroke="#4a3e32" stroke-width=".5"/><circle cx="2.8" cy="-2.6" r="1" fill="#ffcf6a"/><circle cx="2.8" cy="-2.6" r="2.6" fill="#ffcf6a" opacity=".25"/>' : ''}</g>`
+      })),
       { id: 'chim0', tinh: false, x: 0, y: 150, kieu: 'troi', tu: -60, den: 700, giay: 60, nhap: 3, svg: dem ? '<g fill="none" stroke="#8a94c8" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>' : '<g fill="none" stroke="#3a4a3a" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>' },
       { id: 'chim1', tinh: false, x: 0, y: 205, kieu: 'troi', tu: 900, den: -300, giay: 85, nhap: 2.5, svg: `<g transform="scale(-.8 .8)">${dem ? '<g fill="none" stroke="#8a94c8" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>' : '<g fill="none" stroke="#3a4a3a" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>'}</g>` }
     ],
