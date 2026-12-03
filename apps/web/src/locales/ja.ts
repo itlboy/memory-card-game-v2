@@ -1495,6 +1495,8 @@ const ja: TuDien = {
   'ttn.quaCuaXu': "クリアで +{n}コイン",
   'ttn.luotMoSau': "{l}回目の解放まで：",
   'ttn.timNgan': "見たカードを外すとハート−1。",
+  'ttn.dangGiu': "保留 {n}",
+  'ttn.qua4': "扉{c}つ突破：{n}",
   'ttn.quaLuot': "{l}回目で突破 — 扉のコイン×{h}",
   'ttn.itXao': "シャッフル少なめ",
   'ttn.khongDemTim': "ハート制限なし",

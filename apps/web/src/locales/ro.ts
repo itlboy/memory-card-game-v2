@@ -1510,6 +1510,8 @@ const ro: TuDien = {
   'ttn.quaCuaXu': "Treci: +{n} monede",
   'ttn.luotMoSau': "Încercarea {l} se deschide în:",
   'ttn.timNgan': "Greșești o carte văzută: −1 viață.",
+  'ttn.dangGiu': "Păstrate {n}",
+  'ttn.qua4': "Treci {c} uși: {n}",
   'ttn.quaLuot': "Trecută la încercarea {l} — monedele ușii ×{h}",
   'ttn.itXao': "mai puține amestecări",
   'ttn.khongDemTim': "fără limită de vieți",

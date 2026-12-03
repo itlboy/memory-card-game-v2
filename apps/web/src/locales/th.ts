@@ -1496,6 +1496,8 @@ const th: TuDien = {
   'ttn.quaCuaXu': "ผ่าน: +{n} เหรียญ",
   'ttn.luotMoSau': "รอบ {l} เปิดใน:",
   'ttn.timNgan': "พลาดไพ่ที่เคยเห็น: ชีวิต −1",
+  'ttn.dangGiu': "รออยู่ {n}",
+  'ttn.qua4': "ผ่าน {c} ประตู: {n}",
   'ttn.quaLuot': "ผ่านในรอบ {l} — เหรียญประตูนี้ ×{h}",
   'ttn.itXao': "สับไพ่น้อยลง",
   'ttn.khongDemTim': "ไม่จำกัดชีวิต",

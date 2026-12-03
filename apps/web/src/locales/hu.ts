@@ -1502,6 +1502,8 @@ const hu: TuDien = {
   'ttn.quaCuaXu': "Teljesítsd: +{n} érme",
   'ttn.luotMoSau': "A(z) {l}. próba nyílik:",
   'ttn.timNgan': "Látott kártya elhibázva: −1 szív.",
+  'ttn.dangGiu': "Félretéve {n}",
+  'ttn.qua4': "{c} ajtó: {n}",
   'ttn.quaLuot': "Teljesítve: {l}. próba — ajtóérmék ×{h}",
   'ttn.itXao': "kevesebb keverés",
   'ttn.khongDemTim': "nincs szívlimit",

@@ -1496,6 +1496,8 @@ const ms: TuDien = {
   'ttn.quaCuaXu': "Lepasi: +{n} syiling",
   'ttn.luotMoSau': "Cubaan {l} dibuka dalam:",
   'ttn.timNgan': "Tersilap kad yang pernah dilihat: −1 nyawa.",
+  'ttn.dangGiu': "Disimpan {n}",
+  'ttn.qua4': "Lepasi {c} pintu: {n}",
   'ttn.quaLuot': "Lepas pada cubaan {l} — syiling pintu ×{h}",
   'ttn.itXao': "kurang kocokan",
   'ttn.khongDemTim': "tanpa had nyawa",

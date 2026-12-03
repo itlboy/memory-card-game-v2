@@ -1501,6 +1501,8 @@ const fr: TuDien = {
   'ttn.quaCuaXu': "Réussis-le : +{n} pièces",
   'ttn.luotMoSau': "L’essai {l} s’ouvre dans :",
   'ttn.timNgan': "Rater une carte déjà vue : −1 cœur.",
+  'ttn.dangGiu': "En réserve {n}",
+  'ttn.qua4': "Franchis {c} portes : {n}",
   'ttn.quaLuot': "Réussi à l’essai {l} — pièces de la porte ×{h}",
   'ttn.itXao': "moins de mélanges",
   'ttn.khongDemTim': "cœurs illimités",

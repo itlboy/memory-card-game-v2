@@ -1509,6 +1509,8 @@ const vi = {
   'ttn.quaCuaXu': "Qua cửa: +{n} xu",
   'ttn.luotMoSau': "Lượt {l} mở sau:",
   'ttn.timNgan': "Lật sai lá đã thấy: mất 1 tim.",
+  'ttn.dangGiu': "Đang giữ {n}",
+  'ttn.qua4': "Qua {c} cửa: {n}",
   'ttn.quaLuot': "Qua ở lượt {l} — xu cửa ×{h}",
   'ttn.itXao': "ít xáo hơn",
   'ttn.khongDemTim': "không đếm tim",

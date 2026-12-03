@@ -1495,6 +1495,8 @@ const ko: TuDien = {
   'ttn.quaCuaXu': "통과: +{n}코인",
   'ttn.luotMoSau': "{l}번째 열리기까지:",
   'ttn.timNgan': "본 카드를 틀리면 하트 −1.",
+  'ttn.dangGiu': "보관 {n}",
+  'ttn.qua4': "문 {c}개 통과: {n}",
   'ttn.quaLuot': "{l}번째에 통과 — 문 코인 ×{h}",
   'ttn.itXao': "섞기 줄임",
   'ttn.khongDemTim': "하트 제한 없음",

@@ -1497,6 +1497,8 @@ const sv: TuDien = {
   'ttn.quaCuaXu': "Klara den: +{n} mynt",
   'ttn.luotMoSau': "Försök {l} öppnar om:",
   'ttn.timNgan': "Missa ett sett kort: −1 hjärta.",
+  'ttn.dangGiu': "Sparade {n}",
+  'ttn.qua4': "Klara {c} dörrar: {n}",
   'ttn.quaLuot': "Klarad på försök {l} — dörrens mynt ×{h}",
   'ttn.itXao': "färre blandningar",
   'ttn.khongDemTim': "ingen hjärtgräns",

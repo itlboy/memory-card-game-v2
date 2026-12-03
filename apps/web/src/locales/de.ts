@@ -1498,6 +1498,8 @@ const de: TuDien = {
   'ttn.quaCuaXu': "Geschafft: +{n} Münzen",
   'ttn.luotMoSau': "Versuch {l} öffnet in:",
   'ttn.timNgan': "Gesehene Karte verfehlt: −1 Herz.",
+  'ttn.dangGiu': "Gesichert {n}",
+  'ttn.qua4': "{c} Türen: {n}",
   'ttn.quaLuot': "In Versuch {l} geschafft — Türmünzen ×{h}",
   'ttn.itXao': "weniger Mischen",
   'ttn.khongDemTim': "ohne Herzlimit",

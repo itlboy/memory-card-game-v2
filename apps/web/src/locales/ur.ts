@@ -1497,6 +1497,8 @@ const ur: TuDien = {
   'ttn.quaCuaXu': "پار کرو: +{n} سکے",
   'ttn.luotMoSau': "کوشش {l} کھلے گی:",
   'ttn.timNgan': "دیکھا ہوا کارڈ غلط: ایک دل گیا۔",
+  'ttn.dangGiu': "محفوظ {n}",
+  'ttn.qua4': "{c} دروازے پار: {n}",
   'ttn.quaLuot': "کوشش {l} میں پار — دروازے کے سکے ×{h}",
   'ttn.itXao': "کم ردوبدل",
   'ttn.khongDemTim': "دلوں کی گنتی نہیں",

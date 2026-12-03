@@ -1495,6 +1495,8 @@ const hi: TuDien = {
   'ttn.quaCuaXu': "पार करो: +{n} सिक्के",
   'ttn.luotMoSau': "कोशिश {l} खुलेगी:",
   'ttn.timNgan': "देखा हुआ कार्ड ग़लत: 1 दिल गया।",
+  'ttn.dangGiu': "रखे हैं {n}",
+  'ttn.qua4': "{c} दरवाज़े पार: {n}",
   'ttn.quaLuot': "कोशिश {l} में पार — दरवाज़े के सिक्के ×{h}",
   'ttn.itXao': "कम फेंटना",
   'ttn.khongDemTim': "दिलों की गिनती नहीं",

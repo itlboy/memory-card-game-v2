@@ -1507,6 +1507,8 @@ const cs: TuDien = {
   'ttn.quaCuaXu': "Projdi: mince +{n}",
   'ttn.luotMoSau': "Pokus {l} se otevře za:",
   'ttn.timNgan': "Chyba na viděné kartě: −1 srdce.",
+  'ttn.dangGiu': "V držení {n}",
+  'ttn.qua4': "Všechny dveře ({c}): {n}",
   'ttn.quaLuot': "Zvládnuto na {l}. pokus — mince ze dveří ×{h}",
   'ttn.itXao': "méně míchání",
   'ttn.khongDemTim': "bez limitu srdcí",

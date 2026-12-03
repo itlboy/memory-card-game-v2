@@ -1498,6 +1498,8 @@ const id: TuDien = {
   'ttn.quaCuaXu': "Lolos: +{n} koin",
   'ttn.luotMoSau': "Coba {l} buka dalam:",
   'ttn.timNgan': "Salah di kartu yang sudah terlihat: −1 nyawa.",
+  'ttn.dangGiu': "Tertahan {n}",
+  'ttn.qua4': "Lewati {c} pintu: {n}",
   'ttn.quaLuot': "Tuntas di coba ke-{l} — koin pintu ×{h}",
   'ttn.itXao': "kocokan lebih sedikit",
   'ttn.khongDemTim': "tanpa batas nyawa",

@@ -1519,6 +1519,8 @@ const pl: TuDien = {
   'ttn.quaCuaXu': "Przejdź: monety +{n}",
   'ttn.luotMoSau': "Próba {l} za:",
   'ttn.timNgan': "Pomyłka na widzianej karcie: −1 serce.",
+  'ttn.dangGiu': "Odłożone {n}",
+  'ttn.qua4': "Wszystkie drzwi ({c}): {n}",
   'ttn.quaLuot': "Zaliczone w próbie {l} — monety z drzwi ×{h}",
   'ttn.itXao': "mniej tasowania",
   'ttn.khongDemTim': "bez limitu serc",

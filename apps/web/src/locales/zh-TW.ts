@@ -1498,6 +1498,8 @@ const zhTW: TuDien = {
   'ttn.quaCuaXu': "通過：+{n} 金幣",
   'ttn.luotMoSau': "第 {l} 次開放倒數：",
   'ttn.timNgan': "翻錯看過的牌：扣 1 心。",
+  'ttn.dangGiu': "暫存 {n}",
+  'ttn.qua4': "通過 {c} 關：{n}",
   'ttn.quaLuot': "第 {l} 次通過 — 本關金幣 ×{h}",
   'ttn.itXao': "洗牌更少",
   'ttn.khongDemTim': "不計心",

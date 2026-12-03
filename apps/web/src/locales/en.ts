@@ -1497,6 +1497,8 @@ const en: TuDien = {
   'ttn.quaCuaXu': "Clear it: +{n} coins",
   'ttn.luotMoSau': "Try {l} opens in:",
   'ttn.timNgan': "Miss a card you've seen: lose 1 heart.",
+  'ttn.dangGiu': "Held {n}",
+  'ttn.qua4': "Clear {c} doors: {n}",
   'ttn.quaLuot': "Cleared on try {l} — door coins ×{h}",
   'ttn.itXao': "fewer shuffles",
   'ttn.khongDemTim': "no heart limit",

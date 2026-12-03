@@ -1497,6 +1497,8 @@ const es: TuDien = {
   'ttn.quaCuaXu': "Supéralo: +{n} monedas",
   'ttn.luotMoSau': "El intento {l} se abre en:",
   'ttn.timNgan': "Fallar una carta ya vista: −1 corazón.",
+  'ttn.dangGiu': "Guardadas {n}",
+  'ttn.qua4': "Supera {c} puertas: {n}",
   'ttn.quaLuot': "Superada en el intento {l}: monedas ×{h}",
   'ttn.itXao': "menos mezclas",
   'ttn.khongDemTim': "sin límite de corazones",

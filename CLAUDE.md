@@ -2453,6 +2453,8 @@ phòng chờ — trước đó bot đứng im từ ván thứ hai).
   xu cửa đang chờ ở lượt sắp mở → qua được cửa là không lỗ; dưới nút ghi "Qua cửa: +N xu". Chủ dự án chọn trần THAY CHO hoàn xu khi qua
   hết — hoàn xu làm mất móc 30 phút kéo người chơi quay lại trong ngày. (4) Bong bóng "Cài đặt Premium ở đây" ẩn khi màn Thử thách mở
   (prop `che`); người thật vốn không chạm xuyên lớp phủ được — chỉ là chốt phòng.
+  **1.11.85**: xu cửa chỉ GIỮ (qua đủ 4 cửa mới nhận, trượt hẳn mất) — cửa đã qua ghi "Đang giữ N" (`ttn.dangGiu`, đã nhận thì "+N"),
+  ô trang chủ ghi "Qua 4 cửa: +N" (`ttn.qua4`), trượt hẳn thì bản đồ không ghi xu. Chủ dự án chọn giữ luật, chỉ sửa chữ (03.12.2026).
 - **LỘ TRÌNH = CON ĐƯỜNG NGOẰN NGOÈO** (01.12.2026, chủ dự án chê bản danh sách, duyệt mockup https://claude.ai/artifact/LkKA9SFuCEvfE7kHDU72WY).
   `.lo` lưới 4 hàng, cửa xen trái/phải (`.cua.phai` = row-reverse + justify-self end, tự đảo ở RTL), đường chấm SVG nối TÂM THẬT
   của từng `.o-cua` (đo bằng offset* + ResizeObserver — không dùng khung 100×100 x=16/84 như bản 1.11.15, lệch tâm khi đổi bề rộng;

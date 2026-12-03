@@ -342,8 +342,9 @@ async function khoe(): Promise<void> {
           <div class="ttc">
             <b>{{ td(`ttn.vai.${VAI[i]}`) }}</b>
             <span class="so"><template v-for="(m, k) in dongPhu(i)" :key="k">{{ k ? ' · ' : '' }}<bdi>{{ m }}</bdi></template></span>
-            <!-- XU TỪNG CỬA (03.12.2026): đã qua = số đã nhận (xanh); còn lại = số nhận nếu qua ở lượt sắp chơi -->
-            <span v-if="!s.het || i < s.cua" class="xu-c" :class="{ da: i < s.cua }"><DongXu :size="13" />+{{ num(xuCua(i)) }}</span>
+            <!-- XU TỪNG CỬA (03.12.2026): xu cửa chỉ GIỮ, qua đủ 4 cửa mới nhận → cửa đã qua ghi "Đang giữ N" (xanh), đã nhận thì "+N";
+                 còn lại = "+N" nếu qua ở lượt sắp chơi. Trượt hẳn = mất phần giữ → không ghi. -->
+            <span v-if="!s.het" class="xu-c" :class="{ da: i < s.cua }"><DongXu :size="13" />{{ i < s.cua && !s.daNhan ? t('ttn.dangGiu', { n: num(xuCua(i)) }) : `+${num(xuCua(i))}` }}</span>
             <span v-if="oLuot(i).length" class="luot" aria-hidden="true"><span v-for="(o, k) in oLuot(i)" :key="k" :class="o" /></span>
           </div>
         </div>

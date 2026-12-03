@@ -1509,6 +1509,8 @@ const he: TuDien = {
   'ttn.quaCuaXu': "עברת: +{n} מטבעות",
   'ttn.luotMoSau': "ניסיון {l} נפתח בעוד:",
   'ttn.timNgan': "פספוס קלף שכבר ראית: מינוס לב.",
+  'ttn.dangGiu': "שמור {n}",
+  'ttn.qua4': "עבור {c} דלתות: {n}",
   'ttn.quaLuot': "עברת בניסיון {l} — מטבעות הדלת ×{h}",
   'ttn.itXao': "פחות ערבובים",
   'ttn.khongDemTim': "בלי ספירת לבבות",

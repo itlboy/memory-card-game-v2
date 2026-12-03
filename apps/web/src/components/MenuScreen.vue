@@ -820,7 +820,7 @@ const ICO3D = {
             <span class="o-tt-chu">
               <b>{{ t('ttn.ten') }}</b>
               <small>{{ td(`ttn.luat.${thuThach.luat}`) }}{{ thuThach.qua > 0 ? ` · ${t('ttn.cua', { n: thuThach.cua + 1 })}/${thuThach.soCua}` : '' }}</small>
-              <span v-if="(thuThach.duKien ?? 0) > 0" class="o-tt-xu"><DongXu :size="15" />+{{ num(thuThach.duKien ?? 0) }}</span>
+              <span v-if="(thuThach.duKien ?? 0) > 0" class="o-tt-xu"><DongXu :size="15" />{{ t('ttn.qua4', { c: thuThach.soCua, n: `+${num(thuThach.duKien ?? 0)}` }) }}</span>
             </span>
             <span class="o-tt-choi"><Play :size="15" fill="currentColor" aria-hidden="true" />{{ t('ttn.choi') }}</span>
           </template>

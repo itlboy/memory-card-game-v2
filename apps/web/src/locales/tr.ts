@@ -1498,6 +1498,8 @@ const tr: TuDien = {
   'ttn.quaCuaXu': "Geç: +{n} jeton",
   'ttn.luotMoSau': "{l}. deneme şu süre sonra açılır:",
   'ttn.timNgan': "Gördüğün kartı ıskala: −1 can.",
+  'ttn.dangGiu': "Bekliyor {n}",
+  'ttn.qua4': "{c} kapıyı geç: {n}",
   'ttn.quaLuot': "{l}. denemede geçildi — kapı jetonu ×{h}",
   'ttn.itXao': "daha az karıştırma",
   'ttn.khongDemTim': "can sınırı yok",

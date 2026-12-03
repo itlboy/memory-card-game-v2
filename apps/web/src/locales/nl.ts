@@ -1497,6 +1497,8 @@ const nl: TuDien = {
   'ttn.quaCuaXu': "Gehaald: +{n} munten",
   'ttn.luotMoSau': "Poging {l} opent over:",
   'ttn.timNgan': "Geziene kaart gemist: −1 hart.",
+  'ttn.dangGiu': "Vast {n}",
+  'ttn.qua4': "Haal {c} deuren: {n}",
   'ttn.quaLuot': "Gehaald bij poging {l} — deurmunten ×{h}",
   'ttn.itXao': "minder schudden",
   'ttn.khongDemTim': "geen hartenlimiet",

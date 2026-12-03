@@ -1529,6 +1529,8 @@ const ar: TuDien = {
   'ttn.quaCuaXu': "اجتزها: +{n} عملة",
   'ttn.luotMoSau': "المحاولة {l} تُفتح بعد:",
   'ttn.timNgan': "خطأ في بطاقة رأيتها: تخسر قلبًا.",
+  'ttn.dangGiu': "محجوز {n}",
+  'ttn.qua4': "اجتز {c} أبواب: {n}",
   'ttn.quaLuot': "عبرته في المحاولة {l} — عملات الباب ×{h}",
   'ttn.itXao': "خلط أقل",
   'ttn.khongDemTim': "بلا حد للقلوب",

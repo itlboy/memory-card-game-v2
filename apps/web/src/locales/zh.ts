@@ -1495,6 +1495,8 @@ const zh: TuDien = {
   'ttn.quaCuaXu': "通过：+{n} 金币",
   'ttn.luotMoSau': "第 {l} 次开放倒计时：",
   'ttn.timNgan': "翻错见过的牌：扣 1 心。",
+  'ttn.dangGiu': "暂存 {n}",
+  'ttn.qua4': "通过 {c} 关：{n}",
   'ttn.quaLuot': "第 {l} 次通过 — 本关金币 ×{h}",
   'ttn.itXao': "洗牌更少",
   'ttn.khongDemTim': "不计心",
