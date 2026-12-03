@@ -26,6 +26,7 @@ const ru: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': 'Главная',
+  'tb.trangChu': 'Главная',
   'tb.tongDiem': 'Всего очков: {n}',
   'tb.danhHieuAria': 'Достижения: {co} из {tong} — открыть список',
   'tb.menu': 'Меню',
@@ -968,6 +969,7 @@ const ru: TuDien = {
   'dbg.phienBan': "Версия",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "Новые карты (A/B-тест)",
+  'dbg.giaoDienMay': 'Вид для компьютера',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

@@ -12,6 +12,7 @@ const ko: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': '홈',
+  'tb.trangChu': '홈',
   'tb.tongDiem': '누적 점수: {n}',
   'tb.danhHieuAria': '업적: {tong}개 중 {co}개 — 목록 보기',
   'tb.menu': '메뉴',
@@ -948,6 +949,7 @@ const ko: TuDien = {
   'dbg.phienBan': "버전",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "새 카드 (A/B 테스트)",
+  'dbg.giaoDienMay': 'PC 화면',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

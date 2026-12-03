@@ -14,6 +14,7 @@ const sv: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': 'Hem',
+  'tb.trangChu': 'Hem',
   'tb.tongDiem': 'Totalpoäng: {n}',
   'tb.danhHieuAria': 'Prestationer: {co} av {tong} — visa lista',
   'tb.menu': 'Meny',
@@ -950,6 +951,7 @@ const sv: TuDien = {
   'dbg.phienBan': "Version",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "Nya kort (A/B-test)",
+  'dbg.giaoDienMay': 'Datorlayout',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

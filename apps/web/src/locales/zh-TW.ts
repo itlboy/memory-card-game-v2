@@ -15,6 +15,7 @@ const zhTW: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': '首頁',
+  'tb.trangChu': '首頁',
   'tb.tongDiem': '總分：{n}',
   'tb.danhHieuAria': '成就：{co}/{tong}，查看清單',
   'tb.menu': '選單',
@@ -951,6 +952,7 @@ const zhTW: TuDien = {
   'dbg.phienBan': "版本",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "新卡牌（A/B 測試）",
+  'dbg.giaoDienMay': '電腦版介面',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

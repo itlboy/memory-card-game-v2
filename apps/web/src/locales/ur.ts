@@ -14,6 +14,7 @@ const ur: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': 'ہوم',
+  'tb.trangChu': 'ہوم',
   'tb.tongDiem': 'کل اسکور: {n}',
   'tb.danhHieuAria': 'کامیابیاں: {tong} میں سے {co} — فہرست دیکھیں',
   'tb.menu': 'مینو',
@@ -950,6 +951,7 @@ const ur: TuDien = {
   'dbg.phienBan': "ورژن",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "نئے کارڈ (A/B ٹیسٹ)",
+  'dbg.giaoDienMay': 'کمپیوٹر لے آؤٹ',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

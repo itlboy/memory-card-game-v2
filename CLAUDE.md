@@ -21,6 +21,20 @@
   chọn server ở MỘT chỗ: `SERVER_URL` (`lib/native.ts`). Deploy web (`pnpm release`) KHÔNG khởi động
   lại server API; pod chỉ thay khi code server đổi.
 
+## GIAO DIỆN MÁY TÍNH (03.12.2026, mockup duyệt https://claude.ai/artifact/FdJnCjf5nyntasvApHJjdE — 1.11.88, CHỈ DEBUG)
+
+Phương án A trong KHUNG BAO QUANH: `#app` thành khung bo tròn cách mép 16px (rộng tối đa 1680px), thanh trên trong suốt,
+THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ rồi bấm ô", trang chủ dồn CHỨC NĂNG CHÍNH vào cột giữa (chủ dự
+án: "các chức năng chính phải ở giữa"), màn chơi offline có CÁNH TRÁI (HUD + người chơi xếp dọc + thanh emoji).
+- Bật khi: cờ Debug "Giao diện máy tính" (`mm.tn.may`) **và** `(min-width: 1100px) and (hover: hover) and (pointer: fine)` —
+  `lib/giao-dien-may.ts` gắn `<html data-may>` (+ `data-may-gon` dưới 1300px: thanh trái chỉ còn icon). Điện thoại / iPad / app
+  không bao giờ khớp. Mọi luật ở `styles/may-tinh.css`, MỖI selector bắt đầu bằng `:root[data-may]`; logic ván không đọc cờ.
+- Responsive, KHÔNG phải hai bản: thành phần dùng chung, bản máy chỉ đổi cách xếp. Màn chưa có bố cục riêng tự thành bảng giữa
+  khung (≤ 760px). Tính năng mới thiết kế một lần như cũ; chỉ khi muốn màn đó dùng hết bề ngang mới cần mockup desktop.
+- Dùng thuộc tính LOGIC (`padding-inline-start`, `inset-inline-start`) — test/rtl.test.ts chặn left/right cố định.
+- Còn lại (đợt sau): màn chơi online (chat mở sẵn ở cánh phải), sảnh online dạng lưới, trang Cài đặt đầy đủ, danh sách phòng ở cột
+  phải trang chủ. Mở cho mọi người khi chủ dự án chốt.
+
 ## GIỜ VÀNG MỖI TỐI (28.11.2026, mockup duyệt https://claude.ai/artifact/TdLTzxW8Hc61MU3F23cvkk)
 
 Mục tiêu 100 người online: hẹn mọi người vào CÙNG một giờ. 20:00–21:00 **theo giờ máy** người chơi ("giờ vàng thế giới" — một

@@ -1,0 +1,91 @@
+/*
+ * GIAO DIỆN MÁY TÍNH — KHUNG BAO QUANH (03.12.2026, mockup duyệt https://claude.ai/artifact/FdJnCjf5nyntasvApHJjdE).
+ * MỌI luật ở đây bắt đầu bằng `:root[data-may]` — chỉ có khi lib/giao-dien-may.ts bật (cờ Debug + cửa sổ ≥ 1100px + chuột).
+ * Điện thoại / iPad / app không bao giờ có `data-may`, nên file này không đổi một pixel của họ.
+ *
+ * Bố cục:
+ *  · #app = KHUNG bo tròn cách mép cửa sổ 16px, trong mờ, nền đồi/đêm của body lộ quanh viền; rộng tối đa 1680px (màn to thì
+ *    khung nằm giữa).
+ *  · Thanh trên trong suốt trải hết khung. Trang chủ có thanh trái (ThanhTrai.vue), nội dung lùi sang phải.
+ *  · Trang chủ: chức năng chính (quạt lá, Chiến dịch, ba ô) ở CỘT GIỮA; cột phải cho thứ phụ (Thử thách, lối tắt).
+ *  · Màn chơi một mình / đấu máy: CÁNH TRÁI (HUD + người chơi xếp dọc + thanh emoji), bàn thẻ chiếm phần còn lại.
+ *  · Màn khác (chọn bàn, sảnh online…) tạm là BẢNG Ở GIỮA khung, rộng tối đa 760px.
+ */
+
+/* ---------- khung ---------- */
+:root[data-may] body { display: block; padding: 16px; height: 100dvh; }
+:root[data-may] #app {
+  width: 100%; max-width: 1680px; margin: 0 auto;
+  height: calc(100dvh - 32px); min-height: 0;
+  --col-w: 640px;
+  border: 3px solid rgba(255, 255, 255, .85); border-radius: 32px; overflow: hidden;
+  box-shadow: 0 10px 0 rgba(29, 42, 90, .12), 0 24px 50px rgba(10, 20, 60, .2), inset 0 2px 0 rgba(255, 255, 255, .4);
+}
+:root[data-may][data-skin='keo'] #app { background: var(--canh-deco), rgba(255, 255, 255, .3); }
+:root[data-may][data-theme='dark'] #app { border-color: rgba(143, 180, 255, .3); box-shadow: 0 10px 0 rgba(0, 0, 0, .25), 0 24px 50px rgba(0, 0, 0, .35); }
+:root[data-may][data-skin='keo'][data-theme='dark'] #app { background: var(--canh-deco), rgba(16, 24, 66, .55); }
+
+/* thanh trên trong suốt, rộng hết khung */
+:root[data-may] .topbar { background: transparent; border-bottom: 0; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 14px 24px 6px; }
+
+/* ---------- thanh trái + vùng nội dung ---------- */
+:root[data-may] main { padding: 12px 20px 20px; }
+:root[data-may] main.co-trai { padding-inline-start: 256px; }
+:root[data-may][data-may-gon] main.co-trai { padding-inline-start: 104px; }
+:root[data-may][data-may-gon] .thanh-trai { width: 64px; }
+:root[data-may][data-may-gon] .thanh-trai .tt-muc { justify-content: center; padding: 0; }
+:root[data-may][data-may-gon] .thanh-trai .tt-ten,
+:root[data-may][data-may-gon] .thanh-trai .tt-cham { display: none; }
+
+/* màn mặc định: bảng ở giữa */
+:root[data-may] main > section.panel { max-width: 760px; margin-inline: auto; }
+
+/* ---------- trang chủ: chức năng chính ở giữa ---------- */
+:root[data-may] main > section.panel.trang-chu { max-width: none; }
+:root[data-may] .step-body.home {
+  display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr) auto auto;
+  column-gap: 28px; row-gap: 16px; align-content: stretch; height: 100%;
+}
+:root[data-may][data-may-gon] .step-body.home { grid-template-columns: minmax(0, 1fr) 280px; column-gap: 20px; }
+:root[data-may] .step-body.home > * { grid-column: 2; align-self: start; }
+:root[data-may] .step-body.home > .quat { grid-column: 1; grid-row: 1; align-self: stretch; }
+:root[data-may] .step-body.home > .cd-khung { grid-column: 1; grid-row: 2; width: 100%; max-width: 720px; justify-self: center; }
+:root[data-may] .step-body.home > .ba-o { grid-column: 1; grid-row: 3; width: 100%; max-width: 720px; justify-self: center; }
+:root[data-may] .step-body.home > .o-tt { grid-row: 1; }
+:root[data-may] .step-body.home > .loi-tat { grid-row: 2; flex-wrap: wrap; }
+
+/* ---------- màn chơi (một mình / đấu máy): cánh trái + bàn ---------- */
+:root[data-may] main:has(> .game:not(.khung-online)) { padding: 12px 20px 20px; }
+:root[data-may] .game:not(.khung-online) {
+  display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr);
+  column-gap: 24px; row-gap: 14px; align-items: start;
+}
+:root[data-may][data-may-gon] .game:not(.khung-online) { grid-template-columns: 300px minmax(0, 1fr); column-gap: 18px; }
+/* nền của cánh trái: ::before là một ô lưới, nằm dưới HUD + dải người chơi */
+:root[data-may] .game:not(.khung-online)::before {
+  content: ''; grid-column: 1; grid-row: 1 / -1; align-self: stretch; z-index: 0;
+  background: var(--k-nen, var(--panel)); border: 2px solid var(--k-vien, var(--line)); border-radius: 22px;
+  box-shadow: 0 6px 0 var(--k-vien, var(--line)), 0 14px 30px rgba(10, 20, 60, .2);
+  margin-bottom: 6px;
+}
+:root[data-may] .game:not(.khung-online) > * { grid-column: 2; grid-row: 1 / -1; position: relative; z-index: 1; }
+:root[data-may] .game:not(.khung-online) > .nhan-tren { grid-column: 1; grid-row: 1; margin: 16px 16px 0; }
+:root[data-may] .game:not(.khung-online) > .hud { grid-column: 1; grid-row: 2; margin: 16px 16px 0; flex-wrap: wrap; }
+:root[data-may] .game:not(.khung-online) > .wrap { grid-column: 1; grid-row: 3; margin: 0 16px; }
+:root[data-may] .game:not(.khung-online) > .notice-bar { grid-row: 1; align-self: start; z-index: 3; }
+:root[data-may] .game:not(.khung-online) > .board-wrap { align-self: stretch; height: 100%; }
+:root[data-may] .game:not(.khung-online) > .eb-cho { display: none; }
+/* người chơi xếp dọc, chip cao hơn */
+:root[data-may] .game:not(.khung-online) .strip { flex-direction: column; gap: 10px; }
+:root[data-may] .game:not(.khung-online) .strip .player { flex: none; height: 56px; width: 100%; align-self: stretch; }
+:root[data-may] .game:not(.khung-online) .strip { align-items: stretch; }
+:root[data-may] .game:not(.khung-online) .strip .player.active { transform: none; }
+/* thanh emoji: đáy cánh trái thay vì đáy cả khung */
+:root[data-may] #app:has(main > .game:not(.khung-online)) .eb-dock {
+  inset-inline-start: 36px; inset-inline-end: auto; width: 324px; bottom: 30px; padding: 0;
+}
+:root[data-may][data-may-gon] #app:has(main > .game:not(.khung-online)) .eb-dock { width: 284px; }
+
+/* ---------- online: CHƯA có bố cục riêng (đợt sau: chat mở sẵn ở cánh phải) — tạm giữ bề rộng như cột điện thoại rộng ---------- */
+:root[data-may] main > .online { max-width: 760px; margin-inline: auto; }
+:root[data-may] main > .online:has(.khung-online) { max-width: 1100px; }

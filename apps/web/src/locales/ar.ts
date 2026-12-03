@@ -46,6 +46,7 @@ const ar: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': 'الرئيسية',
+  'tb.trangChu': 'الرئيسية',
   'tb.tongDiem': 'مجموع النقاط: {n}',
   'tb.danhHieuAria': 'الإنجازات: {co} من {tong} — عرض القائمة',
   'tb.menu': 'القائمة',
@@ -982,6 +983,7 @@ const ar: TuDien = {
   'dbg.phienBan': "الإصدار",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "بطاقات جديدة (اختبار A/B)",
+  'dbg.giaoDienMay': 'واجهة الكمبيوتر',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

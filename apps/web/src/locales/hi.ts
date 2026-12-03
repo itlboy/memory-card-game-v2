@@ -12,6 +12,7 @@ const hi: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': "होम",
+  'tb.trangChu': 'होम',
   'tb.tongDiem': "कुल स्कोर: {n}",
   'tb.danhHieuAria': "उपलब्धियाँ: {tong} में से {co} — सूची देखें",
   'tb.menu': "मेन्यू",
@@ -948,6 +949,7 @@ const hi: TuDien = {
   'dbg.phienBan': "वर्ज़न",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "नए कार्ड (A/B परीक्षण)",
+  'dbg.giaoDienMay': 'डेस्कटॉप लेआउट',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

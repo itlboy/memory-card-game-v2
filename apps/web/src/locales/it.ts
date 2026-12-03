@@ -16,6 +16,7 @@ const it: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': 'Inizio',
+  'tb.trangChu': 'Home',
   'tb.tongDiem': 'Punteggio totale: {n}',
   'tb.danhHieuAria': 'Obiettivi: {co} su {tong} — vedi elenco',
   'tb.menu': 'Menu',
@@ -952,6 +953,7 @@ const it: TuDien = {
   'dbg.phienBan': "Versione",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "Carte nuove (test A/B)",
+  'dbg.giaoDienMay': 'Layout desktop',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

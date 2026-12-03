@@ -33,6 +33,8 @@ import './styles/skins/keo.css';
 import './styles/skins/keo-thach.css';
 import './styles/skins/keo-canh.css';
 import './styles/skins/keo-lung.css';
+import './styles/may-tinh.css';
+import './lib/giao-dien-may';
 import './styles/skins/keo-canh-qg.css';   // hình nền theo quốc gia (debug) — SINH bởi tools/canh-quoc-gia.mjs
 import './styles/skins/keo-la.css';
 import { ganSkin } from './lib/skin';

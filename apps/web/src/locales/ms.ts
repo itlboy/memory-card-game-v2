@@ -13,6 +13,7 @@ const ms: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': 'Laman Utama',
+  'tb.trangChu': 'Utama',
   'tb.tongDiem': 'Jumlah skor: {n}',
   'tb.danhHieuAria': 'Pencapaian: {co} daripada {tong} — lihat senarai',
   'tb.menu': 'Menu',
@@ -949,6 +950,7 @@ const ms: TuDien = {
   'dbg.phienBan': "Versi",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "Kad baharu (ujian A/B)",
+  'dbg.giaoDienMay': 'Paparan desktop',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

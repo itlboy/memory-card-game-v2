@@ -19,6 +19,7 @@ const hu: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': 'Főoldal',
+  'tb.trangChu': 'Főoldal',
   'tb.tongDiem': 'Összpontszám: {n}',
   'tb.danhHieuAria': 'Eredmények: {co} / {tong} — lista megnyitása',
   'tb.menu': 'Menü',
@@ -955,6 +956,7 @@ const hu: TuDien = {
   'dbg.phienBan': "Verzió",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "Új kártyák (A/B teszt)",
+  'dbg.giaoDienMay': 'Asztali nézet',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

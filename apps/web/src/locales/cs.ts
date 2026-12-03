@@ -24,6 +24,7 @@ const cs: TuDien = {
 
   /* ---------- horní lišta + menu ---------- */
   'tb.veTrangChu': 'Domů',
+  'tb.trangChu': 'Domů',
   'tb.tongDiem': 'Celkové skóre: {n}',
   'tb.danhHieuAria': 'Úspěchy: {co} z {tong} – zobrazit seznam',
   'tb.menu': 'Nabídka',
@@ -960,6 +961,7 @@ const cs: TuDien = {
   'dbg.phienBan': "Verze",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "Nové karty (A/B test)",
+  'dbg.giaoDienMay': 'Rozhraní pro počítač',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

@@ -17,6 +17,7 @@ const vi = {
 
   /* ---------- thanh trên + menu ---------- */
   'tb.veTrangChu': 'Về trang chủ',
+  'tb.trangChu': 'Trang chủ',
   'tb.tongDiem': 'Tổng điểm tích lũy: {n}',
   'tb.danhHieuAria': 'Danh hiệu: {co} trên {tong} — xem danh sách',
   'tb.menu': 'Menu',
@@ -962,6 +963,7 @@ const vi = {
   'dbg.phienBan': "Phiên bản",
   'dbg.lat3d': "Lật 3D (three.js, thử)",
   'dbg.laThach': "Lá mới (thử A/B)",
+  'dbg.giaoDienMay': 'Giao diện máy tính',
   'dbg.lat3dBat': "Lật 3D bật",
   'dbg.tat': "tắt",
   'dbg.chiSo': "Chỉ số {n}",

@@ -15,6 +15,7 @@ const tr: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': 'Ana sayfa',
+  'tb.trangChu': 'Ana sayfa',
   'tb.tongDiem': 'Toplam puan: {n}',
   'tb.danhHieuAria': 'Başarımlar: {co}/{tong} — listeyi gör',
   'tb.menu': 'Menü',
@@ -951,6 +952,7 @@ const tr: TuDien = {
   'dbg.phienBan': "Sürüm",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "Yeni kartlar (A/B testi)",
+  'dbg.giaoDienMay': 'Bilgisayar görünümü',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

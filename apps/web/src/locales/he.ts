@@ -26,6 +26,7 @@ const he: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': 'בית',
+  'tb.trangChu': 'בית',
   'tb.tongDiem': 'ניקוד כולל: {n}',
   'tb.danhHieuAria': 'הישגים: {co} מתוך {tong} — לרשימה',
   'tb.menu': 'תפריט',
@@ -962,6 +963,7 @@ const he: TuDien = {
   'dbg.phienBan': 'גרסה',
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "קלפים חדשים (בדיקת A/B)",
+  'dbg.giaoDienMay': 'תצוגת מחשב',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

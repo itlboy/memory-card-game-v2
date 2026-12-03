@@ -26,6 +26,7 @@ const uk: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': 'Головна',
+  'tb.trangChu': 'Головна',
   'tb.tongDiem': 'Усього очок: {n}',
   'tb.danhHieuAria': 'Досягнення: {co} з {tong} — відкрити список',
   'tb.menu': 'Меню',
@@ -973,6 +974,7 @@ const uk: TuDien = {
   'dbg.phienBan': "Версія",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "Нові карти (A/B-тест)",
+  'dbg.giaoDienMay': 'Вигляд для комп’ютера',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

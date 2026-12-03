@@ -27,6 +27,7 @@ const ro: TuDien = {
 
   /* ---------- bara de sus + meniu ---------- */
   'tb.veTrangChu': 'Acasă',
+  'tb.trangChu': 'Acasă',
   'tb.tongDiem': 'Scor total: {n}',
   'tb.danhHieuAria': 'Realizări: {co} din {tong} — vezi lista',
   'tb.menu': 'Meniu',
@@ -963,6 +964,7 @@ const ro: TuDien = {
   'dbg.phienBan': 'Versiune',
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "Cărți noi (test A/B)",
+  'dbg.giaoDienMay': 'Aspect pentru computer',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

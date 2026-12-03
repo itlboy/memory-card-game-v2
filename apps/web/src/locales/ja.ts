@@ -12,6 +12,7 @@ const ja: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': 'ホーム',
+  'tb.trangChu': 'ホーム',
   'tb.tongDiem': '合計スコア：{n}',
   'tb.danhHieuAria': '実績：{co}/{tong} — 一覧を見る',
   'tb.menu': 'メニュー',
@@ -948,6 +949,7 @@ const ja: TuDien = {
   'dbg.phienBan': "バージョン",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "新しいカード（A/Bテスト）",
+  'dbg.giaoDienMay': 'PC レイアウト',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

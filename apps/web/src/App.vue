@@ -13,6 +13,8 @@ import KetCucFx from './components/KetCucFx.vue';
 import ConfirmDialog from './components/ConfirmDialog.vue';
 import GameScreen from './components/GameScreen.vue';
 import MenuScreen from './components/MenuScreen.vue';
+import ThanhTrai, { type MucTrai } from './components/ThanhTrai.vue';
+import { laMay } from '@/lib/giao-dien-may';
 const OnlineScreen = defineAsyncComponent(() => import('./components/OnlineScreen.vue'));
 import ResultDialog from './components/ResultDialog.vue';
 const RulesDialog = defineAsyncComponent(() => import('./components/RulesDialog.vue'));
@@ -486,6 +488,20 @@ const showNhac = ref(false);
  * đóng để nhường chỗ cho bảng Premium (bấm mục khoá) — lúc đó `showPremium` đã bật, không mở menu chồng lên.
  */
 const topBar = ref<{ moMenu: (trang?: 'cd') => void } | null>(null);
+
+/* GIAO DIỆN MÁY TÍNH (lib/giao-dien-may.ts): thanh trái chỉ ở màn menu; mỗi mục mở đúng lối như bấm ô / nút sẵn có. */
+const menuRef = ref<{ di: (k: 'nha' | 'chienDich' | 'dauMay' | 'nhanh') => void; muc: 'nha' | 'chienDich' | 'dauMay' | 'nhanh' | null } | null>(null);
+const coThanhTrai = computed(() => laMay.value && screen.value === 'menu');
+function diTrai(k: MucTrai): void {
+  moChucNang('thanh_trai', { muc: k });
+  if (k === 'nha' || k === 'chienDich' || k === 'dauMay' || k === 'nhanh') menuRef.value?.di(k);
+  else if (k === 'online') screen.value = 'online';
+  else if (k === 'thuThach') moThuThach();
+  else if (k === 'danhHieu') showDanhHieu.value = true;
+  else if (k === 'caiDat') topBar.value?.moMenu('cd');
+  else if (k === 'luat') showRules.value = true;
+  else showBaoLoi.value = true;
+}
 /** Bảng con mở từ mục "Cài đặt Premium" ở trang Cài đặt của menu ☰ — đóng lại thì về lại trang Cài đặt. */
 let tuCaiDat = false;
 function moTuCaiDat(muc: 'nen' | 'nhac' | 'hh'): void {
@@ -1748,8 +1764,10 @@ const hasNext = computed(() => {
   <!-- ĐỔI MÀN TỨC THÌ, KHÔNG HIỆU ỨNG (chủ dự án 16.10.2026: thoát ván mà còn thấy
        trang trượt/mờ là "không được nhanh"). Bản cũ mờ + trượt 10px ~0,3 giây, hai màn
        chồng nhau một nhịp — đừng dựng lại. -->
-  <main>
+  <ThanhTrai v-if="coThanhTrai" :muc="menuRef?.muc ?? null" :co-thu-thach="!!thuThachO" :thu-thach-moi="!!thuThachO?.moi" @di="diTrai" />
+  <main :class="{ 'co-trai': coThanhTrai }">
     <MenuScreen
+      ref="menuRef"
       @doi-nen="nen = dark ? 'sang' : 'toi'"
       v-if="screen === 'menu'"
       :key="menuKey"

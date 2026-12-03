@@ -674,6 +674,26 @@ watch(() => props.themes.length, (n) => { if (n) taiTruocTheme(props.themes); },
 /** Nhãn có TỪ dài (≥10 ký tự, vd. tiếng Nga "компьютера") — ô hẹp thì chữ nhỏ lại thay vì bẻ giữa từ. */
 const tuDai = (s: string): boolean => s.split(/[\s-]+/).some((w) => [...w].length >= 10);
 
+/**
+ * THANH TRÁI CỦA GIAO DIỆN MÁY TÍNH (lib/giao-dien-may.ts, ThanhTrai.vue): App gọi `di()` để mở đúng lối như bấm ô ở trang
+ * chủ (cùng hàm pick*, cùng sự kiện phân tích), và đọc `muc` để tô mục đang mở.
+ */
+defineExpose({
+  di(k: 'nha' | 'chienDich' | 'dauMay' | 'nhanh'): void {
+    if (k === 'nha') { step.value = 'players'; return; }
+    if (k === 'chienDich') pickCampaign();
+    else if (k === 'dauMay') pickBotMode();
+    else pickPlayers();
+  },
+  muc: computed((): 'nha' | 'chienDich' | 'dauMay' | 'nhanh' | null => {
+    const b = buocHien.value;
+    if (b === 'players') return 'nha';
+    if (props.mode === 'campaign') return 'chienDich';
+    if (props.botLevel) return 'dauMay';
+    return 'nhanh';
+  })
+});
+
 const ICO3D = {
   // ⭐ thay 🗺️ (chủ dự án 18.10.2026): bản đồ xanh lá + xanh dương chìm vào ô xanh, lại rối chi tiết;
   // ngôi sao một khối, vàng nổi trên xanh, và khớp sao đánh giá — sao giờ chỉ dành cho Chiến dịch.

@@ -16,6 +16,7 @@ const el: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': 'Αρχική',
+  'tb.trangChu': 'Αρχική',
   'tb.tongDiem': 'Συνολικοί πόντοι: {n}',
   'tb.danhHieuAria': 'Επιτεύγματα: {co} από {tong} — δες τη λίστα',
   'tb.menu': 'Μενού',
@@ -952,6 +953,7 @@ const el: TuDien = {
   'dbg.phienBan': "Έκδοση",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "Νέες κάρτες (δοκιμή A/B)",
+  'dbg.giaoDienMay': 'Διάταξη υπολογιστή',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",

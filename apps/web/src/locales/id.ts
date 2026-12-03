@@ -15,6 +15,7 @@ const id: TuDien = {
 
   /* ---------- top bar + menu ---------- */
   'tb.veTrangChu': 'Beranda',
+  'tb.trangChu': 'Beranda',
   'tb.tongDiem': 'Total skor: {n}',
   'tb.danhHieuAria': 'Pencapaian: {co} dari {tong} — lihat daftar',
   'tb.menu': 'Menu',
@@ -951,6 +952,7 @@ const id: TuDien = {
   'dbg.phienBan': "Versi",
   'dbg.lat3d': "3D flip (three.js, test)",
   'dbg.laThach': "Kartu baru (uji A/B)",
+  'dbg.giaoDienMay': 'Tampilan desktop',
   'dbg.lat3dBat': "3D flip on",
   'dbg.tat': "off",
   'dbg.chiSo': "Score {n}",
