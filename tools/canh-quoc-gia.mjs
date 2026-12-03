@@ -11,7 +11,10 @@ import { writeFileSync } from 'node:fs';
 
 const sao = (n, seed) => { let s = seed, r = ''; for (let i = 0; i < n; i++) { s = s * 16807 % 2147483647; const x = s % 300; s = s * 16807 % 2147483647; const y = s % 260; r += `<circle cx="${x}" cy="${y}" r="${(s % 3) * .5 + .6}" fill="#fff" opacity=".8"/>`; } return r; };
 /* Mây bông: cụm tròn, đáy phẳng, phần dưới đổ bóng (chủ dự án: mây elip "giả tạo") */
-const may = (x, y0, s, dem = false) => {
+/* 03.12.2026: MÂY TÁCH THÀNH LỚP TRÔI RIÊNG (apps/web/src/components/MayTroi.vue, lib/may-troi.ts) — cảnh không vẽ mây nữa.
+   `may()` trả rỗng; giữ các lời gọi để dễ đọc chỗ mây cũ từng nằm (hàm vẽ cũ: git log 1.11.86). */
+const may = () => '';
+const mayCu = (x, y0, s, dem = false) => {
   const y = y0 + 55;   // khung nhìn bắt đầu ở y=70 — hạ mây xuống cho khỏi lấp sau thanh trên cùng
   const sang = dem ? '#e4e8ff' : '#ffffff', bong = dem ? '#aab3e6' : '#e3eefb', op = dem ? .42 : .95;
   const cum = [[-1.1, .15, .55], [-.45, -.25, .75], [.35, -.35, .85], [1.05, .05, .6], [.1, .2, .7]];

@@ -111,6 +111,7 @@ import { docKieu } from './lib/tim-the';
 import { tongSaoTim } from './lib/chien-dich-tim';
 import { tdTran } from './lib/thidau';
 import IconBay from './components/IconBay.vue';
+import MayTroi from './components/MayTroi.vue';
 import { BOT_ID, laBot, maBot, useGameSession } from './composables/useGameSession';
 import {
   ACHIEVEMENTS, dhAn, dsHien, byId, daCo, dangKhoe, earned, earnedTim, vuaMo, goiY as chonGoiY, levelChoCells, moKhoa, napLaiDaCo, thongKeHienTai, xetThongKe,
@@ -1709,6 +1710,8 @@ const hasNext = computed(() => {
 <template>
   <!-- Icon bay lơ lửng sau các màn menu — KHÔNG có trong lúc chơi (xem IconBay.vue) -->
   <!-- …kể cả Mưa Thẻ: icon bay giữa các lá đang rơi trông như một lá nữa -->
+  <!-- Mây trôi (03.12.2026, MayTroi.vue): lớp riêng sau lá bài bay; trong ván thì đứng yên -->
+  <MayTroi :dung="dangChoiNen" />
   <IconBay v-if="!dangChoiNen" />
   <!-- Lá bài rơi như cánh hoa — riêng hình nền Hoa anh đào (LaRoi.vue), cùng luật với icon bay: không rơi lúc đang chơi
        (kể cả bàn online). GIỮ component, chỉ bật `dung`: lá đang rơi rơi hết rồi nghỉ, không biến mất giữa trời -->

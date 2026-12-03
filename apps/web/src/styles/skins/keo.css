@@ -141,9 +141,7 @@
     /* mặt trời + quầng — KHÔNG tia nắng (chủ dự án 17.10.2026). Tâm ở 118px CỐ ĐỊNH (dưới thanh trên),
        không theo % chiều cao: máy cao (iPhone 15 Pro Max) 11% rơi đúng chỗ nút ☰ và bị che. */
     var(--thien-the),
-    /* MỘT đám mây góc trên trái. 02.12.2026 (chủ dự án: "update cả mây của theme mặc định"): MÂY BÔNG cùng kiểu cảnh quốc gia
-       (tools/canh-quoc-gia.mjs `may`: cụm tròn, đáy phẳng, bóng dưới) thay hai elip mờ cũ. */
-    url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 88 44%22%3E%3CclipPath id=%22m%22%3E%3Crect x=%220%22 y=%220%22 width=%2288%22 height=%2235%22/%3E%3C/clipPath%3E%3Cg opacity=%22.95%22%3E%3Cg clip-path=%22url%28%23m%29%22%3E%3Ccircle cx=%2222%22 cy=%2231.4%22 r=%2211%22 fill=%22%23e3eefb%22/%3E%3Ccircle cx=%2235%22 cy=%2223.4%22 r=%2215%22 fill=%22%23e3eefb%22/%3E%3Ccircle cx=%2251%22 cy=%2221.4%22 r=%2217%22 fill=%22%23e3eefb%22/%3E%3Ccircle cx=%2265%22 cy=%2229.4%22 r=%2212%22 fill=%22%23e3eefb%22/%3E%3Ccircle cx=%2246%22 cy=%2232.4%22 r=%2214%22 fill=%22%23e3eefb%22/%3E%3Ccircle cx=%2222%22 cy=%2229%22 r=%2211%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2235%22 cy=%2221%22 r=%2215%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2251%22 cy=%2219%22 r=%2217%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2265%22 cy=%2227%22 r=%2212%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2246%22 cy=%2230%22 r=%2214%22 fill=%22%23ffffff%22/%3E%3C/g%3E%3Crect x=%2213%22 y=%2233.6%22 width=%2262%22 height=%221.4%22 rx=%22.7%22 fill=%22%23e3eefb%22/%3E%3C/g%3E%3C/svg%3E") 9% 15% / 88px 44px no-repeat,
+    /* Mây: lớp trôi riêng MayTroi.vue (03.12.2026) — không vẽ cứng ở đây nữa */
     /* lấp lánh */
     radial-gradient(circle 2.5px at 44% 9%, #fff 95%, transparent),
     radial-gradient(circle 2px at 8% 34%, #fff 95%, transparent),
