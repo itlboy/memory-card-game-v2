@@ -875,4 +875,15 @@ export class MemoryGame {
 
   /** Hệ số combo hiện tại của người đang tới lượt (cho HUD). */
   combo(): number { return comboMultiplier(this.current.streak + 1); }
+
+  /**
+   * DẤU VẾT RẺ của mọi thứ `tick()` / `tamDungVan()` / `chayTiepVan()` có thể đổi (phat-lai.ts — xem ván bằng sự kiện,
+   * 04.12.2026). Nhịp nào làm dấu vết đổi (hoặc nhả sự kiện) thì mới ghi vào nhật ký nước đi; nhịp "không làm gì" (gần như
+   * mọi khung hình) bỏ qua. Thêm trạng thái mới mà `tick()` đụng tới thì PHẢI thêm vào đây — test phat-lai.test.ts bắt.
+   */
+  dauVet(): string {
+    return `${this.status}|${this.revealUntil}|${this.pendingUntil}|${this.selection.length}|${this.startedAt}|${this.endedAt}|`
+      + `${this.turnIndex}|${this.turnDeadline}|${this.turnPausedAt}|${this.turnPausedMs}|${this.vanDungLuc}|${this.moves}|`
+      + `${this.matched.size}|${this.shuffled}|${this.extraTimeMs}|${this.rng.state}`;
+  }
 }

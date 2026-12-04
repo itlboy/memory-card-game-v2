@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { hostname, networkInterfaces } from 'node:os';
 import { Redis } from 'ioredis';
 import type { PublicRoom } from '@mm/engine';
+import type { KhoVan } from './xem-van.js';
 import { HAN_BAN_GHI_MS, locVaSap, type SoPhong } from '../../server/src/sophong.js';
 
 /**
@@ -26,6 +27,13 @@ import { HAN_BAN_GHI_MS, locVaSap, type SoPhong } from '../../server/src/sophong
  * Gia hạn 2 s một lần: lỡ hai nhịp (Redis chậm, GC) vẫn còn khoá. Giá: mỗi pod ~1 lệnh Redis / 2 s, không đáng kể.
  */
 export const HAN_GIU_MS = 6_000;
+/** Ván đang phát cho người xem nằm ở Redis tối đa 10 phút kể từ lần ghi cuối (mỗi nước gia hạn lại; hết ván thì xoá). */
+export const HAN_VAN_GIAY = 600;
+/** `multi().exec()` không ném khi một lệnh trong đó lỗi — tự soát. */
+function loiMulti(kq: [Error | null, unknown][] | null): void {
+  if (!kq) throw new Error('multi bị huỷ');
+  for (const [e] of kq) if (e) throw e;
+}
 export const NHIP_GIU_MS = 2_000;
 const TIEN_TO = 'lt:';
 
@@ -64,6 +72,8 @@ export interface Cum {
   chayNhip(dangGiu: () => string[], mat: (ma: string) => void, moiNhip?: () => void): void;
   /** Sổ phòng công khai chung cả cụm. */
   soPhong: SoPhong;
+  /** Xem ván bằng sự kiện (xem-van.ts): mỗi ván đang phát một danh sách `lt:xv:<khoá>`, hạn `HAN_VAN_GIAY`. */
+  khoVan: KhoVan;
   /** true đúng MỘT lần cho mỗi mã trong cả cụm — chống bắn thông báo "phòng mới" lần hai khi phòng đổi pod. */
   lanDau(viec: string, ma: string, giay: number): Promise<boolean>;
   /** Đánh dấu / hỏi phòng thử (không lên sổ, không báo). */
@@ -94,6 +104,7 @@ export async function moCum(url: string | undefined, port: number): Promise<Cum 
   const kChu = (ma: string): string => `${TIEN_TO}chu:${ma}`;
   const kPod = (id: string): string => `${TIEN_TO}pod:${id}`;
   const K_SO = `${TIEN_TO}sophong`;
+  const kXv = (khoa: string): string => `${TIEN_TO}xv:${khoa}`;
   await r.set(kPod(pod), diaChi, 'PX', HAN_GIU_MS);
   let nhip: ReturnType<typeof setInterval> | undefined;
 
@@ -169,6 +180,13 @@ export async function moCum(url: string | undefined, port: number): Promise<Cum 
         if (cu.length) await r.hdel(K_SO, ...cu);
         return locVaSap(ds, now);
       }
+    },
+    khoVan: {
+      san: () => r.status === 'ready',
+      async ghiDau(khoa, dau) { loiMulti(await r.multi().del(kXv(khoa)).rpush(kXv(khoa), dau).expire(kXv(khoa), HAN_VAN_GIAY).exec()); },
+      async them(khoa, nuoc) { loiMulti(await r.multi().rpush(kXv(khoa), ...nuoc).expire(kXv(khoa), HAN_VAN_GIAY).exec()); },
+      async doc(khoa) { return r.lrange(kXv(khoa), 0, -1); },
+      async xoa(khoa) { await r.del(kXv(khoa)); }
     },
     async lanDau(viec, ma, giay) { return (await r.set(`${TIEN_TO}${viec}:${ma}`, '1', 'EX', giay, 'NX')) === 'OK'; },
     async datThu(ma) { await r.set(`${TIEN_TO}thu:${ma}`, '1', 'EX', 7200); },

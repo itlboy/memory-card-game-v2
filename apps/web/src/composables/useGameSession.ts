@@ -1,5 +1,5 @@
-import { BOT_CHAT_VUA_AN_MS, CARD_BACKS_DUNG, MemoryGame, ROOM_LIMITS, isDraw } from '@mm/engine';
-import type { Card, GameConfig, GameEvent, Player, Summary } from '@mm/engine';
+import { BOT_CHAT_VUA_AN_MS, CARD_BACKS_DUNG, GhiVan, MemoryGame, NUOC, ROOM_LIMITS, apNuoc, dungVan, isDraw } from '@mm/engine';
+import type { Card, GameConfig, GameEvent, KhoiDauVan, LoaiNuoc, NuocVan, Player, Summary } from '@mm/engine';
 import { computed, onScopeDispose, ref, shallowRef } from 'vue';
 import { TheoDoiBotChat, botPick, botRng, botThinkMs, createBotMemory, gopLoiKetVan, nhoDauVan, nhoKetVan, observe, publicView, tinhDauVan } from '@mm/engine';
 import type { BotChatViec } from '@mm/engine';
@@ -34,8 +34,32 @@ export const maBot = (thuTu: number): string => (thuTu === 0 ? BOT_ID : `${BOT_I
  * một số đếm `rev` để kích hoạt re-render. Cố tình KHÔNG bọc engine trong
  * `reactive()`: engine phải sạch framework để server (Durable Object) dùng chung.
  */
-export function useGameSession() {
+/**
+ * PHIÊN NGƯỜI XEM (04.12.2026, xem ván bằng sự kiện — lib/xem-van.ts): chính composable này chạy ở máy NGƯỜI XEM, nhưng
+ * engine KHÔNG tự chạy (không tick, không máy, không đếm ngược) — chỉ phát lại nước người chơi đã đi (`apNuocXem`) theo
+ * đồng hồ `dongHo()` (đồng hồ người chơi trừ khoảng đệm). Mọi hiệu ứng (lật, ăn, sai, tráo, điểm bay, mất mạng) ra y như
+ * người chơi vì cùng `handle()`. Không rung, không hiệu ứng Premium của người xem, không máy chat.
+ */
+export interface CheDoXem {
+  /** Giờ engine "bây giờ" phía người xem (đồng hồ người chơi, đã lùi khoảng đệm chống giật). */
+  dongHo(): number;
+  /** Mỗi khung hình: lib/xem-van đưa các nước đã tới giờ vào (`apNuocXem`). */
+  moiKhung(): void;
+}
+
+export function useGameSession(o: { xem?: CheDoXem } = {}) {
+  const xem = o.xem ?? null;
   const game = shallowRef<MemoryGame | null>(null);
+  /**
+   * NHẬT KÝ NƯỚC ĐI của ván đang chơi (packages/engine phat-lai.ts) — mọi lời gọi làm đổi engine đi qua `ghi.chay()`.
+   * lib/xem-van.ts đọc để phát cho người xem: `dau` (seed + luật / ảnh chụp) + từng nước có seq. Ván mới = đối tượng mới.
+   */
+  const vanGhi = shallowRef<{ ghi: GhiVan; dau: KhoiDauVan } | null>(null);
+  let ghi: GhiVan | null = null;
+  const maVan = (): string => Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+  /** Gọi engine qua bộ ghi (người chơi) — người xem không ghi. */
+  const chay = (g: MemoryGame, loai: LoaiNuoc, t: number, i?: number): GameEvent[] =>
+    ghi ? ghi.chay(g, loai, t, i) : apNuoc(g, (i === undefined ? [0, loai, t] : [0, loai, t, i]) as NuocVan, 0);
   const rev = ref(0);
   const summary = shallowRef<Summary | null>(null);
   /** Thẻ đang lắc vì ghép sai, để UI vẽ hiệu ứng. */
@@ -77,10 +101,16 @@ export function useGameSession() {
   let raf = 0;
   // Date.now thay vì performance.now: mốc thời gian phải sống qua F5
   // để khôi phục ván dở từ snapshot không làm sai đồng hồ
-  const clockNow = (): number => Date.now();
+  const clockNow = (): number => (xem ? xem.dongHo() : Date.now());
   const bump = (): void => { rev.value++; };
 
-  function handle(events: GameEvent[]): void {
+  function handle(events: GameEvent[], im = false): void {
+    if (im) {
+      // TUA NHANH (người xem vào giữa ván): chỉ giữ kết cục, không tiếng, không hiệu ứng
+      for (const e of events) if (e.type === 'end') summary.value = e.summary;
+      if (events.length) bump();
+      return;
+    }
     nghePhanUngMay(events);
     let frozenId: string | null = null;
     let turnId: string | null = null;
@@ -110,16 +140,21 @@ export function useGameSession() {
           const streak = game.value?.players.find((p) => p.id === e.playerId)?.streak ?? 1;
           sfx.match(streak);
           // Rung theo nước CỦA NGƯỜI — rung theo nước máy thì điện thoại rung suốt
-          if (!laBot(e.playerId)) rung.ghep(streak);
+          // Người xem (phát lại ván người khác) không rung, không hiệu ứng Premium của mình
+          if (!xem) {
+            if (!laBot(e.playerId)) rung.ghep(streak);
+          }
           lastGain.value = { amount: e.gained, index: e.indices[1], index2: e.indices[0], chuoi: streak, key: (lastGain.value?.key ?? 0) + 1 };
           // Hiệu ứng Premium (lib/hieu-ung-premium.ts): chỉ cặp của NGƯỜI trên máy có Premium, không cho cặp của máy
-          if (daMuaPremium.value && !laBot(e.playerId)) bungGhep(e.indices, streak);
+          if (!xem) {
+            if (daMuaPremium.value && !laBot(e.playerId)) bungGhep(e.indices, streak);
+          }
           break;
         }
         case 'miss':
           sfx.miss();
           // `miss` không mang playerId; lượt chưa đổi lúc này nên người đang đi là người lật
-          if (!laBot(game.value?.current?.id)) rung.sai();
+          if (!xem) { if (!laBot(game.value?.current?.id)) rung.sai(); }
           wrongPair.value = e.indices;
           setTimeout(() => { wrongPair.value = []; }, e.hideAfterMs);
           break;
@@ -434,20 +469,33 @@ export function useGameSession() {
   const paused = ref(false);
   function pause(): void {
     const g = game.value;
-    if (!g || g.finished || countdownUntil || g.status === 'idle') return;
-    g.tamDungVan(clockNow());
+    if (xem || !g || g.finished || countdownUntil || g.status === 'idle') return;
+    chay(g, NUOC.dung, clockNow());
     stopBot();
     paused.value = g.dangTamDung;
     bump();
   }
   function resume(): void {
     const g = game.value;
-    if (!g) return;
-    g.chayTiepVan(clockNow());
+    if (!g || xem) return;
+    chay(g, NUOC.chay, clockNow());
     paused.value = false;
     now.value = clockNow();
     bump();
     if (!raf && !g.finished) raf = requestAnimationFrame(loop);
+  }
+
+  /** Vòng khung hình của NGƯỜI XEM: không tick engine — chỉ cập nhật đồng hồ, đưa nước tới giờ vào, vẽ đếm ngược. */
+  function loopXem(): void {
+    now.value = clockNow();
+    xem!.moiKhung();
+    const g = game.value;
+    if (g && countdownUntil && g.status === 'idle') {
+      const left = (countdownUntil - now.value) / 1000;
+      const sec = left > 0 ? Math.ceil(left) : null;
+      if (sec !== countdownLeft.value) { countdownLeft.value = sec; if (sec !== null && sec !== lastCdSec) { lastCdSec = sec; sfx.countdown(sec); } }
+    } else if (countdownLeft.value !== null) countdownLeft.value = null;
+    raf = requestAnimationFrame(loopXem);
   }
 
   function loop(): void {
@@ -467,11 +515,11 @@ export function useGameSession() {
         }
         countdownUntil = 0;
         countdownLeft.value = null;
-        g.start(now.value);
+        chay(g, NUOC.batDau, now.value);
         sfx.go();
         bump();
       }
-      handle(g.tick(now.value));
+      handle(chay(g, NUOC.nhip, now.value));
       // Nhìn bàn MỖI KHUNG, không phải chỉ lúc tới lượt mình: thẻ người chơi
       // lật rồi úp lại sẽ không bao giờ vào ký ức bot nếu chỉ nhìn theo lượt —
       // bot hoá ra mù trước mọi nước của đối thủ, chơi như đánh một mình.
@@ -498,6 +546,9 @@ export function useGameSession() {
     stop();
     const g = new MemoryGame(config);
     game.value = g;
+    const t0 = clockNow();
+    ghi = new GhiVan(t0);
+    const dauVan: KhoiDauVan = { id: maVan(), t0, cfg: g.config };
     paused.value = false;
     summary.value = null;
     wrongPair.value = [];
@@ -520,11 +571,13 @@ export function useGameSession() {
       countdownUntil = now.value + ROOM_LIMITS.countdownMs;
       lastCdSec = -1;
       countdownLeft.value = Math.ceil(ROOM_LIMITS.countdownMs / 1000);
+      dauVan.cd = countdownUntil - t0;
     } else {
       countdownUntil = 0;
       countdownLeft.value = null;
-      g.start(now.value);
+      chay(g, NUOC.batDau, now.value);
     }
+    vanGhi.value = { ghi, dau: dauVan };
     bump();
     raf = requestAnimationFrame(loop);
     return g;
@@ -542,13 +595,14 @@ export function useGameSession() {
     const g = game.value;
     if (!g || countdownUntil) return;
     now.value = clockNow();
-    handle(g.flip(index, now.value));
+    handle(chay(g, NUOC.lat, now.value, index));
     if (!raf && !g.finished) raf = requestAnimationFrame(loop);
   }
 
   /** Người chơi bấm. Chặn ở GỐC chứ không chỉ khoá giao diện: bấm trong lượt
    *  máy thì nước đó ghi vào tài khoản MÁY — tự tay mở thẻ cho đối thủ ăn. */
   function flip(index: number): void {
+    if (xem) return;
     if (game.value && bots.value[game.value.current.id]) return;
     applyFlip(index);
   }
@@ -578,6 +632,10 @@ export function useGameSession() {
     countdownUntil = 0;
     countdownLeft.value = null;
     game.value = g;
+    // Ván khôi phục: không còn seed nào dựng lại phần đã chơi → người xem nhận ẢNH CHỤP lúc bắt đầu ghi
+    const t0 = clockNow();
+    ghi = new GhiVan(t0);
+    vanGhi.value = { ghi, dau: { id: maVan(), t0, snap: g.snapshot() } };
     paused.value = g.dangTamDung;   // F5 giữa lúc dừng: vẫn dừng
     summary.value = g.summary();
     wrongPair.value = [];
@@ -590,6 +648,37 @@ export function useGameSession() {
     batDauChat(g, false);
     bump();
     if (!g.finished) raf = requestAnimationFrame(loop);
+  }
+
+  /* ---------- NGƯỜI XEM: dựng ván từ khởi đầu, phát lại từng nước ---------- */
+
+  let t0Xem = 0;
+  /** Ván mới (hoặc dựng lại để bắt kịp): engine từ seed + luật / ảnh chụp, chưa nước nào. */
+  function napVan(d: KhoiDauVan, back?: string): void {
+    stop();
+    const g = dungVan(d);
+    t0Xem = d.t0;
+    game.value = g;
+    paused.value = g.dangTamDung;
+    summary.value = g.summary();
+    wrongPair.value = []; lastPower.value = null; swapPair.value = null; lastGain.value = null; turnBanner.value = null;
+    lifeLost.value = null; lifeGain.value = null; xaoBai.value = null; timeBonusFor.value = null; vuaMo.value = null;
+    countdownUntil = d.cd && g.status === 'idle' ? d.t0 + d.cd : 0;
+    lastCdSec = -1;
+    countdownLeft.value = null;
+    if (back) backStyle.value = back;
+    now.value = clockNow();
+    bump();
+    if (xem) raf = requestAnimationFrame(loopXem);
+  }
+  /** Một nước của người chơi. `im` = tua nhanh (nước đã cũ): không tiếng, không hiệu ứng. */
+  function apNuocXem(n: NuocVan, im = false): void {
+    const g = game.value;
+    if (!g) return;
+    handle(apNuoc(g, n, t0Xem), im);
+    if (g.status !== 'idle') countdownUntil = 0;
+    paused.value = g.dangTamDung;
+    bump();
   }
 
   onScopeDispose(stop);
@@ -691,7 +780,7 @@ export function useGameSession() {
       && summary.value.ranking.filter((p) => !laBot(p.id)).length === 1 ? loaiKetCuc.value : undefined);
 
   return {
-    game, start, flip, stop, chat, adopt, paused, pause, resume, setBot, setBots, bots, botLevel, botThinking, botTurnNow, thang, loaiKetCuc, minhKetCuc,
+    game, start, flip, stop, chat, adopt, vanGhi, napVan, apNuocXem, paused, pause, resume, setBot, setBots, bots, botLevel, botThinking, botTurnNow, thang, loaiKetCuc, minhKetCuc,
     cards, players, current, faceUp, matchedSet, wrongPair, vuaMo, lastPower, swapPair, lastGain, lifeGain, lifeLost, xaoBai, turnBanner, timeBonusFor,
     matchedCount, totalPairs, combo, revealingAll, peekLeft, status, locked,
     elapsed, timeLeft, movesLeft, moves, summary, turnTimeLeft, countdownLeft, backStyle

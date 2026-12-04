@@ -48,6 +48,50 @@ thế chỗ → tải lại → "Cập nhật xong!" + 1.000 xu (cùng sổ vớ
   `reg.installing` thì chờ tới 60s; hết hạn thì im lặng (chỉ báo khi offline), cài xong `controllerchange` → `swThe` tự áp.
 - Thử ở máy: build với `OTA_ID=<mã>` (cả `vite build` lẫn `dong-goi-ota.mjs`), `vite preview`, build lại mã khác.
 
+## XEM VÁN BẰNG SỰ KIỆN (04.12.2026, chủ dự án duyệt — chỉ ván GHÉP CẶP chơi một mình / đấu máy; Tìm Thẻ, Mưa Thẻ giữ ảnh chụp)
+
+Trước: người chơi gửi CẢ BÀN (tới 15 KB) 4 lần/giây cho người xem. Nay gửi **khởi đầu + từng nước**, người xem tự chạy engine.
+- **Engine** `packages/engine/src/phat-lai.ts`: `GhiVan.chay(g, loại, now, ô)` bọc MỌI lời gọi làm đổi engine (start · tick ·
+  flip · tạm dừng · chạy tiếp). Nước = `[seq, loại, ms từ t0, ô?]`, seq từ 1 liền nhau. `tick` chỉ ghi khi nhả sự kiện HOẶC
+  `MemoryGame.dauVet()` đổi (gần như mọi khung hình là nhịp rỗng → không ghi). `KhoiDauVan` = `{id, t0, cfg}` (seed + luật,
+  KHÔNG bàn) hoặc `{snap}` khi ván khôi phục sau F5 (không seed nào dựng lại phần đã chơi), `cd` = đếm ngược.
+  **BẪY tất định:** engine phụ thuộc giờ — hết hé bài đặt `startedAt = now` ĐÚNG lúc tick chạy, nên phải ghi cả nhịp tick có
+  tác dụng, không chỉ lần lật. Thêm trạng thái mới mà `tick()`/tạm dừng đụng tới thì PHẢI thêm vào `dauVet()` —
+  `test/phat-lai.test.ts` (9 kiểu bàn × 3 seed, so `snapshot()` sau MỖI nước, và chứng minh lời gọi không ghi thì không đổi gì)
+  sẽ đỏ. Ngẫu nhiên phía UI không đụng engine: `backStyle` (gửi kèm `ui.back`), máy chọn nước bằng `botRng(seed)` nhưng nước
+  của máy cũng là `flip` đã ghi → người xem KHÔNG chạy máy.
+- **App** (`composables/useGameSession.ts`): `vanGhi` (ghi + khởi đầu, mới mỗi `start`/`adopt`). Chế độ xem
+  `useGameSession({ xem: { dongHo, moiKhung } })`: không tick, không máy, không rung/Premium; `napVan(d)` + `apNuocXem(n, im)` —
+  `im` = tua nhanh im lặng. `lib/xem-van.ts`: GameScreen gọi `phatVan(goiCap, NHIP_BAN_MS, { s, lv })`. Người xem đệm
+  `DEM_MS` 300, đồng hồ = giờ máy + `lech` (max của `c − giờ nhận`, gói nào cũng mang `c` = giờ người chơi), nước cũ hơn
+  `TUA_MS` áp im lặng; hở seq → `vsLai` (hãm 2 s); nước tới trước khởi đầu được giữ lại (`nuocSom`).
+- **Giao thức** (đi nhờ socket sảnh): chào `xvSk` (máy chủ có Redis) · người chơi `vs {sk:1}` → `vsCo {id?, seq?}` (máy chủ có
+  tới đâu — gửi bù) · `vsDau {d, c}` · `vsSk {id, sk, c}` (≤150 nước/gói) · `vsKq {id, kq}` · `vsXin` (kho mất → gửi lại cả ván
+  từ RAM) · `vsSo.ban` (có người cần ẢNH CHỤP → gửi thêm `vsBan`). Người xem: `vsXem {sid, sk:1}` → `vsVao {sk:1}` + `vsLai {d,
+  sk, c}` · `vsLai` (xin lại) · `vsMat`/`vsVe` (người chơi mất / về).
+- **Máy chủ** (`apps/node-server/src/xem-van.ts`): sổ `phat` theo KHOÁ = sid lúc bắt đầu phát (người chơi nối lại đổi sid, khoá
+  giữ nguyên). Kho `cum.ts khoVan`: danh sách Redis `lt:xv:<khoá>:<id>` (phần tử đầu = khởi đầu), hạn 10 phút gia hạn mỗi lần
+  ghi, xoá khi hết ván; lệnh kho xếp hàng theo ván (`p.cho`) giữ thứ tự. Kho trả rỗng → `vsXin`; kho lỗi / `status != ready` →
+  `hong`: ván đó về ảnh chụp (`ban: true`), ván MỚI thử lại kho. Không có REDIS_URL → không `xvSk` → mọi thứ như cũ.
+- **App cũ** (bắt buộc giữ): người chơi cũ không khai `sk` → đường ảnh chụp, người xem mới vẽ từ `vsBan` như trước. Người xem
+  cũ (không `sk`) → `ban: true`, người chơi mới gửi CẢ HAI, máy chủ chỉ chuyển ảnh chụp cho người cần. `vsSo` tới người chơi cũ
+  không có `ban`.
+- **Chờ 15 giây** (`CHO_MAT_MS`): socket người chơi đóng mà có mã phiên `ph` → người xem `vsMat` ("… đang mất kết nối…" trên
+  bàn), KHÔNG đẩy ra; cùng phiên nối lại + khai `vs` → gắn lại ván, `vsVe`. Không `ph` (app rất cũ) → hết ngay như trước.
+  Nhịp tim phía app (`sanh.ts`): máy chủ chào `hb` → app gửi `{t:'p'}` mỗi 10 s, 25 s im lặng thì tự đóng để nối lại. Người xem
+  tự mất mạng → "Mất kết nối — đang nối lại…", nối lại thì `vsXem` lại và tua tới hiện tại.
+- **Lỗi đã sửa:** `banCuoi` ghi cả khi socket chưa mở → bàn đó không bao giờ gửi lại. Nay `gui()` (sanh.ts) trả boolean, chỉ ghi
+  khi đi được; nối lại xoá `banCuoi`. Nước đi cũng chỉ tính "đã gửi" khi socket nhận.
+- **Bẫy thứ tự (đã xử, chủ dự án duyệt 04.12.2026)**: GameScreen tự dừng khi app ẩn (và `pagehide`), nhưng listener
+  visibilitychange của sanh.ts đăng ký SỚM hơn nên chạy trước. Nay sanh.ts đóng TRỄ `TRE_DONG_MS` (150 ms), gọi `xaXv()` (đẩy
+  đồng bộ nước còn treo) rồi mới `dong()`. Socket đã chết thì máy chủ dựa nước cuối: là tạm dừng → `vsMat {dung:1}` → màn xem
+  báo "… đang tạm dừng". Trong lúc người chơi mất kết nối, đồng hồ người xem ĐÓNG BĂNG (`dongBang` trong `dongHoXem`);
+  `vsVe` / nạp lại ván thì chạy tiếp theo giờ thật (phần lỡ áp im lặng). Khung sảnh trần 16 KB:
+  khởi đầu quá 15 KB (ảnh chụp bàn rất to) → ván đó đi ảnh chụp (`vanQuaLon`).
+- Test: engine `phat-lai.test.ts` · máy chủ `apps/web/test/xem-van-su-kien.test.ts` (kho giả: mất dữ liệu, hỏng, app cũ hai
+  chiều, chờ 15 s) · hai đầu app `apps/web/test/xem-van-phat-lai.test.ts` (người chơi thật ↔ người xem thật, vào giữa ván,
+  mất kết nối gửi bù — so `snapshot()`). CHƯA thử hai máy thật.
+
 ## GIAO DIỆN MÁY TÍNH (03.12.2026, mockup duyệt https://claude.ai/artifact/FdJnCjf5nyntasvApHJjdE — 1.11.88; MỞ CHO MỌI NGƯỜI 1.11.108, 04.12.2026)
 
 Phương án A trong KHUNG BAO QUANH: `#app` thành khung bo tròn cách mép 16px (rộng tối đa 1680px), thanh trên trong suốt,

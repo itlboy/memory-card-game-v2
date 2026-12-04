@@ -27,7 +27,11 @@ import { t } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
 import { clock, num } from '@/lib/format';
 import { moChucNang } from '@/lib/phan-tich';
-import { banXem, daCoKetQua, dangXem, emojiXem, goiXem, ketQuaXem, loaiXem, thaEmoji, thoiXemVan, vanHet, xemVanCua, type GoiMua, type GoiTim, type GuongCap } from '@/lib/xem-van';
+import {
+  banXem, cheDoXem, daCoKetQua, dangXem, datPhienXem, dongHoXem, emojiXem, goiXem, ketQuaXem, khungXem, loaiXem, nguoiMat, taoGuong, thaEmoji,
+  nguoiMatDung, thoiXemVan, toiMatNoi, vanHet, vanXem, xemVanCua, type GoiMua, type GoiTim, type GuongCap
+} from '@/lib/xem-van';
+import { useGameSession } from '@/composables/useGameSession';
 import ResultDialog from './ResultDialog.vue';
 import { laBotId } from '@mm/engine';
 import { tenLoaiVan } from '@/lib/ten-loai-van';
@@ -36,9 +40,19 @@ import { tenLoaiVan } from '@/lib/ten-loai-van';
 const props = defineProps<{ sid: string; coMoi: boolean; hd?: Record<string, string | number | boolean> | null }>();
 const emit = defineEmits<{ thoat: []; moi: [n: { sid: string; ten: string; mat: string }] }>();
 
+/*
+ * XEM VÁN BẰNG SỰ KIỆN (04.12.2026): engine CỦA RIÊNG người xem, dựng từ seed + luật rồi phát lại từng nước của người chơi
+ * (lib/xem-van `khungXem` mỗi khung hình) — điểm, chuỗi, đồng hồ, hiệu ứng tự tính bằng chính useGameSession. Phải đăng ký
+ * TRƯỚC `xemVanCua` để khởi đầu tới là có chỗ nạp.
+ */
+const phien = useGameSession({ xem: { dongHo: dongHoXem, moiKhung: khungXem } });
+datPhienXem(phien);
 xemVanCua(props.sid);
 moChucNang('xv_xem');
-onUnmounted(() => thoiXemVan());
+onUnmounted(() => { datPhienXem(null); thoiXemVan(); });
+/** Đang vẽ bằng engine phát lại (không phải ảnh chụp). */
+const laSk = computed(() => cheDoXem.value === 'sk' && !!phien.game.value);
+const gSk = computed(() => (laSk.value ? phien.game.value : null));
 function thoat(): void { sfx.select(); emit('thoat'); }
 useBackCloser(30, () => true, thoat);
 
@@ -47,7 +61,7 @@ const v = computed(() => banXem.value);
  * CHỜ GÓI ĐẦU (02.12.2026, chủ dự án: "loading khi vào phòng xem rất xấu… hay cứ hiện sẵn bàn úp rồi loading"): dựng sẵn bàn
  * ÚP đúng số thẻ của ván (từ dòng sảnh) + nhãn nhỏ "Đang kết nối…" trên bàn — không lớp phủ đen, không chữ đầu màn kiểu cũ.
  */
-const cho = computed(() => !goiXem.value);
+const cho = computed(() => !goiXem.value && !laSk.value);
 const laTim = computed(() => props.hd?.l === 'tim' || props.hd?.l === 'timcd');
 const coBanCho = computed(() => {
   const the = Number(props.hd?.the) || 0;
@@ -58,7 +72,8 @@ const coBanCho = computed(() => {
 });
 const theCho = computed<Card[]>(() => Array.from({ length: coBanCho.value?.the ?? 0 }, (_, i) => ({ index: i, pairId: -1, symbol: '' })));
 const rong = new Set<number>();
-const { wrap, fitStyle, xoay } = useBoardFit(() => (v.value ? { cols: v.value.cols, rows: v.value.rows } : coBanCho.value ? { cols: coBanCho.value.cols, rows: coBanCho.value.rows } : null));
+const { wrap, fitStyle, xoay } = useBoardFit(() => (gSk.value ? { cols: gSk.value.config.cols, rows: gSk.value.config.rows }
+  : v.value ? { cols: v.value.cols, rows: v.value.rows } : coBanCho.value ? { cols: coBanCho.value.cols, rows: coBanCho.value.rows } : null));
 const cards = computed<Card[]>(() => (v.value?.cards ?? []).map((c) => ({
   index: c.index, pairId: -1, symbol: c.symbol ?? '',
   ...(c.power ? { power: c.power as Card['power'] } : {}), ...(c.blank ? { blank: true } : {})
@@ -71,7 +86,18 @@ const loai = computed(() => tenLoaiVan(dangXem.value?.hd ?? null));
 /* GƯƠNG GHÉP CẶP (GameScreen `goiCap`, app ≥ 1.11.65): đúng prop HudBar / PlayerStrip / BoardGrid / GhepFx của người chơi →
    màn xem dùng lại chính các component đó (chủ dự án: "giao diện người xem gần giống người đang chơi thật"). Gói cũ không có
    gương thì vẽ dạng gọn như trước. */
-const guong = computed(() => (loaiXem.value === 'cap' ? ((goiXem.value as { g?: GuongCap } | null)?.g ?? null) : null));
+const guong = computed<GuongCap | null>(() => (gSk.value ? taoGuong(phien, gSk.value, vanXem.value?.ui?.lv)
+  : loaiXem.value === 'cap' ? ((goiXem.value as { g?: GuongCap } | null)?.g ?? null) : null));
+/* Dải báo trên bàn: mình mất mạng > người chơi mất kết nối > người chơi tạm dừng */
+const baoTrenBan = computed(() => {
+  const ten = dangXem.value?.ten ?? '';
+  if (toiMatNoi.value) return t('xv.toiMat');
+  // Vào nền ngay sau khi tạm dừng (nước cuối máy chủ có là tạm dừng): báo tạm dừng, không báo mất kết nối
+  if (nguoiMat.value && nguoiMatDung.value) return t('xv.tamDung', { ten });
+  if (nguoiMat.value) return t('xv.nguoiMat', { ten });
+  if (laSk.value && phien.paused.value && !phien.summary.value) return t('xv.tamDung', { ten });
+  return null;
+});
 const nguoiStrip = computed(() => (guong.value?.pl ?? null) as Player[] | null);
 const scoreBump = ref(0);
 const goc = ref<HTMLElement | null>(null);
@@ -166,6 +192,7 @@ onUnmounted(() => { clearTimeout(henVe.value); clearInterval(henMoi); });
  * Mưa Thẻ: điểm tăng → ăn. Gói đầu tiên chỉ ghi nhận, không kêu.
  */
 let truoc: { up: Set<number>; cap: number; sai: string; trao: number; mang: number; xong: boolean; diem: number } | null = null;
+// Đường sự kiện: tiếng do chính useGameSession phát (cùng `handle` với người chơi) — ở đây chỉ cho ảnh chụp
 watch(goiXem, () => {
   const g = guong.value, vv = v.value, m = mua.value;
   const up = new Set((vv?.cards ?? []).filter((c) => c.state === 'up').map((c) => c.index));
@@ -265,6 +292,13 @@ function moi(): void {
         </div>
       </div>
       <BoardGrid
+        v-else-if="gSk"
+        :cards="phien.cards.value" :cols="gSk.config.cols" :xoay="xoay"
+        :face-up="phien.faceUp.value" :matched="phien.matchedSet.value" :wrong-pair="phien.wrongPair.value"
+        :swap="phien.swapPair.value" :vua-mo="phien.vuaMo.value"
+        :revealing-all="phien.revealingAll.value" :locked="true" :back="phien.backStyle.value"
+      />
+      <BoardGrid
         v-else-if="v"
         :cards="cards" :cols="v.cols" :xoay="xoay"
         :face-up="faceUp" :matched="matched" :wrong-pair="guong?.wrong ?? []"
@@ -274,6 +308,8 @@ function moi(): void {
       <!-- Điểm bay khi ăn cặp — cùng GhepFx với người chơi -->
       <GhepFx v-if="guong" :gain="guong.gain" :dich="diemDich" @cap-ben="scoreBump++" />
       <ChuoiFx v-if="guong" :gain="guong.gain" />
+      <!-- Mất kết nối (mình / người chơi) hay người chơi tạm dừng — KHÔNG đẩy ra, chờ trên bàn -->
+      <p v-if="baoTrenBan && !vanHet && !(kq && !anKq)" class="xv-noi" role="status"><span class="xv-lat" aria-hidden="true"><i class="la-nho-lung" /><i class="la-nho-lung" /><i class="la-nho-lung" /></span>{{ baoTrenBan }}</p>
       <!-- Đã bấm "Xem ván tiếp": chờ trên bàn -->
       <p v-if="kq && anKq && !vanHet && dangXem" class="xv-noi" role="status"><span class="xv-lat" aria-hidden="true"><i class="la-nho-lung" /><i class="la-nho-lung" /><i class="la-nho-lung" /></span>{{ t('xv.choTiep', { ten: dangXem.ten }) }}</p>
       <!-- Người chơi vào ván mới -->
