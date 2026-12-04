@@ -12,10 +12,12 @@ import { anhEmoji } from '@/lib/emoji';
 /** (03.12.2026, góp ý độc lập: thanh trái từng lặp 5/7 nút giữa) — nay chỉ giữ ĐÍCH ĐẾN; kiểu chơi chỉ ở cột giữa như điện thoại. */
 export type MucTrai = 'nha' | 'danhHieu' | 'xepHang' | 'triNho' | 'caiDat' | 'luat' | 'baoLoi';
 
-const props = defineProps<{ muc: MucTrai | null }>();
+const props = defineProps<{ muc: MucTrai | null; daCo?: ReadonlySet<string>; tk?: ThongKe }>();
 const emit = defineEmits<{ di: [MucTrai] }>();
 const ANH_DH = anhEmoji('🏆', true, 128) ?? '';
 import TriNhoMini from './TriNhoMini.vue';
+import DanhHieuMini from './DanhHieuMini.vue';
+import type { ThongKe } from '@/lib/achievements';
 </script>
 
 <template>
@@ -23,7 +25,9 @@ import TriNhoMini from './TriNhoMini.vue';
     <button class="tt-muc thach" :class="{ 'th-vang': props.muc === 'nha' }" type="button" :title="t('tb.trangChu')" :aria-current="props.muc === 'nha' ? 'page' : undefined" @click="emit('di', 'nha')">
       <span class="tt-vong v-troi" aria-hidden="true"><House :size="18" :stroke-width="2.6" /></span><span class="tt-ten">{{ t('tb.trangChu') }}</span>
     </button>
-    <button class="tt-muc thach" :class="{ 'th-vang': props.muc === 'danhHieu' }" type="button" :title="t('dhd.danhHieu')" @click="emit('di', 'danhHieu')">
+    <!-- Danh hiệu: cửa sổ rộng là KHAY (số đạt + 3 sắp đạt — 04.12.2026 lấp chỗ trống), thanh gọn vẫn là nút icon -->
+    <DanhHieuMini v-if="props.daCo && props.tk" class="tt-dh" :da-co="props.daCo" :tk="props.tk" :chon="props.muc === 'danhHieu'" @mo="emit('di', 'danhHieu')" />
+    <button class="tt-muc tt-chi-gon thach" :class="{ 'th-vang': props.muc === 'danhHieu' }" type="button" :title="t('dhd.danhHieu')" @click="emit('di', 'danhHieu')">
       <img class="tt-anh" :src="ANH_DH" alt="" aria-hidden="true"><span class="tt-ten">{{ t('dhd.danhHieu') }}</span>
     </button>
     <!-- Xếp hạng + Chỉ số: CHỈ ở thanh gọn (04.12.2026 bỏ trùng — cửa sổ rộng đã có bảng xếp hạng ở sidebar phải và khay Chỉ
@@ -36,7 +40,6 @@ import TriNhoMini from './TriNhoMini.vue';
     </button>
 
     <!-- Khoảng trống giữa: Chỉ số trí nhớ của chính người chơi (chủ dự án 04.12.2026) — ẩn ở thanh gọn (chỉ icon) -->
-    <span class="tt-gian" aria-hidden="true" />
     <TriNhoMini class="tt-tn" @mo="emit('di', 'triNho')" />
     <span class="tt-gian" aria-hidden="true" />
 

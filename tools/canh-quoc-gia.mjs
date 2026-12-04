@@ -45,8 +45,12 @@ const lap = (k, s) => {
   return r;
 };
 /** Vật động theo lớp: `nen` → toạ độ x (và tu/den, điểm đường) giãn W/300; `giua` → dời giữa; `phai` → dời sát mép phải. */
-const vatTheoKho = (v, k) => {
-  if (k.W === 300) return v;
+const vatTheoKho = (v0, k) => {
+  const { may, ...goc } = v0;
+  if (k.W === 300) return goc;
+  /* `may`: ghi đè RIÊNG khổ ngang (04.12.2026, chủ dự án: "cho nội dung chính của theme ra giữa màn") — vd khinh khí cầu bay ngang
+     cả khung thì trên máy tính thành dập dềnh tại chỗ giữa cột giữa. Khổ 300 bỏ trường này → dữ liệu điện thoại y cũ. */
+  const v = { ...goc, ...may };
   const lop = v.lop ?? 'giua';
   const fx = lop === 'nen' ? (x) => x * k.W / 300 : lop === 'phai' ? (x) => x + k.W - 300 : lop === 'trai' ? (x) => x : (x) => x + lech(k);
   const doi = { ...v, x: lop === 'nen' ? v.x * k.W / 300 : fx(v.x) };
@@ -155,8 +159,10 @@ export const CANH = {
   tr: {
     ngay: { troi: ['#ffb07a', '#ffd6a8', '#fff1dc'], dat: ['#e7b98a', '#d39a68', '#b87c4c'], kk: ['#e9473f', '#f2b33a', '#3a8fe0', '#4ab45a'], mt: '#fff3b0', day: '#b87c4c', bg: '#ffc596', lung: ['#e9473f', '#9a1f1a'] },
     dem: { troi: ['#120d34', '#2c1f5c', '#5a3a6e'], dat: ['#5a4258', '#46324a', '#36263c'], kk: ['#b83a3a', '#c99a32', '#2e6fb8', '#3a8c48'], mt: '#f3efd6', day: '#36263c', bg: '#22184a', lung: ['#a8302a', '#5a1210'] },
-    dong: (p, dem) => [[200, 90, 16, 0], [120, 150, 22, 1], [250, 190, 12, 2], [60, 230, 14, 3], [170, 250, 10, 0]].map(([x, y, r, c], i) => ({
+    // Máy tính: 3 quả to dập dềnh TẠI CHỖ trong cột giữa (`may`: [x, y] khổ 300 của cột giữa), 2 quả nhỏ vẫn trôi ngang cả khung làm nền
+    dong: (p, dem) => [[200, 90, 16, 0, [200, 128]], [120, 150, 22, 1, [104, 178]], [250, 190, 12, 2], [60, 230, 14, 3, [250, 236]], [170, 250, 10, 0]].map(([x, y, r, c, mx], i) => ({
       id: `kk${i}`, lop: 'nen', x: 0, tinhX: x, y, kieu: 'troi', tu: -40, den: 340, giay: 120 + r * 3 + i * 9, nhap: 2 + r * 0.15,
+      ...(mx ? { may: { lop: 'giua', kieu: 'nhap', x: mx[0], y: mx[1], tinhX: undefined, bien: 3 + r * .12, ngang: 6 + r * .3, giay: 6 + i * 1.3 } } : {}),
       svg: `<path d="M${-r} 0 A${r} ${r * 1.1} 0 1 1 ${r} 0 Q${r * .6} ${r * .9} ${r * .3} ${r * 1.3} H${-r * .3} Q${-r * .6} ${r * .9} ${-r} 0Z" fill="${p.kk[c]}"/><path d="M0 ${-r * 1.1} V${r * 1.3}" stroke="#fff" stroke-opacity=".35" stroke-width="${r * .25}"/><rect x="${-r * .28}" y="${r * 1.45}" width="${r * .56}" height="${r * .45}" rx="2" fill="#6b4226"/>${dem ? `<circle cx="0" cy="${r * 1.35}" r="${r * .22}" fill="#ffcf6a"/>` : ''}` })),
     ngang: true,
     ve: (p, dem, boDong = false, k = K300) => `${troi(p, k)}${dem ? lap(k, sao(40, 31)) : ''}
@@ -215,7 +221,7 @@ export const CANH = {
       return [
         ...Array.from({ length: 8 }, (_, i) => {
           const t = (i + .5) / 8, x = -4 + 180 * t, y = 150 + 92 * t * (1 - t) * 1.1 - 10 * t;
-          return { id: `co${i}`, lop: 'trai', x, y, kieu: 'lac', bien: 7, giay: 2.6 + (i % 3) * .5,
+          return { id: `co${i}`, lop: 'trai', may: { lop: 'giua' }, x, y, kieu: 'lac', bien: 7, giay: 2.6 + (i % 3) * .5,
             svg: `<path d="M-9 0 H9 V16 L6 20 L3 16 L0 20 L-3 16 L-6 20 L-9 16Z" fill="${co[i % co.length]}" opacity="${dem ? .7 : .95}"/>` };
         }),
         // BÓNG BAY (ngày) / ĐÈN TRỜI globo de cantoya (đêm) rời phố bay lên rồi ra khỏi mép trên (04.12.2026) — mờ vào lúc rời mái nhà
@@ -244,7 +250,7 @@ export const CANH = {
       return `${troi(p, k)}${dem ? lap(k, sao(40, 53)) : ''}
       ${nen(k, `<path d="M0 322 C70 268 220 258 300 302 V600 H0Z" fill="${p.doi}"/>`)}
       ${nha}
-      ${trai(k, `<path d="M-4 150 Q80 196 176 160" stroke="${dem ? '#8a86b8' : '#6b5a4a'}" stroke-width="1.4" fill="none"/>`)}
+      ${giua(k, `<path d="M-4 150 Q80 196 176 160" stroke="${dem ? '#8a86b8' : '#6b5a4a'}" stroke-width="1.4" fill="none"/>`)}
       ${boDong ? '' : datVat(CANH.mx.dong(p, dem))}
       ${nen(k, `<path d="M0 482 C100 466 200 486 300 470 V600 H0Z" fill="${p.dat}"/>`)}`;
     },
@@ -278,12 +284,12 @@ export const CANH = {
       const thuyen = (x, y, s, k) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-34 -3 Q-18 9 0 9 Q18 9 34 -3 Q22 13 0 13 Q-22 13 -34 -3Z" fill="${p.ghe}"/><path d="M-34 -3 Q0 5 34 -3" stroke="${dem ? '#6a4630' : '#a8683e'}" stroke-width="2" fill="none"/>${[-22, -15, -8, 12, 19, 26].map((dx, i) => `<circle cx="${dx}" cy="${-1 - (i % 2) * 3}" r="3.6" fill="${qua[(i + k) % qua.length]}" opacity="${dem ? .75 : 1}"/>`).join('')}<rect x="-2" y="-17" width="8" height="15" rx="3" fill="${['#3a7bd5', '#e05a8a', '#2fa57a'][k % 3]}"/><circle cx="2" cy="-20" r="3.4" fill="#c98a5e"/><path d="M-9 -21 H13 L6 -27 H-2Z" fill="${dem ? '#9a8458' : '#e8c27a'}"/><path d="M8 -12 L18 6" stroke="${p.go}" stroke-width="1.8"/></g>`;
       // Khổ rộng: cụm dừa + nhà lớn bám TRÁI, hai nhà nhỏ + dừa thấp bám PHẢI; bờ và nước giãn; sóng lặp
       return `${troi(p, k)}${dem ? lap(k, sao(36, 61)) + may(70, 112, 18, true) : may(60, 104, 20) + may(150, 66, 12)}
-      ${k.W === 300 ? `${dua(96, 330, 120, 10)}${dua(126, 330, 92, -8)}${dua(236, 330, 70, 6)}` : `${dua(96, 330, 120, 10)}${dua(126, 330, 92, -8)}${phai(k, dua(236, 330, 70, 6))}`}
+      ${k.W === 300 ? `${dua(96, 330, 120, 10)}${dua(126, 330, 92, -8)}${dua(236, 330, 70, 6)}` : `${giua(k, dua(96, 330, 120, 10) + dua(126, 330, 92, -8) + dua(236, 330, 70, 6))}${phai(k, dua(236, 330, 70, 6))}`}
       ${nen(k, `<path d="M0 312 C40 300 90 306 150 318 C200 326 250 316 300 320 V346 H0Z" fill="${p.bo}"/>`)}
-      ${k.W === 300 ? `${nha(44, 300, 1)}${nha(196, 314, .62)}${nha(262, 318, .55, .9)}` : `${nha(44, 300, 1)}${phai(k, nha(196, 314, .62) + nha(262, 318, .55, .9))}`}
+      ${k.W === 300 ? `${nha(44, 300, 1)}${nha(196, 314, .62)}${nha(262, 318, .55, .9)}` : `${giua(k, nha(44, 300, 1) + nha(196, 314, .62) + nha(262, 318, .55, .9))}${phai(k, nha(262, 318, .55, .9))}`}
       ${nen(k, '<rect y="338" width="300" height="262" fill="url(#n)"/>')}
       ${lap(k, `<g stroke="#fff" stroke-opacity="${dem ? .16 : .3}" stroke-width="2" stroke-linecap="round"><line x1="20" y1="372" x2="70" y2="372"/><line x1="180" y1="392" x2="250" y2="392"/><line x1="40" y1="432" x2="110" y2="432"/><line x1="200" y1="470" x2="270" y2="470"/></g>`)}
-      ${dem ? `<path d="M0 262 Q60 284 120 272" stroke="#8a86b8" stroke-width="1.2" fill="none"/><g fill="#ffcf6a">${Array.from({ length: 7 }, (_, i) => { const t = (i + .5) / 7; return `<circle cx="${120 * t}" cy="${262 + 40 * t * (1 - t) + 10 * t}" r="2.4"/>`; }).join('')}</g><g stroke="#ffcf6a" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"><line x1="30" y1="350" x2="58" y2="350"/><line x1="36" y1="358" x2="52" y2="358"/></g>` : ''}
+      ${dem ? giua(k, `<path d="M0 262 Q60 284 120 272" stroke="#8a86b8" stroke-width="1.2" fill="none"/><g fill="#ffcf6a">${Array.from({ length: 7 }, (_, i) => { const t = (i + .5) / 7; return `<circle cx="${120 * t}" cy="${262 + 40 * t * (1 - t) + 10 * t}" r="2.4"/>`; }).join('')}</g><g stroke="#ffcf6a" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"><line x1="30" y1="350" x2="58" y2="350"/><line x1="36" y1="358" x2="52" y2="358"/></g>`) : ''}
       ${boDong ? '' : datVat(CANH.th.dong(p, dem))}`;
     },
     lung: {
@@ -310,7 +316,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const coDong = !!c.dong;
     css += `:root { --anh-${id}: ${uri(svg(c.ve(c.ngay, false, coDong), c.ngay.day))}; }\n`;
     if (coDong) css += `:root { --anh-xem-${id}: ${uri(svg(c.ve(c.ngay, false, false), c.ngay.day))}; }\n`;
-    if (coDong) dongRa[id] = { ngay: c.dong(c.ngay, false), dem: c.dong(c.dem, true) };
+    if (coDong) dongRa[id] = { ngay: c.dong(c.ngay, false).map((v) => vatTheoKho(v, K300)), dem: c.dong(c.dem, true).map((v) => vatTheoKho(v, K300)) };
     /* KHỔ NGANG cho máy tính (cảnh khai `ngang: true` + đánh dấu lớp): ảnh `--anh-canh-ngang` + vật động đã dời theo lớp.
        Luật trong khung máy tính (`data-may`) THẮNG luật kéo-lên chung ở may-tinh.css nhờ lặp [data-canh] (độ đặc cao hơn). */
     if (c.ngang) {

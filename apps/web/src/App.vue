@@ -1819,7 +1819,7 @@ const hasNext = computed(() => {
   <!-- ĐỔI MÀN TỨC THÌ, KHÔNG HIỆU ỨNG (chủ dự án 16.10.2026: thoát ván mà còn thấy
        trang trượt/mờ là "không được nhanh"). Bản cũ mờ + trượt 10px ~0,3 giây, hai màn
        chồng nhau một nhịp — đừng dựng lại. -->
-  <ThanhTrai v-if="coThanhTrai" :muc="mucTrai" @di="diTrai" />
+  <ThanhTrai v-if="coThanhTrai" :muc="mucTrai" :da-co="daCoSet" :tk="thongKe" @di="diTrai" />
   <SidebarPhai
     v-if="coSidebarPhai" :phong="screen !== 'online'"
     @vao="(ma: string) => { sfx.select(); if (dangDoVan()) goHome(); else vaoPhongThiDau(ma); }"

@@ -79,6 +79,12 @@ THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ 
   `TriNhoMini`) — hai nút đó mang `.tt-chi-gon`, chỉ hiện khi `data-may-gon` (lúc đó sidebar phải + khay bị ẩn). Khay Phòng đang
   chờ không ghi "N online" (ô Chơi online đã có). `XepHangMini` tải xong gọi `ghiHang` — không thì viên 🏆 (chỉ hỏi lúc mở app /
   khi điểm mình tăng) lệch với bảng khi bị người khác vượt (đã thấy 45 vs 51).
+- Thanh trái rộng: Trang chủ → KHAY Danh hiệu (`DanhHieuMini.vue`: số đạt + 3 sắp đạt, cùng cách chọn với DanhHieuDialog) → khay
+  Chỉ số → khoảng trống → Cài đặt/Luật/Báo lỗi (1.11.106). Thanh gọn: khay ẩn (`.tt-dh`), nút icon `.tt-chi-gon` hiện lại.
+- VẬT CHÍNH CỦA NỀN Ở CỘT GIỮA (1.11.106, chủ dự án: "cho nội dung chính của theme ra giữa màn"): anh đào = 2 cành rủ từ hai mép
+  trên cột giữa (`--ad-canh-vt` dời cành sẵn có, cành phải lật chỉ ở may-tinh.css; cửa sổ hẹp hạ `--ad-top` khỏi đè logo); TR khinh
+  khí cầu to dập dềnh tại chỗ, MX dây cờ, TH nhà sàn + dừa + dây đèn đêm → lớp `giua`. Vật động ghi đè khổ ngang bằng trường
+  `may` trong `dong` (vatTheoKho gộp vào; khổ 300 bỏ đi → dữ liệu điện thoại y cũ — sinh lại phải so như vậy).
 - BẤM NỀN CHỈ ĐÓNG HỘP ĐỂ XEM (`lib/giao-dien-may.ts` `KHONG_DONG_NGOAI`): hỏi xác nhận (`alertdialog`), bảng kết quả, Tài khoản
   không đóng; Báo lỗi / Hồ sơ tự lo `dongNgoai` — chỉ đóng khi chưa gõ/đổi gì. Phòng online đang chờ là màn, không bị đóng.
 - Máy tính riêng: dải báo (DaiBao) nằm dưới thanh trên trong cột giữa; bấm NỀN (main / #app) ở trang con = về trang chủ
