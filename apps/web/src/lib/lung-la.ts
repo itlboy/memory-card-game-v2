@@ -13,14 +13,15 @@ import { moChucNang } from './phan-tich';
 export const LUNG: Record<Exclude<Canh, 'goc'>, readonly string[]> = {
   'thien-ha': ['ht-troi', 'ht-thuy', 'ht-kim', 'ht-dat', 'ht-hoa', 'ht-moc', 'ht-tho', 'ht-thien', 'ht-hai'],
   'anh-dao': ['ad-hoa', 'ad-canh', 'ad-trang', 'ad-nui', 'ad-den'],
-  // Hình nền theo quốc gia (debug, tools/canh-quoc-gia.mjs) — 2 mặt lưng mỗi nước, mỗi mặt một màu lưng riêng
-  'qg-us': ['us-sao', 'us-thap'],
-  'qg-vn': ['vn-non', 'vn-thuyen'],
-  'qg-br': ['br-cap', 'br-vet'],
-  'qg-tr': ['tr-kk', 'tr-den'],
-  'qg-cn': ['cn-thanh', 'cn-den'],
-  'qg-mx': ['mx-co', 'mx-xr'],
-  'qg-th': ['th-voi', 'th-thuyen']
+  // Hình nền theo quốc gia (tools/canh-quoc-gia.mjs) — 3 mặt lưng ĐỊA DANH mỗi nước (05.12.2026, mockup duyệt
+  // https://claude.ai/artifact/Lg2Q6dGV95qDpfyFAwhSiY; chủ dự án cho dùng cả địa danh tôn giáo), mỗi mặt một màu lưng riêng
+  'qg-us': ['us-tudo', 'us-cong', 'us-empire'],
+  'qg-vn': ['vn-halong', 'vn-motcot', 'vn-thaprua'],
+  'qg-br': ['br-sugar', 'br-cristo', 'br-brasilia'],
+  'qg-tr': ['tr-kk', 'tr-galata', 'tr-xanh'],
+  'qg-cn': ['cn-thanh', 'cn-thiendan', 'cn-minhchau'],
+  'qg-mx': ['mx-chichen', 'mx-thienthan', 'mx-bellas'],
+  'qg-th': ['th-chonoi', 'th-arun', 'th-tuktuk']
 };
 
 const boCua = (c: Canh): readonly string[] => (c === 'goc' ? [] : LUNG[c]);
