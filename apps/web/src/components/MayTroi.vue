@@ -2,7 +2,7 @@
 /*
  * MÂY TRÔI (03.12.2026, mockup duyệt https://claude.ai/artifact/RS2dqbF4wcSUNfLw7LVwjq). Mây tách khỏi hình nền thành lớp riêng:
  *  · 2–4 đám, mỗi đám một HẠT GIỐNG (lib/may-troi.ts ghép theo luật) → không bao giờ lặp dáng; mở app đã có 2–3 đám giữa trời;
- *  · trôi TRÁI → PHẢI, mỗi đám 50–110 giây qua màn; đám "xa" nhỏ hơn, chậm hơn, nhạt hơn (đục 65–95%, ngày và đêm như nhau);
+ *  · trôi TRÁI → PHẢI; THỊ SAI rõ (04.12.2026): đám gần to ~35s qua màn, đám xa nhỏ ~150s, nhạt hơn (đục 65–95%, ngày và đêm như nhau);
  *  · độ cao ngẫu nhiên trong dải trời 8,5–19% (dưới thanh trên, không lấn xuống danh thắng); đám mới sau 8–25 giây;
  *  · TRONG VÁN (`dung`) mây đứng yên — không kéo mắt khỏi bàn; máy bật giảm chuyển động: đứng yên; tab ẩn: dừng;
  *  · chỉ chủ đề có trời: Mặc định + cảnh quốc gia (trừ Thổ Nhĩ Kỳ — khinh khí cầu); Thiên hà / Hoa anh đào không có mây.
@@ -31,9 +31,11 @@ function tha(tienDo: number): void {
   const W = el0.clientWidth, H = el0.clientHeight;
   if (!W || !H) return;
   const xa = Math.random();
-  const rong = Math.min(W, 520) * (0.5 - xa * 0.24) * NGAU(0.85, 1.15);
+  const rong = Math.min(W, 520) * (0.52 - xa * 0.3) * NGAU(0.85, 1.15);
   const y = H * NGAU(0.085, 0.19);
-  const giay = NGAU(50, 75) + xa * 35;
+  // THỊ SAI (04.12.2026, chủ dự án: "tốc độ mây có vẻ bằng nhau"): đám gần to + nhanh (~35s qua màn), đám xa nhỏ + rất chậm
+  // (~150s); khổ rộng thì quãng đường dài hơn nên giây tính theo bề ngang để tốc độ thấy được vẫn giữ tỉ lệ
+  const giay = (32 + Math.pow(xa, 1.3) * 120) * NGAU(0.9, 1.12) * Math.max(1, W / 600) ** 0.5;
   const { svg } = svgMay(Math.floor(Math.random() * 1e9), dem.value);
   const img = document.createElement('img');
   img.src = anhMay(svg); img.alt = ''; img.draggable = false; img.className = 'mt';
