@@ -653,7 +653,7 @@ export function iconCua(a: Achievement): IconHuyHieu {
   if (so) return { chu: so[2]!, so: true, goc: so[1] === 'perfect' ? '💎' : undefined };
   if (ICON_ID[a.id]) return { chu: ICON_ID[a.id]!, goc: a.id === 'divine-56' ? '56' : a.id === 'divine-88' ? '88' : undefined };
   if (a.id.startsWith('theme-')) return { chu: ICON_THEME[a.id.slice(6)] ?? '🎨' };
-  if (a.id.startsWith('combo')) return { chu: '🔥' };
+  if (a.id.startsWith('combo')) return { chu: '🃏' };   // lá bài thay lửa — chuỗi ghép báo bằng lá bài (04.12.2026)
   if (a.id.startsWith('wins-')) return { chu: '🏆' };
   if (a.id.startsWith('score-')) return { chu: '⭐' };
   if (a.id.startsWith('campaign-')) return { chu: '🗺️' };

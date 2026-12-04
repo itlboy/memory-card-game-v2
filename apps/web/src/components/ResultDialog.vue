@@ -15,7 +15,7 @@ import { clock, num } from '@/lib/format';
 import DongXu from './DongXu.vue';
 import Sao3D from './Sao3D.vue';
 import type { LoaiKetCuc } from '@/lib/ketcuc-fx';
-import { ChartColumn, ChevronDown, Eye, Flame, Hand, LogOut, Pointer, Settings2, Share, Timer, Zap } from 'lucide-vue-next';
+import { ChartColumn, ChevronDown, Eye, Hand, LogOut, Pointer, Settings2, Share, Timer, Zap } from 'lucide-vue-next';
 import { chiSoHomNay, hienTriNho, vuaDoi } from '@/lib/tri-nho';
 import { MOC_BAC_TRI_NHO } from '@mm/engine';
 import HuyHieuBac from './HuyHieuBac.vue';
@@ -579,7 +579,8 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
           <div v-if="summary.timeBonus"><Zap :size="18" :stroke-width="2.4" aria-hidden="true" /><dt>{{ t('kq.thuongGio') }}</dt><i aria-hidden="true" /><dd>+{{ summary.timeBonus }}</dd></div>
           <div><Pointer :size="18" :stroke-width="2.4" aria-hidden="true" /><dt>{{ timThe ? t('tt.dungNhan') : t('kq.soLuot') }}</dt><i aria-hidden="true" /><dd>{{ timThe ? `${summary.moves}/${timThe}` : summary.moves }}</dd></div>
           <div><Timer :size="18" :stroke-width="2.4" aria-hidden="true" /><dt>{{ t('kq.thoiGian') }}</dt><i aria-hidden="true" /><dd>{{ clock(summary.seconds) }}</dd></div>
-          <div><Flame :size="18" :stroke-width="2.4" aria-hidden="true" /><dt>{{ t('kq.chuoiDai') }}</dt><i aria-hidden="true" /><dd>{{ summary.bestStreak }}</dd></div>
+          <!-- Chuỗi dài nhất: hai lá xoè (nét như icon Lucide) thay ngọn lửa — đồng bộ huy hiệu chuỗi lá bài (04.12.2026: "bỏ cái lửa đi") -->
+          <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="5.5" width="10" height="14" rx="2" transform="rotate(-12 8.2 12.5)" /><rect x="10.5" y="4.5" width="10" height="14" rx="2" transform="rotate(10 15.5 11.5)" /></svg><dt>{{ t('kq.chuoiDai') }}</dt><i aria-hidden="true" /><dd>{{ summary.bestStreak }}</dd></div>
         </template>
       </dl>
 
