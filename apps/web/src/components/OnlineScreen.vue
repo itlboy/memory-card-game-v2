@@ -1364,7 +1364,7 @@ function openCfgWizard(): void {
                   <span class="av" :class="{ 'vong-mau': !!vn.mau }" :style="vn.mau ? { '--m': vn.mau } : undefined"><MatNguoi :mat="vn.mat" /></span>
                   <span class="body">
                     <span class="rname">{{ vn.ten }}</span>
-                    <span class="meta">{{ tenLoaiVan(vn.hd) }}<template v-if="vn.n"> · <Eye :size="12" class="mat-xem" aria-hidden="true" />{{ vn.n }}</template></span>
+                    <span class="meta">{{ tenLoaiVan(vn.hd) }}<i v-if="vn.n" class="so-xem"><Eye :size="12" class="mat-xem" aria-hidden="true" />{{ vn.n }}</i></span>
                   </span>
                   <span class="nut-xem">{{ t('on.xem') }}</span>
                 </button>
@@ -2048,7 +2048,9 @@ function openCfgWizard(): void {
 .head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
 .head h2 { flex: 1; margin: 0; font-size: 19px; }
 .nut-cd { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 12px; }
-.mat-xem { vertical-align: -1px; margin-inline-end: 2px; }
+/* Mắt + số người xem: một cụm inline-flex căn giữa (trong `.meta` flex, chữ · icon · số từng tách thành ba ô cách 10px) */
+.so-xem { line-height: 1; }
+.mat-xem { flex: none; }
 .back { font-size: 22px; line-height: 1; padding: 4px 12px; }
 .code {
   display: inline-flex; align-items: center; gap: 6px;
@@ -2457,6 +2459,10 @@ input:focus { outline: none; border-color: var(--accent); }
 :global([data-theme='dark'] .the-xem small) { color: #a9c3f0; }
 :global([data-theme='dark'] .the-xem .the-tick) { background: linear-gradient(#34508c, #263d70); box-shadow: 0 3px 0 #162446; }
 .huy-san { display: block; margin: 12px auto 0; min-height: 40px; padding: 0 18px; font: 700 15px var(--font-display); border-radius: 14px; }
+/* "Chỉ xem" có icon bóng ngó: PHẢI là flex căn giữa — `.chi-xem` ở trên bị `.huy-san { display: block }` (viết sau) đè, icon 17px
+   nằm theo dòng chữ nên chữ tụt xuống (chủ dự án báo 04.12.2026). Độ đặc cao hơn để thắng bất kể thứ tự. */
+.huy-san.chi-xem { display: flex; align-items: center; justify-content: center; gap: 6px; width: fit-content; line-height: 1; }
+.hang-nho .huy-san.chi-xem { margin: 12px 0 0; }
 @media (prefers-reduced-motion: reduce) { .nut-san.nhay { animation: none; outline: 5px solid rgba(245, 168, 35, .45); } }
 .hint { color: var(--muted); font-size: var(--text-sm); margin: 14px 0 0; }
 /* Thanh chat lobby: dán xuống đáy panel (margin-top: auto) để nó không chen vào
