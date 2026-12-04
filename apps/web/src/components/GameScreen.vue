@@ -64,8 +64,10 @@ onUnmounted(() => s.chat.datLai());
 /* Rời app (chuyển tab, khoá máy, nghe điện thoại) thì TỰ tạm dừng: quay lại
    không thấy đã thua vì hết giờ lúc mình không nhìn. */
 const anTrang = (): void => { if (document.hidden) s.pause(); };
-onMounted(() => document.addEventListener('visibilitychange', anTrang));
-onUnmounted(() => document.removeEventListener('visibilitychange', anTrang));
+// pagehide: đóng tab / iOS bỏ trang có khi không kèm visibilitychange — cũng dừng (nước "tạm dừng" tới người xem trước khi sảnh đóng)
+const boTrang = (): void => s.pause();
+onMounted(() => { document.addEventListener('visibilitychange', anTrang); window.addEventListener('pagehide', boTrang); });
+onUnmounted(() => { document.removeEventListener('visibilitychange', anTrang); window.removeEventListener('pagehide', boTrang); });
 /* Chữ và icon TÁCH RIÊNG: icon là <OptionIcon> (cùng bộ với Luật chơi và màn
  * tuỳ chọn), không phải emoji nhét trong chuỗi. */
 const POWER_ICON: Record<string, IconName> = { bomb: 'bomb', swap: 'swap', x2: 'x2', eye: 'eye', freeze: 'freeze' };

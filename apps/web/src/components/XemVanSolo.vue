@@ -28,7 +28,7 @@ import { clock, num } from '@/lib/format';
 import { moChucNang } from '@/lib/phan-tich';
 import {
   banXem, cheDoXem, daCoKetQua, dangXem, datPhienXem, dongHoXem, emojiXem, goiXem, ketQuaXem, khungXem, loaiXem, nguoiMat, taoGuong, thaEmoji,
-  thoiXemVan, toiMatNoi, vanHet, vanXem, xemVanCua, type GoiMua, type GoiTim, type GuongCap
+  nguoiMatDung, thoiXemVan, toiMatNoi, vanHet, vanXem, xemVanCua, type GoiMua, type GoiTim, type GuongCap
 } from '@/lib/xem-van';
 import { useGameSession } from '@/composables/useGameSession';
 import ResultDialog from './ResultDialog.vue';
@@ -91,6 +91,8 @@ const guong = computed<GuongCap | null>(() => (gSk.value ? taoGuong(phien, gSk.v
 const baoTrenBan = computed(() => {
   const ten = dangXem.value?.ten ?? '';
   if (toiMatNoi.value) return t('xv.toiMat');
+  // Vào nền ngay sau khi tạm dừng (nước cuối máy chủ có là tạm dừng): báo tạm dừng, không báo mất kết nối
+  if (nguoiMat.value && nguoiMatDung.value) return t('xv.tamDung', { ten });
   if (nguoiMat.value) return t('xv.nguoiMat', { ten });
   if (laSk.value && phien.paused.value && !phien.summary.value) return t('xv.tamDung', { ten });
   return null;

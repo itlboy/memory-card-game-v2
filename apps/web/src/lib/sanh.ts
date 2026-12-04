@@ -7,7 +7,7 @@ import { ngonNgu } from './i18n';
 import { hoSo, tenToi } from './ho-so';
 import { maMayHienTai } from './thong-bao';
 import { coThiDau, datCuaGui, goiYThiDau, nhanTinThiDau, quenThiDau } from './thidau';
-import { datCuaGuiXv, matNoiXv, nhanTinXv, noiLaiXv } from './xem-van';
+import { datCuaGuiXv, matNoiXv, nhanTinXv, noiLaiXv, xaXv } from './xem-van';
 
 /**
  * SẢNH — MỜI NGƯỜI ĐANG ONLINE (21.11.2026, mockup duyệt https://claude.ai/artifact/GGvThzwyg8EtsVTE6p7YpU
@@ -234,7 +234,19 @@ function dong(): void {
   matNoiXv();
   try { s?.close(1000); } catch { /* đã đóng */ }
 }
-function canBang(): void { if (nenMo()) mo(); else dong(); }
+/*
+ * VÀO NỀN: ĐÓNG TRỄ MỘT CHÚT (04.12.2026, xem ván bằng sự kiện). Màn chơi tự TẠM DỪNG khi app ẩn (GameScreen), nhưng listener
+ * visibilitychange của sảnh đăng ký sớm hơn nên chạy TRƯỚC — đóng ngay thì nước "tạm dừng" chưa kịp đi, người xem thấy "mất kết
+ * nối" thay vì "tạm dừng". Chờ `TRE_DONG_MS` cho mọi listener + microtask chạy xong, đẩy hết nước còn treo (`xaXv`) rồi mới
+ * đóng; `close()` của trình duyệt gửi nốt dữ liệu đã xếp hàng trước khung đóng.
+ */
+export const TRE_DONG_MS = 150;
+let henDong: ReturnType<typeof setTimeout> | undefined;
+function canBang(): void {
+  clearTimeout(henDong); henDong = undefined;
+  if (nenMo()) { mo(); return; }
+  henDong = setTimeout(() => { henDong = undefined; if (!nenMo()) { xaXv(); dong(); } }, TRE_DONG_MS);
+}
 
 /*
  * DANH SÁCH PHÒNG QUA SẢNH (29.11.2026): màn Online đang hiện danh sách thì `xemPhong(true)` → server đẩy `{ t: 'phong' }`
@@ -255,6 +267,8 @@ export function batDauSanh(): void {
   if (daBatDau || typeof document === 'undefined') return;
   daBatDau = true;
   document.addEventListener('visibilitychange', canBang);
+  // pagehide (đóng tab / iOS Safari bỏ trang) có khi không kèm visibilitychange: đẩy nước còn treo ngay
+  window.addEventListener('pagehide', () => xaXv());
   // Đổi công tắc "nhận lời mời": nối lại để server nhận `nm` mới (khai trên URL lúc nối)
   watch(nhanLoiMoi, () => { dong(); canBang(); });
   watch(goiYThiDau, () => { canBang(); guiGy(); });

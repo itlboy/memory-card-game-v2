@@ -172,4 +172,55 @@ describe('người xem phát lại khớp người chơi', () => {
     expect(s.xv.toiMatNoi.value).toBe(false);
     expect(s.di.at(-1)).toEqual({ t: 'vsXem', sid: 'k1', sk: 1 });
   });
+
+  it('VÀO NỀN: nước "tạm dừng" đi NGAY khi sảnh sắp đóng (xaXv), không chờ microtask', async () => {
+    const s = await dung();
+    s.nguoi.start({ ...CFG, seed: 8, peekMs: 0 });
+    s.xv.phatVan(() => ({ k: 'cap' }), 250, { s: s.nguoi });
+    await choi(s, new Rng(4), 3);
+    const truoc = s.di.length;
+    s.nguoi.pause();
+    s.xv.xaXv();   // đồng bộ — đúng chỗ sanh.ts gọi trước dong()
+    const moi = s.di.slice(truoc).filter((m) => m.t === 'vsSk').flatMap((m) => m.sk as number[][]);
+    expect(moi.some((n) => n[1] === 3)).toBe(true);
+    // microtask hẹn trước đó không gửi trùng
+    await vi.advanceTimersByTimeAsync(0);
+    expect(s.di.slice(truoc).filter((m) => m.t === 'vsSk')).toHaveLength(1);
+  });
+
+  it('người chơi mất kết nối → ĐÓNG BĂNG đồng hồ người xem (không chạy rồi giật lùi); về lại thì chạy tiếp', async () => {
+    const s = await dung();
+    s.vaoXem();
+    s.nguoi.start({ ...CFG, mode: 'time', timeLimit: 120, seed: 12, peekMs: 0, lives: null });
+    s.xv.phatVan(() => ({ k: 'cap' }), 250, { s: s.nguoi });
+    const r = new Rng(5);
+    await choi(s, r, 4);
+    await vi.advanceTimersByTimeAsync(1000);
+    s.xv.nhanTinXv({ t: 'vsMat' });
+    await vi.advanceTimersByTimeAsync(50);   // một khung hình để `now` của phiên xem bám giờ đã đóng băng
+    const dung1 = s.xem.elapsed.value;
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(s.xem.elapsed.value).toBe(dung1);
+    expect(s.xv.nguoiMatDung.value).toBe(false);
+    s.xv.nhanTinXv({ t: 'vsVe' });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(s.xem.elapsed.value).toBeGreaterThan(dung1 + 5);
+    // vào nền sau khi tạm dừng: máy chủ báo kèm `dung` → màn xem báo tạm dừng
+    s.xv.nhanTinXv({ t: 'vsMat', dung: 1 });
+    expect(s.xv.nguoiMatDung.value).toBe(true);
+    s.xv.nhanTinXv({ t: 'vsVe' });
+    expect(s.xv.nguoiMatDung.value).toBe(false);
+    // ván vẫn khớp tới cuối
+    await choi(s, r, 400);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(s.xem.game.value!.snapshot()).toBe(s.nguoi.game.value!.snapshot());
+  });
+
+  it('sanh.ts: vào nền đóng TRỄ, đẩy nước còn treo (xaXv) rồi mới đóng; pagehide cũng đẩy', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('src/lib/sanh.ts', 'utf8');
+    expect(src).toMatch(/setTimeout\(\(\) => \{ henDong = undefined; if \(!nenMo\(\)\) \{ xaXv\(\); dong\(\); \} \}, TRE_DONG_MS\)/);
+    expect(src).toContain("window.addEventListener('pagehide', () => xaXv())");
+    expect(readFileSync('src/components/GameScreen.vue', 'utf8')).toContain("window.addEventListener('pagehide', boTrang)");
+  });
 });

@@ -176,11 +176,13 @@ function guiSk(): void {
     daGui += lo.length;
   }
 }
+/** sanh.ts gọi NGAY TRƯỚC khi đóng socket (vào nền): đẩy mọi nước còn treo (vd nước "tạm dừng" vừa ghi) đồng bộ. */
+export function xaXv(): void { henSk = false; guiSk(); }
 /** Gom các nước cùng một lượt xử lý (lật + nhịp) vào một gói. */
 function henGuiSk(): void {
   if (henSk) return;
   henSk = true;
-  void Promise.resolve().then(() => { henSk = false; guiSk(); });
+  void Promise.resolve().then(() => { if (!henSk) return; henSk = false; guiSk(); });
 }
 function guiKq(): void {
   if (!nenPhat.value || !diSk() || !vanPhat || !dauDaGui) return;
@@ -288,6 +290,20 @@ export const cheDoXem = ref<'ban' | 'sk' | null>(null);
 export const vanXem = shallowRef<KhoiDauXem | null>(null);
 /** Người chơi đang mất kết nối (máy chủ chờ 15 giây họ nối lại). */
 export const nguoiMat = ref(false);
+/** …và nước cuối máy chủ nhận của họ là TẠM DỪNG (vào nền) — màn xem báo "tạm dừng", không báo mất kết nối. */
+export const nguoiMatDung = ref(false);
+/**
+ * ĐÓNG BĂNG ĐỒNG HỒ khi người chơi mất kết nối (04.12.2026, chủ dự án duyệt): không đứng thì đồng hồ người xem cứ chạy rồi
+ * GIẬT LÙI khi nước "tạm dừng" tới muộn. Giữ giờ engine lúc nhận `vsMat`; `vsVe` / nạp lại ván thì chạy tiếp theo giờ thật
+ * (phần đã lỡ áp im lặng như tua nhanh).
+ */
+let dongBang: number | null = null;
+function datMat(v: boolean, dung = false): void {
+  if (v && dongBang === null) dongBang = dongHoXem();
+  if (!v) dongBang = null;
+  nguoiMat.value = v;
+  nguoiMatDung.value = v && dung;
+}
 /** CHÍNH MÌNH mất kết nối sảnh khi đang xem (đang tự nối lại). */
 export const toiMatNoi = ref(false);
 const kqSk = shallowRef<KetQuaXem | null>(null);
@@ -307,7 +323,7 @@ let xinLaiLuc = 0;
 /** Nước tới TRƯỚC khởi đầu (máy chủ chuyển nước mới trong lúc còn đang đọc kho cho `vsLai`) — giữ lại, có khởi đầu thì nhận. */
 let nuocSom: { id: unknown; sk: unknown }[] = [];
 /** Giờ engine phía người xem: giờ người chơi ước theo `lech`, lùi `DEM_MS`. */
-export function dongHoXem(): number { return Date.now() + (Number.isFinite(lech) ? lech : 0) - DEM_MS; }
+export function dongHoXem(): number { return dongBang ?? Date.now() + (Number.isFinite(lech) ? lech : 0) - DEM_MS; }
 /** Mỗi khung hình (useGameSession chế độ xem): áp các nước đã tới giờ. */
 export function khungXem(): void {
   const d = vanXem.value, p = phienXem;
@@ -329,6 +345,7 @@ function docLech(c: unknown): void {
   if (typeof c === 'number' && Number.isFinite(c)) lech = Math.max(lech, c - Date.now());
 }
 function napVanXem(d: KhoiDauXem): void {
+  dongBang = null;   // nạp lại (vào xem / xin lại / người chơi gửi lại sau khi nối lại): chạy theo giờ thật
   if (vanXem.value?.id !== d.id) kqSk.value = null;
   cheDoXem.value = 'sk';
   vanXem.value = d;
@@ -358,7 +375,7 @@ const laKhoiDau = (d: unknown): d is KhoiDauXem =>
   !!d && typeof d === 'object' && typeof (d as KhoiDauXem).id === 'string' && typeof (d as KhoiDauXem).t0 === 'number'
   && (typeof (d as KhoiDauXem).snap === 'string' || typeof (d as KhoiDauXem).cfg === 'object');
 function datLaiXem(): void {
-  cheDoXem.value = null; vanXem.value = null; kqSk.value = null; nguoiMat.value = false; toiMatNoi.value = false;
+  cheDoXem.value = null; vanXem.value = null; kqSk.value = null; datMat(false); toiMatNoi.value = false;
   tatCa = []; daAp = 0; seqXem = 0; lech = Number.NEGATIVE_INFINITY; xinLaiLuc = 0; nuocSom = [];
 }
 /** Ván vừa kết thúc / người chơi rời (để màn xem báo rồi đưa về sảnh). */
@@ -417,7 +434,7 @@ export function nhanTinXv(m: Record<string, unknown>): boolean {
       if (dangXem.value && m.v && typeof m.v === 'object') { goiXem.value = m.v as Record<string, unknown>; cheDoXem.value = 'ban'; }
       return true;
     case 'vsTt': if (dangXem.value) dangXem.value = { ...dangXem.value, tt: m.tt === true }; return true;
-    case 'vsHet': if (muonXem) { vanHet.value = true; nguoiMat.value = false; } return true;
+    case 'vsHet': if (muonXem) { vanHet.value = true; datMat(false); } return true;
     /* --- đường sự kiện: người xem --- */
     case 'vsDau': if (dangXem.value && laKhoiDau(m.d)) { docLech(m.c); napVanXem(m.d); } return true;
     case 'vsLai':
@@ -430,8 +447,8 @@ export function nhanTinXv(m: Record<string, unknown>): boolean {
       docLech(m.c); nhanNuoc(m.sk);
       return true;
     case 'vsKq': if (dangXem.value && m.id === vanXem.value?.id) kqSk.value = (m.kq as KetQuaXem | null) ?? null; return true;
-    case 'vsMat': if (dangXem.value) nguoiMat.value = true; return true;
-    case 'vsVe': nguoiMat.value = false; return true;
+    case 'vsMat': if (dangXem.value) datMat(true, m.dung === 1); return true;
+    case 'vsVe': datMat(false); return true;
     /* --- đường sự kiện: người chơi --- */
     case 'vsCo':
       if (vanPhat && m.id === vanPhat.dau.id && Number.isInteger(m.seq)) {

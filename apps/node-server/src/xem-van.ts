@@ -113,6 +113,8 @@ interface Phat<K> extends PhatSong {
   /** Kho hỏng với ván này → đường ảnh chụp tới hết ván. */
   hong: boolean;
   kq: unknown;
+  /** Nước cuối nhận được là TẠM DỪNG (vào nền) — rớt kết nối ngay sau đó thì người xem được báo "tạm dừng". */
+  dung: boolean;
   /** Đồng hồ người chơi − đồng hồ máy chủ (gói người chơi mang `c`) — người xem vào sau ước giờ người chơi. */
   lechC: number;
   hen?: ReturnType<typeof setTimeout>;
@@ -241,7 +243,8 @@ export function moXemVan<K extends KetNoiXv>(o: {
     const c = p.chu;
     if (c) { p.ten = c.ten; p.mat = c.mat; p.mau = c.mau; p.hd = c.hd; }
     p.chu = null;
-    for (const x of nguoiXem(p)) o.gui(x, { t: 'vsMat' });
+    const tin = { t: 'vsMat', ...(p.dung ? { dung: 1 } : {}) };
+    for (const x of nguoiXem(p)) o.gui(x, tin);
     clearTimeout(p.hen);
     p.hen = setTimeout(() => ketThuc(p), choMat);
     p.hen.unref?.();
@@ -278,7 +281,7 @@ export function moXemVan<K extends KetNoiXv>(o: {
           if (!p) {
             p = {
               khoa: k.sid, chu: k, ph: k.ph ?? '', ten: k.ten, mat: k.mat, ...(k.mau ? { mau: k.mau } : {}), hd: k.hd,
-              tt, ban: null, xem: new Set(), luc: now(), sk: false, id: null, seq: 0, hong: false, kq: null, lechC: 0, cho: Promise.resolve()
+              tt, ban: null, xem: new Set(), luc: now(), sk: false, id: null, seq: 0, hong: false, kq: null, dung: false, lechC: 0, cho: Promise.resolve()
             };
             phat.set(p.khoa, p);
             k.vs = p;
@@ -309,7 +312,7 @@ export function moXemVan<K extends KetNoiXv>(o: {
             p.kq = null;
             if (p.hong) { p.hong = false; baoSo(p); }
           }
-          p.id = id; p.seq = 0;
+          p.id = id; p.seq = 0; p.dung = false;
           const dj = JSON.stringify(d);
           quaKho(p, (kv) => kv.ghiDau(khoaKho(p, id), dj));
           chuyenSk(p, { t: 'vsDau', d, ...(c !== null ? { c } : {}) });
@@ -325,6 +328,7 @@ export function moXemVan<K extends KetNoiXv>(o: {
             if (n[0] !== p.seq + 1) { baoCo(p); break; }   // hở: bảo người chơi gửi lại từ seq máy chủ đang có
             p.seq = n[0];
             nhan.push(n);
+            if (n[1] === 3) p.dung = true; else if (n[1] === 4 || n[1] === 2) p.dung = false;
           }
           if (!nhan.length) return true;
           if (p.seq > TOI_DA_NUOC) { hong(p); return true; }
@@ -365,7 +369,7 @@ export function moXemVan<K extends KetNoiXv>(o: {
           o.gui(k, { t: 'vsVao', sid: p.khoa, ...thongTin(p), tt: p.tt, n: p.xem.size, ...(sk ? { sk: 1 } : {}) });
           if (sk) guiLai(p, k);
           else if (p.ban) o.guiTho(k, p.ban);
-          if (!p.chu) o.gui(k, { t: 'vsMat' });
+          if (!p.chu) o.gui(k, { t: 'vsMat', ...(p.dung ? { dung: 1 } : {}) });
           baoSo(p);
           return true;
         }

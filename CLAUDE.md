@@ -77,8 +77,11 @@ Trước: người chơi gửi CẢ BÀN (tới 15 KB) 4 lần/giây cho ngườ
   tự mất mạng → "Mất kết nối — đang nối lại…", nối lại thì `vsXem` lại và tua tới hiện tại.
 - **Lỗi đã sửa:** `banCuoi` ghi cả khi socket chưa mở → bàn đó không bao giờ gửi lại. Nay `gui()` (sanh.ts) trả boolean, chỉ ghi
   khi đi được; nối lại xoá `banCuoi`. Nước đi cũng chỉ tính "đã gửi" khi socket nhận.
-- **Bẫy thứ tự**: GameScreen tự dừng khi app ẩn, nhưng sanh.ts đóng socket TRƯỚC (đăng ký visibilitychange sớm hơn) → nước
-  "tạm dừng" đi sau khi nối lại (qua `vsCo`), người xem thấy "mất kết nối" chứ chưa thấy "tạm dừng". Khung sảnh trần 16 KB:
+- **Bẫy thứ tự (đã xử, chủ dự án duyệt 04.12.2026)**: GameScreen tự dừng khi app ẩn (và `pagehide`), nhưng listener
+  visibilitychange của sanh.ts đăng ký SỚM hơn nên chạy trước. Nay sanh.ts đóng TRỄ `TRE_DONG_MS` (150 ms), gọi `xaXv()` (đẩy
+  đồng bộ nước còn treo) rồi mới `dong()`. Socket đã chết thì máy chủ dựa nước cuối: là tạm dừng → `vsMat {dung:1}` → màn xem
+  báo "… đang tạm dừng". Trong lúc người chơi mất kết nối, đồng hồ người xem ĐÓNG BĂNG (`dongBang` trong `dongHoXem`);
+  `vsVe` / nạp lại ván thì chạy tiếp theo giờ thật (phần lỡ áp im lặng). Khung sảnh trần 16 KB:
   khởi đầu quá 15 KB (ảnh chụp bàn rất to) → ván đó đi ảnh chụp (`vanQuaLon`).
 - Test: engine `phat-lai.test.ts` · máy chủ `apps/web/test/xem-van-su-kien.test.ts` (kho giả: mất dữ liệu, hỏng, app cũ hai
   chiều, chờ 15 s) · hai đầu app `apps/web/test/xem-van-phat-lai.test.ts` (người chơi thật ↔ người xem thật, vào giữa ván,

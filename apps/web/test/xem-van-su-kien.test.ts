@@ -288,4 +288,29 @@ describe('máy chủ: xem ván bằng sự kiện', () => {
     await cho();
     expect(minh.cuoi('vsHet')).toBeTruthy();
   });
+
+  it('rớt kết nối NGAY sau nước tạm dừng → vsMat kèm `dung` (màn xem báo tạm dừng); nước khác sau đó thì không', async () => {
+    await dung();
+    const chu = await phat('Mia', 2, 'phiendung01');
+    const xem = await may('Leo');
+    xem.gui({ t: 'vsXem', sid: chu.sid, sk: 1 });
+    await cho();
+    chu.gui({ t: 'vsSk', id: 'van1', sk: [[3, 3, 900]] });
+    await cho();
+    chu.ws.close();
+    await cho(100);
+    expect(xem.cuoi('vsMat')).toEqual({ t: 'vsMat', dung: 1 });
+    // người vào xem trong lúc chờ cũng được báo tạm dừng
+    const xem2 = await may('Kai');
+    xem2.gui({ t: 'vsXem', sid: chu.sid, sk: 1 });
+    await cho();
+    expect(xem2.cuoi('vsMat')).toEqual({ t: 'vsMat', dung: 1 });
+    const lai = await may('Mia', 'phiendung01');
+    lai.gui({ t: 'vs', bat: true, tt: true, sk: 1 });
+    lai.gui({ t: 'vsSk', id: 'van1', sk: [[4, 4, 5000], [5, 2, 5100, 1]] });
+    await cho();
+    lai.ws.close();
+    await cho(100);
+    expect(xem.cuoi('vsMat')).toEqual({ t: 'vsMat' });
+  });
 });
