@@ -46,7 +46,7 @@ export function useGameSession() {
   /** Hai ô vừa bị thẻ tráo đổi hoán chỗ, kèm key để lặp lại animation. */
   const swapPair = ref<{ a: number; b: number; key: number } | null>(null);
   /** Thời gian hai thẻ bay — phải khớp keyframes `swap-move` trong CardTile. */
-  const SWAP_MS = 620;
+  const SWAP_MS = 1200;   // 04.12.2026: 620 → 1200, xáo chậm ba nhịp cho nhìn rõ
   /** Vừa hồi mạng (Sinh tồn) — phải báo rõ, không thì tim trên HUD tự nhiều
    *  thêm một cái và người chơi không hiểu vì sao. */
   const lifeGain = ref<{ key: number } | null>(null);
@@ -616,6 +616,8 @@ export function useGameSession() {
   const matchedCount = computed(() => { touch(); return game.value?.matched.size ?? 0; });
   const totalPairs = computed(() => { touch(); return game.value?.totalPairs ?? 0; });
   const combo = computed(() => { touch(); return game.value?.combo() ?? 1; });
+  /** Số cặp ghép liền của người đang đi — huy hiệu chuỗi trên HUD (04.12.2026). */
+  const chuoi = computed(() => { touch(); return game.value?.current?.streak ?? 0; });
   const revealingAll = computed(() => { touchClock(); return game.value?.revealingAll ?? false; });
   /** Giây còn lại của lúc hé mở cả bàn. Không có đồng hồ thì bài úp xuống đột
    *  ngột, người chơi không biết còn bao lâu để nhìn. */
@@ -693,7 +695,7 @@ export function useGameSession() {
   return {
     game, start, flip, stop, chat, adopt, paused, pause, resume, setBot, setBots, bots, botLevel, botThinking, botTurnNow, thang, loaiKetCuc, minhKetCuc,
     cards, players, current, faceUp, matchedSet, wrongPair, vuaMo, lastPower, swapPair, lastGain, lifeGain, lifeLost, xaoBai, turnBanner, timeBonusFor,
-    matchedCount, totalPairs, combo, revealingAll, peekLeft, status, locked,
+    matchedCount, totalPairs, combo, chuoi, revealingAll, peekLeft, status, locked,
     elapsed, timeLeft, movesLeft, moves, summary, turnTimeLeft, countdownLeft, backStyle
   };
 }

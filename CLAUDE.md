@@ -102,6 +102,15 @@ THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ 
   Khổ 300 mọi lớp trả nguyên chuỗi → sinh lại phải so: không dòng CSS cũ nào đổi, vật động `ngay`/`dem` y cũ (chỉ thêm `lop`).
   Vật có `tinhX` cũng dời theo lớp (vatTheoKho). Tháp canh Trung Quốc: tường giãn (nen) nhưng tháp KHÔNG giãn — dời theo x đã giãn.
 
+## HUY HIỆU CHUỖI + XÁO LÁ (04.12.2026, 1.11.111 — mockup duyệt K1 https://claude.ai/artifact/AVoYX71SVQnntFXDMAxWDx)
+
+- Nhãn lửa "×N" (viên điểm) và ô "x2" (HUD) → HUY HIỆU quạt lá + SỐ chuỗi đè giữa (`lib/huy-chuoi.ts`, `styles/huy-chuoi.css`).
+  Số lá = nấc nhân (2/3/≥4 lá), KHÔNG ghi hệ số (chủ dự án bỏ). Màu: vàng 2 · cam 3 · đỏ 4 · tím 5–9 · kim cương ≥10 (quầng nhịp).
+  Không dùng ngọn lửa (chủ dự án không thích). HUD: vẫn ở GÓC viên điểm (luật 14.10: viên riêng làm hàng HUD xô lệch trên
+  iPhone); đập vào khi tăng, rung-rơi khi đứt (Transition). Prop `chuoi` = `current.streak` (khác `combo` = hệ số lượt tới).
+- Xáo lá / thẻ Tráo đổi: `swap-move` 1,15 s ba nhịp (nhấc + sáng viền → bay → đáp) thay 0,58 s; `SWAP_MS` 1200 ở
+  useGameSession + useOnlineRoom PHẢI khớp (test flows "thông báo đợi thẻ đáp" đo theo nó).
+
 ## GIỜ VÀNG MỖI TỐI (28.11.2026, mockup duyệt https://claude.ai/artifact/TdLTzxW8Hc61MU3F23cvkk)
 
 Mục tiêu 100 người online: hẹn mọi người vào CÙNG một giờ. 20:00–21:00 **theo giờ máy** người chơi ("giờ vàng thế giới" — một

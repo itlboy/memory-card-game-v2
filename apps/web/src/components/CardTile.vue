@@ -891,11 +891,20 @@ const label = computed(() => {
 /* Tráo đổi: lá bài bắt đầu ở CHỖ CŨ rồi bay về chỗ mới, hơi nâng lên và nghiêng
    để hai lá thấy rõ là đang đổi chỗ nhau chứ không phải trôi đi đâu. z-index để
    nó bay TRÊN các thẻ khác thay vì bị che. */
-.card.swapping { animation: swap-move .58s cubic-bezier(.35, .85, .3, 1); }
+/*
+ * CHẬM HƠN, BA NHỊP (04.12.2026, chủ dự án: "hiệu ứng xáo lá bài chậm hơn chút cho người chơi nhìn rõ"; trước 0,58 s bay một
+ * mạch, mắt không kịp thấy): NHẤC + sáng viền tại chỗ cũ (chỉ rõ đúng hai lá) → BAY chéo chậm → ĐÁP nảy nhẹ. 1,15 s — khớp
+ * `SWAP_MS` (useGameSession / useOnlineRoom, 1200). Quầng bằng drop-shadow (theo dáng lá bo góc), chỉ hai lá nên nhẹ máy.
+ */
+.card.swapping { animation: swap-move 1.15s ease-in-out; }
 @keyframes swap-move {
-  from { transform: translate(var(--sx, 0), var(--sy, 0)) scale(1); }
-  45%  { transform: translate(calc(var(--sx, 0) * .5), calc(var(--sy, 0) * .5)) scale(1.1) rotate(var(--sr, 7deg)); }
-  to   { transform: translate(0, 0) scale(1) rotate(0); }
+  0%   { transform: translate(var(--sx, 0), var(--sy, 0)) scale(1); filter: none; }
+  18%  { transform: translate(var(--sx, 0), var(--sy, 0)) scale(1.12); filter: drop-shadow(0 0 7px rgba(255, 200, 50, .95)); }
+  28%  { transform: translate(var(--sx, 0), var(--sy, 0)) scale(1.12); filter: drop-shadow(0 0 7px rgba(255, 200, 50, .95)); }
+  57%  { transform: translate(calc(var(--sx, 0) * .5), calc(var(--sy, 0) * .5)) scale(1.18) rotate(var(--sr, 7deg)); filter: drop-shadow(0 0 7px rgba(255, 200, 50, .95)); }
+  86%  { transform: translate(0, 0) scale(1.06) rotate(0); filter: drop-shadow(0 0 5px rgba(255, 200, 50, .8)); }
+  94%  { transform: translate(0, 0) scale(.97); filter: none; }
+  100% { transform: translate(0, 0) scale(1); filter: none; }
 }
 
 .card.wrong .inner { animation: shake .32s; }

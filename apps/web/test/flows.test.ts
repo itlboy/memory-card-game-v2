@@ -825,7 +825,7 @@ describe('thẻ tráo đổi', () => {
     // Đang bay: chưa có chữ nào che bàn
     expect(wrapper.find('.toast').exists()).toBe(false);
 
-    await vi.advanceTimersByTimeAsync(700);
+    await vi.advanceTimersByTimeAsync(1300);
     await flush();
     expect(wrapper.find('.toast').text()).toContain('Tráo đổi');
     expect(wrapper.findAll('.card.swapping')).toHaveLength(0);   // đã đáp

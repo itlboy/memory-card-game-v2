@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch, nextTick } from 'vue';
+import { htmlHuyChuoi } from '@/lib/huy-chuoi';
 /*
  * HIỆU ỨNG ĂN BÀI (29.11.2026, chủ dự án duyệt mockup https://claude.ai/artifact/8tVwbXBhgMWwNoqtSpUV8f — "B + sao của A").
  * Ghép đúng: hai lá bóp-nảy như thạch (keyframe `pop` ở CardTile), mỗi lá một sóng xanh + vòng sáng vàng + CHÙM SAO nổ ra;
  * điểm nằm trong VIÊN THẠCH VÀNG (đồng xu + số, KHÔNG chữ) nảy lò xo giữa hai lá rồi BAY VỀ ô điểm (`dich()`); không có ô
- * đích thì viên thạch nổi lên rồi tan. Chuỗi ≥ 2 cặp liền: thêm sao, sao bay xa hơn, nhãn lửa ×N gắn vào viên thạch.
+ * đích thì viên thạch nổi lên rồi tan. Chuỗi ≥ 2 cặp liền: thêm sao, sao bay xa hơn, HUY HIỆU CHUỖI (quạt lá + số, lib/huy-chuoi.ts — thay
+ * nhãn lửa ×N từ 04.12.2026) gắn vào viên thạch.
  *
  * Vẽ bằng DOM tạm (tạo rồi gỡ) chứ không v-for: mỗi lần ghép chỉ ~15–30 phần tử sống < 1,4 s, không đụng tới reactivity của
  * bàn 88 thẻ. Chỉ transform/opacity (GPU). Máy bật giảm chuyển động: chỉ viên thạch hiện rồi tan, không sao, không bay.
@@ -15,7 +17,6 @@ const emit = defineEmits<{ capBen: [] }>();
 const lop = ref<HTMLElement | null>(null);
 const hen: ReturnType<typeof setTimeout>[] = [];
 const XU = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#f6b91c" stroke="#8a5200" stroke-width="1.6"/><circle cx="12" cy="12" r="7" fill="#ffd84a" stroke="#c78400" stroke-width="1.2"/><path d="M12 7.6l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="#fff6c4"/></svg>';
-const LUA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.3 2-4.3.2 1.6 1 2.6 2 3C10.6 8 11 4.6 12 2z" fill="#fff"/></svg>';
 const SAO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.3l-6.3 3.6 1.5-7.1L1.8 8.9 9 8.1z" fill="currentColor"/></svg>';
 const MAU_SAO = ['#ffd24a', '#ffb02e', '#fff2a6', '#ff8fb6'];
 const giamChuyenDong = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,7 +68,7 @@ watch(() => props.gain?.key, async () => {
     }
   }
   // Viên thạch: bay về ô điểm nếu có đích, không thì nổi lên rồi tan
-  const vien = them('gf-vien', giua.x, giua.y, `${XU}<b>+${g.amount}</b>${chuoi > 1 ? `<i class="gf-x">${LUA}×${chuoi}</i>` : ''}`, {}, 1500);
+  const vien = them('gf-vien', giua.x, giua.y, `${XU}<b>+${g.amount}</b>${chuoi > 1 ? htmlHuyChuoi(chuoi) : ''}`, {}, 1500);
   const dich = nhe ? null : props.dich?.();
   if (vien && dich && lop.value) {
     const d = dich.getBoundingClientRect(), b = lop.value.getBoundingClientRect();
@@ -118,11 +119,8 @@ onBeforeUnmount(() => hen.forEach(clearTimeout));
   background: linear-gradient(rgba(255, 255, 255, .7), rgba(255, 255, 255, 0));
 }
 .ghep-fx :deep(.gf-vien > svg) { width: 1.1em; height: 1.1em; flex: none; }
-.ghep-fx :deep(.gf-x) {
-  display: inline-flex; align-items: center; gap: 1px; font-style: normal; font-size: .68em; color: #fff;
-  padding: 2px 6px 2px 4px; border-radius: 999px; background: linear-gradient(#ff9a3c, #ff4f2a); box-shadow: 0 2px 0 #b83514;
-}
-.ghep-fx :deep(.gf-x svg) { width: 1em; height: 1em; }
+/* Huy hiệu chuỗi trong viên thạch (styles/huy-chuoi.css): cỡ theo chữ của viên — lá ~36px, số ~20px */
+.ghep-fx :deep(.gf-vien .cn) { font-size: .8em; margin: -.5em -2px -.5em 1px; }
 .ghep-fx :deep(.gf-vien.bay) { animation: gf-bay 1.3s cubic-bezier(.3, .1, .25, 1) forwards; }
 .ghep-fx :deep(.gf-vien.noi) { animation: gf-noi 1.3s cubic-bezier(.3, .1, .25, 1) forwards; }
 @keyframes gf-bay {

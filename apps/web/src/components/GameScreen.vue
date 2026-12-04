@@ -160,7 +160,7 @@ function goiCap(): object {
   const guong: GuongCap = {
     hud: {
       score: soloScore.value, moves: s.moves.value, matched: s.matchedCount.value, totalPairs: s.totalPairs.value,
-      combo: s.combo.value, elapsed: s.elapsed.value, timeLeft: s.timeLeft.value, movesLeft: s.movesLeft.value,
+      combo: s.combo.value, chuoi: s.chuoi.value, elapsed: s.elapsed.value, timeLeft: s.timeLeft.value, movesLeft: s.movesLeft.value,
       lives: lives.value, lifeLostKey: s.lifeLost.value?.key ?? 0, ...(props.levelId ? { levelId: props.levelId } : {}),
       multiplayer: g.isMultiplayer, ...(g.config.starMisses ? { starMisses: g.config.starMisses } : {}),
       misses: s.players.value[0]?.quen ?? 0
@@ -186,6 +186,7 @@ onUnmounted(() => phatVan(null));
       :matched="s.matchedCount.value"
       :total-pairs="s.totalPairs.value"
       :combo="s.combo.value"
+      :chuoi="s.chuoi.value"
       :elapsed="s.elapsed.value"
       :time-left="s.timeLeft.value"
       :moves-left="s.movesLeft.value"

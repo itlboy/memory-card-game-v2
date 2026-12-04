@@ -1,0 +1,21 @@
+/* HUY HIỆU CHUỖI (lib/huy-chuoi.ts) — quạt lá + số đè giữa. Màu CỐ ĐỊNH theo nấc (giống nhau ở nền sáng/tối, như huy chương). */
+.cn { --n1: #ffd43b; --n2: #f59f00; --n3: #5a2a00; position: relative; isolation: isolate; display: inline-grid; place-items: center; line-height: 1; }
+.cn[data-nac='3'] { --n1: #ffa94d; --n2: #f76707; --n3: #5c1d00; }
+.cn[data-nac='4'] { --n1: #ff8787; --n2: #e03131; --n3: #5c0a14; }
+.cn[data-nac='5'] { --n1: #d0bfff; --n2: #7048e8; --n3: #1f0e5c; }
+.cn[data-nac='6'] { --n1: #99e9f2; --n2: #15aabf; --n3: #0b3c49; }
+.cn .cn-la { width: 2.6em; height: 2.08em; display: block; overflow: visible; }
+.cn .cn-so {
+  position: absolute; left: 50%; top: 54%; z-index: 1;
+  font: 900 1.45em/1 var(--font-display); color: #fff; letter-spacing: -.02em;
+  -webkit-text-stroke: .19em var(--n3); paint-order: stroke fill; text-shadow: 0 .13em 0 var(--n3);
+  transform: translate(-50%, -50%) skewX(-10deg); white-space: nowrap;
+}
+/* Chuỗi ≥ 10: quầng kim cương nhịp — chỉ opacity (nhẹ máy) */
+.cn[data-nac='6']::before {
+  content: ''; position: absolute; inset: -40%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(153, 233, 242, .85), rgba(153, 233, 242, 0) 65%);
+  animation: cn-kc 1.1s ease-in-out infinite alternate;
+}
+@keyframes cn-kc { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cn[data-nac='6']::before { animation: none; opacity: .7; } }

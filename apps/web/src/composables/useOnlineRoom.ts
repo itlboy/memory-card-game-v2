@@ -1449,7 +1449,7 @@ export function useOnlineRoom() {
           giuMo.value = new Map();
           sfx.swap();
           swapPair.value = { a: e.affected[0], b: e.affected[1], key: (swapPair.value?.key ?? 0) + 1 };
-          setTimeout(() => { swapPair.value = null; }, 620);
+          setTimeout(() => { swapPair.value = null; }, 1200);   // khớp swap-move 1,15 s (CardTile)
           break;
         case 'power':
           if (e.power === 'bomb') sfx.bomb();
@@ -1460,7 +1460,7 @@ export function useOnlineRoom() {
           // phòng không ai biết vừa có hai thẻ đổi chỗ (giống chơi đơn)
           if (e.power === 'swap' && e.affected.length === 2) {
             swapPair.value = { a: e.affected[0]!, b: e.affected[1]!, key: (swapPair.value?.key ?? 0) + 1 };
-            setTimeout(() => { swapPair.value = null; }, 620);
+            setTimeout(() => { swapPair.value = null; }, 1200);   // khớp swap-move 1,15 s (CardTile)
           }
           break;
         case 'turn':
