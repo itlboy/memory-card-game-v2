@@ -87,6 +87,24 @@ export const LINK_VIET_DANH_GIA = nenApp === 'ios' ? `${STORE_APP.ios.url}?actio
 export function ghiDaBamDanhGia(): void {
   try { localStorage.setItem(KHOA, JSON.stringify({ ...docDaXin(), daBam: true })); } catch { /* bỏ qua */ }
 }
+/**
+ * ĐO SAU KHI BẤM ĐI ĐÁNH GIÁ (04.12.2026, chủ dự án: "họ lại không làm phải không?" → duyệt đo): app không biết người chơi có chấm
+ * sao trên store không, nhưng biết họ Ở STORE BAO LÂU. Sau khi bấm link đánh giá: app ẩn đi rồi quay lại → `danh_gia_ve`
+ * (giay_o_store = số giây ở store; vài giây = đóng ngay, ≥ 20–30 giây = nhiều khả năng đã chấm/viết). Bấm mà app KHÔNG ẩn trong
+ * 4 giây → `danh_gia_khong_mo` (link không mở được store). `noi_bam`: hop (tấm xin đánh giá) · menu (nút Đánh giá app).
+ */
+export function doSauKhiBamDanhGia(nguon: 'hop' | 'menu', thu = false): void {
+  if (thu || typeof document === 'undefined') return;
+  let anLuc = 0;
+  const xong = (): void => { document.removeEventListener('visibilitychange', doi); clearTimeout(henMo); clearTimeout(henBo); };
+  const doi = (): void => {
+    if (document.hidden) { anLuc = Date.now(); clearTimeout(henMo); return; }
+    if (anLuc) { suKien('danh_gia_ve', { noi_bam: nguon, giay_o_store: Math.round((Date.now() - anLuc) / 1000) }); xong(); }
+  };
+  document.addEventListener('visibilitychange', doi);
+  const henMo = setTimeout(() => { if (!anLuc) { suKien('danh_gia_khong_mo', { noi_bam: nguon }); xong(); } }, 4000);
+  const henBo = setTimeout(xong, 30 * 60_000);   // ở store quá 30 phút: thôi đo
+}
 /** Trang Debug: hiện tấm ngay, không điều kiện, không ăn lượt xin, không gửi thống kê. */
 export function moHopDanhGiaThu(): void { hopDanhGia.value = { ly: 'debug', lan: 0, thu: true }; }
 

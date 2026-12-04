@@ -13,7 +13,7 @@ export const TEN_SU_KIEN: Record<string, string> = {
   thu_thach_chuoi: 'Thử thách: mốc chuỗi ngày', tieu_xu: 'Tiêu xu', xu_cap_nhat: 'Nhận xu cập nhật',
   online_ket_noi: 'Online: kết nối', online_su_co: 'Online: sự cố', online_roi_phong: 'Online: rời phòng',
   bot_chat: 'Bot chat', bot_chat_dap: 'Bot chat: đáp lại',
-  dang_nhap: 'Đăng nhập', chia_se: 'Chia sẻ', xin_danh_gia: 'Xin đánh giá: hiện', xin_danh_gia_bam: 'Xin đánh giá: bấm', xin_danh_gia_sau: 'Xin đánh giá: để sau', bao_loi_gui: 'Gửi báo lỗi',
+  dang_nhap: 'Đăng nhập', chia_se: 'Chia sẻ', xin_danh_gia: 'Xin đánh giá: hiện', xin_danh_gia_bam: 'Xin đánh giá: bấm', xin_danh_gia_sau: 'Xin đánh giá: để sau', danh_gia_ve: 'Đánh giá: quay lại từ store', danh_gia_khong_mo: 'Đánh giá: không mở được store', bao_loi_gui: 'Gửi báo lỗi',
   thong_bao_bat: 'Bật thông báo', thong_bao_tat: 'Tắt thông báo', thong_bao_mo: 'Mở từ thông báo',
   nhac_bat: 'Bật nhạc', nhac_tat: 'Tắt nhạc', nhac_mo: 'Mở nhạc', nhac_hoi: 'Hỏi bật nhạc',
   cai_app_ket_qua: 'Cài app: kết quả', goi_y_app_cai: 'Gợi ý cài app: cài', goi_y_app_an: 'Gợi ý cài app: ẩn',
@@ -121,7 +121,7 @@ export const TEN_KHOA: Record<string, string> = {
   nen_tang: 'Nền tảng', nhom_la: 'Thử nghiệm lá', ban_web: 'Bản web', ma_nguoi: 'Mã người chơi', ma_su_kien: 'Mã sự kiện', hang: 'Hãng máy', thiet_bi: 'Thiết bị', ma_may: 'Mã máy',
   hdh: 'Hệ điều hành', ban_hdh: 'Bản hệ điều hành',
   // hành trình
-  man: 'Màn', nut: 'Mã nút', nhan: 'Chữ trên nút', giay_choi: 'Số giây đã chơi', giay_vang: 'Số giây rời đi', lan_dau: 'Lần đầu mở',
+  man: 'Màn', nut: 'Mã nút', nhan: 'Chữ trên nút', giay_choi: 'Số giây đã chơi', giay_vang: 'Số giây rời đi', giay_o_store: 'Số giây ở store', noi_bam: 'Bấm từ đâu', lan_dau: 'Lần đầu mở',
   man_hinh: 'Màn mở ra', ms_toi_menu: 'Ms tới menu', ms_tu_mo: 'Ms từ lúc mở', van_dau_phien: 'Ván đầu phiên', chuc_nang: 'Chức năng',
   buoc: 'Bước', nhanh: 'Nhánh', muc: 'Mục', gia_tri: 'Giá trị',
   // ván

@@ -9,7 +9,7 @@ import { Heart, Star } from 'lucide-vue-next';
 import { t } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
 import { suKien } from '@/lib/phan-tich';
-import { ghiDaBamDanhGia, LINK_VIET_DANH_GIA } from '@/lib/xin-danh-gia';
+import { doSauKhiBamDanhGia, ghiDaBamDanhGia, LINK_VIET_DANH_GIA } from '@/lib/xin-danh-gia';
 
 const props = defineProps<{ ly: string; lan: number; thu: boolean }>();
 const emit = defineEmits<{ dong: [] }>();
@@ -37,6 +37,7 @@ function dong(cach: 'nut' | 'ngoai' | 'tu_dong'): void {
 function bam(): void {
   if (!props.thu) ghiDaBamDanhGia();
   bao('xin_danh_gia_bam');
+  doSauKhiBamDanhGia('hop', props.thu);
   setTimeout(() => emit('dong'), 300);
 }
 </script>

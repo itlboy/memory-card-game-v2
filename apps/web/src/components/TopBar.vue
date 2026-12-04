@@ -9,6 +9,7 @@ import DauDebug from './DauDebug.vue';
 import { Award, Bell, Bot, Bug, ChevronLeft, ChevronRight, CircleCheck, Clock, Crown, Flame, HelpCircle, Image, Info, Languages, MailPlus, Menu, MessageSquareWarning, Music, Star, Palette, Pencil, RefreshCw, Settings2, Shuffle, Smartphone, SmartphoneNfc, Swords, Trophy, UserRound, Volume1, Volume2, VolumeX, X } from 'lucide-vue-next';
 import { SITE_URL, laApp, nenApp } from '@/lib/native';
 import { STORE_APP } from '@/lib/goi-y-app';
+import { doSauKhiBamDanhGia } from '@/lib/xin-danh-gia';
 import { trangThaiOta } from '@/lib/ota';
 import { datNhanLoiMoi, nhanLoiMoi } from '@/lib/sanh';
 import { anKhach, conTheMay, khachDangAn } from '@/lib/taikhoan';
@@ -615,7 +616,7 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
             </button>
           </div>
           <!-- ĐÁNH GIÁ LẬT THẺ (29.11.2026, mockup duyệt): mở thẳng trang viết đánh giá trên store; bản web → trang tải app -->
-          <a class="item thach nut-bl nut-dg" role="menuitem" :href="LINK_DANH_GIA" target="_blank" rel="noopener" @click="moChucNang('danh_gia_nut', { nen: nenApp }); dong()">
+          <a class="item thach nut-bl nut-dg" role="menuitem" :href="LINK_DANH_GIA" target="_blank" rel="noopener" @click="moChucNang('danh_gia_nut', { nen: nenApp }); doSauKhiBamDanhGia('menu'); dong()">
             <Star :size="20" aria-hidden="true" class="sao-dg" /><span>{{ t('tb.danhGia') }}</span>
           </a>
           <!-- BÁO LỖI / GÓP Ý (28.11.2026, mockup duyệt): hàng riêng dưới "Luật chơi | Cập nhật" — không nút thường trực trên màn chơi -->
