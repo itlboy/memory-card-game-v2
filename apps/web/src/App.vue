@@ -501,7 +501,8 @@ const menuRef = ref<{ di: (k: 'nha' | 'chienDich' | 'dauMay' | 'nhanh') => void;
 const coThanhTrai = computed(() => laMay.value && (screen.value === 'menu' || screen.value === 'online' || screen.value === 'game' || screen.value === 'tim-the'));
 // Sidebar phải (SidebarPhai.vue): HAI BÊN GIỮ NGUYÊN trên mọi màn, kể cả trong ván — chỉ cột giữa đổi (chủ dự án 04.12.2026: "chỉ đổi
 // giao diện giữa thôi còn 2 bên giữ nguyên, bàn chơi sẽ giống điện thoại… đỡ rủi ro nhất"). Cửa sổ gọn (< 1300px) không đủ chỗ → ẩn.
-const coSidebarPhai = computed(() => coThanhTrai.value && !laMayGon.value);
+// Bản cổng: thanh gọn VẪN có sidebar phải (bản hẹp 180px — may-tinh.css `[data-cong]`), khung CrazyGames nhỏ khỏi trống bên phải
+const coSidebarPhai = computed(() => coThanhTrai.value && (!laMayGon.value || laCong));
 // Mục đang mở: hộp Danh hiệu / Xếp hạng / Chỉ số trí nhớ đang mở thì tô mục đó, không tô Trang chủ (review bố cục 03.12.2026)
 const mucTrai = computed((): MucTrai | null => (showDanhHieu.value ? 'danhHieu' : showBxh.value ? 'xepHang' : showSoTriNho.value ? 'triNho'
   : screen.value === 'menu' && menuRef.value?.muc === 'nha' ? 'nha' : null));

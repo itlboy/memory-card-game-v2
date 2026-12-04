@@ -21,7 +21,9 @@ const KHOA = 'mm.tn.may';
  * 960px và chỉ cần màn ngang, KHÔNG đòi chuột (CrazyGames di động 800×450 cảm ứng vẫn là khung ngang).
  */
 const MEDIA = laCong ? '(min-width: 960px) and (min-aspect-ratio: 5/4)' : '(min-width: 1100px) and (hover: hover) and (pointer: fine)';
-const MEDIA_GON = '(max-width: 1299.98px)';
+/* Thanh gọn (chỉ icon, ẩn sidebar phải) dưới 1300px; BẢN CỔNG dưới 1100 (04.12.2026, chủ dự án chụp CrazyGames 1216×684: "nhiều khoảng
+   trống thế") — `--giua` tự co theo chỗ còn lại (may-tinh.css) nên từ ~1100 đã đủ chỗ cho cả thanh trái đầy đủ lẫn sidebar phải. */
+const MEDIA_GON = laCong ? '(max-width: 1099.98px)' : '(max-width: 1299.98px)';
 
 function doc(): boolean {
   try { return localStorage.getItem(KHOA) !== '0'; } catch { return true; }
