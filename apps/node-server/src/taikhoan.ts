@@ -491,7 +491,7 @@ export function locTen(x: unknown): string {
   return [...x.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim()].slice(0, 16).join('').trim();
 }
 
-export interface DongKhach { total: number; wins: number; matches: number; updatedAt: number }
+export interface DongKhach { total: number; wins: number; matches: number; updatedAt: number; daTieu?: number }
 
 /**
  * Điểm khách gửi lên là TỔNG trên máy (không phải từng ván) → gọi lại không nhân đôi.
@@ -499,18 +499,33 @@ export interface DongKhach { total: number; wins: number; matches: number; updat
  * số ván có thể chơi trong khoảng thời gian đó (một ván ≥ 30 giây, ≤ DIEM_TOI_DA điểm).
  * Lần đầu (máy đã chơi từ trước khi có bảng) nhận tới trần như `/api/me/dongbo`.
  */
-export function locDiemKhach(than: { totalScore?: unknown; wins?: unknown; matches?: unknown }, cu: DongKhach | null, now: number): Omit<DongKhach, 'updatedAt'> {
+export function locDiemKhach(
+  than: { totalScore?: unknown; wins?: unknown; matches?: unknown; daTieu?: unknown }, cu: DongKhach | null, now: number
+): Omit<DongKhach, 'updatedAt'> & { daTieu: number; kiem: number; thieu: boolean } {
+  /*
+   * KHÁCH TIÊU XU (05.12.2026, chủ dự án: tiêu là tụt cả trên bảng tổng — như tài khoản): máy gửi SỐ DƯ (`totalScore`) +
+   * TỔNG ĐÃ TIÊU (`daTieu`, cộng dồn trên máy). Luật "không bao giờ giảm / không nhảy vọt" áp lên số KIẾM được
+   * (= dư + đã tiêu), không lên số dư — nên tiêu thì số dư trên bảng tụt, còn gói tới trễ (cả hai số đều cũ hơn) vẫn
+   * không kéo lùi được. App cũ không gửi `daTieu` → coi như chưa tiêu thêm (y như trước).
+   * `thieu` (05.12.2026): server vừa CẮT bớt (chơi nhanh hơn 30 giây/ván) → app gửi lại sau 30 giây cho đủ.
+   */
   const so = (v: unknown, tran: number) => Math.min(tran, Math.max(0, Math.round(Number(v) || 0)));
-  let total = so(than.totalScore, 10_000_000);
-  let wins = so(than.wins, 1_000_000);
-  let matches = Math.max(so(than.matches, 1_000_000), wins);
+  const daTieuCu = Math.max(0, cu?.daTieu ?? 0);
+  const daTieuGui = than.daTieu === undefined ? daTieuCu : so(than.daTieu, 10_000_000);
+  const kiemGui = Math.min(20_000_000, so(than.totalScore, 10_000_000) + daTieuGui);
+  const winsGui = so(than.wins, 1_000_000);
+  const matchesGui = Math.max(so(than.matches, 1_000_000), winsGui);
+  let kiem = kiemGui, wins = winsGui, matches = matchesGui, daTieu = daTieuGui;
   if (cu) {
+    const kiemCu = cu.total + daTieuCu;
     const van = 1 + Math.floor(Math.max(0, now - cu.updatedAt) / 30_000);
-    total = Math.max(cu.total, Math.min(total, cu.total + van * DIEM_TOI_DA));
-    wins = Math.max(cu.wins, Math.min(wins, cu.wins + van));
-    matches = Math.max(cu.matches, Math.min(matches, cu.matches + van), wins);
+    kiem = Math.max(kiemCu, Math.min(kiemGui, kiemCu + van * DIEM_TOI_DA));
+    wins = Math.max(cu.wins, Math.min(winsGui, cu.wins + van));
+    matches = Math.max(cu.matches, Math.min(matchesGui, cu.matches + van), wins);
+    daTieu = Math.max(daTieuCu, daTieuGui);
   }
-  return { total, wins, matches };
+  daTieu = Math.min(daTieu, kiem);   // không tiêu quá số đã kiếm
+  return { total: kiem - daTieu, wins, matches, daTieu, kiem, thieu: kiem < kiemGui || wins < winsGui || matches < matchesGui };
 }
 
 /* ---------- tầng HTTP ---------- */
@@ -612,6 +627,11 @@ export async function moTaiKhoan(
     `SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'guest_scores' AND column_name = 'hidden'`
   );
   if (!(coAn as unknown[]).length) await pool.query('ALTER TABLE guest_scores ADD COLUMN hidden TINYINT NOT NULL DEFAULT 0');
+  // Khách tiêu xu (05.12.2026): tổng đã tiêu cộng dồn — locDiemKhach giữ luật "không giảm" trên số KIẾM được
+  const [coTieu] = await pool.query(
+    `SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'guest_scores' AND column_name = 'xu_da_tieu'`
+  );
+  if (!(coTieu as unknown[]).length) await pool.query('ALTER TABLE guest_scores ADD COLUMN xu_da_tieu BIGINT NOT NULL DEFAULT 0');
   /*
    * HỒ SƠ NGƯỜI CHƠI (25.11.2026): avatar + màu người chơi tự chọn, hiện ở bảng xếp hạng. NULL = chưa chọn (app cũ) →
    * vẫn bốc mặt theo mã như trước (`MAT_BXH`). Chỉ nhận giá trị trong danh sách chung (`matHoSo`/`mauHoSo`).
@@ -1084,28 +1104,29 @@ export async function moTaiKhoan(
         const than = await docThan(req) as Record<string, unknown> | null;
         const ma = maKhach(than?.id);
         if (!than || !ma) { json(res, { error: 'Mã khách không hợp lệ' }, 400); return true; }
-        const [rows] = await pool!.query('SELECT total_score, wins, matches, updated_at FROM guest_scores WHERE guest_hash = ?', [ma]);
+        const [rows] = await pool!.query('SELECT total_score, wins, matches, updated_at, xu_da_tieu FROM guest_scores WHERE guest_hash = ?', [ma]);
         // `an` (app ≥ 1.9.5): khách đang ẩn vẫn gửi điểm (ẩn chứ không mất); bản cũ không gửi trường này = đang hiện
         const r = (rows as Record<string, unknown>[])[0];
-        const cu: DongKhach | null = r ? { total: Number(r.total_score), wins: Number(r.wins), matches: Number(r.matches), updatedAt: Number(r.updated_at) } : null;
+        const cu: DongKhach | null = r ? { total: Number(r.total_score), wins: Number(r.wins), matches: Number(r.matches), updatedAt: Number(r.updated_at), daTieu: Number(r.xu_da_tieu ?? 0) } : null;
         const d = locDiemKhach(than, cu, now);
         await pool!.execute(
-          `INSERT INTO guest_scores (guest_hash, name, total_score, wins, matches, created_at, updated_at, hidden, mat, mau, hh) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON DUPLICATE KEY UPDATE name = VALUES(name), total_score = VALUES(total_score), wins = VALUES(wins),
+          `INSERT INTO guest_scores (guest_hash, name, total_score, wins, matches, created_at, updated_at, hidden, mat, mau, hh, xu_da_tieu) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE name = VALUES(name), total_score = VALUES(total_score), wins = VALUES(wins), xu_da_tieu = VALUES(xu_da_tieu),
              matches = VALUES(matches), updated_at = VALUES(updated_at), hidden = VALUES(hidden),
              mat = COALESCE(VALUES(mat), mat), mau = COALESCE(VALUES(mau), mau), hh = COALESCE(VALUES(hh), hh)`,
           // `mat`/`mau` (app ≥ 1.9.50): hồ sơ người chơi; app cũ không gửi → giữ giá trị cũ
-          [ma, locTen(than.name), d.total, d.wins, d.matches, now, now, than.an === true ? 1 : 0, matHoSo(than.mat) ?? null, mauHoSo(than.mau) ?? null, hhGui(than)]
+          [ma, locTen(than.name), d.total, d.wins, d.matches, now, now, than.an === true ? 1 : 0, matHoSo(than.mat) ?? null, mauHoSo(than.mau) ?? null, hhGui(than), d.daTieu]
         );
         /*
          * Điểm tuần của khách = phần CHÊNH so với lần gửi trước (máy gửi tổng). Lần gửi đầu tiên: máy có thể đã tích
          * điểm từ trước khi có bảng → chỉ tính tối đa một ván, không ai mang cả kho điểm cũ vào top tuần.
          */
         await congTuan(true, ma,
-          chenhTuanKhach(cu ? d.total - cu.total : Math.min(d.total, DIEM_TOI_DA), than.ngoaiTuan),
+          chenhTuanKhach(cu ? d.kiem - (cu.total + (cu.daTieu ?? 0)) : Math.min(d.kiem, DIEM_TOI_DA), than.ngoaiTuan),   // tuần = xu KIẾM thêm, tiêu không trừ tuần
           cu ? d.wins - cu.wins : Math.min(d.wins, 1),
           cu ? d.matches - cu.matches : Math.min(d.matches, 1), now);
-        json(res, { ok: true });
+        if (cu && d.total < cu.total) bxhCache = null;   // khách vừa tiêu xu → tụt hạng, bảng phải thấy ngay
+        json(res, { ok: true, ...(d.thieu ? { thieu: true } : {}) });
         return true;
       }
 

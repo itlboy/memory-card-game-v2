@@ -345,7 +345,8 @@ function keoVeMay(h: HoSo): void {
 /* ---------- TIÊU XU (01.12.2026, bỏ chờ Thử thách) — chủ dự án: tiêu là TỤT cả trên bảng xếp hạng tổng ----------
  * Trừ trên máy ngay; đang đăng nhập thì thêm vào hàng chờ `xuCho` (mã riêng) và gửi `/api/me/tieu`. Server ghi sổ `xu_tieu`
  * (UNIQUE mã → gửi lặp không trừ hai lần), trừ total_score (không âm), KHÔNG đụng bảng tuần. Mất mạng / server cũ (404) thì
- * giữ hàng chờ, gửi lại lúc mở app / quay lại app / lần tiêu sau. Khách chưa đăng nhập: chỉ trừ trên máy. */
+ * giữ hàng chờ, gửi lại lúc mở app / quay lại app / lần tiêu sau. Khách chưa đăng nhập (05.12.2026): `guiKhach` gửi kèm
+ * `daTieu` (tổng đã tiêu trên máy) → server hạ số trên bảng tổng; trước đó bảng của khách không bao giờ tụt. */
 const maTieu = (): string => `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
 /** Tiêu `xu` ở `noi`. Thiếu xu → false, không đổi gì. */
 export function tieuXu(xu: number, noi: 'bo_cho'): boolean {
@@ -354,7 +355,7 @@ export function tieuXu(xu: number, noi: 'bo_cho'): boolean {
   if (uid) {
     store.ghiXuCho([...store.xuCho(), { ma: maTieu(), xu: Math.round(xu), noi, uid }]);
     void guiXuCho();
-  }
+  } else void guiKhach();   // khách: báo số dư + số đã tiêu → bảng tổng tụt ngay (05.12.2026)
   return true;
 }
 /*
@@ -532,21 +533,26 @@ export async function guiKhach(): Promise<void> {
   const d = store.boDem();
   // Đang ẨN vẫn gửi (20.11.2026): server giữ điểm + điểm tuần, chỉ không hiện — bấm "Hiện lại" là về bảng đủ điểm
   const hs = store.hoSo();
-  const body = JSON.stringify({ id: k.id, name: store.playerNames()[0] ?? '', totalScore: store.totalScore(), wins: d.wins, matches: Math.max(d.van ?? 0, d.wins), an: !!k.an,
+  // `daTieu` (05.12.2026): tổng xu đã tiêu trên máy — server trừ khỏi bảng tổng (tiêu là tụt hạng, như tài khoản)
+  const body = JSON.stringify({ id: k.id, name: store.playerNames()[0] ?? '', totalScore: store.totalScore(), daTieu: store.xuDaTieu(), wins: d.wins, matches: Math.max(d.van ?? 0, d.wins), an: !!k.an,
     // Hồ sơ người chơi (25.11.2026): avatar + màu tự chọn lên bảng xếp hạng
     ...(hs?.xong ? { mat: hs.mat, mau: hs.mau } : {}), hh: huyHieuDangDeo.value, ...(docNgoaiTuan() ? { ngoaiTuan: docNgoaiTuan() } : {}) });
   // Y hệt lần vừa gửi xong → bỏ: mở bảng xếp hạng ngay sau ván khỏi chờ thêm một vòng mạng
   if (body === khachDaGui) return;
   try {
     const ngoai = docNgoaiTuan();
-    await goi<{ ok: boolean }>('/api/khach', { method: 'POST', body });
+    const r = await goi<{ ok: boolean; thieu?: boolean }>('/api/khach', { method: 'POST', body });
     khachDaGui = body;
     maKhachTrenBang.value = k.id;
+    /* CHƠI NHANH (05.12.2026): server chặn mỗi 30 giây chỉ +1 ván thắng / ván → vừa cắt bớt thì `thieu`. Gửi lại sau
+       31 giây cho đủ — không thì nội dung y hệt lần trước bị bỏ qua (`khachDaGui`) và bảng thiếu ván tới ván sau. */
+    if (r.thieu) { khachDaGui = ''; if (!henGuiLai) henGuiLai = setTimeout(() => { henGuiLai = undefined; void guiKhach(); }, 31_000); }
     if (ngoai) ghiNgoaiTuan(docNgoaiTuan() - ngoai);   // phần đã báo server; phần mới cộng trong lúc gửi giữ lại   // sảnh đã nối TRƯỚC khi có mã (ván thắng đầu) → lib/sanh.ts khai lại danh tính
     void capNhatMaGa();   // khách vừa có dòng trên bảng → có mã để gắn GA
   } catch { /* lần sau gửi tiếp — tổng điểm nên không mất gì */ }
 }
 let khachDaGui = '';
+let henGuiLai: ReturnType<typeof setTimeout> | undefined;
 /**
  * Mã khách vừa có dòng trên bảng (29.11.2026): mã chỉ sinh sau ván có điểm đầu tiên, lúc đó sảnh thường đã nối và đã
  * khai danh tính rỗng → admin "chưa có mã", lọc "đang online" trên bảng thiếu người này (ca Edyte Pierre hạng 91).

@@ -96,16 +96,63 @@ describe('server Node: khách', () => {
   it('locDiemKhach: không bao giờ giảm, không nhảy vọt quá số ván chơi được trong khoảng đó', async () => {
     const { locDiemKhach } = await import('../../node-server/src/taikhoan');
     // Lần đầu: nhận cả lịch sử của máy (tới trần)
-    expect(locDiemKhach({ totalScore: 250_000, wins: 40, matches: 10 }, null, 0)).toEqual({ total: 250_000, wins: 40, matches: 40 });
+    expect(locDiemKhach({ totalScore: 250_000, wins: 40, matches: 10 }, null, 0)).toMatchObject({ total: 250_000, wins: 40, matches: 40 });
     const cu = { total: 1000, wins: 2, matches: 5, updatedAt: 0 };
     // Gửi lại số cũ / nhỏ hơn → giữ nguyên
-    expect(locDiemKhach({ totalScore: 10, wins: 0, matches: 0 }, cu, 1000)).toEqual({ total: 1000, wins: 2, matches: 5 });
+    expect(locDiemKhach({ totalScore: 10, wins: 0, matches: 0 }, cu, 1000)).toMatchObject({ total: 1000, wins: 2, matches: 5 });
     // Ngay sau đó (1 ván) tăng 9 triệu → bị chặn ở một ván tối đa
     const r = locDiemKhach({ totalScore: 9_000_000, wins: 99, matches: 99 }, cu, 1000);
     expect(r.total).toBe(1000 + 100_000);
     expect(r.wins).toBe(3);
     // Tăng bình thường thì nhận đủ
-    expect(locDiemKhach({ totalScore: 1800, wins: 3, matches: 6 }, cu, 60_000)).toEqual({ total: 1800, wins: 3, matches: 6 });
+    expect(locDiemKhach({ totalScore: 1800, wins: 3, matches: 6 }, cu, 60_000)).toMatchObject({ total: 1800, wins: 3, matches: 6 });
+  });
+
+  it('locDiemKhach: khách TIÊU xu thì bảng tổng tụt; gói cũ tới trễ không kéo lùi; bị cắt thì báo `thieu` (05.12.2026)', async () => {
+    const { locDiemKhach } = await import('../../node-server/src/taikhoan');
+    const cu = { total: 1000, wins: 2, matches: 5, updatedAt: 0, daTieu: 0 };
+    // Tiêu 300: dư 700 + đã tiêu 300 → bảng 700, tuần không tụt (kiem giữ 1000)
+    const a = locDiemKhach({ totalScore: 700, daTieu: 300, wins: 2, matches: 5 }, cu, 1000);
+    expect(a).toMatchObject({ total: 700, daTieu: 300, kiem: 1000, thieu: false });
+    // Gói CŨ (trước lúc tiêu) tới sau → không hoàn lại 300
+    const cu2 = { total: 700, wins: 2, matches: 5, updatedAt: 1000, daTieu: 300 };
+    expect(locDiemKhach({ totalScore: 1000, daTieu: 0, wins: 2, matches: 5 }, cu2, 2000)).toMatchObject({ total: 700, daTieu: 300 });
+    // App cũ (không gửi daTieu) → giữ số đã tiêu server biết
+    expect(locDiemKhach({ totalScore: 900, wins: 3, matches: 6 }, cu2, 60_000)).toMatchObject({ total: 900, daTieu: 300 });
+    // Không tiêu quá số đã kiếm: báo tiêu nhiều hơn → số dư không âm, số kiếm vẫn qua trần nhảy vọt
+    expect(locDiemKhach({ totalScore: 0, daTieu: 9_000_000, wins: 2, matches: 5 }, cu, 1000)).toMatchObject({ total: 0, daTieu: 101_000 });
+    // Hai ván thắng trong 30 giây → chỉ +1, báo thiếu; 30 giây sau gửi lại thì đủ
+    const b = locDiemKhach({ totalScore: 1200, wins: 4, matches: 7 }, cu, 20_000);
+    expect(b).toMatchObject({ wins: 3, thieu: true });
+    expect(locDiemKhach({ totalScore: 1200, wins: 4, matches: 7 }, { ...cu, total: b.total, wins: b.wins, matches: b.matches, updatedAt: 20_000 }, 51_000))
+      .toMatchObject({ wins: 4, matches: 7, thieu: false });
+  });
+
+  it('client: khách tiêu xu → gửi ngay số dư + daTieu; server báo `thieu` → gửi lại sau 31 giây', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      let thieu = true;
+      const f = vi.fn(async (u: string) => u.endsWith('/api/auth/config') ? json({ googleClientId: 'x' })
+        : u.endsWith('/api/khach') ? json(thieu ? { ok: true, thieu: true } : { ok: true }) : json({ ok: true }));
+      vi.stubGlobal('fetch', f);
+      const tk = await import('@/lib/taikhoan');
+      await tk.khoiDong();
+      store.addScore(1000, false);
+      store.ghiVanBoDem({ thang: true });
+      const goiKhach = () => f.mock.calls.filter(([u]) => String(u).endsWith('/api/khach'));
+      expect(tk.tieuXu(400, 'bo_cho')).toBe(true);
+      await vi.advanceTimersByTimeAsync(0);
+      const than = JSON.parse(String((goiKhach().at(-1)![1] as { body: string }).body));
+      expect(than).toMatchObject({ totalScore: 600, daTieu: 400 });
+      const n = goiKhach().length;
+      thieu = false;
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(goiKhach().length).toBe(n);
+      await vi.advanceTimersByTimeAsync(1_500);
+      expect(goiKhach().length).toBe(n + 1);   // nội dung y hệt vẫn gửi lại vì lần trước bị cắt
+      await vi.advanceTimersByTimeAsync(40_000);
+      expect(goiKhach().length).toBe(n + 1);   // hết thiếu → không hẹn nữa
+    } finally { vi.useRealTimers(); }
   });
 
   it('bảng xếp hạng nhận mã khách trong THÂN POST, không qua URL', () => {
