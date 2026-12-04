@@ -2,7 +2,7 @@
 import { tenNguoi } from '@/lib/ten';
 import { t, td } from '@/lib/i18n';
 import { packView, publicView, type MemoryGame } from '@mm/engine';
-import { phatVan, soNguoiXem, thaEmojiChoNguoiXem, type GuongCap } from '@/lib/xem-van';
+import { NHIP_BAN_MS, phatVan, soNguoiXem, taoGuong, thaEmojiChoNguoiXem } from '@/lib/xem-van';
 import { tenToi } from '@/lib/ho-so';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { clock, num } from '@/lib/format';
@@ -157,23 +157,11 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
  */
 function goiCap(): object {
   const g = props.game;
-  const guong: GuongCap = {
-    hud: {
-      score: soloScore.value, moves: s.moves.value, matched: s.matchedCount.value, totalPairs: s.totalPairs.value,
-      combo: s.combo.value, chuoi: s.chuoi.value, elapsed: s.elapsed.value, timeLeft: s.timeLeft.value, movesLeft: s.movesLeft.value,
-      lives: lives.value, lifeLostKey: s.lifeLost.value?.key ?? 0, ...(props.levelId ? { levelId: props.levelId } : {}),
-      multiplayer: g.isMultiplayer, ...(g.config.starMisses ? { starMisses: g.config.starMisses } : {}),
-      misses: s.players.value[0]?.quen ?? 0
-    },
-    // Dải người chơi CHỈ khi màn người chơi có (nhiều người / đấu máy) — ván một mình: điểm ở HUD như người chơi thấy
-    pl: g.isMultiplayer ? s.players.value.map((p) => ({ ...p })) : null,
-    cur: s.current.value?.id ?? '', turnLeft: s.turnTimeLeft.value, bonusFor: s.timeBonusFor.value,
-    wrong: s.wrongPair.value, swap: s.swapPair.value, vuaMo: s.vuaMo.value, rev: s.revealingAll.value,
-    back: s.backStyle.value, gain: s.lastGain.value, cols: g.config.cols, rows: g.config.rows
-  };
-  return { k: 'cap', ...packView(publicView(g, Date.now(), () => true)), g: guong };
+  return { k: 'cap', ...packView(publicView(g, Date.now(), () => true)), g: taoGuong(s, g, props.levelId) };
 }
-onMounted(() => phatVan(goiCap));
+/* XEM VÁN BẰNG SỰ KIỆN (04.12.2026): đưa kèm PHIÊN — máy chủ có kho thì người xem nhận seed + từng nước thay vì ảnh chụp;
+   `goiCap` còn dùng khi máy chủ cũ / có người xem app cũ / kho hỏng. */
+onMounted(() => phatVan(goiCap, NHIP_BAN_MS, { s, lv: props.levelId }));
 onUnmounted(() => phatVan(null));
 </script>
 

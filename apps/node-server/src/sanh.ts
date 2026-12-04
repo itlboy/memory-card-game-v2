@@ -4,7 +4,7 @@ import type { Duplex } from 'node:stream';
 import { createHash, randomBytes } from 'node:crypto';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { moThiDau, tdMoi, type GhiTd, type TdNguoi, type ThiDau } from './thidau.js';
-import { moXemVan, type PhatSong, type XemVan } from './xem-van.js';
+import { moXemVan, type KhoVan, type PhatSong, type XemVan } from './xem-van.js';
 
 /**
  * SẢNH — MỜI NGƯỜI ĐANG ONLINE VÀO PHÒNG CHỜ (21.11.2026, mockup duyệt
@@ -157,6 +157,10 @@ export function moSanh(opts: {
   dsPhong?(): Promise<PublicRoom[]>;
   /** Xem ván người khác (xem-van.ts) — false thì tắt hẳn (biến môi trường `XEM_VAN=0`). Mặc định bật. */
   xemVan?: boolean;
+  /** Kho Redis cho xem ván bằng sự kiện (cum.ts `khoVan`) — đọc lúc dùng; null = chỉ đường ảnh chụp. */
+  khoVan?: () => KhoVan | null;
+  /** Chờ người chơi mất kết nối bao lâu trước khi báo người xem "đã rời" (test đặt ngắn). */
+  xemVanChoMs?: number;
 }): Sanh {
   const now = opts.now ?? Date.now;
   const wss = new WebSocketServer({ noServer: true, maxPayload: 16_384 });
@@ -220,7 +224,7 @@ export function moSanh(opts: {
 
   function gui(k: KetNoi, tin: unknown): void { try { k.ws.send(JSON.stringify(tin)); } catch { /* đã đóng */ } }
   const xv: XemVan | null = opts.xemVan === false ? null : moXemVan({
-    ketNoi, gui, hien, now,
+    ketNoi, gui, hien, now, kho: opts.khoVan, choMatMs: opts.xemVanChoMs,
     guiTho: (k, tin) => { try { k.ws.send(tin); } catch { /* đã đóng */ } }
   });
 
@@ -312,7 +316,9 @@ export function moSanh(opts: {
       // Gói lớn (tới 16 KB) CHỈ dành cho bàn chơi phát cho người xem; mọi tin khác vẫn giữ trần 1 KB như trước
       const dai = (raw as Buffer).length ?? String(raw).length;
       try { m = JSON.parse(String(raw)) as Record<string, unknown>; } catch { return; }
-      if (dai > 1024 && m.t !== 'vsBan') return;
+      if (dai > 1024 && m.t !== 'vsBan' && m.t !== 'vsDau' && m.t !== 'vsSk' && m.t !== 'vsKq') return;
+      // NHỊP TIM PHÍA APP (04.12.2026): app gửi `p` mỗi 10 s, không nghe lại trong 25 s là tự nối lại (mạng chết im)
+      if (m.t === 'p') { gui(k, { t: 'p' }); return; }
       if (xv?.tin(k, m)) return;
       if (m.t === 'gy' && typeof m.tb === 'string' && /^[A-Za-z0-9:_-]{20,250}$/.test(m.tb)) opts.datPushThiDau?.(m.tb, m.bat !== false);
       if (td?.tin(k, m)) return;
@@ -350,7 +356,7 @@ export function moSanh(opts: {
         k.moi = null;
       } else if (m.t === 'nhan' && k.moi && m.id === k.moi.id) k.moi = null;
     });
-    gui(k, { t: 'chao', sid, han: HAN_MOI_MS, tong: soNguoi(), ...(td ? { td: 1 } : {}), ...(xv ? { xv: 1 } : {}) });
+    gui(k, { t: 'chao', sid, han: HAN_MOI_MS, tong: soNguoi(), ...(td ? { td: 1 } : {}), ...(xv ? { xv: 1, ...(xv.coSk() ? { xvSk: 1 } : {}) } : {}), hb: 1 });
     baoSo();
     td?.xet();
   }

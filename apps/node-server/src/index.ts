@@ -105,6 +105,8 @@ const sanh = moSanh({
   avatars: AVATAR_SANH,
   // Xem ván người khác (xem-van.ts, 02.12.2026) — tốn quá thì đặt XEM_VAN=0 rồi khởi động lại: app tự ẩn tính năng
   xemVan: process.env.XEM_VAN !== '0',
+  // Xem ván bằng sự kiện (04.12.2026): cần Redis của cụm — không có cụm thì app đi đường ảnh chụp như cũ. Đọc lúc gọi (cum dựng sau)
+  khoVan: () => cum?.khoVan ?? null,
   // Danh sách phòng đẩy qua sảnh (29.11.2026) — sổ phòng CẢ CỤM, cùng nguồn với `/api/rooms/public?v=2`. Đọc lúc gọi (soPhong dựng sau)
   dsPhong: () => soPhong.liet(),
   // taiKhoan mở SAU (await) — đọc lúc gọi, không lúc dựng

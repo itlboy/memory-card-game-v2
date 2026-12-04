@@ -70,7 +70,7 @@ export const buocMenu = ref<string | null>(null);
 let layTk: () => Record<string, string | number | boolean> = () => ({});
 /** App.vue đặt cách đọc số liệu tài khoản (xu, danh hiệu…) — để sanh.ts không phải nhập storage/premium/achievements. */
 export function datLayTk(f: () => Record<string, string | number | boolean>): void { layTk = f; }
-const guiHd = (): void => gui({ t: 'hd', hd: hoatDong.value, tk: layTk() });
+const guiHd = (): void => { gui({ t: 'hd', hd: hoatDong.value, tk: layTk() }); };
 /** Gửi lại số liệu tài khoản (`tk`) khi đổi thứ không nằm trong `hoatDong` — vd chủ đề nền, sáng/tối. */
 export const baoLaiTk = (): void => guiHd();
 /** Kết nối sảnh đang mở (đã nhận `chao`) — để trừ chính mình khỏi "N người đang online". */
@@ -141,10 +141,32 @@ let daBatDau = false;
 // lẫn gợi ý thi đấu là không nối → trang quản trị "Ai đang online" không thấy. Tắt "nhận lời mời" thì khai `nm=0` —
 // server không đưa mình lên danh sách mời / bảng xếp hạng, không gửi lời mời; admin hiện nhãn "không nhận mời".
 const nenMo = (): boolean => typeof document !== 'undefined' && document.visibilityState === 'visible';
-const guiGy = (): void => gui({ t: 'gy', bat: goiYThiDau.value, ...(maMayHienTai() ? { tb: maMayHienTai() } : {}) });
+const guiGy = (): void => { gui({ t: 'gy', bat: goiYThiDau.value, ...(maMayHienTai() ? { tb: maMayHienTai() } : {}) }); };
 const ttHienTai = (): 'chu' | 'choi' | 'phong' => (trongPhongOnline.value && !phongChiMay.value ? 'phong' : trongPhongOnline.value || dangChoiOffline.value ? 'choi' : 'chu');
 
-function gui(tin: unknown): void { try { if (ws?.readyState === 1) ws.send(JSON.stringify(tin)); } catch { /* bỏ qua */ } }
+/** true = đã đưa vào socket đang mở (lib/xem-van cần biết để gửi lại sau khi nối lại). */
+function gui(tin: unknown): boolean {
+  try { if (ws?.readyState === 1) { ws.send(JSON.stringify(tin)); return true; } } catch { /* bỏ qua */ }
+  return false;
+}
+
+/*
+ * NHỊP TIM PHÍA APP (04.12.2026, xem ván bằng sự kiện): mạng chết IM (Wi-Fi đổi, NAT rơi) thì socket vẫn "mở" rất lâu —
+ * người xem đứng hình mà không biết. Máy chủ mới (lời chào `hb`) trả lời `{ t: 'p' }`: app gửi mỗi `NHIP_APP_MS`, quá
+ * `HAN_IM_MS` không nghe gì từ máy chủ thì tự đóng → `onclose` nối lại như thường. Máy chủ cũ không trả lời → không bật.
+ */
+export const NHIP_APP_MS = 10_000;
+export const HAN_IM_MS = 25_000;
+let nhipApp: ReturnType<typeof setInterval> | undefined;
+let ngheLuc = 0;
+function batNhipApp(s: WebSocket): void {
+  clearInterval(nhipApp);
+  nhipApp = setInterval(() => {
+    if (ws !== s) { clearInterval(nhipApp); return; }
+    if (Date.now() - ngheLuc > HAN_IM_MS) { clearInterval(nhipApp); try { s.close(); } catch { /* đã đóng */ } return; }
+    gui({ t: 'p' });
+  }, NHIP_APP_MS);
+}
 
 function mo(): void {
   if (ws || !nenMo() || typeof WebSocket === 'undefined') return;
@@ -157,8 +179,10 @@ function mo(): void {
   try { s = new WebSocket(`${WS_SANH}?${q}`); } catch { return; }
   ws = s;
   s.onmessage = (e) => {
+    ngheLuc = Date.now();
     let m: Record<string, unknown>;
     try { m = JSON.parse(String(e.data)) as Record<string, unknown>; } catch { return; }
+    if (m.t === 'p') return;
     if (m.t === 'chao') {
       lui = 3_000;
       sidToi.value = typeof m.sid === 'string' ? m.sid : null;
@@ -173,7 +197,8 @@ function mo(): void {
       gui({ t: 'ai', ...danhTinhSanh() });
       guiHd();
       if (muonXemPhong) gui({ t: 'xemPhong', bat: true });   // nối lại giữa lúc đang xem danh sách: khai lại
-      noiLaiXv(m.xv === 1);   // xem ván người khác (lib/xem-van.ts): khai lại ván đang phát / ván đang xem
+      noiLaiXv(m.xv === 1, m.xvSk === 1);
+      if (m.hb === 1) batNhipApp(s);   // xem ván người khác (lib/xem-van.ts): khai lại ván đang phát / ván đang xem
       return;
     }
     // Danh sách phòng server đẩy khi đổi (29.11.2026) — màn Online thôi hỏi định kỳ
@@ -194,13 +219,14 @@ function mo(): void {
     }
   };
   s.onclose = () => {
-    if (ws === s) { ws = null; dangNoiSanh.value = false; phongDay.value = null; quenThiDau(); matNoiXv(); }
+    if (ws === s) { clearInterval(nhipApp); ws = null; dangNoiSanh.value = false; phongDay.value = null; quenThiDau(); matNoiXv(); }
     // Server không có sảnh (bản Cloudflare) hay mất mạng: thử lại thưa dần, tối đa 60 giây/lần
     if (nenMo()) { henNoi = setTimeout(mo, lui); lui = Math.min(60_000, lui * 2); }
   };
 }
 function dong(): void {
   clearTimeout(henNoi);
+  clearInterval(nhipApp);
   const s = ws; ws = null;
   dangNoiSanh.value = false;
   phongDay.value = null;
