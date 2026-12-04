@@ -169,6 +169,9 @@
 :root[data-may][data-may-gon] { --rail: 64px; --cot-phai: 64px; }
 :root[data-may] .thanh-trai { inset-inline-start: calc(var(--x0) - var(--khe) - var(--rail)); }
 :root[data-may] .topbar { padding-inline: calc(var(--x0) - var(--khe) - var(--rail)) calc(var(--x0) - var(--khe) - var(--cot-phai)); }
+/* Cửa sổ hẹp: KHÔNG có sidebar phải → cụm viên xu/danh hiệu/hồ sơ sát mép phải khung; theo công thức trên nó lấn vào cột giữa và
+   che nút ⚙ của Chơi online (rà soát 04.12.2026, 1280px). Vùng phải ≥ 287px ở 1100px — đủ cho cụm ~230px. */
+:root[data-may][data-may-gon] .topbar { padding-inline: 24px; }   /* logo cũng vậy: dài hơn thanh icon 64px, lấn nút ‹ của cột giữa */
 :root[data-may] main.co-trai,
 :root[data-may][data-may-gon] main.co-trai { padding-inline: var(--x0); }
 /* trang chủ: MỘT cột (--giua); khay phòng + xếp hạng nằm ở SidebarPhai.vue (cấp App, như thanh trái) */
