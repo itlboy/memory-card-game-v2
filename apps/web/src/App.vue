@@ -103,6 +103,7 @@ watch(debug, (v) => {
   dangDebug.value = v;
   // Lá tranh (mặt lưng tràn lá, không viền — keo-canh-qg.css) + báo vào trận mới (BaoVaoTran.vue): CHỈ DEBUG, chờ duyệt (05.12.2026)
   document.documentElement.toggleAttribute('data-la-tranh', v);
+  document.documentElement.toggleAttribute('data-nut-deu', v);   // nút viền đều 4 phía, bấm lún (keo-thach.css cuối file)
   if (!v) { boEmojiVeMacDinh(); datPingSo(false); if (!coSkinUrl) skinVeMacDinh(); }
 }, { immediate: true });
 /** Bảng đo nhịp: công tắc riêng trong khu debug, mặc định tắt. */

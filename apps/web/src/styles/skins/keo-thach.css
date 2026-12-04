@@ -304,3 +304,26 @@
   --th-trong: inset 0 0 0 999px rgba(8, 12, 36, .16), inset 0 -6px 10px rgba(0, 0, 0, .1), inset 0 3px 5px rgba(255, 255, 255, .3);
 }
 
+
+/* ===================== NÚT VIỀN ĐỀU (05.12.2026, CHỈ DEBUG — `html[data-nut-deu]`, App.vue gắn khi bật debug) =====================
+ * Chủ dự án: "ở trạng thái chưa bấm thì bên dưới dày hơn bên trên, cho nó đồng đều đc ko?" + "khi bấm thì có hiệu ứng hơi lún
+ * xuống, làm cho debug trước". Mockup https://claude.ai/artifact/ETrHn7ACiML4mEyfyGpZWW — chủ dự án CHỌN A: BỎ đế đặc `0 var(--th-d) 0 var(--b3)`
+ * — viền đều 4 phía (--th-v). Vẫn nổi nhờ vệt sáng trong (--th-trong) + bóng đổ mềm (--th-ngoai); KHÔNG vòng gờ vát (đó là B).
+ * Bấm: lún 2px + lõm trong (bóng trong phía trên), bóng đổ gần như tắt. */
+:root[data-nut-deu][data-skin='keo'] :is(.thach, .btn, .btn-primary, .option, .seg-btn, .neon[class*='g-'], .hud .vien, .topbar .total, .topbar [aria-haspopup='menu']) {
+  box-shadow: var(--th-trong), var(--th-ngoai), 0 1px 2px rgba(10, 20, 60, .18) !important;
+}
+:root[data-nut-deu][data-skin='keo'][data-theme='dark'] :is(.thach, .btn, .btn-primary, .option, .seg-btn, .neon[class*='g-'], .hud .vien, .topbar .total, .topbar [aria-haspopup='menu']) {
+  box-shadow: var(--th-trong), var(--th-ngoai), 0 1px 2px rgba(0, 0, 0, .3) !important;
+}
+:root[data-nut-deu][data-skin='keo'] :is(.thach, .btn, .btn-primary, .option, .seg-btn, .neon[class*='g-'], .topbar .total, .topbar [aria-haspopup='menu']):not(:disabled):active {
+  transform: translateY(2px) !important;
+  box-shadow: inset 0 3px 7px rgba(0, 0, 0, .22), 0 1px 2px rgba(10, 20, 60, .2) !important;
+}
+/* Nút tự vẽ đế riêng trong component (tour soát 05.12.2026 tìm ra) — cùng luật viền đều, chỉ khi debug */
+:root[data-nut-deu][data-skin] .cd-khung.gon .vien-tn { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .85), inset 0 -4px 6px rgba(29, 42, 90, .08), 0 4px 10px rgba(10, 20, 60, .18), 0 1px 2px rgba(10, 20, 60, .16) !important; }
+:root[data-nut-deu][data-skin][data-theme='dark'] .cd-khung.gon .vien-tn { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .15), inset 0 -4px 6px rgba(0, 0, 0, .15), 0 4px 10px rgba(0, 0, 0, .35), 0 1px 2px rgba(0, 0, 0, .3) !important; }
+:root[data-nut-deu][data-skin] .nghe button { box-shadow: inset 0 2px 3px rgba(255, 255, 255, .3), inset 0 -4px 6px rgba(0, 0, 0, .12), 0 5px 12px rgba(20, 20, 60, .22) !important; }
+:root[data-nut-deu][data-skin] .pm-g[aria-checked='true'] { box-shadow: 0 4px 12px rgba(240, 180, 41, .35) !important; }
+:root[data-nut-deu][data-skin] .pm-mua.cta, :root[data-nut-deu][data-skin] .cta { box-shadow: inset 0 3px 4px rgba(255, 255, 255, .45), inset 0 -5px 8px rgba(160, 100, 0, .18), 0 8px 20px rgba(214, 154, 18, .38) !important; }
+:root[data-nut-deu][data-skin] :is(.nghe button, .cta):not(:disabled):active { transform: translateY(2px) !important; box-shadow: inset 0 3px 7px rgba(0, 0, 0, .22), 0 1px 2px rgba(10, 20, 60, .2) !important; }
