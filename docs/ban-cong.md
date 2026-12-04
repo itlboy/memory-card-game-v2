@@ -34,6 +34,11 @@ itch.io/docs/creators/html5.
 
 ## Hồ sơ nộp (ảnh bìa + video)
 
+- **04.12.2026 (nộp lại CrazyGames): công cụ ở `tools/bia-cong/`** — `bia.html` (ảnh bìa, `?k=ngang|doc|vuong`) + `chup.mjs` (3 khổ
+  → `tools/bia-cong/ra/`, gitignore) + `video.mjs` (quay bản cổng `dist-cong` thật: Quick Play 16 lá bộ động vật → lật sai 1 lần →
+  ghép liền 8 cặp có hiệu ứng chuỗi → bảng kết quả; cắt từ lúc bàn hiện; iframe vỏ phóng ×1.5 cho game to + nét; CHẶN `/api/bxh`,
+  `/api/rooms`, `/ws/` để không lộ tên người chơi thật; ffmpeg ghép ảnh bìa 1,2 s + xfade 0,5 s, H.264, không tiếng, ~19 s).
+  Chạy: `VITE_CONG=crazygames pnpm build:cong && node tools/bia-cong/chup.mjs && node tools/bia-cong/video.mjs`.
 - Ảnh bìa dựng bằng HTML (cùng cách `tools/og/`), chụp bằng Playwright WebKit ở 3 cỡ — chỉ chữ "Flip Match" + lá bài (emoji Noto 3D).
 - Video: quay gameplay thật của bản cổng bằng Playwright `recordVideo` (kịch bản lật–nhớ–ghép như người chơi: đọc mặt thẻ từ
   `aria-label` SAU khi lật — ảnh trong lá úp KHÔNG phải mặt thật), ghép ảnh bìa làm khung đầu bằng ffmpeg (xfade 0,5 s), H.264,

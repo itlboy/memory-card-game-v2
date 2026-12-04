@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<!--
+  ẢNH BÌA CỔNG GAME (CrazyGames, sau này Facebook…) — 04.12.2026, nộp lại CrazyGames sau lần bị từ chối 30.11.
+  Chụp: node tools/bia-cong/chup.mjs → ảnh 1920×1080 · 800×1200 · 800×800 (?k=ngang|doc|vuong).
+  LUẬT CrazyGames (docs.crazygames.com/requirements/game-covers): CHỈ có tên game, không icon/logo store, không viền,
+  không chữ khác. Lá bài = đúng kiểu lá trong game (mặt kem viền vàng + emoji Noto 3D; lưng xanh đậm sao vàng).
+-->
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@900&display=swap" rel="stylesheet">
+<style>
+  :root { --W: 1920px; --H: 1080px; --u: 1px; }
+  html, body { margin: 0; width: var(--W); height: var(--H); overflow: hidden; }
+  body { position: relative; isolation: isolate;
+    background: radial-gradient(120% 90% at 72% 40%, #6fd3ff 0%, #2f9ff0 38%, #1d5fd0 70%, #18338f 100%); }
+  /* tia sáng xoay sau cụm lá */
+  .tia { position: absolute; left: var(--tx); top: var(--ty); width: calc(var(--H) * 2.2); height: calc(var(--H) * 2.2); transform: translate(-50%, -50%);
+    background: repeating-conic-gradient(rgba(255, 255, 255, .16) 0 8deg, rgba(255, 255, 255, 0) 8deg 20deg);
+    -webkit-mask: radial-gradient(circle, #000 8%, rgba(0, 0, 0, .55) 30%, transparent 62%); mask: radial-gradient(circle, #000 8%, rgba(0, 0, 0, .55) 30%, transparent 62%); }
+  .quang { position: absolute; left: var(--tx); top: var(--ty); width: calc(var(--H) * 1.1); height: calc(var(--H) * 1.1); transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 246, 190, .95) 0, rgba(255, 220, 110, .55) 22%, rgba(255, 210, 80, 0) 62%); }
+  /* mây xa / bokeh */
+  .may { position: absolute; border-radius: 999px; background: #fff; opacity: .9; filter: blur(.5px); }
+  .may::before, .may::after { content: ''; position: absolute; background: #fff; border-radius: 50%; }
+  .may::before { width: 55%; height: 170%; left: 12%; bottom: 20%; }
+  .may::after { width: 40%; height: 140%; right: 14%; bottom: 25%; }
+  .dom { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 70%); }
+  /* LÁ */
+  .la { position: absolute; width: var(--lw); aspect-ratio: 3 / 4; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); }
+  .la .than { position: absolute; inset: 0; border-radius: calc(var(--lw) * .13); }
+  .la.mat .than { background: linear-gradient(#fffdf4, #fff1cf); border: calc(var(--lw) * .045) solid #f2c14e;
+    box-shadow: 0 calc(var(--lw) * .05) 0 #c88f14, 0 calc(var(--lw) * .12) calc(var(--lw) * .2) rgba(10, 20, 70, .45), inset 0 calc(var(--lw) * .02) 0 #fff; }
+  .la.mat img { position: absolute; left: 50%; top: 50%; width: 74%; transform: translate(-50%, -50%); filter: drop-shadow(0 calc(var(--lw) * .03) calc(var(--lw) * .03) rgba(80, 50, 0, .25)); }
+  .la.lung .than { background: radial-gradient(circle at 50% 42%, #3b63e0, #1d2f8f 70%); border: calc(var(--lw) * .045) solid #fff;
+    box-shadow: 0 calc(var(--lw) * .05) 0 #b9c6ee, 0 calc(var(--lw) * .12) calc(var(--lw) * .2) rgba(10, 20, 70, .5); }
+  .la.lung img { position: absolute; left: 50%; top: 50%; width: 52%; transform: translate(-50%, -50%); }
+  .la.ghep .than { border-color: #3ed06a; box-shadow: 0 0 0 calc(var(--lw) * .03) #fff, 0 0 calc(var(--lw) * .35) calc(var(--lw) * .06) rgba(110, 255, 160, .75), 0 calc(var(--lw) * .05) 0 #1f9a46, 0 calc(var(--lw) * .12) calc(var(--lw) * .2) rgba(10, 20, 70, .45); }
+  .la.xa { filter: blur(2.2px) saturate(.9); opacity: .9; }
+  .sao { position: absolute; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); filter: drop-shadow(0 0 12px rgba(255, 230, 120, .9)); }
+  /* TÊN GAME: chữ khối — lớp đế tối + lớp chữ dải màu + viền */
+  .ten { position: absolute; left: var(--nx); top: var(--ny); transform: translate(-50%, -50%) rotate(-4deg); text-align: center; line-height: .86;
+    font-family: 'Grandstander', system-ui; font-weight: 900; font-size: var(--fs); letter-spacing: -.01em; white-space: nowrap; }
+  .ten span { display: block; position: relative; }
+  .ten .de { position: absolute; inset: 0; color: #12226b; -webkit-text-stroke: calc(var(--fs) * .16) #12226b; transform: translateY(calc(var(--fs) * .09)); z-index: 0; }
+  .ten .vien { position: absolute; inset: 0; -webkit-text-stroke: calc(var(--fs) * .13) #fff; color: #fff; z-index: 1; }
+  .ten .chu { position: relative; z-index: 2; background: linear-gradient(#fff6a8 10%, #ffd23a 48%, #ff9b1a 92%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    -webkit-text-stroke: calc(var(--fs) * .035) #b3540a; }
+  .ten .d2 .chu { background: linear-gradient(#ffffff 10%, #e8f4ff 50%, #9fd4ff 95%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke-color: #1d4fb8; }
+  .bong-ten { position: absolute; left: var(--nx); top: calc(var(--ny) + var(--fs) * .2); width: calc(var(--fs) * 4.6); height: calc(var(--fs) * 1.6); transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(10, 20, 80, .45), transparent); }
+  .lop-tren { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 100% at 50% 50%, transparent 60%, rgba(8, 18, 70, .45)); }
+</style>
+</head>
+<body>
+<script>
+{
+const k = new URLSearchParams(location.search).get('k') || 'ngang';
+const CO = { ngang: [1920, 1080], doc: [800, 1200], vuong: [800, 800] }[k];
+const [W, H] = CO;
+document.documentElement.style.setProperty('--W', W + 'px');
+document.documentElement.style.setProperty('--H', H + 'px');
+const E = (c) => `../../apps/web/public/emoji/3d/256/${c}.webp`;
+// Bố cục theo khổ: tâm cụm lá (tx,ty), tên game (nx,ny,fs), cỡ lá (lw)
+const B = {
+  ngang: { tx: 1380, ty: 560, nx: 560, ny: 540, fs: 250, lw: 330 },
+  doc: { tx: 400, ty: 820, nx: 400, ny: 320, fs: 150, lw: 250 },
+  vuong: { tx: 400, ty: 520, nx: 400, ny: 205, fs: 128, lw: 200 }
+}[k];
+const r = document.documentElement.style;
+r.setProperty('--tx', B.tx + 'px'); r.setProperty('--ty', B.ty + 'px'); r.setProperty('--nx', B.nx + 'px'); r.setProperty('--ny', B.ny + 'px'); r.setProperty('--fs', B.fs + 'px');
+let s = '<div class="quang"></div><div class="tia"></div>';
+// mây
+const MAY = k === 'ngang' ? [[180, 150, 260], [820, 90, 200], [1700, 140, 240], [120, 930, 300], [980, 1000, 260]] : k === 'doc' ? [[120, 110, 200], [650, 180, 170], [90, 620, 180], [700, 1120, 220]] : [[110, 90, 170], [690, 120, 150], [120, 730, 180]];
+for (const [x, y, w] of MAY) s += `<div class="may" style="left:${x - w / 2}px;top:${y}px;width:${w}px;height:${w * .32}px"></div>`;
+// bokeh
+let h = 7; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647;
+for (let i = 0; i < 26; i++) { const d = 8 + rnd() * 30; s += `<div class="dom" style="left:${rnd() * W}px;top:${rnd() * H}px;width:${d}px;height:${d}px;opacity:${.3 + rnd() * .6}"></div>`; }
+// lá xa (mờ) — chiều sâu
+const XA = { ngang: [[1000, 170, '1f353', -18, .42], [1840, 380, '1f438', 16, .5], [1760, 900, '1f36d', -10, .45], [880, 920, '1f433', 14, .4]],
+  doc: [[110, 560, '1f353', -16, .5], [700, 520, '1f438', 14, .5], [690, 1100, '1f36d', 10, .45]],
+  vuong: [[90, 420, '1f353', -16, .5], [720, 380, '1f438', 14, .5]] }[k];
+for (const [x, y, e, rot, sc] of XA) s += `<div class="la mat xa" style="left:${x}px;top:${y}px;--lw:${B.lw * sc}px;--r:${rot}deg"><div class="than"></div><img src="${E(e)}"></div>`;
+// cụm lá chính: cặp cáo đã ghép (sáng xanh) + lá úp + lá kỳ lân đang lật
+const L = B.lw, X = B.tx, Y = B.ty;
+const CHINH = [
+  ['lung', X - L * 1.02, Y + L * .12, -14, '2b50', 1],
+  ['mat', X + L * 1.02, Y + L * .14, 13, '1f984', 1],
+  ['mat ghep', X - L * .4, Y - L * .02, -6, '1f98a', 1.12],
+  ['mat ghep', X + L * .42, Y - L * .06, 7, '1f98a', 1.12]
+];
+for (const [cls, x, y, rot, e, sc] of CHINH) s += `<div class="la ${cls}" style="left:${x}px;top:${y}px;--lw:${L * sc}px;--r:${rot}deg"><div class="than"></div><img src="${E(e)}"></div>`;
+// sao lấp lánh quanh cặp ghép
+const SAO = [[-.05, -.95, .34, 10], [.95, -.75, .22, -14], [-1.0, -.62, .2, 18], [.1, .92, .18, -8], [1.45, .55, .16, 22], [-1.5, .62, .15, -20]];
+for (const [dx, dy, sc, rot] of SAO) s += `<img class="sao" src="${E('2b50')}" style="left:${X + dx * L}px;top:${Y + dy * L}px;width:${L * sc}px;--r:${rot}deg">`;
+s += `<img class="sao" src="${E('2728')}" style="left:${X + L * .02}px;top:${Y - L * .62}px;width:${L * .3}px">`;
+// tên game
+s += '<div class="bong-ten"></div><div class="ten">' + ['Flip', 'Match'].map((t, i) => `<span class="d${i + 1}"><span class="de">${t}</span><span class="vien">${t}</span><span class="chu">${t}</span></span>`).join('') + '</div>';
+s += '<div class="lop-tren"></div>';
+document.body.innerHTML = s;
+}
+</script>
+</body>
+</html>
