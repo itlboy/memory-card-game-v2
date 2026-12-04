@@ -345,6 +345,16 @@ const TRANH_MAU = {
   'th-chonoi': 'dat', 'th-arun': 'ngoc', 'th-tuktuk': 'tim'
 };
 /** Dải sóng nước dưới chân địa danh — lá tranh bỏ nó (chủ dự án: "bỏ đường lượn trắng ở nửa bên dưới mỗi lá"). */
+/** Khung bao phần ĐÃ VẼ của từng địa danh (bản bỏ sóng), toạ độ viewBox 0 0 100 96: [x0, y0, x1, y1]. Đo bằng kênh alpha
+ * (vẽ ảnh lên canvas, tìm điểm alpha > 20) ngày 05.12.2026 — VẼ LẠI hình nào thì đo lại hình đó. Lá tranh cắt khung VUÔNG quanh
+ * tâm khung bao để địa danh nằm CHÍNH GIỮA lá (chủ dự án 05.12.2026: "cho biểu tượng nhỏ hơn và cân đối ở giữa, giờ có vẻ nó lệch
+ * xuống dưới" — hình gốc nằm sát đáy viewBox, nhiều hình trống cả nửa trên như Chichén Itzá, chợ nổi). */
+const KHUNG_TRANH = {"us-tudo":[26.5,2,66.8,87.8],"us-cong":[0,13.5,99.8,83.8],"us-empire":[26,0,73.8,87.8],"vn-halong":[5,23.3,96.8,73.8],"vn-motcot":[2,6.5,97.8,88.3],"vn-thaprua":[14,7.3,87.8,81.8],"br-sugar":[4,18.5,87.8,85.8],"br-cristo":[6,13.5,93.8,95.8],"br-brasilia":[16,10,83.8,83.8],"tr-kk":[0,6.5,99.8,95.8],"tr-galata":[28,2,71.8,93.8],"tr-xanh":[2,12.3,97.8,85.8],"cn-thanh":[0,16.5,99.8,95.8],"cn-thiendan":[8,5,91.8,79.8],"cn-minhchau":[24,0,75.8,88.8],"mx-chichen":[10,42,89.8,85.8],"mx-thienthan":[26,1,73.8,87.8],"mx-bellas":[6,4,93.8,87.8],"th-chonoi":[4,47.5,96.8,89.5],"th-arun":[10,4.3,89.8,83.8],"th-tuktuk":[4,26,95.8,79.8]};
+const khungVuong = (ma) => {
+  const [x0, y0, x1, y1] = KHUNG_TRANH[ma]; const S = Math.max(x1 - x0, y1 - y0) + 4;
+  const r = (v) => +v.toFixed(1);
+  return `${r((x0 + x1 - S) / 2)} ${r((y0 + y1 - S) / 2)} ${r(S)} ${r(S)}`;
+};
 const SONG = '<path d="M0 90c12-3 25-3 37 0s25 3 37 0 20-2 26 0v6H0z" opacity=".55"/>';
 /** Trộn hai màu hex theo tỉ lệ t (0 = a, 1 = b) — màu trời sáng phía trên của lá tranh. */
 const tron = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
@@ -386,9 +396,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       css += `:root[data-skin='keo'] { --lg-${ma}: ${uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 96">${l.ve}</svg>`)}; }\n`;
       // Lá tranh (debug): màu nền lấy từ BẢNG 6 MÀU SÂU, hình địa danh BỎ dải sóng nước (chỉ bản tranh — lưng cũ giữ nguyên)
       const [m0, m1] = MAU_TRANH[TRANH_MAU[ma]];
-      const coSong = l.ve.includes(SONG);
-      if (coSong) css += `:root[data-skin='keo'] { --lgt-${ma}: ${uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 96">${l.ve.replace(SONG, '')}</svg>`)}; }\n`;
-      css += `[data-lung='${ma}'] { --lung-hinh: var(--lg-${ma}); --lung-co: 72%; --lung-tranh: var(--lg${coSong ? 't' : ''}-${ma}); --lt0: ${tron(m0, '#ffffff', .18)}; --lt1: ${m0}; --lt2: ${m1}; }\n`;
+      if (!KHUNG_TRANH[ma]) throw new Error(`Thiếu KHUNG_TRANH cho ${ma} — đo khung bao hình mới`);
+      css += `:root[data-skin='keo'] { --lgt-${ma}: ${uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${khungVuong(ma)}">${l.ve.replace(SONG, '')}</svg>`)}; }\n`;
+      css += `[data-lung='${ma}'] { --lung-hinh: var(--lg-${ma}); --lung-co: 72%; --lung-tranh: var(--lgt-${ma}); --lt0: ${tron(m0, '#ffffff', .18)}; --lt1: ${m0}; --lt2: ${m1}; }\n`;
       css += `:root[data-skin='keo'][data-lung='${ma}'], :root[data-skin='keo'][data-theme='dark'][data-lung='${ma}'], .la-nho-lung[data-lung='${ma}'] { --card-back: linear-gradient(155deg, ${l.nen[0]}, ${l.nen[1]}); }\n`;
     }
   }
@@ -397,7 +407,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
      (--lt0→--lt1→--lt2, bảng MAU_TRANH), địa danh `--lung-tranh` (bản bỏ dải sóng nếu có; không lớp đồi — 05.12 chủ dự án bỏ). Chiều sâu bằng ánh sáng (vệt sáng
      góc trên + mép sáng/tối trong), không nghiêng/thị sai trên bàn — rẻ như mặt lưng cũ: một ảnh địa danh + một ảnh đồi + gradient. */
   css += `:root[data-la-tranh][data-skin='keo'][data-canh^='qg-'][data-lung] .card .face.back {
-  background: radial-gradient(120% 60% at 25% 0%, rgba(255, 255, 255, .3), transparent 60%), var(--lung-tranh) center 58% / 76% auto no-repeat, linear-gradient(175deg, var(--lt0), var(--lt1) 45%, var(--lt2)) !important;
+  background: radial-gradient(120% 60% at 25% 0%, rgba(255, 255, 255, .3), transparent 60%), var(--lung-tranh) center / 58% auto no-repeat, linear-gradient(175deg, var(--lt0), var(--lt1) 45%, var(--lt2)) !important;
   border: 0 !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 -3px 8px rgba(0, 0, 0, .28), 0 2px 3px rgba(0, 0, 0, .2), 0 6px 14px rgba(10, 10, 50, .22) !important;
 }\n`;
