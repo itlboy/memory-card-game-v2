@@ -13,6 +13,11 @@ import TamDung from './TamDung.vue';
 import PlayerStrip from './PlayerStrip.vue';
 import { mauTaiMay } from '@/lib/ho-so';
 import MatBot from './MatBot.vue';
+import BaoVaoTran from './BaoVaoTran.vue';
+import { dangDebug } from '@/lib/debug';
+/** "Sắp mở cả bàn —" → "Sắp mở cả bàn" (dòng nhỏ của BaoVaoTran không cần gạch nối). */
+const boGach = (s: string): string => s.replace(/\s*[—–-]\s*$/, '');
+const hoaDau = (s: string): string => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 import GhepFx from './GhepFx.vue';
 import ChuoiFx from './ChuoiFx.vue';
 import OptionIcon from './OptionIcon.vue';
@@ -285,9 +290,19 @@ onUnmounted(() => phatVan(null));
       <!-- Đếm ngược trước ván: báo người đi đầu (multiplayer), hoặc báo
            trước khi cả bàn bật lên (Chớp nhoáng) -->
       <div v-if="s.countdownLeft.value !== null" class="countdown" role="status" aria-live="assertive">
+        <!-- Kiểu mới CHỈ DEBUG (BaoVaoTran.vue, chờ duyệt 05.12.2026) -->
+        <BaoVaoTran
+          v-if="dangDebug" :n="s.countdownLeft.value"
+          :nhan="isPeek ? boGach(t('game.sapMoBan')) : undefined"
+          :chu="isPeek ? hoaDau(t('game.chuanBiNho')) : t('game.diTruoc', { ten: tenNguoi(s.current.value) })"
+        >
+          <template #mat><OptionIcon v-if="isPeek" name="peek" :size="24" /><MatBot v-else :mat="s.current.value?.avatar || '🎮'" /></template>
+        </BaoVaoTran>
+        <template v-else>
         <span class="num" :key="s.countdownLeft.value">{{ s.countdownLeft.value }}</span>
         <span v-if="isPeek" class="first"><OptionIcon name="peek" :size="18" /> {{ t('game.sapMoBan') }} <b>{{ t('game.chuanBiNho') }}</b></span>
         <span v-else class="first"><span class="mat-dau"><MatBot :mat="s.current.value?.avatar || '🎮'" /></span> <b>{{ t('game.diTruoc', { ten: tenNguoi(s.current.value) }) }}</b></span>
+        </template>
       </div>
 
     </div>

@@ -332,6 +332,8 @@ export const CANH = {
    Dời cả cảnh LÊN 70 đơn vị (khung bắt đầu ở y=70): danh thắng nằm trên cụm nút trang chủ (thuyền Hạ Long từng bị nút Chiến dịch
    che); phần dưới đáy hụt được phủ bằng màu chân cảnh (`day`), vốn nằm sau các nút. */
 const svg = (body, day = '#000', k = K300) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 70 ${k.W} 600" preserveAspectRatio="xMidYMin slice"><rect y="560" width="${k.W}" height="140" fill="${day}"/>${body.replace(/\s*\n\s*/g, '')}</svg>`;
+/** Trộn hai màu hex theo tỉ lệ t (0 = a, 1 = b) — màu trời sáng phía trên của lá tranh. */
+const tron = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 const uri = (s) => `url("data:image/svg+xml,${encodeURIComponent(s).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29')}")`;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -368,10 +370,20 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // Mặt lưng: hình trắng giữa lá + màu lưng riêng từng mặt (đặt trên <html> = mặt của cả ván, trên từng lá = lá đó)
     for (const [ma, l] of Object.entries(c.lung)) {
       css += `:root[data-skin='keo'] { --lg-${ma}: ${uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 96">${l.ve}</svg>`)}; }\n`;
-      css += `[data-lung='${ma}'] { --lung-hinh: var(--lg-${ma}); --lung-co: 72%; }\n`;
+      css += `[data-lung='${ma}'] { --lung-hinh: var(--lg-${ma}); --lung-co: 72%; --lt0: ${tron(l.nen[0], '#ffffff', .45)}; --lt1: ${l.nen[0]}; --lt2: ${l.nen[1]}; }\n`;
       css += `:root[data-skin='keo'][data-lung='${ma}'], :root[data-skin='keo'][data-theme='dark'][data-lung='${ma}'], .la-nho-lung[data-lung='${ma}'] { --card-back: linear-gradient(155deg, ${l.nen[0]}, ${l.nen[1]}); }\n`;
     }
   }
+  /* LÁ TRANH (05.12.2026, CHỈ DEBUG — `html[data-la-tranh]` do App.vue gắn khi bật debug; mockup duyệt hướng A
+     https://claude.ai/artifact/YCsL8j3jsSvWKeMKLG4ZNh): mặt lưng thành bức tranh tràn lá, KHÔNG viền trắng — trời chuyển màu
+     (--lt0→--lt1→--lt2), hai lớp đồi DÙNG CHUNG mọi lá, địa danh là `--lung-hinh` có sẵn. Chiều sâu bằng ánh sáng (vệt sáng
+     góc trên + mép sáng/tối trong), không nghiêng/thị sai trên bàn — rẻ như mặt lưng cũ: một ảnh địa danh + một ảnh đồi + gradient. */
+  const doi = uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M0 22C18 10 30 16 46 12S78 4 100 12V50H0z" fill="#fff" opacity=".16"/><path d="M0 34C20 26 40 32 60 26S88 24 100 28V50H0z" fill="#000" opacity=".13"/></svg>');
+  css += `:root[data-la-tranh][data-skin='keo'][data-canh^='qg-'][data-lung] .card .face.back {
+  background: radial-gradient(120% 60% at 25% 0%, rgba(255, 255, 255, .3), transparent 60%), var(--lung-hinh) center 60% / 76% auto no-repeat, ${doi} center bottom / 100% 42% no-repeat, linear-gradient(175deg, var(--lt0), var(--lt1) 45%, var(--lt2)) !important;
+  border: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 -3px 8px rgba(0, 0, 0, .28), 0 2px 3px rgba(0, 0, 0, .2), 0 6px 14px rgba(10, 10, 50, .22) !important;
+}\n`;
   const ra = new URL('../apps/web/src/styles/skins/keo-canh-qg.css', import.meta.url);
   writeFileSync(ra, css);
   // Dữ liệu vật động cho app (VatDong.vue) — ngày/đêm mỗi cảnh: vị trí gốc, kiểu chuyển động, SVG của vật (vẽ ở gốc toạ độ)

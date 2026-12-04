@@ -11,6 +11,8 @@
  * Teleport ra #app (như KetCucFx) để phủ cả thanh trên, không bị khung cha có transform giam lại.
  */
 import MatNguoi from './MatNguoi.vue';
+import BaoVaoTran from './BaoVaoTran.vue';
+import { dangDebug } from '@/lib/debug';
 
 /**
  * `diTruoc`: dòng "X đi trước" dưới con số (ghép cặp online — ván có lượt).
@@ -24,9 +26,15 @@ const coApp = typeof document !== 'undefined' && !!document.getElementById('app'
 <template>
   <Teleport to="#app" :disabled="!coApp">
     <div class="dem-phu" role="status" aria-live="assertive">
+      <!-- Kiểu mới CHỈ DEBUG cho dòng "X đi trước" (BaoVaoTran.vue, chờ duyệt 05.12.2026); Tìm Thẻ (chỉ số) giữ nguyên -->
+      <BaoVaoTran v-if="dangDebug && diTruoc && !tam" :n="n" :chu="diTruoc.chu">
+        <template #mat><MatNguoi :mat="diTruoc.mat" :anh="diTruoc.anh" /></template>
+      </BaoVaoTran>
+      <template v-else>
       <span v-if="tam" class="dat" :style="{ left: `${tam[0]}px`, top: `${tam[1]}px` }"><span :key="n" class="so">{{ n }}</span></span>
       <span v-else :key="n" class="so">{{ n }}</span>
       <span v-if="diTruoc" class="first"><span class="mat-dau"><MatNguoi :mat="diTruoc.mat" :anh="diTruoc.anh" /></span> <b>{{ diTruoc.chu }}</b></span>
+      </template>
     </div>
   </Teleport>
 </template>
