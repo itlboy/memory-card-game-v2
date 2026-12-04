@@ -6,7 +6,6 @@ import Sao3D from './Sao3D.vue';
 import OptionIcon from './OptionIcon.vue';
 import { computed } from 'vue';
 import { clock, num } from '@/lib/format';
-import { htmlHuyChuoi } from '@/lib/huy-chuoi';
 
 const props = defineProps<{
   score: number;
@@ -14,8 +13,6 @@ const props = defineProps<{
   matched: number;
   totalPairs: number;
   combo: number;
-  /** Số cặp ghép LIỀN của người đang đi (04.12.2026) — huy hiệu quạt lá + số (lib/huy-chuoi.ts) khi ≥ 2. Gói gương cũ không có → 0. */
-  chuoi?: number;
   elapsed: number;
   timeLeft: number | null;
   movesLeft: number | null;
@@ -89,9 +86,7 @@ const hangChat = computed(() => !!props.starMisses && (props.lives !== null || p
         <!-- COMBO là huy hiệu ở góc viên điểm, KHÔNG phải một viên trong hàng: viên
              riêng bật/tắt mỗi chuỗi làm cả hàng xô lệch và ép các viên kia tràn chữ
              trên iPhone (chủ dự án báo 14.10.2026, đo được ở cả ba cỡ máy). -->
-        <!-- 04.12.2026: "x2" → HUY HIỆU CHUỖI quạt lá + số (mockup duyệt K1). Mỗi lần tăng: key đổi → "đập" vào chỗ; đứt chuỗi:
-             Transition rời → rung rồi rơi. Vẫn ở GÓC viên điểm (luật trên). -->
-        <Transition name="cn-roi"><span v-if="(chuoi ?? 0) > 1" class="combo-cn" :aria-label="`Combo ${chuoi}`"><span :key="chuoi" class="cn-dap" v-html="htmlHuyChuoi(chuoi ?? 0)" /></span></Transition>
+        <!-- Chuỗi KHÔNG báo ở HUD nữa (04.12.2026, chủ dự án: "hiện ở HUD không hợp lý") — ChuoiFx.vue nổi đầu bàn -->
       </span>
       <!-- SAO SỐNG (Chiến dịch, 14.10.2026): sai quá mốc là một sao tắt ngay trước
            mắt — người chơi hiểu luật sao mà không phải đọc chữ nào. key đổi → nhịp rớt sao.
@@ -159,11 +154,6 @@ const hangChat = computed(() => !!props.starMisses && (props.lives !== null || p
 .vien.urgent b, .vien.urgent svg { color: var(--bad); animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: .35; } }
 .vien.diem, :slotted(.vien.diem) { position: relative; }
-.combo-cn { position: absolute; top: -27px; right: -30px; z-index: 1; font-size: 18px; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(20, 20, 60, .25)); }
-.cn-dap { display: block; transform-origin: 40% 60%; animation: cn-dap .5s cubic-bezier(.2, 1.6, .4, 1); }
-@keyframes cn-dap { 0% { transform: scale(1.9) rotate(-8deg); } 45% { transform: scale(.9) rotate(2deg); } 70% { transform: scale(1.06); } 100% { transform: none; } }
-.cn-roi-leave-active { animation: cn-roi .55s ease-in forwards; }
-@keyframes cn-roi { 20% { transform: translateX(-4px) rotate(-6deg); } 40% { transform: translateX(4px) rotate(5deg); } 100% { transform: translateY(20px) rotate(18deg); opacity: 0; } }
 @keyframes bump { 40% { transform: scale(1.25); } }
 /* Điểm vừa được cộng bay tới: con số nảy và thắp vàng */
 .vien b.bump { display: inline-block; animation: score-bump .4s cubic-bezier(.3, 1.6, .5, 1); }
@@ -202,5 +192,5 @@ const hangChat = computed(() => !!props.starMisses && (props.lives !== null || p
   .vien { padding: 0 6px; gap: 3px; }
   .vien b { font-size: 14px; }
 }
-@media (prefers-reduced-motion: reduce) { .vien.hurt, .cn-dap, .vien.sao.rot { animation: none; } .cn-roi-leave-active { animation-duration: .01s; } .sao-hang .sap-mat { animation: none; opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .vien.hurt, .vien.sao.rot { animation: none; } .sao-hang .sap-mat { animation: none; opacity: .5; } }
 </style>

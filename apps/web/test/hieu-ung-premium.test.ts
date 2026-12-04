@@ -19,7 +19,7 @@ describe('hiệu ứng ghép cặp Premium', () => {
     expect(h.baoLanDauHomNay('2026-11-27')).toBe(true);
   });
 
-  it('1 cặp đã có hiệu ứng (phồng sáng + bung tia); từ 2 cặp liền có nhãn "Chuỗi N" đeo vương miện', async () => {
+  it('1 cặp đã có hiệu ứng (phồng sáng + bung tia); nhãn chuỗi KHÔNG còn ở đây (ChuoiFx.vue, 04.12.2026)', async () => {
     vi.resetModules();
     document.body.innerHTML = '<div role="grid"><div data-index="3"></div><div data-index="7"></div></div>';
     const h = await import('@/lib/hieu-ung-premium');
@@ -29,13 +29,22 @@ describe('hiệu ứng ghép cặp Premium', () => {
     await w.vm.$nextTick();
     expect(document.querySelectorAll('.ghep-pm')).toHaveLength(2);
     expect(document.querySelectorAll('.gpf .bung')).toHaveLength(2);
-    expect(document.querySelector('.gpf .chuoi'), '1 cặp: chưa có nhãn chuỗi').toBeNull();
     expect(document.querySelector('.gpf .bao'), 'lần đầu trong ngày: có dòng Hiệu ứng Premium').not.toBeNull();
     h.bungGhep([3, 7], 2);
     await w.vm.$nextTick();
-    const chuoi = document.querySelector('.gpf .chuoi');
-    expect(chuoi?.textContent).toContain('Chuỗi 2');
-    expect(chuoi?.querySelector('.vm'), 'nhãn chuỗi đeo vương miện').not.toBeNull();
+    expect(document.querySelector('.gpf .chuoi'), 'chuỗi báo ở ChuoiFx, không hai chỗ').toBeNull();
+    w.unmount();
+  });
+
+  it('ChuoiFx: chuỗi ≥ 2 hiện huy hiệu quạt lá + số; 1 cặp không hiện', async () => {
+    const Cfx = (await import('@/components/ChuoiFx.vue')).default;
+    const w = mount(Cfx, { props: { gain: null } });
+    await w.setProps({ gain: { key: 1, chuoi: 1 } });
+    expect(w.find('.cn').exists()).toBe(false);
+    await w.setProps({ gain: { key: 2, chuoi: 3 } });
+    expect(w.find('.cn .cn-so').text()).toBe('3');
+    await w.setProps({ gain: { key: 3, chuoi: 12 } });
+    expect(w.find('.cn .cn-so').text()).toBe('12');
     w.unmount();
   });
 

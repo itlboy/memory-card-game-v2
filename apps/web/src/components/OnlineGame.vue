@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { isDraw, laBotId } from '@mm/engine';
 import GhepFx from './GhepFx.vue';
+import ChuoiFx from './ChuoiFx.vue';
 import MatNguoi from './MatNguoi.vue';
 import DauPremium from './DauPremium.vue';
 import { taiKhoan } from '@/lib/taikhoan';
@@ -530,6 +531,7 @@ function thanhVienCua(id: string): { mat?: string; anh?: string; ten: string } |
       />
       <!-- Hiệu ứng ăn bài (GhepFx.vue): viên điểm bay về ô điểm của người vừa ghép trong dải người chơi -->
       <GhepFx :gain="o.lastGain.value" :dich="dichDiem" />
+      <ChuoiFx :gain="o.lastGain.value" />
 
     </div>
 

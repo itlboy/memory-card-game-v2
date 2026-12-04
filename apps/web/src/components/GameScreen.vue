@@ -14,6 +14,7 @@ import PlayerStrip from './PlayerStrip.vue';
 import { mauTaiMay } from '@/lib/ho-so';
 import MatBot from './MatBot.vue';
 import GhepFx from './GhepFx.vue';
+import ChuoiFx from './ChuoiFx.vue';
 import OptionIcon from './OptionIcon.vue';
 import type { IconName } from './OptionIcon.vue';
 import { laBot, type useGameSession } from '@/composables/useGameSession';
@@ -160,7 +161,7 @@ function goiCap(): object {
   const guong: GuongCap = {
     hud: {
       score: soloScore.value, moves: s.moves.value, matched: s.matchedCount.value, totalPairs: s.totalPairs.value,
-      combo: s.combo.value, chuoi: s.chuoi.value, elapsed: s.elapsed.value, timeLeft: s.timeLeft.value, movesLeft: s.movesLeft.value,
+      combo: s.combo.value, elapsed: s.elapsed.value, timeLeft: s.timeLeft.value, movesLeft: s.movesLeft.value,
       lives: lives.value, lifeLostKey: s.lifeLost.value?.key ?? 0, ...(props.levelId ? { levelId: props.levelId } : {}),
       multiplayer: g.isMultiplayer, ...(g.config.starMisses ? { starMisses: g.config.starMisses } : {}),
       misses: s.players.value[0]?.quen ?? 0
@@ -186,7 +187,6 @@ onUnmounted(() => phatVan(null));
       :matched="s.matchedCount.value"
       :total-pairs="s.totalPairs.value"
       :combo="s.combo.value"
-      :chuoi="s.chuoi.value"
       :elapsed="s.elapsed.value"
       :time-left="s.timeLeft.value"
       :moves-left="s.movesLeft.value"
@@ -289,6 +289,8 @@ onUnmounted(() => phatVan(null));
       />
       <!-- Hiệu ứng ăn bài: thạch nảy + chùm sao + viên điểm bay về ô Điểm (GhepFx.vue, mockup duyệt 29.11.2026) -->
       <GhepFx :gain="s.lastGain.value" :dich="scoreTarget" @cap-ben="scoreBump++" />
+      <!-- Báo chuỗi ghép liền: chỗ DUY NHẤT (ChuoiFx — quạt lá + số, đập xuống đầu bàn) -->
+      <ChuoiFx :gain="s.lastGain.value" />
 
       <!-- Đếm ngược trước ván: báo người đi đầu (multiplayer), hoặc báo
            trước khi cả bàn bật lên (Chớp nhoáng) -->

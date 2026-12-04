@@ -2,7 +2,7 @@
 /**
  * LỚP VẼ HIỆU ỨNG GHÉP CẶP PREMIUM (lib/hieu-ung-premium.ts). Đặt MỘT lần ở App.vue; teleport ra <body>, `position: fixed`,
  * không chặn chạm. Tìm hai lá theo `[data-index]` trong lưới bàn (`[role=grid]`), gắn lớp `.ghep-pm` cho chúng ~0,9 giây
- * (phồng + quầng sáng, CSS toàn cục bên dưới), và bung 12 tia từ tâm mỗi lá. Hạt theo CHỦ ĐỀ đang dùng (lib/canh.ts).
+ * (phồng + quầng sáng, CSS toàn cục bên dưới), và bung 12 tia từ tâm mỗi lá. Báo chuỗi: ChuoiFx.vue. Hạt theo CHỦ ĐỀ đang dùng (lib/canh.ts).
  * Máy bật giảm chuyển động: chỉ còn quầng sáng tĩnh + nhãn chuỗi, không bung tia.
  */
 import { Crown } from 'lucide-vue-next';
@@ -13,11 +13,9 @@ import { suKienGhep } from '@/lib/hieu-ung-premium';
 
 interface Bung { key: string; x: number; y: number }
 const bung = ref<Bung[]>([]);
-const chuoi = ref<{ key: number; n: number } | null>(null);
 const bao = ref(0);
 const giam = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const GOC = Array.from({ length: 12 }, (_, i) => i * 30);
-let henChuoi: ReturnType<typeof setTimeout> | undefined;
 let henBao: ReturnType<typeof setTimeout> | undefined;
 
 watch(suKienGhep, (e) => {
@@ -36,10 +34,6 @@ watch(suKienGhep, (e) => {
     bung.value = [...bung.value, ...moi];
     setTimeout(() => { bung.value = bung.value.filter((b) => !moi.includes(b)); }, 1000);
   }
-  if (e.chuoi >= 2) {
-    chuoi.value = { key: e.key, n: e.chuoi };
-    clearTimeout(henChuoi); henChuoi = setTimeout(() => { chuoi.value = null; }, 1600);
-  }
   if (e.baoHomNay) {
     bao.value = e.key;
     clearTimeout(henBao); henBao = setTimeout(() => { bao.value = 0; }, 2200);
@@ -53,11 +47,7 @@ watch(suKienGhep, (e) => {
       <div v-for="b in bung" :key="b.key" class="bung" :class="`c-${canh}`" :style="{ left: `${b.x}px`, top: `${b.y}px` }">
         <i v-for="g in GOC" :key="g" :style="{ '--g': `${g}deg` }" />
       </div>
-      <Transition name="cx">
-        <div v-if="chuoi" :key="chuoi.key" class="chuoi" :class="{ to: chuoi.n >= 4 }">
-          <span class="vm"><Crown :size="11" :stroke-width="3" /></span>🔥 {{ t('fx.chuoi', { n: chuoi.n }) }}
-        </div>
-      </Transition>
+      <!-- Viên "🔥 Chuỗi N" cũ đã thay bằng ChuoiFx.vue (quạt lá + số, mọi người chơi — 04.12.2026) -->
       <Transition name="cx">
         <div v-if="bao" class="bao"><span class="vm"><Crown :size="11" :stroke-width="3" /></span>{{ t('fx.premium') }}</div>
       </Transition>
@@ -94,14 +84,6 @@ watch(suKienGhep, (e) => {
   100% { opacity: 0; transform: rotate(var(--g)) translateX(62px) scale(1); }
 }
 .vm { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: linear-gradient(180deg, #ffe08a, #f5b324); color: #5b3d00; flex: none; }
-.chuoi {
-  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 118px); left: 50%; translate: -50% 0;
-  display: flex; align-items: center; gap: 6px; padding: 5px 13px 5px 6px; border-radius: 99px;
-  background: linear-gradient(90deg, #ff7a18, #ff3d6b); color: #fff; font: 800 15px/1.2 var(--font-display);
-  box-shadow: 0 3px 0 #b0213f, 0 8px 18px rgba(176, 33, 63, .35); animation: noi .5s cubic-bezier(.2, 1.5, .4, 1);
-}
-.chuoi.to { font-size: 18px; padding: 7px 16px 7px 8px; }
-@keyframes noi { 0% { scale: .5; } 100% { scale: 1; } }
 .bao {
   position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); translate: -50% 0;
   display: flex; align-items: center; gap: 6px; padding: 5px 13px 5px 6px; border-radius: 99px;
@@ -109,5 +91,4 @@ watch(suKienGhep, (e) => {
 }
 .cx-enter-active, .cx-leave-active { transition: opacity .25s ease; }
 .cx-enter-from, .cx-leave-to { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .chuoi { animation: none; } }
 </style>

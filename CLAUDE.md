@@ -110,9 +110,10 @@ THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ 
 ## HUY HIỆU CHUỖI + XÁO LÁ (04.12.2026, 1.11.111 — mockup duyệt K1 https://claude.ai/artifact/AVoYX71SVQnntFXDMAxWDx)
 
 - Nhãn lửa "×N" (viên điểm) và ô "x2" (HUD) → HUY HIỆU quạt lá + SỐ chuỗi đè giữa (`lib/huy-chuoi.ts`, `styles/huy-chuoi.css`).
-  Số lá = nấc nhân (2/3/≥4 lá), KHÔNG ghi hệ số (chủ dự án bỏ). Màu: vàng 2 · cam 3 · đỏ 4 · tím 5–9 · kim cương ≥10 (quầng nhịp).
-  Không dùng ngọn lửa (chủ dự án không thích). HUD: vẫn ở GÓC viên điểm (luật 14.10: viên riêng làm hàng HUD xô lệch trên
-  iPhone); đập vào khi tăng, rung-rơi khi đứt (Transition). Prop `chuoi` = `current.streak` (khác `combo` = hệ số lượt tới).
+  Số lá = nấc nhân (2/3/≥4 lá), KHÔNG ghi hệ số (chủ dự án bỏ).
+  Không dùng ngọn lửa. 1.11.115: báo chuỗi ở MỘT chỗ — `ChuoiFx.vue` (thay viên "🔥 Chuỗi N" của GhepPremiumFx, cho MỌI
+  người; Premium thêm vương miện) đập xuống đầu bàn ~1,3 s, ở GameScreen + OnlineGame + XemVanSolo. KHÔNG ở HUD, không trong
+  viên điểm (chủ dự án: "HUD không hợp lý"). Lá VÀNG to hơn số, MỘT màu mọi chuỗi — chỉ số đổi ("đổi số là đủ").
 - Xáo lá / thẻ Tráo đổi: `swap-move` 1,15 s ba nhịp (nhấc + sáng viền → bay → đáp) thay 0,58 s; `SWAP_MS` 1200 ở
   useGameSession + useOnlineRoom PHẢI khớp (test flows "thông báo đợi thẻ đáp" đo theo nó).
 

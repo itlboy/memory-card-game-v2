@@ -14,6 +14,7 @@ import BoardGrid from './BoardGrid.vue';
 import HudBar from './HudBar.vue';
 import PlayerStrip from './PlayerStrip.vue';
 import GhepFx from './GhepFx.vue';
+import ChuoiFx from './ChuoiFx.vue';
 import BanVongTim from './BanVongTim.vue';
 import { anhEmoji } from '@/lib/emoji';
 import EmojiDock from './EmojiDock.vue';
@@ -272,6 +273,7 @@ function moi(): void {
       />
       <!-- Điểm bay khi ăn cặp — cùng GhepFx với người chơi -->
       <GhepFx v-if="guong" :gain="guong.gain" :dich="diemDich" @cap-ben="scoreBump++" />
+      <ChuoiFx v-if="guong" :gain="guong.gain" />
       <!-- Đã bấm "Xem ván tiếp": chờ trên bàn -->
       <p v-if="kq && anKq && !vanHet && dangXem" class="xv-noi" role="status"><span class="xv-lat" aria-hidden="true"><i class="la-nho-lung" /><i class="la-nho-lung" /><i class="la-nho-lung" /></span>{{ t('xv.choTiep', { ten: dangXem.ten }) }}</p>
       <!-- Người chơi vào ván mới -->

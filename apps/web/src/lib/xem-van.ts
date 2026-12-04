@@ -26,7 +26,7 @@ export interface GoiTim {
 /** Ghép cặp: GƯƠNG — đúng các prop GameScreen đưa vào HudBar / PlayerStrip / BoardGrid / GhepFx (gói kèm bàn packView). */
 export interface GuongCap {
   hud: {
-    score: number; moves: number; matched: number; totalPairs: number; combo: number; chuoi?: number; elapsed: number; timeLeft: number | null;
+    score: number; moves: number; matched: number; totalPairs: number; combo: number; elapsed: number; timeLeft: number | null;
     movesLeft: number | null; lives: number | null; lifeLostKey: number; levelId?: number; multiplayer: boolean;
     starMisses?: readonly [number, number]; misses: number;
   };

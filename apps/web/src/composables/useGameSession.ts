@@ -616,8 +616,6 @@ export function useGameSession() {
   const matchedCount = computed(() => { touch(); return game.value?.matched.size ?? 0; });
   const totalPairs = computed(() => { touch(); return game.value?.totalPairs ?? 0; });
   const combo = computed(() => { touch(); return game.value?.combo() ?? 1; });
-  /** Số cặp ghép liền của người đang đi — huy hiệu chuỗi trên HUD (04.12.2026). */
-  const chuoi = computed(() => { touch(); return game.value?.current?.streak ?? 0; });
   const revealingAll = computed(() => { touchClock(); return game.value?.revealingAll ?? false; });
   /** Giây còn lại của lúc hé mở cả bàn. Không có đồng hồ thì bài úp xuống đột
    *  ngột, người chơi không biết còn bao lâu để nhìn. */
@@ -695,7 +693,7 @@ export function useGameSession() {
   return {
     game, start, flip, stop, chat, adopt, paused, pause, resume, setBot, setBots, bots, botLevel, botThinking, botTurnNow, thang, loaiKetCuc, minhKetCuc,
     cards, players, current, faceUp, matchedSet, wrongPair, vuaMo, lastPower, swapPair, lastGain, lifeGain, lifeLost, xaoBai, turnBanner, timeBonusFor,
-    matchedCount, totalPairs, combo, chuoi, revealingAll, peekLeft, status, locked,
+    matchedCount, totalPairs, combo, revealingAll, peekLeft, status, locked,
     elapsed, timeLeft, movesLeft, moves, summary, turnTimeLeft, countdownLeft, backStyle
   };
 }

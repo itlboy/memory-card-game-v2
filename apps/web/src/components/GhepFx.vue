@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch, nextTick } from 'vue';
-import { htmlHuyChuoi } from '@/lib/huy-chuoi';
 /*
  * HIỆU ỨNG ĂN BÀI (29.11.2026, chủ dự án duyệt mockup https://claude.ai/artifact/8tVwbXBhgMWwNoqtSpUV8f — "B + sao của A").
  * Ghép đúng: hai lá bóp-nảy như thạch (keyframe `pop` ở CardTile), mỗi lá một sóng xanh + vòng sáng vàng + CHÙM SAO nổ ra;
  * điểm nằm trong VIÊN THẠCH VÀNG (đồng xu + số, KHÔNG chữ) nảy lò xo giữa hai lá rồi BAY VỀ ô điểm (`dich()`); không có ô
- * đích thì viên thạch nổi lên rồi tan. Chuỗi ≥ 2 cặp liền: thêm sao, sao bay xa hơn, HUY HIỆU CHUỖI (quạt lá + số, lib/huy-chuoi.ts — thay
- * nhãn lửa ×N từ 04.12.2026) gắn vào viên thạch.
+ * đích thì viên thạch nổi lên rồi tan. Chuỗi ≥ 2 cặp liền: thêm sao, sao bay xa hơn, viên thạch chỉ còn điểm — chuỗi báo ở MỘT chỗ
+ * (ChuoiFx.vue, 04.12.2026; trước là nhãn lửa ×N trong viên).
  *
  * Vẽ bằng DOM tạm (tạo rồi gỡ) chứ không v-for: mỗi lần ghép chỉ ~15–30 phần tử sống < 1,4 s, không đụng tới reactivity của
  * bàn 88 thẻ. Chỉ transform/opacity (GPU). Máy bật giảm chuyển động: chỉ viên thạch hiện rồi tan, không sao, không bay.
@@ -68,7 +67,7 @@ watch(() => props.gain?.key, async () => {
     }
   }
   // Viên thạch: bay về ô điểm nếu có đích, không thì nổi lên rồi tan
-  const vien = them('gf-vien', giua.x, giua.y, `${XU}<b>+${g.amount}</b>${chuoi > 1 ? htmlHuyChuoi(chuoi) : ''}`, {}, 1500);
+  const vien = them('gf-vien', giua.x, giua.y, `${XU}<b>+${g.amount}</b>`, {}, 1500);
   const dich = nhe ? null : props.dich?.();
   if (vien && dich && lop.value) {
     const d = dich.getBoundingClientRect(), b = lop.value.getBoundingClientRect();
@@ -119,8 +118,6 @@ onBeforeUnmount(() => hen.forEach(clearTimeout));
   background: linear-gradient(rgba(255, 255, 255, .7), rgba(255, 255, 255, 0));
 }
 .ghep-fx :deep(.gf-vien > svg) { width: 1.1em; height: 1.1em; flex: none; }
-/* Huy hiệu chuỗi trong viên thạch (styles/huy-chuoi.css): cỡ theo chữ của viên — lá ~36px, số ~20px */
-.ghep-fx :deep(.gf-vien .cn) { font-size: .8em; margin: -.5em -2px -.5em 1px; }
 .ghep-fx :deep(.gf-vien.bay) { animation: gf-bay 1.3s cubic-bezier(.3, .1, .25, 1) forwards; }
 .ghep-fx :deep(.gf-vien.noi) { animation: gf-noi 1.3s cubic-bezier(.3, .1, .25, 1) forwards; }
 @keyframes gf-bay {
