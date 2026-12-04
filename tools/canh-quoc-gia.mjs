@@ -204,6 +204,7 @@ export const CANH = {
     ngay: { troi: ['#6cc3f0', '#b4e2f7', '#fff3dc'], doi: '#c9a27a', nha: ['#f6cf6a', '#ef8a66', '#7cc0e4', '#8ad6ac', '#f39cbc', '#f8b486', '#ada2ec'], cua: '#6b4a3a', dat: '#a8794e', mt: '#fff2a6', day: '#a8794e', bg: '#8fd0f2', lung: ['#ee6c9a', '#a8285a'] },
     dem: { troi: ['#120f3a', '#2a2464', '#4a3c7a'], doi: '#3e3048', nha: ['#8f7a3a', '#8a3a26', '#2f6688', '#3a7a5c', '#8a4a66', '#8f603e', '#4f4a8a'], cua: '#ffcf6a', dat: '#2e2436', mt: '#f3efd6', day: '#2e2436', bg: '#1c1850', lung: ['#a83a6a', '#5a1234'] },
     // Dây cờ papel picado PHẤT PHƠ (03.12.2026): mỗi lá cờ lắc quanh điểm treo trên dây (kiểu `lac`) + một đàn chim bay ngang
+    // + bóng bay (ngày) / đèn trời (đêm) bay lên (04.12.2026)
     dong: (p, dem) => {
       const co = ['#e4572e', '#f2c14e', '#3fa7d6', '#59cd90', '#ee6c9a', '#8a7be0'];
       return [
@@ -212,6 +213,12 @@ export const CANH = {
           return { id: `co${i}`, x, y, kieu: 'lac', bien: 7, giay: 2.6 + (i % 3) * .5,
             svg: `<path d="M-9 0 H9 V16 L6 20 L3 16 L0 20 L-3 16 L-6 20 L-9 16Z" fill="${co[i % co.length]}" opacity="${dem ? .7 : .95}"/>` };
         }),
+        // BÓNG BAY (ngày) / ĐÈN TRỜI globo de cantoya (đêm) rời phố bay lên rồi ra khỏi mép trên (04.12.2026) — mờ vào lúc rời mái nhà
+        ...(dem
+          ? [[70, 96, 14], [168, 112, -12], [246, 84, 10]].map(([x, giay, gio], i) => ({ id: `den${i}`, tinh: false, x, y: 440, kieu: 'troi', tu: 0, den: gio, tuY: 0, denY: -430, giay, nhap: .8, phai: true,
+            svg: '<g transform="scale(1.2)"><circle r="11" cy="-2" fill="#ffb84a" opacity=".22"/><path d="M-5.5 -7 Q-7.5 1 -4 6 H4 Q7.5 1 5.5 -7 Q0 -11.5 -5.5 -7Z" fill="#ffcf6a"/><path d="M-3 -6 Q-4 1 -2 5" stroke="#ffe9a8" stroke-width="1.2" fill="none" opacity=".8"/><ellipse cy="6" rx="2.6" ry="1.4" fill="#fff6c8"/></g>' }))
+          : [[228, 58, 26, [co[4], co[1], co[2]]], [140, 72, 18, [co[3], co[0], co[5]]]].map(([x, giay, gio, m], i) => ({ id: `bong${i}`, tinh: false, x, y: 430, kieu: 'troi', tu: 0, den: gio, tuY: 0, denY: -420, giay, nhap: 1.2, phai: true,
+            svg: `<g transform="scale(1.35)"><g stroke="#6b5a4a" stroke-width=".6" fill="none"><path d="M0 0 Q-3 -9 -5 -15"/><path d="M0 0 Q1 -10 2 -19"/><path d="M0 0 Q4 -8 7 -13"/><path d="M0 0 Q-1 5 1 9"/></g>${[[-5, -20, m[0]], [7, -18, m[2]], [2, -24, m[1]]].map(([bx, by, c]) => `<ellipse cx="${bx}" cy="${by}" rx="4.3" ry="5.3" fill="${c}"/><ellipse cx="${bx - 1.4}" cy="${by - 2}" rx="1.1" ry="1.7" fill="#fff" opacity=".55"/>`).join('')}</g>` }))),
         ...(dem ? [] : [{ id: 'chim', tinh: false, x: 0, y: 118, kieu: 'troi', tu: 700, den: -80, giay: 70, nhap: 3, svg: `<g transform="scale(-1 1)"><g fill="none" stroke="#5a3a2a" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g></g>` }])
       ];
     },

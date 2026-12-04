@@ -11,6 +11,8 @@ export interface Vat {
   xoay?: number; tinh?: boolean; tinhX?: number;
   /** troi: lệch từ tu → den (đơn vị khung), mỗi vòng `giay` giây; khuHoi = đi rồi về (không dùng nữa); nhap = biên dập dềnh */
   tu?: number; den?: number; giay?: number; khuHoi?: boolean; nhap?: number;
+  /** troi: lệch DỌC tuY → denY cùng nhịp (bóng bay, đèn trời bay lên); phai = mờ vào/ra ở hai đầu (vật xuất hiện giữa màn) */
+  tuY?: number; denY?: number; phai?: boolean;
   /** cap: dây cáp bezier bậc hai, móc cách cáp `moc`, dừng `dung` giây ở ga; motChieu = chạy một chiều */
   duong?: [number, number][]; moc?: number; dung?: number; motChieu?: boolean;
   /** nhap: biên dọc / ngang; lac: biên góc (độ) */
@@ -43,6 +45,8 @@ export function viTri(v: Vat, t: number, pha: number): { tf: string; mo: number 
     const f = ((((t + (pha * giay) / 10) / giay) % 1) + 1) % 1;
     const u = v.khuHoi ? em(f < 0.5 ? f * 2 : 2 - f * 2) : f;
     x += (v.tu ?? 0) + ((v.den ?? 0) - (v.tu ?? 0)) * u;
+    y += (v.tuY ?? 0) + ((v.denY ?? 0) - (v.tuY ?? 0)) * u;
+    if (v.phai) mo = Math.max(0, Math.min(1, f / 0.08, (1 - f) / 0.12));
     if (v.nhap) { y += Math.sin(t * 1.6 + pha) * v.nhap; r += Math.sin(t * 1.3 + pha) * v.nhap * 1.4; }
   } else if (v.kieu === 'cap' && v.duong) {
     const dung = v.dung ?? 2;

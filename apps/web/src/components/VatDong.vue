@@ -2,7 +2,7 @@
 /*
  * VẬT ĐỘNG TRÊN HÌNH NỀN QUỐC GIA (03.12.2026, mockup duyệt https://claude.ai/artifact/HZfWWxrwvdzggTxELn1LhP): thuyền Hạ Long +
  * chim, cáp treo + thuyền buồm Brazil, khinh khí cầu Cappadocia, thuyền chợ nổi Thái Lan, xe trên cầu Cổng Vàng, chim trên Vạn Lý
- * Trường Thành, cờ papel picado Mexico. Dữ liệu: lib/vat-dong-data.ts (SINH bởi tools/canh-quoc-gia.mjs); chuyển động: lib/vat-dong.ts.
+ * Trường Thành, cờ papel picado + bóng bay (ngày) / đèn trời (đêm) Mexico. Dữ liệu: lib/vat-dong-data.ts (SINH bởi tools/canh-quoc-gia.mjs); chuyển động: lib/vat-dong.ts.
  * SVG phủ #app với ĐÚNG viewBox + preserveAspectRatio của hình nền (`center top / cover` của khung 0 70 300 600) → khớp chỗ.
  * TRONG VÁN (`dung`) / giảm chuyển động / tab ẩn: đứng yên (vẽ một lần). Nằm trước MayTroi trong DOM → mây bay trước vật.
  */
