@@ -184,7 +184,7 @@ const heat: LamO = async (_ga, kh, g, { o, R }) => {
   g.heat = h;
 };
 
-const TEN_CANH: Record<string, string> = { goc: 'Mặc định', 'thien-ha': 'Thiên hà', 'anh-dao': 'Anh đào' };
+const TEN_CANH: Record<string, string> = { goc: 'Mặc định', 'thien-ha': 'Thiên hà', 'anh-dao': 'Anh đào', 'qg-us': 'Mỹ · Cầu Cổng Vàng', 'qg-vn': 'Việt Nam · Vịnh Hạ Long', 'qg-br': 'Brazil · Sugarloaf', 'qg-tr': 'Thổ Nhĩ Kỳ · Cappadocia', 'qg-cn': 'Trung Quốc · Vạn Lý Trường Thành', 'qg-mx': 'Mexico · Guanajuato', 'qg-th': 'Thái Lan · Chợ nổi' };
 /** `anh-dao|toi|nn` → "Anh đào · tối (ngẫu nhiên)"; giá trị cũ chỉ có tên chủ đề → "Anh đào". */
 export function tenHinhNen(k: string): string {
   const [c = '', sang, nn] = k.split('|');

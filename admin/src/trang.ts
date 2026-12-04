@@ -1351,7 +1351,7 @@ export const JS = String.raw`
     }
   }
   /** Chủ đề nền (app ≥ 1.10.153 gửi tk.cn / cnn / toi): "Anh đào · tối (ngẫu nhiên)". */
-  var AO_CANH = { goc: 'Mặc định', 'thien-ha': 'Thiên hà', 'anh-dao': 'Anh đào' };
+  var AO_CANH = { goc: 'Mặc định', 'thien-ha': 'Thiên hà', 'anh-dao': 'Anh đào', 'qg-us': 'Mỹ · Cầu Cổng Vàng', 'qg-vn': 'Việt Nam · Vịnh Hạ Long', 'qg-br': 'Brazil · Sugarloaf', 'qg-tr': 'Thổ Nhĩ Kỳ · Cappadocia', 'qg-cn': 'Trung Quốc · Vạn Lý Trường Thành', 'qg-mx': 'Mexico · Guanajuato', 'qg-th': 'Thái Lan · Chợ nổi' };
   function aoChuDe(tk) {
     if (!tk.cn) return '';
     return (AO_CANH[tk.cn] || tk.cn) + (tk.toi === true ? ' · tối' : tk.toi === false ? ' · sáng' : '') + (tk.cnn ? ' (ngẫu nhiên)' : '');
