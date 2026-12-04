@@ -199,7 +199,9 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
 5. **Khung ngang thấp** (CrazyGames 800×450 → 1920×1080): trang vỏ tự thu nhỏ game cho cao ≥ 560 px (04.12.2026, trước 640) và
    bản cổng chạy GIAO DIỆN NGANG từ bề rộng 960 (`laCong` trong lib/giao-dien-may.ts, không đòi chuột) — màn nào cũng phải vừa
    ~1000×560 CSS; chữ thu còn 80% (800×450) / 91% (907×510): nhãn phụ trong bản cổng nâng lên 13px (`:root[data-cong]` ở
-   styles/may-tinh.css). CrazyGames từng từ chối vì chữ ~8px (30.11) — đo chữ nhỏ nhất trước khi nộp lại. Mặc định TIẾNG ANH khi trình duyệt dùng tiếng chưa hỗ trợ.
+   styles/may-tinh.css). CrazyGames từng từ chối vì chữ ~8px (30.11) — đo chữ nhỏ nhất trước khi nộp lại.
+   Bản cổng: thanh gọn chỉ dưới 1100 (web: 1300) và VẪN có sidebar phải bản hẹp 180px — khung CrazyGames không trống hai bên.
+   Rejected thì portal KHOÁ nộp lại (Game Info/Versions/QA tắt) — chỉ còn gửi Support xin xét lại. Mặc định TIẾNG ANH khi trình duyệt dùng tiếng chưa hỗ trợ.
 6. **Server phải nhận mọi Origin**: API `Access-Control-Allow-Origin: *`, WebSocket không kiểm Origin. Thêm kiểm Origin = bản
    cổng mất online. Bản cổng cũ (itch.io) chạy tiếp với server mới → giữ tương thích như app cũ.
 7. **Thử trước khi phát hành**: `VITE_CONG=crazygames pnpm build:cong && node tools/smoke-cong.mjs` (iframe, cỡ khung cổng,

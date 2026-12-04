@@ -267,3 +267,19 @@
 /* Sidebar phải bản hẹp (cổng, gọn): bỏ chữ "Tuần này" để tiêu đề "Xếp hạng" không xuống dòng */
 :root[data-may][data-may-gon][data-cong] .sidebar-phai .xh-tuan { display: none; }
 :root[data-may][data-may-gon][data-cong] .sidebar-phai .xh-dau b { white-space: nowrap; }
+/*
+ * HỘP HỒ SƠ (chào bạn mới / sửa) trên máy tính (04.12.2026, chủ dự án: "nút bên dưới bị lõi", "các icon quá bé"): luật chung
+ * kéo mọi hộp rộng bằng cột giữa (~620px) — lưới avatar 6 cột và 12 vòng màu phình to, hộp cao vượt màn nên nút "Vào chơi" bị
+ * cắt. Giữ bề rộng GỌN như điện thoại (460px) cho hộp này; emoji avatar to hơn cho vừa ô.
+ */
+:root[data-may] .overlay.hs-phu[aria-modal='true'] > .panel.hs { width: min(460px, 100%); max-height: 100%; height: auto; }
+:root[data-may] .hs-phu .o-av { font-size: 30px; }
+:root[data-may]:has(.thanh-trai) .overlay.hs-phu[aria-modal='true'], :root[data-may] .overlay.hs-phu[aria-modal='true'] { padding-block: 12px; }
+:root[data-may] .hs-phu .mau .o-mau { width: 38px; justify-self: center; }
+@media (max-height: 760px) {
+  :root[data-may] .hs-phu .panel.hs { gap: 7px; padding-block: 12px 12px; }
+  :root[data-may] .hs-phu .av-lon { width: 58px; height: 58px; border-radius: 17px; font-size: 34px; }
+  :root[data-may] .hs-phu .o-av { font-size: 26px; }
+  :root[data-may] .hs-phu .mau .o-mau { width: 32px; }
+  :root[data-may] .hs-phu .mau { gap: 6px 10px; }
+}
