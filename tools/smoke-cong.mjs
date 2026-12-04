@@ -60,12 +60,15 @@ try {
       sw: (await navigator.serviceWorker?.getRegistrations?.())?.length ?? 0,
       store: [...document.querySelectorAll('a[href]')].map((a) => a.href).filter((x) => /apps\.apple\.com|play\.google\.com|flipmatch\.cozypi\.com/.test(x)),
       tran: document.documentElement.scrollWidth > innerWidth + 1 || document.documentElement.scrollHeight > innerHeight + 1,
-      co: [innerWidth, innerHeight]
+      co: [innerWidth, innerHeight],
+      may: document.documentElement.hasAttribute('data-may')
     }));
     if (kq.sw) loi.push(`${ten}: có service worker đăng ký`);
     if (kq.store.length) loi.push(`${ten}: còn link ra ngoài: ${kq.store.join(', ')}`);
     if (kq.tran) loi.push(`${ten}: trang tràn khung ${kq.co.join('×')} (phải cuộn)`);
-    if (kq.co[1] < 640) loi.push(`${ten}: game thấy màn cao ${kq.co[1]} < 640 — trang vỏ chưa thu nhỏ`);
+    // trang vỏ giữ game cao ≥ 560 (tools/dong-goi-fb.mjs CAO_THIET_KE, 04.12.2026: 640 → 560 để bớt thu nhỏ chữ) + bản cổng phải chạy GIAO DIỆN NGANG
+    if (kq.co[1] < 560) loi.push(`${ten}: game thấy màn cao ${kq.co[1]} < 560 — trang vỏ chưa thu nhỏ`);
+    if (kq.co[0] > kq.co[1] && !kq.may) loi.push(`${ten}: khung ngang mà chưa bật giao diện ngang (data-may)`);
     if (loiJs.length) loi.push(`${ten}: lỗi JS: ${loiJs.join(' | ')}`);
     if (RA) await page.screenshot({ path: join(RA, `cong-${ten}.png`) });
     console.log(`${ten} ${w}×${h}: tên miền ngoài game gọi tới: ${[...ngoai].join(', ') || '(không)'}`);

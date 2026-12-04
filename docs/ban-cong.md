@@ -18,7 +18,7 @@ và nguồn (đọc 28.11.2026). Cổng đổi luật thì sửa bảng này tr�
 | Mua trong game | chỉ qua SDK | — | Premium chỉ tặng; nút mua (khi có) phải ẩn ở bản cổng |
 | Đăng nhập | Basic: KHÔNG đăng nhập ngoài | — | ẩn Google/Apple (`laNhung`) |
 | Vào ván | QA chấm nhanh vào ván, ≤ 20 giây tới gameplay | — | không màn chào (tự đặt tên), quà Premium là dải báo 5 s |
-| Khung | ngang trên máy tính: 821×462 · 907×510 · 1077×606 · 1216×684; toàn màn 1280×720 → 1920×1080; di động 800×450; tablet 1080×607 | đặt tay (420×780) | trang vỏ thu nhỏ theo chiều cao ≥ 640 |
+| Khung | ngang trên máy tính: 821×462 · 907×510 · 1077×606 · 1216×684; toàn màn 1280×720 → 1920×1080; di động 800×450; tablet 1080×607 | đặt tay (420×780) | trang vỏ thu nhỏ theo chiều cao ≥ 560 + giao diện ngang từ 960 (04.12.2026) |
 | Trình duyệt | Chrome + Edge bắt buộc; Safari kém thì bị tắt ở Safari | — | thử khói WebKit + Chrome thật |
 | Ngôn ngữ | có tiếng Anh, mặc định tiếng Anh | — | theo trình duyệt, tiếng chưa hỗ trợ → tiếng Anh |
 | Phím | tránh Esc (thoát toàn màn), Ctrl/Cmd+W; không nút toàn màn hình riêng | có nút toàn màn của itch | không dùng |

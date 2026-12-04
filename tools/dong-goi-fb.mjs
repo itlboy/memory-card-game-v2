@@ -53,7 +53,12 @@ if (!existsSync(join(GOC, 'index.html'))) {
  * khung thật. Trong iframe con mọi thứ (vh, fixed, media query) thấy đúng một màn cao như điện thoại → không sửa gì ở
  * game. Khung đủ cao (toàn màn hình, điện thoại dọc) thì tỉ lệ = 1, y như bản web. Chạy lại nhiều lần không sao.
  */
-const CAO_THIET_KE = 640;
+/*
+ * 560 (04.12.2026, soát nộp lại CrazyGames — lần đầu bị từ chối vì chữ ~8px): 640 thu khung 800×450 còn 70% (chữ CSS 12px
+ * hiện 8,4px). 560 → 80% (khung 907×510: 91%). Đủ vì bản cổng nay chạy GIAO DIỆN NGANG từ bề rộng 960 (lib/giao-dien-may.ts
+ * `laCong`) — không còn là cột điện thoại cần cao 640. Đổi số này phải chụp lại 800×450 + 907×510 (tools/smoke-cong.mjs).
+ */
+const CAO_THIET_KE = 560;
 function dungKhungCong() {
   const goc = join(GOC, 'index.html'), game = join(GOC, 'game.html');
   const dangLaVo = readFileSync(goc, 'utf8').includes('id="khung-cong"');

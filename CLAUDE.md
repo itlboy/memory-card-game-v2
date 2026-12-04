@@ -196,8 +196,10 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
    thay bằng dải báo (`baoNoi`, `DaiBao`) hoặc bỏ. Không đăng nhập Google/Apple, không nút toàn màn hình riêng.
 4. **Đường dẫn tài nguyên viết trong chuỗi JS phải bọc `tn()`** (`/img/…`, `/emoji/…`) — bản nhúng chạy ở thư mục con. CSS
    `url()` và thuộc tính tĩnh của template thì Vite tự lo. Quên là vỡ ảnh chỉ ở bản cổng (đã dính: ảnh bảng Premium 28.11).
-5. **Khung ngang thấp** (CrazyGames 800×450 → 1920×1080): trang vỏ tự thu nhỏ game cho cao ≥ 640 px — đừng thiết kế màn cần
-   cao hơn ~640 px CSS; chữ phải còn đọc được ở 70% cỡ. Mặc định TIẾNG ANH khi trình duyệt dùng tiếng chưa hỗ trợ.
+5. **Khung ngang thấp** (CrazyGames 800×450 → 1920×1080): trang vỏ tự thu nhỏ game cho cao ≥ 560 px (04.12.2026, trước 640) và
+   bản cổng chạy GIAO DIỆN NGANG từ bề rộng 960 (`laCong` trong lib/giao-dien-may.ts, không đòi chuột) — màn nào cũng phải vừa
+   ~1000×560 CSS; chữ thu còn 80% (800×450) / 91% (907×510): nhãn phụ trong bản cổng nâng lên 13px (`:root[data-cong]` ở
+   styles/may-tinh.css). CrazyGames từng từ chối vì chữ ~8px (30.11) — đo chữ nhỏ nhất trước khi nộp lại. Mặc định TIẾNG ANH khi trình duyệt dùng tiếng chưa hỗ trợ.
 6. **Server phải nhận mọi Origin**: API `Access-Control-Allow-Origin: *`, WebSocket không kiểm Origin. Thêm kiểm Origin = bản
    cổng mất online. Bản cổng cũ (itch.io) chạy tiếp với server mới → giữ tương thích như app cũ.
 7. **Thử trước khi phát hành**: `VITE_CONG=crazygames pnpm build:cong && node tools/smoke-cong.mjs` (iframe, cỡ khung cổng,

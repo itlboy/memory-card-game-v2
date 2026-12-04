@@ -13,9 +13,14 @@
 import { computed, ref, watch } from 'vue';
 import { moChucNang } from './phan-tich';
 import { laApp } from './native';
+import { laCong } from './nen-fb';
 
 const KHOA = 'mm.tn.may';
-const MEDIA = '(min-width: 1100px) and (hover: hover) and (pointer: fine)';
+/*
+ * BẢN CỔNG (CrazyGames…, 04.12.2026): khung NGANG thu nhỏ (trang vỏ cao ≥ 560 → iframe ~1000×560) — bật giao diện ngang từ
+ * 960px và chỉ cần màn ngang, KHÔNG đòi chuột (CrazyGames di động 800×450 cảm ứng vẫn là khung ngang).
+ */
+const MEDIA = laCong ? '(min-width: 960px) and (min-aspect-ratio: 5/4)' : '(min-width: 1100px) and (hover: hover) and (pointer: fine)';
 const MEDIA_GON = '(max-width: 1299.98px)';
 
 function doc(): boolean {
@@ -38,6 +43,7 @@ function apDung(): void {
   const d = document.documentElement.dataset;
   if (laMay.value) d.may = ''; else delete d.may;
   if (laMayGon.value) d.mayGon = ''; else delete d.mayGon;
+  if (laCong) d.cong = '';   // styles/may-tinh.css: nhãn nhỏ to lên trong khung thu nhỏ của cổng
 }
 
 if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
