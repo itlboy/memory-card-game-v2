@@ -728,8 +728,12 @@ async function apWeb(id: string): Promise<void> {
       return;
     }
   } else await chayGia();
-  hienManPhu(100);
-  await baoXong();
+  /*
+   * KHÔNG báo "Cập nhật xong" ở đây (04.12.2026, chủ dự án: "trên desktop tôi thấy 2 lần hiện hộp thoại update thành công"): ghi
+   * `ghiVuaAp('phu')` bên dưới thì trang MỚI tải lên tự nối màn phủ và báo xong (`noiTiepPhu`) — báo cả hai chỗ là hiện hai lần.
+   * Báo ở trang mới mới đúng: lúc đó bản mới đã chạy thật. Cùng cách với app (`apGoi`, nhánh `anTienDo`).
+   */
+  hienManPhu(95);
   trangThaiOta.value = { buoc: 'choMoLai', id };
   ghiVuaAp('phu');
   try { localStorage.setItem(THU_WEB_KEY, JSON.stringify({ id, luc: Date.now() })); } catch { /* bỏ qua */ }

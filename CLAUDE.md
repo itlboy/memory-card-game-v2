@@ -37,6 +37,8 @@ thế chỗ → tải lại → "Cập nhật xong!" + 1.000 xu (cùng sổ vớ
   KHÔNG bật `skipWaiting` trong workbox: tab bản cũ chờ `onNeedRefresh` mãi → phủ rồi báo lỗi mỗi 5 phút.
 - **Có SW thì KHÔNG tải lại mù**: kể cả lần đầu vào (trang chưa do SW điều khiển), tải lại sẽ đi qua SW CŨ và ra bản cũ. Phải
   chờ SW mới cài xong (`CHO_SW_MS`), không tới thì gỡ phủ và thử lần sau; sổ `mm.webThu` chặn phủ lại cùng mã trong 2 phút.
+- Báo "Cập nhật xong" CHỈ ở trang MỚI (`noiTiepPhu` nhờ `ghiVuaAp('phu')`); `apWeb` không gọi `baoXong` trước khi tải lại —
+  gọi cả hai chỗ là hiện hai lần (chủ dự án 04.12.2026). Thử đầu-cuối: đếm `.man-cap-nhat.xong` qua lần tải lại phải = 1.
 - Thử ở máy: build với `OTA_ID=<mã>` (cả `vite build` lẫn `dong-goi-ota.mjs`), `vite preview`, build lại mã khác.
 
 ## GIAO DIỆN MÁY TÍNH (03.12.2026, mockup duyệt https://claude.ai/artifact/FdJnCjf5nyntasvApHJjdE — 1.11.88, CHỈ DEBUG)
@@ -58,23 +60,24 @@ THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ 
   kẹp 480–660 (laptop 540×720, 1080p 660×880). Trang chủ, trang con, sảnh online VÀ mọi hộp thoại `.overlay[aria-modal] > .panel/.ttn`
   dùng đúng bề rộng này; bảng toàn màn cao kín. Thanh trên NỔI (absolute, pointer-events chỉ ở nút) để cột giữa chạy từ mép trên;
   màn chơi / Tìm Thẻ / bàn online vẫn chừa 84px. ĐỪNG cho trang con rộng hơn `--giua`: 860px từng làm nút thành thanh dài mà thấp.
-  Bàn chơi là ngoại lệ (`--ban`, tới 1100px) để lá đủ to.
+  Bàn chơi CŨNG nằm trong cột này (xem dưới).
 - **CO GIÃN CÓ GIỚI HẠN, không fix cứng** (chủ dự án: "ko nên fix cứng"): biến ở đầu khối "BA CỘT" trong may-tinh.css —
   `--rail` 200–240, `--giua` (xem trên), `--cot-phai` 280–320 (dưới 280 chữ "2/4 người" bị cắt), `--khe` 20–32. Mọi vị trí (thanh
   trái, thanh trên, popup, menu Cài đặt, thiên thể `--tt-x`) tính từ `--x0` = (bề rộng trong khung − `--giua`) / 2. Đổi bề rộng
   là đổi biến, ĐỪNG viết số px rời. Cửa sổ < 1300px: thanh trái chỉ icon, khay phòng ẩn.
-- **Màn chơi**: bàn ở giữa (`--ban`), cánh trái `--canh-trai` bám MÉP BÀN THẬT (`--bu` từ `--fit-ban` mà useBoardFit đặt lên
-  `<html>`). Lá giữ dáng ĐỨNG: useBoardFit truyền trần `TRAN_MAY_TINH` 0,8 (bàn ≥ 42 lá: 1,0) — trần 1,25 của điện thoại làm lá
-  NẰM NGANG trên màn rộng. Bàn xoay hàng ↔ cột tự chọn lá to nhất.
-- **BẪY đã dính**: (1) tên biến CSS trùng skin — `--canh` là ẢNH NỀN CẢNH của skin tối, đặt `--canh: 300px` làm lưới màn chơi
-  vô hiệu CHỈ ở nền tối (bàn 2 người lệch 157px). Biến mới soát `grep -rn -e "--tên:" apps/web/src` trước. (2) `.board-wrap` là ô
+- **BẪY đã dính**: (1) tên biến CSS trùng skin — `--canh` là ẢNH NỀN CẢNH của skin tối, đặt `--canh: 300px` từng làm lưới màn
+  chơi vô hiệu CHỈ ở nền tối (bàn 2 người lệch 157px). Biến mới soát `grep -rn -e "--tên:" apps/web/src` trước. (2) `.board-wrap` là ô
   lưới: thiếu `min-width: 0` thì bàn cũ đẩy khung rộng ra rồi ResizeObserver đo theo → bàn tràn cột.
-- **SIDEBAR PHẢI** (`SidebarPhai.vue`, cấp App như thanh trái — KHÔNG nằm trong lưới trang chủ): menu/sảnh = Phòng đang chờ +
-  Xếp hạng tuần (`XepHangMini.vue`); TRONG VÁN offline + Tìm Thẻ = chỉ Xếp hạng (chủ dự án: "giữ 2 sidebar kể cả khi vào bàn";
-  phòng chờ trong ván kéo mắt khỏi bàn). Trong ván bám mép BÀN THẬT (`--fit-ban`); cánh trái màn chơi rộng = `--cot-phai` cho cân.
+- **BÀN CHƠI = CỘT GIỮA, Y NHƯ ĐIỆN THOẠI; HAI BÊN GIỮ NGUYÊN** (chủ dự án 04.12.2026: "chỉ đổi giao diện giữa thôi còn 2 bên giữ
+  nguyên, bàn chơi sẽ giống điện thoại… đỡ rủi ro nhất"): màn chơi / Tìm Thẻ / online chạy NGUYÊN bố cục điện thoại trong khối 4:3,
+  thanh trái + sidebar phải hiện mọi màn. KHÔNG thêm luật bàn riêng cho máy tính (1.11.99–101 có lưới cánh trái + bàn 1100px +
+  lá ép đứng ở useBoardFit — đã gỡ hết, useBoardFit về y bản điện thoại). Giữa ván: "Trang chủ" ở thanh trái = goHome (hỏi thoát),
+  mở hộp từ hai bên = tạm dừng (`tamDungVan`), vào phòng từ sidebar = hỏi thoát trước. Khoảng trống giữa thanh trái: `TriNhoMini.vue`.
+- **SIDEBAR PHẢI** (`SidebarPhai.vue`, cấp App như thanh trái — KHÔNG nằm trong lưới trang chủ): Phòng đang chờ + Xếp hạng tuần
+  (`XepHangMini.vue`) trên mọi màn kể cả trong ván; sảnh online chỉ Xếp hạng (danh sách phòng đã ở giữa).
 - Máy tính riêng: dải báo (DaiBao) nằm dưới thanh trên trong cột giữa; bấm NỀN (main / #app) ở trang con = về trang chủ
   (App.vue `bamNgoaiTrangCon`); lá bài bay (IconBay) to 40–52px, chỉ hiện giữa hai sidebar; tạm dừng (`.tam-dung`) là kính mờ — bản
-  điện thoại vẽ lại `--canh` khổ dọc, trên khung rộng thành hai chân cầu khổng lồ. Tìm Thẻ gói trong `--ban`.
+  điện thoại vẽ lại `--canh` khổ dọc, trên khung rộng thành hai chân cầu khổng lồ.
 - BẪY: `::before` (pseudo-element) đặt trong `:is(...)` làm CẢ luật vô hiệu — tách selector riêng.
 - Kiểm trước phát hành: đo tự động (Playwright) tâm `#app` / `.cd-khung` / trang con / `.tv-nen > *` / `.board` ở 1100, 1366,
   1440, 1920, 2560 — phải trùng nhau; khe trái = khe phải.

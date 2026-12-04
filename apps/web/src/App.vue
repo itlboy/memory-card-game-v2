@@ -498,21 +498,32 @@ const topBar = ref<{ moMenu: (trang?: 'cd', trai?: boolean) => void } | null>(nu
 const menuRef = ref<{ di: (k: 'nha' | 'chienDich' | 'dauMay' | 'nhanh') => void; muc: 'nha' | 'chienDich' | 'dauMay' | 'nhanh' | null } | null>(null);
 // Sảnh / phòng chờ online cũng có thanh trái (chủ dự án 03.12.2026: "bấm chơi online bị mất sidebar… ko giống các thể loại chơi
 // khác"); bàn đang chơi / xem ván thì không (`dangChoiNen`).
-const coThanhTrai = computed(() => laMay.value && (screen.value === 'menu' || (screen.value === 'online' && !dangChoiNen.value)));
-// Sidebar phải (SidebarPhai.vue): cùng các màn có thanh trái + TRONG VÁN offline / Tìm Thẻ (chủ dự án 03.12.2026: "giữ 2 sidebar
-// kể cả khi vào bàn"); bàn online có khung riêng. Cửa sổ gọn (< 1300px) không đủ chỗ → ẩn.
-const coSidebarPhai = computed(() => laMay.value && !laMayGon.value && (coThanhTrai.value || screen.value === 'game' || screen.value === 'tim-the'));
+const coThanhTrai = computed(() => laMay.value && (screen.value === 'menu' || screen.value === 'online' || screen.value === 'game' || screen.value === 'tim-the'));
+// Sidebar phải (SidebarPhai.vue): HAI BÊN GIỮ NGUYÊN trên mọi màn, kể cả trong ván — chỉ cột giữa đổi (chủ dự án 04.12.2026: "chỉ đổi
+// giao diện giữa thôi còn 2 bên giữ nguyên, bàn chơi sẽ giống điện thoại… đỡ rủi ro nhất"). Cửa sổ gọn (< 1300px) không đủ chỗ → ẩn.
+const coSidebarPhai = computed(() => coThanhTrai.value && !laMayGon.value);
 // Mục đang mở: hộp Danh hiệu / Xếp hạng / Chỉ số trí nhớ đang mở thì tô mục đó, không tô Trang chủ (review bố cục 03.12.2026)
 const mucTrai = computed((): MucTrai | null => (showDanhHieu.value ? 'danhHieu' : showBxh.value ? 'xepHang' : showSoTriNho.value ? 'triNho'
   : screen.value === 'menu' && menuRef.value?.muc === 'nha' ? 'nha' : null));
+/** Ván offline / Tìm Thẻ đang dở (sidebar máy tính: vào phòng khác giữa ván thì hỏi thoát trước, mở hộp thì tạm dừng). */
+function dangDoVan(): boolean {
+  return (screen.value === 'game' && !!session.game.value && !session.game.value.finished) || (laManRieng() && !!manRieng()?.dangDo());
+}
+function tamDungVan(): void {
+  if (screen.value === 'game' && session.game.value && !session.game.value.finished) session.pause();
+  else if (laManRieng() && manRieng()?.dangDo()) manRieng()!.tamDung();
+}
 function diTrai(k: MucTrai): void {
   moChucNang('thanh_trai', { muc: k });
   if (k === 'nha') {
-    // Đang ở sảnh online: rời về menu (OnlineScreen tự hỏi nếu đang trong phòng)
-    if (screen.value === 'online') { goHome(); return; }
+    // Ngoài menu (sảnh / phòng online, ván offline, Tìm Thẻ): đi đúng lối bấm logo — ván dở thì HỎI thoát (goHome)
+    if (screen.value !== 'menu') { goHome(); return; }
     menuRef.value?.di('nha');
+    return;
   }
-  else if (k === 'danhHieu') showDanhHieu.value = true;
+  // Mở hộp giữa ván: tạm dừng trước (đồng hồ không chạy sau lưng hộp)
+  tamDungVan();
+  if (k === 'danhHieu') showDanhHieu.value = true;
   else if (k === 'xepHang') showBxh.value = true;
   else if (k === 'triNho') showSoTriNho.value = true;
   // Menu CHÍNH (có Giao diện / Âm thanh / Nhạc nền + dòng vào trang Cài đặt con), mọc cạnh thanh trái
@@ -1810,8 +1821,9 @@ const hasNext = computed(() => {
        chồng nhau một nhịp — đừng dựng lại. -->
   <ThanhTrai v-if="coThanhTrai" :muc="mucTrai" @di="diTrai" />
   <SidebarPhai
-    v-if="coSidebarPhai" :ban="screen === 'game' || screen === 'tim-the'" :phong="screen === 'menu'"
-    @vao="(ma: string) => { sfx.select(); vaoPhongThiDau(ma); }" @online="sfx.select(); screen = 'online'" @bxh="showBxh = true"
+    v-if="coSidebarPhai" :phong="screen !== 'online'"
+    @vao="(ma: string) => { sfx.select(); if (dangDoVan()) goHome(); else vaoPhongThiDau(ma); }"
+    @online="sfx.select(); if (dangDoVan()) goHome(); else screen = 'online'" @bxh="tamDungVan(); showBxh = true"
   />
   <main :class="{ 'co-trai': coThanhTrai, 'co-phai': coSidebarPhai }">
     <MenuScreen

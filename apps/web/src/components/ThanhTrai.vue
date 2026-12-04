@@ -15,6 +15,7 @@ export type MucTrai = 'nha' | 'danhHieu' | 'xepHang' | 'triNho' | 'caiDat' | 'lu
 const props = defineProps<{ muc: MucTrai | null }>();
 const emit = defineEmits<{ di: [MucTrai] }>();
 const ANH_DH = anhEmoji('🏆', true, 128) ?? '';
+import TriNhoMini from './TriNhoMini.vue';
 </script>
 
 <template>
@@ -32,6 +33,9 @@ const ANH_DH = anhEmoji('🏆', true, 128) ?? '';
       <span class="tt-vong v-ngoc" aria-hidden="true"><ChartColumn :size="17" :stroke-width="2.6" /></span><span class="tt-ten">{{ t('tn.ten') }}</span>
     </button>
 
+    <!-- Khoảng trống giữa: Chỉ số trí nhớ của chính người chơi (chủ dự án 04.12.2026) — ẩn ở thanh gọn (chỉ icon) -->
+    <span class="tt-gian" aria-hidden="true" />
+    <TriNhoMini class="tt-tn" @mo="emit('di', 'triNho')" />
     <span class="tt-gian" aria-hidden="true" />
 
     <button class="tt-muc thach" type="button" :title="t('tb.caiDat')" @click="emit('di', 'caiDat')">
