@@ -637,7 +637,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
           <template v-if="rematchSent">{{ t('kq.daBamChoiLai') }}</template>
           <!-- Mọi người khác đã bấm, chỉ còn mình: CHỈ thêm bàn tay nhỏ trước chữ. KHÔNG thêm dòng phụ / viền sáng — nút đổi chiều
                cao làm cả hàng nhảy, mà dải báo ở đầu màn đã nói "X đang chờ bạn" rồi (chủ dự án 23.11.2026). -->
-          <template v-else><Hand v-if="choiLai?.cuoi" class="cl-ic" :size="18" :stroke-width="2.6" aria-hidden="true" />{{ replayLabel }}</template>
+          <template v-else><Hand v-if="choiLai?.cuoi" class="cl-tay" :size="18" :stroke-width="2.6" aria-hidden="true" />{{ replayLabel }}</template>
         </button>
         <!--
           Cấp sau CHƯA MỞ (thua, hoặc thua bot) thì nút vẫn ở đúng chỗ nhưng tắt
@@ -762,7 +762,9 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
   background: var(--panel-soft); border: 2px solid var(--line);
 }
 .cl-dai.roi { display: block; text-align: center; font-weight: 800; font-size: var(--text-sm); color: #33405f; background: #f1f3f8; border-color: #b9c2d6; }
-.btn-primary .cl-ic { vertical-align: -3px; margin-inline-end: 7px; }
+/* Bàn tay "đang chờ bạn" trong nút: class RIÊNG — từng dùng chung `.cl-ic` (vòng 30px + lề trên 8px của chip dưới cột) nên
+   lúc người kia bấm sẵn sàng, nút cao vọt và cả popup nhảy (chủ dự án báo 04.12.2026). Cao 18px = cao dòng chữ, không đổi cỡ nút. */
+.btn-primary .cl-tay { display: inline-block; vertical-align: -3px; margin-inline-end: 7px; }
 .btn-primary.cl-da:disabled { opacity: 1; --nhan-nen: #e9f8e3; --nhan-chu: #185c2a; border: 2px solid #7cc65f; }
 :root[data-skin='keo'] .btn-primary.cl-da:disabled { --b1: #f1fbec; --b2: #e3f7da; --b3: #9fd487; --b4: #f1fbec; --bc: #185c2a; --th-chu: none; }
 .overlay {

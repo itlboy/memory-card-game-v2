@@ -1568,7 +1568,10 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
   font-family: var(--font-display); font-size: 17px; font-weight: 800; cursor: pointer;
 }
 .nut-kieu[aria-checked='true'] {
-  border-color: #33861a; color: #fff; background: linear-gradient(#a3ec72 -40%, #46ad22 70%); text-shadow: 0 1px 0 #23600f;
+  border-color: #33861a; color: #fff; background: linear-gradient(#a3ec72 -40%, #46ad22 70%);
+  /* Bóng chữ theo skin (--th-chu): skin thạch tô viên đang chọn VÀNG — bóng xanh đậm cũ thành viền xanh lem quanh chữ
+     (chủ dự án 04.12.2026: "màu bị vỡ… như còn lưu vết border"). Không skin thì vẫn bóng xanh như cũ. */
+  text-shadow: var(--th-chu, 0 1px 0 #23600f);
   box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), 0 2px 0 #33861a, 0 3px 5px rgba(10, 20, 60, .18);
 }
 @media (max-height: 700px) {
