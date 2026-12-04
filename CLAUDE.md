@@ -39,14 +39,16 @@ thế chỗ → tải lại → "Cập nhật xong!" + 1.000 xu (cùng sổ vớ
   chờ SW mới cài xong (`CHO_SW_MS`), không tới thì gỡ phủ và thử lần sau; sổ `mm.webThu` chặn phủ lại cùng mã trong 2 phút.
 - Báo "Cập nhật xong" CHỈ ở trang MỚI (`noiTiepPhu` nhờ `ghiVuaAp('phu')`); `apWeb` không gọi `baoXong` trước khi tải lại —
   gọi cả hai chỗ là hiện hai lần (chủ dự án 04.12.2026). Thử đầu-cuối: đếm `.man-cap-nhat.xong` qua lần tải lại phải = 1.
+  BẪY "Chưa cập nhật được" (04.12.2026, F5 thì được): mạng chậm thì SW mới CÀI quá 12 giây → `apWeb` gỡ phủ báo lỗi. Nay còn
+  `reg.installing` thì chờ tới 60s; hết hạn thì im lặng (chỉ báo khi offline), cài xong `controllerchange` → `swThe` tự áp.
 - Thử ở máy: build với `OTA_ID=<mã>` (cả `vite build` lẫn `dong-goi-ota.mjs`), `vite preview`, build lại mã khác.
 
-## GIAO DIỆN MÁY TÍNH (03.12.2026, mockup duyệt https://claude.ai/artifact/FdJnCjf5nyntasvApHJjdE — 1.11.88, CHỈ DEBUG)
+## GIAO DIỆN MÁY TÍNH (03.12.2026, mockup duyệt https://claude.ai/artifact/FdJnCjf5nyntasvApHJjdE — 1.11.88; MỞ CHO MỌI NGƯỜI 1.11.108, 04.12.2026)
 
 Phương án A trong KHUNG BAO QUANH: `#app` thành khung bo tròn cách mép 16px (rộng tối đa 1680px), thanh trên trong suốt,
 THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ rồi bấm ô", trang chủ dồn CHỨC NĂNG CHÍNH vào cột giữa (chủ dự
 án: "các chức năng chính phải ở giữa"), màn chơi offline có CÁNH TRÁI (HUD + người chơi xếp dọc + thanh emoji).
-- Bật khi: cờ Debug "Giao diện máy tính" (`mm.tn.may`) **và** `(min-width: 1100px) and (hover: hover) and (pointer: fine)` —
+- Bật khi (mặc định, mọi người): KHÔNG có `mm.tn.may` = '0' (Debug tắt được để so cột cũ) **và** `(min-width: 1100px) and (hover: hover) and (pointer: fine)` —
   `lib/giao-dien-may.ts` gắn `<html data-may>` (+ `data-may-gon` dưới 1300px: thanh trái chỉ còn icon). Điện thoại / iPad / app
   không bao giờ khớp. Mọi luật ở `styles/may-tinh.css`, MỖI selector bắt đầu bằng `:root[data-may]`; logic ván không đọc cờ.
 - Responsive, KHÔNG phải hai bản: thành phần dùng chung, bản máy chỉ đổi cách xếp. Màn chưa có bố cục riêng tự thành bảng ở
@@ -95,7 +97,7 @@ THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ 
   1440, 1920, 2560 — phải trùng nhau; khe trái = khe phải.
 - Dùng thuộc tính LOGIC (`padding-inline-start`, `inset-inline-start`) — test/rtl.test.ts chặn left/right cố định.
 - Còn lại (đợt sau): màn chơi online (chat mở sẵn ở cánh phải), sảnh online dạng lưới, Danh hiệu/Xếp hạng thành trang trong cột
-  giữa, khoảng trống dọc giữa quạt lá và nút Chiến dịch. Mở cho mọi người khi chủ dự án chốt.
+  giữa, khoảng trống dọc giữa quạt lá và nút Chiến dịch. Đo lượt dùng: `mo_chuc_nang` = `giao_dien_may` (một lần mỗi phiên).
 - HÌNH NỀN QUỐC GIA trên máy tính: CẢ 7 nước đã ghép lớp (`tools/canh-quoc-gia.mjs`, `ngang: true`, lớp nen/giua/trai/phai/lap; 1.11.104).
   Khổ 300 mọi lớp trả nguyên chuỗi → sinh lại phải so: không dòng CSS cũ nào đổi, vật động `ngay`/`dem` y cũ (chỉ thêm `lop`).
   Vật có `tinhX` cũng dời theo lớp (vatTheoKho). Tháp canh Trung Quốc: tường giãn (nen) nhưng tháp KHÔNG giãn — dời theo x đã giãn.

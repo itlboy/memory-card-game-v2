@@ -3,29 +3,33 @@
  * QUANH): cửa sổ rộng + chuột thì app không còn là cột điện thoại giữa màn mà là một khung bo tròn trải gần kín cửa sổ, có thanh
  * điều hướng trái (ThanhTrai.vue), trang chủ dồn chức năng chính vào giữa, màn chơi có cánh trái (giờ + người chơi + emoji).
  *
- * CHỈ BẬT KHI: cờ Debug "Giao diện máy tính" (`mm.tn.may`) VÀ `(min-width: 1100px) and (hover: hover) and (pointer: fine)`.
- * Điện thoại, iPad, app iOS/Android không bao giờ khớp media đó → không đổi gì. Tắt cờ là về cột cũ ngay.
+ * MỞ CHO MỌI NGƯỜI 1.11.108 (04.12.2026, chủ dự án: "mở giao diện máy tính cho mọi người luôn"): bật khi
+ * `(min-width: 1100px) and (hover: hover) and (pointer: fine)`. Điện thoại, iPad, app iOS/Android không bao giờ khớp media đó.
+ * Công tắc Debug "Giao diện máy tính" còn giữ để TẮT trên máy này (`mm.tn.may` = '0') — so với cột điện thoại cũ.
  *
  * Dấu hiệu cho CSS: `<html data-may>` (styles/may-tinh.css), thêm `data-may-gon` khi cửa sổ < 1300px (thanh trái chỉ còn icon).
  * Logic ván / online / tính điểm KHÔNG đọc cờ này — chỉ bố cục.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { moChucNang } from './phan-tich';
+import { laApp } from './native';
 
 const KHOA = 'mm.tn.may';
 const MEDIA = '(min-width: 1100px) and (hover: hover) and (pointer: fine)';
 const MEDIA_GON = '(max-width: 1299.98px)';
 
 function doc(): boolean {
-  try { return localStorage.getItem(KHOA) === '1'; } catch { return false; }
+  try { return localStorage.getItem(KHOA) !== '0'; } catch { return true; }
 }
 
-/** Cờ Debug (lưu theo máy). */
+/** Bật (mặc định) / tắt bằng Debug trên máy này. */
 export const coMay = ref(doc());
 const khop = ref(false);
 const gon = ref(false);
 
 /** Đang dùng giao diện máy tính (cờ bật + cửa sổ đủ rộng + chuột). */
-export const laMay = computed(() => coMay.value && khop.value);
+// App gói (iOS/Android) KHÔNG BAO GIỜ dùng (iPad gắn bàn phím có trackpad vẫn khớp media "chuột") — chỉ bản web trên máy tính.
+export const laMay = computed(() => !laApp && coMay.value && khop.value);
 /** Cửa sổ máy tính hẹp (1100–1300px): thanh trái chỉ còn icon. */
 export const laMayGon = computed(() => laMay.value && gon.value);
 
@@ -44,11 +48,13 @@ if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
   g.addEventListener?.('change', (e) => { gon.value = e.matches; apDung(); });
 }
 apDung();
+// THỐNG KÊ: bao nhiêu phiên chạy giao diện máy tính (một lần mỗi phiên, lúc nó bật) — `gon` = cửa sổ 1100–1300px
+watch(laMay, (v) => { if (v) moChucNang('giao_dien_may', { gon: laMayGon.value }, true); }, { immediate: true });
 
 /** Debug: bật/tắt giao diện máy tính trên máy này. */
 export function datCoMay(bat: boolean): void {
   coMay.value = bat;
-  try { if (bat) localStorage.setItem(KHOA, '1'); else localStorage.removeItem(KHOA); } catch { /* bỏ qua */ }
+  try { if (bat) localStorage.removeItem(KHOA); else localStorage.setItem(KHOA, '0'); } catch { /* bỏ qua */ }
   apDung();
 }
 

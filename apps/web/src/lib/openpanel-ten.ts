@@ -24,7 +24,7 @@ export const TEN_SU_KIEN: Record<string, string> = {
 export const TEN_CHUC_NANG: Record<string, string> = {
   bao_loi: 'Báo lỗi', bxh_an: 'Ẩn khỏi bảng xếp hạng', chat_o: 'Ô chat', chien_dich: 'Chiến dịch', chien_dich_choi_tiep: 'Chiến dịch: chơi tiếp',
   chinh_phuc: 'Chinh phục danh hiệu', choi_nhanh: 'Chơi nhanh', choi_online: 'Chơi online', danh_gia_nut: 'Nút đánh giá', dau_may: 'Đấu máy',
-  gio_vang_vao: 'Giờ vàng: vào', gio_vang_x2: 'Giờ vàng ×2', hinh_nen: 'Hình nền', hinh_nen_mo: 'Mở hình nền', ho_so: 'Hồ sơ', ho_so_luu: 'Lưu hồ sơ',
+  giao_dien_may: 'Giao diện máy tính', gio_vang_vao: 'Giờ vàng: vào', gio_vang_x2: 'Giờ vàng ×2', hinh_nen: 'Hình nền', hinh_nen_mo: 'Mở hình nền', ho_so: 'Hồ sơ', ho_so_luu: 'Lưu hồ sơ',
   huy_hieu: 'Huy hiệu', huy_hieu_mo: 'Mở huy hiệu', kieu_choi: 'Kiểu chơi', loi_moi: 'Lời mời', lung_la: 'Lung lay lá', luu_chia_se_anh: 'Lưu / chia sẻ ảnh',
   mua_the: 'Mưa Thẻ', nhac_nen_mo: 'Nhạc nền', online_chep_loi_moi: 'Online: chép lời mời', online_chep_ma: 'Online: chép mã phòng',
   online_chon_the: 'Online: chọn bộ thẻ', online_emoji: 'Online: emoji', online_moi_ban: 'Online: mời bạn', online_moi_nguoi: 'Online: mời người', online_moi_sanh: 'Online: mở danh sách mời ở sảnh', online_cai_dat: 'Online: mở Cài đặt online',

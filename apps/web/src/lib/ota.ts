@@ -626,6 +626,12 @@ export async function banNative(): Promise<string | null> {
  */
 const KIEM_WEB_MS = 5 * 60_000;
 const CHO_SW_MS = 12_000;
+/*
+ * SW mới CÒN ĐANG CÀI (`reg.installing`: tải gói precache) thì chờ tiếp tới mức này (04.12.2026, chủ dự án: "desktop báo lỗi
+ * 'chưa cập nhật được', F5 lại thì ok" — mạng chậm cài quá 12 giây, F5 sau đó thì SW đã cài xong). Cài xong mà quá hạn này vẫn
+ * không sao: `controllerchange` → `swThe` áp lại ở trang chủ.
+ */
+const CHO_SW_TOI_DA = 60_000;
 const THU_WEB_KEY = 'mm.webThu';
 let swReg: ServiceWorkerRegistration | undefined;
 let webMoi: string | null = null;
@@ -710,7 +716,7 @@ async function apWeb(id: string): Promise<void> {
     void swReg!.update().catch(() => undefined);
     const batDau = Date.now();
     let pct = 0;
-    while (!doiSw && Date.now() - batDau < CHO_SW_MS) {
+    while (!doiSw && (Date.now() - batDau < CHO_SW_MS || (!!swReg!.installing && Date.now() - batDau < CHO_SW_TOI_DA))) {
       pct = Math.min(90, pct + (90 - pct) * 0.12);
       hienManPhu(pct);
       swReg!.waiting?.postMessage({ type: 'SKIP_WAITING' });
@@ -722,9 +728,11 @@ async function apWeb(id: string): Promise<void> {
        * án). Gỡ đăng ký rồi tải lại KHÔNG cứu được (Chrome đăng ký lại ngay, trang vẫn qua SW cũ — đã thử, 1.11.95). Nên chỉ gỡ phủ
        * lặng lẽ, lần kiểm sau (≤ 5 phút) gửi SKIP_WAITING lại; tab kia về trang chủ / đóng là thông.
        */
-      anManPhu(); if (!swReg!.waiting) baoChuaCapNhat();
+      // Chỉ báo "Chưa cập nhật được" khi MẤT MẠNG — bản mới còn đang cài / đang chờ thì im lặng, cài xong tự áp (swThe)
+      const dangCai = !!swReg!.installing;
+      anManPhu(); if (!swReg!.waiting && !dangCai && navigator.onLine === false) baoChuaCapNhat();
       daAp = false; webMoi = null; lucKiemWeb = Date.now();
-      suKien('cap_nhat_web_loi', { den: id, cho: swReg!.waiting ? 1 : 0 });
+      suKien('cap_nhat_web_loi', { den: id, cho: swReg!.waiting ? 1 : 0, cai: dangCai ? 1 : 0, ms: Date.now() - batDau });
       return;
     }
   } else await chayGia();

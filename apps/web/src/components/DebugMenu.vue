@@ -88,7 +88,6 @@ const dangBat = computed((): { ten: string; tat: () => void }[] => {
   if (daMuaPremium.value) ds.push({ ten: t('dbg.premiumThu'), tat: () => datPremiumThu(false) });
   if (diemGia.value !== null) ds.push({ ten: t('dbg.chiSo', { n: diemGia.value }), tat: () => datDiemGia(null) });
   if (lat3dBat.value) ds.push({ ten: t('dbg.lat3dBat'), tat: () => { lat3dBat.value = false; } });
-  if (coMay.value) ds.push({ ten: t('dbg.giaoDienMay'), tat: () => datCoMay(false) });
   if (boEmojiThu.value !== null) ds.push({ ten: tenBo(boEmojiThu.value), tat: boEmojiVeMacDinh });
   if (props.doNhip) ds.push({ ten: t('dbg.nhip'), tat: () => emit('update:doNhip', false) });
   if (pingSo.value) ds.push({ ten: t('dbg.ping'), tat: () => datPingSo(false) });
@@ -115,7 +114,7 @@ function veMacDinh(): void {
   datCanh('goc');
   datDiemGia(null);
   lat3dBat.value = false;
-  datCoMay(false);
+  datCoMay(true);
   emit('update:doNhip', false);
 }
 </script>
@@ -207,7 +206,7 @@ function veMacDinh(): void {
         <button data-phang class="dbg-cong dbg-la" type="button" role="menuitemcheckbox" :aria-checked="nhomLa === 'thach'" @click="doiNhomLa">
           <span>{{ t('dbg.laThach') }}</span><i class="sw" :class="{ bat: nhomLa === 'thach' }" aria-hidden="true" />
         </button>
-        <!-- GIAO DIỆN MÁY TÍNH (03.12.2026, lib/giao-dien-may): khung bao quanh + thanh trái, chỉ có tác dụng khi cửa sổ ≥ 1100px và dùng chuột -->
+        <!-- GIAO DIỆN MÁY TÍNH (lib/giao-dien-may): mặc định BẬT cho mọi người từ 1.11.108 — tắt ở đây để so với cột điện thoại cũ -->
         <button data-phang class="dbg-cong" type="button" role="menuitemcheckbox" :aria-checked="coMay" @click="datCoMay(!coMay)">
           <span>{{ t('dbg.giaoDienMay') }}</span><i class="sw" :class="{ bat: coMay }" aria-hidden="true" />
         </button>
