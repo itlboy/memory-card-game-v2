@@ -61,6 +61,14 @@
 </head>
 <body>
   <div id="app"></div>
+  <!--
+    TỰ CỨU KHI NẠP JS HỎNG (04.12.2026, chủ dự án: "desktop sau khi cập nhật bị trắng trang" — lỗi "Failed to load module
+    script… MIME type text/html" cho lib-<băm>.js). Trang đang chạy bản cũ đòi mảnh JS mà bản mới đã gỡ (service worker mới
+    xoá precache cũ, server trả index.html thay file mất) → trắng trang. Nạp mảnh /assets/ lỗi (thẻ script/link, import động,
+    vite:preloadError) thì: gỡ service worker + xoá precache, tải lại — TỐI ĐA một lần mỗi 60 giây (không vòng lặp).
+    Phải đứng TRƯỚC script module: lỗi nạp lan từ mảnh con lên chính thẻ script đầu vào.
+  -->
+  <script>(function(){var K='mm.tuCuu';function cuu(){try{if(Date.now()-(+sessionStorage.getItem(K)||0)<6e4)return;sessionStorage.setItem(K,String(Date.now()))}catch(e){return}var lai=function(){location.reload()},ds=[];try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)ds.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));if(window.caches&&caches.keys)ds.push(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n.indexOf('precache')>=0}).map(function(n){return caches.delete(n)}))}))}catch(e){}Promise.all(ds).then(lai,lai);setTimeout(lai,3000)}window.addEventListener('error',function(e){var el=e.target;if(el&&el!==window&&(el.tagName==='SCRIPT'||el.tagName==='LINK')&&/\/assets\//.test(el.src||el.href||''))cuu()},true);window.addEventListener('vite:preloadError',function(e){if(e.preventDefault)e.preventDefault();cuu()});window.addEventListener('unhandledrejection',function(e){var m=String(e.reason&&e.reason.message||e.reason||'');if(/dynamically imported module|Importing a module script failed|Failed to load module script/i.test(m))cuu()})})();</script>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

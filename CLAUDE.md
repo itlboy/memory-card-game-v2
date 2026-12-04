@@ -39,6 +39,11 @@ thế chỗ → tải lại → "Cập nhật xong!" + 1.000 xu (cùng sổ vớ
   chờ SW mới cài xong (`CHO_SW_MS`), không tới thì gỡ phủ và thử lần sau; sổ `mm.webThu` chặn phủ lại cùng mã trong 2 phút.
 - Báo "Cập nhật xong" CHỈ ở trang MỚI (`noiTiepPhu` nhờ `ghiVuaAp('phu')`); `apWeb` không gọi `baoXong` trước khi tải lại —
   gọi cả hai chỗ là hiện hai lần (chủ dự án 04.12.2026). Thử đầu-cuối: đếm `.man-cap-nhat.xong` qua lần tải lại phải = 1.
+  BẪY TRẮNG TRANG sau cập nhật (04.12.2026, lỗi "Failed to load module script… text/html" cho lib-<băm>.js; ẩn danh thì
+  chạy): Worker static assets thay CẢ thư mục mỗi deploy → mảnh /assets/ của bản trước mất, SPA fallback trả index.html. Hai
+  lớp: `tools/giu-asset-cu.mjs` (trong `pnpm release`, sau build, trước deploy) chép file /assets/ của bản đang chạy (đọc
+  precache trong sw.js live) vào dist — giữ đúng MỘT bản trước; script "tự cứu" đầu index.html: nạp mảnh /assets/ lỗi →
+  gỡ SW + xoá precache + tải lại, tối đa 1 lần/60s. Trình duyệt đang kẹt bản CŨ (chưa có script) thì phải Ctrl+Shift+R.
   BẪY "Chưa cập nhật được" (04.12.2026, F5 thì được): mạng chậm thì SW mới CÀI quá 12 giây → `apWeb` gỡ phủ báo lỗi. Nay còn
   `reg.installing` thì chờ tới 60s; hết hạn thì im lặng (chỉ báo khi offline), cài xong `controllerchange` → `swThe` tự áp.
 - Thử ở máy: build với `OTA_ID=<mã>` (cả `vite build` lẫn `dong-goi-ota.mjs`), `vite preview`, build lại mã khác.
