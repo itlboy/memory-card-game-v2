@@ -203,7 +203,7 @@ function dongNgoai(): void { if (!daDoi.value) dong(); }
 .luoi.le { flex: 0 0 calc((88% - 25px) / 6); grid-template-columns: 1fr; align-content: start; margin-inline-start: -3px; scroll-snap-align: end; }
 .o-av { aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border-radius: 11px; display: grid; place-items: center; font-size: 22px; line-height: 1; cursor: pointer;
   background: color-mix(in srgb, var(--fg) 6%, transparent); border: 2px solid transparent; }
-.o-av.chon { border-color: var(--m); background: color-mix(in srgb, var(--m) 22%, transparent); box-shadow: 0 3px 0 color-mix(in srgb, var(--m) 55%, #000); }
+.o-av.chon { border-color: var(--m); background: color-mix(in srgb, var(--m) 22%, transparent); box-shadow: 0 2px 6px color-mix(in srgb, var(--m) 35%, transparent); }  /* viền đều, không đế (nút viền đều 05.12.2026) */
 .cham { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 22px; }
 .ch { width: 7px; height: 7px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer; transition: width .2s;
   background: color-mix(in srgb, var(--fg) 20%, transparent); }
@@ -216,7 +216,7 @@ function dongNgoai(): void { if (!daDoi.value) dong(); }
 
 .mau { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px 14px; padding: 0 12px; }
 .o-mau { aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff;
-  background: var(--c); box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 55%, #000); }
+  background: var(--c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 2px 6px rgba(10, 20, 60, .22); }
 .o-mau.chon { outline: 3px solid var(--fg); outline-offset: 2px; }
 
 .hs-tk { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 14px; text-align: start; cursor: pointer; color: var(--fg); }

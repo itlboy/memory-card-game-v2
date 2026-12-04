@@ -205,6 +205,9 @@ onBeforeUnmount(() => { dungNhip(); huyHen(); clearTimeout(henRung); });
   transition: transform .5s cubic-bezier(.3, 1.25, .5, 1); }
 .ct-cot.rut { animation: ct-rut .48s ease forwards; }
 .ct-cot.an { visibility: hidden; }
+/* Ô bị loại/đã ẩn: bỏ hẳn bóng + quầng (Safari iOS để lại VỆT BÓNG của ô ẩn bên trái — ảnh chủ dự án 05.12.2026, phòng ghép cặp) */
+.ct-cot.rut .ct-o, .ct-cot.an .ct-o { box-shadow: none !important; filter: none !important; }
+.ct-cot.an { opacity: 0; }
 .ct-o {
   position: relative; width: 100%; min-height: 88px; padding: 8px 4px; border-radius: 18px;
   display: grid; place-items: center;
