@@ -200,7 +200,12 @@
   /* CO GIÃN CÓ GIỚI HẠN (chủ dự án: "width content có nên có độ co giãn nhất định ko? ko nên fix cứng"): cột giữa và hai
      sidebar rộng theo cửa sổ, kẹp trần / sàn để không chật, không loãng. */
   --rail: clamp(200px, 14vw, 240px); --cot-phai: clamp(280px, 19vw, 320px); --khe: clamp(20px, 1.6vw, 32px);
-  --giua: min(clamp(600px, 52vw, 860px), var(--kv) - 2 * (var(--cot-phai) + var(--khe) + 20px));
+  /* CỘT GIỮA DÁNG ĐỨNG 4:3, CAO SUỐT KHUNG (chủ dự án 04.12.2026: "giữ tỷ lệ tương đương điện thoại, to hơn chút" → 4:3; "cứ cao
+     hết lên" → cột chạy từ mép trên khung xuống mép dưới, thanh trên nổi chỉ ở hai bên). Cao = cửa sổ − khung 38 − lề 16×2;
+     rộng = ¾ cao, kẹp 480–660px: laptop ~547, 1080p ~660. Rộng hơn thì nút dài mà thấp. BÀN CHƠI là ngoại lệ (--ban). */
+  --cao: calc(100dvh - 70px);
+  --giua: min(clamp(480px, var(--cao) * .75, 660px), var(--kv) - 2 * (var(--cot-phai) + var(--khe) + 20px));
+  --form: var(--giua);
   --x0: calc((var(--kv) - var(--giua)) / 2);
   --mep-khung: calc(max(16px, (100vw - 1680px) / 2) + 3px);
 }
@@ -257,7 +262,7 @@
 /* Thanh trái + trang con theo đúng biến co giãn (thanh trái từng cứng 216px → khe trái 6–55px, khe phải 23–31px; trang con
    cứng 720px trong khi cột giữa trang chủ 600–860px). */
 :root[data-may] .thanh-trai { width: var(--rail); }
-:root[data-may] main > section.panel:not(.trang-chu), :root[data-may] main > .online:not(:has(.khung-online)) { max-width: var(--giua); }
+:root[data-may] main > section.panel:not(.trang-chu), :root[data-may] main > .online:not(:has(.khung-online)) { max-width: var(--form); }
 
 /* SIDEBAR PHẢI (SidebarPhai.vue): menu bám mép phải CỘT GIỮA; trong ván bám mép phải BÀN THẬT (đối xứng cánh trái `--bu`). */
 :root[data-may] .sidebar-phai { inset-inline-start: calc(var(--x0) + var(--giua) + var(--khe)); width: var(--cot-phai); }
@@ -268,8 +273,33 @@
 :root[data-may] #app:has(main > .tim-the) .topbar { padding-inline: calc((var(--kv) - var(--ban)) / 2 - var(--khe) - var(--cot-phai)); }
 /* DẢI BÁO (DaiBao.vue, fixed trên cùng cửa sổ) → TRONG VÙNG NỘI DUNG: dưới thanh trên, rộng tối đa cột giữa (chủ dự án 03.12.2026:
    "thông báo các thứ cho hiện trong khu vực content chính cho dễ đọc") */
-:root[data-may] .dai-bao { top: calc(var(--mep-tren, 19px) + 84px); max-width: min(560px, var(--giua)); }
+:root[data-may] .dai-bao { top: calc(var(--mep-tren, 19px) + 84px); max-width: var(--form); }
+/* Dải ĐỔI HẠNG (TopBar .dai-hang, absolute dưới thanh trên, inset 12px → trên máy tính kéo ngang hết khung 1680px) */
+:root[data-may] .topbar .dai-hang { inset-inline: calc((var(--kv) - var(--form)) / 2); }
 /* TẠM DỪNG (.tam-dung, keo.css: vẽ lại `--canh` = cảnh KHỔ ĐIỆN THOẠI phóng cover → trên khung rộng thành hai chân cầu khổng lồ,
    chủ dự án 03.12.2026: "bấm thoát ra hình nền cũ kỳ lạ"): máy tính dùng KÍNH MỜ trên chính hình nền đang hiện — vẫn che kín bàn. */
 :root[data-may][data-skin='keo'] .tam-dung { background: rgba(255, 255, 255, .38); backdrop-filter: blur(26px) saturate(1.1); -webkit-backdrop-filter: blur(26px) saturate(1.1); }
 :root[data-may][data-skin='keo'][data-theme='dark'] .tam-dung { background: rgba(14, 20, 56, .55); }
+/* Hộp thoại (Danh hiệu, Xếp hạng, Luật chơi, Chỉ số trí nhớ, Báo lỗi, Thử thách, Tài khoản, Hồ sơ…) CÙNG bề rộng cột giữa; bảng
+   toàn màn (height 100% ở điện thoại) thành khối đứng 4:3, hộp nhỏ giữ chiều cao vốn có. */
+:root[data-may] .overlay[aria-modal='true'] > :is(.panel, .ttn),
+:root[data-may] .overlay[aria-modal='true'] > .ttn { width: var(--giua); max-width: 100%; max-height: min(100%, calc(var(--giua) * 4 / 3)); }
+/* Trang con cũng khối đứng: cao tối đa 4:3 (nội dung dài thì cuộn trong bảng như điện thoại) */
+:root[data-may] main > section.panel:not(.trang-chu), :root[data-may] main > .online:not(:has(.khung-online)) { max-height: min(100%, calc(var(--giua) * 4 / 3)); }
+
+/* CAO SUỐT KHUNG: thanh trên NỔI (absolute) — giữa nó trống, hai bên là logo / xu / hồ sơ; chỉ các nút nhận chuột. Màn có thanh trái
+   (menu, trang con, sảnh): nội dung chạy từ lề trên 16px. Màn chơi / Tìm Thẻ: vẫn chừa chỗ thanh trên (logo nằm trên cánh trái). */
+:root[data-may] .topbar { position: absolute; top: 0; inset-inline: 0; pointer-events: none; }
+:root[data-may] .topbar > * { pointer-events: auto; }
+:root[data-may] main { padding-top: 84px; }
+:root[data-may] main.co-trai { padding-block: 16px; }
+:root[data-may] main > section.panel:not(.trang-chu), :root[data-may] main > .online:not(:has(.khung-online)) { height: 100%; max-height: 100%; margin-block: 0; }
+:root[data-may] main > section.panel:not(.trang-chu) .step-body { flex: 1 1 auto; }
+/* hộp thoại: cùng khối với cột giữa — kín chiều cao (lề 16 + khung 19 mỗi đầu) */
+:root[data-may]:has(.thanh-trai) :is(.tv-nen, .overlay[aria-modal='true']) { padding-block: 35px; }
+:root[data-may] .overlay[aria-modal='true'] > :is(.panel, .ttn) { max-height: 100%; }
+/* dải báo: đầu cột giữa (chỗ thanh trên cũ không còn) */
+:root[data-may] .dai-bao { top: 44px; }
+:root[data-may] .overlay[aria-modal='true'] > :is(.ttn, .panel.tn) { height: 100%; }
+/* màn chơi / Tìm Thẻ / bàn online: chừa chỗ thanh trên nổi (luật padding cũ của màn chơi có :has nên phải nói lại ở đây) */
+:root[data-may] main:is(:has(> .game), :has(> .tim-the), :has(> .online .khung-online)) { padding-top: 84px; }

@@ -53,8 +53,14 @@ THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ 
   03.12.2026: "nội dung chính luôn ở giữa… hai side bar cũng ko cách nội dung chính quá xa"): [thanh trái] khe [cột giữa] khe
   [sidebar phải]. Tâm cột giữa = tâm khung trên MỌI màn (trang chủ, trang con, sảnh online, popup, bàn chơi) — trang không có
   sidebar phải vẫn GIỮ tâm, cột phải để trống. Bản 4 từng căn mỗi màn theo vùng riêng → nhảy 56–170px khi chuyển màn.
+- **CỘT GIỮA DÁNG ĐỨNG 4:3, CAO SUỐT KHUNG** (mockup bản 8, chủ dự án 04.12.2026: "nhiều chỗ giao diện vẫn to ngang và thấp rất khó
+  chịu", "giữ tỷ lệ tương đương điện thoại, to hơn chút" → chốt 4:3, "cứ cao hết lên"): `--cao` = cửa sổ − 70, `--giua` = ¾ `--cao`
+  kẹp 480–660 (laptop 540×720, 1080p 660×880). Trang chủ, trang con, sảnh online VÀ mọi hộp thoại `.overlay[aria-modal] > .panel/.ttn`
+  dùng đúng bề rộng này; bảng toàn màn cao kín. Thanh trên NỔI (absolute, pointer-events chỉ ở nút) để cột giữa chạy từ mép trên;
+  màn chơi / Tìm Thẻ / bàn online vẫn chừa 84px. ĐỪNG cho trang con rộng hơn `--giua`: 860px từng làm nút thành thanh dài mà thấp.
+  Bàn chơi là ngoại lệ (`--ban`, tới 1100px) để lá đủ to.
 - **CO GIÃN CÓ GIỚI HẠN, không fix cứng** (chủ dự án: "ko nên fix cứng"): biến ở đầu khối "BA CỘT" trong may-tinh.css —
-  `--rail` 200–240, `--giua` 600–860, `--cot-phai` 280–320 (dưới 280 chữ "2/4 người" bị cắt), `--khe` 20–32. Mọi vị trí (thanh
+  `--rail` 200–240, `--giua` (xem trên), `--cot-phai` 280–320 (dưới 280 chữ "2/4 người" bị cắt), `--khe` 20–32. Mọi vị trí (thanh
   trái, thanh trên, popup, menu Cài đặt, thiên thể `--tt-x`) tính từ `--x0` = (bề rộng trong khung − `--giua`) / 2. Đổi bề rộng
   là đổi biến, ĐỪNG viết số px rời. Cửa sổ < 1300px: thanh trái chỉ icon, khay phòng ẩn.
 - **Màn chơi**: bàn ở giữa (`--ban`), cánh trái `--canh-trai` bám MÉP BÀN THẬT (`--bu` từ `--fit-ban` mà useBoardFit đặt lên

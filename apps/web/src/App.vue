@@ -1810,7 +1810,7 @@ const hasNext = computed(() => {
        chồng nhau một nhịp — đừng dựng lại. -->
   <ThanhTrai v-if="coThanhTrai" :muc="mucTrai" @di="diTrai" />
   <SidebarPhai
-    v-if="coSidebarPhai" :ban="screen !== 'menu' && screen !== 'online'"
+    v-if="coSidebarPhai" :ban="screen === 'game' || screen === 'tim-the'" :phong="screen === 'menu'"
     @vao="(ma: string) => { sfx.select(); vaoPhongThiDau(ma); }" @online="sfx.select(); screen = 'online'" @bxh="showBxh = true"
   />
   <main :class="{ 'co-trai': coThanhTrai, 'co-phai': coSidebarPhai }">
