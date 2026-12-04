@@ -107,13 +107,13 @@ THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ 
   Khổ 300 mọi lớp trả nguyên chuỗi → sinh lại phải so: không dòng CSS cũ nào đổi, vật động `ngay`/`dem` y cũ (chỉ thêm `lop`).
   Vật có `tinhX` cũng dời theo lớp (vatTheoKho). Tháp canh Trung Quốc: tường giãn (nen) nhưng tháp KHÔNG giãn — dời theo x đã giãn.
 
-## HUY HIỆU CHUỖI + XÁO LÁ (04.12.2026, 1.11.111 — mockup duyệt K1 https://claude.ai/artifact/AVoYX71SVQnntFXDMAxWDx)
+## BÁO CHUỖI + XÁO LÁ (04.12.2026 — mockup duyệt bản 8 https://claude.ai/artifact/AVoYX71SVQnntFXDMAxWDx, 1.11.117)
 
-- Nhãn lửa "×N" (viên điểm) và ô "x2" (HUD) → HUY HIỆU quạt lá + SỐ chuỗi đè giữa (`lib/huy-chuoi.ts`, `styles/huy-chuoi.css`).
-  Số lá = nấc nhân (2/3/≥4 lá), KHÔNG ghi hệ số (chủ dự án bỏ).
-  Không dùng ngọn lửa. 1.11.115: báo chuỗi ở MỘT chỗ — `ChuoiFx.vue` (thay viên "🔥 Chuỗi N" của GhepPremiumFx, cho MỌI
-  người; Premium thêm vương miện) đập xuống đầu bàn ~1,3 s, ở GameScreen + OnlineGame + XemVanSolo. KHÔNG ở HUD, không trong
-  viên điểm (chủ dự án: "HUD không hợp lý"). Lá VÀNG to hơn số, MỘT màu mọi chuỗi — chỉ số đổi ("đổi số là đủ").
+- Báo chuỗi ghép liền ở MỘT chỗ: `ChuoiFx.vue` — HAI lá vàng xếp quạt + SỐ ở giữa ngay dưới, đập xuống đầu bàn (chớp trắng,
+  vầng tia, quạt bung, vệt sáng, số đập, 2 vòng + chùm sao; bàn rung từ chuỗi 3), tan ~1,6 s. Mọi người chơi (Premium thêm
+  vương miện); ở GameScreen + OnlineGame + XemVanSolo. Chủ dự án chốt qua nhiều vòng: KHÔNG lửa, KHÔNG ở HUD / viên điểm,
+  một màu cho mọi chuỗi ("đổi số là đủ"), chỉ 2 lá. Viên "🔥 Chuỗi N" cũ của GhepPremiumFx đã bỏ. Dòng "Chuỗi dài nhất"
+  cuối ván dùng icon hai lá xoè; danh hiệu combo dùng 🃏.
 - Xáo lá / thẻ Tráo đổi: `swap-move` 1,15 s ba nhịp (nhấc + sáng viền → bay → đáp) thay 0,58 s; `SWAP_MS` 1200 ở
   useGameSession + useOnlineRoom PHẢI khớp (test flows "thông báo đợi thẻ đáp" đo theo nó).
 

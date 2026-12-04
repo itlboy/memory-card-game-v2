@@ -36,15 +36,17 @@ describe('hiệu ứng ghép cặp Premium', () => {
     w.unmount();
   });
 
-  it('ChuoiFx: chuỗi ≥ 2 hiện huy hiệu quạt lá + số; 1 cặp không hiện', async () => {
+  it('ChuoiFx: chuỗi ≥ 2 hiện HAI lá quạt + số bên dưới; 1 cặp không hiện', async () => {
     const Cfx = (await import('@/components/ChuoiFx.vue')).default;
     const w = mount(Cfx, { props: { gain: null } });
     await w.setProps({ gain: { key: 1, chuoi: 1 } });
-    expect(w.find('.cn').exists()).toBe(false);
+    expect(w.find('.cfx').exists()).toBe(false);
     await w.setProps({ gain: { key: 2, chuoi: 3 } });
-    expect(w.find('.cn .cn-so').text()).toBe('3');
+    expect(w.findAll('.cfx-la')).toHaveLength(2);
+    expect(w.find('.cfx-so').text()).toBe('3');
     await w.setProps({ gain: { key: 3, chuoi: 12 } });
-    expect(w.find('.cn .cn-so').text()).toBe('12');
+    expect(w.findAll('.cfx-la')).toHaveLength(2);
+    expect(w.find('.cfx-so').text()).toBe('12');
     w.unmount();
   });
 
