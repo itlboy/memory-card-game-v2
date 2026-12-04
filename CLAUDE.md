@@ -83,7 +83,10 @@ THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ 
   1440, 1920, 2560 — phải trùng nhau; khe trái = khe phải.
 - Dùng thuộc tính LOGIC (`padding-inline-start`, `inset-inline-start`) — test/rtl.test.ts chặn left/right cố định.
 - Còn lại (đợt sau): màn chơi online (chat mở sẵn ở cánh phải), sảnh online dạng lưới, Danh hiệu/Xếp hạng thành trang trong cột
-  giữa, hình nền ghép lớp cho br/tr/cn/mx/th, khoảng trống dọc giữa quạt lá và nút Chiến dịch. Mở cho mọi người khi chủ dự án chốt.
+  giữa, khoảng trống dọc giữa quạt lá và nút Chiến dịch. Mở cho mọi người khi chủ dự án chốt.
+- HÌNH NỀN QUỐC GIA trên máy tính: CẢ 7 nước đã ghép lớp (`tools/canh-quoc-gia.mjs`, `ngang: true`, lớp nen/giua/trai/phai/lap; 1.11.104).
+  Khổ 300 mọi lớp trả nguyên chuỗi → sinh lại phải so: không dòng CSS cũ nào đổi, vật động `ngay`/`dem` y cũ (chỉ thêm `lop`).
+  Vật có `tinhX` cũng dời theo lớp (vatTheoKho). Tháp canh Trung Quốc: tường giãn (nen) nhưng tháp KHÔNG giãn — dời theo x đã giãn.
 
 ## GIỜ VÀNG MỖI TỐI (28.11.2026, mockup duyệt https://claude.ai/artifact/TdLTzxW8Hc61MU3F23cvkk)
 

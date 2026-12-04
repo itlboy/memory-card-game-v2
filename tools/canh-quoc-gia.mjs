@@ -51,6 +51,7 @@ const vatTheoKho = (v, k) => {
   const fx = lop === 'nen' ? (x) => x * k.W / 300 : lop === 'phai' ? (x) => x + k.W - 300 : lop === 'trai' ? (x) => x : (x) => x + lech(k);
   const doi = { ...v, x: lop === 'nen' ? v.x * k.W / 300 : fx(v.x) };
   if (lop === 'nen' && v.tu !== undefined) { doi.tu = v.tu * k.W / 300; doi.den = v.den * k.W / 300; doi.giay = Math.round((v.giay ?? 10) * k.W / 300); }
+  if (v.tinhX !== undefined) doi.tinhX = lop === 'nen' ? v.tinhX * k.W / 300 : fx(v.tinhX);
   if (v.duong) doi.duong = v.duong.map(([x, y]) => [fx(x), y]);
   if (v.diem) doi.diem = v.diem.map(([x, y]) => [fx(x), y]);
   return doi;
@@ -130,21 +131,22 @@ export const CANH = {
     // Cabin treo: móc (0, -2) nằm trên cáp trên — `duong` là cáp trên, lớp động đặt móc đúng điểm trên đường cong
     dong: (p, dem) => [
       // Thuyền buồm nhỏ trên biển (03.12.2026, chủ dự án: "brazil cho thêm một cái thuyền nhỏ ở biển") — chỉ ở lớp động
-      { id: 'thuyen', tinh: false, x: 0, y: 360, kieu: 'troi', tu: 340, den: -40, giay: 85, nhap: .8,
+      { id: 'thuyen', lop: 'nen', tinh: false, x: 0, y: 360, kieu: 'troi', tu: 340, den: -40, giay: 85, nhap: .8,
         svg: `<path d="M-11 0 H11 L8 4 H-8Z" fill="${dem ? '#5a4030' : '#8a5a3a'}"/><path d="M0 0 V-17" stroke="${dem ? '#5a4030' : '#6b4226'}" stroke-width="1"/><path d="M1 -16 L10 -2 H1Z" fill="${dem ? '#c9cfe6' : '#ffffff'}"/><path d="M-1 -13 L-8 -2 H-1Z" fill="${dem ? '#b0b8d8' : '#f1f4fa'}"/><path d="M0 -17 L5 -15.5 L0 -14Z" fill="#e04a3a"/>${dem ? '<circle cx="-9" cy="-1.5" r="1.3" fill="#ffd77a"/>' : ''}` },
       { id: 'cabin', x: 154, y: 241, xoay: -8, kieu: 'cap', duong: [[101, 264], [158, 248], [213, 196]], moc: 2, giay: 16, dung: 3,   // cáp treo CHẠY ĐI RỒI VỀ (chủ dự án 03.12.2026: ngoại lệ của luật "đi một chiều")
       svg: `<path d="M0 -2 V7" stroke="#444" stroke-width="1.4"/><circle cx="0" cy="-2" r="1.6" fill="#444"/><rect x="-11" y="6" width="22" height="3" rx="1.5" fill="#9a2a20"/><rect x="-10" y="8" width="20" height="15" rx="4" fill="#e04a3a"/><g fill="${dem ? '#ffcf6a' : '#cfeeff'}"><rect x="-7" y="11" width="5.5" height="6" rx="1"/><rect x="-.5" y="11" width="5.5" height="6" rx="1"/><rect x="6" y="11" width="2" height="6" rx="1"/></g><rect x="-10" y="19" width="20" height="2" fill="#b83226"/>` }
     ],
-    ve: (p, dem, boDong = false) => `${troi(p)}${dem ? sao(36, 23) + may(90, 100, 18, true) : may(90, 96, 22) + may(170, 60, 12)}
-      <path d="M150 340 C150 250 190 196 214 196 C240 196 262 252 266 340Z" fill="${p.nui[0]}"/>
+    ngang: true,
+    ve: (p, dem, boDong = false, k = K300) => `${troi(p, k)}${dem ? lap(k, sao(36, 23)) + may(90, 100, 18, true) : may(90, 96, 22) + may(170, 60, 12)}
+      ${giua(k, `<path d="M150 340 C150 250 190 196 214 196 C240 196 262 252 266 340Z" fill="${p.nui[0]}"/>
       <path d="M60 340 C62 290 84 266 100 266 C118 266 132 296 134 340Z" fill="${p.nui[1]}"/>
       <g fill="${dem ? '#4a4a5a' : '#e8e2d4'}"><rect x="93" y="262" width="14" height="8" rx="1.5"/><rect x="206" y="193" width="15" height="8" rx="1.5"/></g>
       <g stroke="${dem ? '#8a90b0' : '#4a4a4a'}" stroke-width="1" fill="none" opacity=".8"><path d="M101 264 Q158 248 213 196"/><path d="M101 267 Q158 251 213 199"/></g>
-      ${boDong ? '' : datVat(CANH.br.dong(p, dem))}
-      <rect y="336" width="300" height="264" fill="url(#n)"/>
-      <path d="M0 470 Q150 440 300 470 V600 H0Z" fill="${p.cat}"/>
-      <g fill="${p.co}"><path d="M40 470 C42 420 46 400 48 392 L52 392 C50 410 48 440 46 470Z"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M50 392 Q${30 + i * 10} ${372 + (i % 2) * 6} ${22 + i * 14} ${398 - (i % 3) * 4}" stroke="${p.co}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}</g>
-      ${dem ? '<g fill="#ffd77a">' + Array.from({ length: 10 }, (_, i) => `<circle cx="${12 + i * 30}" cy="${452 + (i % 2) * 3}" r="1.6"/>`).join('') + '</g>' : ''}`,
+      ${boDong ? '' : datVat(CANH.br.dong(p, dem))}`)}
+      ${nen(k, '<rect y="336" width="300" height="264" fill="url(#n)"/>')}
+      ${nen(k, `<path d="M0 470 Q150 440 300 470 V600 H0Z" fill="${p.cat}"/>`)}
+      ${trai(k, `<g fill="${p.co}"><path d="M40 470 C42 420 46 400 48 392 L52 392 C50 410 48 440 46 470Z"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M50 392 Q${30 + i * 10} ${372 + (i % 2) * 6} ${22 + i * 14} ${398 - (i % 3) * 4}" stroke="${p.co}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}</g>`)}
+      ${dem ? lap(k, '<g fill="#ffd77a">' + Array.from({ length: 10 }, (_, i) => `<circle cx="${12 + i * 30}" cy="${452 + (i % 2) * 3}" r="1.6"/>`).join('') + '</g>') : ''}`,
     lung: {
       'br-cap': { nen: ['#2f9bd6', '#155e96'], ve: '<path d="M6 22 L94 42" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="34" y="44" width="34" height="28" rx="6" fill="#fff"/><path d="M51 32 V44" stroke="#fff" stroke-width="4"/><rect x="40" y="50" width="9" height="9" rx="2" fill="#155e96"/><rect x="53" y="50" width="9" height="9" rx="2" fill="#155e96"/>' },
       'br-vet': { nen: ['#3ab04a', '#1d6a2a'], ve: '<path d="M38 26 C56 14 74 26 70 44 C68 58 56 64 50 82 L44 82 C46 66 34 60 34 46 C34 38 34 30 38 26Z" fill="#fff"/><circle cx="58" cy="32" r="4" fill="#1d6a2a"/><path d="M68 36 L80 40 L68 44Z" fill="#fff"/>' }
@@ -154,13 +156,14 @@ export const CANH = {
     ngay: { troi: ['#ffb07a', '#ffd6a8', '#fff1dc'], dat: ['#e7b98a', '#d39a68', '#b87c4c'], kk: ['#e9473f', '#f2b33a', '#3a8fe0', '#4ab45a'], mt: '#fff3b0', day: '#b87c4c', bg: '#ffc596', lung: ['#e9473f', '#9a1f1a'] },
     dem: { troi: ['#120d34', '#2c1f5c', '#5a3a6e'], dat: ['#5a4258', '#46324a', '#36263c'], kk: ['#b83a3a', '#c99a32', '#2e6fb8', '#3a8c48'], mt: '#f3efd6', day: '#36263c', bg: '#22184a', lung: ['#a8302a', '#5a1210'] },
     dong: (p, dem) => [[200, 90, 16, 0], [120, 150, 22, 1], [250, 190, 12, 2], [60, 230, 14, 3], [170, 250, 10, 0]].map(([x, y, r, c], i) => ({
-      id: `kk${i}`, x: 0, tinhX: x, y, kieu: 'troi', tu: -40, den: 340, giay: 120 + r * 3 + i * 9, nhap: 2 + r * 0.15,
+      id: `kk${i}`, lop: 'nen', x: 0, tinhX: x, y, kieu: 'troi', tu: -40, den: 340, giay: 120 + r * 3 + i * 9, nhap: 2 + r * 0.15,
       svg: `<path d="M${-r} 0 A${r} ${r * 1.1} 0 1 1 ${r} 0 Q${r * .6} ${r * .9} ${r * .3} ${r * 1.3} H${-r * .3} Q${-r * .6} ${r * .9} ${-r} 0Z" fill="${p.kk[c]}"/><path d="M0 ${-r * 1.1} V${r * 1.3}" stroke="#fff" stroke-opacity=".35" stroke-width="${r * .25}"/><rect x="${-r * .28}" y="${r * 1.45}" width="${r * .56}" height="${r * .45}" rx="2" fill="#6b4226"/>${dem ? `<circle cx="0" cy="${r * 1.35}" r="${r * .22}" fill="#ffcf6a"/>` : ''}` })),
-    ve: (p, dem, boDong = false) => `${troi(p)}${dem ? sao(40, 31) : ''}
+    ngang: true,
+    ve: (p, dem, boDong = false, k = K300) => `${troi(p, k)}${dem ? lap(k, sao(40, 31)) : ''}
       ${boDong ? '' : datVat(CANH.tr.dong(p, dem))}
-      <path d="M0 360 C40 330 70 350 110 336 C150 322 200 346 240 330 C270 320 290 334 300 330 V600 H0Z" fill="${p.dat[0]}"/>
-      ${[[40, 360, 18, 70], [90, 372, 14, 56], [210, 356, 20, 80], [260, 370, 14, 60], [150, 380, 16, 64]].map(([x, y, w, h]) => `<path d="M${x - w} ${y + 20} C${x - w} ${y - h * .4} ${x - w * .4} ${y - h} ${x} ${y - h} C${x + w * .4} ${y - h} ${x + w} ${y - h * .4} ${x + w} ${y + 20}Z" fill="${p.dat[1]}"/><ellipse cx="${x}" cy="${y - h}" rx="${w * .55}" ry="${w * .3}" fill="${p.dat[2]}"/><rect x="${x - 3}" y="${y - h * .4}" width="6" height="8" rx="3" fill="${dem ? '#ffcf6a' : p.dat[2]}"/>`).join('')}
-      <path d="M0 430 C80 410 160 440 300 418 V600 H0Z" fill="${p.dat[2]}"/>`,
+      ${nen(k, `<path d="M0 360 C40 330 70 350 110 336 C150 322 200 346 240 330 C270 320 290 334 300 330 V600 H0Z" fill="${p.dat[0]}"/>`)}
+      ${lap(k, [[40, 360, 18, 70], [90, 372, 14, 56], [210, 356, 20, 80], [260, 370, 14, 60], [150, 380, 16, 64]].map(([x, y, w, h]) => `<path d="M${x - w} ${y + 20} C${x - w} ${y - h * .4} ${x - w * .4} ${y - h} ${x} ${y - h} C${x + w * .4} ${y - h} ${x + w} ${y - h * .4} ${x + w} ${y + 20}Z" fill="${p.dat[1]}"/><ellipse cx="${x}" cy="${y - h}" rx="${w * .55}" ry="${w * .3}" fill="${p.dat[2]}"/><rect x="${x - 3}" y="${y - h * .4}" width="6" height="8" rx="3" fill="${dem ? '#ffcf6a' : p.dat[2]}"/>`).join(''))}
+      ${nen(k, `<path d="M0 430 C80 410 160 440 300 418 V600 H0Z" fill="${p.dat[2]}"/>`)}`,
     lung: {
       'tr-kk': { nen: ['#e9473f', '#9a1f1a'], ve: '<path d="M20 44 A30 32 0 1 1 80 44 Q70 62 60 70 H40 Q30 62 20 44Z" fill="#fff"/><path d="M50 12 V70" stroke="#9a1f1a" stroke-width="5" opacity=".3"/><rect x="40" y="76" width="20" height="13" rx="3" fill="#fff"/>' },
       'tr-den': { nen: ['#2c6fd0', '#173a86'], ve: '<path d="M50 8 V18" stroke="#fff" stroke-width="3"/><path d="M30 30 Q50 14 70 30 L76 58 Q50 76 24 58Z" fill="#fff"/><g fill="#173a86"><circle cx="40" cy="44" r="4"/><circle cx="50" cy="38" r="4"/><circle cx="60" cy="44" r="4"/><circle cx="50" cy="54" r="4"/></g><path d="M40 70 H60 L54 84 H46Z" fill="#fff"/>' }
@@ -176,22 +179,24 @@ export const CANH = {
     // chính đường cong của tường, nhô lên 9 đơn vị = mặt trên tường), một chiều rồi ra khỏi màn; đêm cầm đèn lồng.
     dong: (p, dem) => [
       ...[[0, '#d6453a', 95, false], [1, '#3a7bd5', 120, true], [2, '#f2b33a', 140, false]].map(([i, ao, giay, nguoc]) => ({
-        id: `nguoi${i}`, tinh: false, x: 0, y: 0, kieu: 'duong', diem: matTuong, giay, nguoc,
+        id: `nguoi${i}`, lop: 'nen', tinh: false, x: 0, y: 0, kieu: 'duong', diem: matTuong, giay, nguoc,
         svg: `<g transform="scale(${nguoc ? -1.7 : 1.7} 1.7)"><path d="M-.9 0 L-.3 -2.6 M.9 0 L.3 -2.6" stroke="#4a3e32" stroke-width=".8" stroke-linecap="round"/><rect x="-1.3" y="-6.2" width="2.6" height="3.8" rx="1" fill="${ao}"/><circle cx="0" cy="-7.6" r="1.25" fill="#e8b98a"/>${dem ? '<path d="M1.4 -4.6 L2.6 -3.4" stroke="#4a3e32" stroke-width=".5"/><circle cx="2.8" cy="-2.6" r="1" fill="#ffcf6a"/><circle cx="2.8" cy="-2.6" r="2.6" fill="#ffcf6a" opacity=".25"/>' : ''}</g>`
       })),
-      { id: 'chim0', tinh: false, x: 0, y: 150, kieu: 'troi', tu: -60, den: 700, giay: 60, nhap: 3, svg: dem ? '<g fill="none" stroke="#8a94c8" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>' : '<g fill="none" stroke="#3a4a3a" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>' },
-      { id: 'chim1', tinh: false, x: 0, y: 205, kieu: 'troi', tu: 900, den: -300, giay: 85, nhap: 2.5, svg: `<g transform="scale(-.8 .8)">${dem ? '<g fill="none" stroke="#8a94c8" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>' : '<g fill="none" stroke="#3a4a3a" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>'}</g>` }
+      { id: 'chim0', lop: 'nen', tinh: false, x: 0, y: 150, kieu: 'troi', tu: -60, den: 700, giay: 60, nhap: 3, svg: dem ? '<g fill="none" stroke="#8a94c8" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>' : '<g fill="none" stroke="#3a4a3a" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>' },
+      { id: 'chim1', lop: 'nen', tinh: false, x: 0, y: 205, kieu: 'troi', tu: 900, den: -300, giay: 85, nhap: 2.5, svg: `<g transform="scale(-.8 .8)">${dem ? '<g fill="none" stroke="#8a94c8" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>' : '<g fill="none" stroke="#3a4a3a" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>'}</g>` }
     ],
-    ve: (p, dem, boDong = false) => {
-      const thap = [[58, 342], [150, 312], [244, 292]];
-      return `${troi(p)}${dem ? sao(40, 41) + may(80, 110, 18, true) : may(70, 108, 20) + may(150, 66, 12)}
-      <path d="M0 300 L40 252 L84 284 L136 226 L186 270 L232 238 L300 282 V420 H0Z" fill="${p.nui[0]}"/>
+    ngang: true,
+    ve: (p, dem, boDong = false, k = K300) => {
+      // Tháp canh đứng TRÊN tường: tường giãn theo bề ngang (lớp nền) → tháp dời theo x đã giãn, KHÔNG giãn hình
+      const thap = [[58, 342], [150, 312], [244, 292]].map(([x, y]) => [k.W === 300 ? x : x * k.W / 300, y]);
+      return `${troi(p, k)}${dem ? lap(k, sao(40, 41)) + may(80, 110, 18, true) : may(70, 108, 20) + may(150, 66, 12)}
+      ${nen(k, `<path d="M0 300 L40 252 L84 284 L136 226 L186 270 L232 238 L300 282 V420 H0Z" fill="${p.nui[0]}"/>
       <path d="M0 384 C60 334 100 300 150 320 C200 340 236 292 300 302 V600 H0Z" fill="${p.nui[1]}"/>
       <path d="M0 376 C60 326 100 292 150 312 C200 332 236 284 300 294" stroke="${p.bong}" stroke-width="11" fill="none"/>
       <path d="M0 372 C60 322 100 288 150 308 C200 328 236 280 300 290" stroke="${p.tuong}" stroke-width="8" fill="none"/>
-      <path d="M0 366 C60 316 100 282 150 302 C200 322 236 274 300 284" stroke="${p.tuong}" stroke-width="4" stroke-dasharray="4 4" fill="none"/>
+      <path d="M0 366 C60 316 100 282 150 302 C200 322 236 274 300 284" stroke="${p.tuong}" stroke-width="4" stroke-dasharray="4 4" fill="none"/>`)}
       ${thap.map(([x, y]) => `<g transform="translate(${x} ${y})"><rect x="-11" y="-26" width="22" height="30" fill="${p.tuong}"/><rect x="4" y="-26" width="7" height="30" fill="${p.bong}" opacity=".3"/><g fill="${p.tuong}"><rect x="-12" y="-32" width="5" height="6"/><rect x="-3" y="-32" width="6" height="6"/><rect x="7" y="-32" width="5" height="6"/></g><path d="M-4 4 V-6 A4 4 0 0 1 4 -6 V4Z" fill="${dem ? '#ffcf6a' : p.bong}"/><rect x="-7" y="-20" width="4" height="5" rx="1" fill="${dem ? '#ffcf6a' : p.bong}"/><rect x="3" y="-20" width="4" height="5" rx="1" fill="${dem ? '#ffcf6a' : p.bong}"/></g>`).join('')}
-      <path d="M0 470 C90 430 200 462 300 440 V600 H0Z" fill="${p.nui[2]}"/>`;
+      ${nen(k, `<path d="M0 470 C90 430 200 462 300 440 V600 H0Z" fill="${p.nui[2]}"/>`)}`;
     },
     lung: {
       'cn-thanh': { nen: ['#d6453a', '#8f1f18'], ve: '<g fill="#fff"><rect x="22" y="34" width="56" height="50" rx="3"/><rect x="20" y="22" width="11" height="12"/><rect x="44.5" y="22" width="11" height="12"/><rect x="69" y="22" width="11" height="12"/></g><path d="M42 84 V64 A8 8 0 0 1 58 64 V84Z" fill="#8f1f18"/>' },
@@ -210,7 +215,7 @@ export const CANH = {
       return [
         ...Array.from({ length: 8 }, (_, i) => {
           const t = (i + .5) / 8, x = -4 + 180 * t, y = 150 + 92 * t * (1 - t) * 1.1 - 10 * t;
-          return { id: `co${i}`, x, y, kieu: 'lac', bien: 7, giay: 2.6 + (i % 3) * .5,
+          return { id: `co${i}`, lop: 'trai', x, y, kieu: 'lac', bien: 7, giay: 2.6 + (i % 3) * .5,
             svg: `<path d="M-9 0 H9 V16 L6 20 L3 16 L0 20 L-3 16 L-6 20 L-9 16Z" fill="${co[i % co.length]}" opacity="${dem ? .7 : .95}"/>` };
         }),
         // BÓNG BAY (ngày) / ĐÈN TRỜI globo de cantoya (đêm) rời phố bay lên rồi ra khỏi mép trên (04.12.2026) — mờ vào lúc rời mái nhà
@@ -219,27 +224,29 @@ export const CANH = {
             svg: '<g transform="scale(1.2)"><circle r="11" cy="-2" fill="#ffb84a" opacity=".22"/><path d="M-5.5 -7 Q-7.5 1 -4 6 H4 Q7.5 1 5.5 -7 Q0 -11.5 -5.5 -7Z" fill="#ffcf6a"/><path d="M-3 -6 Q-4 1 -2 5" stroke="#ffe9a8" stroke-width="1.2" fill="none" opacity=".8"/><ellipse cy="6" rx="2.6" ry="1.4" fill="#fff6c8"/></g>' }))
           : [[228, 58, 26, [co[4], co[1], co[2]]], [140, 72, 18, [co[3], co[0], co[5]]]].map(([x, giay, gio, m], i) => ({ id: `bong${i}`, tinh: false, x, y: 430, kieu: 'troi', tu: 0, den: gio, tuY: 0, denY: -420, giay, nhap: 1.2, phai: true,
             svg: `<g transform="scale(1.35)"><g stroke="#6b5a4a" stroke-width=".6" fill="none"><path d="M0 0 Q-3 -9 -5 -15"/><path d="M0 0 Q1 -10 2 -19"/><path d="M0 0 Q4 -8 7 -13"/><path d="M0 0 Q-1 5 1 9"/></g>${[[-5, -20, m[0]], [7, -18, m[2]], [2, -24, m[1]]].map(([bx, by, c]) => `<ellipse cx="${bx}" cy="${by}" rx="4.3" ry="5.3" fill="${c}"/><ellipse cx="${bx - 1.4}" cy="${by - 2}" rx="1.1" ry="1.7" fill="#fff" opacity=".55"/>`).join('')}</g>` }))),
-        ...(dem ? [] : [{ id: 'chim', tinh: false, x: 0, y: 118, kieu: 'troi', tu: 700, den: -80, giay: 70, nhap: 3, svg: `<g transform="scale(-1 1)"><g fill="none" stroke="#5a3a2a" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g></g>` }])
+        ...(dem ? [] : [{ id: 'chim', lop: 'nen', tinh: false, x: 0, y: 118, kieu: 'troi', tu: 700, den: -80, giay: 70, nhap: 3, svg: `<g transform="scale(-1 1)"><g fill="none" stroke="#5a3a2a" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g></g>` }])
       ];
     },
-    ve: (p, dem, boDong = false) => {
+    ngang: true,
+    ve: (p, dem, boDong = false, k = K300) => {
+      // Phố nhà sinh theo luật → khổ rộng chỉ cần chạy vòng tới hết bề ngang; độ dốc đồi tính theo tâm khổ (khổ 300: y như cũ)
       let nha = '';
       for (let h = 0; h < 4; h++) {
         const y0 = 318 + h * 38;
-        for (let i = 0, x = -8 + (h % 2) * 14; x < 300; i++) {
+        for (let i = 0, x = -8 + (h % 2) * 14; x < k.W; i++) {
           const w = 26 + ((h * 7 + i * 5) % 3) * 5, cao = 26 + ((h + i * 3) % 3) * 5, mau = p.nha[(h * 3 + i * 2) % p.nha.length];
-          const y = y0 - cao + Math.round(Math.abs(x + w / 2 - 150) * (h < 1 ? .2 : .06));
+          const y = y0 - cao + Math.round(Math.abs(x + w / 2 - k.W / 2) * (h < 1 ? .2 : .06) * 300 / k.W);
           nha += `<rect x="${x}" y="${y}" width="${w}" height="${cao + 40}" fill="${mau}"/><rect x="${x + w / 2 - 4}" y="${y + 9}" width="8" height="10" rx="4" fill="${p.cua}" opacity="${dem ? ((h + i) % 3 ? 1 : .35) : .45}"/>`;
           x += w + 1;
         }
       }
       const co = ['#e4572e', '#f2c14e', '#3fa7d6', '#59cd90', '#ee6c9a', '#8a7be0'];
-      return `${troi(p)}${dem ? sao(40, 53) : ''}
-      <path d="M0 322 C70 268 220 258 300 302 V600 H0Z" fill="${p.doi}"/>
+      return `${troi(p, k)}${dem ? lap(k, sao(40, 53)) : ''}
+      ${nen(k, `<path d="M0 322 C70 268 220 258 300 302 V600 H0Z" fill="${p.doi}"/>`)}
       ${nha}
-      <path d="M-4 150 Q80 196 176 160" stroke="${dem ? '#8a86b8' : '#6b5a4a'}" stroke-width="1.4" fill="none"/>
+      ${trai(k, `<path d="M-4 150 Q80 196 176 160" stroke="${dem ? '#8a86b8' : '#6b5a4a'}" stroke-width="1.4" fill="none"/>`)}
       ${boDong ? '' : datVat(CANH.mx.dong(p, dem))}
-      <path d="M0 482 C100 466 200 486 300 470 V600 H0Z" fill="${p.dat}"/>`;
+      ${nen(k, `<path d="M0 482 C100 466 200 486 300 470 V600 H0Z" fill="${p.dat}"/>`)}`;
     },
     lung: {
       'mx-co': { nen: ['#ee6c9a', '#a8285a'], ve: '<path d="M18 10 H82 V70 L76 82 L69 70 L62 82 L56 70 L50 82 L44 70 L38 82 L31 70 L24 82 L18 70Z" fill="#fff"/><g fill="#a8285a" opacity=".55"><circle cx="50" cy="36" r="9"/><path d="M30 24 l5 5 -5 5 -5 -5Z M70 24 l5 5 -5 5 -5 -5Z M30 50 l5 5 -5 5 -5 -5Z M70 50 l5 5 -5 5 -5 -5Z"/></g>' },
@@ -257,23 +264,25 @@ export const CANH = {
       const thuyen = (s, k) => `<g transform="scale(${s})"><path d="M-34 -3 Q-18 9 0 9 Q18 9 34 -3 Q22 13 0 13 Q-22 13 -34 -3Z" fill="${p.ghe}"/><path d="M-34 -3 Q0 5 34 -3" stroke="${dem ? '#6a4630' : '#a8683e'}" stroke-width="2" fill="none"/>${[-22, -15, -8, 12, 19, 26].map((dx, i) => `<circle cx="${dx}" cy="${-1 - (i % 2) * 3}" r="3.6" fill="${qua[(i + k) % qua.length]}" opacity="${dem ? .75 : 1}"/>`).join('')}<rect x="-2" y="-17" width="8" height="15" rx="3" fill="${['#3a7bd5', '#e05a8a', '#2fa57a'][k % 3]}"/><circle cx="2" cy="-20" r="3.4" fill="#c98a5e"/><path d="M-9 -21 H13 L6 -27 H-2Z" fill="${dem ? '#9a8458' : '#e8c27a'}"/><path d="M8 -12 L18 6" stroke="${p.go}" stroke-width="1.8"/></g>`;
       // Thuyền chợ nổi: trôi MỘT CHIỀU dọc kênh rồi ra khỏi màn (chủ dự án: không đưa đi đưa lại), mỗi chiếc một nhịp, dập dềnh
       return [
-        { id: 't0', x: 0, tinhX: 205, y: 362, kieu: 'troi', tu: -40, den: 340, giay: 70, nhap: .8, svg: thuyen(.7, 0) },
-        { id: 't1', x: 0, tinhX: 62, y: 378, kieu: 'troi', tu: -50, den: 350, giay: 55, nhap: 1, svg: thuyen(1, 1) },
-        { id: 't2', x: 0, tinhX: 170, y: 394, kieu: 'troi', tu: 350, den: -50, giay: 62, nhap: 1, svg: `<g transform="scale(-1 1)">${thuyen(.92, 2)}</g>` }
+        { id: 't0', lop: 'nen', x: 0, tinhX: 205, y: 362, kieu: 'troi', tu: -40, den: 340, giay: 70, nhap: .8, svg: thuyen(.7, 0) },
+        { id: 't1', lop: 'nen', x: 0, tinhX: 62, y: 378, kieu: 'troi', tu: -50, den: 350, giay: 55, nhap: 1, svg: thuyen(1, 1) },
+        { id: 't2', lop: 'nen', x: 0, tinhX: 170, y: 394, kieu: 'troi', tu: 350, den: -50, giay: 62, nhap: 1, svg: `<g transform="scale(-1 1)">${thuyen(.92, 2)}</g>` }
       ];
     },
-    ve: (p, dem, boDong = false) => {
+    ngang: true,
+    ve: (p, dem, boDong = false, k = K300) => {
       const sang = dem ? '#ffcf6a' : '#5a3420';
       const dua = (x, y, h, lech) => `<path d="M${x} ${y} Q${x + lech * .5} ${y - h * .5} ${x + lech} ${y - h}" stroke="${p.go}" stroke-width="4" fill="none" stroke-linecap="round"/>${[[-26, 6], [-18, -10], [0, -14], [18, -10], [26, 6]].map(([dx, dy]) => `<path d="M${x + lech} ${y - h} Q${x + lech + dx * .6} ${y - h + dy - 8} ${x + lech + dx} ${y - h + dy + 6}" stroke="${p.la}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}`;
       const nha = (x, y, s, lat = 1) => `<g transform="translate(${x} ${y}) scale(${s * lat} ${s})"><g stroke="${p.go}" stroke-width="3"><line x1="-26" y1="0" x2="-26" y2="34"/><line x1="0" y1="0" x2="0" y2="34"/><line x1="26" y1="0" x2="26" y2="34"/></g><rect x="-34" y="-3" width="68" height="6" fill="${p.go}"/><rect x="-28" y="-36" width="56" height="34" fill="${p.go}" opacity=".85"/><g fill="${sang}"><rect x="-20" y="-28" width="10" height="12" rx="1"/><rect x="10" y="-28" width="10" height="12" rx="1"/></g><path d="M-40 -34 L0 -78 L40 -34Z" fill="${p.mai}"/><path d="M-40 -34 L-46 -40 M40 -34 L46 -40 M0 -78 L-3 -86" stroke="${p.mai}" stroke-width="3" stroke-linecap="round"/></g>`;
       const qua = ['#f5a623', '#e94e3c', '#f7d23e', '#7cc24a', '#9b5bd0'];
       const thuyen = (x, y, s, k) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-34 -3 Q-18 9 0 9 Q18 9 34 -3 Q22 13 0 13 Q-22 13 -34 -3Z" fill="${p.ghe}"/><path d="M-34 -3 Q0 5 34 -3" stroke="${dem ? '#6a4630' : '#a8683e'}" stroke-width="2" fill="none"/>${[-22, -15, -8, 12, 19, 26].map((dx, i) => `<circle cx="${dx}" cy="${-1 - (i % 2) * 3}" r="3.6" fill="${qua[(i + k) % qua.length]}" opacity="${dem ? .75 : 1}"/>`).join('')}<rect x="-2" y="-17" width="8" height="15" rx="3" fill="${['#3a7bd5', '#e05a8a', '#2fa57a'][k % 3]}"/><circle cx="2" cy="-20" r="3.4" fill="#c98a5e"/><path d="M-9 -21 H13 L6 -27 H-2Z" fill="${dem ? '#9a8458' : '#e8c27a'}"/><path d="M8 -12 L18 6" stroke="${p.go}" stroke-width="1.8"/></g>`;
-      return `${troi(p)}${dem ? sao(36, 61) + may(70, 112, 18, true) : may(60, 104, 20) + may(150, 66, 12)}
-      ${dua(96, 330, 120, 10)}${dua(126, 330, 92, -8)}${dua(236, 330, 70, 6)}
-      <path d="M0 312 C40 300 90 306 150 318 C200 326 250 316 300 320 V346 H0Z" fill="${p.bo}"/>
-      ${nha(44, 300, 1)}${nha(196, 314, .62)}${nha(262, 318, .55, .9)}
-      <rect y="338" width="300" height="262" fill="url(#n)"/>
-      <g stroke="#fff" stroke-opacity="${dem ? .16 : .3}" stroke-width="2" stroke-linecap="round"><line x1="20" y1="372" x2="70" y2="372"/><line x1="180" y1="392" x2="250" y2="392"/><line x1="40" y1="432" x2="110" y2="432"/><line x1="200" y1="470" x2="270" y2="470"/></g>
+      // Khổ rộng: cụm dừa + nhà lớn bám TRÁI, hai nhà nhỏ + dừa thấp bám PHẢI; bờ và nước giãn; sóng lặp
+      return `${troi(p, k)}${dem ? lap(k, sao(36, 61)) + may(70, 112, 18, true) : may(60, 104, 20) + may(150, 66, 12)}
+      ${k.W === 300 ? `${dua(96, 330, 120, 10)}${dua(126, 330, 92, -8)}${dua(236, 330, 70, 6)}` : `${dua(96, 330, 120, 10)}${dua(126, 330, 92, -8)}${phai(k, dua(236, 330, 70, 6))}`}
+      ${nen(k, `<path d="M0 312 C40 300 90 306 150 318 C200 326 250 316 300 320 V346 H0Z" fill="${p.bo}"/>`)}
+      ${k.W === 300 ? `${nha(44, 300, 1)}${nha(196, 314, .62)}${nha(262, 318, .55, .9)}` : `${nha(44, 300, 1)}${phai(k, nha(196, 314, .62) + nha(262, 318, .55, .9))}`}
+      ${nen(k, '<rect y="338" width="300" height="262" fill="url(#n)"/>')}
+      ${lap(k, `<g stroke="#fff" stroke-opacity="${dem ? .16 : .3}" stroke-width="2" stroke-linecap="round"><line x1="20" y1="372" x2="70" y2="372"/><line x1="180" y1="392" x2="250" y2="392"/><line x1="40" y1="432" x2="110" y2="432"/><line x1="200" y1="470" x2="270" y2="470"/></g>`)}
       ${dem ? `<path d="M0 262 Q60 284 120 272" stroke="#8a86b8" stroke-width="1.2" fill="none"/><g fill="#ffcf6a">${Array.from({ length: 7 }, (_, i) => { const t = (i + .5) / 7; return `<circle cx="${120 * t}" cy="${262 + 40 * t * (1 - t) + 10 * t}" r="2.4"/>`; }).join('')}</g><g stroke="#ffcf6a" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"><line x1="30" y1="350" x2="58" y2="350"/><line x1="36" y1="358" x2="52" y2="358"/></g>` : ''}
       ${boDong ? '' : datVat(CANH.th.dong(p, dem))}`;
     },
