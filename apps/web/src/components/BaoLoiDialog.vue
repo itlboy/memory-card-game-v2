@@ -56,11 +56,13 @@ async function gui(): Promise<void> {
 
 onMounted(() => moChucNang('bao_loi', { noi: noi.value }));   // THỐNG KÊ: số lần mở hộp (gửi: sự kiện bao_loi_gui)
 function dong(): void { if (trang.value !== 'gui') emit('xong'); }
+/** Bấm RA NGOÀI không đóng khi đã gõ chữ / chọn vấn đề / gắn ảnh (04.12.2026) — mất cả đoạn đã viết vì lỡ tay; nút ✕ vẫn đóng. */
+function dongNgoai(): void { if (trang.value === 'xong' || !(duGui.value || anh.value || email.value.trim())) dong(); }
 const ICON = { loi: Bug, gopy: Lightbulb, hoi: HelpCircle } as const;
 </script>
 
 <template>
-  <div class="overlay bl-phu" role="dialog" aria-modal="true" aria-labelledby="blTieuDe" @keydown.esc="dong" @click.self="dong" v-cham-ngoai="dong">
+  <div class="overlay bl-phu" role="dialog" aria-modal="true" aria-labelledby="blTieuDe" @keydown.esc="dong" @click.self="dongNgoai" v-cham-ngoai="dongNgoai">
     <div class="panel bl">
       <header class="bl-dau">
         <h2 id="blTieuDe">{{ t('bl.tieuDe') }}</h2>

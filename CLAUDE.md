@@ -75,6 +75,12 @@ THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ 
   mở hộp từ hai bên = tạm dừng (`tamDungVan`), vào phòng từ sidebar = hỏi thoát trước. Khoảng trống giữa thanh trái: `TriNhoMini.vue`.
 - **SIDEBAR PHẢI** (`SidebarPhai.vue`, cấp App như thanh trái — KHÔNG nằm trong lưới trang chủ): Phòng đang chờ + Xếp hạng tuần
   (`XepHangMini.vue`) trên mọi màn kể cả trong ván; sảnh online chỉ Xếp hạng (danh sách phòng đã ở giữa).
+- KHÔNG TRÙNG (04.12.2026, 1.11.105): cửa sổ rộng thì thanh trái KHÔNG có Xếp hạng / Chỉ số (đã có bảng ở sidebar phải + khay
+  `TriNhoMini`) — hai nút đó mang `.tt-chi-gon`, chỉ hiện khi `data-may-gon` (lúc đó sidebar phải + khay bị ẩn). Khay Phòng đang
+  chờ không ghi "N online" (ô Chơi online đã có). `XepHangMini` tải xong gọi `ghiHang` — không thì viên 🏆 (chỉ hỏi lúc mở app /
+  khi điểm mình tăng) lệch với bảng khi bị người khác vượt (đã thấy 45 vs 51).
+- BẤM NỀN CHỈ ĐÓNG HỘP ĐỂ XEM (`lib/giao-dien-may.ts` `KHONG_DONG_NGOAI`): hỏi xác nhận (`alertdialog`), bảng kết quả, Tài khoản
+  không đóng; Báo lỗi / Hồ sơ tự lo `dongNgoai` — chỉ đóng khi chưa gõ/đổi gì. Phòng online đang chờ là màn, không bị đóng.
 - Máy tính riêng: dải báo (DaiBao) nằm dưới thanh trên trong cột giữa; bấm NỀN (main / #app) ở trang con = về trang chủ
   (App.vue `bamNgoaiTrangCon`); lá bài bay (IconBay) to 40–52px, chỉ hiện giữa hai sidebar; tạm dừng (`.tam-dung`) là kính mờ — bản
   điện thoại vẽ lại `--canh` khổ dọc, trên khung rộng thành hai chân cầu khổng lồ.

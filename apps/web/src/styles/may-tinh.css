@@ -36,6 +36,8 @@
 :root[data-may][data-may-gon] .thanh-trai .tt-muc { justify-content: center; padding: 0; }
 :root[data-may][data-may-gon] .thanh-trai .tt-ten,
 :root[data-may][data-may-gon] .thanh-trai .tt-cham { display: none; }
+/* Xếp hạng + Chỉ số trên thanh chỉ khi gọn — rộng thì đã có sidebar phải + khay Chỉ số (04.12.2026 bỏ trùng) */
+:root[data-may]:not([data-may-gon]) .thanh-trai .tt-chi-gon { display: none; }
 
 /* màn mặc định: bảng ở giữa */
 :root[data-may] main > section.panel { max-width: 720px; margin-inline: auto; }

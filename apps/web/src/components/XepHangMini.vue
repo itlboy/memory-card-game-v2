@@ -9,6 +9,7 @@ import { Trophy } from 'lucide-vue-next';
 import { t } from '@/lib/i18n';
 import { numShort } from '@/lib/format';
 import { bangXepHang, bxhLanTruoc, type BangXh, type DongBxh } from '@/lib/taikhoan';
+import { ghiHang } from '@/lib/hang-xu';
 import MatNguoi from './MatNguoi.vue';
 
 const emit = defineEmits<{ mo: [] }>();
@@ -16,7 +17,9 @@ const bang = ref<BangXh | null>(bxhLanTruoc('tuan'));
 const TOP = 5;
 
 onMounted(async () => {
-  try { bang.value = await bangXepHang('tuan'); } catch { /* giữ bảng cũ */ }
+  // Ghi luôn hạng cho viên 🏆 trên thanh trên (04.12.2026: viên chỉ hỏi lúc mở app / khi điểm mình tăng → bị người khác vượt thì
+  // viên còn 45 trong khi bảng này đã 51). Cùng cách BangXepHang.vue làm với bảng Tuần.
+  try { const b = await bangXepHang('tuan'); bang.value = b; ghiHang(b); } catch { /* giữ bảng cũ */ }
 });
 
 const ten = (d: DongBxh): string => (d.toi ? t('bxh.ban') : d.khach ? t('bxh.khach', { so: d.khach }) : d.name);

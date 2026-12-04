@@ -79,10 +79,13 @@ function luu(): void {
 }
 onMounted(() => moChucNang('ho_so', { kieu: props.kieu }));   // THỐNG KÊ: màn chào (bắt buộc) / tấm sửa mở bao nhiêu lần, bao nhiêu lần lưu
 function dong(): void { if (props.kieu === 'sua') emit('xong'); }
+/** Bấm RA NGOÀI chỉ đóng khi chưa đổi gì (04.12.2026: lỡ tay bấm nền không được mất tên/avatar đang chọn) — Esc / nút đóng vẫn đóng. */
+const daDoi = computed(() => ten.value !== tenDienSan() || mat.value !== hoSo.value.mat || mau.value !== hoSo.value.mau);
+function dongNgoai(): void { if (!daDoi.value) dong(); }
 </script>
 
 <template>
-  <div class="overlay hs-phu" :class="kieu" role="dialog" aria-modal="true" aria-labelledby="hsTieuDe" @keydown.esc="dong" @click.self="dong" v-cham-ngoai="dong">
+  <div class="overlay hs-phu" :class="kieu" role="dialog" aria-modal="true" aria-labelledby="hsTieuDe" @keydown.esc="dong" @click.self="dongNgoai" v-cham-ngoai="dongNgoai">
     <div class="panel hs" :style="{ '--m': mau }">
       <header class="hs-dau">
         <h2 id="hsTieuDe">{{ kieu === 'chao' ? t('hs.chao') : t('hs.hoSo') }}</h2>

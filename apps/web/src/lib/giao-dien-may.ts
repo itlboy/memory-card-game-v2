@@ -58,13 +58,20 @@ export function datCoMay(bat: boolean): void {
  * khi bấm nền. Một cửa chung: bấm ĐÚNG lớp nền `.overlay[aria-modal]` → bắn phím Esc lên nó — mọi hộp đã tự đóng bằng Esc theo
  * cách riêng của nó (hỏi lại, quay về bước trước…). Hộp đã có `@click.self` (Báo lỗi…) đóng trước, Esc bắn vào phần tử đã gỡ, vô hại.
  * Trừ màn BẮT BUỘC: cập nhật (`.man-cap-nhat`, không phải .overlay), chào hồ sơ lần đầu (`.hs-phu.chao`).
+ *
+ * CHỈ HỘP ĐỂ XEM mới đóng khi bấm nền (04.12.2026, chủ dự án hỏi "bấm ra ngoài thì tắt luôn, có nên?"). Hộp CÓ TRẠNG THÁI
+ * — lỡ tay là mất — không đóng, phải bấm nút: hỏi xác nhận / báo phòng đóng (`role=alertdialog`), bảng kết quả ván (Esc =
+ * về menu), tài khoản (đang đăng nhập/gõ mã), mật khẩu Debug. Báo lỗi (`.bl-phu`) và Hồ sơ (`.hs-phu`) tự lo bằng
+ * `@click.self` — chỉ đóng khi chưa gõ/đổi gì — nên cửa chung bỏ qua, không bắn Esc đè lên. Phòng online đang chờ là màn
+ * (OnlineScreen), không phải hộp, nên vốn không bị đóng; hộp "Mời bạn" trong phòng đóng thì phòng vẫn còn.
  */
+const KHONG_DONG_NGOAI = '[role="alertdialog"], .hs-phu, .bl-phu, [aria-labelledby="resTitle"], .tk-phu';
 if (typeof document !== 'undefined') {
   document.addEventListener('click', (e) => {
     if (!laMay.value) return;
     const el = e.target;
     if (!(el instanceof HTMLElement) || !el.classList.contains('overlay') || el.getAttribute('aria-modal') !== 'true') return;
-    if (el.matches('.hs-phu.chao')) return;
+    if (el.matches(KHONG_DONG_NGOAI)) return;
     el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   });
 }

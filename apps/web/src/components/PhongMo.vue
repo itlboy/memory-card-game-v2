@@ -3,13 +3,13 @@
  * PHÒNG ĐANG MỞ — khay ở cột phải trang chủ, CHỈ giao diện máy tính (lib/giao-dien-may.ts; mockup duyệt 03.12.2026
  * https://claude.ai/artifact/FdJnCjf5nyntasvApHJjdE). Cân với thanh trái (chủ dự án: "bên phải hơi trống", "hơi mất cân đối").
  * Dữ liệu: cùng lần hỏi `/api/rooms/public` 20 giây một lần của ô Online (lib/so-phong-cho.ts `dsPhong`) — không thêm truy vấn.
+ * Không ghi "N online" ở đầu khay (04.12.2026 bỏ trùng — ô Chơi online ngay cạnh đã có).
  * Phòng chờ còn chỗ trước (mới nhất lên đầu), rồi phòng đang chơi (Xem). Bấm = vào phòng như lời mời (App.vue).
  */
 import { computed } from 'vue';
 import { ChevronRight, Eye, Users } from 'lucide-vue-next';
 import { t } from '@/lib/i18n';
 import { dsPhong } from '@/lib/so-phong-cho';
-import { soNguoiOnline } from '@/lib/sanh';
 import MatNguoi from './MatNguoi.vue';
 
 const emit = defineEmits<{ vao: [string]; online: [] }>();
@@ -25,7 +25,6 @@ const ds = computed(() => {
   <section class="phong-mo khay" :class="{ 'pm-rong': !ds.length }">
     <header class="pm-dau">
       <b>{{ t('on.phongDangCho') }}</b>
-      <span class="pm-on"><i aria-hidden="true" />{{ t('menu.nOnline', { n: soNguoiOnline > 99 ? '99+' : soNguoiOnline }) }}</span>
     </header>
     <ul v-if="ds.length" class="pm-ds">
       <li v-for="r in ds" :key="r.code">
@@ -45,8 +44,6 @@ const ds = computed(() => {
 .phong-mo { display: flex; flex-direction: column; gap: 10px; padding: 14px; min-height: 0; overflow: hidden; }
 .pm-dau { display: flex; align-items: center; gap: 8px; }
 .pm-dau b { flex: 1; font-family: var(--font-display); font-size: 17px; font-weight: 800; }
-.pm-on { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-display); font-weight: 800; font-size: 13px; color: var(--muted); }
-.pm-on i { width: 8px; height: 8px; border-radius: 50%; background: #36b24a; }
 .pm-ds { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
 .pm-dong { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 14px; text-align: start; cursor: pointer; }
 .pm-av { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--panel-soft); font-size: 22px; overflow: hidden; }

@@ -116,7 +116,7 @@ const diemMay = store.totalScore();
 </script>
 
 <template>
-  <div class="overlay" role="dialog" aria-modal="true" :aria-label="t('tk.taiKhoan')" @keydown.esc="emit('close')">
+  <div class="overlay tk-phu" role="dialog" aria-modal="true" :aria-label="t('tk.taiKhoan')" @keydown.esc="emit('close')">
     <div class="panel">
       <header class="head">
         <h2>{{ t('tk.taiKhoan') }}</h2>

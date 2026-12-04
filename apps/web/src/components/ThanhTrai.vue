@@ -26,10 +26,12 @@ import TriNhoMini from './TriNhoMini.vue';
     <button class="tt-muc thach" :class="{ 'th-vang': props.muc === 'danhHieu' }" type="button" :title="t('dhd.danhHieu')" @click="emit('di', 'danhHieu')">
       <img class="tt-anh" :src="ANH_DH" alt="" aria-hidden="true"><span class="tt-ten">{{ t('dhd.danhHieu') }}</span>
     </button>
-    <button class="tt-muc thach" :class="{ 'th-vang': props.muc === 'xepHang' }" type="button" :title="t('tk.xepHang')" @click="emit('di', 'xepHang')">
+    <!-- Xếp hạng + Chỉ số: CHỈ ở thanh gọn (04.12.2026 bỏ trùng — cửa sổ rộng đã có bảng xếp hạng ở sidebar phải và khay Chỉ
+         số giữa thanh; cửa sổ hẹp ẩn cả hai thứ đó nên nút phải còn) — styles/may-tinh.css `.tt-chi-gon` -->
+    <button class="tt-muc tt-chi-gon thach" :class="{ 'th-vang': props.muc === 'xepHang' }" type="button" :title="t('tk.xepHang')" @click="emit('di', 'xepHang')">
       <span class="tt-vong v-vang" aria-hidden="true"><Trophy :size="17" :stroke-width="2.6" /></span><span class="tt-ten">{{ t('tk.xepHang') }}</span>
     </button>
-    <button class="tt-muc thach" :class="{ 'th-vang': props.muc === 'triNho' }" type="button" :title="t('tn.ten')" @click="emit('di', 'triNho')">
+    <button class="tt-muc tt-chi-gon thach" :class="{ 'th-vang': props.muc === 'triNho' }" type="button" :title="t('tn.ten')" @click="emit('di', 'triNho')">
       <span class="tt-vong v-ngoc" aria-hidden="true"><ChartColumn :size="17" :stroke-width="2.6" /></span><span class="tt-ten">{{ t('tn.ten') }}</span>
     </button>
 
