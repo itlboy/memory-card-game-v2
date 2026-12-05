@@ -106,8 +106,13 @@ Mẫu cho MỌI game của studio: **`<game>.cozypi.com` = web** (Cloudflare Wor
 | `flipmatch.hello314.com` | web cũ (localStorage người chơi cũ) | Worker; `/api` `/ws` → k8s | người chơi cũ, app build ≤32 | giữ, KHÔNG redirect |
 | `thebai.hello314.com` | web cũ hơn nữa | Worker; `/api` `/ws` → k8s | người chơi cũ, app trước 13.10 | giữ, KHÔNG redirect |
 | ~~`thebai-server.hello314.com`~~ | host chỉ-API rất cũ | — | 0 lượt/24h | **ĐÃ GỠ 18.10.2026** (Ingress bỏ host → 404) |
-| `thebai2.hello314.com` | dự phòng TOÀN BỘ (web + Durable Object) | Worker, server riêng của nó | chuyển tay khi k8s chết | giữ |
+| `flipmatch-test.cozypi.com` | Worker + Durable Object RIÊNG — **CI chụp ảnh store** (asc-store/play-store.yml), dự phòng | Worker `memory-card-game-v2` (custom domain, 05.12.2026) | máy chụp ảnh CI, Play pre-launch | giữ — lọc khỏi GA (`HOST_BOT`) |
+| `thebai2.hello314.com` | tên CŨ của dòng trên (cùng Worker) | Worker | — | bỏ cùng `hello314.com` |
 | `cozypi.com` | trang studio | repo `itlboy/cozypi-site` | — | giữ |
 | `admin.cozypi.com` | **trang thống kê** (chỉ đọc GA4) | Worker `latthe-admin` (`admin/`, custom domain) sau Cloudflare Access "Chỉ Kiên" | chủ dự án | giữ — xem `admin/README.md` |
 
-Không redirect tên cũ: localStorage (điểm, kỷ lục người chưa đăng nhập) gắn theo origin. Web chạy trên một trong ba tên web k8s thì gọi `flipmatch-api`; chạy nơi khác (thebai2, localhost) thì gọi chính origin.
+**`hello314.com` KHÔNG gia hạn** (hết hạn 17.03.2027, chủ dự án 05.12.2026): trước hạn phải bỏ 2 host
+`hello314` khỏi `AndroidManifest.xml` (App Links) ở một bản app, và chấp nhận người chơi ẩn danh còn ở
+`thebai.hello314.com` mất localStorage (đo 05.12: ~1 người, Android VN).
+
+Không redirect tên cũ: localStorage (điểm, kỷ lục người chưa đăng nhập) gắn theo origin. Web chạy trên một trong ba tên web k8s thì gọi `flipmatch-api`; chạy nơi khác (flipmatch-test, localhost) thì gọi chính origin.

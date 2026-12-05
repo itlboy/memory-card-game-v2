@@ -166,12 +166,13 @@ export class Ga {
 
 /**
  * Tên miền không phải người thật (01.12.2026, 14 ngày: 108/414 người "web" là bot):
- * - `thebai2.hello314.com` — Worker dự phòng, nơi CI chụp ảnh store (`chup-store.mjs`, asc-store/play-store.yml)
+ * - `flipmatch-test.cozypi.com` (từ 05.12.2026; tên cũ `thebai2.hello314.com` giữ trong danh sách cho số liệu cũ) —
+ *   Worker dự phòng, nơi CI chụp ảnh store (`chup-store.mjs`, asc-store/play-store.yml)
  *   mỗi ngôn ngữ một lượt từ máy GitHub Actions; trước khi lib-chrome thêm `--enable-automation` nó lọt chốt
  *   `navigator.webdriver` và đẩy số vọt lên đúng ngày chụp. Người chơi thật ở đây gần như không có.
  * - `localhost` — máy dev/bản thử (app thật báo page_location bằng tên miền thật, xem phan-tich.ts).
  */
-export const HOST_BOT = ['thebai2.hello314.com', 'localhost'];
+export const HOST_BOT = ['flipmatch-test.cozypi.com', 'thebai2.hello314.com', 'localhost'];
 
 /** Bộ lọc tiện dụng cho Data API. */
 export const loc = {

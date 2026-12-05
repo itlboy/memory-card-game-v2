@@ -34,7 +34,7 @@ export const SITE_URL: string = laApp || laNhung
 /**
  * SERVER GAME RIÊNG (18.10.2026, chủ dự án: "nên làm server riêng từng game"): phòng online + tài
  * khoản đi `flipmatch-api.cozypi.com` (k8s), tên miền web chỉ còn là web (Worker). Ba tên miền web
- * chạy trên k8s đổi sang tên này; nơi khác (thebai2 — Worker + Durable Object dự phòng, localhost
+ * chạy trên k8s đổi sang tên này; nơi khác (flipmatch-test.cozypi.com, tên cũ thebai2 — Worker + Durable Object dự phòng, localhost
  * khi thử dist) vẫn dùng chính origin. `/api` `/ws` trên tên web cũ VẪN CHẠY cho app cũ ngoài kia.
  */
 export const API_RIENG = 'https://flipmatch-api.cozypi.com';

@@ -20,8 +20,8 @@ on:
         default: true
       may_chu:
         description: Bản web để chụp
-        # thebai2 lên bản mới ngay lúc `pnpm release` (xem asc-store.yml)
-        default: https://thebai2.hello314.com
+        # flipmatch-test (Worker, tên cũ thebai2) lên bản mới ngay lúc `pnpm release` (xem asc-store.yml)
+        default: https://flipmatch-test.cozypi.com
 
 permissions:
   contents: read

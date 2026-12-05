@@ -16,7 +16,7 @@ cách ra bản app, deploy khi có phiên khác làm chung thư mục, soi lỗi
 
 - Bản chính: https://flipmatch.cozypi.com (tên cũ https://thebai.hello314.com vẫn chạy) (server Node trên cụm k8s cá nhân
   `kien-server-main`, có MySQL + đăng nhập Google)
-- Bản dự phòng: https://thebai2.hello314.com (Cloudflare Worker, chơi ẩn danh)
+- Bản dự phòng / chụp ảnh store: https://flipmatch-test.cozypi.com (Cloudflare Worker, chơi ẩn danh; tên cũ thebai2.hello314.com)
 
 Xem mục **Nhật ký thay đổi** ở cuối file cho những gì mới làm, và `CLAUDE.md` cho
 luật thiết kế/kiến trúc bắt buộc.

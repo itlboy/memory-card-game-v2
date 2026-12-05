@@ -33,10 +33,11 @@ on:
         default: ''
       may_chu:
         description: Bản web để chụp
-        # thebai2 (Cloudflare) chứ không flipmatch.cozypi.com: Worker lên bản mới NGAY
-        # lúc `pnpm release`, còn pod k8s chờ Keel vài phút — chụp sớm là chụp bản cũ.
+        # flipmatch-test (Cloudflare Worker + Durable Object RIÊNG, tên cũ thebai2.hello314.com — bỏ vì không
+        # gia hạn hello314.com, 05.12.2026) chứ không flipmatch.cozypi.com: Worker lên bản mới NGAY lúc
+        # `pnpm release`, và chụp trên server thật thì người chơi thấy phòng lạ.
         # Tên miền ở đây không hiện trong ảnh và không lên store.
-        default: https://thebai2.hello314.com
+        default: https://flipmatch-test.cozypi.com
 
 permissions:
   contents: read

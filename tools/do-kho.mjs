@@ -37,7 +37,7 @@ async function token() {
 }
 const TK = await token();
 const suKien = (ten) => ({ filter: { fieldName: 'eventName', stringFilter: { value: ten } } });
-const BO_BOT = { notExpression: { filter: { fieldName: 'hostName', inListFilter: { values: ['thebai2.hello314.com', 'localhost'] } } } }; // lượt bot/dev — xem HOST_BOT ở admin/src/ga.ts
+const BO_BOT = { notExpression: { filter: { fieldName: 'hostName', inListFilter: { values: ['flipmatch-test.cozypi.com', 'thebai2.hello314.com', 'localhost'] } } } }; // lượt bot/dev — xem HOST_BOT ở admin/src/ga.ts
 async function bao(dims, metrics, loc) {
   const r = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${P}:runReport`, {
     method: 'POST', headers: { authorization: `Bearer ${TK}`, 'content-type': 'application/json' },
