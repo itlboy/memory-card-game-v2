@@ -686,6 +686,13 @@ export async function kiemWeb(ep = false): Promise<void> {
     try { const th = JSON.parse(localStorage.getItem(THU_WEB_KEY) ?? 'null') as { id?: string; luc?: number } | null; if (th?.id === m.id && Date.now() - (th.luc ?? 0) < 2 * 60_000) return; } catch { /* bỏ qua */ }
     webMoi = m.id;
     trangThaiOta.value = { buoc: 'tai', id: m.id, pct: 0 };
+    /*
+     * TẢI TRƯỚC SW MỚI NGAY KHI BIẾT CÓ BẢN (05.12.2026, chủ dự án: "trên desktop cập nhật đến 90%, bị dừng lại một chút, rồi reload
+     * rồi tiếp lên 95/100"): trước đây SW mới chỉ bắt đầu tải gói precache lúc `apWeb` (đã phủ màn ở trang chủ) → thanh đứng ~90%
+     * suốt lúc tải. SW KHÔNG skipWaiting (vite.config) nên cài xong nó chỉ NẰM CHỜ, không nắm trang, không đụng ván đang chơi; tới
+     * `apWeb` thì `reg.waiting` có sẵn → SKIP_WAITING thế chỗ ngay. Asset bản cũ vẫn còn trên server (tools/giu-asset-cu.mjs).
+     */
+    if (swReg && navigator.serviceWorker?.controller && !swReg.waiting && !swReg.installing) void swReg.update().catch(() => undefined);
     canhWeb();
   } catch { /* mất mạng: lần sau */ } finally { dangKiemWeb = false; }
 }
@@ -702,7 +709,7 @@ async function apWeb(id: string): Promise<void> {
   if (daAp) return;
   daAp = true;
   /*
-   * SW MỚI CHỈ ĐƯỢC KÉO VỀ Ở ĐÂY (đang ở trang chủ): `update()` → SW mới cài xong thì CHỜ → gửi SKIP_WAITING → nắm trang
+   * SW mới thường ĐÃ tải sẵn từ lúc `kiemWeb` thấy bản mới (nằm chờ); ở đây `update()` chỉ là lưới an toàn → SW mới cài xong thì CHỜ → gửi SKIP_WAITING → nắm trang
    * (`controllerchange`) → tải lại. Bản 1.11.89–1.11.94 chỉ gửi khi thư viện báo `onNeedRefresh`; SW mới đã chờ sẵn từ trước
    * (đo trên Chrome của chủ dự án 03.12.2026: `reg.waiting` có sẵn, trang vẫn chạy bản cũ) thì không có báo → kẹt. Nay gửi thẳng. Trình duyệt không có SW thì tải lại thẳng. SW không tới trong `CHO_SW_MS` thì gỡ phủ, thử lần sau
    * (không tải lại mù: SW cũ còn nắm trang sẽ trả lại bản cũ).
