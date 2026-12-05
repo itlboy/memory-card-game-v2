@@ -104,7 +104,7 @@
 :root[data-may][data-theme='dark'] .phong-mo .pm-nut.xem { color: #c4b2ff; }
 
 /* TRONG VÁN: thanh trên chỉ còn logo + hồ sơ — xu, danh hiệu, giờ vàng kéo mắt khỏi bàn (luật "không mất tập trung") */
-:root[data-may] #app:has(main > .game) .topbar :is(.xu-wrap, .dh) { visibility: hidden; }
+:root[data-may] #app:has(main .game) .topbar :is(.xu-wrap, .dh) { visibility: hidden; }
 
 /* NỀN TỐI: khay sáng hơn nền 1 bậc + viền nhạt cho tách lớp; ô vàng (Chơi online) bớt xỉn. NỀN SÁNG: khay Phòng đang chờ trong
    mờ, đỡ trắng loá giữa cảnh (03.12.2026, góp ý độc lập). */
@@ -297,10 +297,20 @@
  * thanh trái/phải vẫn bấm được. z-index 16 > thanh trên (15) để bóng phủ cả nó; menu thả của thanh trên mở thì nâng thanh lên 17. */
 :root[data-may] { --khung-ban: rgba(255, 255, 255, .6); --khung-ban-vien: rgba(255, 255, 255, .9); --toi-ngoai: rgba(10, 14, 40, .28); }
 :root[data-may][data-theme='dark'] { --khung-ban: rgba(24, 32, 78, .78); --khung-ban-vien: rgba(143, 180, 255, .3); --toi-ngoai: rgba(0, 0, 0, .38); }
-:root[data-may] main > :is(.game, .tim-the) {
-  position: relative; z-index: 16;
+/* `main .game` (không `>`): phòng online lồng màn chơi trong `.online` (KhungOnline.game) — bản đầu chỉ bắt `main > .game` nên
+   online không có khung (chủ dự án 05.12.2026). Khung vẽ bằng ::before RỘNG ĐÚNG BÀN (`--fit` + lề) chứ không đổi bề rộng `.game`:
+   useBoardFit đo lại theo chỗ trống (cả dáng thẻ), co `.game` theo `--fit` là vòng lặp đo. Trên: HUD; dưới: ôm cả thanh emoji. */
+:root[data-may] main :is(.game, .tim-the) { position: relative; z-index: 16; padding-block: 8px 14px; }
+:root[data-may] main :is(.game, .tim-the)::before {
+  content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: min(calc(var(--fit, 100%) + 32px), calc(100% + 24px));
   background: var(--khung-ban); border: 2.5px solid var(--khung-ban-vien); border-radius: 28px;
-  padding: 8px 14px 14px;
   box-shadow: 0 0 0 100vmax var(--toi-ngoai), 0 18px 44px rgba(10, 20, 60, .28);
+  pointer-events: none;
 }
+/* HUD + dải người chơi KHÔNG rộng hơn bàn ("thanh lượt chơi người hiện tại có chiều rộng vượt quá bàn chơi"). KHÔNG bó `.board-wrap`:
+   nó là khung đo của useBoardFit. */
+:root[data-may] main .game > :is(.hud, .wrap) { width: min(100%, var(--fit, 100%)); align-self: center; }
+/* Thanh emoji (teleport ra #app, bám đáy) nâng lên đúng chỗ chừa sẵn `.eb-cho` ở đáy khung — nằm TRONG khung */
+:root[data-may] #app:has(main .game) .eb-dock { bottom: 34px; }
 :root[data-may] .topbar:has(.menu) { z-index: 17; }
