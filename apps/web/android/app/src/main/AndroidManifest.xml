@@ -34,15 +34,14 @@
 
             <!-- App Links: link mời https://<host>/?room=CODE mở thẳng app (lib/link-moi.ts).
                  Chỉ đường "/" — trang công khai (/privacy.html…) vẫn mở trình duyệt.
-                 Xác minh qua /.well-known/assetlinks.json trên CẢ BA host. -->
+                 Xác minh qua /.well-known/assetlinks.json. Chỉ còn flipmatch.cozypi.com: hello314.com KHÔNG gia hạn
+                 (hết 17.03.2027) — đã bỏ hai host hello314 ngày 05.12.2026. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
                 <data android:host="flipmatch.cozypi.com" />
-                <data android:host="flipmatch.hello314.com" />
-                <data android:host="thebai.hello314.com" />
                 <data android:path="/" />
             </intent-filter>
 

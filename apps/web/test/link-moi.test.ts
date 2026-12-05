@@ -9,7 +9,9 @@ import { maPhongTuLink } from '@/lib/link-moi';
  * và mã định danh app (khác nhau giữa hai nền, xem CLAUDE.md).
  */
 const goc = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8');
-const HOSTS = ['flipmatch.cozypi.com', 'flipmatch.hello314.com', 'thebai.hello314.com'];
+const HOSTS = ['flipmatch.cozypi.com'];
+/** hello314.com KHÔNG gia hạn (hết 17.03.2027) — đừng khai lại, tên miền mất là App Links/Universal Links trỏ vào chủ mới. */
+const BO = ['flipmatch.hello314.com', 'thebai.hello314.com'];
 
 describe('mã phòng từ link', () => {
   it('đọc đúng ?room=6 số, bỏ thứ khác', () => {
@@ -32,6 +34,7 @@ describe('Android App Links', () => {
     expect(m).toContain('android:autoVerify="true"');
     expect(m).toContain('android:path="/"');
     for (const h of HOSTS) expect(m).toContain(`android:host="${h}"`);
+    for (const h of BO) expect(m).not.toContain(h);
   });
 });
 
@@ -39,6 +42,7 @@ describe('iOS Universal Links', () => {
   it('entitlements khai đủ host', () => {
     const e = goc('ios/App/App/App.entitlements');
     for (const h of HOSTS) expect(e).toContain(`applinks:${h}`);
+    for (const h of BO) expect(e).not.toContain(h);
   });
   it('apple-app-site-association trỏ đúng bundle iOS, chỉ nhận ?room=', () => {
     const p = 'public/.well-known/apple-app-site-association';
