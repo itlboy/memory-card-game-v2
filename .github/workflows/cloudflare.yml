@@ -1,6 +1,6 @@
 # PHÁT HÀNH WEB + PHÒNG ONLINE LÊN CLOUDFLARE (13.11.2026, chủ dự án: "cho CI release").
 #
-# Mỗi lần `main` đổi: typecheck ∥ test ∥ build (song song) → `pnpm release:trien-khai` (`wrangler deploy` một Worker chứa cả
+# Mỗi lần `main` đổi: NHIỀU MÁY cùng lúc — typecheck+test engine · test web chia 3 · build — rồi `pnpm release:trien-khai` (`wrangler deploy` một Worker chứa cả
 # web lẫn RoomDO → soát thẻ chia sẻ → báo IndexNow). Trước đây là chạy tay, nên hay quên hoặc build từ
 # thư mục bẩn (mã gói OTA mang đuôi giờ, lệch bản app). Nay web, gói OTA và bản app (`mobile.yml`) cùng
 # dựng từ MỘT commit → cùng mã gói, app mới cài không tải lại gói y hệt.
@@ -28,10 +28,16 @@ concurrency:
   group: cloudflare-release
   cancel-in-progress: false
 
+# NHIỀU MÁY CÙNG LÚC (05.12.2026, chủ dự án: "có cách nào giảm thời gian test và phát hành ko? chạy đa luồng đc ko?" — "nhưng đảm bảo ko
+# lỗi người dùng đúng ko" — "ok làm chia 3 máy luôn"). Song song trên MỘT máy chỉ bớt ~20 giây (máy CI ít nhân, test ăn hết CPU), nên
+# tách máy: `kiem` (typecheck + test engine), `test-web` chia 3 phần (vitest --shard), `build` (dựng web + gói OTA, gửi `apps/web/dist`
+# qua artifact). `trien-khai` `needs` CẢ BỐN — một máy đỏ là KHÔNG triển khai, người chơi vẫn ở bản cũ. Triển khai dùng ĐÚNG bản build
+# đã dựng từ cùng commit (mã gói OTA theo commit — tools/ma-goi-ota.mjs).
 jobs:
-  phat-hanh:
+  kiem:
+    name: Typecheck + test engine
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6          # phiên bản pnpm lấy từ packageManager (xem docker.yml)
@@ -40,23 +46,65 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # SONG SONG (05.12.2026, chủ dự án: "có cách nào giảm thời gian test và phát hành ko? chạy đa luồng đc ko?" — "nhưng đảm bảo
-      # ko lỗi người dùng đúng ko"): typecheck ∥ test ∥ build cùng lúc (trước nối đuôi 17 + 108 + 60 giây). Bước này chỉ XANH khi
-      # CẢ BA thoát 0 — đọc mã thoát từng tiến trình bằng `wait <pid>`, không dựa thứ tự. Hỏng một cái là bước đỏ → bước triển
-      # khai phía dưới KHÔNG chạy (Actions bỏ các bước sau khi một bước hỏng) → người chơi vẫn ở bản cũ.
-      - name: Typecheck + test + build (song song)
-        run: |
-          pnpm typecheck > /tmp/typecheck.log 2>&1 & TC=$!
-          pnpm test > /tmp/test.log 2>&1 & TE=$!
-          pnpm build > /tmp/build.log 2>&1 & BU=$!
-          loi=0
-          wait $TC || { echo "::error::typecheck hỏng"; loi=1; }
-          wait $TE || { echo "::error::test hỏng"; loi=1; }
-          wait $BU || { echo "::error::build hỏng"; loi=1; }
-          for f in typecheck test build; do echo "::group::$f"; cat /tmp/$f.log; echo "::endgroup::"; done
-          grep -E "Test Files|Tests " /tmp/test.log || true
-          exit $loi
-      - name: Triển khai (wrangler deploy) — chỉ khi bước trên xanh
+      - run: pnpm typecheck
+      - run: pnpm --filter @mm/engine test
+
+  test-web:
+    name: Test web (phần ${{ matrix.phan }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: true
+      matrix:
+        phan: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @mm/web exec vitest run --shard=${{ matrix.phan }}/3
+
+  build:
+    name: Build web + gói OTA
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-dist
+          path: apps/web/dist
+          retention-days: 1
+          if-no-files-found: error
+
+  trien-khai:
+    name: Triển khai (chỉ khi mọi máy xanh)
+    needs: [kiem, test-web, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v7
+        with:
+          name: web-dist
+          path: apps/web/dist
+      - name: Triển khai (wrangler deploy)
         run: pnpm release:trien-khai
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
