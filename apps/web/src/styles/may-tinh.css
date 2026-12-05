@@ -295,8 +295,8 @@
  * Khung = khay mờ ôm CẢ khối màn chơi (HUD + dải người chơi + bàn) — padding trên `.game` an toàn vì useBoardFit đo chỗ còn lại
  * bằng ResizeObserver. Làm tối = bóng lan 100vmax từ khung (#app overflow hidden giữ nó trong khung app); bóng KHÔNG nhận chạm nên
  * thanh trái/phải vẫn bấm được. z-index 16 > thanh trên (15) để bóng phủ cả nó; menu thả của thanh trên mở thì nâng thanh lên 17. */
-:root[data-may] { --khung-ban: rgba(255, 255, 255, .6); --khung-ban-vien: rgba(255, 255, 255, .9); --toi-ngoai: rgba(10, 14, 40, .4); }
-:root[data-may][data-theme='dark'] { --khung-ban: rgba(24, 32, 78, .78); --khung-ban-vien: rgba(143, 180, 255, .3); --toi-ngoai: rgba(0, 0, 0, .5); }
+:root[data-may] { --khung-ban: rgba(255, 255, 255, .82); --khung-ban-vien: rgba(255, 255, 255, .9); --toi-ngoai: rgba(10, 14, 40, .4); }
+:root[data-may][data-theme='dark'] { --khung-ban: rgba(40, 52, 112, .8); --khung-ban-vien: rgba(143, 180, 255, .3); --toi-ngoai: rgba(0, 0, 0, .5); }
 /* `main .game` (không `>`): phòng online lồng màn chơi trong `.online` (KhungOnline.game) — bản đầu chỉ bắt `main > .game` nên
    online không có khung (chủ dự án 05.12.2026). Khung vẽ bằng ::before RỘNG ĐÚNG BÀN (`--fit` + lề) chứ không đổi bề rộng `.game`:
    useBoardFit đo lại theo chỗ trống (cả dáng thẻ), co `.game` theo `--fit` là vòng lặp đo. Trên: HUD; dưới: ôm cả thanh emoji. */
