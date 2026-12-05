@@ -289,13 +289,18 @@
   :root[data-may] .hs-phu .mau { gap: 6px 10px; }
 }
 
-/* ---------- KHUNG QUANH BÀN THẺ (05.12.2026, chủ dự án: "trên bản web tôi muốn bàn chơi có khung bao quanh, vì giờ hơi khó nhìn")
- * Lá nằm thẳng trên nền đồi/biển rộng nên bàn lẫn vào cảnh. Khung = khay mờ cùng họ thanh trái/phải (viền --k-vien, bo tròn),
- * vẽ bằng box-shadow LAN RA NGOÀI .board — KHÔNG padding/border: cỡ bàn do useBoardFit tính khít từng px (BoardGrid.vue), thêm
- * gì vào hộp là lệch dáng thẻ. Khe 14px quanh bàn nằm trong chỗ trống sẵn có giữa bàn với dải người chơi / thanh emoji. */
-:root[data-may] { --khung-ban: rgba(255, 255, 255, .62); --khung-ban-vien: var(--k-vien, rgba(29, 42, 90, .18)); }
-:root[data-may][data-theme='dark'] { --khung-ban: rgba(24, 32, 78, .72); --khung-ban-vien: rgba(143, 180, 255, .28); }
-:root[data-may] .board-wrap .board {
-  border-radius: 20px;
-  box-shadow: 0 0 0 14px var(--khung-ban), 0 0 0 16.5px var(--khung-ban-vien), 0 18px 40px 16px rgba(10, 20, 60, .2);
+/* ---------- KHUNG MÀN CHƠI + LÀM TỐI XUNG QUANH (05.12.2026, chủ dự án: "trên bản web tôi muốn bàn chơi có khung bao quanh, vì giờ
+ * hơi khó nhìn" → "khi vào chơi hãy cho màn chơi nổi hơn, các vùng khác tối đi một chút; bàn chơi bao gồm cả hud", "chỉ dành cho
+ * bản web thôi, vì bản web có nhiều nội dung bên ngoài").
+ * Khung = khay mờ ôm CẢ khối màn chơi (HUD + dải người chơi + bàn) — padding trên `.game` an toàn vì useBoardFit đo chỗ còn lại
+ * bằng ResizeObserver. Làm tối = bóng lan 100vmax từ khung (#app overflow hidden giữ nó trong khung app); bóng KHÔNG nhận chạm nên
+ * thanh trái/phải vẫn bấm được. z-index 16 > thanh trên (15) để bóng phủ cả nó; menu thả của thanh trên mở thì nâng thanh lên 17. */
+:root[data-may] { --khung-ban: rgba(255, 255, 255, .6); --khung-ban-vien: rgba(255, 255, 255, .9); --toi-ngoai: rgba(10, 14, 40, .28); }
+:root[data-may][data-theme='dark'] { --khung-ban: rgba(24, 32, 78, .78); --khung-ban-vien: rgba(143, 180, 255, .3); --toi-ngoai: rgba(0, 0, 0, .38); }
+:root[data-may] main > :is(.game, .tim-the) {
+  position: relative; z-index: 16;
+  background: var(--khung-ban); border: 2.5px solid var(--khung-ban-vien); border-radius: 28px;
+  padding: 8px 14px 14px;
+  box-shadow: 0 0 0 100vmax var(--toi-ngoai), 0 18px 44px rgba(10, 20, 60, .28);
 }
+:root[data-may] .topbar:has(.menu) { z-index: 17; }
