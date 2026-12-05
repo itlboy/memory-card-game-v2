@@ -149,6 +149,9 @@ onBeforeUnmount(() => { dungNhip(); huyHen(); clearTimeout(henRung); });
 
           <div class="ct-luoi">
             <div v-for="the in conO" :key="the" class="ct-cot" :class="{ rut: rut.includes(the), an: an.includes(the) }" :style="veGiua(the)">
+              <!-- Ô đã loại: BỎ HẲN khỏi DOM, cột rỗng chỉ giữ chỗ. Ẩn bằng visibility/opacity thì Safari iOS vẫn để lại vệt viền
+                   dọc + vạch vàng của ô (ảnh chủ dự án 05.12.2026, phòng ghép cặp, cả sáng lẫn tối) -->
+              <template v-if="!an.includes(the)">
               <button
                 class="ct-o thach"
                 :class="{
@@ -167,6 +170,7 @@ onBeforeUnmount(() => { dungNhip(); huyHen(); clearTimeout(henRung); });
                   :class="{ minh: !chiXem && p.id === o.myId.value, 'vong-mau': !!p.mau }" :style="p.mau ? { '--m': p.mau } : undefined"
                 ><MatNguoi :mat="p.avatar" :anh="p.anh" /></span>
               </span>
+              </template>
             </div>
             <span v-if="phao.length" class="ct-phao" aria-hidden="true"><i v-for="p in phao" :key="p.id" :style="p.s" /></span>
           </div>
@@ -205,9 +209,8 @@ onBeforeUnmount(() => { dungNhip(); huyHen(); clearTimeout(henRung); });
   transition: transform .5s cubic-bezier(.3, 1.25, .5, 1); }
 .ct-cot.rut { animation: ct-rut .48s ease forwards; }
 .ct-cot.an { visibility: hidden; }
-/* Ô bị loại/đã ẩn: bỏ hẳn bóng + quầng (Safari iOS để lại VỆT BÓNG của ô ẩn bên trái — ảnh chủ dự án 05.12.2026, phòng ghép cặp) */
-.ct-cot.rut .ct-o, .ct-cot.an .ct-o { box-shadow: none !important; filter: none !important; }
-.ct-cot.an { opacity: 0; }
+/* Ô đang rút: bỏ bóng + quầng để mờ đi không để vệt (ô đã ẩn thì bị gỡ khỏi DOM — xem template) */
+.ct-cot.rut .ct-o { box-shadow: none !important; filter: none !important; }
 .ct-o {
   position: relative; width: 100%; min-height: 88px; padding: 8px 4px; border-radius: 18px;
   display: grid; place-items: center;
