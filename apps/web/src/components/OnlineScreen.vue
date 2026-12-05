@@ -2408,9 +2408,14 @@ input:focus { outline: none; border-color: var(--accent); }
 /* GHẾ TRỐNG: ô viền đứt, nút to giữa ô */
 .lobby-list.ghe li.ghe-trong { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; box-shadow: none; background: transparent; border-width: 2.5px; }
 .o-ghe { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; color: var(--muted); font: 800 12.5px var(--font-body); cursor: pointer; padding: 4px; max-width: 100%; }
-.o-ghe .cong { width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center; background: var(--panel-soft); box-shadow: 0 3px 0 var(--line); color: var(--fg); }
-.o-ghe.moi-online .cong { background: linear-gradient(#8fd35f, #5fae3a); box-shadow: 0 3px 0 #3f8a24; color: #fff; }
-.o-ghe.may .cong { color: #8a5cf6; }
+/* Ô vuông nút: viền ĐỀU 4 phía, không đế (nút viền đều 05.12.2026) — mép trong sáng mảnh + bóng mềm; bấm thì lún nhẹ */
+.o-ghe .cong { width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center; background: var(--panel-soft); color: var(--fg);
+  border: 2px solid var(--line); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 3px 8px rgba(10, 20, 60, .22); transition: transform .08s, box-shadow .08s; }
+.o-ghe:active .cong { transform: translateY(2px); box-shadow: inset 0 3px 7px rgba(0, 0, 0, .22), 0 1px 2px rgba(10, 20, 60, .2); }
+.o-ghe.moi-online .cong { background: linear-gradient(#a3ec72, #46ad22); border-color: #33861a; color: #fff; }
+/* Thêm máy: ô TÍM đặc như nút máy ở chỗ khác (th-tim), icon trắng — trước là ô tối icon tím, trông như ô tắt (chủ dự án 05.12.2026: "update nút thêm máy tử tế chút") */
+.o-ghe.may .cong { background: linear-gradient(#c3a2ff, #8f55ec); border-color: #6c38c6; color: #fff; }
+.o-ghe:is(.may, .moi-online) .chu { color: var(--fg); }
 .o-ghe .chu { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .o-ghe .so { font-size: 11px; min-width: 18px; padding: 0 6px; border-radius: 999px; background: #3fbf4a; color: #fff; }
 .lobby-list.ghe li.ghe-trong .them-may { min-height: 28px; font-size: 12px; }

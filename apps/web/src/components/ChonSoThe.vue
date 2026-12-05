@@ -206,7 +206,10 @@ onBeforeUnmount(() => { dungNhip(); huyHen(); clearTimeout(henRung); });
 /* Ba ô LUÔN giữ chỗ: ô bị loại mờ tại chỗ rồi ẩn; ô thắng trượt ngang về giữa (`veGiua`) */
 .ct-luoi { position: relative; display: flex; justify-content: center; align-items: flex-start; gap: 10px; }
 .ct-cot { flex: 0 0 calc((100% - 20px) / 3); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 7px;
-  transition: transform .5s cubic-bezier(.3, 1.25, .5, 1); }
+  transition: transform .5s cubic-bezier(.3, 1.25, .5, 1);
+  /* Lớp riêng khi trượt: Safari iOS vẽ lại theo vết, để lại "bóng ma" mép ô + vòng vàng avatar ở CHỖ CŨ của ô thắng
+     (ảnh chủ dự án 05.12.2026 — ô thắng từ bên trái trượt vào giữa). Lớp riêng thì trượt nguyên khối, không vẽ lại. */
+  will-change: transform; backface-visibility: hidden; }
 .ct-cot.rut { animation: ct-rut .48s ease forwards; }
 .ct-cot.an { visibility: hidden; }
 /* Ô đang rút: bỏ bóng + quầng để mờ đi không để vệt (ô đã ẩn thì bị gỡ khỏi DOM — xem template) */
