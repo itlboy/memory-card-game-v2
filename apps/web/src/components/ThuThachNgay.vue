@@ -568,7 +568,7 @@ async function khoe(): Promise<void> {
 
 /* tấm */
 .phu { position: absolute; inset: 0; background: rgba(10, 14, 40, .45); display: flex; align-items: flex-end; padding: 12px; z-index: 2; }
-.hop { position: relative; width: 100%; max-height: 100%; overflow-y: auto; box-shadow: 0 6px 0 var(--ov); border-radius: 24px; padding: 18px 16px 16px; text-align: center; background: var(--panel-solid, #fff); }
+.hop { position: relative; width: 100%; max-height: 100%; overflow-y: auto; box-shadow: 0 18px 40px rgba(10, 20, 60, .28), 0 2px 4px rgba(10, 20, 60, .12); border-radius: 24px; padding: 18px 16px 16px; text-align: center; background: var(--panel-solid, #fff); }
 .hop h3 { font-family: var(--font-display); font-weight: 900; font-size: 22px; margin: 8px 0 4px; }
 .hop p { margin: 0 0 10px; font-size: 13px; color: var(--muted); font-weight: 600; line-height: 1.45; }
 .hop p.nho { font-size: 11.5px; margin-bottom: 12px; }

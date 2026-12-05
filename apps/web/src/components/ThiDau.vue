@@ -234,7 +234,7 @@ const bocTu = computed(() => (tr.value ? tr.value.nguoi.map((p) => tr.value!.cho
 .td-xam { color: var(--muted); min-height: 42px; font-size: 15px; }
 .td-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 2px 0 10px; }
 .td-chips.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.td-chip { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 7px 4px 9px; border-radius: 14px; background: var(--panel-solid); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line); }
+.td-chip { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 7px 4px 9px; border-radius: 14px; background: var(--panel-solid); border: 2px solid var(--line); box-shadow: 0 2px 6px rgba(10, 20, 60, .16); }
 .td-cm { font-size: 24px; line-height: 1.1; }
 .td-chip b { max-width: 100%; font: 800 12.5px var(--font-display); color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .td-tt { margin-top: 2px; font: 800 11.5px var(--font-body); font-style: normal; color: var(--muted); white-space: nowrap; }

@@ -70,7 +70,7 @@ const con = computed(() => {
   flex: 1; min-width: 0; height: 44px; box-sizing: border-box; position: relative; overflow: hidden;
   display: flex; align-items: center; gap: 5px; padding: 0 9px;
   border-radius: 14px; border: 2px solid var(--line); background: var(--panel-solid, #fff);
-  box-shadow: 0 3px 0 var(--line); font-family: var(--font-display); font-weight: 800; color: var(--fg);
+  box-shadow: 0 2px 6px rgba(10, 20, 60, .16); font-family: var(--font-display); font-weight: 800; color: var(--fg);
   transition: flex-grow .22s ease;
 }
 .nua.doi-1 { --mau: #ff8a3d; --mau-d: #d2641a; }

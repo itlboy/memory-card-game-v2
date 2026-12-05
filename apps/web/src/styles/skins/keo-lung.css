@@ -47,7 +47,7 @@
 }
 
 /*
- * LÁ TRANH cho 3 bộ không theo nước (05.12.2026, CHỈ DEBUG — `html[data-la-tranh]`; chủ dự án: "các lá bài hoa anh đào hay cũ
+ * LÁ TRANH cho 3 bộ không theo nước (05.12.2026, MỞ CHO MỌI NGƯỜI cùng ngày — `html[data-la-tranh]` gắn sẵn ở index.html; chủ dự án: "các lá bài hoa anh đào hay cũ
  * ngôi sao vẫn như cũ à" → "ok làm cả 3 vào debug luôn"). Cùng luật với lá tranh quốc gia (keo-canh-qg.css): KHÔNG viền trắng,
  * chiều sâu bằng ánh sáng (vệt sáng góc trên + mép sáng/tối trong), cảnh hợp từng bộ. Ảnh phụ (sao, cánh hoa, núi) DÙNG CHUNG
  * mọi lá của bộ — rẻ như mặt lưng cũ.

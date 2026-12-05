@@ -101,9 +101,8 @@ const coSkinUrl = new URLSearchParams(location.search).has('skin');
 watch(debug, (v) => {
   store.savePrefs({ debug: v });
   dangDebug.value = v;
-  // Lá tranh (mặt lưng tràn lá, không viền — keo-canh-qg.css) + báo vào trận mới (BaoVaoTran.vue): CHỈ DEBUG, chờ duyệt (05.12.2026).
-  // Nút viền đều (`data-nut-deu`) đã MỞ CHO MỌI NGƯỜI 05.12.2026 — gắn sẵn ở index.html cho khung đầu, không bật/tắt ở đây.
-  document.documentElement.toggleAttribute('data-la-tranh', v);
+  // Nút viền đều (`data-nut-deu`) + lá tranh (`data-la-tranh`, mặt lưng tràn lá) đã MỞ CHO MỌI NGƯỜI 05.12.2026 — gắn sẵn ở
+  // index.html cho khung đầu, không bật/tắt ở đây. Báo vào trận mới (BaoVaoTran.vue) vẫn CHỈ DEBUG (dangDebug).
   if (!v) { boEmojiVeMacDinh(); datPingSo(false); if (!coSkinUrl) skinVeMacDinh(); }
 }, { immediate: true });
 /** Bảng đo nhịp: công tắc riêng trong khu debug, mặc định tắt. */

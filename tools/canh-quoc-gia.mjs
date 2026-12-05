@@ -402,7 +402,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       css += `:root[data-skin='keo'][data-lung='${ma}'], :root[data-skin='keo'][data-theme='dark'][data-lung='${ma}'], .la-nho-lung[data-lung='${ma}'] { --card-back: linear-gradient(155deg, ${l.nen[0]}, ${l.nen[1]}); }\n`;
     }
   }
-  /* LÁ TRANH (05.12.2026, CHỈ DEBUG — `html[data-la-tranh]` do App.vue gắn khi bật debug; mockup duyệt hướng A
+  /* LÁ TRANH (05.12.2026, MỞ CHO MỌI NGƯỜI cùng ngày — `html[data-la-tranh]` gắn sẵn ở index.html; mockup duyệt hướng A
      https://claude.ai/artifact/YCsL8j3jsSvWKeMKLG4ZNh): mặt lưng thành bức tranh tràn lá, KHÔNG viền trắng — trời chuyển màu
      (--lt0→--lt1→--lt2, bảng MAU_TRANH), địa danh `--lung-tranh` (bản bỏ dải sóng nếu có; không lớp đồi — 05.12 chủ dự án bỏ). Chiều sâu bằng ánh sáng (vệt sáng
      góc trên + mép sáng/tối trong), không nghiêng/thị sai trên bàn — rẻ như mặt lưng cũ: một ảnh địa danh + một ảnh đồi + gradient. */
