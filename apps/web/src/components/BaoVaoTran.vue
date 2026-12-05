@@ -2,8 +2,9 @@
 /**
  * BÁO VÀO TRẬN KIỂU MỚI — RUY BĂNG VÀNG (05.12.2026, CHỈ DEBUG chờ duyệt). Chủ dự án: "làm lại giao diện thông báo lúc vào
  * trận… nút xanh hơi xấu"; bản vòng vàng + bảng kính (hướng A mockup HSQpyKJHgZ48PBzvZDxNri) bị yêu cầu làm lại → chọn
- * HƯỚNG C của mockup https://claude.ai/artifact/9pBiCuuLam8K6CgrpA9oF1: số đếm TO trắng ở trên, dưới là RUY BĂNG VÀNG có
- * hai đuôi gấp hai bên, trong có avatar ô vuông + (dòng nhỏ nâu) + tên/lời nhắn to nâu đậm.
+ * HƯỚNG C của mockup https://claude.ai/artifact/9pBiCuuLam8K6CgrpA9oF1: số đếm TO trắng ở trên, dưới là Ô VÀNG bo tròn
+ * (avatar ô vuông + dòng nhỏ nâu + tên/lời nhắn to nâu đậm). Đã BỎ hai đuôi ruy băng (chủ dự án 05.12.2026: "bỏ 2 bên ruy
+ * băng đi được ko? để ô màu vàng thôi").
  * Chỉ là NỘI DUNG — lớp phủ tối vẫn là khối cha (GameScreen `.countdown`, DemNguocPhu).
  */
 defineProps<{ n: number; chu: string; nhan?: string }>();
@@ -30,19 +31,14 @@ defineProps<{ n: number; chu: string; nhan?: string }>();
   animation: pop .9s cubic-bezier(.2, 1.4, .4, 1);
 }
 @keyframes pop { 0% { transform: scale(1.7); opacity: 0; } 30% { transform: scale(1); opacity: 1; } }
-/* Ruy băng: thân vàng bo + hai đuôi gấp (giả bằng ::before/::after nằm SAU thân, lệch xuống 10px) */
+/* Ô vàng (không đuôi ruy băng) */
 .bang {
-  position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px;
-  max-width: calc(100vw - 72px); padding: 10px 26px 10px 12px; border-radius: 16px;
+  display: flex; align-items: center; gap: 10px;
+  max-width: calc(100vw - 32px); padding: 10px 22px 10px 10px; border-radius: 18px;
   background: linear-gradient(#ffe27a, #f5b324);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45), 0 8px 20px rgba(0, 0, 0, .35);
   animation: vao .55s cubic-bezier(.2, 1.4, .4, 1) both;
 }
-.bang::before, .bang::after {
-  content: ''; position: absolute; top: 10px; width: 22px; height: 100%; background: #c98a10; z-index: -1; border-radius: 4px;
-}
-.bang::before { inset-inline-start: -14px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%); }
-.bang::after { inset-inline-end: -14px; clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); }
 @keyframes vao { from { transform: scale(.4) rotate(-6deg); opacity: 0; } }
 .av {
   flex: none; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-size: 26px; line-height: 1;
