@@ -295,8 +295,8 @@
  * Khung = khay mờ ôm CẢ khối màn chơi (HUD + dải người chơi + bàn) — padding trên `.game` an toàn vì useBoardFit đo chỗ còn lại
  * bằng ResizeObserver. Làm tối = bóng lan 100vmax từ khung (#app overflow hidden giữ nó trong khung app); bóng KHÔNG nhận chạm nên
  * thanh trái/phải vẫn bấm được. z-index 16 > thanh trên (15) để bóng phủ cả nó; menu thả của thanh trên mở thì nâng thanh lên 17. */
-:root[data-may] { --khung-ban: rgba(255, 255, 255, .6); --khung-ban-vien: rgba(255, 255, 255, .9); --toi-ngoai: rgba(10, 14, 40, .28); }
-:root[data-may][data-theme='dark'] { --khung-ban: rgba(24, 32, 78, .78); --khung-ban-vien: rgba(143, 180, 255, .3); --toi-ngoai: rgba(0, 0, 0, .38); }
+:root[data-may] { --khung-ban: rgba(255, 255, 255, .6); --khung-ban-vien: rgba(255, 255, 255, .9); --toi-ngoai: rgba(10, 14, 40, .4); }
+:root[data-may][data-theme='dark'] { --khung-ban: rgba(24, 32, 78, .78); --khung-ban-vien: rgba(143, 180, 255, .3); --toi-ngoai: rgba(0, 0, 0, .5); }
 /* `main .game` (không `>`): phòng online lồng màn chơi trong `.online` (KhungOnline.game) — bản đầu chỉ bắt `main > .game` nên
    online không có khung (chủ dự án 05.12.2026). Khung vẽ bằng ::before RỘNG ĐÚNG BÀN (`--fit` + lề) chứ không đổi bề rộng `.game`:
    useBoardFit đo lại theo chỗ trống (cả dáng thẻ), co `.game` theo `--fit` là vòng lặp đo. Trên: HUD; dưới: ôm cả thanh emoji. */
@@ -314,3 +314,7 @@
 /* Thanh emoji (teleport ra #app, bám đáy) nâng lên đúng chỗ chừa sẵn `.eb-cho` ở đáy khung — nằm TRONG khung */
 :root[data-may] #app:has(main .game) .eb-dock { bottom: 34px; }
 :root[data-may] .topbar:has(.menu) { z-index: 17; }
+/* Lớp NGOÀI CÙNG (lề quanh khung app + viền trắng của nó) cũng tối (chủ dự án 05.12.2026: "phủ tối cho cả lớp ngoài cùng đc ko?
+   lớp bao ngoài vẫn sáng") — #app overflow hidden cắt bóng của khung màn chơi ở mép, nên #app tự lan bóng ra ngoài. */
+:root[data-may] #app:has(main .game) { box-shadow: 0 0 0 100vmax var(--toi-ngoai); border-color: rgba(255, 255, 255, .4); }
+:root[data-may][data-theme='dark'] #app:has(main .game) { border-color: rgba(143, 180, 255, .15); }
