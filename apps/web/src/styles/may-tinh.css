@@ -330,6 +330,11 @@
    cả ba nút (thoát, chơi lại, tạm dừng) + ô giữ chỗ cùng cỡ để hàng HUD vẫn cân */
 :root[data-may] .hud :is(.tron, .tron-cho) { width: 52px; height: 52px; }
 :root[data-may] .hud .tron svg { transform: scale(1.2); }
+/* Viên số HUD (thời gian, xu, lượt, tim — cả viên Tìm Thẻ cắm qua khe) to theo nút tròn ("thời gian và xu có cho to lên luôn ko?") */
+:root[data-may] .hud .vien { height: 42px; padding: 0 15px; gap: 7px; }
+:root[data-may] .hud .vien b { font-size: 20px; }
+:root[data-may] .hud .vien b i { font-size: 16px; }
+:root[data-may] .hud .vien svg, :root[data-may] .hud .vien :is(.dong-xu, .opt-ico) { transform: scale(1.2); }
 /* Thanh emoji (teleport ra #app, bám đáy) nâng lên đúng chỗ chừa sẵn `.eb-cho` ở đáy khung — nằm TRONG khung */
 :root[data-may] #app:has(main .game) .eb-dock { bottom: 34px; }
 :root[data-may] .topbar:has(.menu) { z-index: 17; }
