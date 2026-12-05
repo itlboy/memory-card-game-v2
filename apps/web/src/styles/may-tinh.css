@@ -4,8 +4,7 @@
  * Điện thoại / iPad / app không bao giờ có `data-may`, nên file này không đổi một pixel của họ.
  *
  * Bố cục:
- *  · #app = KHUNG bo tròn cách mép cửa sổ 16px, trong mờ, nền đồi/đêm của body lộ quanh viền; rộng tối đa 1680px (màn to thì
- *    khung nằm giữa).
+ *  · #app trải KÍN cửa sổ (từ 05.12.2026 bỏ khung bo tròn cách mép 16px của bản 03.12.2026).
  *  · Thanh trên trong suốt trải hết khung. Trang chủ có thanh trái (ThanhTrai.vue), nội dung lùi sang phải.
  *  · Trang chủ: chức năng chính (quạt lá, Chiến dịch, ba ô) ở CỘT GIỮA; cột phải cho thứ phụ (Thử thách, lối tắt).
  *  · Màn chơi một mình / đấu máy: CÁNH TRÁI (HUD + người chơi xếp dọc + thanh emoji), bàn thẻ chiếm phần còn lại.
@@ -13,16 +12,16 @@
  */
 
 /* ---------- khung ---------- */
-:root[data-may] body { display: block; padding: 16px; height: 100dvh; }
+:root[data-may] body { display: block; padding: 0; height: 100dvh; }
+/* KHÔNG CÒN KHUNG BO NGOÀI (05.12.2026, chủ dự án: "hay bỏ hẳn khung bên ngoài đi" → chọn bỏ trên MỌI màn): #app trải kín cửa sổ,
+   không lề, không viền, không đế bóng — cảnh nền kín màn, ba cột nằm thẳng trên cảnh. Bản khung bo 16px/viền 3px (03.12.2026) đã gỡ. */
 :root[data-may] #app {
-  width: 100%; max-width: 1680px; margin: 0 auto;
-  height: calc(100dvh - 32px); min-height: 0;
+  width: 100%; max-width: none; margin: 0;
+  height: 100dvh; min-height: 0;
   --col-w: 640px;
-  border: 3px solid rgba(255, 255, 255, .85); border-radius: 32px; overflow: hidden;
-  box-shadow: 0 10px 0 rgba(29, 42, 90, .12), 0 24px 50px rgba(10, 20, 60, .2), inset 0 2px 0 rgba(255, 255, 255, .4);
+  border: 0; border-radius: 0; overflow: hidden; box-shadow: none;
 }
 :root[data-may][data-skin='keo'] #app { background: var(--canh-deco), rgba(255, 255, 255, .3); }
-:root[data-may][data-theme='dark'] #app { border-color: rgba(143, 180, 255, .3); box-shadow: 0 10px 0 rgba(0, 0, 0, .25), 0 24px 50px rgba(0, 0, 0, .35); }
 :root[data-may][data-skin='keo'][data-theme='dark'] #app { background: var(--canh-deco), rgba(16, 24, 66, .55); }
 
 /* thanh trên trong suốt, rộng hết khung */
@@ -73,12 +72,12 @@
 :root[data-may] main > .online { max-width: 720px; margin-inline: auto; }
 
 /* Menu Cài đặt mở từ THANH TRÁI: mọc ngay cạnh thanh trái, đáy ngang nút Cài đặt (chủ dự án 03.12.2026: "bấm settings lại hiện menu
-   sang bên phải"). Mép khung = max(16px, (100vw − 1680px) / 2) + viền 3px; thanh trái cách khung 20px, rộng 216px (gọn: 64px). */
+   sang bên phải"). Mép khung = `--mep-khung` (0 từ 05.12.2026, không còn khung bo); thanh trái cách khung 20px, rộng 216px (gọn: 64px). */
 :root[data-may] .topbar .menu.menu-trai {
   position: fixed; top: auto; bottom: 60px;
-  inset-inline-start: calc(max(16px, (100vw - 1680px) / 2) + 3px + 20px + 216px + 12px); inset-inline-end: auto;
+  inset-inline-start: calc(var(--mep-khung) + 20px + 216px + 12px); inset-inline-end: auto;
 }
-:root[data-may][data-may-gon] .topbar .menu.menu-trai { inset-inline-start: calc(max(16px, (100vw - 1680px) / 2) + 3px + 20px + 64px + 12px); }
+:root[data-may][data-may-gon] .topbar .menu.menu-trai { inset-inline-start: calc(var(--mep-khung) + 20px + 64px + 12px); }
 
 /*
  * HÌNH NỀN QUỐC GIA TRÊN MÁY TÍNH (03.12.2026, chủ dự án: "cái cầu ở đâu?", "hình như nó bị trôi tít xuống dưới"). Cảnh dọc 300×600
@@ -88,8 +87,8 @@
  * (vẫn phóng theo bề ngang), khớp chỗ với cảnh. `--anh-canh` = ảnh cảnh (keo-canh-qg.css, sinh bởi tools/canh-quoc-gia.mjs).
  */
 :root[data-may][data-skin='keo'][data-canh^='qg-'] #app {
-  --qg-w: min(100vw - 32px, 1680px);
-  --qg-dy: max(0px, calc(var(--qg-w) * 230 / 300 - (100dvh - 32px) * .42));
+  --qg-w: 100vw;
+  --qg-dy: max(0px, calc(var(--qg-w) * 230 / 300 - 100dvh * .42));
   background: var(--thien-the), var(--anh-canh) center calc(-1 * var(--qg-dy)) / 100% auto no-repeat, rgba(255, 255, 255, .12);
 }
 :root[data-may][data-skin='keo'][data-theme='dark'][data-canh^='qg-'] #app {
@@ -130,8 +129,7 @@
 :root[data-may] .step-body.home .vien-tn { display: none; }
 :root[data-may] .phong-mo.pm-rong .pm-trong { padding: 28px 0 18px; }
 
-/* Nền tối: khung bo + nút thanh trái tách lớp rõ hơn */
-:root[data-may][data-theme='dark'] #app { border-color: rgba(160, 185, 255, .38); }
+/* Nền tối: nút thanh trái tách lớp rõ hơn */
 :root[data-may][data-theme='dark'] .thanh-trai :is(.tt-muc:not(.th-vang), .tn-mini, .dh-mini:not(.th-vang)) { --t1: #4a5ea8; --t2: #33448a; }
 :root[data-may][data-theme='dark'] .thanh-trai :is(.tn-mini .tm-thanh, .dh-mini .dm-thanh, .dh-mini .dm-vach) { background: rgba(255, 255, 255, .16); }
 
@@ -150,21 +148,21 @@
  * · Hai sidebar BÁM SÁT cột giữa (khe 24px); cửa sổ to thì phần dư nằm NGOÀI hai sidebar (chỉ có hình nền). Hình nền không đổi.
  * · Màn không có sidebar phải (trang con) vẫn giữ tâm — cột phải để trống.
  * · Cửa sổ < 1300px (gọn): thanh trái chỉ icon, sidebar phải (khay phòng) ẩn — không đủ chỗ cho cả hai mà vẫn giữ đúng tâm.
- * `--kv` = bề rộng trong #app (cửa sổ − đệm body 32 − viền 6, trần 1680). `--x0` = mép trái cột giữa tính từ mép trong #app.
+ * `--kv` = bề rộng trong #app (= 100vw từ 05.12.2026, không còn khung bo). `--x0` = mép trái cột giữa tính từ mép trong #app.
  */
 :root[data-may] {
-  --kv: min(100vw - 38px, 1674px);
+  --kv: 100vw;   /* trải kín cửa sổ (không còn khung bo ngoài) */
   /* CO GIÃN CÓ GIỚI HẠN (chủ dự án: "width content có nên có độ co giãn nhất định ko? ko nên fix cứng"): cột giữa và hai
      sidebar rộng theo cửa sổ, kẹp trần / sàn để không chật, không loãng. */
   --rail: clamp(200px, 14vw, 240px); --cot-phai: clamp(280px, 19vw, 320px); --khe: clamp(20px, 1.6vw, 32px);
   /* CỘT GIỮA DÁNG ĐỨNG 4:3, CAO SUỐT KHUNG (chủ dự án 04.12.2026: "giữ tỷ lệ tương đương điện thoại, to hơn chút" → 4:3; "cứ cao
      hết lên" → cột chạy từ mép trên khung xuống mép dưới, thanh trên nổi chỉ ở hai bên). Cao = cửa sổ − khung 38 − lề 16×2;
      rộng = ¾ cao, kẹp 480–660px: laptop ~547, 1080p ~660. Rộng hơn thì nút dài mà thấp. BÀN CHƠI CŨNG Ở TRONG CỘT NÀY, y như điện thoại (04.12.2026). */
-  --cao: calc(100dvh - 70px);
+  --cao: calc(100dvh - 32px);   /* cửa sổ − lề 16×2 (không còn khung 38px) */
   --giua: min(clamp(480px, var(--cao) * .75, 660px), var(--kv) - 2 * (var(--cot-phai) + var(--khe) + 20px));
   --form: var(--giua);
   --x0: calc((var(--kv) - var(--giua)) / 2);
-  --mep-khung: calc(max(16px, (100vw - 1680px) / 2) + 3px);
+  --mep-khung: 0px;
 }
 :root[data-may][data-may-gon] { --rail: 64px; --cot-phai: 64px; }
 /* BẢN CỔNG gọn (khung CrazyGames ~1000–1100): vẫn hiện sidebar phải bản HẸP 180px — chỗ trống bên phải còn ~220px (chủ dự án
@@ -295,8 +293,8 @@
  * Khung = khay mờ ôm CẢ khối màn chơi (HUD + dải người chơi + bàn) — padding trên `.game` an toàn vì useBoardFit đo chỗ còn lại
  * bằng ResizeObserver. Làm tối = bóng lan 100vmax từ khung (#app overflow hidden giữ nó trong khung app); bóng KHÔNG nhận chạm nên
  * thanh trái/phải vẫn bấm được. z-index 16 > thanh trên (15) để bóng phủ cả nó; menu thả của thanh trên mở thì nâng thanh lên 17. */
-:root[data-may] { --khung-ban: rgba(255, 255, 255, .82); --khung-ban-vien: rgba(255, 255, 255, .45); --toi-ngoai: rgba(10, 14, 40, .4); }
-:root[data-may][data-theme='dark'] { --khung-ban: rgba(40, 52, 112, .8); --khung-ban-vien: rgba(143, 180, 255, .14); --toi-ngoai: rgba(0, 0, 0, .5); }
+:root[data-may] { --toi-ngoai: rgba(10, 14, 40, .4); }
+:root[data-may][data-theme='dark'] { --toi-ngoai: rgba(0, 0, 0, .5); }
 /* `main .game` (không `>`): phòng online lồng màn chơi trong `.online` (KhungOnline.game) — bản đầu chỉ bắt `main > .game` nên
    online không có khung (chủ dự án 05.12.2026). Khung vẽ bằng ::before RỘNG ĐÚNG BÀN (`--fit` + lề) chứ không đổi bề rộng `.game`:
    useBoardFit đo lại theo chỗ trống (cả dáng thẻ), co `.game` theo `--fit` là vòng lặp đo. Trên: HUD; dưới: ôm cả thanh emoji. */
@@ -304,8 +302,10 @@
 :root[data-may] main :is(.game, .tim-the)::before {
   content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; transform: translateX(-50%);
   width: min(calc(var(--fit, 100%) + 32px), calc(100% + 24px));
-  background: var(--khung-ban); border: 1px solid var(--khung-ban-vien); border-radius: 28px;
-  box-shadow: 0 0 0 100vmax var(--toi-ngoai), 0 18px 44px rgba(10, 20, 60, .28);
+  /* KHÔNG nền, KHÔNG viền (chủ dự án 05.12.2026: "tôi chỉ muốn làm cho toàn bộ những thứ ngoài bàn chơi tối đi thôi" — khay mờ +
+     viền làm "giao diện khá khó chịu"): vùng chơi giữ nguyên cảnh, chỉ phần ngoài tối — kiểu đèn rọi. */
+  border-radius: 24px;
+  box-shadow: 0 0 0 100vmax var(--toi-ngoai);
   pointer-events: none;
 }
 /* HUD + dải người chơi KHÔNG rộng hơn bàn ("thanh lượt chơi người hiện tại có chiều rộng vượt quá bàn chơi"). KHÔNG bó `.board-wrap`:
@@ -314,8 +314,3 @@
 /* Thanh emoji (teleport ra #app, bám đáy) nâng lên đúng chỗ chừa sẵn `.eb-cho` ở đáy khung — nằm TRONG khung */
 :root[data-may] #app:has(main .game) .eb-dock { bottom: 34px; }
 :root[data-may] .topbar:has(.menu) { z-index: 17; }
-/* Lớp NGOÀI CÙNG (lề quanh khung app + viền trắng của nó) cũng tối (chủ dự án 05.12.2026: "phủ tối cho cả lớp ngoài cùng đc ko?
-   lớp bao ngoài vẫn sáng") — #app overflow hidden cắt bóng của khung màn chơi ở mép, nên #app tự lan bóng ra ngoài. */
-/* Viền khung app gần như chìm khi đang chơi ("khung trong, khung ngoài đau mắt quá") — chỉ còn một khung sáng là màn chơi */
-:root[data-may] #app:has(main .game) { box-shadow: 0 0 0 100vmax var(--toi-ngoai); border-color: rgba(255, 255, 255, .12); }
-:root[data-may][data-theme='dark'] #app:has(main .game) { border-color: rgba(143, 180, 255, .06); }
