@@ -907,10 +907,14 @@ const label = computed(() => {
   100% { transform: translate(0, 0) scale(1); filter: none; }
 }
 
-.card.wrong .inner { animation: shake .32s; }
+/* Lắc lư "ghép sai" MẠNH HƠN (05.12.2026, chủ dự án: "hiệu ứng lắc lư lá bài khi úp xuống (không đúng cặp) mạnh hơn chút"):
+   biên độ ~1,6 lần + nghiêng nhẹ, 5 nhịp tắt dần. Mọi keyframe vẫn giữ rotateY(180deg) — xem `lacSai` phía trên. */
+.card.wrong .inner { animation: shake .46s cubic-bezier(.36, .07, .19, .97); }
 @keyframes shake {
-  20% { transform: rotateY(180deg) translateX(-6px); }
-  45% { transform: rotateY(180deg) translateX(5px); }
-  70% { transform: rotateY(180deg) translateX(-3px); }
+  14% { transform: rotateY(180deg) translateX(-10px) rotate(-4deg); }
+  32% { transform: rotateY(180deg) translateX(9px) rotate(3.5deg); }
+  50% { transform: rotateY(180deg) translateX(-7px) rotate(-2.5deg); }
+  68% { transform: rotateY(180deg) translateX(4px) rotate(1.5deg); }
+  84% { transform: rotateY(180deg) translateX(-2px) rotate(-.5deg); }
 }
 </style>
