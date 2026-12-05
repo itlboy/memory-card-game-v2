@@ -221,6 +221,11 @@
    (menu, trang con, sảnh): nội dung chạy từ lề trên 16px. Màn chơi / Tìm Thẻ: vẫn chừa chỗ thanh trên (logo nằm trên cánh trái). */
 :root[data-may] .topbar { position: absolute; top: 0; inset-inline: 0; pointer-events: none; }
 :root[data-may] .topbar > * { pointer-events: auto; }
+/* Wordmark `h1` giãn `flex: 1` (~1000px) — bật chạm cho nó là phần trống nuốt cú bấm nút back của bàn chơi nằm dưới thanh
+   (chủ dự án 05.12.2026: "xem ván online trên web, nút back ko hoạt động"; đo elementFromPoint giữa nút quit = H1). Chỉ nút
+   logo bên trong nhận chạm. */
+:root[data-may] .topbar > h1 { pointer-events: none; }
+:root[data-may] .topbar > h1 > * { pointer-events: auto; }
 :root[data-may] main { padding-top: 84px; }
 :root[data-may] main.co-trai { padding-block: 16px; }
 :root[data-may] main > section.panel:not(.trang-chu), :root[data-may] main > .online:not(:has(.khung-online)) { height: 100%; max-height: 100%; margin-block: 0; }
