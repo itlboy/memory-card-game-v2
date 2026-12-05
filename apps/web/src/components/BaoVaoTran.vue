@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * BÁO VÀO TRẬN KIỂU MỚI — RUY BĂNG VÀNG (05.12.2026, CHỈ DEBUG chờ duyệt). Chủ dự án: "làm lại giao diện thông báo lúc vào
+ * BÁO VÀO TRẬN KIỂU MỚI — RUY BĂNG VÀNG (05.12.2026, MỞ CHO MỌI NGƯỜI cùng ngày). Chủ dự án: "làm lại giao diện thông báo lúc vào
  * trận… nút xanh hơi xấu"; bản vòng vàng + bảng kính (hướng A mockup HSQpyKJHgZ48PBzvZDxNri) bị yêu cầu làm lại → chọn
  * HƯỚNG C của mockup https://claude.ai/artifact/9pBiCuuLam8K6CgrpA9oF1: số đếm TO trắng ở trên, dưới là Ô VÀNG bo tròn
  * (avatar ô vuông + dòng nhỏ nâu + tên/lời nhắn to nâu đậm). Đã BỎ hai đuôi ruy băng (chủ dự án 05.12.2026: "bỏ 2 bên ruy

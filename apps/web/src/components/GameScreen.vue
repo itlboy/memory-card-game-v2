@@ -14,7 +14,7 @@ import PlayerStrip from './PlayerStrip.vue';
 import { mauTaiMay } from '@/lib/ho-so';
 import MatBot from './MatBot.vue';
 import BaoVaoTran from './BaoVaoTran.vue';
-import { dangDebug } from '@/lib/debug';
+import BaoGhiNho from './BaoGhiNho.vue';
 /** "Sắp mở cả bàn —" → "Sắp mở cả bàn" (dòng nhỏ của BaoVaoTran không cần gạch nối). */
 const boGach = (s: string): string => s.replace(/\s*[—–-]\s*$/, '');
 const hoaDau = (s: string): string => s.charAt(0).toLocaleUpperCase() + s.slice(1);
@@ -215,12 +215,8 @@ onUnmounted(() => phatVan(null));
     <div class="notice-bar">
       <!-- Thẻ đặc biệt / hé mở / hồi mạng -->
       <Transition name="toast">
-        <p v-if="s.revealingAll.value" class="toast peek" :class="{ raised: raised('toast') }" role="status">
-          <!-- Chữ ngắn để thông báo gọn MỘT dòng: hai dòng thì nó che thêm một
-               hàng thẻ, mà đây đúng là lúc người chơi cần nhìn cả bàn. -->
-          <OptionIcon name="peek" :size="20" /> {{ t('game.ghiNho') }}
-          <b v-if="s.peekLeft.value !== null" class="peek-clock">{{ Math.ceil(s.peekLeft.value) }}s</b>
-        </p>
+        <!-- Ô vàng "Ghi nhớ!" + thanh giờ rút dần (BaoGhiNho, duyệt 05.12.2026) — chữ ngắn MỘT dòng để không che thêm hàng thẻ -->
+        <BaoGhiNho v-if="s.revealingAll.value" :con="s.peekLeft.value" :class="{ raised: raised('toast') }" />
         <p v-else-if="s.lifeLost.value && thuThach" :key="`hpq-${s.lifeLost.value.key}`" class="toast hurt" :class="{ raised: raised('toast') }" role="status">
           <OptionIcon name="lives" :size="20" />
           <b>{{ s.lifeLost.value.left > 0 ? t('ttn.quenRoi', { n: s.lifeLost.value.left }) : t('ttn.hetTim') }}</b>
@@ -290,19 +286,14 @@ onUnmounted(() => phatVan(null));
       <!-- Đếm ngược trước ván: báo người đi đầu (multiplayer), hoặc báo
            trước khi cả bàn bật lên (Chớp nhoáng) -->
       <div v-if="s.countdownLeft.value !== null" class="countdown" role="status" aria-live="assertive">
-        <!-- Kiểu mới CHỈ DEBUG (BaoVaoTran.vue, chờ duyệt 05.12.2026) -->
+        <!-- Số to + ô vàng (BaoVaoTran.vue, kiểu C — MỞ CHO MỌI NGƯỜI 05.12.2026) -->
         <BaoVaoTran
-          v-if="dangDebug" :n="s.countdownLeft.value"
+          :n="s.countdownLeft.value"
           :nhan="isPeek ? boGach(t('game.sapMoBan')) : undefined"
           :chu="isPeek ? hoaDau(t('game.chuanBiNho')) : t('game.diTruoc', { ten: tenNguoi(s.current.value) })"
         >
           <template #mat><OptionIcon v-if="isPeek" name="peek" :size="24" /><MatBot v-else :mat="s.current.value?.avatar || '🎮'" /></template>
         </BaoVaoTran>
-        <template v-else>
-        <span class="num" :key="s.countdownLeft.value">{{ s.countdownLeft.value }}</span>
-        <span v-if="isPeek" class="first"><OptionIcon name="peek" :size="18" /> {{ t('game.sapMoBan') }} <b>{{ t('game.chuanBiNho') }}</b></span>
-        <span v-else class="first"><span class="mat-dau"><MatBot :mat="s.current.value?.avatar || '🎮'" /></span> <b>{{ t('game.diTruoc', { ten: tenNguoi(s.current.value) }) }}</b></span>
-        </template>
       </div>
 
     </div>
@@ -371,50 +362,6 @@ onUnmounted(() => phatVan(null));
   animation: cd-phu .2s ease-out;
   pointer-events: none;
 }
-/* Avatar người đi đầu thay 🎲 (16.10.2026) — nhìn là biết ai, không phải đọc tên */
-.countdown .mat-dau { display: inline-grid; place-items: center; font-size: 1.5em; line-height: 1; width: 1.4em; height: 1.4em; }
-.countdown .num {
-  font-family: var(--font-display); font-weight: 800;
-  font-size: clamp(80px, 30vw, 150px); line-height: 1;
-  /* Trắng + viền mực dày + bóng: đọc được trên lưng lá xanh than / đỏ / tím / hồng và cả
-     mặt lá sáng (chế độ xem trước). Màu CỐ ĐỊNH, không theo token skin — nền dưới nó là
-     lưng lá (đổi theo ván), không phải nền trang. */
-  /* Số trắng + VIỀN MẢNH vẽ bằng text-shadow 8 hướng (16.10.2026). KHÔNG dùng
-     -webkit-text-stroke + paint-order: Safari không hỗ trợ paint-order cho chữ HTML nên viền
-     vẽ ĐÈ lên chữ, cộng quầng bóng mờ thành "vòng đen" trên iOS (Android thì không — chủ dự án
-     báo). text-shadow ra giống hệt nhau trên WebKit và Chrome. */
-  --vs: .016em; --vm: #17193a;
-  color: #fff;
-  text-shadow:
-    var(--vs) 0 var(--vm), calc(-1 * var(--vs)) 0 var(--vm), 0 var(--vs) var(--vm), 0 calc(-1 * var(--vs)) var(--vm),
-    var(--vs) var(--vs) var(--vm), calc(-1 * var(--vs)) var(--vs) var(--vm),
-    var(--vs) calc(-1 * var(--vs)) var(--vm), calc(-1 * var(--vs)) calc(-1 * var(--vs)) var(--vm);
-  animation: cd-pop .9s cubic-bezier(.2, 1.4, .4, 1);
-}
-@keyframes cd-pop { 0% { transform: scale(1.7); opacity: 0; } 30% { transform: scale(1); opacity: 1; } }
-/* Icon + chữ trên MỘT dòng: dải này nằm giữa bàn nên hai dòng là che thêm một
-   hàng thẻ, đúng lúc người chơi đang cần nhìn cả bàn. */
-.countdown .first {
-  display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: nowrap;
-  font-size: clamp(16px, 4.5vw, 22px); padding: 6px 18px; border-radius: var(--r-full);
-  /* XANH LÁ (09.11.2026): ô trắng cũ trùng mặt lá sáng, vàng thì trùng sao lưng bài — xanh khác cả hai */
-  background: linear-gradient(#a3ec72, #46ad22); border: 2px solid #33861a; color: #fff;
-  box-shadow: 0 4px 0 #23600f, 0 10px 28px rgba(0, 0, 0, .35);
-}
-.countdown .first, .countdown .first b {
-  color: #fff;
-  /* Font tiêu đề của game (15.11.2026, chủ dự án) — trước đây rơi về font thân bài */
-  font-family: var(--font-display); font-weight: 800; letter-spacing: .01em;
-  /* Viền 8 HƯỚNG (11.11.2026, chủ dự án: chữ "đi trước" như bị răng cưa) — bản cũ chỉ 4 hướng
-     trên/dưới/trái/phải nên góc chéo của nét cong hở ra thành bậc thang. Thêm bóng đổ dưới cho
-     khối chữ nổi cùng kiểu nút thạch. */
-  --vs: 1.2px; --vm: #23600f;
-  text-shadow:
-    var(--vs) 0 var(--vm), calc(-1 * var(--vs)) 0 var(--vm), 0 var(--vs) var(--vm), 0 calc(-1 * var(--vs)) var(--vm),
-    var(--vs) var(--vs) var(--vm), calc(-1 * var(--vs)) var(--vs) var(--vm),
-    var(--vs) calc(-1 * var(--vs)) var(--vm), calc(-1 * var(--vs)) calc(-1 * var(--vs)) var(--vm),
-    0 2px 0 var(--vm);
-}
 @keyframes cd-phu { from { background-color: rgba(10, 14, 40, 0); } }
 
 /* Nằm trong .notice-bar nên phải gọn MỘT DÒNG: xếp dọc là dải phải cao gấp
@@ -460,17 +407,8 @@ onUnmounted(() => phatVan(null));
 }
 /* Lời báo LẦN ĐẦU (xáo bài) dài hơn một dòng: cho xuống dòng, chữ nhỏ hơn — mọc lên trên, không che bàn */
 .toast.dai { white-space: normal; width: min(92vw, 420px); border-radius: 20px; font-size: clamp(14px, 3.8vw, 17px); }
-.toast.peek { border-color: color-mix(in srgb, var(--warn) 65%, var(--line)); }
 /* Icon trong thông báo: canh giữa theo dòng chữ, không đẩy dải cao thêm */
 .toast, .ico-line { display: flex; align-items: center; justify-content: center; gap: 7px; }
-/* Đồng hồ đếm giây còn lại của lúc hé mở — cùng dòng với thông báo, không đẩy
-   bố cục; số cố định bề rộng để 3s→2s không làm dòng chữ nhảy qua nhảy lại. */
-.peek-clock {
-  display: inline-block; min-width: 2.2em; margin-inline-start: 4px;
-  padding: 1px 7px; border-radius: var(--r-full);
-  background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn);
-  font-variant-numeric: tabular-nums;
-}
 .toast.life { border-color: color-mix(in srgb, var(--ok) 70%, var(--line)); }
 /* Mất mạng: viền đỏ và lắc nhẹ một nhịp — đây là tin xấu, không được trông
    giống mọi thông báo khác. */

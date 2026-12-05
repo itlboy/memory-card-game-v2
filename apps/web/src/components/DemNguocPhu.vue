@@ -12,7 +12,6 @@
  */
 import MatNguoi from './MatNguoi.vue';
 import BaoVaoTran from './BaoVaoTran.vue';
-import { dangDebug } from '@/lib/debug';
 
 /**
  * `diTruoc`: dòng "X đi trước" dưới con số (ghép cặp online — ván có lượt).
@@ -26,8 +25,8 @@ const coApp = typeof document !== 'undefined' && !!document.getElementById('app'
 <template>
   <Teleport to="#app" :disabled="!coApp">
     <div class="dem-phu" role="status" aria-live="assertive">
-      <!-- Kiểu mới CHỈ DEBUG cho dòng "X đi trước" (BaoVaoTran.vue, chờ duyệt 05.12.2026); Tìm Thẻ (chỉ số) giữ nguyên -->
-      <BaoVaoTran v-if="dangDebug && diTruoc && !tam" :n="n" :chu="diTruoc.chu">
+      <!-- "X đi trước": số to + ô vàng (BaoVaoTran.vue, MỞ CHO MỌI NGƯỜI 05.12.2026); Tìm Thẻ (chỉ số) giữ nguyên -->
+      <BaoVaoTran v-if="diTruoc && !tam" :n="n" :chu="diTruoc.chu">
         <template #mat><MatNguoi :mat="diTruoc.mat" :anh="diTruoc.anh" /></template>
       </BaoVaoTran>
       <template v-else>

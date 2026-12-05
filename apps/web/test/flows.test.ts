@@ -756,26 +756,21 @@ describe('Chớp nhoáng: báo trước rồi mới mở bài', () => {
 
     await passCountdown();
 
-    // Hết đếm ngược thì cả bàn hé mở, kèm số giây còn lại
+    // Hết đếm ngược thì cả bàn hé mở, kèm thanh giờ còn lại
     expect(wrapper.find('.countdown').exists()).toBe(false);
     expect(wrapper.findAll('.card.peek').length).toBeGreaterThan(0);
     expect(wrapper.text()).toContain('Ghi nhớ vị trí');
     // Bàn 16 thẻ được hơn 6 giây nhìn (2s + 16×0,26s)
     const peekMs = session(wrapper).game.value!.config.peekMs!;
     expect(peekMs).toBe(6000);
-    expect(wrapper.find('.peek-clock').text()).toBe(`${Math.ceil(peekMs / 1000)}s`);
-
-    // Đồng hồ chạy xuống chứ không đứng
-    const before = wrapper.find('.peek-clock').text();
-    await vi.advanceTimersByTimeAsync(2000);
-    await flush();
-    expect(wrapper.find('.peek-clock').text()).not.toBe(before);
+    // Thanh giờ (BaoGhiNho, 05.12.2026 — thay số giây nhảy) rút trong đúng thời gian nhìn
+    expect(wrapper.find('.bgn .thanh b').attributes('style')).toContain(`animation-duration: ${peekMs / 1000}s`);
 
     // Hết giờ nhìn thì bài úp lại và chơi được
     await vi.advanceTimersByTimeAsync(peekMs);
     await flush();
     expect(wrapper.findAll('.card.peek')).toHaveLength(0);
-    expect(wrapper.find('.peek-clock').exists()).toBe(false);
+    expect(wrapper.find('.bgn').exists()).toBe(false);
   });
 });
 
@@ -1449,9 +1444,10 @@ describe('màn đếm ngược cân giữa màn hình', () => {
     await start();
     const cd = wrapper.find('.countdown');
     expect(cd.exists()).toBe(true);
-    const kids = cd.element.children;
-    expect(kids[0]!.className, 'con đầu là số đếm').toContain('num');
-    expect(kids[1]!.className, 'con thứ hai là dòng báo').toContain('first');
+    // Kiểu C (BaoVaoTran, 05.12.2026): số to ở trên, ô vàng báo ở dưới
+    const kids = cd.find('.bvt').element.children;
+    expect(kids[0]!.className, 'con đầu là số đếm').toContain('so');
+    expect(kids[1]!.className, 'con thứ hai là dòng báo').toContain('bang');
   });
 });
 
@@ -1513,7 +1509,7 @@ describe('hai thông báo cùng lúc thì không đè nhau', () => {
     await flush();
 
     // Chớp nhoáng: đang hé mở cả bàn → có toast, chưa có banner chuyển lượt
-    const toast = wrapper.find('.notice-bar .toast');
+    const toast = wrapper.find('.notice-bar .bgn');   // ô "Ghi nhớ!" (BaoGhiNho)
     expect(toast.exists()).toBe(true);
     expect(toast.classes(), 'một mình thì KHÔNG nâng tầng').not.toContain('raised');
   });

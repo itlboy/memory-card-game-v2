@@ -27,6 +27,7 @@ import HudBar from './HudBar.vue';
 import ChipXem from './ChipXem.vue';
 import ResultDialog from './ResultDialog.vue';
 import OptionIcon from './OptionIcon.vue';
+import BaoGhiNho from './BaoGhiNho.vue';
 import type { useOnlineRoom } from '@/composables/useOnlineRoom';
 import { ghiVuaThang } from '@/lib/xin-danh-gia';
 
@@ -477,14 +478,11 @@ function thanhVienCua(id: string): { mat?: string; anh?: string; ten: string } |
         HÉ MỞ CẢ BÀN (Chớp nhoáng đầu ván, hoặc thẻ Mắt thần): phải NÓI RA và
         đếm ngược. Trước đây phòng online không hiện gì cả — người chơi thấy cả
         bàn mở ra rồi tự úp lại, phải tự đoán còn mấy giây, đúng ở cái chế độ mà
-        từng giây đều đáng giá. Dùng lại y hệt .toast.peek của GameScreen để
+        từng giây đều đáng giá. Dùng chung BaoGhiNho với GameScreen để
         chơi đơn và chơi online nhìn ra là cùng một thứ.
       -->
       <Transition name="banner">
-        <p v-if="o.revealingAll.value" class="toast peek" role="status">
-          <OptionIcon name="peek" :size="20" /> {{ t('game.ghiNho') }}
-          <b v-if="o.peekLeft.value !== null" class="peek-clock">{{ Math.ceil(o.peekLeft.value) }}s</b>
-        </p>
+        <BaoGhiNho v-if="o.revealingAll.value" :con="o.peekLeft.value" />
       </Transition>
 
       <Transition name="banner">
@@ -592,26 +590,6 @@ function thanhVienCua(id: string): { mat?: string; anh?: string; ten: string } |
 
 
 
-/* HÉ MỞ CẢ BÀN: cùng dáng với banner chuyển lượt (đều nổi trong .notice-bar),
-   chỉ đổi viền sang màu cảnh báo — giống hệt .toast.peek ở GameScreen, để chơi
-   đơn và chơi online đọc ra là cùng một thứ. Một dòng, không che thêm hàng thẻ:
-   đây đúng là lúc người chơi cần nhìn cả bàn. */
-.toast.peek {
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 7px 16px; border-radius: var(--r-full);
-  background: color-mix(in srgb, var(--panel-solid) 90%, transparent);
-  border: 2px solid color-mix(in srgb, var(--warn) 65%, var(--line));
-  box-shadow: 0 10px 40px var(--card-back-glow), var(--shadow);
-  backdrop-filter: blur(6px); pointer-events: none; z-index: 5; white-space: nowrap;
-  font-size: clamp(15px, 4vw, 19px); font-weight: 700;
-}
-/* Số cố định bề rộng: 3s→2s không được làm dòng chữ nhảy qua nhảy lại */
-.peek-clock {
-  display: inline-block; min-width: 2.2em; text-align: center;
-  padding: 1px 7px; border-radius: var(--r-full);
-  background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn);
-  font-variant-numeric: tabular-nums;
-}
 
 /* Nằm trong .notice-bar nên phải gọn MỘT DÒNG: xếp dọc là dải phải cao gấp
    đôi, mà chỗ đó lấy từ bàn thẻ. */
