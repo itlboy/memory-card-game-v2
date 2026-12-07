@@ -1578,6 +1578,7 @@ const he: TuDien = {
   'xv.k.ttn': "אתגר יומי · שער {cua}",
   'xv.k.nhanh': "לבד",
   'xv.k.nhieu': "{n} שחקנים, מכשיר אחד",
+  'xv.k.mayNguoi': "{h} שחקנים + בוט",
   'moi.ttMay': "משחק אונליין נגד מחשב",
   'qua.tieuDe': "מתנה מ־Flip Match",
   'qua.nhan': "לקבל",

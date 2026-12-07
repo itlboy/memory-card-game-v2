@@ -1566,6 +1566,7 @@ const es: TuDien = {
   'xv.k.ttn': "Reto diario · puerta {cua}",
   'xv.k.nhanh': "En solitario",
   'xv.k.nhieu': "{n} jugadores, un dispositivo",
+  'xv.k.mayNguoi': "{h} jugadores + bot",
   'moi.ttMay': "Jugando contra bots online",
   'qua.tieuDe': "Un regalo de Flip Match",
   'qua.nhan': "Recibir",

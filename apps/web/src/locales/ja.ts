@@ -1564,6 +1564,7 @@ const ja: TuDien = {
   'xv.k.ttn': "デイリーチャレンジ · ゲート{cua}",
   'xv.k.nhanh': "ひとりで",
   'xv.k.nhieu': "{n}人・1台",
+  'xv.k.mayNguoi': "{h}人 + ボット",
   'moi.ttMay': "オンラインでCPUと対戦中",
   'qua.tieuDe': "Flip Match からのプレゼント",
   'qua.nhan': "受け取る",

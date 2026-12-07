@@ -1598,6 +1598,7 @@ const ar: TuDien = {
   'xv.k.ttn': "تحدي اليوم · البوابة {cua}",
   'xv.k.nhanh': "لعب فردي",
   'xv.k.nhieu': "{n} لاعبين على جهاز واحد",
+  'xv.k.mayNguoi': "{h} لاعبين + آلة",
   'moi.ttMay': "يلعب ضد الآلات عبر الإنترنت",
   'qua.tieuDe': "هدية من Flip Match",
   'qua.nhan': "استلام",

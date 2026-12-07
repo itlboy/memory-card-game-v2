@@ -1566,6 +1566,7 @@ const nl: TuDien = {
   'xv.k.ttn': "Dagelijkse uitdaging · poort {cua}",
   'xv.k.nhanh': "Solo",
   'xv.k.nhieu': "{n} spelers, één toestel",
+  'xv.k.mayNguoi': "{h} spelers + bot",
   'moi.ttMay': "Speelt online tegen bots",
   'qua.tieuDe': "Een cadeau van Flip Match",
   'qua.nhan': "Ophalen",

@@ -1564,6 +1564,7 @@ const hi: TuDien = {
   'xv.k.ttn': "आज की चुनौती · द्वार {cua}",
   'xv.k.nhanh': "अकेले",
   'xv.k.nhieu': "{n} खिलाड़ी, एक डिवाइस",
+  'xv.k.mayNguoi': "{h} खिलाड़ी + बॉट",
   'moi.ttMay': "ऑनलाइन मशीन से खेल रहे हैं",
   'qua.tieuDe': "Flip Match की ओर से तोहफ़ा",
   'qua.nhan': "लें",

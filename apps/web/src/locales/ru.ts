@@ -1584,6 +1584,7 @@ const ru: TuDien = {
   'xv.k.ttn': "Испытание дня · врата {cua}",
   'xv.k.nhanh': "Одиночная",
   'xv.k.nhieu': "{n} игроков, одно устройство",
+  'xv.k.mayNguoi': "{h} игрока + бот",
   'moi.ttMay': "Играет онлайн с ботами",
   'qua.tieuDe': "Подарок от Flip Match",
   'qua.nhan': "Получить",

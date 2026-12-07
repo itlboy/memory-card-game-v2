@@ -1579,6 +1579,7 @@ const ro: TuDien = {
   'xv.k.ttn': "Provocarea zilei · poarta {cua}",
   'xv.k.nhanh': "Solo",
   'xv.k.nhieu': "{n} jucători, un dispozitiv",
+  'xv.k.mayNguoi': "{h} jucători + bot",
   'moi.ttMay': "Joacă online cu boți",
   'qua.tieuDe': "Un cadou de la Flip Match",
   'qua.nhan': "Primește",

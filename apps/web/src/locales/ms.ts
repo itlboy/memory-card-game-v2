@@ -1565,6 +1565,7 @@ const ms: TuDien = {
   'xv.k.ttn': "Cabaran harian · pintu {cua}",
   'xv.k.nhanh': "Main sendiri",
   'xv.k.nhieu': "{n} pemain, satu peranti",
+  'xv.k.mayNguoi': "{h} pemain + bot",
   'moi.ttMay': "Bermain dalam talian lawan bot",
   'qua.tieuDe': "Hadiah daripada Flip Match",
   'qua.nhan': "Tuntut",

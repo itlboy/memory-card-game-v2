@@ -1564,6 +1564,7 @@ const ko: TuDien = {
   'xv.k.ttn': "오늘의 도전 · {cua}번 문",
   'xv.k.nhanh': "혼자 하기",
   'xv.k.nhieu': "{n}명, 기기 하나",
+  'xv.k.mayNguoi': "{h}명 + 봇",
   'moi.ttMay': "온라인에서 봇과 대전 중",
   'qua.tieuDe': "Flip Match의 선물",
   'qua.nhan': "받기",

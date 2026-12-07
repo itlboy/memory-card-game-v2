@@ -1571,6 +1571,7 @@ const hu: TuDien = {
   'xv.k.ttn': "Napi kihívás · {cua}. kapu",
   'xv.k.nhanh': "Egyedül",
   'xv.k.nhieu': "{n} játékos, egy eszköz",
+  'xv.k.mayNguoi': "{h} játékos + bot",
   'moi.ttMay': "Online gépek ellen játszik",
   'qua.tieuDe': "Ajándék a Flip Matchtől",
   'qua.nhan': "Átveszem",

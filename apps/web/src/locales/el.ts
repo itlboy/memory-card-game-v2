@@ -1568,6 +1568,7 @@ const el: TuDien = {
   'xv.k.ttn': "Ημερήσια πρόκληση · πύλη {cua}",
   'xv.k.nhanh': "Μόνος",
   'xv.k.nhieu': "{n} παίκτες, μία συσκευή",
+  'xv.k.mayNguoi': "{h} παίκτες + bot",
   'moi.ttMay': "Παίζει online με μηχανήματα",
   'qua.tieuDe': "Ένα δώρο από το Flip Match",
   'qua.nhan': "Παραλαβή",

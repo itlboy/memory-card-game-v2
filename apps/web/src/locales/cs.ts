@@ -1576,6 +1576,7 @@ const cs: TuDien = {
   'xv.k.ttn': "Denní výzva · brána {cua}",
   'xv.k.nhanh': "Sólo",
   'xv.k.nhieu': "{n} hráčů, jedno zařízení",
+  'xv.k.mayNguoi': "{h} hráči + bot",
   'moi.ttMay': "Hraje online proti botům",
   'qua.tieuDe': "Dárek od Flip Match",
   'qua.nhan': "Převzít",

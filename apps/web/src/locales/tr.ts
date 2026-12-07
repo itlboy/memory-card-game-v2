@@ -1567,6 +1567,7 @@ const tr: TuDien = {
   'xv.k.ttn': "Günlük meydan okuma · kapı {cua}",
   'xv.k.nhanh': "Tek başına",
   'xv.k.nhieu': "{n} oyuncu, tek cihaz",
+  'xv.k.mayNguoi': "{h} oyuncu + bot",
   'moi.ttMay': "Çevrimiçi botlarla oynuyor",
   'qua.tieuDe': "Flip Match'ten bir hediye",
   'qua.nhan': "Al",

@@ -1589,6 +1589,7 @@ const uk: TuDien = {
   'xv.k.ttn': "Виклик дня · брама {cua}",
   'xv.k.nhanh': "Наодинці",
   'xv.k.nhieu': "{n} гравців, один пристрій",
+  'xv.k.mayNguoi': "{h} гравці + бот",
   'moi.ttMay': "Грає онлайн з ботами",
   'qua.tieuDe': "Подарунок від Flip Match",
   'qua.nhan': "Отримати",

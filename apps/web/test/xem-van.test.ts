@@ -196,6 +196,13 @@ describe('client: khung chung theo loại gói (lib/xem-van.ts)', () => {
     const { tenLoaiVan } = await import('@/lib/ten-loai-van');
     expect(tenLoaiVan({ l: 'tim', the: 5 })).toContain('Tìm Thẻ');
     expect(tenLoaiVan({ l: 'mua' })).toBe('Mưa Thẻ');
+    // nói rõ chơi với ai (08.12.2026): không còn "2 người cùng máy" (đọc thành "với bot")
+    expect(tenLoaiVan({ l: 'nhanh', n: 1 })).toBe('Chơi một mình');
+    expect(tenLoaiVan({ l: 'nhanh', n: 2 })).toBe('Với 1 người');
+    expect(tenLoaiVan({ l: 'nhanh', n: 3, the: 20 })).toMatch(/^Với 2 người · /);
+    expect(tenLoaiVan({ l: 'may', n: 2 })).toBe('Với máy');
+    expect(tenLoaiVan({ l: 'may', n: 3 })).toBe('Với 1 người và 1 máy');
+    expect(tenLoaiVan({ l: 'nhanh', n: 3 })).not.toMatch(/máy/);
   });
 });
 

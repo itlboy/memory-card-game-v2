@@ -65,9 +65,12 @@ onBeforeUnmount(() => { hen.forEach(clearTimeout); clearTimeout(henAn); });
 </template>
 
 <style scoped>
-.chuoi-fx { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 9; pointer-events: none; display: flex; justify-content: center; }
+.chuoi-fx { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 9; pointer-events: none; display: grid; justify-content: center; }
+/* MỌI cụm chung MỘT ô lưới (08.12.2026, lỗi "cuối ván huy hiệu lệch sang phải rồi mới về giữa"): ghép liền sát nhau thì cụm
+   cũ còn đang tan (.cfx-leave-active) khi cụm mới vào — trước đây khung là flex hàng ngang nên hai cụm đứng CẠNH nhau, cụm
+   mới bị đẩy sang phải tới lúc cụm cũ biến mất. Chồng cùng ô thì cụm mới luôn ở giữa, cụm cũ tan ngay sau nó. */
 .cfx {
-  position: relative; display: grid; justify-items: center; isolation: isolate;
+  grid-area: 1 / 1; position: relative; display: grid; justify-items: center; isolation: isolate;
   filter: drop-shadow(0 4px 6px rgba(20, 10, 50, .4)); animation: cfx-dap .55s cubic-bezier(.2, 1.4, .4, 1);
 }
 @keyframes cfx-dap {

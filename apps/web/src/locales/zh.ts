@@ -1564,6 +1564,7 @@ const zh: TuDien = {
   'xv.k.ttn': "每日挑战 · 第 {cua} 关",
   'xv.k.nhanh': "单人",
   'xv.k.nhieu': "{n} 人同一设备",
+  'xv.k.mayNguoi': "{h} 位玩家 + 机器人",
   'moi.ttMay': "正在在线人机对战",
   'qua.tieuDe': "来自 Flip Match 的礼物",
   'qua.nhan': "领取",

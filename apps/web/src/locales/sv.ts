@@ -1566,6 +1566,7 @@ const sv: TuDien = {
   'xv.k.ttn': "Dagens utmaning · port {cua}",
   'xv.k.nhanh': "Solo",
   'xv.k.nhieu': "{n} spelare, en enhet",
+  'xv.k.mayNguoi': "{h} spelare + bot",
   'moi.ttMay': "Spelar mot bottar online",
   'qua.tieuDe': "En gåva från Flip Match",
   'qua.nhan': "Hämta",

@@ -1565,6 +1565,7 @@ const th: TuDien = {
   'xv.k.ttn': "ภารกิจประจำวัน · ประตู {cua}",
   'xv.k.nhanh': "เล่นคนเดียว",
   'xv.k.nhieu': "{n} คน เครื่องเดียว",
+  'xv.k.mayNguoi': "ผู้เล่น {h} คน + บอท",
   'moi.ttMay': "กำลังเล่นกับบอทออนไลน์",
   'qua.tieuDe': "ของขวัญจาก Flip Match",
   'qua.nhan': "รับ",

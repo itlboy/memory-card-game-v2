@@ -1567,6 +1567,7 @@ const id: TuDien = {
   'xv.k.ttn': "Tantangan harian · gerbang {cua}",
   'xv.k.nhanh': "Main sendiri",
   'xv.k.nhieu': "{n} pemain, satu perangkat",
+  'xv.k.mayNguoi': "{h} pemain + bot",
   'moi.ttMay': "Main online lawan bot",
   'qua.tieuDe': "Hadiah dari Flip Match",
   'qua.nhan': "Ambil",
