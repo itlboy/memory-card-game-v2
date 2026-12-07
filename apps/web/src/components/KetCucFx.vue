@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { sfx } from '@/lib/audio';
+import { anhEmoji } from '@/lib/emoji';
 import { BoHat, HIEN_BANG_MS, bocBienThe, chayCanh, chonCanh, dongAnUi } from '@/lib/ketcuc-fx';
 import type { BienThe } from '@/lib/ketcuc-fx';
 import type { LoaiKetCuc } from '@/lib/ketcuc-fx';
@@ -39,6 +40,12 @@ const canh = computed(() => chonCanh(props.loai, { kyLuc: props.kyLuc }));
  * mặt trung tính cho ba con này, không vẽ được cười/khóc.
  */
 const THU = { cuoi: tn('/img/gau-truc-cuoi.svg'), khoc: tn('/img/su-tu-khoc.svg'), hoa: tn('/img/chuot.svg') } as const;
+/** Nốt nhạc ♪ / ♫ và sao ✦ dạng hình (xem chú thích ở template) — viền trắng bằng stroke + paint-order như chữ cũ. */
+const NOT_DON = 'M14 3v11.2a3.6 3.6 0 1 1-2-3.2V3h2z';
+const NOT_DOI = 'M9 5l11-2v12.2a3.3 3.3 0 1 1-2-3V7.4L11 8.7v8.5a3.3 3.3 0 1 1-2-3V5z';
+const LAP = 'M12 1.5c.7 5.4 3.6 9.3 10.5 10.5-6.9 1.2-9.8 5.1-10.5 10.5-.7-5.4-3.6-9.3-10.5-10.5C8.4 10.8 11.3 6.9 12 1.5z';
+/** Vương miện = ảnh emoji của bộ emoji app (như mặt người chơi) — không phải chữ emoji (lục phông emoji lần đầu). */
+const ANH_MIEN = anhEmoji('👑', true, 128);
 const bt = computed<BienThe | null>(() => props.bienThe ?? bocBienThe(canh.value, props.seed ?? 7));
 const cv = ref<HTMLCanvasElement | null>(null);
 /** Số cặp còn úp lúc thua — đếm từ DOM bàn thẻ, đúng cho cả offline lẫn online. */
@@ -92,9 +99,13 @@ onBeforeUnmount(() => don?.());
       <div class="fx-cum">
         <span class="fx-thu fx-thu-cuoi">
           <img :src="THU.cuoi" alt="" />
-          <b v-for="n in 4" :key="n" class="fx-not" :class="`fx-not-${n}`" aria-hidden="true">{{ n % 2 ? '♪' : '♫' }}</b>
-          <i v-for="n in 3" :key="`l${n}`" class="fx-lap" :class="`fx-lap-${n}`" aria-hidden="true">✦</i>
-          <span v-if="bt === 'vuong-mien'" class="fx-vuong-mien" aria-hidden="true">👑</span>
+          <!-- ♪ ♫ ✦ 👑 vẽ bằng SVG/ẢNH, KHÔNG bằng chữ (08.12.2026, chủ dự án: "hiệu ứng thắng cuối ván còn giật giật"): phông
+               game không có các ký tự này → LẦN ĐẦU trình duyệt lục phông dự phòng + định hình chữ ~140 ms ngay trong lượt bố cục
+               bị ép (ketcuc-fx.ts đo vị trí lá) → khung treo 200–280 ms (đo Chrome hãm CPU ×4). Mỗi phiên app chỉ thắng
+               "lần đầu" một lần nên người chơi gặp đúng khung treo đó. -->
+          <b v-for="n in 4" :key="n" class="fx-not" :class="`fx-not-${n}`" aria-hidden="true"><svg viewBox="0 0 24 24"><path :d="n % 2 ? NOT_DON : NOT_DOI" /></svg></b>
+          <i v-for="n in 3" :key="`l${n}`" class="fx-lap" :class="`fx-lap-${n}`" aria-hidden="true"><svg viewBox="0 0 24 24"><path :d="LAP" /></svg></i>
+          <span v-if="bt === 'vuong-mien'" class="fx-vuong-mien" aria-hidden="true"><img v-if="ANH_MIEN" :src="ANH_MIEN" alt="" /><template v-else>👑</template></span>
         </span>
         <div
           class="fx-chu fx-thang fx-tieu-de"

@@ -1637,12 +1637,17 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 .o-tt { overflow: hidden; }
 .o-tt.tt-moi-choi { animation: tt-tho 2.4s ease-in-out infinite; }
 @keyframes tt-tho { 0%, 100% { outline: 0 solid rgba(239, 75, 95, 0); } 50% { outline: 5px solid rgba(239, 75, 95, .22); } }
+/* Vệt sáng quét: lớp phủ RỘNG BẰNG Ô, dải sáng ~60px ở giữa, trượt bằng TRANSFORM (08.12.2026 — bản cũ làm động `left` = tính
+   lại bố cục + vẽ lại mỗi khung, vô hạn ở trang chủ; đo Chrome). % của translate tính theo bề rộng ô → cùng quãng -80px → 110%. */
 .o-tt.tt-moi-choi::after {
-  content: ''; position: absolute; top: 0; bottom: 0; width: 60px; inset-inline-start: -80px; pointer-events: none;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6), transparent); animation: tt-quet 3.2s ease-in-out infinite;
+  content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-60%);
+  background: linear-gradient(100deg, transparent calc(50% - 30px), rgba(255, 255, 255, .6) 50%, transparent calc(50% + 30px));
+  animation: tt-quet 3.2s ease-in-out infinite;
 }
-:root[data-theme='dark'] .o-tt.tt-moi-choi::after { background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .16), transparent); }
-@keyframes tt-quet { 0%, 55% { inset-inline-start: -80px; } 85%, 100% { inset-inline-start: 110%; } }
+:root[data-theme='dark'] .o-tt.tt-moi-choi::after { background: linear-gradient(100deg, transparent calc(50% - 30px), rgba(255, 255, 255, .16) 50%, transparent calc(50% + 30px)); }
+@keyframes tt-quet { 0%, 55% { transform: translateX(-60%); } 85%, 100% { transform: translateX(70%); } }
+[dir='rtl'] .o-tt.tt-moi-choi::after { animation-name: tt-quet-rtl; transform: translateX(60%); }
+@keyframes tt-quet-rtl { 0%, 55% { transform: translateX(60%); } 85%, 100% { transform: translateX(-70%); } }
 .o-tt.tt-moi-choi > :nth-child(2) { animation: tt-lac 3.2s ease-in-out infinite; }
 @keyframes tt-lac { 0%, 70%, 100% { rotate: 0deg; } 75% { rotate: -12deg; } 80% { rotate: 10deg; } 85% { rotate: -6deg; } 90% { rotate: 3deg; } }
 .o-tt.tt-thuong { outline: 3px solid rgba(255, 201, 60, .75); box-shadow: 0 0 18px rgba(255, 201, 60, .45); }

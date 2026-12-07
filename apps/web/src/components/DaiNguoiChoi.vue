@@ -368,7 +368,10 @@ watch(() => props.nguoi.length, () => { moBang.value = false; });
   border-color: transparent; color: var(--chon-chu);
   background: var(--chon-nen);
   box-shadow: 0 6px 22px var(--card-back-glow), inset 0 1px 0 rgba(255, 255, 255, .3);
-  animation: chip-breathe 1.8s ease-in-out infinite;
+  /* steps (08.12.2026, chủ dự án: "chơi một lúc thấy hơi nóng máy"): box-shadow mờ 30px vẽ lại MỖI khung suốt cả ván (chip này
+     luôn có một cái đang đi) — theo nấc thì ~7 lần/giây thay vì 60, quầng đổi rất nhẹ nên mắt không thấy khác. Không đưa quầng
+     sang ::after + opacity được: chip overflow hidden cắt mất quầng. */
+  animation: chip-breathe 1.8s steps(6) infinite;
 }
 @keyframes chip-breathe {
   50% { box-shadow: 0 8px 30px var(--card-back-glow), inset 0 1px 0 rgba(255, 255, 255, .3); }
