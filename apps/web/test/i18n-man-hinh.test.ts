@@ -210,7 +210,7 @@ const DONG_NGUYEN: Partial<Record<NgonNgu, readonly string[]>> = {
   ro: ['Normal', 'Secret', 'Online', 'online', 'offline', '1 online', 'Premium', 'Bot', 'Avatar'],
   hu: ['Premium', 'Online', 'online', 'Offline', 'offline', 'Emoji', '1 online'],
   el: ['Premium', 'Online', 'online', '1 online', 'Emoji', 'Avatar', 'Android', 'iPhone / iPad'],
-  ms: ['Menu', 'Auto', 'Solo', 'solo', 'Premium', 'Bot', 'Emoji', 'iPhone / iPad', 'Android', 'Avatar', 'Platinum', '1 online'],
+  ms: ['Menu', 'Auto', 'Solo', 'solo', 'Premium', 'Bot', 'Emoji', 'iPhone / iPad', 'Android', 'Avatar', 'Platinum', '1 online', 'Bom'],   // 'Bom' (08.12.2026): tiếng Mã Lai viết y vậy (như id); chỉ lộ những ngày luật Thử thách là Bom
   ar: ['Premium'],
   he: ['Premium']   // tên gói giữ chữ Latin trong bản RTL
 };
