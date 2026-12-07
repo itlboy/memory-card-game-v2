@@ -21,6 +21,24 @@
   chọn server ở MỘT chỗ: `SERVER_URL` (`lib/native.ts`). Deploy web (`pnpm release`) KHÔNG khởi động
   lại server API; pod chỉ thay khi code server đổi.
 
+## HIỆU NĂNG — không để nóng máy, không giật (08.12.2026, chủ dự án: "chơi một lúc thấy hơi nóng máy", "hiệu ứng thắng cuối ván còn giật giật", 1.12.12)
+
+Chốt bằng **`apps/web/test/hieu-nang-css.test.ts`** (CI chặn) — đọc chú thích đầu file. Luật:
+- **Hoạt ảnh VÔ HẠN chỉ làm động `transform` / `opacity`.** `box-shadow`, `outline`, `filter`, `background-position`, `left`/`top`/
+  `width`/`height` vô hạn = vẽ lại (hoặc tính bố cục) 60 lần/giây suốt màn đó. Không đổi được (lớp giả bị `overflow: hidden` cắt…)
+  thì `steps(n)` — vd chip lượt `chip-breathe` `steps(6)`: quầng vẫn "thở", vẽ lại ~7 lần/giây thay vì 60 SUỐT CẢ VÁN. Test có
+  danh sách `NO_CU` (nợ cũ ngoài bàn chơi — sửa dần rồi gỡ) và `NGOAI_LE` (đã xét, có lý do).
+- **Hiệu ứng / lớp phủ hiện bất chợt KHÔNG dùng ký tự phông game không có** (♪ ♫ ✦ ★…) hay emoji dạng CHỮ: lần đầu trình duyệt lục
+  phông dự phòng + định hình chữ (~140 ms) ngay trong lượt bố cục bị ép (`getBoundingClientRect` ngay sau khi chèn) → khung treo
+  200–280 ms đúng lúc thắng; lần hai mượt nên thử bằng tay hay bỏ sót. Vẽ bằng SVG / `anhEmoji()`.
+- **Vật nền** (`VatDong`, `MayTroi`, `IconBay`) đứng yên khi `dangChoiNen` (bàn chơi, ván online `playing/ended/xem/xemvan`); ngoài
+  bàn chơi `VatDong` vẽ tối đa 30 khung/giây (vật trôi chậm, 60 chỉ gấp đôi việc).
+- **Đo thật trước khi đoán**: Playwright + Chrome hãm CPU ×4 (`Emulation.setCPUThrottlingRate`), `Performance.getMetrics` (Task/
+  Script/RecalcStyle/Layout), đếm khoảng hở khung `requestAnimationFrame` > 50 ms, `document.getAnimations()` lọc `running` + thuộc
+  tính keyframe, trace `devtools.timeline` tìm việc dài nhất. Bẫy đo: CHỤP MÀN HÌNH giữa lúc đo tự tạo một khung treo; đo "giữa ván"
+  phải chờ `playing` (phòng chờ/đếm ngược nền vẫn động — đúng thiết kế); hiệu ứng kết ván bốc biến thể NGẪU NHIÊN → đo từng biến
+  thể qua `xemThuFx` (trang Debug), mỗi cái hai lượt (lần đầu ≠ lần sau).
+
 ## CẬP NHẬT BẢN WEB NHƯ BẢN APP (03.12.2026, 1.11.89)
 
 Service worker `registerType: 'prompt'` (KHÔNG `autoUpdate`: nó chỉ hỏi bản mới khi tải lại trang, rồi TỰ tải lại ở bất kỳ màn nào

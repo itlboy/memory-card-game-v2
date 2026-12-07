@@ -1828,7 +1828,7 @@ function openCfgWizard(): void {
 .list-head { display: flex; align-items: center; gap: 8px; margin: 18px 0 10px; }
 /* ===== SẢNH MỚI (02.12.2026, mockup duyệt EsdTH59uAmwMYHubQAMW4i) ===== */
 .sanh-song { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 16px; background: var(--panel-soft); margin-bottom: 8px; }
-.cham-xanh { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #3fd36a; box-shadow: 0 0 0 3px rgba(63, 211, 106, .25); animation: cham-song 1.6s infinite; }
+.cham-xanh { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #3fd36a; box-shadow: 0 0 0 3px rgba(63, 211, 106, .25); animation: cham-song 1.6s steps(8) infinite; }
 @keyframes cham-song { 50% { box-shadow: 0 0 0 6px rgba(63, 211, 106, 0); } }
 .ss-moi { margin-inline-start: auto; flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; font: 900 14px var(--font-display); }
 .ss-chu { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }

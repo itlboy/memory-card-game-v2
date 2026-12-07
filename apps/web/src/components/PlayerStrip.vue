@@ -216,7 +216,7 @@ watch(() => props.players.length, () => { moBang.value = false; });
   border-color: transparent; color: var(--chon-chu);
   background: var(--chon-nen);
   box-shadow: 0 6px 22px var(--card-back-glow), inset 0 1px 0 rgba(255, 255, 255, .3);
-  animation: breathe 1.8s ease-in-out infinite;
+  animation: breathe 1.8s steps(6) infinite;   /* theo nấc như chip-breathe (box-shadow cả ván) — test/hieu-nang-css */
 }
 @keyframes breathe {
   50% { box-shadow: 0 8px 30px var(--card-back-glow), inset 0 1px 0 rgba(255, 255, 255, .3); }

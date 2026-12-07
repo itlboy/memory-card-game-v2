@@ -219,7 +219,7 @@ onBeforeUnmount(() => { ro?.disconnect(); clearInterval(henVong); henQuay.forEac
 @keyframes meo-vao { from { opacity: 0; transform: translate(-50%, calc(-100% + 8px)); } }
 .giua.meo-vien::after {
   content: ''; position: absolute; inset: -4px; border-radius: 16px; pointer-events: none; z-index: 3;
-  box-shadow: 0 0 0 4px #ffd34d, 0 0 24px 6px rgba(255, 211, 77, .8); animation: meo-nhip 1.4s ease-in-out infinite;
+  box-shadow: 0 0 0 4px #ffd34d, 0 0 24px 6px rgba(255, 211, 77, .8); animation: meo-nhip 1.4s steps(6) infinite;   /* steps: box-shadow mờ vô hạn trong ván — xem test/hieu-nang-css */
 }
 @keyframes meo-nhip { 50% { box-shadow: 0 0 0 6px #ffd34d, 0 0 32px 10px rgba(255, 211, 77, .9); } }
 /* Màn thấp (SE): bong bóng gọn lại để ít đè hàng xu / "Lượt" phía trên */
@@ -247,7 +247,7 @@ onBeforeUnmount(() => { ro?.disconnect(); clearInterval(henVong); henQuay.forEac
 }
 .o.sang::before { opacity: 1; }
 /* Quầng vàng NHẤP NHÁY chỉ dành cho THẺ ĐÁP ÁN (vòng quay hết giờ dừng ở đó) */
-.o.dich::before { opacity: 1; box-shadow: 0 0 0 4px #ffe066, 0 0 30px 12px rgba(255, 214, 90, .95); animation: nhip-dich .5s ease-in-out infinite alternate; }
+.o.dich::before { opacity: 1; box-shadow: 0 0 0 4px #ffe066, 0 0 30px 12px rgba(255, 214, 90, .95); animation: nhip-dich .5s steps(3) infinite alternate; }
 @keyframes nhip-dich { to { box-shadow: 0 0 0 6px #ffe066, 0 0 40px 16px rgba(255, 214, 90, 1); } }
 /* VÒNG BÁO là lớp ::after của `.card` (skin Kẹo đặt box-shadow !important trên `.card`) */
 .card::after { content: ''; position: absolute; inset: -5px; border-radius: 16px; pointer-events: none; z-index: 3; border: 4px solid transparent; }
