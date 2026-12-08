@@ -338,3 +338,5 @@
 /* Thanh emoji (teleport ra #app, bám đáy) nâng lên đúng chỗ chừa sẵn `.eb-cho` ở đáy khung — nằm TRONG khung */
 :root[data-may] #app:has(main .game) .eb-dock { bottom: 34px; }
 :root[data-may] .topbar:has(.menu) { z-index: 17; }
+
+:root[data-may] .mo-phu { padding-block: 48px; }  /* "Đang online" (MoiOnline.vue) không cao sát mép cửa sổ */

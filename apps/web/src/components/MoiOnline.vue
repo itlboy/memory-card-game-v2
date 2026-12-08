@@ -115,11 +115,16 @@ async function moi(n: NguoiOnline): Promise<void> {
 </template>
 
 <style scoped>
-.mo-phu { position: absolute; inset: 0; z-index: 60; background: rgba(8, 10, 24, .45); display: flex; align-items: flex-end; justify-content: center; }
+/* Hộp NỔI GIỮA màn (08.12.2026, chủ dự án: "di chuyển popup cho lên chính giữa… cả bản desktop hay mobile") — trước là tấm trượt
+   đáy, trên máy tính dính mép dưới cửa sổ trông như bị thụt xuống. */
+.mo-phu {
+  position: absolute; inset: 0; z-index: 60; background: rgba(8, 10, 24, .45); display: flex; align-items: center; justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box;
+}
 .mo-bang {
-  width: 100%; max-width: 520px; max-height: 78%; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box;
-  padding: 12px 12px calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 22px 22px 0 0;
-  background: var(--panel-solid); color: var(--fg); box-shadow: 0 -8px 28px rgba(0, 0, 0, .25);
+  width: 100%; max-width: 520px; max-height: min(100%, 640px); display: flex; flex-direction: column; gap: 8px; box-sizing: border-box;
+  padding: 12px 12px 14px; border-radius: 22px;
+  background: var(--panel-solid); color: var(--fg); box-shadow: 0 12px 36px rgba(0, 0, 0, .28);
 }
 .mo-dau { display: flex; align-items: center; gap: 8px; }
 .mo-dau h3 { flex: 1; margin: 0; font: 800 18px var(--font-display); }
