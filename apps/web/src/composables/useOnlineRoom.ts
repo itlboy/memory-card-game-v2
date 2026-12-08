@@ -1208,6 +1208,9 @@ export function useOnlineRoom() {
          * ván mới là thành người lạ — một người hoá hai.
          */
         if (!spectator.value && token) luuPhien();
+        // Ván mới: chuỗi ghép liền tính lại từ 0 (08.12.2026, chủ dự án: "streak 7 từ ván trước, sang ván sau lên 8 luôn dù là
+        // thẻ đầu tiên") — trước đây `chuoiOnline` sống qua các ván "Chơi lại".
+        chuoiOnline.clear();
         countdown.value = {
           endsAt: Date.now() + msg.endsInMs,
           // Ván ĐỘI: server báo mã ĐỘI (`doi-N`) — người lật đầu tiên là `nguoiLat` của view
