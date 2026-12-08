@@ -1,4 +1,29 @@
-# Lật Thẻ — Game Thẻ Bài Trí Nhớ
+<p align="center">
+  <img src="apps/web/public/icon-512.png" width="112" alt="Flip Match">
+</p>
+
+<h1 align="center">Lật Thẻ · Flip Match</h1>
+
+<p align="center">Game thẻ bài trí nhớ — chơi một mình, đấu máy hoặc online cùng bạn bè.</p>
+
+<table align="center">
+  <tr>
+    <td align="center" width="220">
+      <a href="https://flipmatch.cozypi.com"><img src="apps/web/public/icon-192.png" height="56" alt="Chơi trên web"></a><br>
+      <b>Web</b><br><a href="https://flipmatch.cozypi.com">flipmatch.cozypi.com</a>
+    </td>
+    <td align="center" width="220">
+      <a href="https://apps.apple.com/app/id6822105774"><img src="docs/huy-hieu/app-store.svg" height="56" alt="Tải trên App Store"></a><br>
+      <b>iPhone · iPad · Mac</b>
+    </td>
+    <td align="center" width="220">
+      <a href="https://play.google.com/store/apps/details?id=com.cozypi.flipmatch"><img src="docs/huy-hieu/google-play.png" height="83" alt="Tải trên Google Play"></a><br>
+      <b>Android</b>
+    </td>
+  </tr>
+</table>
+
+---
 
 Game rèn luyện trí nhớ chạy trên trình duyệt và trong app iOS + Android (Capacitor).
 Chơi một mình, nhiều người chung máy, đấu máy 5 mức, hoặc phòng online bằng mã 6 số — ván
@@ -13,12 +38,6 @@ gốc trong code và mọi chỗ nhắc lại; đổi một thứ thì theo bả
 
 **Người/Claude mới vào làm: đọc mục "LÀM VIỆC NHANH" trong `CLAUDE.md` trước** —
 cách ra bản app, deploy khi có phiên khác làm chung thư mục, soi lỗi chỉ có trên iPhone.
-
-**Chơi ngay / cài app:**
-
-- 🌐 Website: https://flipmatch.cozypi.com
-- 🍎 App Store (iPhone, iPad, Mac): https://apps.apple.com/app/id6822105774
-- 🤖 Google Play (Android): https://play.google.com/store/apps/details?id=com.cozypi.flipmatch
 
 - Bản chính: https://flipmatch.cozypi.com (tên cũ https://thebai.hello314.com vẫn chạy) (server Node trên cụm k8s cá nhân
   `kien-server-main`, có MySQL + đăng nhập Google)
