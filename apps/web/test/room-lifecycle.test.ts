@@ -162,7 +162,7 @@ describe('tỷ số loạt nằm ở server', () => {
     expect(room).toMatch(/p\.thang = \(p\.thang \?\? 0\) \+ 1/);
   });
   it('client: tỷ số theo tên có cả khoá TÊN ĐỘI (01.12.2026: đội thắng tra hụt → cuộn "-1 → 0")', () => {
-    expect(client).toMatch(/seriesWins\.value = thangLoatTheoTen\(r\.players\)/);
+    expect(client).toMatch(/seriesWins\.value = \{ \.\.\.\(cungLoat \? seriesWins\.value : \{\}\), \.\.\.thangLoatTheoTen\(r\.players\) \}/);   // giữ số người đã thoát trong cùng loạt (08.12.2026)
   });
   it('thông tin phòng mang `soVan` và `thang` của từng người', () => {
     expect(room).toMatch(/soVan: room\.soVan \?\? 0/);
