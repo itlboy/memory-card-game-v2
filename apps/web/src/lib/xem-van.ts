@@ -41,6 +41,8 @@ export interface GuongCap {
   wrong: number[]; swap: { a: number; b: number; key: number } | null; vuaMo: { index: number; key: number; cuaToi: boolean } | null;
   rev: boolean; back: string; gain: { amount: number; index: number; index2?: number; chuoi?: number; key: number } | null;
   cols: number; rows: number;
+  /** Tỷ số loạt (đường ảnh chụp) — như `KhoiDauXem.ui.sw`. */
+  sw?: Record<string, number>;
 }
 /** Mưa Thẻ: lá = [id, cột, y (đơn vị hàng), hình nếu đang ngửa ('' = úp), cờ (1 chọn · 2 ăn · 4 sai)]. */
 export interface GoiMua {
@@ -138,9 +140,12 @@ const nenPhat = computed(() => coXemVan.value && choXemVan.value && dangPhat.val
 export interface NguonSk {
   s: Pick<ReturnType<typeof useGameSession>, 'vanGhi' | 'backStyle'>;
   lv?: number;
+  /** Tỷ số loạt (số ván thắng theo tên) LÚC VÀO VÁN — người xem vẽ viên tỷ số trong dải người chơi (08.12.2026: xem 2 người
+   *  chơi chung máy thì mỗi ván mới đều hiện 0–0). Hàm vì GameScreen giữ nguyên qua các ván "Chơi lại". */
+  sw?: () => Record<string, number> | undefined;
 }
 /** Khởi đầu kèm phần GIAO DIỆN người xem cần mà engine không có (mặt lưng bốc ngẫu nhiên, màn Chiến dịch). */
-export type KhoiDauXem = KhoiDauVan & { ui?: { back?: string; lv?: number } };
+export type KhoiDauXem = KhoiDauVan & { ui?: { back?: string; lv?: number; sw?: Record<string, number> } };
 let nguonSk: NguonSk | null = null;
 let boTheoDoi: WatchStopHandle | null = null;
 let vanPhat: { ghi: GhiVan; dau: KhoiDauXem } | null = null;
@@ -194,7 +199,8 @@ function batVan(v: { ghi: GhiVan; dau: KhoiDauVan } | null): void {
   if (!v || !nguonSk) return;
   if (vanPhat?.ghi === v.ghi) { v.ghi.nghe = henGuiSk; guiSk(); return; }
   if (vanPhat) vanPhat.ghi.nghe = null;
-  vanPhat = { ghi: v.ghi, dau: { ...v.dau, ui: { back: nguonSk.s.backStyle.value, ...(nguonSk.lv ? { lv: nguonSk.lv } : {}) } } };
+  const sw = nguonSk.sw?.();
+  vanPhat = { ghi: v.ghi, dau: { ...v.dau, ui: { back: nguonSk.s.backStyle.value, ...(nguonSk.lv ? { lv: nguonSk.lv } : {}), ...(sw && Object.keys(sw).length ? { sw: { ...sw } } : {}) } } };
   v.ghi.nghe = henGuiSk;
   daGui = 0;
   // Quá lớn: ván này đi đường ảnh chụp (khai lại `vs` không `sk` để máy chủ đòi ảnh chụp như app cũ)

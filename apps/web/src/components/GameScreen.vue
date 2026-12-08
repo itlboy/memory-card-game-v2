@@ -165,11 +165,11 @@ const raised = (who: 'toast' | 'banner'): boolean => bothShown.value && newest.v
  */
 function goiCap(): object {
   const g = props.game;
-  return { k: 'cap', ...packView(publicView(g, Date.now(), () => true)), g: taoGuong(s, g, props.levelId) };
+  return { k: 'cap', ...packView(publicView(g, Date.now(), () => true)), g: { ...taoGuong(s, g, props.levelId), ...(props.seriesWins ? { sw: props.seriesWins } : {}) } };
 }
 /* XEM VÁN BẰNG SỰ KIỆN (04.12.2026): đưa kèm PHIÊN — máy chủ có kho thì người xem nhận seed + từng nước thay vì ảnh chụp;
    `goiCap` còn dùng khi máy chủ cũ / có người xem app cũ / kho hỏng. */
-onMounted(() => phatVan(goiCap, NHIP_BAN_MS, { s, lv: props.levelId }));
+onMounted(() => phatVan(goiCap, NHIP_BAN_MS, { s, lv: props.levelId, sw: () => props.seriesWins }));
 onUnmounted(() => phatVan(null));
 </script>
 

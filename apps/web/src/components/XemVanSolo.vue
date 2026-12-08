@@ -235,7 +235,7 @@ function moi(): void {
           </span>
         </template>
       </HudBar>
-      <PlayerStrip v-if="nguoiStrip" :players="nguoiStrip" :current-id="guong.cur" :turn-left="guong.turnLeft" :bonus-for="guong.bonusFor" />
+      <PlayerStrip v-if="nguoiStrip" :players="nguoiStrip" :series-wins="vanXem?.ui?.sw ?? guong.sw" :current-id="guong.cur" :turn-left="guong.turnLeft" :bonus-for="guong.bonusFor" />
     </template>
     <div v-else class="xv-dau">
       <button class="btn back thach" type="button" :aria-label="t('menu.quayLai')" @click="thoat"><ChevronLeft :size="22" /></button>
