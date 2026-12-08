@@ -335,6 +335,8 @@ const loat = computed(() => {
     };
   });
 });
+/** Tên người đã thoát phòng (chip "Đã rời" + dòng báo dưới bảng). */
+const tenDaRoi = computed(() => (loat.value ?? []).filter((r) => r.ra).map((r) => r.ten));
 /** Đang lật sang bảng chi tiết (điểm · cặp · chuỗi). Không nhớ: ván sau lại mở ở tỷ số. */
 const moChiTiet = ref(false);
 /** Mặt của một dòng trong bảng chi tiết — lấy từ cột tỷ số (đã có mặt từng thành viên đội). */
@@ -455,7 +457,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
               v-if="multiplayerOnline" class="cl-ic" :class="r.ra ? 'roi' : r.ok ? 'ok' : 'cho'" role="img"
               :aria-label="r.ra ? t('kq.tag.daRoi') : r.ok ? t('kq.tag.choiLai') : laCotToi(r) ? t('kq.tag.banChuaBam') : t('kq.tag.dangCho')"
               :title="r.ra ? t('kq.tag.daRoi') : r.ok ? t('kq.tag.choiLai') : laCotToi(r) ? t('kq.tag.banChuaBam') : t('kq.tag.dangCho')"
-            ><svg v-if="r.ok && !r.ra" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20 4v5h-5" /></svg><LogOut v-else-if="r.ra" :size="15" :stroke-width="2.6" /><span v-else class="cham" aria-hidden="true"><i /><i /><i /></span></span>
+            ><svg v-if="r.ok && !r.ra" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20 4v5h-5" /></svg><template v-else-if="r.ra"><LogOut :size="14" :stroke-width="2.6" aria-hidden="true" /><span class="roi-chu">{{ t('kq.tag.daRoi') }}</span></template><span v-else class="cham" aria-hidden="true"><i /><i /><i /></span></span>
           </div>
         </div>
 
@@ -627,7 +629,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
       </template>
       <template v-else>
       <!-- Hết người để chơi lại: nói thẳng (nút Chơi lại biến mất). Tiến độ chơi lại nay là HÀNG BIỂU TƯỢNG trong khung tỷ số. -->
-      <p v-if="multiplayerOnline && khongDu" class="cl-dai roi" role="status"><LogOut :size="16" :stroke-width="2.5" class="ic-n" aria-hidden="true" /> {{ t('kq.cl.khongDu') }}</p>
+      <p v-if="multiplayerOnline && (khongDu || tenDaRoi.length)" class="cl-dai roi" role="status"><LogOut :size="16" :stroke-width="2.5" class="ic-n" aria-hidden="true" /> {{ khongDu ? (tenDaRoi.length === 1 ? t('kq.doiThuRoi') : t('kq.cl.khongDu')) : t('bao.roiPhong', { ten: tenDaRoi.join(', ') }) }}</p>
 
       <div class="row">
         <button
@@ -757,7 +759,8 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
 .cham i:nth-child(3) { animation-delay: .3s; }
 @keyframes cham-nay { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-3px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cham i { animation: none; opacity: .8; } }
-.cl-ic.roi { background: #f1f3f8; border-color: #c3cadb; }
+.cl-ic.roi { width: auto; padding: 0 9px 0 7px; border-radius: 999px; display: inline-flex; gap: 4px; background: #f1f3f8; border-color: #c3cadb; color: #5b6583; }
+.roi-chu { font: 800 11.5px/1 var(--font-body); white-space: nowrap; }
 .cl-dai {
   margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 16px;
   background: var(--panel-soft); border: 2px solid var(--line);
@@ -869,7 +872,8 @@ h2 { margin: 0 0 4px; }
   gap: 4px; padding: 16px 8px 14px; border-radius: 18px;
 }
 .cot { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
-.cot.ra { opacity: .45; }
+/* Người đã thoát: KHÔNG làm mờ cột, giữ nguyên tỷ số (chủ dự án 08.12.2026: "ko nên làm mờ hay cho tỷ số về 0, chỉ đơn giản báo
+   người đó đã thoát và ko thể chơi lại được") — chip dưới cột ghi chữ "Đã rời" + dòng báo phía dưới. */
 /* Hàng mặt CAO CỐ ĐỊNH (19.11.2026, chủ dự án gửi ảnh 4 người "giao diện bị vỡ"): mặt SVG (báo đen,
    rồng vàng) cao hơn emoji vài px → cả cột đó tụt xuống, số và biểu tượng chơi lại lệch hàng. */
 .xep { display: flex; justify-content: center; align-items: center; height: calc(var(--mat) * 1.2); overflow: visible; }

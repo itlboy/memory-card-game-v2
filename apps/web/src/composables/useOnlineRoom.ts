@@ -1874,10 +1874,13 @@ export function useOnlineRoom() {
   function layLoatTuServer(r: RoomInfo | null | undefined): void {
     if (!r || typeof r.soVan !== 'number') return;
     loatTuServer = true;
+    // Cùng loạt (số ván không lùi): người đã THOÁT không còn trong `r.players` → giữ số ván thắng cũ của họ, không để bảng kết quả
+    // tụt về 0 (chủ dự án 08.12.2026). Loạt mới (số ván lùi về) thì bỏ hết số cũ.
+    const cungLoat = r.soVan > 0 && r.soVan >= soVanLoat.value;
     soVanLoat.value = r.soVan;
     // Khoá theo TÊN như cũ (chip, bảng kết quả, ảnh chia sẻ đều tra theo tên)
     // + khoá TÊN ĐỘI khi có đội ghép (01.12.2026: tra "Kiên & Máy" hụt → đội thắng cuộn "-1 → 0") — engine `thangLoatTheoTen`
-    seriesWins.value = thangLoatTheoTen(r.players);
+    seriesWins.value = { ...(cungLoat ? seriesWins.value : {}), ...thangLoatTheoTen(r.players) };
   }
   /** Ai vừa hồi mạng (Sinh tồn). */
   const lifeGain = ref<{ name: string; key: number } | null>(null);

@@ -56,7 +56,7 @@ const matDiTruoc = computed(() => {
 /** Còn đủ người để chơi lại không. Trước đây đối phương thoát rồi mà nút "chơi
  *  lại" vẫn bấm được — bấm xong ngồi chờ một người đã đi hẳn. */
 const enoughToRematch = computed(() =>
-  (o.view.value?.players ?? []).filter((p) => p.connected && !p.forfeited).length >= 2);
+  (o.view.value?.players ?? []).filter((p) => p.connected && !p.forfeited && rematchState.value[p.id] !== 'out').length >= 2);
 
 /**
  * Trạng thái chơi lại của từng người, tra theo ID — nguồn sự thật là
@@ -435,9 +435,12 @@ watch(() => o.view.value?.summary, (s) => {
 });
 
 /** Ảnh Google theo id người chơi — nằm ở danh sách PHÒNG (view ván không mang ảnh). */
-const anhCua = (id: string): string | undefined => o.room.value?.players.find((p) => p.id === id)?.anh;
+/** Ảnh/màu của người ĐÃ THOÁT: họ rời `room.players` nhưng cột tỷ số vẫn còn (08.12.2026) — nhớ lại lần cuối thấy họ trong phòng. */
+const daThay = new Map<string, { anh?: string; mau?: string }>();
+watch(() => o.room.value?.players, (ds) => { for (const p of ds ?? []) daThay.set(p.id, { anh: p.anh, mau: p.mau }); }, { immediate: true });
+const anhCua = (id: string): string | undefined => o.room.value?.players.find((p) => p.id === id)?.anh ?? daThay.get(id)?.anh;
 /** Màu hồ sơ (25.11.2026) — như `anhCua`: nằm ở người trong PHÒNG, view ván không mang. */
-const mauCua = (id: string): string | undefined => o.room.value?.players.find((p) => p.id === id)?.mau;
+const mauCua = (id: string): string | undefined => o.room.value?.players.find((p) => p.id === id)?.mau ?? daThay.get(id)?.mau;
 /** Huy hiệu Premium của một người trong phòng (DauPremium.vue). */
 const hhCua = (id: string): string | undefined => o.room.value?.players.find((p) => p.id === id)?.hh;
 /** Mặt + tên một THÀNH VIÊN đội (mã người trong phòng) — bảng tỷ số đội xếp mặt từng người. */
