@@ -14,6 +14,12 @@ gốc trong code và mọi chỗ nhắc lại; đổi một thứ thì theo bả
 **Người/Claude mới vào làm: đọc mục "LÀM VIỆC NHANH" trong `CLAUDE.md` trước** —
 cách ra bản app, deploy khi có phiên khác làm chung thư mục, soi lỗi chỉ có trên iPhone.
 
+**Chơi ngay / cài app:**
+
+- 🌐 Website: https://flipmatch.cozypi.com
+- 🍎 App Store (iPhone, iPad, Mac): https://apps.apple.com/app/id6822105774
+- 🤖 Google Play (Android): https://play.google.com/store/apps/details?id=com.cozypi.flipmatch
+
 - Bản chính: https://flipmatch.cozypi.com (tên cũ https://thebai.hello314.com vẫn chạy) (server Node trên cụm k8s cá nhân
   `kien-server-main`, có MySQL + đăng nhập Google)
 - Bản dự phòng / chụp ảnh store: https://flipmatch-test.cozypi.com (Cloudflare Worker, chơi ẩn danh; tên cũ thebai2.hello314.com)
