@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40" viewBox="0 0 120 40">
-  <rect x="0.5" y="0.5" width="119" height="39" rx="6.5" fill="#000" stroke="#a6a6a6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="134" height="40" viewBox="0 0 134 40">
+  <rect x="0.5" y="0.5" width="133" height="39" rx="6.5" fill="#000" stroke="#a6a6a6"/>
   <g fill="none" stroke="#fff" stroke-width="1.6" transform="translate(9 8)">
     <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.2" ry="10"/><path d="M2 12h20M4 6.5h16M4 17.5h16"/>
   </g>
   <text x="40" y="16" fill="#fff" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="8">Chơi ngay trên</text>
-  <text x="39.5" y="31" fill="#fff" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15.5" font-weight="600">Trình duyệt</text>
+  <text x="39.5" y="31" fill="#fff" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600">Trình duyệt</text>
 </svg>
