@@ -66,7 +66,12 @@ export default defineConfig({
     ...(laNhung ? [htmlFacebook()] : []),
     VitePWA({
       disable: laNhung,
-      // 'prompt' (03.12.2026): SW mới CHỜ; lib/ota `kiemWeb` quyết định lúc thế chỗ (chỉ ở trang chủ) — autoUpdate tải lại giữa ván
+      // SW TỰ HUỶ (08.12.2026, chủ dự án: "vào chơi cứ phải đợi update… tự động tải resource mới như một trang web bình thường"):
+      // sw.js mới bỏ chờ, gỡ chính nó và tải lại các tab đang mở MỘT lần → máy đang giữ SW cũ (precache cả app, phục vụ bản cũ
+      // trước rồi mới hiện màn "Đang cập nhật") thành trang thường: index.html `no-cache`, /assets/* băm cache 1 năm (_headers).
+      // `workbox` bên dưới không còn dùng (giữ để dễ bật lại); manifest vẫn phát — "Thêm vào màn hình chính" vẫn được.
+      // App native KHÔNG đổi: cập nhật nóng qua lib/ota `kiemOta`. Bỏ SW = mất chơi offline trên web (chủ dự án chọn).
+      selfDestroying: true,
       registerType: 'prompt',
       includeAssets: ['data/themes.json'],
       manifest: {

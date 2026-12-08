@@ -39,6 +39,21 @@ Chốt bằng **`apps/web/test/hieu-nang-css.test.ts`** (CI chặn) — đọc c
   phải chờ `playing` (phòng chờ/đếm ngược nền vẫn động — đúng thiết kế); hiệu ứng kết ván bốc biến thể NGẪU NHIÊN → đo từng biến
   thể qua `xemThuFx` (trang Debug), mỗi cái hai lượt (lần đầu ≠ lần sau).
 
+## BẢN WEB KHÔNG CÒN SERVICE WORKER (08.12.2026, 1.12.14 — chủ dự án: "vào chơi cứ phải đợi update… tự động tải resource mới như một trang web bình thường", "lần đầu tự động tải resource mới thôi")
+
+**Mục dưới (03.12) nay chỉ còn là LỊCH SỬ cho web.** `vite.config` bật `selfDestroying`: `sw.js` mới bỏ chờ → gỡ chính nó →
+xoá kho cất → tải lại tab MỘT lần; `main.ts` không gọi `registerSW` / `kiemWeb` nữa, chỉ tự gỡ SW + xoá kho `workbox|precache|emoji`
+còn sót (lưới an toàn). Web giờ là trang thường: `index.html` `no-cache`, `/assets/*` băm cache 1 năm (`public/_headers`) → mở là
+bản mới, KHÔNG màn "Đang cập nhật", KHÔNG thưởng 1.000 xu cập nhật ở web, KHÔNG tự tải lại khi đang mở (lần mở sau mới có bản mới).
+Mất chơi offline trên web (chủ dự án chọn). **App native KHÔNG đổi** — vẫn `kiemOta` + phủ % như cũ.
+- **Đã thử đầu-cuối (Chrome hồ sơ bền, server tự viết đổi thư mục = phát hành):** máy giữ SW cũ mở lại sau khi phát hành bản tự
+  huỷ → 1,5 giây đầu vẫn bản CŨ (SW cũ đứng trước mọi yêu cầu — không tránh được) → ≤ 7,5 giây ra bản mới, 0 SW, 0 kho, thấy màn
+  cập nhật LẦN CUỐI; phát hành tiếp → mở ra bản mới ngay, không SW, không màn cập nhật.
+- `tools/giu-asset-cu.mjs` (giữ /assets bản trước để tab đang mở nạp mảnh động không trắng trang) nay đọc **`asset-ds.json`** (mỗi bản
+  tự ghi danh sách /assets của nó); chưa có thì đọc precache `sw.js` cũ (chỉ lần chuyển đầu).
+- Bật lại SW (nếu sau này cần offline): bỏ `selfDestroying`, khôi phục khối `registerSW` trong `main.ts` (git log 08.12.2026) — đọc
+  hết các bẫy ở mục dưới trước.
+
 ## CẬP NHẬT BẢN WEB NHƯ BẢN APP (03.12.2026, 1.11.89)
 
 Service worker `registerType: 'prompt'` (KHÔNG `autoUpdate`: nó chỉ hỏi bản mới khi tải lại trang, rồi TỰ tải lại ở bất kỳ màn nào

@@ -1,4 +1,3 @@
-import { registerSW } from 'virtual:pwa-register';
 import { createApp } from 'vue';
 import App from './App.vue';
 import { sfx } from './lib/audio';
@@ -73,14 +72,12 @@ for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
 // Bản Facebook: không service worker (khung của Meta, origin không phải của mình)
 // 03.12.2026: SW KHÔNG tự tải lại trang (vite.config `registerType: 'prompt'` + skipWaiting) — lib/ota `kiemWeb` canh trang chủ
 // rồi mới kéo SW mới về + phủ "Đang cập nhật" + tải lại, y như bản app.
-if (!laApp && !laNhung) {
-  registerSW({
-    immediate: true,
-    onNeedRefresh() { void import('./lib/ota').then((m) => m.swMoiCho()); },
-    onNeedReload() { void import('./lib/ota').then((m) => m.swThe()); },
-    onRegisteredSW(_url, reg) { void import('./lib/ota').then((m) => m.ganSwWeb({ reg })); }
-  });
-  void import('./lib/ota').then((m) => m.kiemWeb());
+// 08.12.2026 BỎ SW ở web (vite.config `selfDestroying`): mở trang là tải bản mới như trang thường, KHÔNG màn "Đang cập nhật",
+// KHÔNG tự tải lại khi đang mở (chủ dự án: "lần đầu tự động tải resource mới thôi"). Lưới an toàn: trang mới tự gỡ mọi SW còn
+// sót + xoá kho precache/emoji của SW cũ (sw.js tự huỷ chỉ gỡ đăng ký, không xoá kho). `registerSW` / `kiemWeb` không gọi nữa.
+if (!laApp && !laNhung && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.getRegistrations().then((ds) => Promise.all(ds.map((r) => r.unregister()))).catch(() => {});
+  if ('caches' in window) void caches.keys().then((ks) => Promise.all(ks.filter((k) => /workbox|precache|emoji/.test(k)).map((k) => caches.delete(k)))).catch(() => {});
 }
 
 // Mở sẵn cho console: `sfx.volume = 2.5` để thử âm lượng (giá trị được nhớ lại).
