@@ -9,15 +9,15 @@
 <table align="center">
   <tr>
     <td align="center" width="220">
-      <a href="https://flipmatch.cozypi.com"><img src="apps/web/public/icon-192.png" height="56" alt="Chơi trên web"></a><br>
-      <b>Web</b><br><a href="https://flipmatch.cozypi.com">flipmatch.cozypi.com</a>
+      <a href="https://flipmatch.cozypi.com"><img src="docs/huy-hieu/web.svg" height="50" alt="Chơi trên web"></a><br>
+      <a href="https://flipmatch.cozypi.com">flipmatch.cozypi.com</a>
     </td>
     <td align="center" width="220">
-      <a href="https://apps.apple.com/app/id6822105774"><img src="docs/huy-hieu/app-store.svg" height="56" alt="Tải trên App Store"></a><br>
+      <a href="https://apps.apple.com/app/id6822105774"><img src="docs/huy-hieu/app-store.svg" height="50" alt="Tải trên App Store"></a><br>
       <b>iPhone · iPad · Mac</b>
     </td>
     <td align="center" width="220">
-      <a href="https://play.google.com/store/apps/details?id=com.cozypi.flipmatch"><img src="docs/huy-hieu/google-play.png" height="83" alt="Tải trên Google Play"></a><br>
+      <a href="https://play.google.com/store/apps/details?id=com.cozypi.flipmatch"><img src="docs/huy-hieu/google-play.png" height="50" alt="Tải trên Google Play"></a><br>
       <b>Android</b>
     </td>
   </tr>
