@@ -23,6 +23,15 @@
   </tr>
 </table>
 
+<p align="center">
+  <img src="docs/anh-readme/dien-thoai-trang-chu.jpg" width="260" alt="Trang chủ trên điện thoại">
+  &nbsp;
+  <img src="docs/anh-readme/dien-thoai-van-choi.jpg" width="260" alt="Ván chơi trên điện thoại">
+</p>
+<p align="center">
+  <img src="docs/anh-readme/may-tinh-van-choi.jpg" width="800" alt="Ván chơi trên máy tính">
+</p>
+
 ---
 
 Game rèn luyện trí nhớ chạy trên trình duyệt và trong app iOS + Android (Capacitor).
