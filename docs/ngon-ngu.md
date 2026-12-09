@@ -75,7 +75,7 @@ Mỗi hệ gọi cùng một ngôn ngữ bằng mã khác nhau — sai mã là �
 Trung **phồn thể** được nhận ra từ thẻ máy `zh-Hant*`, `zh-TW`, `zh-HK`, `zh-MO` — xét
 TRƯỚC khi cắt thẻ về `zh` (ở `theoMay` của app và `trinhDuyet` của `site.js`).
 
-## Thêm một ngôn ngữ — đủ 14 chỗ
+## Thêm một ngôn ngữ — đủ 16 chỗ
 
 Làm theo thứ tự; mỗi bước có thứ canh nó.
 
@@ -92,9 +92,11 @@ Làm theo thứ tự; mỗi bước có thứ canh nó.
 | 9 | `apps/web/public/site/site.js` | `LANGS` (tên trong menu ngôn ngữ). | xem trang |
 | 10 | `docs/store-listing.md` | Mục `## <tên>` đủ trường như English, đúng giới hạn ký tự. | `python3 tools/dem-ky-tu-store.py` |
 | 11 | `tools/asc-store.mjs` + `tools/play-store.mjs` | Thêm vào `NGON_NGU` của từng công cụ (mã App Store / Play ở bảng trên). | chạy thử công cụ |
-| 12 | `apps/web/test/i18n-man-hinh.test.ts` | `DONG_NGUYEN[<mã>]` — chỉ những từ ngôn ngữ đó viết GIỐNG HỆT tiếng Anh (Premium, Neon…), khai từng từ. | chính test này |
+| 12 | `apps/web/test/i18n-man-hinh.test.ts` | `DONG_NGUYEN[<mã>]` — chỉ những từ ngôn ngữ đó viết GIỐNG HỆT tiếng Anh (Premium, Neon…), khai từng từ. Nhớ cả tên địa danh nền quốc gia (`pm.nen.qg-*`): nền chọn theo giờ/nơi máy, CI ra nền Mỹ còn máy ở VN ra nền VN — chạy thêm `TZ=America/Los_Angeles`. | chính test này |
 | 13 | `tools/do-ngon-ngu.mjs` | `LANGS` mặc định — rồi chạy `pnpm do:ngon-ngu` đo chữ tràn nút trên iPhone SE. | chính công cụ |
 | 14 | Con số "N ngôn ngữ" | Sửa mọi chỗ ghi số lượng: xem dòng "15 ngôn ngữ" trong [`ban-do.md`](ban-do.md). | — |
+| 15 | `apps/node-server/src/thongbao.ts` | 3 bảng chữ thông báo đẩy: `CHU` (phòng mới), `CHU_TD` (chờ đấu), `CHU_GV` (giờ vàng). Đổi file này là dựng lại ảnh server (online đứt vài giây). | `test/thong-bao.test.ts` |
+| 16 | `apps/web/test/i18n-ttn.test.ts` + `game.desc` | Số ngôn ngữ đếm cứng trong test; `site-i18n/<mã>.json` `game.title` ≤ 62, `game.desc` ≤ 160 ký tự. | chính test này, `test/seo.test.ts` |
 
 Rồi: chụp ảnh store cho ngôn ngữ mới (`node tools/chup-store.mjs <server> <thư mục> <mã>`,
 thêm `KHUNG=ipad`, `KHUNG=android`), và cập nhật `docs/i18n-style.md` nếu có thuật ngữ mới.
@@ -105,7 +107,7 @@ chỉ có hiệu lực từ bản app store kế tiếp. Không cần nâng `min
 
 ## Bớt một ngôn ngữ
 
-Làm ngược 14 bước. Đừng bỏ thư mục lproj/locale trước khi bản app mới lên store.
+Làm ngược 16 bước. Đừng bỏ thư mục lproj/locale trước khi bản app mới lên store.
 
 ## Đổi một chữ
 
