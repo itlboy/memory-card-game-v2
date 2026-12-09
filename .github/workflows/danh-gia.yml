@@ -1,0 +1,39 @@
+# GOM ĐÁNH GIÁ App Store + Google Play (chỉ đọc) — tools/danh-gia.mjs. Kết quả ở log + Summary.
+#
+#   gh workflow run danh-gia.yml --ref main                (6 tháng)
+#   gh workflow run danh-gia.yml --ref main -f so_thang=12
+#
+# Dùng chung secret ASC_* (mobile.yml) và PLAY_SERVICE_ACCOUNT_JSON (play-thongke.yml).
+name: Store reviews
+
+on:
+  workflow_dispatch:
+    inputs:
+      so_thang:
+        description: Số tháng gần nhất (Google Play)
+        default: '6'
+
+permissions:
+  contents: read
+
+jobs:
+  gom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Gom đánh giá
+        env:
+          KEY_B64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISS: ${{ secrets.ASC_ISSUER_ID }}
+          SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          SO_THANG: ${{ inputs.so_thang }}
+        run: |
+          echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/AuthKey_$KID.p8"
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          ASC_P8="$RUNNER_TEMP/AuthKey_$KID.p8" PLAY_SA="$RUNNER_TEMP/sa.json" node tools/danh-gia.mjs "$SO_THANG"
+          rm -f "$RUNNER_TEMP/AuthKey_$KID.p8" "$RUNNER_TEMP/sa.json"
