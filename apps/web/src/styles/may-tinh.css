@@ -165,9 +165,10 @@
   --mep-khung: 0px;
 }
 :root[data-may][data-may-gon] { --rail: 64px; --cot-phai: 64px; }
-/* BẢN CỔNG gọn (khung CrazyGames ~1000–1100): vẫn hiện sidebar phải bản HẸP 180px — chỗ trống bên phải còn ~220px (chủ dự án
-   04.12.2026: "nhiều khoảng trống thế"); --giua tự co theo (kv − 2·(180 + khe + 20) ≥ 480 ở 996px). */
-:root[data-may][data-may-gon][data-cong] { --cot-phai: 180px; }
+/* BẢN CỔNG gọn (khung CrazyGames ~1000–1100): vẫn hiện sidebar phải bản HẸP (210px) — chỗ trống bên phải còn ~220px (chủ dự án
+   04.12.2026: "nhiều khoảng trống thế"); --giua tự co theo (kv − 2·(210 + khe + 20) ≥ 480 ở 996px). 09.12.2026: 180 → 210 (chủ dự án:
+   "bảng xếp hạng bề ngang ngắn quá, tên toàn bị mất") — 210 là trần để cột giữa vẫn ≥ 480 ở 996px. */
+:root[data-may][data-may-gon][data-cong] { --cot-phai: 210px; }
 :root[data-may] .thanh-trai { inset-inline-start: calc(var(--x0) - var(--khe) - var(--rail)); }
 :root[data-may] .topbar { padding-inline: calc(var(--x0) - var(--khe) - var(--rail)) calc(var(--x0) - var(--khe) - var(--cot-phai)); }
 /* Cửa sổ hẹp: KHÔNG có sidebar phải → cụm viên xu/danh hiệu/hồ sơ sát mép phải khung; theo công thức trên nó lấn vào cột giữa và
