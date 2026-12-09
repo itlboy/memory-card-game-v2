@@ -19,6 +19,12 @@ describe('chặn tên bậy (28.11.2026)', () => {
       '김민준', '이서연', '박지훈', 'สมชาย', 'มาลี', 'Şükrü', 'Ayşe', 'Gökhan', 'Pıçak', 'José', 'Müller', 'François', 'Giuseppe', 'Budi Santoso', 'Siti', 'Hugo', 'Huy', 'Quốc Huy', 'Sophia', 'Amina', 'Fukuda', 'Ishita', 'Nazir', 'Vergara', 'Porras', 'Scott', 'Pietro'])
       expect(laTenXau(t), t).toBe(false);
   });
+  it('cụm chửi hai chữ tiếng Việt (09.12.2026: "mẹ mày" lọt lên bảng xếp hạng)', () => {
+    for (const t of ['mẹ mày', 'Mẹ Mày', 'me may', 'me.may', 'MẸ MÀY 123', 'bố mày đây', 'đồ chó', 'Đồ   chó', 'con chó', 'chó chết', 'mả mẹ', 'mẹ kiếp', 'do cho'])
+      expect(laTenXau(t), t).toBe(true);
+    for (const t of ['Mẹ', 'Mày', 'Mê Mây', 'Mẹ Hiền', 'Bố Già', 'Cha Ơi', 'Chó Con', 'Mẹ yêu', 'Má Hai', 'Mây', 'Chó Mực', 'Tổ ấm'])
+      expect(laTenXau(t), t).toBe(false);
+  });
   it('tenAnToan che tên bậy bằng ***, giữ nguyên tên sạch', () => {
     expect(tenAnToan('dcm')).toBe(TEN_CHE);
     expect(tenAnToan('Hoàng Long')).toBe('Hoàng Long');

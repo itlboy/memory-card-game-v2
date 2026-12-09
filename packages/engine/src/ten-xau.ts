@@ -57,6 +57,13 @@ const TU_RIENG_VN = new Set(['lon', 'cac', 'buoi', 'dit', 'deo']);
 /** Từ tiếng Việt CÓ DẤU bậy — so đúng dấu: "cặc", "buồi", "lồn" mới bậy. */
 const VN_BAY = new Set(['cặc', 'lồn', 'buồi', 'địt', 'đéo', 'đĩ', 'đụ', 'đm', 'đmm', 'đcm', 'đkm']);
 /**
+ * CỤM CHỬI hai chữ tiếng Việt (09.12.2026, chủ dự án thấy "mẹ mày" trên bảng xếp hạng): từng chữ đều sạch ("mẹ", "mày", "chó")
+ * nên phải xét theo CỤM liền nhau. Có dấu → so đúng dấu; viết không dấu → so dạng không dấu (chỉ khi cả tên không dấu, để
+ * "Mê Mây" không bị chặn oan).
+ */
+const CUM_VN = ['mẹ mày', 'má mày', 'bố mày', 'cha mày', 'mả mẹ', 'mả cha', 'tổ cha', 'đồ chó', 'con chó', 'chó chết', 'chó đẻ', 'con đĩ', 'đĩ mẹ', 'mẹ kiếp'];
+const CUM_KHONG_DAU = ['me may', 'bo may', 'cha may', 'ma me', 'ma cha', 'do cho', 'cho chet', 'cho de', 'me kiep'];
+/**
  * Chữ KHÔNG phải Latin — dò thẳng trên tên gốc (thường hoá, NFKC, bỏ khoảng trắng): Nga (Cyrillic), Trung (giản + phồn),
  * Nhật (hiragana / katakana / kanji), Hàn, Thái. Bước chuẩn hoá Latin bỏ hết chữ này nên phải có danh sách riêng.
  */
@@ -102,6 +109,13 @@ export function laTenXau(ten: string): boolean {
     const a = chuanHoaTen(w).replace(/[^a-z]/g, '');
     if (TU_RIENG.has(a) || TU_RIENG.has(gop(a))) return true;
     if (!coDau(w) && TU_RIENG_VN.has(a)) return true;
+  }
+  // Cụm hai chữ ("mẹ mày", "me.may", "Đồ   chó")
+  const cum = ` ${thuong.normalize('NFC').split(/[^\p{L}\p{N}]+/u).filter(Boolean).join(' ')} `;
+  if (CUM_VN.some((x) => cum.includes(` ${x} `))) return true;
+  if (!coDau(thuong)) {
+    const cumKD = ` ${c.split(/[^a-z]+/).filter(Boolean).join(' ')} `;
+    if (CUM_KHONG_DAU.some((x) => cumKD.includes(` ${x} `))) return true;
   }
   // Cả tên viết rời từng chữ cái ("đ.m", "x x x", "s u k a")
   if (TU_RIENG.has(lien) || TU_RIENG.has(lienGop)) return true;
