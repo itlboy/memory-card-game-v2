@@ -260,6 +260,9 @@
 @media (max-height: 712px) { :root[data-may] .panel.pm { zoom: .84; } :root[data-may] .panel.pm .pm-anh { zoom: .7; } }
 @media (max-height: 645px) { :root[data-may] .panel.pm { zoom: .82; } :root[data-may] .panel.pm .pm-anh { zoom: .72; } }
 @media (max-height: 600px) { :root[data-may] .panel.pm { zoom: .74; } :root[data-may] .panel.pm .pm-anh { zoom: .6; } }
+/* Bản cổng: vỏ đã thu cả game ~0,7 cho vừa khung CrazyGames → thu thêm .82 là chữ bảng Premium còn ~6,6px (09.12.2026). Giữ cỡ chữ
+   thật, bảng tự cuộn (max-height 100%); chỉ ảnh đầu bảng vẫn thu. */
+:root[data-may][data-cong] .panel.pm { zoom: 1; }
 /*
  * BẢN CỔNG (CrazyGames…, 04.12.2026 — soát nộp lại; lần đầu bị từ chối vì chữ ~8px): khung cổng thu game còn ~80–91%, nên nhãn
  * phụ viết 9–11,5px chỉ còn 8–10px. Nâng lên 13px (12px với nhãn trong viên nhỏ) CHỈ trong bản cổng — web/app không đổi.

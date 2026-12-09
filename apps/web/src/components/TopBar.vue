@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { laCong } from '@/lib/nen-fb';
 import { vChamNgoai } from '@/lib/cham-ngoai';
 import { hoSo, tenToi } from '@/lib/ho-so';
 import { daMuaPremium, hienPremium, huyHieu, huyHieuDangDeo, moiNangCap } from '@/lib/premium';
@@ -616,7 +617,8 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
             </button>
           </div>
           <!-- ĐÁNH GIÁ LẬT THẺ (29.11.2026, mockup duyệt): mở thẳng trang viết đánh giá trên store; bản web → trang tải app -->
-          <a class="item thach nut-bl nut-dg" role="menuitem" :href="LINK_DANH_GIA" target="_blank" rel="noopener" @click="moChucNang('danh_gia_nut', { nen: nenApp }); doSauKhiBamDanhGia('menu'); dong()">
+          <!-- Bản cổng game: KHÔNG — link dẫn sang trang tải app/store, CrazyGames cấm quảng bá chéo (09.12.2026) -->
+          <a v-if="!laCong" class="item thach nut-bl nut-dg" role="menuitem" :href="LINK_DANH_GIA" target="_blank" rel="noopener" @click="moChucNang('danh_gia_nut', { nen: nenApp }); doSauKhiBamDanhGia('menu'); dong()">
             <Star :size="20" aria-hidden="true" class="sao-dg" /><span>{{ t('tb.danhGia') }}</span>
           </a>
           <!-- BÁO LỖI / GÓP Ý (28.11.2026, mockup duyệt): hàng riêng dưới "Luật chơi | Cập nhật" — không nút thường trực trên màn chơi -->
