@@ -7,6 +7,11 @@
  *
  * Thiếu biến của bên nào thì bỏ qua bên đó. CI: .github/workflows/danh-gia.yml.
  *
+ * Báo Discord: DA_THAY=<file json> giữ mã bài đã thấy + số lượt chấm lần trước (CI cất
+ * bằng actions/cache). Có DISCORD_WEBHOOK_URL thì gửi tin khi có bài/lượt chấm MỚI, tag
+ * DISCORD_USER_ID. File DA_THAY chưa có (lần đầu) = chỉ ghi nhớ, không báo — trừ
+ * GUI_LUON=1 (chạy tay để thử) thì gửi bản tóm tắt dù không có gì mới.
+ *
  * Nguồn và bẫy:
  * - Apple: API customerReviews CHỈ trả bài CÓ CHỮ; lượt chấm sao không lời không có ở
  *   đâu trong API → đếm qua iTunes lookup công khai, từng nước một (không có tổng toàn cầu).
@@ -17,7 +22,7 @@
  * - Quyền service account trên Play Console: "Xem thông tin ứng dụng và tải báo cáo hàng loạt"
  *   (bucket) + "Trả lời bài đánh giá" (reviews.list). Thiếu cái nào thì in nhắc, không chết.
  */
-import { readFileSync, appendFileSync } from 'node:fs';
+import { readFileSync, appendFileSync, writeFileSync, existsSync } from 'node:fs';
 import { basename } from 'node:path';
 import { createPrivateKey, createSign, sign } from 'node:crypto';
 
@@ -33,6 +38,10 @@ const in_ = (s = '') => { console.log(s); md.push(s); };
 const sao = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
 const gon = (s, n = 400) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const ngay = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '?');
+/** Mọi bài gom được: { id, dong } — dùng để so với lần trước. */
+const tatCa = [];
+const soLieu = { cham: 0, diemPlay: null };
+const bai_ = (id, dong) => { tatCa.push({ id, dong }); in_(dong); };
 
 /* ───────────── Apple ───────────── */
 async function apple() {
@@ -46,6 +55,7 @@ async function apple() {
   }));
   chams.sort((a, b) => b.n - a.n);
   const tong = chams.reduce((s, x) => s + x.n, 0);
+  soLieu.cham = tong;
   in_(`Lượt chấm sao (${NUOC.length} nước đã soát): **${tong}**${chams.length ? ' — ' + chams.map((x) => `${x.c.toUpperCase()} ${x.n} (TB ${x.tb.toFixed(1)})`).join(', ') : ''}`);
 
   const { ASC_P8: p8, ASC_ISS: iss } = process.env;
@@ -75,7 +85,7 @@ async function apple() {
   for (const b of bai) {
     const a = b.attributes;
     const daTra = b.relationships?.response?.data ? ' · đã trả lời' : '';
-    in_(`- ${sao(a.rating)} ${ngay(a.createdDate)} ${a.territory} — **${gon(a.title, 120)}** — ${gon(a.body)} _(${gon(a.reviewerNickname, 40)}${daTra})_`);
+    bai_(`ios:${b.id}`, `- 🍎 ${sao(a.rating)} ${ngay(a.createdDate)} ${a.territory} — **${gon(a.title, 120)}** — ${gon(a.body)} _(${gon(a.reviewerNickname, 40)}${daTra})_`);
   }
 }
 
@@ -136,13 +146,15 @@ async function google() {
         if (hang.length) diem = hang.at(-1);
       }
     }
+    soLieu.diemPlay = diem ? Number(diem['Total Average Rating']) : null;
     in_(`Điểm trung bình cộng dồn: **${diem ? `${Number(diem['Total Average Rating']).toFixed(2)} (tới ${diem.Date})` : 'chưa có'}**`);
     in_(`Bài đánh giá ${SO_THANG} tháng qua (báo cáo hàng loạt, trễ ~1 ngày): **${baiBucket.size}**`);
     const ds = [...baiBucket.values()].sort((a, b) => Number(b['Review Submit Millis Since Epoch']) - Number(a['Review Submit Millis Since Epoch']));
     for (const h of ds) {
       const chu = [h['Review Title'], h['Review Text']].filter(Boolean).join(' — ');
       const daTra = h['Developer Reply Text'] ? ' · đã trả lời' : '';
-      in_(`- ${sao(Number(h['Star Rating']) || 0)} ${ngay(Number(h['Review Submit Millis Since Epoch']))} ${h['Reviewer Language'] || ''} v${h['App Version Name'] || '?'} — ${gon(chu) || '_(chỉ chấm sao)_'} _(${h.Device || '?'}${daTra})_`);
+      const ma = h['Review Link']?.match(/reviewId=([^&]+)/)?.[1] ?? h['Review Submit Millis Since Epoch'];
+      bai_(`play:${ma}`, `- 🤖 ${sao(Number(h['Star Rating']) || 0)} ${ngay(Number(h['Review Submit Millis Since Epoch']))} ${h['Reviewer Language'] || ''} v${h['App Version Name'] || '?'} — ${gon(chu) || '_(chỉ chấm sao)_'} _(${h.Device || '?'}${daTra})_`);
     }
   } catch (e) {
     if (!e.quyen) throw e;
@@ -159,7 +171,7 @@ async function google() {
   for (const x of moi) {
     const u = x.comments?.find((c) => c.userComment)?.userComment ?? {};
     const daTra = x.comments?.some((c) => c.developerComment) ? ' · đã trả lời' : '';
-    in_(`- ${sao(u.starRating ?? 0)} ${ngay(Number(u.lastModified?.seconds ?? 0) * 1000)} ${u.reviewerLanguage ?? ''} v${u.appVersionName ?? '?'} — ${gon(u.text) || '_(chỉ chấm sao)_'} _(${gon(x.authorName, 40) || 'ẩn danh'}${daTra})_`);
+    bai_(`play:${x.reviewId}`, `- 🤖 ${sao(u.starRating ?? 0)} ${ngay(Number(u.lastModified?.seconds ?? 0) * 1000)} ${u.reviewerLanguage ?? ''} v${u.appVersionName ?? '?'} — ${gon(u.text) || '_(chỉ chấm sao)_'} _(${gon(x.authorName, 40) || 'ẩn danh'}${daTra})_`);
   }
 }
 
@@ -169,3 +181,30 @@ for (const [ten, f] of [['App Store', apple], ['Google Play', google]]) {
   in_();
 }
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md.join('\n') + '\n');
+
+/* ───────────── So với lần trước → Discord ───────────── */
+const { DA_THAY, DISCORD_WEBHOOK_URL: hook, DISCORD_USER_ID: uid, GUI_LUON } = process.env;
+if (DA_THAY && !process.exitCode) {
+  const cu = existsSync(DA_THAY) ? JSON.parse(readFileSync(DA_THAY, 'utf8')) : null;
+  const daThay = new Set(cu?.ids ?? []);
+  const moi = cu ? tatCa.filter((x) => !daThay.has(x.id)) : [];
+  const themCham = cu ? soLieu.cham - (cu.cham ?? 0) : 0;
+  // Gộp, không thay: bài cũ rơi khỏi cửa sổ N tháng vẫn còn trong danh sách đã thấy.
+  writeFileSync(DA_THAY, JSON.stringify({ ids: [...new Set([...daThay, ...tatCa.map((x) => x.id)])], cham: Math.max(soLieu.cham, cu?.cham ?? 0) }));
+  console.log(cu ? `So với lần trước: ${moi.length} bài mới, lượt chấm App Store ${themCham >= 0 ? '+' : ''}${themCham}` : 'Lần đầu: chỉ ghi nhớ, không báo.');
+  const coMoi = moi.length > 0 || themCham > 0;
+  if (hook && (coMoi || GUI_LUON === '1')) {
+    const dau = coMoi ? `${uid ? `<@${uid}> ` : ''}**Lật Thẻ có đánh giá mới**` : '**Lật Thẻ — đánh giá (chạy thử, không có gì mới)**';
+    const dong = [dau];
+    if (themCham > 0) dong.push(`App Store: +${themCham} lượt chấm sao (tổng ${soLieu.cham})`);
+    for (const x of (coMoi ? moi : tatCa).slice(0, 10)) dong.push(x.dong.replace(/\*\*/g, '').replace(/_\(/g, '(').replace(/\)_/g, ')'));
+    if ((coMoi ? moi : tatCa).length > 10) dong.push(`… và ${(coMoi ? moi : tatCa).length - 10} bài nữa`);
+    dong.push(`Điểm Play: ${soLieu.diemPlay?.toFixed(2) ?? 'chưa có'} · App Store: ${soLieu.cham} lượt chấm`);
+    let noiDung = dong.join('\n');
+    if (noiDung.length > 1900) noiDung = noiDung.slice(0, 1890) + '…';
+    const r = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: noiDung, allowed_mentions: { users: uid ? [uid] : [] } }) });
+    console.log(r.ok ? '✓ đã gửi Discord' : `✗ Discord ${r.status}`);
+    if (!r.ok) process.exitCode = 1;
+  }
+}

@@ -1,20 +1,37 @@
 # GOM ĐÁNH GIÁ App Store + Google Play (chỉ đọc) — tools/danh-gia.mjs. Kết quả ở log + Summary.
+# Tự chạy sáng thứ Hai (9h VN); có bài / lượt chấm MỚI thì báo Discord, tag chủ dự án.
 #
-#   gh workflow run danh-gia.yml --ref main                (6 tháng)
+#   gh workflow run danh-gia.yml --ref main                        (6 tháng)
 #   gh workflow run danh-gia.yml --ref main -f so_thang=12
+#   gh workflow run danh-gia.yml --ref main -f gui_luon=true       (thử Discord dù không có gì mới)
 #
-# Dùng chung secret ASC_* (mobile.yml) và PLAY_SERVICE_ACCOUNT_JSON (play-thongke.yml).
+# Secret: ASC_* (mobile.yml), PLAY_SERVICE_ACCOUNT_JSON (play-thongke.yml), DISCORD_WEBHOOK_URL;
+# biến DISCORD_USER_ID. Nạp lại từ my-secrets (provider discord) nếu đổi webhook.
+#
+# Trí nhớ "đã thấy" là artifact `da-thay` của lượt chạy thành công gần nhất (giữ 90 ngày).
+# KHÔNG dùng actions/cache: cache không ai đụng 7 ngày là bị xoá — đúng bằng nhịp tuần,
+# mất trí nhớ thì lượt sau coi như lần đầu (chỉ ghi nhớ, không báo) → lọt bài.
 name: Store reviews
 
 on:
+  schedule:
+    - cron: '0 2 * * 1'
   workflow_dispatch:
     inputs:
       so_thang:
         description: Số tháng gần nhất (Google Play)
         default: '6'
+      gui_luon:
+        description: Gửi Discord dù không có gì mới (thử)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read
+
+concurrency:
+  group: danh-gia
 
 jobs:
   gom:
@@ -25,15 +42,32 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+      - name: Lấy trí nhớ lần trước
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/nho"
+          id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow danh-gia.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          if [ -n "$id" ]; then gh run download "$id" -R "$GITHUB_REPOSITORY" -n da-thay -D "$RUNNER_TEMP/nho" || echo "Lượt $id không có trí nhớ"; fi
+          ls -la "$RUNNER_TEMP/nho"
       - name: Gom đánh giá
         env:
           KEY_B64: ${{ secrets.ASC_KEY_P8_BASE64 }}
           KID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISS: ${{ secrets.ASC_ISSUER_ID }}
           SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          SO_THANG: ${{ inputs.so_thang }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_USER_ID: ${{ vars.DISCORD_USER_ID }}
+          SO_THANG: ${{ inputs.so_thang || '6' }}
+          GUI_LUON: ${{ inputs.gui_luon && '1' || '' }}
         run: |
           echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/AuthKey_$KID.p8"
           printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
-          ASC_P8="$RUNNER_TEMP/AuthKey_$KID.p8" PLAY_SA="$RUNNER_TEMP/sa.json" node tools/danh-gia.mjs "$SO_THANG"
-          rm -f "$RUNNER_TEMP/AuthKey_$KID.p8" "$RUNNER_TEMP/sa.json"
+          trap 'rm -f "$RUNNER_TEMP/AuthKey_$KID.p8" "$RUNNER_TEMP/sa.json"' EXIT
+          ASC_P8="$RUNNER_TEMP/AuthKey_$KID.p8" PLAY_SA="$RUNNER_TEMP/sa.json" DA_THAY="$RUNNER_TEMP/nho/da-thay.json" \
+            node tools/danh-gia.mjs "$SO_THANG"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: da-thay
+          path: ${{ runner.temp }}/nho/da-thay.json
+          retention-days: 90
