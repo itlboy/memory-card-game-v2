@@ -218,13 +218,13 @@ const DONG_NGUYEN: Partial<Record<NgonNgu, readonly string[]>> = {
   he: ['Premium'],   // tên gói giữ chữ Latin trong bản RTL
   // 09.12.2026: 17 ngôn ngữ mới — từ mượn/tên riêng người dịch giữ chủ ý (Filipino viết kiểu Taglish như app ở Philippines)
   ca: ['Premium', 'Auto', 'Off', 'Bot', 'Animals', 'Normal', 'pts', 'Bronze', 'Secret'],
-  da: ['Premium', '1 online', 'Auto', 'Bot', 'Normal', 'Start', 'Boss', 'Bronze', 'Score', 'Pause'],
-  nb: ['Premium', '1 online', 'Auto', 'Bot', 'Start', 'Pause'],
+  da: ['Premium', '1 online', 'Auto', 'Bot', 'Normal', 'Start', 'Boss', 'Bronze', 'Score', 'Pause', 'USA · Golden Gate Bridge', 'Mexico · Guanajuato'],
+  nb: ['Premium', '1 online', 'Auto', 'Bot', 'Start', 'Pause', 'USA · Golden Gate Bridge', 'Mexico · Guanajuato', 'India · Hawa Mahal'],
   fi: ['Premium', 'Auto'],
-  sk: ['Premium', '1 online', 'Auto', 'Bot', 'Boss'],
+  sk: ['Premium', '1 online', 'Auto', 'Bot', 'Boss', 'India · Hawa Mahal'],
   sl: ['Premium', 'Bot', 'Boss'],
   hr: ['Premium', 'Auto', 'Solo', 'Bot', 'Boss'],
-  fil: ['Vietnam · Ha Long Bay', 'Memory Score', 'Premium', 'Level 3', '1 online', 'Flip Match — Home', 'Settings', 'Auto', 'Background: Auto', 'Solo', 'Bot', 'Normal', 'Boss', 'pts', 'Combo Master', 'Survivor', 'Hell Mode', '10K Club', '100K Club', 'Online Ace', 'Online Legend', 'Best', 'Pause', 'Level 2'],
+  fil: ['Vietnam · Ha Long Bay', 'Memory Score', 'Premium', 'Level 3', '1 online', 'Flip Match — Home', 'Settings', 'Auto', 'Background: Auto', 'Solo', 'Bot', 'Normal', 'Boss', 'pts', 'Combo Master', 'Survivor', 'Hell Mode', '10K Club', '100K Club', 'Online Ace', 'Online Legend', 'Best', 'Pause', 'Level 2', 'USA · Golden Gate Bridge', 'Brazil · Sugarloaf Mountain', 'Türkiye · Cappadocia', 'China · Great Wall', 'Mexico · Guanajuato', 'Thailand · Floating Market', 'Germany · Neuschwanstein', 'Czechia · Charles Bridge', 'India · Hawa Mahal', 'Japan · Cherry blossom'],
   pa: ['Premium'],
   or: ['Premium'],
   ml: ['Premium']
