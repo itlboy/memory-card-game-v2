@@ -531,14 +531,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (coDong) css += `:root { --anh-xem-${id}: ${uri(svg(c.ve(c.ngay, false, false), c.ngay.day))}; }\n`;
     if (coDong) dongRa[id] = { ngay: c.dong(c.ngay, false).map((v) => vatTheoKho(v, K300)), dem: c.dong(c.dem, true).map((v) => vatTheoKho(v, K300)) };
     /* KHỔ NGANG cho máy tính (cảnh khai `ngang: true` + đánh dấu lớp): ảnh `--anh-canh-ngang` + vật động đã dời theo lớp.
-       Luật trong khung máy tính (`data-may`) THẮNG luật kéo-lên chung ở may-tinh.css nhờ lặp [data-canh] (độ đặc cao hơn). */
+       Luật trong khung máy tính (`data-may`) THẮNG luật kéo-lên chung ở may-tinh.css nhờ lặp [data-canh] (độ đặc cao hơn).
+       CANH GIỮA DỌC (`center center`, 09.12.2026 — chủ dự án: "cái cầu séc trên giao diện máy tính bị mất", MacBook 1512×780): neo
+       mép trên thì màn rộng hơn 1,6 phóng theo bề ngang, danh thắng (y≈300 của 70–670) tụt xuống ~50% chiều cao, nằm sau nút
+       Chiến dịch. Canh giữa: phần dư cắt đều trên/dưới → danh thắng ở ~36–41% mọi tỉ lệ. VatDong.vue dùng xMidYMid cho khớp. */
     if (c.ngang) {
       const kN = { W: W_NGANG };
       if (coDong) dongRa[id].ngang = { W: W_NGANG, ngay: c.dong(c.ngay, false).map((v) => vatTheoKho(v, kN)), dem: c.dong(c.dem, true).map((v) => vatTheoKho(v, kN)) };
       for (const dem of [false, true]) {
         const p = dem ? c.dem : c.ngay;
         const sel = `:root[data-skin='keo'][data-may]${dem ? "[data-theme='dark']" : ''}[data-canh='${id}'][data-canh]`;
-        css += `${sel} #app {\n  background: var(--thien-the), ${uri(svg(c.ve(p, dem, coDong, kN), p.day, kN))} center top / cover no-repeat, ${dem ? 'rgba(16, 24, 66, .3)' : 'rgba(255, 255, 255, .12)'};\n}\n`;
+        css += `${sel} #app {\n  background: var(--thien-the), ${uri(svg(c.ve(p, dem, coDong, kN), p.day, kN))} center center / cover no-repeat, ${dem ? 'rgba(16, 24, 66, .3)' : 'rgba(255, 255, 255, .12)'};\n}\n`;
       }
       css += `:root[data-skin='keo'][data-may][data-canh='${id}'][data-canh] .vat-dong { top: 0; height: 100%; }\n`;
     }

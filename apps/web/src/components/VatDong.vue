@@ -18,6 +18,7 @@ const dem = ref(false);
 const ngang = computed(() => (laMay.value ? VAT_DONG[canh.value]?.ngang ?? null : null));
 const ds = computed<Vat[]>(() => { const d = ngang.value ?? VAT_DONG[canh.value]; return d ? (dem.value ? d.dem : d.ngay) : []; });
 const viewBox = computed(() => `0 70 ${ngang.value?.W ?? 300} 600`);
+// Khổ ngang (máy tính): ảnh nền `center center / cover` (09.12.2026) → vật canh giữa dọc (xMidYMid) cho khớp; khổ dọc vẫn neo trên
 /** Mỗi vật một nhịp lệch ngẫu nhiên (đổi cảnh thì bốc lại) — vật không cùng lúc xuất hiện. */
 const pha = ref<number[]>([]);
 watch(ds, (d) => { pha.value = d.map(() => Math.random() * 10); }, { immediate: true });
@@ -63,7 +64,7 @@ watch(ds, () => requestAnimationFrame(() => { ve(); xet(); }), { flush: 'post' }
 </script>
 
 <template>
-  <svg v-if="ds.length" class="vat-dong" :viewBox="viewBox" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+  <svg v-if="ds.length" class="vat-dong" :viewBox="viewBox" :preserveAspectRatio="ngang ? 'xMidYMid slice' : 'xMidYMin slice'" aria-hidden="true">
     <!-- eslint-disable-next-line vue/no-v-html — SVG sinh từ tools/canh-quoc-gia.mjs, không có dữ liệu người dùng -->
     <g v-for="(v, i) in ds" :key="`${canh}-${dem}-${v.id}`" :ref="(el) => { if (el) nhom[i] = el as SVGGElement; }" v-html="v.svg" />
   </svg>
