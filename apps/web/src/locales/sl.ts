@@ -1487,7 +1487,7 @@ const sl: TuDien = {
   'ttn.vai.khoiDong': "Ogrevanje",
   'ttn.vai.gapLuat': "Spoznaj pravilo",
   'ttn.vai.thuTriNho': "Test spomina",
-  'ttn.vai.trum': "Boss",
+  'ttn.vai.trum': "Šef",
   'ttn.banTron': "navadna plošča",
   'ttn.homNay': "Danes: {ten}",
   'ttn.gt1': "Vrata 1, ogrevanje: navadna plošča",

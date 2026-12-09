@@ -14,9 +14,9 @@ const ph = (s: string): string => (s.match(/\{\w+\}/g) ?? []).sort().join(',');
 const khoa = Object.keys(vi).filter((k) => k.startsWith('ttn.'));
 
 describe('i18n Thử thách hôm nay', () => {
-  it('có đủ khoá ttn.* và đủ 26 ngôn ngữ khác', () => {
+  it('có đủ khoá ttn.* và đủ 43 ngôn ngữ khác', () => {
     expect(khoa.length).toBeGreaterThan(90);
-    expect(Object.keys(BO).length).toBe(28);
+    expect(Object.keys(BO).length).toBe(45);
   });
   for (const [duong, mod] of Object.entries(BO)) {
     const loc = duong.match(/([\w-]+)\.ts$/)![1]!;

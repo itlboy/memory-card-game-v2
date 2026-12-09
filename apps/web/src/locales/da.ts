@@ -1479,7 +1479,7 @@ const da: TuDien = {
   'ttn.vai.khoiDong': "Opvarmning",
   'ttn.vai.gapLuat': "Mød reglen",
   'ttn.vai.thuTriNho': "Hukommelsestest",
-  'ttn.vai.trum': "Boss",
+  'ttn.vai.trum': "Chef",
   'ttn.banTron': "almindeligt bræt",
   'ttn.homNay': "I dag: {ten}",
   'ttn.gt1': "Dør 1 opvarmning: almindeligt bræt",

@@ -1493,7 +1493,7 @@ const hr: TuDien = {
   'ttn.vai.khoiDong': "Zagrijavanje",
   'ttn.vai.gapLuat': "Upoznaj pravilo",
   'ttn.vai.thuTriNho': "Test pamćenja",
-  'ttn.vai.trum': "Boss",
+  'ttn.vai.trum': "Šef",
   'ttn.banTron': "obična ploča",
   'ttn.homNay': "Danas: {ten}",
   'ttn.gt1': "Zagrijavanje na vratima 1: obična ploča",

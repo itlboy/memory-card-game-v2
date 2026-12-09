@@ -104,7 +104,24 @@ export const CHU: Record<string, { tieuDe: string; than: string }> = {
   hi: { tieuDe: 'नया रूम खुला!', than: '{ten} खिलाड़ियों का इंतज़ार कर रहा है — अभी जुड़ें' },
   ms: { tieuDe: 'Bilik baharu dibuka!', than: '{ten} sedang menunggu pemain — sertai sekarang' },
   ar: { tieuDe: 'غرفة جديدة مفتوحة!', than: '{ten} ينتظر لاعبين — انضم الآن' },
-  he: { tieuDe: 'חדר חדש נפתח!', than: '{ten} מחכה לשחקנים — הצטרפו עכשיו' }
+  he: { tieuDe: 'חדר חדש נפתח!', than: '{ten} מחכה לשחקנים — הצטרפו עכשיו' },
+  ca: { tieuDe: "Nova sala oberta!", than: "{ten} espera jugadors — entra ara" },
+  da: { tieuDe: "Nyt rum åbent!", than: "{ten} venter på spillere — deltag nu" },
+  nb: { tieuDe: "Nytt rom åpent!", than: "{ten} venter på spillere — bli med nå" },
+  fi: { tieuDe: "Uusi huone auki!", than: "{ten} odottaa pelaajia — liity nyt" },
+  sk: { tieuDe: "Nová miestnosť je otvorená!", than: "{ten} čaká na hráčov — pridaj sa" },
+  sl: { tieuDe: "Nova soba je odprta!", than: "{ten} čaka na igralce — pridruži se" },
+  hr: { tieuDe: "Nova soba je otvorena!", than: "{ten} čeka igrače — pridruži se" },
+  fil: { tieuDe: "May bagong room!", than: "Naghihintay si {ten} ng mga kalaro — sumali na" },
+  mr: { tieuDe: "नवी रूम सुरू!", than: "{ten} खेळाडूंची वाट पाहत आहे — आता सामील व्हा" },
+  bn: { tieuDe: "নতুন রুম খুলেছে!", than: "{ten} খেলোয়াড়দের অপেক্ষায় — এখনই যোগ দিন" },
+  pa: { tieuDe: "ਨਵਾਂ ਰੂਮ ਖੁੱਲ੍ਹਿਆ!", than: "{ten} ਖਿਡਾਰੀਆਂ ਦੀ ਉਡੀਕ ਕਰ ਰਿਹਾ ਹੈ — ਹੁਣੇ ਜੁੜੋ" },
+  gu: { tieuDe: "નવો રૂમ ખુલ્યો!", than: "{ten} ખેલાડીઓની રાહ જુએ છે — હમણાં જોડાઓ" },
+  or: { tieuDe: "ନୂଆ ରୁମ୍ ଖୋଲିଲା!", than: "{ten} ଖେଳାଳିଙ୍କୁ ଅପେକ୍ଷା କରୁଛନ୍ତି — ଏବେ ଯୋଗ ଦିଅନ୍ତୁ" },
+  ta: { tieuDe: "புதிய அறை திறந்தது!", than: "{ten} வீரர்களுக்காகக் காத்திருக்கிறார் — இப்போதே சேருங்கள்" },
+  te: { tieuDe: "కొత్త రూమ్ తెరిచారు!", than: "{ten} ఆటగాళ్ల కోసం ఎదురుచూస్తున్నారు — ఇప్పుడే చేరండి" },
+  kn: { tieuDe: "ಹೊಸ ರೂಮ್ ತೆರೆದಿದೆ!", than: "{ten} ಆಟಗಾರರಿಗಾಗಿ ಕಾಯುತ್ತಿದ್ದಾರೆ — ಈಗಲೇ ಸೇರಿ" },
+  ml: { tieuDe: "പുതിയ റൂം തുറന്നു!", than: "{ten} കളിക്കാരെ കാത്തിരിക്കുന്നു — ഇപ്പോൾ ചേരൂ" }
 };
 
 export function chuThongBao(lang: string, ten: string): { tieuDe: string; than: string } {
@@ -160,7 +177,24 @@ export const CHU_TD: Record<string, { tieuDe: string; than: string }> = {
   hi: { tieuDe: '{ten} मैच का इंतज़ार कर रहा है', than: 'अभी खेलने के लिए टैप करें।' },
   ms: { tieuDe: '{ten} sedang menunggu perlawanan', than: 'Ketik untuk main sekarang.' },
   ar: { tieuDe: '{ten} ينتظر مباراة', than: 'اضغط للعب الآن.' },
-  he: { tieuDe: '{ten} מחכה למשחק', than: 'הקשה כדי לשחק עכשיו.' }
+  he: { tieuDe: '{ten} מחכה למשחק', than: 'הקשה כדי לשחק עכשיו.' },
+  ca: { tieuDe: "{ten} espera una partida", than: "Toca per jugar ara." },
+  da: { tieuDe: "{ten} venter på en kamp", than: "Tryk for at spille nu." },
+  nb: { tieuDe: "{ten} venter på en kamp", than: "Trykk for å spille nå." },
+  fi: { tieuDe: "{ten} odottaa peliä", than: "Napauta ja pelaa nyt." },
+  sk: { tieuDe: "{ten} čaká na zápas", than: "Ťukni a hraj hneď." },
+  sl: { tieuDe: "{ten} čaka na igro", than: "Tapni in igraj zdaj." },
+  hr: { tieuDe: "{ten} čeka partiju", than: "Dodirni i igraj odmah." },
+  fil: { tieuDe: "Naghihintay si {ten} ng laban", than: "I-tap para maglaro na." },
+  mr: { tieuDe: "{ten} सामन्याची वाट पाहत आहे", than: "आता खेळण्यासाठी टॅप करा." },
+  bn: { tieuDe: "{ten} ম্যাচের অপেক্ষায়", than: "এখনই খেলতে ট্যাপ করুন।" },
+  pa: { tieuDe: "{ten} ਮੈਚ ਦੀ ਉਡੀਕ ਕਰ ਰਿਹਾ ਹੈ", than: "ਹੁਣੇ ਖੇਡਣ ਲਈ ਟੈਪ ਕਰੋ।" },
+  gu: { tieuDe: "{ten} મેચની રાહ જુએ છે", than: "હમણાં રમવા ટેપ કરો." },
+  or: { tieuDe: "{ten} ମ୍ୟାଚ୍ ପାଇଁ ଅପେକ୍ଷା କରୁଛନ୍ତି", than: "ଏବେ ଖେଳିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ।" },
+  ta: { tieuDe: "{ten} ஆட்டத்துக்காகக் காத்திருக்கிறார்", than: "இப்போதே விளையாட தட்டுங்கள்." },
+  te: { tieuDe: "{ten} మ్యాచ్ కోసం ఎదురుచూస్తున్నారు", than: "ఇప్పుడే ఆడటానికి ట్యాప్ చేయండి." },
+  kn: { tieuDe: "{ten} ಪಂದ್ಯಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದ್ದಾರೆ", than: "ಈಗಲೇ ಆಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ." },
+  ml: { tieuDe: "{ten} മത്സരത്തിനായി കാത്തിരിക്കുന്നു", than: "ഇപ്പോൾ കളിക്കാൻ ടാപ്പ് ചെയ്യൂ." }
 };
 export function chuThiDau(lang: string, ten: string): { tieuDe: string; than: string } {
   const c = CHU_TD[lang] ?? CHU_TD.en!;
@@ -205,7 +239,24 @@ export const CHU_GV: Record<string, { tieuDe: string; than: string }> = {
   hi: { tieuDe: "गोल्डन आवर रात 8 बजे शुरू", than: "Flip Match खोलें — हर गेम में दोगुने सिक्के।" },
   ms: { tieuDe: "Waktu Emas bermula pukul 8 malam", than: "Buka Flip Match — setiap permainan dapat syiling berganda." },
   ar: { tieuDe: "الساعة الذهبية تبدأ في 8 مساءً", than: "افتح Flip Match — كل مباراة تمنحك ضعف العملات." },
-  he: { tieuDe: 'שעת הזהב מתחילה ב־20:00', than: 'פותחים את Flip Match — כל משחק שווה מטבעות כפולים.' }
+  he: { tieuDe: 'שעת הזהב מתחילה ב־20:00', than: 'פותחים את Flip Match — כל משחק שווה מטבעות כפולים.' },
+  ca: { tieuDe: "L'Hora Daurada comença a les 20:00", than: "Obre Flip Match — cada partida dona el doble de monedes." },
+  da: { tieuDe: "Gylden time starter kl. 20", than: "Åbn Flip Match — hvert spil giver dobbelt mønter." },
+  nb: { tieuDe: "Gylden time starter kl. 20", than: "Åpne Flip Match — hvert spill gir doble mynter." },
+  fi: { tieuDe: "Kultainen tunti alkaa klo 20", than: "Avaa Flip Match — jokaisesta pelistä tuplakolikot." },
+  sk: { tieuDe: "Zlatá hodinka začína o 20:00", than: "Otvor Flip Match — každá hra dáva dvojnásobok mincí." },
+  sl: { tieuDe: "Zlata ura se začne ob 20.00", than: "Odpri Flip Match — vsaka igra prinese dvojne kovance." },
+  hr: { tieuDe: "Zlatni sat počinje u 20 h", than: "Otvori Flip Match — svaka igra donosi duple novčiće." },
+  fil: { tieuDe: "Golden Hour simula 8 PM", than: "Buksan ang Flip Match — doble ang coins sa bawat laro." },
+  mr: { tieuDe: "सुवर्ण तास रात्री 8 वाजता", than: "Flip Match उघडा — प्रत्येक खेळात दुप्पट नाणी." },
+  bn: { tieuDe: "সোনালি ঘণ্টা শুরু রাত ৮টায়", than: "Flip Match খুলুন — প্রতি খেলায় দ্বিগুণ কয়েন।" },
+  pa: { tieuDe: "ਸੁਨਹਿਰੀ ਘੰਟਾ ਰਾਤ 8 ਵਜੇ", than: "Flip Match ਖੋਲ੍ਹੋ — ਹਰ ਖੇਡ ਵਿੱਚ ਦੁੱਗਣੇ ਸਿੱਕੇ।" },
+  gu: { tieuDe: "સોનેરી કલાક રાત્રે 8 વાગ્યે", than: "Flip Match ખોલો — દરેક રમતમાં બમણા સિક્કા." },
+  or: { tieuDe: "ସୁନେଲି ଘଣ୍ଟା ରାତି 8ଟାରେ", than: "Flip Match ଖୋଲନ୍ତୁ — ପ୍ରତି ଖେଳରେ ଦୁଇଗୁଣ ମୁଦ୍ରା।" },
+  ta: { tieuDe: "தங்க நேரம் இரவு 8 மணிக்கு", than: "Flip Match-ஐத் திறங்கள் — ஒவ்வொரு ஆட்டத்துக்கும் இரட்டை நாணயங்கள்." },
+  te: { tieuDe: "బంగారు గంట రాత్రి 8కి", than: "Flip Match తెరవండి — ప్రతి ఆటకు రెట్టింపు నాణేలు." },
+  kn: { tieuDe: "ಚಿನ್ನದ ಗಂಟೆ ರಾತ್ರಿ 8ಕ್ಕೆ", than: "Flip Match ತೆರೆಯಿರಿ — ಪ್ರತಿ ಆಟಕ್ಕೂ ಎರಡರಷ್ಟು ನಾಣ್ಯ." },
+  ml: { tieuDe: "സുവർണ്ണ മണിക്കൂർ രാത്രി 8ന്", than: "Flip Match തുറക്കൂ — ഓരോ കളിക്കും ഇരട്ടി നാണയം." }
 };
 export function chuGioVang(lang: string): { tieuDe: string; than: string } { return CHU_GV[lang] ?? CHU_GV.en!; }
 /** Ngày địa phương (số ngày kể từ epoch, theo giờ máy) + phút trong ngày. Thuần — có test. */

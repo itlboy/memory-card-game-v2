@@ -1478,7 +1478,7 @@ const sk: TuDien = {
   'ttn.vai.khoiDong': "Rozcvička",
   'ttn.vai.gapLuat': "Zoznám sa s pravidlom",
   'ttn.vai.thuTriNho': "Test pamäte",
-  'ttn.vai.trum': "Boss",
+  'ttn.vai.trum': "Šéf",
   'ttn.banTron': "bežná plocha",
   'ttn.homNay': "Dnes: {ten}",
   'ttn.gt1': "Dvere 1 rozcvička: bežná plocha",
