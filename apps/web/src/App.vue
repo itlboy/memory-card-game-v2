@@ -59,12 +59,14 @@ import { dangDebug } from './lib/debug';
 import { canh } from './lib/canh';
 const HoSoDialog = defineAsyncComponent(() => import('./components/HoSoDialog.vue'));
 import { laCong } from './lib/nen-fb';
+import { baoGameplay, cg, laCrazy, phongDuocMoi, taoPhongNgay } from './lib/crazy';
 import { baoNoi } from './lib/dai-bao';
 import DaiBao from './components/DaiBao.vue';
 const BaoLoiDialog = defineAsyncComponent(() => import('./components/BaoLoiDialog.vue'));
 import { ghiManGanNhat, type NoiBl } from './lib/bao-loi';
 import { ghiThuong, guiHoSo, tieuXu } from '@/lib/taikhoan';
 import { canMoChao, hoSo, mauTaiMay, tenToi } from '@/lib/ho-so';
+import { laTenTuSinh } from '@/lib/ten-goc';
 import { chiSoHomNay, ghiVanTriNho, hienTriNho } from './lib/tri-nho';
 const CaiAppDialog = defineAsyncComponent(() => import('./components/CaiAppDialog.vue'));
 import { hienCai, moCai } from './lib/cai-app';
@@ -213,7 +215,8 @@ function cycleSound(): void {
 }
 
 function applySound(): void {
-  sfx.enabled = soundLevel.value !== 'off';
+  // CrazyGames tắt tiếng (lib/crazy.ts) đè lên nút âm thanh trong game — yêu cầu Full Launch
+  sfx.enabled = soundLevel.value !== 'off' && !cg.muteAudio;
   if (soundLevel.value !== 'off') sfx.volume = SOUND_GAIN[soundLevel.value];
 }
 const mode = ref<Mode>(prefs.mode);
@@ -395,10 +398,46 @@ function diVaoPhongMoi(): void {
   onlineKey.value++;          // đang ở danh sách phòng: dựng lại màn online theo lối "được mời"
   screen.value = 'online';
 }
-watch([nhacBat, baiNhac, baiThat, soundLevel, trongVan, nhacNgauNhien], () => {
+/*
+ * CRAZYGAMES (lib/crazy.ts, 09.12.2026): bấm link mời của CrazyGames → vào đúng phòng (cùng lối "được mời" ở trên, đang dở
+ * ván thì hỏi bỏ ván). "Instant multiplayer" → mở game là vào thẳng một phòng mới (OnlineScreen `taoNgay`). gameplayStart/Stop
+ * theo `trongVan`. Tên tài khoản CrazyGames thay tên tự sinh (yêu cầu game nhiều người: hiện tên CrazyGames).
+ */
+const taoPhongKhiVao = ref(false);
+if (laCrazy) {
+  watch(phongDuocMoi, (ma) => {
+    if (!ma) return;
+    phongDuocMoi.value = null;
+    maMoiCho = ma;
+    if (screen.value === 'online' && joinCode.value === ma) return;   // đang ở đúng phòng đó rồi
+    if (screen.value === 'game' && session.game.value && !session.game.value.finished) { session.pause(); hoiBoVanMoi.value = true; return; }
+    if (manRieng()?.dangDo()) { manRieng()!.tamDung(); hoiBoVanMoi.value = true; return; }
+    diVaoPhongMoi();
+    moChucNang('cg_vao_phong');
+  });
+  watch(taoPhongNgay, (co) => {
+    if (!co) return;
+    taoPhongNgay.value = false;
+    if (screen.value !== 'menu') return;   // chỉ lúc vừa mở game (đang ở trang chủ)
+    taoPhongKhiVao.value = true;
+    joinCode.value = '';
+    onlineKey.value++;
+    screen.value = 'online';
+    moChucNang('cg_tao_phong_ngay');
+  });
+  watch(() => cg.ten, (ten) => {
+    if (!ten) return;
+    const ds = store.playerNames();
+    if ((ds[0] ?? '').trim() && !laTenTuSinh((ds[0] ?? '').trim())) return;   // người chơi đã tự gõ tên: giữ
+    store.savePlayerNames([ten, ...ds.slice(1)]);
+    tenToi.value = ten;
+  });
+}
+watch([nhacBat, baiNhac, baiThat, soundLevel, trongVan, nhacNgauNhien, () => cg.muteAudio], () => {
   store.savePrefs({ nhac: nhacBat.value, baiNhac: baiNhac.value, nhacNgauNhien: nhacNgauNhien.value });
   sfx.trongBat = nhacBat.value;   // nhạc trống Tìm Thẻ đi theo nút Nhạc (tắt âm thanh thì sfx tự câm)
-  if (!nhacBat.value || soundLevel.value === 'off') nhac.dung();
+  applySound();
+  if (!nhacBat.value || soundLevel.value === 'off' || cg.muteAudio) nhac.dung();
   else if (trongVan.value) nhac.nhoDanRoiTat();
   else nhac.chay('menu', baiThat.value);
 }, { immediate: true });
@@ -1195,6 +1234,8 @@ function doiCanhSauVan(tu: 'sau-van' | 'mo-app' | 'hien-lai' = 'sau-van'): void 
   moChucNang('hinh_nen', { canh: moi, tu });
 }
 watch(trongVan, (v) => { if (!v) { doiNgauNhienNeuDenGio(); doiCanhSauVan(); } });
+// CrazyGames: gameplayStart khi vào ván / Mưa Thẻ / Tìm Thẻ / ván online, gameplayStop khi ra (lib/crazy.ts)
+watch(trongVan, (v) => baoGameplay(v), { immediate: true });
 let henNgauNhien: ReturnType<typeof setInterval> | undefined;
 const khiHienLai = (): void => { if (!document.hidden) { doiNgauNhienNeuDenGio(); doiCanhSauVan('hien-lai'); } };
 /*
@@ -1893,7 +1934,8 @@ const hasNext = computed(() => {
       :key="onlineKey"
       ref="onlineRef"
       :join-code="joinCode"
-      @back="screen = 'menu'; joinCode = ''"
+      :tao-ngay="taoPhongKhiVao"
+      @back="screen = 'menu'; joinCode = ''; taoPhongKhiVao = false"
     />
 
     <MuaThe

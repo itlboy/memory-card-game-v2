@@ -83,8 +83,30 @@ nhúng: `base: './'`, tắt PWA/service worker, không gợi ý cài app, không
 - Không quảng bá chéo, KHÔNG link App Store/Play, không đăng nhập ngoài, không quảng cáo tự gắn, không nút toàn màn hình riêng.
 - Có tiếng Anh. Chơi được ở khung NGANG trên máy tính (dọc thì có nền hai bên): 821×462 → 1216×684, toàn màn tới 1920×1080;
   di động 800×450. Chạy tốt trên Chrome/Edge; Safari kém thì bị tắt ở Safari.
-- Basic Launch: không cần SDK, quảng cáo TẮT. Kết thúc khi đủ 7 ngày VÀ 500 lượt chơi (tối đa 21 ngày). Full Launch mới cần
+- Basic Launch: không cần SDK (nay đã gắn sẵn, xem mục SDK), quảng cáo TẮT. Kết thúc khi đủ 7 ngày VÀ 500 lượt chơi (tối đa 21 ngày). Full Launch mới cần
   SDK (gameplay start/stop, tắt tiếng, quảng cáo qua SDK) và mới chia doanh thu. Không đòi độc quyền.
+
+## CrazyGames SDK v3 (09.12.2026 — chủ dự án: "B làm cho tử tế", KHÔNG quảng cáo)
+
+SDK nằm ở TRANG VỎ (`tools/dong-goi-fb.mjs` `CAU_CRAZY`, chỉ khi `VITE_CONG=crazygames`), game nói chuyện qua `postMessage`
+(`apps/web/src/lib/crazy.ts` — giao thức ghi ở đầu file). Ngoài môi trường `crazygames`/`local` SDK tự tắt → nạp game như cũ.
+
+| Yêu cầu | Làm ở đâu |
+|---|---|
+| `loadingStart/Stop`, `gameplayStart/Stop` | vỏ gọi; game báo `gameplay` theo `trongVan` (App.vue) |
+| `muteAudio` đè nút âm thanh; `disableChat` | `cg.muteAudio` trong `applySound` + watch nhạc; `EmojiDock v-if="!cg.disableChat"` |
+| Lưu tiến độ (Data module) | vỏ gom mọi khoá `mm.*` → `sdk.data` khoá `lat-the` {luc, k} (sự kiện `storage`, chậm 3 s); mở game: bản SDK mới hơn `mm.cg.luc` thì chép về TRƯỚC khi nạp game (chờ init ≤ 2,5 s) |
+| Link mời / phòng | `inviteLink({room})` thay link web; `updateRoom({roomId, isJoinable: phòng chờ & còn chỗ, inviteParams:{room}})`, `leftRoom()` |
+| Vào từ lời mời | `getInviteParam('room')` lúc mở + `addJoinRoomListener` → App `phongDuocMoi` (cùng lối "được mời", dở ván thì hỏi bỏ) |
+| Instant multiplayer | `isInstantMultiplayer` → OnlineScreen `taoNgay`: tạo phòng ngay rồi chuyển RIÊNG TƯ |
+| Hiện tên CrazyGames | `user.getUser().username` thay tên tự sinh (giữ tên người chơi tự gõ) |
+| Sitelock | `_headers`: `/cong/crazygames/*` CSP `frame-ancestors 'self' https://crazygames.com *.crazygames.com capacitor://*.crazygames.com` |
+
+BẪY: `CrazyGames.SDK.game` là GETTER trả đối tượng mới mỗi lần — gắn hàm theo dõi lên nó không bắt được gì; muốn soát thì đọc
+log console của SDK (`environment: local` in "Requesting gameplay start (local)", "Update room…", "Left room…").
+Thử ở máy: build bản cổng trỏ server game ở máy (`VITE_SERVER_URL=http://localhost:18438`), phục vụ `dist-cong`, giả tin vỏ→game
+bằng `postMessage({cg:1, t:'trang-thai', instant:true | moi:'123456', ten:'…'})` — KHÔNG thử tạo phòng trên server thật
+(phòng công khai hiện cho người chơi thật). Quảng cáo: chưa gắn (chủ dự án chọn); Full Launch đòi thì hỏi lại.
 
 ## Thu nhỏ theo chiều cao khung (28.11.2026, chủ dự án chọn)
 

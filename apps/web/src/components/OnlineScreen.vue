@@ -59,6 +59,7 @@ import { TIM_THE_MO, TIM_THE_SO_THE, docChon, luuChon } from '@/lib/tim-the';
 import { useBaoPhong } from '@/composables/useBaoPhong';
 import { baoNoi, boBao } from '@/lib/dai-bao';
 import { NHAC_CACH_MS, TIM_THE_ONLINE_SO_THE } from '@mm/engine';
+import { baoPhong, cg, laCrazy, linkMoi } from '@/lib/crazy';
 import EmojiDock from './EmojiDock.vue';
 import EmojiBlast from './EmojiBlast.vue';
 import LoiNoi from './LoiNoi.vue';
@@ -76,7 +77,8 @@ import { loadThemes, type CardTheme } from '@/lib/themes';
 import { choiDuoc } from '@/lib/premium';
 import ThemePicker from './ThemePicker.vue';
 
-const props = defineProps<{ joinCode?: string }>();
+/** `taoNgay`: CrazyGames "Instant multiplayer" — vào màn này là tạo phòng mới luôn (lib/crazy.ts). */
+const props = defineProps<{ joinCode?: string; taoNgay?: boolean }>();
 const emit = defineEmits<{ back: [] }>();
 
 const o = useOnlineRoom();
@@ -192,8 +194,8 @@ function vaoPhongCongKhai(code: string): void {
 
 onMounted(() => {
   if (gioVang.value.dang) moChucNang('gio_vang_vao', {}, true);   // giờ vàng: vào sảnh trong 20:00–21:00 giờ máy
-  // Bấm "Thách" ở bảng xếp hạng: tạo phòng ngay (chưa có tên thì qua form tạo phòng, tạo xong vẫn mời)
-  if (thachCho.value && !invited.value) {
+  // Bấm "Thách" ở bảng xếp hạng / CrazyGames "Instant multiplayer": tạo phòng ngay (chưa có tên thì qua form tạo phòng, tạo xong vẫn mời)
+  if ((thachCho.value || props.taoNgay) && !invited.value) {
     if (name.value.trim()) create(); else entryStep.value = 'create';
     return;
   }
@@ -669,9 +671,36 @@ function roiNgay(): void {
 const dangXemVan = computed(() => !!xemVanSid.value);
 defineExpose({ requestHome: () => quit(), requestBack, isBusy, dangChoi, trongPhong, hoatDong, chiCoMay, roiNgay, dangXemVan });
 
+/*
+ * CRAZYGAMES (lib/crazy.ts): link mời lấy từ SDK theo mã phòng; báo trạng thái phòng (updateRoom: vào được khi còn ở phòng chờ và
+ * còn chỗ) / rời phòng (leftRoom) để CrazyGames hiện nút mời + cho bạn bè vào từ giao diện của họ.
+ */
+const linkCg = ref('');
+if (laCrazy) {
+  watch(() => o.room.value?.code ?? '', (ma) => {
+    linkCg.value = '';
+    if (ma) void linkMoi(ma).then((url) => { if ((o.room.value?.code ?? '') === ma) linkCg.value = url; });
+  }, { immediate: true });
+  watch(() => {
+    const r = o.room.value;
+    if (!r || o.spectator.value || (o.phase.value !== 'lobby' && o.phase.value !== 'playing' && o.phase.value !== 'ended')) return null;
+    return { ma: r.code, moDuoc: o.phase.value === 'lobby' && r.players.length < ROOM_LIMITS.maxPlayers };
+  }, (p) => baoPhong(p), { immediate: true, deep: true });
+  onUnmounted(() => baoPhong(null));
+  // Instant multiplayer: CrazyGames đòi người vào thẳng phải ở PHÒNG RIÊNG (mời bạn bằng link) — phòng vừa tạo chuyển riêng tư một lần
+  if (props.taoNgay) {
+    const dung = watch(() => (o.isHost.value ? o.room.value?.code : undefined), (ma) => {
+      if (!ma) return;
+      if (o.room.value?.congKhai) o.datCongKhai(false);
+      dung();
+    });
+  }
+}
+
 /** Link mời mang TÊN người mời + ngôn ngữ: Worker dựng thẻ chia sẻ riêng ("Kiên mời bạn đấu
  *  Lật Thẻ! · Phòng 482193") từ hai tham số này — apps/server/src/index.ts `theMoi`. */
 const inviteLink = computed(() => {
+  if (laCrazy) return linkCg.value;   // CrazyGames: link mời CỦA CRAZYGAMES (SDK inviteLink) — mở ra vào đúng phòng trên CrazyGames
   if (laCong) return '';   // cổng game: không đưa link về web của mình — mời bằng mã 6 số
   const q = new URLSearchParams({ room: o.room.value?.code ?? '' });
   const toi = o.room.value?.players.find((p) => p.id === o.myId.value)?.name.trim();
@@ -1730,7 +1759,7 @@ function openCfgWizard(): void {
     <!-- Chat ngay ở phòng chờ: lúc ngồi đợi nhau mới là lúc cần nói chuyện
          nhất. Server không hề chặn emoji theo trạng thái phòng, nên đây chỉ là
          chuyện thêm giao diện. -->
-    <EmojiDock :o="o" />
+    <EmojiDock v-if="!cg.disableChat" :o="o" />
     <div class="eb-cho" aria-hidden="true" />
     <p v-if="o.error.value" class="warn" role="alert">{{ o.error.value }}</p>
     <button v-if="o.canCapNhat.value" class="nut-cap-nhat thach th-tim" type="button" @click="capNhatNgay">{{ t('chung.capNhat') }}</button>

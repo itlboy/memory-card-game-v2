@@ -21,6 +21,7 @@ import { t } from '@/lib/i18n';
 import DemNguocPhu from './DemNguocPhu.vue';
 import EmojiBlast from './EmojiBlast.vue';
 import EmojiDock from './EmojiDock.vue';
+import { cg } from '@/lib/crazy';
 import LoiNoi from './LoiNoi.vue';
 
 defineProps<{
@@ -60,7 +61,7 @@ defineProps<{
     </p>
 
     <!-- Emoji chat (ON-08): thanh CỐ ĐỊNH đáy màn, dùng chung cho ván và màn kết quả (EmojiDock.vue) — chừa chỗ -->
-    <EmojiDock :o="o" />
+    <EmojiDock v-if="!cg.disableChat" :o="o" />
     <div class="eb-cho" aria-hidden="true" />
 
     <slot name="ket" />

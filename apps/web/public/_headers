@@ -63,3 +63,8 @@
 # 15.10.2026 flipmatch.cozypi.com lấy file tĩnh từ Worker (Workers Routes).
 /.well-known/apple-app-site-association
   Content-Type: application/json
+
+# CrazyGames nhúng bản cổng bằng iframe (09.12.2026, docs.crazygames.com/resources/html5/sitelock): CHỈ cho CrazyGames (+ app iOS
+# của họ qua capacitor://) và chính mình (trang vỏ nhúng game.html) đóng khung. Luật riêng header CSP, không đụng Cache-Control ở /cong/*.
+/cong/crazygames/*
+  Content-Security-Policy: frame-ancestors 'self' https://crazygames.com *.crazygames.com capacitor://*.crazygames.com

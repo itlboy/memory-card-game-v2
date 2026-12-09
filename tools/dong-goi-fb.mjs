@@ -59,6 +59,91 @@ if (!existsSync(join(GOC, 'index.html'))) {
  * `laCong`) — không còn là cột điện thoại cần cao 640. Đổi số này phải chụp lại 800×450 + 907×510 (tools/smoke-cong.mjs).
  */
 const CAO_THIET_KE = 560;
+/*
+ * CẦU CRAZYGAMES SDK v3 trong trang vỏ (09.12.2026, chủ dự án: "B làm cho tử tế"; KHÔNG quảng cáo — chủ dự án chọn).
+ * Nửa phía game: apps/web/src/lib/crazy.ts (giao thức ghi ở đó). Vỏ:
+ *  - nạp SDK, `init()`; chỉ chạy khi environment là crazygames/local (domain khác SDK tự tắt → nạp game như thường)
+ *  - LƯU TIẾN ĐỘ bằng Data module: game ghi localStorage (cùng tên miền với vỏ) → vỏ nhận sự kiện `storage`, gom mọi khoá
+ *    `mm.*` thành một bản `lat-the` {luc, k} gửi lên SDK (chậm 3 s); lúc mở, bản trên SDK MỚI HƠN bản máy (`mm.cg.luc`)
+ *    thì chép về localStorage TRƯỚC khi nạp game. Chờ init tối đa 2,5 s rồi nạp game dù SDK chưa xong.
+ *  - gameplayStart/Stop, loadingStart/Stop, updateRoom/leftRoom, inviteLink, settings (muteAudio, disableChat),
+ *    joinRoom listener, invite param / isInstantMultiplayer lúc mở, tên tài khoản CrazyGames.
+ */
+const CAU_CRAZY = `  var sdk = null, gameSan = false, lanDau = true, gp = null, phong, henLuu, KHOA = 'lat-the', LUC = 'mm.cg.luc';
+  function guiGame(m) { try { m.cg = 1; k.contentWindow.postMessage(m, location.origin); } catch (e) {} }
+  function khoiPhuc() {
+    var raw = sdk.data.getItem(KHOA); if (!raw) return;
+    var d = JSON.parse(raw), lucMay = +(localStorage.getItem(LUC) || 0);
+    if (!d || !d.k || !(d.luc > lucMay)) return;
+    for (var i = localStorage.length - 1; i >= 0; i--) { var x = localStorage.key(i); if (x && x.indexOf('mm.') === 0) localStorage.removeItem(x); }
+    for (var key in d.k) if (key.indexOf('mm.') === 0) localStorage.setItem(key, d.k[key]);
+    localStorage.setItem(LUC, String(d.luc));
+  }
+  function luu() {
+    if (!sdk) return;
+    try {
+      var o = {}; for (var i = 0; i < localStorage.length; i++) { var x = localStorage.key(i); if (x && x.indexOf('mm.') === 0 && x !== LUC) o[x] = localStorage.getItem(x); }
+      var luc = Date.now(); localStorage.setItem(LUC, String(luc));
+      sdk.data.setItem(KHOA, JSON.stringify({ luc: luc, k: o }));
+    } catch (e) {}
+  }
+  window.addEventListener('storage', function (e) {
+    if (!sdk || !e.key || e.key.indexOf('mm.') !== 0 || e.key === LUC) return;
+    clearTimeout(henLuu); henLuu = setTimeout(luu, 3000);
+  });
+  window.addEventListener('pagehide', function () { if (henLuu) { clearTimeout(henLuu); luu(); } });
+  function apGp() { if (!sdk || gp === null) return; try { if (gp) sdk.game.gameplayStart(); else sdk.game.gameplayStop(); } catch (e) {} }
+  function apPhong() {
+    if (!sdk || phong === undefined) return;
+    try {
+      if (phong && phong.ma) sdk.game.updateRoom({ roomId: String(phong.ma), isJoinable: !!phong.moDuoc, inviteParams: { room: String(phong.ma) } });
+      else sdk.game.leftRoom();
+    } catch (e) {}
+  }
+  function guiTrangThai() {
+    if (!sdk || !gameSan) return;
+    var st = sdk.game.settings || {}, moi = null, inst = false;
+    if (lanDau) { try { moi = sdk.game.getInviteParam('room'); } catch (e) {} try { inst = !!sdk.game.isInstantMultiplayer; } catch (e) {} }
+    lanDau = false;
+    var u = null; try { u = sdk.user && sdk.user.getUser ? sdk.user.getUser() : null; } catch (e) {}
+    Promise.resolve(u).catch(function () { return null; }).then(function (nd) {
+      guiGame({ t: 'trang-thai', muteAudio: !!st.muteAudio, disableChat: !!st.disableChat, ten: (nd && nd.username) || '', instant: inst, moi: moi || null });
+    });
+    try { sdk.game.loadingStop(); } catch (e) {}
+    apGp(); apPhong();
+  }
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || e.source !== k.contentWindow) return;
+    var d = e.data; if (!d || d.cg !== 1) return;
+    if (d.t === 'tai-xong') { gameSan = true; guiTrangThai(); return; }
+    if (d.t === 'gameplay') { gp = !!d.on; apGp(); return; }
+    if (d.t === 'phong') { phong = d.ma ? { ma: d.ma, moDuoc: d.moDuoc } : null; apPhong(); return; }
+    if (d.t === 'link-moi') {
+      var url = ''; try { if (sdk) url = sdk.game.inviteLink({ room: String(d.ma) }); } catch (x) {}
+      Promise.resolve(url).catch(function () { return ''; }).then(function (v) { guiGame({ t: 'link', id: d.id, url: String(v || '') }); });
+    }
+  });
+  var hen = setTimeout(nap, 2500);
+  var s = document.createElement('script');
+  s.src = 'https://sdk.crazygames.com/crazygames-sdk-v3.js';
+  s.onerror = nap;
+  s.onload = function () {
+    var S = window.CrazyGames && window.CrazyGames.SDK; if (!S) { nap(); return; }
+    S.init().then(function () {
+      if (S.environment !== 'crazygames' && S.environment !== 'local') { nap(); return; }
+      sdk = S;
+      if (!k.getAttribute('src')) { try { khoiPhuc(); } catch (e) {} }   // game đã chạy (SDK chậm quá 2,5 s) thì KHÔNG chép đè dưới chân nó
+      clearTimeout(hen);
+      try { S.game.loadingStart(); } catch (e) {}
+      nap();
+      try { S.game.addSettingsChangeListener(function (st) { guiGame({ t: 'cai-dat', muteAudio: !!(st && st.muteAudio), disableChat: !!(st && st.disableChat) }); }); } catch (e) {}
+      try { S.game.addJoinRoomListener(function (p) { var ma = p && p.room; if (ma) guiGame({ t: 'vao-phong', ma: String(ma) }); }); } catch (e) {}
+      try { if (S.user && S.user.addAuthListener) S.user.addAuthListener(function (nd) { if (gameSan) guiGame({ t: 'trang-thai', ten: (nd && nd.username) || '' }); }); } catch (e) {}
+      guiTrangThai();
+    }).catch(nap);
+  };
+  document.head.appendChild(s);`;
+
 function dungKhungCong() {
   const goc = join(GOC, 'index.html'), game = join(GOC, 'game.html');
   const dangLaVo = readFileSync(goc, 'utf8').includes('id="khung-cong"');
@@ -86,8 +171,9 @@ function dungKhungCong() {
     k.style.transform = tl < 1 ? 'scale(' + tl + ')' : '';
   }
   xep(); window.addEventListener('resize', xep);
-  k.src = './game.html' + location.search + location.hash;
+  function nap() { if (!k.getAttribute('src')) k.src = './game.html' + location.search + location.hash; }
   window.addEventListener('focus', function () { try { k.contentWindow.focus(); } catch (e) {} });
+${TEN_CONG === 'crazygames' ? CAU_CRAZY : '  nap();'}
 })();
 `);
 }

@@ -102,7 +102,7 @@ describe('thanh emoji cố định đáy màn (một chỗ cho phòng chờ, vá
     const og = doc('components/KhungOnline.vue');
     const rd = doc('components/ResultDialog.vue');
     for (const s of [os, og]) {
-      expect(s).toContain('<EmojiDock :o="o" />');
+      expect(s).toContain('<EmojiDock v-if="!cg.disableChat" :o="o" />');   // CrazyGames disableChat (lib/crazy.ts)
       expect(s).toContain('class="eb-cho"');
       expect(s).not.toContain('<EmojiBar');
     }
