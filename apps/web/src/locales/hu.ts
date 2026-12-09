@@ -1533,6 +1533,8 @@ const hu: TuDien = {
   'xv.caiDatOnline': "Online beállítások",
   'xv.choXem': "Mások nézhetik a játékaimat",
   'xv.choXemMoTa': "A játékod megjelenik az online előtérben nézésre",
+  'co.hien': "Mutassa az országom zászlaját",
+  'co.hienMoTa': "Mások látják az országod zászlaját a neved mellett a játékokban és a ranglistán",
   'xv.choTt': "A nézők reagálhatnak",
   'xv.choTtMoTa': "A nézők emojit küldenek, kicsiben a szélén",
   'xv.dangXemMinh': "{n} néz téged",

@@ -1528,6 +1528,8 @@ const es: TuDien = {
   'xv.caiDatOnline': "Ajustes online",
   'xv.choXem': "Dejar que otros vean mis partidas",
   'xv.choXemMoTa': "Tu partida aparece en la sala online para que otros la vean",
+  'co.hien': "Mostrar la bandera de mi país",
+  'co.hienMoTa': "Los demás verán la bandera de tu país junto a tu nombre en las partidas y la clasificación",
   'xv.choTt': "Permitir que los espectadores interactúen",
   'xv.choTtMoTa': "Pueden enviar emojis, se ven pequeños en el borde",
   'xv.dangXemMinh': "{n} te están viendo",

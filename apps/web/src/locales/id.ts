@@ -1529,6 +1529,8 @@ const id: TuDien = {
   'xv.caiDatOnline': "Pengaturan online",
   'xv.choXem': "Izinkan orang lain menonton permainanku",
   'xv.choXemMoTa': "Permainanmu tampil di lobi online agar bisa ditonton",
+  'co.hien': "Tampilkan bendera negaraku",
+  'co.hienMoTa': "Pemain lain melihat bendera negaramu di samping namamu dalam permainan dan papan peringkat",
   'xv.choTt': "Izinkan penonton berinteraksi",
   'xv.choTtMoTa': "Penonton kirim emoji, tampil kecil di tepi papan",
   'xv.dangXemMinh': "{n} menontonmu",

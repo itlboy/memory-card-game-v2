@@ -9,6 +9,7 @@ import { store } from '@/lib/storage';
 import { bangXepHang, bxhLanTruoc, bxhOnline, conTheMay, datTenKhach, khachDangAn, me, trangBxh, type BangXh, type DongBxh, type DongHang, type LoaiBxh } from '@/lib/taikhoan';
 import MatBot from './MatBot.vue';
 import DauPremium from './DauPremium.vue';
+import CoNuoc from './CoNuoc.vue';
 import VachCho from './VachCho.vue';
 import { CACH_MOI_LAI_MS, daThach, soNguoiOnline, trongPhongOnline, type ThachDau } from '@/lib/sanh';
 import { ghiHang } from '@/lib/hang-xu';
@@ -303,7 +304,7 @@ async function luuTen(): Promise<void> {
       <div v-for="i in [1, 0, 2]" :key="i" class="bn" :class="`n${i + 1}`" :data-k="bang.top[i] ? khoa(bang.top[i]!) : undefined">
         <template v-if="bang.top[i]">
           <span class="av" :class="{ 'vong-mau': !!bang.top[i].mau }" :style="bang.top[i].mau ? { '--m': bang.top[i].mau } : undefined"><MatBot :mat="bang.top[i].mat ?? '🙂'" /><DauPremium :loai="bang.top[i].hh" /><i v-if="bang.top[i].ol && !bang.top[i].toi" class="dot" :class="{ ban: bang.top[i].ol!.ban }" /><span v-if="bang.top[i].ol && !bang.top[i].toi" class="sr-only">{{ bang.top[i].ol!.ban ? t('bxh.dangChoi') : t('bxh.online') }}</span></span>
-          <span class="tn">{{ ten(bang.top[i]) }}</span>
+          <span class="tn">{{ ten(bang.top[i]) }}<CoNuoc :qg="bang.top[i].qg" /></span>
           <i v-if="bang.top[i].toi" class="nhan-ban">{{ t('bxh.ban') }}</i>
           <span class="so">{{ num(bang.top[i].totalScore) }}</span>
           <template v-if="thachDuoc(bang.top[i])">
@@ -326,7 +327,7 @@ async function luuTen(): Promise<void> {
           <li v-for="x in dsOnline" :key="`o${x.hang}`" :class="{ toi: x.d.toi }">
             <span class="hang">{{ num(x.hang) }}</span>
             <span class="mat" :class="{ 'vong-mau': !!x.d.mau }" :style="x.d.mau ? { '--m': x.d.mau } : undefined"><MatBot :mat="x.d.mat ?? '🙂'" /><DauPremium :loai="x.d.hh" /><i v-if="!x.d.toi" class="dot" :class="{ ban: x.d.ol?.ban }" /></span>
-            <span class="ten"><span class="tt">{{ ten(x.d) }}</span><i v-if="x.d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-else-if="x.d.ol?.ban" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="x.d.ol?.km" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small></span>
+            <span class="ten"><span class="tt">{{ ten(x.d) }}</span><CoNuoc :qg="x.d.qg" /><i v-if="x.d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-else-if="x.d.ol?.ban" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="x.d.ol?.km" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small></span>
             <template v-if="thachDuoc(x.d)">
               <VachCho v-if="choThach(x.d)" nho :het="choThach(x.d)" :tong="CACH_MOI_LAI_MS" @xong="nhip++" />
               <button v-else class="td thach th-nho th-tim" type="button" :aria-label="t('bxh.thachAria', { ten: ten(x.d) })" @click="thach(x.d)"><Swords :size="13" :stroke-width="2.6" aria-hidden="true" />{{ t('bxh.thach') }}</button>
@@ -340,7 +341,7 @@ async function luuTen(): Promise<void> {
             <li v-for="{ d, hang } in dongGiua" :key="hang" :class="{ toi: d.toi }" :data-k="khoa(d)">
               <span class="hang">{{ num(hang) }}</span>
               <span class="mat" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /><DauPremium :loai="d.hh" /><i v-if="d.ol && !d.toi" class="dot" :class="{ ban: d.ol.ban }" /></span>
-              <span class="ten"><span class="tt">{{ ten(d) }}</span><i v-if="d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-if="d.ol?.ban && !d.toi" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="d.ol?.km && !d.toi" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small><span v-else-if="d.ol && !d.toi" class="sr-only">{{ t('bxh.online') }}</span></span>
+              <span class="ten"><span class="tt">{{ ten(d) }}</span><CoNuoc :qg="d.qg" /><i v-if="d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-if="d.ol?.ban && !d.toi" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="d.ol?.km && !d.toi" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small><span v-else-if="d.ol && !d.toi" class="sr-only">{{ t('bxh.online') }}</span></span>
               <span v-if="d.matches >= d.wins && d.matches" class="sr-only">{{ t('tk.thangTren', { thang: d.wins, van: d.matches }) }}</span>
               <template v-if="thachDuoc(d)">
                 <VachCho v-if="choThach(d)" nho :het="choThach(d)" :tong="CACH_MOI_LAI_MS" @xong="nhip++" />
@@ -358,7 +359,7 @@ async function luuTen(): Promise<void> {
               <li v-for="d in bang.cuoi" :key="`c${d.hang}`" :class="{ toi: d.toi }">
                 <span class="hang">{{ num(d.hang) }}</span>
                 <span class="mat" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /><DauPremium :loai="d.hh" /><i v-if="d.ol && !d.toi" class="dot" :class="{ ban: d.ol.ban }" /></span>
-                <span class="ten"><span class="tt">{{ ten(d) }}</span><i v-if="d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-if="d.ol?.ban && !d.toi" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="d.ol?.km && !d.toi" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small></span>
+                <span class="ten"><span class="tt">{{ ten(d) }}</span><CoNuoc :qg="d.qg" /><i v-if="d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-if="d.ol?.ban && !d.toi" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="d.ol?.km && !d.toi" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small></span>
                 <template v-if="thachDuoc(d)">
                   <VachCho v-if="choThach(d)" nho :het="choThach(d)" :tong="CACH_MOI_LAI_MS" @xong="nhip++" />
                   <button v-else class="td thach th-nho th-tim" type="button" :aria-label="t('bxh.thachAria', { ten: ten(d) })" @click="thach(d)"><Swords :size="13" :stroke-width="2.6" aria-hidden="true" />{{ t('bxh.thach') }}</button>
@@ -377,7 +378,7 @@ async function luuTen(): Promise<void> {
       </div>
 
       <div v-if="toi && ghim && !tuanTrong && !chiOnline" class="ghim" :class="{ mo: dangTai }">
-        <div class="toi-dong"><span class="hang">{{ toi.hang ? num(toi.hang) : '–' }}</span><span class="mat" :class="{ 'vong-mau': !!toi.mau }" :style="toi.mau ? { '--m': toi.mau } : undefined"><MatBot :mat="toi.mat ?? '🙂'" /><DauPremium :loai="toi.hh" /></span><span class="ten">{{ ten(toi) }}<i class="nhan-ban">{{ t('bxh.ban') }}</i></span><span class="so">{{ num(toi.totalScore) }}</span></div>
+        <div class="toi-dong"><span class="hang">{{ toi.hang ? num(toi.hang) : '–' }}</span><span class="mat" :class="{ 'vong-mau': !!toi.mau }" :style="toi.mau ? { '--m': toi.mau } : undefined"><MatBot :mat="toi.mat ?? '🙂'" /><DauPremium :loai="toi.hh" /></span><span class="ten">{{ ten(toi) }}<CoNuoc :qg="toi.qg" /><i class="nhan-ban">{{ t('bxh.ban') }}</i></span><span class="so">{{ num(toi.totalScore) }}</span></div>
       </div>
 
       <!-- Khách: tên trên bảng -->

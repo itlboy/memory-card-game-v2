@@ -1529,6 +1529,8 @@ const zhTW: TuDien = {
   'xv.caiDatOnline': "線上設定",
   'xv.choXem': "允許別人觀看我的對局",
   'xv.choXemMoTa': "你的對局會顯示在線上大廳，別人可以觀看",
+  'co.hien': "顯示我的國旗",
+  'co.hienMoTa': "在對局和排行榜中，你的名字旁會顯示你所在國家的國旗",
   'xv.choTt': "允許觀眾互動",
   'xv.choTtMoTa': "觀眾可傳表情，在牌桌邊緣小小顯示",
   'xv.dangXemMinh': "{n} 人正在觀看你",

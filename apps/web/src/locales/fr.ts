@@ -1532,6 +1532,8 @@ const fr: TuDien = {
   'xv.caiDatOnline': "Réglages en ligne",
   'xv.choXem': "Laisser les autres regarder mes parties",
   'xv.choXemMoTa': "Ta partie apparaît dans le salon en ligne pour être regardée",
+  'co.hien': "Afficher le drapeau de mon pays",
+  'co.hienMoTa': "Les autres voient le drapeau de ton pays à côté de ton nom en partie et dans le classement",
   'xv.choTt': "Laisser les spectateurs interagir",
   'xv.choTtMoTa': "Ils peuvent envoyer des emojis, affichés en petit au bord",
   'xv.dangXemMinh': "{n} te regardent",

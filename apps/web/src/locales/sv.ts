@@ -1528,6 +1528,8 @@ const sv: TuDien = {
   'xv.caiDatOnline': "Onlineinställningar",
   'xv.choXem': "Låt andra titta på mina spel",
   'xv.choXemMoTa': "Ditt spel syns i onlinelobbyn så andra kan titta",
+  'co.hien': "Visa mitt lands flagga",
+  'co.hienMoTa': "Andra ser ditt lands flagga bredvid ditt namn i spel och på topplistan",
   'xv.choTt': "Låt tittare interagera",
   'xv.choTtMoTa': "Tittare skickar emoji, visas små vid kanten",
   'xv.dangXemMinh': "{n} tittar på dig",

@@ -1526,6 +1526,8 @@ const ko: TuDien = {
   'xv.caiDatOnline': "온라인 설정",
   'xv.choXem': "다른 사람이 내 게임을 관전하도록 허용",
   'xv.choXemMoTa': "진행 중인 게임이 온라인 로비에 표시되어 관전할 수 있어요",
+  'co.hien': "내 국기 표시",
+  'co.hienMoTa': "게임과 순위표에서 이름 옆에 내 나라 국기가 표시됩니다",
   'xv.choTt': "관전자 반응 허용",
   'xv.choTtMoTa': "관전자가 이모지를 보내면 보드 가장자리에 작게 표시돼요",
   'xv.dangXemMinh': "{n}명이 관전 중",

@@ -18,6 +18,7 @@ import { computed, ref, watch } from 'vue';
 import { HeartCrack, List, LogOut, Timer, WifiOff } from 'lucide-vue-next';
 import MatNguoi from './MatNguoi.vue';
 import DauPremium from './DauPremium.vue';
+import CoNuoc from './CoNuoc.vue';
 import OptionIcon from './OptionIcon.vue';
 import { t } from '@/lib/i18n';
 import { num, numGon } from '@/lib/format';
@@ -33,6 +34,8 @@ export interface NguoiDai {
   anh?: string;
   mau?: string;
   hh?: string;
+  /** Nước (09.12.2026) — cờ ở góc dưới trái avatar. */
+  qg?: string;
   diem: number;
   connected: boolean;
   /** Đã rời / bỏ cuộc giữa ván. */
@@ -85,7 +88,7 @@ watch(() => props.nguoi.length, () => { moBang.value = false; });
         class="pchip" :class="[{ active: coLuot && p.id === dangDiId, off: !p.connected || p.roi, 'co-loat': !!tySo }, lopChip?.(p)]"
         :data-chip-for="p.id"
       >
-        <span class="avatar" :class="{ 'vong-mau': !!p.mau }" :style="p.mau ? { '--m': p.mau } : undefined"><MatNguoi :mat="p.avatar" :anh="p.anh" /><DauPremium :loai="p.hh" /><slot name="mat" :p="p" /></span>
+        <span class="avatar" :class="{ 'vong-mau': !!p.mau }" :style="p.mau ? { '--m': p.mau } : undefined"><MatNguoi :mat="p.avatar" :anh="p.anh" /><DauPremium :loai="p.hh" /><CoNuoc :qg="p.qg" goc /><slot name="mat" :p="p" /></span>
         <b>{{ p.ten }}</b>
         <!-- Mờ 55% là không đủ để biết chuyện gì: nói thẳng ra. Trước đây bên
              kia mất mạng hay thoát hẳn thì bên này không hay biết. -->
@@ -142,7 +145,7 @@ watch(() => props.nguoi.length, () => { moBang.value = false; });
          dạng — EmojiBlast tìm chip theo id để bay lên từ đúng chỗ người gửi. -->
     <div v-else-if="dangDi" class="strip gon">
       <div class="turn-chip" :data-chip-for="dangDi.id" :class="{ off: !dangDi.connected || dangDi.roi }">
-        <span class="avatar" :class="{ 'vong-mau': !!dangDi.mau }" :style="dangDi.mau ? { '--m': dangDi.mau } : undefined"><MatNguoi :mat="dangDi.avatar" :anh="dangDi.anh" /><DauPremium :loai="dangDi.hh" /><slot name="mat" :p="dangDi" /></span>
+        <span class="avatar" :class="{ 'vong-mau': !!dangDi.mau }" :style="dangDi.mau ? { '--m': dangDi.mau } : undefined"><MatNguoi :mat="dangDi.avatar" :anh="dangDi.anh" /><DauPremium :loai="dangDi.hh" /><CoNuoc :qg="dangDi.qg" goc /><slot name="mat" :p="dangDi" /></span>
         <span class="tb">
           <b class="nm">{{ dangDi.ten }}</b>
           <span class="sub">
@@ -169,7 +172,7 @@ watch(() => props.nguoi.length, () => { moBang.value = false; });
           :data-chip-for="p.id"
           :title="t('ps.diemCua', { ten: p.ten, n: p.diem })"
         >
-          <span class="avatar" :class="{ 'vong-mau': !!p.mau }" :style="p.mau ? { '--m': p.mau } : undefined"><MatNguoi :mat="p.avatar" :anh="p.anh" /><DauPremium :loai="p.hh" /><slot name="mat" :p="p" /></span>
+          <span class="avatar" :class="{ 'vong-mau': !!p.mau }" :style="p.mau ? { '--m': p.mau } : undefined"><MatNguoi :mat="p.avatar" :anh="p.anh" /><DauPremium :loai="p.hh" /><CoNuoc :qg="p.qg" goc /><slot name="mat" :p="p" /></span>
           <!-- Mất mạng / đã rời: một chấm đỏ thay cho chữ. Ở cỡ này không có
                chỗ cho "📴 mất mạng", mà bỏ hẳn thì bên kia biến mất không lý do. -->
           <span v-if="p.roi || !p.connected" class="dot" :title="p.roi ? t('og.daRoiPhong') : t('og.matKetNoi')"></span>
@@ -195,7 +198,7 @@ watch(() => props.nguoi.length, () => { moBang.value = false; });
           :class="{ active: coLuot && p.id === dangDiId, off: !p.connected || p.roi }"
         >
           <span class="rank">{{ i + 1 }}</span>
-          <span class="avatar" :class="{ 'vong-mau': !!p.mau }" :style="p.mau ? { '--m': p.mau } : undefined"><MatNguoi :mat="p.avatar" :anh="p.anh" /><DauPremium :loai="p.hh" /><slot name="mat" :p="p" /></span>
+          <span class="avatar" :class="{ 'vong-mau': !!p.mau }" :style="p.mau ? { '--m': p.mau } : undefined"><MatNguoi :mat="p.avatar" :anh="p.anh" /><DauPremium :loai="p.hh" /><CoNuoc :qg="p.qg" goc /><slot name="mat" :p="p" /></span>
           <b class="nm">{{ p.ten }}</b>
           <span v-if="p.roi" class="netbad"><LogOut :size="13" :stroke-width="2.6" class="ic-n" aria-hidden="true" /> {{ t('og.daRoi') }}</span>
           <span v-else-if="!p.connected" class="netbad"><WifiOff :size="13" :stroke-width="2.6" class="ic-n" aria-hidden="true" /> {{ t('og.offline') }}</span>

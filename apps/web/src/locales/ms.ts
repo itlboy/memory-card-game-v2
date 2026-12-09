@@ -1527,6 +1527,8 @@ const ms: TuDien = {
   'xv.caiDatOnline': "Tetapan dalam talian",
   'xv.choXem': "Benarkan orang lain menonton permainan saya",
   'xv.choXemMoTa': "Permainan anda muncul di lobi dalam talian untuk ditonton",
+  'co.hien': "Tunjukkan bendera negara saya",
+  'co.hienMoTa': "Pemain lain melihat bendera negara anda di sebelah nama anda dalam permainan dan papan pendahulu",
   'xv.choTt': "Benarkan penonton berinteraksi",
   'xv.choTtMoTa': "Penonton hantar emoji, kecil di tepi papan",
   'xv.dangXemMinh': "{n} menonton anda",

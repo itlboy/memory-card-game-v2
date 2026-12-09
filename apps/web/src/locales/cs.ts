@@ -1538,6 +1538,8 @@ const cs: TuDien = {
   'xv.caiDatOnline': "Online nastavení",
   'xv.choXem': "Nechat ostatní sledovat mé hry",
   'xv.choXemMoTa': "Tvoje hra se zobrazí v online lobby ke sledování",
+  'co.hien': "Zobrazit vlajku mé země",
+  'co.hienMoTa': "Ostatní uvidí vlajku tvé země vedle tvého jména ve hrách a v žebříčku",
   'xv.choTt': "Nechat diváky reagovat",
   'xv.choTtMoTa': "Diváci posílají emoji, malé u okraje",
   'xv.dangXemMinh': "Sleduje tě {n}",

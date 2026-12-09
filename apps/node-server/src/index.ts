@@ -817,6 +817,10 @@ function vaoPhongTaiCho(req: IncomingMessage, socket: Duplex, head: Buffer, url:
   wss.handleUpgrade(req, socket, head, (raw) => {
     // room.ts đọc `code` từ query, giống bản Cloudflare nhét vào ở index.ts
     url.searchParams.set('code', code);
+    // Cờ quốc gia (09.12.2026): nước theo header Cloudflare (tunnel giữ nguyên header, chuyển pod cũng giữ) — xoá giá trị client tự gửi
+    url.searchParams.delete('_qg');
+    const nuoc = String(req.headers['cf-ipcountry'] ?? '');
+    if (nuoc) url.searchParams.set('_qg', nuoc);
     void moKetNoi(code, url, raw).catch((e) => {
       console.error('[room] lỗi khi vào phòng:', e);
       try { raw.close(1011, 'lỗi server'); } catch { /* đã đóng */ }

@@ -1528,6 +1528,8 @@ const pt: TuDien = {
   'xv.caiDatOnline': "Configurações online",
   'xv.choXem': "Deixar outros verem minhas partidas",
   'xv.choXemMoTa': "Sua partida aparece no lobby online para outros assistirem",
+  'co.hien': "Mostrar a bandeira do meu país",
+  'co.hienMoTa': "Os outros veem a bandeira do seu país ao lado do seu nome nas partidas e no ranking",
   'xv.choTt': "Deixar espectadores interagirem",
   'xv.choTtMoTa': "Podem enviar emojis, mostrados pequenos na borda",
   'xv.dangXemMinh': "{n} assistindo você",

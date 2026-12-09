@@ -1529,6 +1529,8 @@ const de: TuDien = {
   'xv.caiDatOnline': "Online-Einstellungen",
   'xv.choXem': "Andere dürfen meine Spiele ansehen",
   'xv.choXemMoTa': "Dein Spiel erscheint in der Online-Lobby zum Zuschauen",
+  'co.hien': "Meine Landesflagge zeigen",
+  'co.hienMoTa': "Andere sehen die Flagge deines Landes neben deinem Namen in Spielen und in der Rangliste",
   'xv.choTt': "Zuschauer dürfen reagieren",
   'xv.choTtMoTa': "Zuschauer senden Emojis, klein am Spielfeldrand",
   'xv.dangXemMinh': "{n} schauen dir zu",

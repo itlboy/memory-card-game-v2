@@ -1541,6 +1541,8 @@ const ro: TuDien = {
   'xv.caiDatOnline': "Setări online",
   'xv.choXem': "Lasă-i pe alții să-mi urmărească jocurile",
   'xv.choXemMoTa': "Jocul tău apare în lobby-ul online pentru spectatori",
+  'co.hien': "Arată steagul țării mele",
+  'co.hienMoTa': "Ceilalți văd steagul țării tale lângă numele tău în jocuri și în clasament",
   'xv.choTt': "Lasă spectatorii să interacționeze",
   'xv.choTtMoTa': "Spectatorii trimit emoji, mici pe margine",
   'xv.dangXemMinh': "{n} te urmăresc",

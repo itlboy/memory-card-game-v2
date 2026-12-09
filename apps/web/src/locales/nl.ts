@@ -1528,6 +1528,8 @@ const nl: TuDien = {
   'xv.caiDatOnline': "Online-instellingen",
   'xv.choXem': "Anderen mogen mijn spellen bekijken",
   'xv.choXemMoTa': "Je spel staat in de online lobby zodat anderen kijken",
+  'co.hien': "Vlag van mijn land tonen",
+  'co.hienMoTa': "Anderen zien de vlag van je land naast je naam in spellen en op het klassement",
   'xv.choTt': "Kijkers mogen reageren",
   'xv.choTtMoTa': "Kijkers sturen emoji, klein aan de rand",
   'xv.dangXemMinh': "{n} kijken naar jou",

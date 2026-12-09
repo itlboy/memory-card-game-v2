@@ -8,7 +8,7 @@ import type {
 } from '@mm/engine';
 import { CHON_THE_BAT, LOBBY_HOLD_MS, PREDEAL } from './flags.js';
 import { THEME_PREMIUM, THEME_SYMBOLS } from './themes.js';
-import { BOARD_SIZES, nguoiThangLoat, CHON_THE_MS, TURN_PAUSE_CAP_MS, huyHieuHoSo, ketQuaChon, lichChot, luaChonSoThe, matHoSo, mauHoSo, mauMay, pairsForLevel } from '@mm/engine';
+import { BOARD_SIZES, nguoiThangLoat, CHON_THE_MS, TURN_PAUSE_CAP_MS, huyHieuHoSo, ketQuaChon, maNuoc, lichChot, luaChonSoThe, matHoSo, mauHoSo, mauMay, pairsForLevel } from '@mm/engine';
 import type { KetChon, TimTheDoKho } from '@mm/engine';
 import { PhongTimThe, TIM_THE_DO_KHO, TIM_THE_ONLINE_SO_THE, TIM_THE_SO_THE, chotSoThe, dongNhatKy, tenAnToan } from '@mm/engine';
 /** Số thẻ Tìm Thẻ của phòng — chưa chọn, hoặc là mức đã bỏ (8, 9, 12, 16 lưu từ trước), thì về mặc định. */
@@ -51,6 +51,8 @@ interface RoomPlayer {
   hh?: string;
   /** Có Premium (`?pm=1`, 26.11.2026) — để máy khác phát hiệu ứng ghép cặp Premium. Như `hh`: không lưu DB, không kiểm. */
   pm?: boolean;
+  /** Nước (`maNuoc`, 09.12.2026): server Node gắn `?_qg=` từ header `cf-ipcountry` (xoá giá trị client gửi); `?anco=1` = người chơi ẩn cờ. */
+  qg?: string;
   /**
    * Định danh BỀN của trình duyệt (client sinh, lưu localStorage).
    *
@@ -685,6 +687,7 @@ export class RoomDO extends DurableObject<Env> {
     const mau = mauHoSo(url.searchParams.get('mau'));
     const hh = huyHieuHoSo(url.searchParams.get('hh'));
     const pm = url.searchParams.get('pm') === '1';
+    const qg = url.searchParams.get('anco') === '1' ? undefined : maNuoc(url.searchParams.get('_qg'));
     // CHỦ ĐỘNG LÀM NGƯỜI XEM (`?xem=1`, 23.11.2026): kể cả khi phòng chờ còn chỗ — xem `acceptSpectator`
     const xemChuDong = url.searchParams.get('xem') === '1';
 
@@ -745,6 +748,7 @@ export class RoomDO extends DurableObject<Env> {
         ...(mau ? { mau } : {}),
         ...(hh ? { hh } : {}),
         ...(pm ? { pm } : {}),
+        ...(qg ? { qg } : {}),
         token: crypto.randomUUID(),
         disconnectedAt: null,
         ready: false
@@ -770,6 +774,7 @@ export class RoomDO extends DurableObject<Env> {
       if (mau) player.mau = mau; else delete player.mau;
       if (hh) player.hh = hh; else delete player.hh;
       if (pm) player.pm = true; else delete player.pm;
+      if (qg) player.qg = qg; else delete player.qg;
       if (matHs && !this.room.thiDau) player.avatar = matHs;
       this.nhipDongHoLuot();      // họ về rồi, đồng hồ chạy tiếp
     }
@@ -2420,12 +2425,12 @@ export class RoomDO extends DurableObject<Env> {
       players: room.players.map((p) => {
         const gp = this.game?.players.find((x) => x.id === p.id);
         const may = { ...(p.may ? { may: p.may } : {}), ...(p.doi ? { doiSo: p.doi } : {}), ...(p.thang ? { thang: p.thang } : {}) };
-        if (gp) return { ...publicPlayer(gp, this.connected(p.id)), ready: p.ready, ...(p.anh ? { anh: p.anh } : {}), ...(p.mau ? { mau: p.mau } : {}), ...(p.hh ? { hh: p.hh } : {}), ...(p.pm ? { pm: true } : {}), ...may };
+        if (gp) return { ...publicPlayer(gp, this.connected(p.id)), ready: p.ready, ...(p.anh ? { anh: p.anh } : {}), ...(p.mau ? { mau: p.mau } : {}), ...(p.hh ? { hh: p.hh } : {}), ...(p.qg ? { qg: p.qg } : {}), ...(p.pm ? { pm: true } : {}), ...may };
         return {
               id: p.id, name: p.name, avatar: p.avatar,
               score: 0, pairs: 0, bestStreak: 0, frozenTurns: 0,
               doubleNext: false, forfeited: false, connected: this.connected(p.id),
-              lives: null, ready: p.ready, ...(p.anh ? { anh: p.anh } : {}), ...(p.mau ? { mau: p.mau } : {}), ...(p.hh ? { hh: p.hh } : {}), ...(p.pm ? { pm: true } : {}), ...may
+              lives: null, ready: p.ready, ...(p.anh ? { anh: p.anh } : {}), ...(p.mau ? { mau: p.mau } : {}), ...(p.hh ? { hh: p.hh } : {}), ...(p.qg ? { qg: p.qg } : {}), ...(p.pm ? { pm: true } : {}), ...may
             };
       })
     };

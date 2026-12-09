@@ -1526,6 +1526,8 @@ const ja: TuDien = {
   'xv.caiDatOnline': "オンライン設定",
   'xv.choXem': "ほかの人に自分のゲームを観戦させる",
   'xv.choXemMoTa': "プレイ中のゲームがオンラインロビーに表示され、観戦できます",
+  'co.hien': "自分の国旗を表示",
+  'co.hienMoTa': "対戦中やランキングで、名前の横にあなたの国旗が表示されます",
   'xv.choTt': "観戦者のリアクションを許可",
   'xv.choTtMoTa': "観戦者が絵文字を送れます（盤の端に小さく表示）",
   'xv.dangXemMinh': "{n}人が観戦中",

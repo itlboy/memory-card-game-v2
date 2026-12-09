@@ -188,6 +188,13 @@ THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ 
   TÁCH khỏi nền (`TRANH_MAU` chọn màu tương phản với trời của chính cảnh; bản tối có viền sáng + lá 'than' sáng hơn). Vẽ lại
   icon lưng = đo lại `KHUNG_TRANH` (bbox alpha). BẪY đã gặp: chóp tháp có gạch ngang nhìn thành THÁNH GIÁ (Wat Arun cũ) — soát
   mọi chóp nhọn. Dàn lặp (cửa sổ Hawa Mahal) dùng `<defs>` + `<use>` kẻo CSS phình (~85 KB/nước là bình thường).
+- CỜ QUỐC GIA cạnh người chơi (1.12.23, mockup duyệt https://claude.ai/artifact/2gZ8wdkdHxupjANCMkqqQg, "kết hợp"): nước do SERVER
+  đọc từ header `cf-ipcountry` — Node gắn `?_qg=` vào yêu cầu vào phòng (xoá giá trị client gửi), bản Worker lấy `request.cf.country`;
+  `maNuoc` (engine) bỏ mã giả XX/T1/EU/A1…. Bảng xếp hạng: cột `qg` (users + guest_scores) ghi lúc gửi điểm/hồ sơ; `''` = người chơi
+  đã TẮT "Hiện cờ nước tôi" (Cài đặt online, `mm.anCo`, đo `mo_chuc_nang` `co_qg`) — giữ ẩn qua các lần gửi điểm cho tới khi bật lại.
+  Vẽ: `CoNuoc.vue` dùng ảnh cờ Noto 3D có sẵn (phóng 122% cho kín khung 3:2) — không emoji (Windows chỉ ra hai chữ cái). CHỖ ĐẶT:
+  chip trong ván + thẻ phòng chờ = góc DƯỚI TRÁI avatar (`goc`, kẹp 15–20px — chip người chờ lượt ẩn cả tên; avatar thẻ phòng chờ
+  52px theo em là cờ to đè tên); bảng xếp hạng + danh sách thi đấu = sau tên (cờ ở góc che gần hết avatar nhỏ của bảng).
 - TÊN ĐỊA DANH (1.12.21, QuatLa.vue `.ten-canh`): cảnh `qg-*` hiện viên chữ mờ `pm.nen.<cảnh>` ~3 s khi vào trang chủ / đổi cảnh,
   chạm vùng cảnh là hiện lại (sự kiện `xem_ten_canh` {canh}). `bottom: 74px` vì nút Chỉ số trí nhớ nổi lấn 64px cuối khung quạt.
 

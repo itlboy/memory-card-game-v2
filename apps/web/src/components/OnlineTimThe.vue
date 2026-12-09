@@ -128,7 +128,7 @@ const nguoi = computed(() => nguoiVan.value.map((n) => {
 const toi = computed(() => v.value?.nguoi.find((n) => n.id === toiId.value) ?? null);
 /** Người chơi ở dạng chung của hàng người chơi online (DaiNguoiChoi — dùng chung với ghép cặp, 28.11.2026). */
 const nguoiDai = computed((): NguoiDai[] => nguoi.value.map((n) => ({
-  id: n.id, ten: n.ten, tenGoc: nguoiPhong(n.id)?.name ?? n.ten, avatar: n.mat, anh: n.anh, mau: n.mau, hh: nguoiPhong(n.id)?.hh,
+  id: n.id, ten: n.ten, tenGoc: nguoiPhong(n.id)?.name ?? n.ten, avatar: n.mat, anh: n.anh, mau: n.mau, hh: nguoiPhong(n.id)?.hh, qg: nguoiPhong(n.id)?.qg,
   diem: n.diemHien, connected: n.mang !== 'mat', roi: n.mang === 'roi', lives: null
 })));
 const theoId = computed(() => new Map(nguoi.value.map((n) => [n.id, n])));

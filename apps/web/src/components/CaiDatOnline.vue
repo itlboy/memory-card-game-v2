@@ -4,7 +4,8 @@
  * răng ở đầu sảnh. Gom các công tắc "người khác thấy mình": nhận lời mời, cho xem ván (lib/xem-van.ts), cho người xem tương tác.
  * "Cho người xem tương tác" chỉ hiện khi đang bật cho xem — tắt cho xem thì dòng đó ẩn hẳn (không để mờ).
  */
-import { Bell, Eye, Hand, MailPlus, X } from 'lucide-vue-next';
+import { Bell, Eye, Flag, Hand, MailPlus, X } from 'lucide-vue-next';
+import { anCo, datAnCo } from '@/lib/co-quoc-gia';
 import { ref } from 'vue';
 import { batChuong, coChuong, dangBat, tatChuong } from '@/lib/thong-bao';
 import { baoNoi } from '@/lib/dai-bao';
@@ -46,6 +47,12 @@ function doi(ten: string, bat: boolean, f: (v: boolean) => void): void { sfx.sel
         </button>
         <button v-if="coChuong" data-phang class="cdo-dong" type="button" role="switch" :aria-checked="dangBat" :disabled="tbDangLam" @click="bamChuong">
           <Bell :size="20" aria-hidden="true" /><span>{{ t('on.sanh.baoPhongMoi') }}</span><i class="ct-cdo" :class="{ bat: dangBat }" aria-hidden="true" />
+        </button>
+        <!-- CỜ QUỐC GIA (09.12.2026, lib/co-quoc-gia.ts): mặc định hiện; tắt = server không gắn cờ cho mình ở phòng + bảng xếp hạng -->
+        <button data-phang class="cdo-dong" type="button" role="switch" :aria-checked="!anCo" @click="doi('co_qg', anCo, (v) => datAnCo(!v))">
+          <Flag :size="20" aria-hidden="true" />
+          <span><b>{{ t('co.hien') }}</b><small>{{ t('co.hienMoTa') }}</small></span>
+          <i class="ct-cdo" :class="{ bat: !anCo }" aria-hidden="true" />
         </button>
         <template v-if="coXemVan">
           <button data-phang class="cdo-dong" type="button" role="switch" :aria-checked="choXemVan" @click="doi('xv_cho', !choXemVan, datChoXemVan)">

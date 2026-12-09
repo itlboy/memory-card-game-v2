@@ -78,6 +78,10 @@ export default {
       const stub = env.ROOM.getByName(code);
       const forward = new URL(request.url);
       forward.searchParams.set('code', code);
+      // Cờ quốc gia (09.12.2026): nước do Cloudflare xác định, không nhận giá trị client tự gửi
+      forward.searchParams.delete('_qg');
+      const nuocCf = (request as Request & { cf?: { country?: string } }).cf?.country;
+      if (nuocCf) forward.searchParams.set('_qg', nuocCf);
       return stub.fetch(new Request(forward, request));
     }
 

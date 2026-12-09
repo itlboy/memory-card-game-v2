@@ -1,4 +1,5 @@
 import { huyHieuDangDeo } from './premium';
+import { anCo } from './co-quoc-gia';
 import { ref, shallowRef, watch } from 'vue';
 import { store } from './storage';
 import { moKhoa } from './achievements';
@@ -52,6 +53,8 @@ export interface DongBxh {
   mau?: string;
   /** Huy hiệu Premium đang đeo (27.11.2026) — vẽ bằng DauPremium. Không đeo / server cũ: không có. */
   hh?: string;
+  /** Nước (09.12.2026) — cờ sau tên. Ẩn cờ / server cũ: không có. */
+  qg?: string;
   /** Khách chưa đặt tên: số để hiện "Khách 4821". */
   khach?: number;
   /** Đang mở app (sảnh): `sid` khi rảnh — thách được; `ban` = đang ở phòng/ván online. Server cũ không gửi. */
@@ -536,7 +539,7 @@ export async function guiKhach(): Promise<void> {
   // `daTieu` (05.12.2026): tổng xu đã tiêu trên máy — server trừ khỏi bảng tổng (tiêu là tụt hạng, như tài khoản)
   const body = JSON.stringify({ id: k.id, name: store.playerNames()[0] ?? '', totalScore: store.totalScore(), daTieu: store.xuDaTieu(), wins: d.wins, matches: Math.max(d.van ?? 0, d.wins), an: !!k.an,
     // Hồ sơ người chơi (25.11.2026): avatar + màu tự chọn lên bảng xếp hạng
-    ...(hs?.xong ? { mat: hs.mat, mau: hs.mau } : {}), hh: huyHieuDangDeo.value, ...(docNgoaiTuan() ? { ngoaiTuan: docNgoaiTuan() } : {}) });
+    ...(hs?.xong ? { mat: hs.mat, mau: hs.mau } : {}), hh: huyHieuDangDeo.value, anCo: anCo.value, ...(docNgoaiTuan() ? { ngoaiTuan: docNgoaiTuan() } : {}) });
   // Y hệt lần vừa gửi xong → bỏ: mở bảng xếp hạng ngay sau ván khỏi chờ thêm một vòng mạng
   if (body === khachDaGui) return;
   try {
@@ -567,12 +570,14 @@ export async function guiHoSo(): Promise<void> {
   const hs = store.hoSo();
   if (!hs?.xong || !san.value) return;
   if (!me.value) { void guiKhach(); return; }
-  try { await goi<{ ok: boolean }>('/api/me/ho-so', { method: 'POST', body: JSON.stringify({ mat: hs.mat, mau: hs.mau, ten: store.playerNames()[0] ?? '', hh: huyHieuDangDeo.value }) }); }
+  try { await goi<{ ok: boolean }>('/api/me/ho-so', { method: 'POST', body: JSON.stringify({ mat: hs.mat, mau: hs.mau, ten: store.playerNames()[0] ?? '', hh: huyHieuDangDeo.value, anCo: anCo.value }) }); }
   catch { /* lần sau gửi lại */ }
 }
 
 /** Đổi / tháo huy hiệu, hết Premium (huy hiệu tự gỡ) → báo lại bảng xếp hạng (27.11.2026). */
 watch(huyHieuDangDeo, () => { void guiHoSo(); });
+/** Bật/tắt "Hiện cờ nước tôi" (09.12.2026) → báo bảng xếp hạng ngay (khách: đi kèm lần gửi điểm). */
+watch(anCo, () => { void guiHoSo(); });
 
 /**
  * MÃ NGƯỜI CHƠI CHO GA (27.11.2026) — ẩn danh, tra ra tên ở server (`/api/thongke/ten`). Đăng nhập: `u<id>`; đã đăng xuất mà

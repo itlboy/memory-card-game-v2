@@ -280,6 +280,8 @@ export interface PublicPlayer {
   hh?: string;
   /** Có Premium (26.11.2026) — máy người khác phát hiệu ứng ghép cặp Premium cho người này. Trang trí, server không kiểm. */
   pm?: boolean;
+  /** Nước (09.12.2026, `maNuoc`): server đọc từ header Cloudflare, người chơi tắt được. Không có = không hiện cờ. */
+  qg?: string;
   score: number;
   pairs: number;
   bestStreak: number;

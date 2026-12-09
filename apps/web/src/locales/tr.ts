@@ -1529,6 +1529,8 @@ const tr: TuDien = {
   'xv.caiDatOnline': "Çevrimiçi ayarlar",
   'xv.choXem': "Başkaları oyunlarımı izleyebilsin",
   'xv.choXemMoTa': "Oyunun çevrimiçi lobide görünür, başkaları izleyebilir",
+  'co.hien': "Ülkemin bayrağını göster",
+  'co.hienMoTa': "Diğerleri oyunlarda ve sıralamada adının yanında ülkenin bayrağını görür",
   'xv.choTt': "İzleyiciler etkileşebilsin",
   'xv.choTtMoTa': "İzleyiciler emoji gönderir, kenarda küçük görünür",
   'xv.dangXemMinh': "{n} kişi seni izliyor",

@@ -4,6 +4,7 @@ import GhepFx from './GhepFx.vue';
 import ChuoiFx from './ChuoiFx.vue';
 import MatNguoi from './MatNguoi.vue';
 import DauPremium from './DauPremium.vue';
+import CoNuoc from './CoNuoc.vue';
 import { taiKhoan } from '@/lib/taikhoan';
 import { t } from '@/lib/i18n';
 import { earned, moKhoa, thongKeHienTai } from '@/lib/achievements';
@@ -231,7 +232,7 @@ const coApp = typeof document !== 'undefined' && !!document.getElementById('app'
 let resultTimer: ReturnType<typeof setTimeout> | undefined;
 /** Người chơi ở dạng chung của hàng người chơi online (DaiNguoiChoi — dùng chung mọi kiểu chơi). */
 const nguoiDai = computed((): NguoiDai[] => (o.view.value?.players ?? []).map((p) => ({
-  id: p.id, ten: tenNguoi(p), tenGoc: p.name, avatar: p.avatar, anh: anhCua(p.id), mau: mauCua(p.id), hh: hhCua(p.id),
+  id: p.id, ten: tenNguoi(p), tenGoc: p.name, avatar: p.avatar, anh: anhCua(p.id), mau: mauCua(p.id), hh: hhCua(p.id), qg: qgCua(p.id),
   diem: p.score, connected: p.connected, roi: !!p.forfeited, lives: p.lives
 })));
 
@@ -443,6 +444,7 @@ const anhCua = (id: string): string | undefined => o.room.value?.players.find((p
 const mauCua = (id: string): string | undefined => o.room.value?.players.find((p) => p.id === id)?.mau ?? daThay.get(id)?.mau;
 /** Huy hiệu Premium của một người trong phòng (DauPremium.vue). */
 const hhCua = (id: string): string | undefined => o.room.value?.players.find((p) => p.id === id)?.hh;
+const qgCua = (id: string): string | undefined => o.room.value?.players.find((p) => p.id === id)?.qg;
 /** Mặt + tên một THÀNH VIÊN đội (mã người trong phòng) — bảng tỷ số đội xếp mặt từng người. */
 function thanhVienCua(id: string): { mat?: string; anh?: string; ten: string } | undefined {
   const p = o.room.value?.players.find((q) => q.id === id);
@@ -505,7 +507,7 @@ function thanhVienCua(id: string): { mat?: string; anh?: string; ten: string } |
             <OptionIcon name="freeze" :size="15" /> {{ t('game.dongBang', { ten: o.turnBanner.value.frozen }) }}
           </small>
           <span class="who">
-            <span class="avatar" :class="{ 'vong-mau': !!mauCua(o.turnBanner.value.id ?? '') }" :style="mauCua(o.turnBanner.value.id ?? '') ? { '--m': mauCua(o.turnBanner.value.id ?? '') } : undefined"><MatNguoi :mat="o.turnBanner.value.avatar || '🎮'" /><DauPremium :loai="hhCua(o.turnBanner.value.id ?? '')" /></span>
+            <span class="avatar" :class="{ 'vong-mau': !!mauCua(o.turnBanner.value.id ?? '') }" :style="mauCua(o.turnBanner.value.id ?? '') ? { '--m': mauCua(o.turnBanner.value.id ?? '') } : undefined"><MatNguoi :mat="o.turnBanner.value.avatar || '🎮'" /><DauPremium :loai="hhCua(o.turnBanner.value.id ?? '')" /><CoNuoc :qg="qgCua(o.turnBanner.value.id ?? '')" goc /></span>
             {{ t('game.denLuot') }} <b>{{ o.turnBanner.value.name }}</b>
           </span>
         </div>

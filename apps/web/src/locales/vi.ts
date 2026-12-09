@@ -1540,6 +1540,8 @@ const vi = {
   'xv.caiDatOnline': "Cài đặt online",
   'xv.choXem': "Cho người khác xem ván của tôi",
   'xv.choXemMoTa': "Ván đang chơi hiện ở sảnh online, người khác vào xem được",
+  'co.hien': "Hiện cờ nước tôi",
+  'co.hienMoTa': "Người khác thấy cờ quốc gia cạnh tên bạn trong ván và bảng xếp hạng",
   'xv.choTt': "Cho người xem tương tác",
   'xv.choTtMoTa': "Người xem thả emoji, hiện nhỏ ở mép bàn",
   'xv.dangXemMinh': "{n} người đang xem bạn",

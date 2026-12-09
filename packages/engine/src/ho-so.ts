@@ -30,6 +30,16 @@ export const HUY_HIEU = ['vm', 'tim', 'kc'] as const;
 export type HuyHieu = (typeof HUY_HIEU)[number];
 export const huyHieuHoSo = (x: unknown): HuyHieu | undefined => (typeof x === 'string' && (HUY_HIEU as readonly string[]).includes(x) ? (x as HuyHieu) : undefined);
 
+/**
+ * CỜ QUỐC GIA cạnh người chơi (09.12.2026, mockup duyệt https://claude.ai/artifact/2gZ8wdkdHxupjANCMkqqQg — "kết hợp như đề xuất"):
+ * nước do SERVER đọc từ header Cloudflare `cf-ipcountry` (client không tự khai), người chơi tắt được ở Cài đặt online ("Hiện cờ nước tôi").
+ * Mã ISO 3166 hai chữ; bỏ mã giả của Cloudflare (XX không rõ · T1 Tor · EU/AP vùng · A1/A2/O1 proxy/vệ tinh/khác).
+ */
+export const maNuoc = (x: unknown): string | undefined => {
+  const s = typeof x === 'string' ? x.trim().toUpperCase() : '';
+  return /^[A-Z]{2}$/.test(s) && !['XX', 'T1', 'EU', 'AP', 'A1', 'A2', 'O1', 'ZZ'].includes(s) ? s : undefined;
+};
+
 /** Avatar hợp lệ (trong danh sách) hoặc undefined. */
 export const matHoSo = (x: unknown): string | undefined => (typeof x === 'string' && AVATAR_HO_SO.includes(x) ? x : undefined);
 /** Màu hợp lệ (trong danh sách) hoặc undefined. */
