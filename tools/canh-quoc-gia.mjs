@@ -114,20 +114,24 @@ export const CANH = {
     }
   },
   vn: {
-    ngay: { troi: ['#7fd0f0', '#bfe9f5', '#eef9f2'], nuoc: ['#3fb5b0', '#1f7f8f'], nui: ['#6fae7e', '#4f8f63', '#3a7550'], buom: '#c8572e', mt: '#fff6c8', day: '#1f7f8f', bg: '#9adcf2', lung: ['#2aa3a8', '#14606e'] },
-    dem: { troi: ['#0b1838', '#1c3466', '#355a7a'], nuoc: ['#173d55', '#0b2236'], nui: ['#2a4a48', '#1f3a3a', '#152c2c'], buom: '#a8492a', mt: '#f3efd6', day: '#0b2236', bg: '#132a52', lung: ['#1d7a80', '#0b3a44'] },
+    ngay: { troi: ['#7fd0f0', '#bfe9f5', '#eef9f2'], nuoc: ['#3fb5b0', '#1f7f8f'], nui: ['#9db3aa', '#7f998f', '#66817a'], xanh: '#5c9a5a', buom: '#c8572e', mt: '#fff6c8', day: '#1f7f8f', bg: '#9adcf2', lung: ['#2aa3a8', '#14606e'] },
+    dem: { troi: ['#0b1838', '#1c3466', '#355a7a'], nuoc: ['#173d55', '#0b2236'], nui: ['#3a4f52', '#2c4044', '#223438'], xanh: '#1f3a2e', buom: '#a8492a', mt: '#f3efd6', day: '#0b2236', bg: '#132a52', lung: ['#1d7a80', '#0b3a44'] },
     dong: (p, dem) => [...(dem ? [] : [{ id: 'chim', lop: 'trai', tinh: false, x: 0, y: 170, kieu: 'troi', tu: -60, den: 900, giay: 75, nhap: 3,
       svg: '<g fill="none" stroke="#2d4a5a" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>' }]),
       { id: 'thuyen', lop: 'nen', x: 176, y: 336, kieu: 'troi', tu: -246, den: 144, giay: 90, nhap: 1.2,
       svg: `<path d="M0 22 H54 L46 30 H8Z" fill="#6b3a22"/><path d="M14 22 V-14 L4 20Z M28 22 V-26 L14 20Z M42 22 V-12 L32 20Z" fill="${p.buom}"/><g stroke="#5a2c18" stroke-width="1.2"><line x1="14" y1="22" x2="14" y2="-14"/><line x1="28" y1="22" x2="28" y2="-26"/><line x1="42" y1="22" x2="42" y2="-12"/></g>` }],
     ngang: true,
     ve: (p, dem, boDong = false, k = K300) => `${troi(p, k)}${dem ? lap(k, sao(36, 11)) + may(200, 110, 18, true) : may(120, 98, 22) + may(48, 62, 12)}
-      ${lap(k, `<g fill="${p.nui[0]}" opacity=".75"><path d="M150 330 C150 250 172 236 182 238 C196 242 200 280 200 330Z"/><path d="M220 330 C222 270 236 262 246 266 C258 272 262 300 262 330Z"/></g>`)}
-      ${trai(k, `<g fill="${p.nui[1]}"><path d="M20 340 C18 240 46 214 62 222 C80 232 84 290 86 340Z"/>`)}${k.W === 300 ? '' : '</g>'}${k.W === 300 ? '' : `<g fill="${p.nui[1]}">`}${phai(k, '<path d="M240 345 C238 262 262 240 276 248 C292 258 296 300 298 345Z"/></g>')}
+      ${lap(k, `<g opacity=".75"><g fill="${p.nui[0]}"><path d="M148 330 L151 270 Q153 254 161 250 L167 241 Q175 236 181 244 L187 251 Q196 257 198 272 L202 330Z"/><path d="M218 330 L221 286 Q225 271 233 269 L239 263 Q247 260 251 270 Q260 280 262 330Z"/></g><g fill="${p.xanh}" opacity=".8"><path d="M151 270 Q153 254 161 250 L167 241 Q175 236 181 244 L187 251 Q196 257 198 272 Q186 264 176 268 Q164 262 151 270Z"/><path d="M221 286 Q225 271 233 269 L239 263 Q247 260 251 270 Q258 278 260 288 Q248 280 238 284 Q229 280 221 286Z"/></g></g>`)}
+      ${trai(k, `<path d="M18 340 L21 264 Q23 238 33 229 L39 217 Q47 208 55 214 L61 221 Q72 228 76 248 L81 292 L86 340Z" fill="${p.nui[1]}"/><path d="M21 264 Q23 238 33 229 L39 217 Q47 208 55 214 L61 221 Q72 228 76 248 Q66 238 54 242 Q42 236 30 246 Q24 252 21 264Z" fill="${p.xanh}"/><path d="M34 250 L32 300 M48 238 L50 330 M64 250 L68 320" stroke="#000" stroke-opacity="${dem ? .22 : .14}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`)}
+      ${phai(k, `<path d="M238 345 L241 282 Q245 259 255 253 L263 245 Q271 240 279 248 Q292 259 294 285 L298 345Z" fill="${p.nui[1]}"/><path d="M241 282 Q245 259 255 253 L263 245 Q271 240 279 248 Q292 259 294 285 Q284 270 272 272 Q260 266 250 274 Q244 276 241 282Z" fill="${p.xanh}"/><path d="M254 272 L252 330 M268 262 L270 336 M284 276 L288 330" stroke="#000" stroke-opacity="${dem ? .22 : .14}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`)}
       ${nen(k, '<rect y="330" width="300" height="270" fill="url(#n)"/>')}
-      ${giua(k, `<path d="M100 360 C98 290 118 270 132 276 C146 284 150 320 152 360Z" fill="${p.nui[2]}"/>`)}
+      ${trai(k, `<g transform="translate(92 346) scale(.42)">${CANH.vn.thuyenTinh(p)}</g>`)}
+      ${giua(k, `<path d="M98 360 L101 302 Q103 285 111 279 L117 271 Q125 266 131 274 Q144 283 146 302 L152 360Z" fill="${p.nui[2]}"/><path d="M101 302 Q103 285 111 279 L117 271 Q125 266 131 274 Q144 283 146 302 Q136 292 126 295 Q114 290 101 302Z" fill="${p.xanh}"/><path d="M112 296 L110 350 M126 290 L128 352 M138 300 L142 346" stroke="#000" stroke-opacity="${dem ? .22 : .14}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`)}
       ${boDong ? '' : giua(k, datVat(CANH.vn.dong(p, dem)))}
       ${lap(k, `<g stroke="#fff" stroke-opacity="${dem ? .18 : .35}" stroke-width="2" stroke-linecap="round"><line x1="30" y1="400" x2="80" y2="400"/><line x1="160" y1="430" x2="230" y2="430"/><line x1="60" y1="470" x2="120" y2="470"/></g>`)}`,
+    // THUYỀN ĐỨNG YÊN ở xa (09.12.2026, rà soát: cảnh cần một thuyền buồm neo cạnh đảo, ngoài thuyền trôi của lớp động)
+    thuyenTinh: (p) => `<path d="M0 22 H54 L46 30 H8Z" fill="#6b3a22"/><path d="M14 22 V-14 L4 20Z M28 22 V-26 L14 20Z M42 22 V-12 L32 20Z" fill="${p.buom}"/><g stroke="#5a2c18" stroke-width="1.6"><line x1="14" y1="22" x2="14" y2="-14"/><line x1="28" y1="22" x2="28" y2="-26"/><line x1="42" y1="22" x2="42" y2="-12"/></g>`,
     lung: {
       // Vịnh Hạ Long
       'vn-halong': { nen: ['#1fa59a', '#0e5e63'], ve: '<g fill="#fff"><path d="M5 72l2-5c-2-8-1-20 1-28 1-6 3-8 5-7l2-5c2-2 4 1 5 4 2-2 5 0 6 6 2 8 1 20 0 28l2 7z" opacity=".85"/><path d="M64 72l2-7c-1-10 0-22 3-30l2-7c1-3 4-3 5 0l2-4c2-2 5 0 6 6 3 8 4 20 2 30l2 12z" opacity=".75"/><path d="M88 72c1-6 2-12 5-14 3 2 4 8 4 14z" opacity=".5"/><path d="M46.5 30v38h-11c0-14 3-28 11-38z"/><path d="M53.5 38v30h9c0-11-3-22-9-30z"/><path d="M38.5 44h8v1.2h-8zM36.8 52h9.7v1.2h-9.7zM35.8 60h10.7v1.2H35.8zM53.5 50h6v1.2h-6zM53.5 58h8v1.2h-8z" fill="#000" opacity="0.25"/><path d="M46.5 28h1.5v42h-1.5zM53.5 36h1.2v34h-1.2z"/><path d="M30 68h40l5-4c0 5-3 10-10 10H36c-4 0-6-2-6-6z"/><path d="M0 90c12-3 25-3 37 0s25 3 37 0 20-2 26 0v6H0z" opacity=".55"/></g>' },
@@ -138,8 +142,8 @@ export const CANH = {
     }
   },
   br: {
-    ngay: { troi: ['#4fb8ef', '#9fdcf7', '#e9f8ff'], nuoc: ['#2aa8c8', '#16749a'], nui: ['#3f7a52', '#2d6343'], cat: '#f4d89a', co: '#2f8f3a', mt: '#fff2a6', day: '#f4d89a', bg: '#7fcdf3', lung: ['#2f9bd6', '#155e96'] },
-    dem: { troi: ['#081a3c', '#16336a', '#2c4f86'], nuoc: ['#123a5a', '#08223a'], nui: ['#1c3a34', '#132a26'], cat: '#6a6050', co: '#183d24', mt: '#f3efd6', day: '#6a6050', bg: '#10264e', lung: ['#1f6fa8', '#0b3a66'] },
+    ngay: { troi: ['#4fb8ef', '#9fdcf7', '#e9f8ff'], nuoc: ['#2aa8c8', '#16749a'], nui: ['#3f7a52', '#2d6343'], da: ['#9a9a92', '#7c7d78'], cat: '#f4d89a', co: '#2f8f3a', mt: '#fff2a6', day: '#f4d89a', bg: '#7fcdf3', lung: ['#2f9bd6', '#155e96'] },
+    dem: { troi: ['#081a3c', '#16336a', '#2c4f86'], nuoc: ['#123a5a', '#08223a'], nui: ['#1c3a34', '#132a26'], da: ['#4a4c56', '#3a3c46'], cat: '#6a6050', co: '#183d24', mt: '#f3efd6', day: '#6a6050', bg: '#10264e', lung: ['#1f6fa8', '#0b3a66'] },
     // Cabin treo: móc (0, -2) nằm trên cáp trên — `duong` là cáp trên, lớp động đặt móc đúng điểm trên đường cong
     dong: (p, dem) => [
       // Thuyền buồm nhỏ trên biển (03.12.2026, chủ dự án: "brazil cho thêm một cái thuyền nhỏ ở biển") — chỉ ở lớp động
@@ -150,13 +154,16 @@ export const CANH = {
     ],
     ngang: true,
     ve: (p, dem, boDong = false, k = K300) => `${troi(p, k)}${dem ? lap(k, sao(36, 23)) + may(90, 100, 18, true) : may(90, 96, 22) + may(170, 60, 12)}
-      ${giua(k, `<path d="M150 340 C150 250 190 196 214 196 C240 196 262 252 266 340Z" fill="${p.nui[0]}"/>
+      ${giua(k, `<path d="M150 340 C150 250 190 196 214 196 C240 196 262 252 266 340Z" fill="${p.da[0]}"/>
+      <path d="M196 206 C188 230 180 270 178 340 H150 C150 262 176 214 196 206Z" fill="${p.da[1]}" opacity=".55"/>
+      <path d="M150 340 C152 312 160 296 172 290 C186 300 196 296 206 306 C222 296 240 300 254 296 C262 310 265 324 266 340Z" fill="${p.nui[0]}"/>
       <path d="M60 340 C62 290 84 266 100 266 C118 266 132 296 134 340Z" fill="${p.nui[1]}"/>
       <g fill="${dem ? '#4a4a5a' : '#e8e2d4'}"><rect x="93" y="262" width="14" height="8" rx="1.5"/><rect x="206" y="193" width="15" height="8" rx="1.5"/></g>
       <g stroke="${dem ? '#8a90b0' : '#4a4a4a'}" stroke-width="1" fill="none" opacity=".8"><path d="M101 264 Q158 248 213 196"/><path d="M101 267 Q158 251 213 199"/></g>
       ${boDong ? '' : datVat(CANH.br.dong(p, dem))}`)}
       ${nen(k, '<rect y="336" width="300" height="264" fill="url(#n)"/>')}
       ${nen(k, `<path d="M0 470 Q150 440 300 470 V600 H0Z" fill="${p.cat}"/>`)}
+      ${nen(k, `<rect y="548" width="300" height="52" fill="${dem ? '#5c5a56' : '#f3efe4'}"/><path d="M0 562 ${'q7.5 -9 15 0 t15 0 '.repeat(10)}M0 582 ${'q7.5 -9 15 0 t15 0 '.repeat(10)}" stroke="${dem ? '#1c1c22' : '#2b2b2b'}" stroke-width="5" fill="none"/>`)}
       ${trai(k, `<g fill="${p.co}"><path d="M40 470 C42 420 46 400 48 392 L52 392 C50 410 48 440 46 470Z"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M50 392 Q${30 + i * 10} ${372 + (i % 2) * 6} ${22 + i * 14} ${398 - (i % 3) * 4}" stroke="${p.co}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}</g>`)}
       ${dem ? lap(k, '<g fill="#ffd77a">' + Array.from({ length: 10 }, (_, i) => `<circle cx="${12 + i * 30}" cy="${452 + (i % 2) * 3}" r="1.6"/>`).join('') + '</g>') : ''}`,
     lung: {
@@ -186,9 +193,9 @@ export const CANH = {
       // Khinh khí cầu
       'tr-kk': { nen: ['#e9473f', '#9a1f1a'], ve: '<g fill="#fff"><path d="M44 7C30 7 21 17 21 29c0 12 10 20 16 27h14c6-7 16-15 16-27 0-12-9-22-23-22z"/></g><path d="M44 7c-7 10-8 33-4 49M44 7c7 10 8 33 4 49M30 13c-4 10-3 26 6 41M58 13c4 10 3 26-6 41" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1.5"/><g fill="#fff"><path d="M38 56l2 6h1l-1.6-6zM50 56l-2 6h-1l1.6-6z"/><path d="M39 62h10v6H39z"/><circle cx="80" cy="18" r="6" opacity=".75"/><path d="M78.5 25h3v3h-3z" opacity=".75"/><circle cx="88" cy="40" r="3.6" opacity=".6"/><path d="M14 88l5-18h6l5 18z"/><ellipse cx="22" cy="69" rx="6" ry="3"/><path d="M58 88l6-26h6l6 26z"/><ellipse cx="67" cy="61" rx="7" ry="3.5"/><path d="M80 88l4-12h4l4 12z"/><ellipse cx="86" cy="75.5" rx="5" ry="2.5"/><path d="M0 88h100v8H0z" opacity=".5"/></g>' },
       // Tháp Galata
-      'tr-galata': { nen: ['#6a5ae0', '#2f2492'], ve: '<g fill="#fff"><path d="M50 2l2 6h-4z"/><path d="M50 7 64 32H36z"/><path d="M34 32h32v6H34z"/><path d="M37 38h26l2 50H35z"/><path d="M28 88h44v6H28z"/></g><g fill="#2f2492" opacity=".5"><path d="M40 44a2 2 0 0 1 4 0v6h-4zM48 44a2 2 0 0 1 4 0v6h-4zM56 44a2 2 0 0 1 4 0v6h-4zM43 60h3v6h-3zM54 60h3v6h-3zM48 74a2 2 0 0 1 4 0v10h-4z"/></g>' },
+      'tr-galata': { nen: ['#6a5ae0', '#2f2492'], ve: '<g fill="#fff"><path d="M49.4 0h1.2v5h-1.2z"/><circle cx="50" cy="5.6" r="1.6"/><path d="M50 6 L67 31 H33Z"/><path d="M29 31h42v4H29z"/><path d="M32 35h36v10H32z"/><path d="M29 44h42v3H29z"/><path d="M34 47 H66 L68.5 86 H31.5Z"/><path d="M24 86h52v5H24z"/></g><g fill="#000" opacity=".25"><path d="M35.5 44v-5a1.6 1.6 0 0 1 3.2 0v5zM41.5 44v-5a1.6 1.6 0 0 1 3.2 0v5zM47.4 44v-5a1.6 1.6 0 0 1 3.2 0v5zM53.3 44v-5a1.6 1.6 0 0 1 3.2 0v5zM59.3 44v-5a1.6 1.6 0 0 1 3.2 0v5z"/><path d="M48 62a2 2 0 0 1 4 0v7h-4zM40 70a1.6 1.6 0 0 1 3.2 0v5h-3.2zM57 70a1.6 1.6 0 0 1 3.2 0v5h-3.2zM47.5 86v-7a2.5 2.5 0 0 1 5 0v7z"/></g><g fill="#000" opacity=".12"><path d="M58 47h8l2.5 39H59.5z"/><path d="M33 58h34.8v1.2H33zM32.4 74h35.2v1.2H32.4z"/></g>' },
       // Thánh đường Xanh (Hồi giáo, Istanbul)
-      'tr-xanh': { nen: ['#1fa3a0', '#0e5e66'], ve: '<g fill="#fff"><path d="M3.4 82V40l1.6-10 1.6 10V82zM2.2 44h5.6v2h-5.6zM2.2 56h5.6v2h-5.6zM93.4 82V40l1.6-10 1.6 10V82zM92.2 44h5.6v2h-5.6zM92.2 56h5.6v2h-5.6zM10.4 82V22l1.6-10 1.6 10V82zM9.2 26h5.6v2h-5.6zM9.2 38h5.6v2h-5.6zM9.2 50h5.6v2h-5.6zM86.4 82V22l1.6-10 1.6 10V82zM85.2 26h5.6v2h-5.6zM85.2 38h5.6v2h-5.6zM85.2 50h5.6v2h-5.6zM18.4 82V28l1.6-10 1.6 10V82zM17.2 32h5.6v2h-5.6zM17.2 44h5.6v2h-5.6zM17.2 56h5.6v2h-5.6zM78.4 82V28l1.6-10 1.6 10V82zM77.2 32h5.6v2h-5.6zM77.2 44h5.6v2h-5.6zM77.2 56h5.6v2h-5.6z"/><path d="M49.2 32h1.6v7h-1.6z"/><path d="M32 57a18 18 0 0 1 36 0z"/><path d="M27 61a9 9 0 0 1 18 0zM55 61a9 9 0 0 1 18 0z"/><path d="M24 64a5 5 0 0 1 10 0zM66 64a5 5 0 0 1 10 0z"/><path d="M22 60h56v22H22z"/><path d="M28 68h3v8h-3zM36 68h3v8h-3zM44 66h4v10h-4zM52 66h4v10h-4zM61 68h3v8h-3zM69 68h3v8h-3z" fill="#000" opacity="0.22"/><path d="M2 82h96v4H2z"/><path d="M0 90c12-3 25-3 37 0s25 3 37 0 20-2 26 0v6H0z" opacity=".55"/></g>' },
+      'tr-xanh': { nen: ['#1fa3a0', '#0e5e66'], ve: '<g fill="#fff"><path d="M3.7 84V31L5 22L6.3 31V84ZM2.4 36h5.2v1.6h-5.2zM2.4 50h5.2v1.6h-5.2zM11.7 84V19L13 10L14.3 19V84ZM10.4 24h5.2v1.6h-5.2zM10.4 38h5.2v1.6h-5.2zM10.4 52h5.2v1.6h-5.2zM19.7 84V25L21 16L22.3 25V84ZM18.4 30h5.2v1.6h-5.2zM18.4 44h5.2v1.6h-5.2zM77.7 84V25L79 16L80.3 25V84ZM76.4 30h5.2v1.6h-5.2zM76.4 44h5.2v1.6h-5.2zM85.7 84V19L87 10L88.3 19V84ZM84.4 24h5.2v1.6h-5.2zM84.4 38h5.2v1.6h-5.2zM84.4 52h5.2v1.6h-5.2zM93.7 84V31L95 22L96.3 31V84ZM92.4 36h5.2v1.6h-5.2zM92.4 50h5.2v1.6h-5.2z"/><path d="M49.3 22h1.4v8h-1.4z"/><circle cx="50" cy="22" r="1.4"/><path d="M35 48 A15 15 0 0 1 65 48Z"/><path d="M34 48h32v4H34z"/><path d="M24 58 A11 11 0 0 1 46 58Z"/><path d="M54 58 A11 11 0 0 1 76 58Z"/><path d="M42 54 A8 8 0 0 1 58 54Z"/><path d="M42 52h16v7H42z"/><path d="M26 66 A6 6 0 0 1 38 66Z"/><path d="M62 66 A6 6 0 0 1 74 66Z"/><path d="M44 64 A6 6 0 0 1 56 64Z"/><path d="M24 58h52v26H24z"/><path d="M2 84h96v4H2z"/></g><g fill="none" stroke="#000" stroke-opacity=".2" stroke-width="1.2"><path d="M35 48 A15 15 0 0 1 65 48M24 58 A11 11 0 0 1 35 48.6M65 48.6 A11 11 0 0 1 76 58M26 66 A6 6 0 0 1 38 66M62 66 A6 6 0 0 1 74 66M44 64 A6 6 0 0 1 56 64M24 58.6h52"/></g><g fill="#000" opacity=".22"><path d="M38 51h2v-2h-2zM44 51h2v-2h-2zM54 51h2v-2h-2zM60 51h2v-2h-2z"/><path d="M29 72a2 2 0 0 1 4 0v6h-4zM37 72a2 2 0 0 1 4 0v6h-4zM45 70a2.5 2.5 0 0 1 5 0v8h-5zM50 70a2.5 2.5 0 0 1 5 0v8h-5zM59 72a2 2 0 0 1 4 0v6h-4zM67 72a2 2 0 0 1 4 0v6h-4z"/></g><path d="M0 92c12-3 25-3 37 0s25 3 37 0 20-2 26 0v4H0z" fill="#fff" opacity=".55"/>' },
     }
   },
   /* TRUNG QUỐC · VẠN LÝ TRƯỜNG THÀNH (chủ dự án đề xuất 02.12.2026): tường thành uốn theo sống núi + ba tháp canh. Công trình
@@ -230,7 +237,7 @@ export const CANH = {
     }
   },
   /* MEXICO · GUANAJUATO: đồi phố nhà nhiều màu + dây cờ giấy papel picado. Chỉ nhà ở — không vẽ nhà thờ/vương cung (luật tránh
-     tôn giáo). Dây cờ ở bên TRÁI để không đè mặt trời/trăng (87%). Đêm: cửa sổ sáng đèn. */
+     tôn giáo). Dây cờ ở bên TRÁI để không đè mặt trời/trăng (87%), đầu phải buộc vào cột gỗ cắm trên mái (rà soát 09.12: dây dừng giữa trời). Đêm: cửa sổ sáng đèn. */
   mx: {
     ngay: { troi: ['#6cc3f0', '#b4e2f7', '#fff3dc'], doi: '#c9a27a', nha: ['#f6cf6a', '#ef8a66', '#7cc0e4', '#8ad6ac', '#f39cbc', '#f8b486', '#ada2ec'], cua: '#6b4a3a', dat: '#a8794e', mt: '#fff2a6', day: '#a8794e', bg: '#8fd0f2', lung: ['#ee6c9a', '#a8285a'] },
     dem: { troi: ['#120f3a', '#2a2464', '#4a3c7a'], doi: '#3e3048', nha: ['#8f7a3a', '#8a3a26', '#2f6688', '#3a7a5c', '#8a4a66', '#8f603e', '#4f4a8a'], cua: '#ffcf6a', dat: '#2e2436', mt: '#f3efd6', day: '#2e2436', bg: '#1c1850', lung: ['#a83a6a', '#5a1234'] },
@@ -270,7 +277,7 @@ export const CANH = {
       return `${troi(p, k)}${dem ? lap(k, sao(40, 53)) : ''}
       ${nen(k, `<path d="M0 322 C70 268 220 258 300 302 V600 H0Z" fill="${p.doi}"/>`)}
       ${nha}
-      ${giua(k, `<path d="M-4 150 Q80 196 176 160" stroke="${dem ? '#8a86b8' : '#6b5a4a'}" stroke-width="1.4" fill="none"/>`)}
+      ${giua(k, `<path d="M-4 150 Q80 196 176 160" stroke="${dem ? '#8a86b8' : '#6b5a4a'}" stroke-width="1.4" fill="none"/><rect x="175" y="156" width="2.6" height="110" rx="1" fill="${dem ? '#4a3a52' : '#7a5a3e'}"/><circle cx="176.3" cy="156" r="2.2" fill="${dem ? '#5a4a62' : '#8a6a4a'}"/>`)}
       ${boDong ? '' : datVat(CANH.mx.dong(p, dem))}
       ${nen(k, `<path d="M0 482 C100 466 200 486 300 470 V600 H0Z" fill="${p.dat}"/>`)}`;
     },
@@ -483,7 +490,7 @@ const TRANH_MAU = {
  * (vẽ ảnh lên canvas, tìm điểm alpha > 20) ngày 05.12.2026 — VẼ LẠI hình nào thì đo lại hình đó. Lá tranh cắt khung VUÔNG quanh
  * tâm khung bao để địa danh nằm CHÍNH GIỮA lá (chủ dự án 05.12.2026: "cho biểu tượng nhỏ hơn và cân đối ở giữa, giờ có vẻ nó lệch
  * xuống dưới" — hình gốc nằm sát đáy viewBox, nhiều hình trống cả nửa trên như Chichén Itzá, chợ nổi). */
-const KHUNG_TRANH = {"us-tudo":[26.5,2,66.8,87.8],"us-cong":[0,13.5,99.8,83.8],"us-empire":[26,0,73.8,87.8],"vn-halong":[5,23.3,96.8,73.8],"vn-motcot":[2,6.5,97.8,88.3],"vn-thaprua":[14,7.3,87.8,81.8],"br-sugar":[4,18.5,87.8,85.8],"br-cristo":[6,13.5,93.8,95.8],"br-brasilia":[16,10,83.8,83.8],"tr-kk":[0,6.5,99.8,95.8],"tr-galata":[28,2,71.8,93.8],"tr-xanh":[2,12.3,97.8,85.8],"cn-thanh":[0,16.5,99.8,95.8],"cn-thiendan":[4,2.2,95.9,84.9],"cn-minhchau":[24,0,75.8,88.8],"mx-chichen":[10,42,89.8,85.8],"mx-thienthan":[26,1,73.8,87.8],"mx-bellas":[4,4.4,95.9,89.9],"th-chonoi":[4,47.5,96.3,89.7],"th-arun":[6,3,93.9,91.9],"th-tuktuk":[4,26,95.8,79.8],"de-tor":[0,0,99.9,87.9],"de-schloss":[6,5,95.9,91.9],"de-tv":[20,0,79.9,89.9],"cz-thap":[0,0,99.9,87.9],"cz-orloj":[30,0.2,87.9,91.9],"cz-dance":[10,11.4,89.9,95.9],"in-taj":[6,0,93.9,91.9],"in-hawa":[6,7,93.9,89.9],"in-gateway":[4,11.5,95.9,88.9]};
+const KHUNG_TRANH = {"us-tudo":[26.5,2,66.8,87.8],"us-cong":[0,13.5,99.8,83.8],"us-empire":[26,0,73.8,87.8],"vn-halong":[5,23.3,96.8,73.8],"vn-motcot":[2,6.5,97.8,88.3],"vn-thaprua":[14,7.3,87.8,81.8],"br-sugar":[4,18.5,87.8,85.8],"br-cristo":[6,13.5,93.8,95.8],"br-brasilia":[16,10,83.8,83.8],"tr-kk":[0,6.5,99.8,95.8],"tr-galata":[24,0,75.9,90.9],"tr-xanh":[0,10.1,99.9,95.9],"cn-thanh":[0,16.5,99.8,95.8],"cn-thiendan":[4,2.2,95.9,84.9],"cn-minhchau":[24,0,75.8,88.8],"mx-chichen":[10,42,89.8,85.8],"mx-thienthan":[26,1,73.8,87.8],"mx-bellas":[4,4.4,95.9,89.9],"th-chonoi":[4,47.5,96.3,89.7],"th-arun":[6,3,93.9,91.9],"th-tuktuk":[4,26,95.8,79.8],"de-tor":[0,0,99.9,87.9],"de-schloss":[6,5,95.9,91.9],"de-tv":[20,0,79.9,89.9],"cz-thap":[0,0,99.9,87.9],"cz-orloj":[30,0.2,87.9,91.9],"cz-dance":[10,11.4,89.9,95.9],"in-taj":[6,0,93.9,91.9],"in-hawa":[6,7,93.9,89.9],"in-gateway":[4,11.5,95.9,88.9]};
 const khungVuong = (ma) => {
   const [x0, y0, x1, y1] = KHUNG_TRANH[ma]; const S = Math.max(x1 - x0, y1 - y0) + 4;
   const r = (v) => +v.toFixed(1);
