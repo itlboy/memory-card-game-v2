@@ -42,7 +42,7 @@ const ChonHuyHieu = defineAsyncComponent(() => import('./components/ChonHuyHieu.
 import GhepPremiumFx from './components/GhepPremiumFx.vue';
 import { bocLungVan } from './lib/lung-la';
 import { canhNgauNhien, doiCanhNgauNhien } from './lib/canh';
-import { denGioDoi, ghiMocDoi } from './lib/ngau-nhien';
+import { denGioDoi, duNhipCanhSauVan, ghiMocCanh, ghiMocDoi } from './lib/ngau-nhien';
 import { tenBaiNhac } from './lib/ten-bai-nhac';
 import { boVuaThang, ghiKhoanhKhac, ghiVuaThang, hopDanhGia, thuXinDanhGia } from './lib/xin-danh-gia';
 import HopDanhGia from './components/HopDanhGia.vue';
@@ -1173,9 +1173,9 @@ onMounted(() => {
 // Rời menu là giữ màn hình sáng (người xem ván không chạm gì → máy tự tắt màn) — lib/giu-sang.ts
 watch(screen, (sc) => giuSang(sc !== 'menu'), { immediate: true });
 /*
- * NHỊP NGẪU NHIÊN (26.11.2026, chủ dự án: "đổi ngẫu nhiên khoảng 30 phút một lần, và không đổi khi trong ván"). Hỏi
+ * NHỊP NGẪU NHIÊN (26.11.2026 "khoảng 30 phút một lần, và không đổi khi trong ván"; 09.12.2026 hạ còn 10 phút). Hỏi
  * `denGioDoi()` lúc mở app, lúc RỜI ván, mỗi phút, và lúc app hiện lại — nhưng chỉ khi đang NGOÀI ván (`trongVan` gồm
- * ván offline, Mưa Thẻ và phòng online đang chơi). Đủ 30 phút giữa ván thì chờ: vừa rời ván là đổi.
+ * ván offline, Mưa Thẻ và phòng online đang chơi). Đủ 10 phút giữa ván thì chờ: vừa rời ván là đổi.
  */
 function doiNgauNhienNeuDenGio(): void {
   if (trongVan.value || (!canhNgauNhien.value && !nhacNgauNhien.value)) return;
@@ -1183,7 +1183,16 @@ function doiNgauNhienNeuDenGio(): void {
   doiCanhNgauNhien(); doiNhacNgauNhien();
   ghiMocDoi();
 }
-watch(trongVan, (v) => { if (!v) doiNgauNhienNeuDenGio(); });
+/* Rời ván: đủ 30 phút thì đổi cả hình nền + nhạc như trên; chưa thì riêng HÌNH NỀN đổi nếu đã ≥ 5 phút từ lần đổi trước
+   (09.12.2026, chủ dự án: "đổi sau mỗi ván, nhưng vẫn tối đa 1 lần trong 5 phút" — lib/ngau-nhien.ts). */
+function doiCanhSauVan(): void {
+  if (trongVan.value || !canhNgauNhien.value || !duNhipCanhSauVan()) return;
+  const moi = doiCanhNgauNhien();
+  if (!moi) return;
+  ghiMocCanh();
+  moChucNang('hinh_nen', { canh: moi, tu: 'sau-van' });
+}
+watch(trongVan, (v) => { if (!v) { doiNgauNhienNeuDenGio(); doiCanhSauVan(); } });
 let henNgauNhien: ReturnType<typeof setInterval> | undefined;
 const khiHienLai = (): void => { if (!document.hidden) doiNgauNhienNeuDenGio(); };
 /*
