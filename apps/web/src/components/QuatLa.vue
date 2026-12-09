@@ -144,6 +144,8 @@ function hienLaiTen(): void {
   color: rgba(28, 36, 58, .82); background: rgba(255, 255, 255, .62);
   opacity: 0; animation: ten-canh 4.2s ease-in-out .4s 1 both;
 }
+/* Máy tính: nút Chỉ số trí nhớ ở thanh bên trái, không lấn khung quạt → hạ chữ xuống sát nút Chiến dịch, khỏi đè danh thắng */
+:root[data-may] .ten-canh { bottom: 12px; }
 :root[data-theme='dark'] .ten-canh { color: rgba(240, 244, 255, .9); background: rgba(10, 14, 32, .5); }
 @keyframes ten-canh { 0% { opacity: 0; } 15%, 75% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ten-canh { animation-name: ten-canh-tinh; } }
