@@ -1234,8 +1234,11 @@ function doiCanhSauVan(tu: 'sau-van' | 'mo-app' | 'hien-lai' = 'sau-van'): void 
   moChucNang('hinh_nen', { canh: moi, tu });
 }
 watch(trongVan, (v) => { if (!v) { doiNgauNhienNeuDenGio(); doiCanhSauVan(); } });
-// CrazyGames: gameplayStart khi vào ván / Mưa Thẻ / Tìm Thẻ / ván online, gameplayStop khi ra (lib/crazy.ts)
-watch(trongVan, (v) => baoGameplay(v), { immediate: true });
+// CrazyGames: gameplayStart khi vào ván / Mưa Thẻ / Tìm Thẻ / ván online, gameplayStop khi ra (lib/crazy.ts) — và khi TẠM DỪNG / ván đã
+// xong (bảng kết quả) ở ván offline (09.12.2026, chủ dự án: "làm luôn gameplayStop khi tạm dừng"; docs CrazyGames: stop ở mọi lúc nghỉ)
+const dangChoiThat = computed(() => trongVan.value
+  && !(screen.value === 'game' && (session.paused.value || !!session.game.value?.finished)));
+watch(dangChoiThat, (v) => baoGameplay(v), { immediate: true });
 let henNgauNhien: ReturnType<typeof setInterval> | undefined;
 const khiHienLai = (): void => { if (!document.hidden) { doiNgauNhienNeuDenGio(); doiCanhSauVan('hien-lai'); } };
 /*

@@ -52,7 +52,8 @@ describe('CrazyGames — phía game', () => {
     const app = doc('src/App.vue');
     expect(app).toContain("sfx.enabled = soundLevel.value !== 'off' && !cg.muteAudio;");
     expect(app).toContain("if (!nhacBat.value || soundLevel.value === 'off' || cg.muteAudio) nhac.dung();");
-    expect(app).toContain('watch(trongVan, (v) => baoGameplay(v), { immediate: true });');
+    expect(app).toContain('watch(dangChoiThat, (v) => baoGameplay(v), { immediate: true });');
+    expect(app).toMatch(/session\.paused\.value \|\| !!session\.game\.value\?\.finished/);
     const on = doc('src/components/OnlineScreen.vue');
     expect(on).toContain('if (laCrazy) return linkCg.value;');
     expect(on).toContain('onUnmounted(() => baoPhong(null));');
