@@ -1580,6 +1580,9 @@ const id: TuDien = {
   'pm.nen.qg-cn': "Tiongkok · Tembok Besar",
   'pm.nen.qg-mx': "Meksiko · Guanajuato",
   'pm.nen.qg-th': "Thailand · Pasar Terapung",
+  'pm.nen.qg-de': "Jerman · Neuschwanstein",
+  'pm.nen.qg-cz': "Ceko · Jembatan Charles",
+  'pm.nen.qg-in': "India · Hawa Mahal",
 };
 
 export default id;

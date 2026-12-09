@@ -183,6 +183,13 @@ THANH TRÁI (`ThanhTrai.vue`, chỉ ở màn menu) thay lối "về trang chủ 
 - HÌNH NỀN QUỐC GIA trên máy tính: CẢ 7 nước đã ghép lớp (`tools/canh-quoc-gia.mjs`, `ngang: true`, lớp nen/giua/trai/phai/lap; 1.11.104).
   Khổ 300 mọi lớp trả nguyên chuỗi → sinh lại phải so: không dòng CSS cũ nào đổi, vật động `ngay`/`dem` y cũ (chỉ thêm `lop`).
   Vật có `tinhX` cũng dời theo lớp (vatTheoKho). Tháp canh Trung Quốc: tường giãn (nen) nhưng tháp KHÔNG giãn — dời theo x đã giãn.
+- 10 NƯỚC từ 1.12.21 (09.12.2026, thêm Đức · Séc · Ấn Độ — top 10 nước người chơi chưa có cảnh). Luật vẽ: CẢNH tránh công trình
+  tôn giáo / nơi tranh chấp (mặt lưng thì được), mặt trời/trăng UI cố định góc phải trên — tháp cao đặt bên trái. Mặt lưng phải
+  TÁCH khỏi nền (`TRANH_MAU` chọn màu tương phản với trời của chính cảnh; bản tối có viền sáng + lá 'than' sáng hơn). Vẽ lại
+  icon lưng = đo lại `KHUNG_TRANH` (bbox alpha). BẪY đã gặp: chóp tháp có gạch ngang nhìn thành THÁNH GIÁ (Wat Arun cũ) — soát
+  mọi chóp nhọn. Dàn lặp (cửa sổ Hawa Mahal) dùng `<defs>` + `<use>` kẻo CSS phình (~85 KB/nước là bình thường).
+- TÊN ĐỊA DANH (1.12.21, QuatLa.vue `.ten-canh`): cảnh `qg-*` hiện viên chữ mờ `pm.nen.<cảnh>` ~3 s khi vào trang chủ / đổi cảnh,
+  chạm vùng cảnh là hiện lại (sự kiện `xem_ten_canh` {canh}). `bottom: 74px` vì nút Chỉ số trí nhớ nổi lấn 64px cuối khung quạt.
 
 ## BÁO CHUỖI + XÁO LÁ (04.12.2026 — mockup duyệt bản 8 https://claude.ai/artifact/AVoYX71SVQnntFXDMAxWDx, 1.11.117)
 

@@ -1577,6 +1577,9 @@ const hi: TuDien = {
   'pm.nen.qg-cn': "चीन · चीन की महान दीवार",
   'pm.nen.qg-mx': "मेक्सिको · ग्वानाख्वातो",
   'pm.nen.qg-th': "थाईलैंड · तैरता बाज़ार",
+  'pm.nen.qg-de': "जर्मनी · नॉयश्वानस्टाइन",
+  'pm.nen.qg-cz': "चेकिया · चार्ल्स ब्रिज",
+  'pm.nen.qg-in': "भारत · हवा महल",
 };
 
 export default hi;

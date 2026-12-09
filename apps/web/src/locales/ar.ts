@@ -1611,6 +1611,9 @@ const ar: TuDien = {
   'pm.nen.qg-cn': "الصين · سور الصين العظيم",
   'pm.nen.qg-mx': "المكسيك · غواناخواتو",
   'pm.nen.qg-th': "تايلاند · السوق العائم",
+  'pm.nen.qg-de': "ألمانيا · قلعة نويشفانشتاين",
+  'pm.nen.qg-cz': "التشيك · جسر تشارلز",
+  'pm.nen.qg-in': "الهند · هوا محل",
 };
 
 export default ar;

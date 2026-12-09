@@ -21,7 +21,10 @@ export const LUNG: Record<Exclude<Canh, 'goc'>, readonly string[]> = {
   'qg-tr': ['tr-kk', 'tr-galata', 'tr-xanh'],
   'qg-cn': ['cn-thanh', 'cn-thiendan', 'cn-minhchau'],
   'qg-mx': ['mx-chichen', 'mx-thienthan', 'mx-bellas'],
-  'qg-th': ['th-chonoi', 'th-arun', 'th-tuktuk']
+  'qg-th': ['th-chonoi', 'th-arun', 'th-tuktuk'],
+  'qg-de': ['de-tor', 'de-schloss', 'de-tv'],
+  'qg-cz': ['cz-thap', 'cz-orloj', 'cz-dance'],
+  'qg-in': ['in-taj', 'in-hawa', 'in-gateway']
 };
 
 const boCua = (c: Canh): readonly string[] => (c === 'goc' ? [] : LUNG[c]);

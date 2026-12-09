@@ -1580,6 +1580,9 @@ const tr: TuDien = {
   'pm.nen.qg-cn': "Çin · Çin Seddi",
   'pm.nen.qg-mx': "Meksika · Guanajuato",
   'pm.nen.qg-th': "Tayland · Yüzen Pazar",
+  'pm.nen.qg-de': "Almanya · Neuschwanstein",
+  'pm.nen.qg-cz': "Çekya · Karl Köprüsü",
+  'pm.nen.qg-in': "Hindistan · Hawa Mahal",
 };
 
 export default tr;

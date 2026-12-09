@@ -1579,6 +1579,9 @@ const sv: TuDien = {
   'pm.nen.qg-cn': "Kina · Kinesiska muren",
   'pm.nen.qg-mx': "Mexiko · Guanajuato",
   'pm.nen.qg-th': "Thailand · Flytande marknad",
+  'pm.nen.qg-de': "Tyskland · Neuschwanstein",
+  'pm.nen.qg-cz': "Tjeckien · Karlsbron",
+  'pm.nen.qg-in': "Indien · Hawa Mahal",
 };
 
 export default sv;

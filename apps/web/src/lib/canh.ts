@@ -23,7 +23,7 @@ export const CANH = ['goc', 'thien-ha', 'anh-dao'] as const;
  * trước"): danh thắng của các nước nhiều người chơi, mỗi cảnh ngày/đêm + 2 mặt lưng. CSS sinh bởi tools/canh-quoc-gia.mjs.
  * MỞ CHO MỌI NGƯỜI 1.11.79 (02.12.2026, chủ dự án: "thấy ổn rồi, phát hành cho tất cả"): hiện ở bảng chọn, vào bộ ngẫu nhiên.
  */
-export const CANH_QG = ['qg-us', 'qg-vn', 'qg-br', 'qg-tr', 'qg-cn', 'qg-mx', 'qg-th'] as const;
+export const CANH_QG = ['qg-us', 'qg-vn', 'qg-br', 'qg-tr', 'qg-cn', 'qg-mx', 'qg-th', 'qg-de', 'qg-cz', 'qg-in'] as const;
 export const CANH_TAT_CA = [...CANH, ...CANH_QG] as const;
 /** Bộ icon bay riêng của cảnh trọn bộ — cảnh khác dùng bộ mặc định của IconBay. */
 export const ICON_CANH: Partial<Record<string, string[]>> = {
@@ -42,12 +42,13 @@ export type Canh = (typeof CANH_TAT_CA)[number];
 const MUI_GIO: [RegExp, Canh][] = [
   [/^Asia\/(Ho_Chi_Minh|Saigon)$/, 'qg-vn'], [/^Asia\/Bangkok$/, 'qg-th'], [/^(Europe|Asia)\/Istanbul$/, 'qg-tr'],
   [/^Asia\/(Shanghai|Chongqing|Harbin|Urumqi)$/, 'qg-cn'], [/^Asia\/Tokyo$/, 'anh-dao'],
+  [/^Europe\/(Berlin|Busingen)$/, 'qg-de'], [/^Europe\/Prague$/, 'qg-cz'], [/^Asia\/(Kolkata|Calcutta)$/, 'qg-in'],
   [/^America\/(Mexico_City|Monterrey|Cancun|Merida|Tijuana|Chihuahua|Hermosillo|Mazatlan|Matamoros|Ojinaga|Bahia_Banderas)$/, 'qg-mx'],
   [/^America\/(Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Manaus|Maceio|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Araguaina|Santarem|Rio_Branco|Noronha)$/, 'qg-br'],
   [/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Juneau|Indiana\/.+|Kentucky\/.+)|Pacific\/Honolulu)$/, 'qg-us']
 ];
-const VUNG: Record<string, Canh> = { VN: 'qg-vn', TH: 'qg-th', TR: 'qg-tr', CN: 'qg-cn', JP: 'anh-dao', MX: 'qg-mx', BR: 'qg-br', US: 'qg-us' };
-const NGON_NGU: Record<string, Canh> = { vi: 'qg-vn', th: 'qg-th', tr: 'qg-tr', ja: 'anh-dao' };
+const VUNG: Record<string, Canh> = { VN: 'qg-vn', TH: 'qg-th', TR: 'qg-tr', CN: 'qg-cn', JP: 'anh-dao', MX: 'qg-mx', BR: 'qg-br', US: 'qg-us', DE: 'qg-de', CZ: 'qg-cz', IN: 'qg-in' };
+const NGON_NGU: Record<string, Canh> = { vi: 'qg-vn', th: 'qg-th', tr: 'qg-tr', ja: 'anh-dao', de: 'qg-de', cs: 'qg-cz', hi: 'qg-in' };
 export function canhNuocMinh(muiGio?: string, ngonNgu?: readonly string[]): Canh | null {
   try {
     const mg = muiGio ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';

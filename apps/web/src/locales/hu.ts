@@ -1584,6 +1584,9 @@ const hu: TuDien = {
   'pm.nen.qg-cn': "Kína · Kínai nagy fal",
   'pm.nen.qg-mx': "Mexikó · Guanajuato",
   'pm.nen.qg-th': "Thaiföld · Úszó piac",
+  'pm.nen.qg-de': "Németország · Neuschwanstein",
+  'pm.nen.qg-cz': "Csehország · Károly híd",
+  'pm.nen.qg-in': "India · Hawa Mahal",
 };
 
 export default hu;

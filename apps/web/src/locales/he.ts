@@ -1591,6 +1591,9 @@ const he: TuDien = {
   'pm.nen.qg-cn': "סין · החומה הסינית",
   'pm.nen.qg-mx': "מקסיקו · גואנחואטו",
   'pm.nen.qg-th': "תאילנד · השוק הצף",
+  'pm.nen.qg-de': "גרמניה · נוישוונשטיין",
+  'pm.nen.qg-cz': "צ׳כיה · גשר קרל",
+  'pm.nen.qg-in': "הודו · האווה מהאל",
 };
 
 export default he;

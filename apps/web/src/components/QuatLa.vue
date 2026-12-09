@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { canh } from '@/lib/canh';
+import { skin } from '@/lib/skin';
+import { td } from '@/lib/i18n';
+import { suKien } from '@/lib/phan-tich';
 import { anhEmoji } from '@/lib/emoji';
 import { HINH_TRANG_CHU } from '@/lib/hinh-trang-chu';
 import type { CardTheme } from '@/lib/themes';
@@ -41,10 +45,27 @@ async function doiHinh(): Promise<void> {
 }
 onMounted(() => { hen = setInterval(() => { void doiHinh(); }, NHIP_MS); });
 onUnmounted(() => { conSong = false; clearInterval(hen); });
+
+/*
+ * TÊN ĐỊA DANH (09.12.2026, chủ dự án duyệt: "làm tên địa danh luôn"): cảnh quốc gia hiện chữ mờ "Đức · Lâu đài
+ * Neuschwanstein" dưới chân công trình ~3 giây mỗi lần vào trang chủ / đổi cảnh rồi mờ hẳn — không nằm thường trực che
+ * cảnh. Chạm vào vùng cảnh là hiện lại (đo bằng sự kiện `xem_ten_canh`). Chỉ skin Kẹo, chỉ cảnh `qg-*` (cảnh khác không
+ * có danh thắng). Hoạt ảnh chỉ opacity, chạy MỘT lần (latthe-hieu-nang).
+ */
+const laQG = computed(() => skin.value === 'keo' && canh.value.startsWith('qg-'));
+const tenCanh = computed(() => (laQG.value ? td(`pm.nen.${canh.value}`) : ''));
+const lanHien = ref(0);   // đổi key = chạy lại hoạt ảnh
+watch(canh, () => { lanHien.value++; });
+function hienLaiTen(): void {
+  if (!laQG.value) return;
+  lanHien.value++;
+  suKien('xem_ten_canh', { canh: canh.value });
+}
 </script>
 
 <template>
-  <div class="quat" aria-hidden="true">
+  <div class="quat" aria-hidden="true" @click="hienLaiTen">
+    <span v-if="tenCanh" :key="lanHien" class="ten-canh">{{ tenCanh }}</span>
     <span class="la-quat trai" :data-lung="lungHaiLa[0]"><span class="lac"><i /></span></span>
     <span class="la-quat phai" :data-lung="lungHaiLa[1]"><span class="lac"><i /></span></span>
     <span class="la-quat giua"><span class="lac">
@@ -114,6 +135,19 @@ onUnmounted(() => { conSong = false; clearInterval(hen); });
 .la-quat.phai .lac { animation-duration: 3.5s; animation-delay: -2.4s; }
 @keyframes lac-quat { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
 @media (prefers-reduced-motion: reduce) { .lac { animation: none; } .hinh-enter-active, .hinh-leave-active { transition: none; } }
+/* Tên địa danh: viên mờ dưới chân công trình, hiện ~3s rồi tắt hẳn (giữ opacity 0 cuối hoạt ảnh). bottom 74px: nút Chỉ số
+   trí nhớ (MenuScreen .vien-tn, cao 60px) nổi lấn vào 64px cuối khung quạt ở mọi cỡ máy — đặt thấp hơn là bị nó che. */
+.ten-canh {
+  position: absolute; left: 50%; bottom: 74px; translate: -50% 0; z-index: 2; pointer-events: none;
+  max-width: calc(100% - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: .01em;
+  color: rgba(28, 36, 58, .82); background: rgba(255, 255, 255, .62);
+  opacity: 0; animation: ten-canh 4.2s ease-in-out .4s 1 both;
+}
+:root[data-theme='dark'] .ten-canh { color: rgba(240, 244, 255, .9); background: rgba(10, 14, 32, .5); }
+@keyframes ten-canh { 0% { opacity: 0; } 15%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ten-canh { animation-name: ten-canh-tinh; } }
+@keyframes ten-canh-tinh { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
 /* Máy thấp (SE + thanh địa chỉ): quạt còn dưới ~70px thì nhìn như lỗi — ẩn hẳn */
 @container (max-height: 70px) { .la-quat { display: none; } }
 </style>

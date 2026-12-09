@@ -1579,6 +1579,9 @@ const es: TuDien = {
   'pm.nen.qg-cn': "China · Gran Muralla",
   'pm.nen.qg-mx': "México · Guanajuato",
   'pm.nen.qg-th': "Tailandia · Mercado flotante",
+  'pm.nen.qg-de': "Alemania · Neuschwanstein",
+  'pm.nen.qg-cz': "Chequia · Puente de Carlos",
+  'pm.nen.qg-in': "India · Hawa Mahal",
 };
 
 export default es;

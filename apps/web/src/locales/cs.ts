@@ -1589,6 +1589,9 @@ const cs: TuDien = {
   'pm.nen.qg-cn': "Čína · Velká čínská zeď",
   'pm.nen.qg-mx': "Mexiko · Guanajuato",
   'pm.nen.qg-th': "Thajsko · Plovoucí trh",
+  'pm.nen.qg-de': "Německo · Neuschwanstein",
+  'pm.nen.qg-cz': "Česko · Karlův most",
+  'pm.nen.qg-in': "Indie · Hawa Mahal",
 };
 
 export default cs;

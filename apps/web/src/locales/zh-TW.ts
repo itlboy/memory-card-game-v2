@@ -1580,6 +1580,9 @@ const zhTW: TuDien = {
   'pm.nen.qg-cn': "中國 · 長城",
   'pm.nen.qg-mx': "墨西哥 · 瓜納華托",
   'pm.nen.qg-th': "泰國 · 水上市場",
+  'pm.nen.qg-de': "德國 · 新天鵝堡",
+  'pm.nen.qg-cz': "捷克 · 查理大橋",
+  'pm.nen.qg-in': "印度 · 風之宮殿",
 };
 
 export default zhTW;

@@ -1577,6 +1577,9 @@ const zh: TuDien = {
   'pm.nen.qg-cn': "中国 · 长城",
   'pm.nen.qg-mx': "墨西哥 · 瓜纳华托",
   'pm.nen.qg-th': "泰国 · 水上市场",
+  'pm.nen.qg-de': "德国 · 新天鹅堡",
+  'pm.nen.qg-cz': "捷克 · 查理大桥",
+  'pm.nen.qg-in': "印度 · 风之宫殿",
 };
 
 export default zh;

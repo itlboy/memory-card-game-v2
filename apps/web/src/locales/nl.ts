@@ -1579,6 +1579,9 @@ const nl: TuDien = {
   'pm.nen.qg-cn': "China · Chinese Muur",
   'pm.nen.qg-mx': "Mexico · Guanajuato",
   'pm.nen.qg-th': "Thailand · Drijvende markt",
+  'pm.nen.qg-de': "Duitsland · Neuschwanstein",
+  'pm.nen.qg-cz': "Tsjechië · Karelsbrug",
+  'pm.nen.qg-in': "India · Hawa Mahal",
 };
 
 export default nl;

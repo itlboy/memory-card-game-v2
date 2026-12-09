@@ -6,6 +6,10 @@ describe('canhNuocMinh', () => {
   it('đoán theo múi giờ', () => {
     expect(canhNuocMinh('Asia/Ho_Chi_Minh', ['en-US'])).toBe('qg-vn');
     expect(canhNuocMinh('Asia/Bangkok', [])).toBe('qg-th');
+    expect(canhNuocMinh('Europe/Berlin', [])).toBe('qg-de');
+    expect(canhNuocMinh('Europe/Prague', [])).toBe('qg-cz');
+    expect(canhNuocMinh('Asia/Kolkata', [])).toBe('qg-in');
+    expect(canhNuocMinh('Asia/Calcutta', [])).toBe('qg-in');
     expect(canhNuocMinh('America/Sao_Paulo', [])).toBe('qg-br');
     expect(canhNuocMinh('America/Mexico_City', [])).toBe('qg-mx');
     expect(canhNuocMinh('America/Indiana/Indianapolis', [])).toBe('qg-us');
@@ -21,7 +25,10 @@ describe('canhNuocMinh', () => {
     expect(canhNuocMinh('UTC', ['pt-BR'])).toBe('qg-br');
     expect(canhNuocMinh('', ['zh-Hans-CN'])).toBe('qg-cn');
     expect(canhNuocMinh('Etc/GMT', ['th'])).toBe('qg-th');
-    expect(canhNuocMinh('UTC', ['de-DE'])).toBeNull();
+    expect(canhNuocMinh('Etc/GMT', ['cs'])).toBe('qg-cz');
+    expect(canhNuocMinh('UTC', ['hi-IN'])).toBe('qg-in');
+    expect(canhNuocMinh('UTC', ['de-DE'])).toBe('qg-de');
+    expect(canhNuocMinh('UTC', ['fr-FR'])).toBeNull();
   });
   it('mọi cảnh trả về đều có thật', () => {
     for (const mg of ['Asia/Ho_Chi_Minh', 'Asia/Bangkok', 'Asia/Tokyo']) expect(CANH_TAT_CA).toContain(canhNuocMinh(mg, []));
