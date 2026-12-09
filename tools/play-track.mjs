@@ -70,7 +70,9 @@ if (!nguon) {
  */
 const MA_PLAY = { en: 'en-US', vi: 'vi', es: 'es-ES', pt: 'pt-BR', fr: 'fr-FR', de: 'de-DE', ja: 'ja-JP', ko: 'ko-KR',
   zh: 'zh-CN', ru: 'ru-RU', id: 'id', th: 'th', it: 'it-IT', tr: 'tr-TR', 'zh-TW': 'zh-TW',
-  nl: 'nl-NL', sv: 'sv-SE', pl: 'pl-PL', cs: 'cs-CZ', ro: 'ro', hu: 'hu-HU', el: 'el-GR', uk: 'uk', ar: 'ar', he: 'iw-IL', ur: 'ur', hi: 'hi-IN', ms: 'ms-MY' };
+  nl: 'nl-NL', sv: 'sv-SE', pl: 'pl-PL', cs: 'cs-CZ', ro: 'ro', hu: 'hu-HU', el: 'el-GR', uk: 'uk', ar: 'ar', he: 'iw-IL', ur: 'ur', hi: 'hi-IN', ms: 'ms-MY',
+  ca: 'ca', da: 'da-DK', nb: 'no-NO', fi: 'fi-FI', sk: 'sk', sl: 'sl', hr: 'hr', fil: 'fil',
+  mr: 'mr-IN', bn: 'bn-BD', pa: 'pa', gu: 'gu', ta: 'ta-IN', te: 'te-IN', kn: 'kn-IN', ml: 'ml-IN' };   // or: Play không có Odia
 const ghiChu = kenh === 'production'
   ? Object.entries(MOI).map(([k, text]) => ({ language: MA_PLAY[k], text })).filter((g) => g.language)
   : nguon.releaseNotes;
