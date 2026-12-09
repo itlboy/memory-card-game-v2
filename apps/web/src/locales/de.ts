@@ -1573,7 +1573,7 @@ const de: TuDien = {
   'moi.ttMay': "Spielt online gegen Bots",
   'qua.tieuDe': "Ein Geschenk von Flip Match",
   'qua.nhan': "Abholen",
-  'pm.nen.qg-us': "USA · Golden Gate Bridge",
+  'pm.nen.qg-us': "USA · Golden-Gate-Brücke",
   'pm.nen.qg-vn': "Vietnam · Halong-Bucht",
   'pm.nen.qg-br': "Brasilien · Zuckerhut",
   'pm.nen.qg-tr': "Türkei · Kappadokien",
