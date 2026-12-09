@@ -34,13 +34,20 @@ export const NGON_NGU = [
   { id: 'en', ten: 'English', bcp: 'en-US' },
   { id: 'es', ten: 'Español', bcp: 'es-ES' },
   { id: 'pt', ten: 'Português (Brasil)', bcp: 'pt-BR' },
+  { id: 'ca', ten: 'Català', bcp: 'ca-ES' },
   { id: 'fr', ten: 'Français', bcp: 'fr-FR' },
   { id: 'de', ten: 'Deutsch', bcp: 'de-DE' },
   { id: 'it', ten: 'Italiano', bcp: 'it-IT' },
   { id: 'nl', ten: 'Nederlands', bcp: 'nl-NL' },
   { id: 'sv', ten: 'Svenska', bcp: 'sv-SE' },
+  { id: 'da', ten: 'Dansk', bcp: 'da-DK' },
+  { id: 'nb', ten: 'Norsk', bcp: 'nb-NO' },
+  { id: 'fi', ten: 'Suomi', bcp: 'fi-FI' },
   { id: 'pl', ten: 'Polski', bcp: 'pl-PL' },
   { id: 'cs', ten: 'Čeština', bcp: 'cs-CZ' },
+  { id: 'sk', ten: 'Slovenčina', bcp: 'sk-SK' },
+  { id: 'sl', ten: 'Slovenščina', bcp: 'sl-SI' },
+  { id: 'hr', ten: 'Hrvatski', bcp: 'hr-HR' },
   { id: 'ro', ten: 'Română', bcp: 'ro-RO' },
   { id: 'hu', ten: 'Magyar', bcp: 'hu-HU' },
   { id: 'el', ten: 'Ελληνικά', bcp: 'el-GR' },
@@ -51,7 +58,17 @@ export const NGON_NGU = [
   { id: 'he', ten: 'עברית', bcp: 'he-IL' },
   { id: 'ur', ten: 'اردو', bcp: 'ur-PK' },
   { id: 'hi', ten: 'हिन्दी', bcp: 'hi-IN' },
+  { id: 'mr', ten: 'मराठी', bcp: 'mr-IN' },
+  { id: 'bn', ten: 'বাংলা', bcp: 'bn-BD' },
+  { id: 'pa', ten: 'ਪੰਜਾਬੀ', bcp: 'pa-IN' },
+  { id: 'gu', ten: 'ગુજરાતી', bcp: 'gu-IN' },
+  { id: 'or', ten: 'ଓଡ଼ିଆ', bcp: 'or-IN' },
+  { id: 'ta', ten: 'தமிழ்', bcp: 'ta-IN' },
+  { id: 'te', ten: 'తెలుగు', bcp: 'te-IN' },
+  { id: 'kn', ten: 'ಕನ್ನಡ', bcp: 'kn-IN' },
+  { id: 'ml', ten: 'മലയാളം', bcp: 'ml-IN' },
   { id: 'ms', ten: 'Bahasa Melayu', bcp: 'ms-MY' },
+  { id: 'fil', ten: 'Filipino', bcp: 'fil-PH' },
   { id: 'id', ten: 'Bahasa Indonesia', bcp: 'id-ID' },
   { id: 'th', ten: 'ไทย', bcp: 'th-TH' },
   { id: 'ja', ten: '日本語', bcp: 'ja-JP' },
@@ -150,8 +167,9 @@ export function theoMay(ds: readonly string[]): NgonNgu {
   for (const tag of ds) {
     // Trung PHỒN THỂ (Đài Loan, Hồng Kông, Macao, "Hant") — xét trước khi cắt về "zh"
     if (/^zh[-_](hant|tw|hk|mo)\b/i.test(tag)) return 'zh-TW';
-    const goc = tag.toLowerCase().split(/[-_]/)[0];
-    const ma = goc === 'in' ? 'id' : goc === 'iw' ? 'he' : goc;   // Android cũ báo tiếng Indonesia là "in", Do Thái là "iw"
+    const goc = tag.toLowerCase().split(/[-_]/)[0] ?? '';
+    // Android cũ báo tiếng Indonesia là "in", Do Thái là "iw"; Na Uy có "no"/"nn" (app chỉ có Bokmål "nb"); Tagalog "tl" = Filipino
+    const ma = ({ in: 'id', iw: 'he', no: 'nb', nn: 'nb', tl: 'fil' } as Record<string, string>)[goc] ?? goc;
     if (LA_NGON_NGU(ma)) return ma;
   }
   return 'en';

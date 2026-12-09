@@ -71,6 +71,12 @@ const NGON_NGU = [
   ['nl-NL', 'Nederlands', 'nl'], ['sv-SE', 'Svenska', 'sv'], ['pl-PL', 'Polski', 'pl'], ['cs-CZ', 'Čeština', 'cs'],
   ['ro', 'Română', 'ro'], ['hu-HU', 'Magyar', 'hu'], ['el-GR', 'Ελληνικά', 'el'], ['uk', 'Українська', 'uk'],
   ['ar', 'العربية', 'ar'], ['iw-IL', 'עברית', 'he'], ['ur', 'اردو', 'ur'], ['hi-IN', 'हिन्दी', 'hi'], ['ms-MY', 'Bahasa Melayu', 'ms'],
+  // 09.12.2026: 16 ngôn ngữ mới (Play không có Odia; Filipino chỉ Play có). Na Uy trên Play là no-NO.
+  ['ca', 'Català', 'ca'], ['da-DK', 'Dansk', 'da'], ['no-NO', 'Norsk', 'nb'], ['fi-FI', 'Suomi', 'fi'], ['sk', 'Slovenčina', 'sk'], ['sl', 'Slovenščina', 'sl'], ['hr', 'Hrvatski', 'hr'], ['mr-IN', 'मराठी', 'mr'], ['bn-BD', 'বাংলা', 'bn'], ['pa', 'ਪੰਜਾਬੀ', 'pa'], ['gu', 'ગુજરાતી', 'gu'], ['ta-IN', 'தமிழ்', 'ta'], ['te-IN', 'తెలుగు', 'te'], ['kn-IN', 'ಕನ್ನಡ', 'kn'], ['ml-IN', 'മലയാളം', 'ml'], ['fil', 'Filipino', 'fil'],
+  // Bản địa phương dùng lại chữ sẵn có (App Store đã có từ 30.11; Play chưa)
+  ['en-GB', 'English (U.K.)', 'en'], ['en-AU', 'English (U.K.)', 'en'], ['en-CA', 'English (U.S.)', 'en'], ['en-IN', 'English (U.K.)', 'en'],
+  ['en-SG', 'English (U.K.)', 'en'], ['en-ZA', 'English (U.K.)', 'en'], ['es-419', 'Español (México)', 'es'], ['es-US', 'Español (México)', 'es'],
+  ['fr-CA', 'Français', 'fr'], ['pt-PT', 'Português (Brasil)', 'pt'],
 ];
 
 const edit = await api('POST', '/edits', {});

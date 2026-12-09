@@ -18,7 +18,7 @@ const WebSocket = require('ws');
 
 const URL_APP = process.argv[2] ?? 'http://127.0.0.1:8080/';
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const LANGS = (process.env.LANGS ?? 'vi,en,es,pt,fr,de,it,tr,ja,ko,zh,zh-TW,ru,id,th,nl,sv,pl,cs,ro,hu,el,uk,ar,he,ur,hi,ms').split(',');
+const LANGS = (process.env.LANGS ?? 'vi,en,es,pt,fr,de,it,tr,ja,ko,zh,zh-TW,ru,id,th,nl,sv,pl,cs,ro,hu,el,uk,ar,he,ur,hi,ms,ca,da,nb,fi,sk,sl,hr,mr,bn,pa,gu,or,ta,te,kn,ml,fil').split(',');
 const [W, H] = [375, 553];
 const PORT = 9343, PROFILE = `/tmp/mm-cdp-nn-${process.pid}`;
 const chrome = moChrome(CHROME, [`--remote-debugging-port=${PORT}`, '--headless=new', '--disable-gpu', '--no-sandbox', `--user-data-dir=${PROFILE}`, 'about:blank'], PROFILE);

@@ -12,7 +12,7 @@
 - Optional rules (each with 4 settings): Time, Lives, Preview, Shuffle, Special Cards.
 - 12 card themes with 1,300+ pictures: animals, food, flags, letters and numbers and more, drawn as 3D emoji.
 - More than 200 achievements; personal records for every board size.
-- 28 languages: English, Vietnamese, Spanish, Portuguese (Brazil), French, German, Italian, Dutch, Swedish, Polish, Czech, Romanian, Hungarian, Greek, Turkish, Ukrainian, Russian, Arabic, Hebrew, Urdu, Hindi, Malay, Indonesian, Thai, Japanese, Korean, Simplified Chinese, Traditional Chinese.
+- 45 languages: English, Vietnamese, Spanish, Portuguese (Brazil), French, German, Italian, Dutch, Swedish, Polish, Czech, Romanian, Hungarian, Greek, Turkish, Ukrainian, Russian, Arabic, Hebrew, Urdu, Hindi, Malay, Indonesian, Thai, Japanese, Korean, Simplified Chinese, Traditional Chinese, Catalan, Danish, Norwegian, Finnish, Slovak, Slovenian, Croatian, Filipino, Bengali, Marathi, Punjabi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam.
 - Light and dark mode. Works offline for solo, vs-computer and same-device games.
 - Online chat is limited to emoji and 12 preset phrases; there is no free-text chat.
 - Age rating: 4+ / Everyone.
@@ -20,7 +20,7 @@
 
 ## Pages
 
-- [About Flip Match](https://flipmatch.cozypi.com/about): features and screenshots (available in 28 languages, e.g. /vi/about, /ja/about)
+- [About Flip Match](https://flipmatch.cozypi.com/about): features and screenshots (available in 45 languages, e.g. /vi/about, /ja/about)
 - [What's new](https://flipmatch.cozypi.com/changes): release notes
 - [Support](https://flipmatch.cozypi.com/support): help and contact (support@cozypi.com)
 - [Privacy policy](https://flipmatch.cozypi.com/privacy)

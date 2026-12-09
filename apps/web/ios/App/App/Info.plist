@@ -50,6 +50,23 @@
 		<string>ur</string>
 		<string>hi</string>
 		<string>ms</string>
+		<string>ca</string>
+		<string>da</string>
+		<string>nb</string>
+		<string>fi</string>
+		<string>sk</string>
+		<string>sl</string>
+		<string>hr</string>
+		<string>mr</string>
+		<string>bn</string>
+		<string>pa</string>
+		<string>gu</string>
+		<string>or</string>
+		<string>ta</string>
+		<string>te</string>
+		<string>kn</string>
+		<string>ml</string>
+		<string>fil</string>
 	</array>
 	<key>CFBundleDisplayName</key>
         <string>Lật Thẻ</string>

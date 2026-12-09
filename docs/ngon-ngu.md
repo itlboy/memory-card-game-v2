@@ -1,12 +1,18 @@
 # Ngôn ngữ — thêm, bớt, đổi
 
-Flip Match có **28 ngôn ngữ** (1.11, 30.11.2026; 15 ngôn ngữ từ 15.10.2026): en · es · pt · fr · de · it · nl ·
-sv · pl · cs · ro · hu · el · tr · uk · ru · ar · he · ur · hi · ms · id · th · ja · ko · zh · zh-TW · vi.
+Flip Match có **45 ngôn ngữ** (09.12.2026; 28 từ 1.11 30.11.2026; 15 từ 15.10.2026): en · es · pt · ca · fr · de · it · nl ·
+sv · da · nb · fi · pl · cs · sk · sl · hr · ro · hu · el · tr · uk · ru · ar · he · ur · hi · mr · bn · pa · gu · or · ta · te ·
+kn · ml · ms · fil · id · th · ja · ko · zh · zh-TW · vi.
+17 ngôn ngữ thêm 09.12.2026 là dịch máy (chưa người bản xứ soát) — người chơi báo chữ sai thì sửa thẳng `locales/<mã>.ts`.
 Ba ngôn ngữ **viết phải-sang-trái** (ar · he · ur): `RTL` trong `lib/i18n.ts` đặt `<html dir="rtl">`; CSS dùng thuộc
 tính logic (`margin-inline-start`, `text-align: start`…), bàn thẻ giữ `direction: ltr` (online hai máy khác ngôn ngữ
 thấy cùng vị trí thẻ). Thêm CSS mới: KHÔNG viết `margin-left`/`padding-right`/`text-align: left` — dùng bản logic.
-Font: Hindi dùng Baloo 2 Devanagari (styles/fonts.ts); Ả Rập, Do Thái, Urdu, Hy Lạp dùng font hệ thống.
-App Store có thêm 6 bản dùng lại bản dịch: es-MX, en-GB, en-AU, en-CA, fr-CA, pt-PT (tools/asc-store.mjs). Nguồn gốc duy nhất: `NGON_NGU` trong `apps/web/src/lib/i18n.ts`
+Font: Hindi + Marathi dùng Baloo 2 Devanagari (styles/fonts.ts); Ả Rập, Do Thái, Urdu, Hy Lạp, Bengali, Gurmukhi (pa),
+Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam dùng font hệ thống (iOS/Android đều có sẵn; không nhét font lớn vào gói OTA).
+Máy báo Na Uy là `no`/`nn`, Tagalog là `tl` → `theoMay` (app) và `trinhDuyet` (site.js) quy về `nb` / `fil`.
+App Store có thêm 6 bản dùng lại bản dịch: es-MX, en-GB, en-AU, en-CA, fr-CA, pt-PT (tools/asc-store.mjs) — tổng 50 bản,
+ĐỦ trần 50 của Apple (Filipino Apple không có). Google Play thêm 10 bản: en-GB/AU/CA/IN/SG/ZA, es-419, es-US, fr-CA,
+pt-PT (tools/play-store.mjs); Play không có Odia. Nguồn gốc duy nhất: `NGON_NGU` trong `apps/web/src/lib/i18n.ts`
 (thứ tự = thứ tự trong menu: English đầu, Tiếng Việt cuối). Xem bức tranh chung ở
 [`docs/ban-do.md`](ban-do.md).
 
@@ -48,6 +54,23 @@ Mỗi hệ gọi cùng một ngôn ngữ bằng mã khác nhau — sai mã là �
 | اردو (RTL) | `ur` | ur-PK | ur | ur-PK | ur | اردو |
 | हिन्दी | `hi` | hi-IN | hi | hi | hi-IN | हिन्दी |
 | Bahasa Melayu | `ms` | ms-MY | ms | ms | ms-MY | Bahasa Melayu |
+| Català | `ca` | ca-ES | ca | ca | ca | Català |
+| Dansk | `da` | da-DK | da | da | da-DK | Dansk |
+| Norsk (bokmål) | `nb` | nb-NO | nb | **no** | **no-NO** | Norsk |
+| Suomi | `fi` | fi-FI | fi | fi | fi-FI | Suomi |
+| Slovenčina | `sk` | sk-SK | sk | sk | sk | Slovenčina |
+| Slovenščina | `sl` | sl-SI | sl | sl-SI | sl | Slovenščina |
+| Hrvatski | `hr` | hr-HR | hr | hr | hr | Hrvatski |
+| Filipino | `fil` | fil-PH | fil | — (Apple không có) | fil | Filipino |
+| मराठी | `mr` | mr-IN | mr | mr-IN | mr-IN | मराठी |
+| বাংলা | `bn` | bn-BD | bn | bn-BD | bn-BD | বাংলা |
+| ਪੰਜਾਬੀ | `pa` | pa-IN | pa | pa-IN | pa | ਪੰਜਾਬੀ |
+| ગુજરાતી | `gu` | gu-IN | gu | gu-IN | gu | ગુજરાતી |
+| ଓଡ଼ିଆ | `or` | or-IN | or | or-IN | — (Play không có) | ଓଡ଼ିଆ |
+| தமிழ் | `ta` | ta-IN | ta | ta-IN | ta-IN | தமிழ் |
+| తెలుగు | `te` | te-IN | te | te-IN | te-IN | తెలుగు |
+| ಕನ್ನಡ | `kn` | kn-IN | kn | kn-IN | kn-IN | ಕನ್ನಡ |
+| മലയാളം | `ml` | ml-IN | ml | ml-IN | ml-IN | മലയാളം |
 
 Trung **phồn thể** được nhận ra từ thẻ máy `zh-Hant*`, `zh-TW`, `zh-HK`, `zh-MO` — xét
 TRƯỚC khi cắt thẻ về `zh` (ở `theoMay` của app và `trinhDuyet` của `site.js`).
@@ -86,6 +109,6 @@ Làm ngược 14 bước. Đừng bỏ thư mục lproj/locale trước khi bả
 
 ## Đổi một chữ
 
-Sửa khoá ở **cả 28** từ điển (`locales/*.ts`) — `vi.ts` là bản GỐC, giữ đúng từng chữ (test
-giao diện đọc tiếng Việt). Chữ trên trang công khai: sửa `public/*.html` (tiếng Anh) và 14
+Sửa khoá ở **cả 45** từ điển (`locales/*.ts`) — `vi.ts` là bản GỐC, giữ đúng từng chữ (test
+giao diện đọc tiếng Việt). Chữ trên trang công khai: sửa `public/*.html` (tiếng Anh) và 44
 file `site-i18n/*.json`. Chữ store: `docs/store-listing.md` rồi chạy công cụ store.

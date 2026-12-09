@@ -19,7 +19,9 @@ const NgonNguApp = registerPlugin<{ dat(o: { ma: string }): Promise<void> }>('Ng
 export const MA_IOS: Record<NgonNgu, string> = {
   vi: 'vi', en: 'en', es: 'es', pt: 'pt-BR', fr: 'fr', de: 'de', it: 'it', tr: 'tr', ja: 'ja', ko: 'ko',
   zh: 'zh-Hans', 'zh-TW': 'zh-Hant', ru: 'ru', id: 'id', th: 'th',
-  nl: 'nl', sv: 'sv', pl: 'pl', cs: 'cs', ro: 'ro', hu: 'hu', el: 'el', uk: 'uk', ar: 'ar', he: 'he', ur: 'ur', hi: 'hi', ms: 'ms'
+  nl: 'nl', sv: 'sv', pl: 'pl', cs: 'cs', ro: 'ro', hu: 'hu', el: 'el', uk: 'uk', ar: 'ar', he: 'he', ur: 'ur', hi: 'hi', ms: 'ms',
+  ca: 'ca', da: 'da', nb: 'nb', fi: 'fi', sk: 'sk', sl: 'sl', hr: 'hr', fil: 'fil',
+  mr: 'mr', bn: 'bn', pa: 'pa', gu: 'gu', or: 'or', ta: 'ta', te: 'te', kn: 'kn', ml: 'ml'
 };
 
 export async function ghiXuongMay(l: NgonNgu): Promise<void> {

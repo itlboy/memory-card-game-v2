@@ -19,7 +19,10 @@
     ['id', 'Bahasa Indonesia'], ['th', 'ไทย'],
     ['nl', 'Nederlands'], ['sv', 'Svenska'], ['pl', 'Polski'], ['cs', 'Čeština'], ['ro', 'Română'],
     ['hu', 'Magyar'], ['el', 'Ελληνικά'], ['uk', 'Українська'], ['ar', 'العربية'], ['he', 'עברית'],
-    ['ur', 'اردو'], ['hi', 'हिन्दी'], ['ms', 'Bahasa Melayu'], ['vi', 'Tiếng Việt']
+    ['ur', 'اردو'], ['hi', 'हिन्दी'], ['ms', 'Bahasa Melayu'],
+    ['ca', 'Català'], ['da', 'Dansk'], ['nb', 'Norsk'], ['fi', 'Suomi'], ['sk', 'Slovenčina'], ['sl', 'Slovenščina'], ['hr', 'Hrvatski'],
+    ['mr', 'मराठी'], ['bn', 'বাংলা'], ['pa', 'ਪੰਜਾਬੀ'], ['gu', 'ગુજરાતી'], ['or', 'ଓଡ଼ିଆ'], ['ta', 'தமிழ்'], ['te', 'తెలుగు'], ['kn', 'ಕನ್ನಡ'], ['ml', 'മലയാളം'],
+    ['fil', 'Filipino'], ['vi', 'Tiếng Việt']
   ];
   const IDS = LANGS.map((l) => l[0]);
 
@@ -48,7 +51,8 @@
       // Trung PHỒN THỂ: Đài Loan / Hồng Kông / Macao / "Hant" — trước khi cắt về "zh"
       if (/^zh-(hant|tw|hk|mo)\b/.test(tag)) return 'zh-TW';
       const goc = tag.split('-')[0];
-      const ma = goc === 'iw' ? 'he' : goc === 'in' ? 'id' : goc;   // mã cũ: Do Thái "iw", Indonesia "in"
+      // mã cũ: Do Thái "iw", Indonesia "in"; Na Uy "no"/"nn" → Bokmål "nb"; Tagalog "tl" → Filipino
+      const ma = ({ iw: 'he', in: 'id', no: 'nb', nn: 'nb', tl: 'fil' })[goc] || goc;
       if (IDS.includes(ma)) return ma;
     }
     return 'en';

@@ -71,8 +71,10 @@ describe('đổi ngôn ngữ', () => {
     expect(theoMay(['zh-Hans-VN'])).toBe('zh');
     expect(theoMay(['pt-BR'])).toBe('pt');
     expect(theoMay(['in-ID'])).toBe('id');          // Android cũ
-    expect(theoMay(['fi-FI', 'vi-VN'])).toBe('vi'); // ngôn ngữ đầu không có → lấy cái sau
-    expect(theoMay(['fi-FI'])).toBe('en');
+    expect(theoMay(['sw-KE', 'vi-VN'])).toBe('vi'); // ngôn ngữ đầu không có → lấy cái sau
+    expect(theoMay(['sw-KE'])).toBe('en');
+    expect(theoMay(['no-NO'])).toBe('nb');          // Na Uy: máy báo no/nn, app có Bokmål
+    expect(theoMay(['tl-PH'])).toBe('fil');         // Tagalog → Filipino
   });
   it('mọi ngôn ngữ trong danh sách chọn đều có từ điển', () => {
     expect(Object.keys(TU_DIEN).length).toBeGreaterThanOrEqual(12);

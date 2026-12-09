@@ -34,6 +34,8 @@ const DAU_VIET = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹê
  */
 // Bỏ "ă" (1.11): tiếng Rumani dùng ă (Câștigă, Mutări) — mọi chữ còn lại vẫn chỉ tiếng Việt có
 const DAU_VIET_RIENG = /[ằắẳẵặảạầấẩẫậẻẽẹềếểễệỉĩịỏọồốổỗộơờớởỡợủũụưừứửữựỳỷỹỵđ]/i;
+/** Tiếng Croatia viết chữ 'đ' thật (Pronađi, Prođi) — bỏ 'đ' khỏi phép dò chữ Việt cho riêng ngôn ngữ đó. */
+const DAU_VIET_RIENG_KHONG_D = /[ằắẳẵặảạầấẩẫậẻẽẹềếểễệỉĩịỏọồốổỗộơờớởỡợủũụưừứửữựỳỷỹỵ]/i;
 /** Cụm CỐ Ý giống nhau ở mọi ngôn ngữ: tên ngôn ngữ trong ô chọn, từ mượn. Tên app KHÔNG còn ở đây:
  *  bản English là "Flip Match" (chủ dự án chốt 12.10.2026). */
 const GIONG_NHAU = new Set(['Flip Match', 'Tiếng Việt', 'English', 'VI', 'EN', 'Menu', 'Online', 'GAME', 'OVER', 'GAME OVER', 'Combo',
@@ -179,7 +181,7 @@ function soSanh(lang: string, viMan: Record<string, string[]>, enMan: Record<str
     for (const c of ds) {
       if (GIONG_NHAU.has(c) || NGON_NGU.some((l) => l.ten === c)) continue;
       if (/^· build /.test(c)) continue;   // mốc bản dựng (số + chữ 'build'), cố ý giống nhau
-      if (DAU_VIET_RIENG.test(c) && lang !== 'vi') loi.push(`[${lang}·${ten}] còn chữ tiếng Việt: "${c}"`);
+      if ((lang === 'hr' ? DAU_VIET_RIENG_KHONG_D : DAU_VIET_RIENG).test(c) && lang !== 'vi') loi.push(`[${lang}·${ten}] còn chữ tiếng Việt: "${c}"`);
       else if (goc.has(c) && !DONG_NGUYEN[lang as NgonNgu]?.includes(c)) loi.push(`[${lang}·${ten}] chưa dịch (giống hệt bản tiếng Việt): "${c}"`);
       else if (anh.has(c) && /[a-z]{3,}/i.test(c) && !DONG_NGUYEN[lang as NgonNgu]?.includes(c)) loi.push(`[${lang}·${ten}] còn để nguyên English: "${c}"`);
     }
@@ -213,7 +215,19 @@ const DONG_NGUYEN: Partial<Record<NgonNgu, readonly string[]>> = {
   el: ['Premium', 'Online', 'online', '1 online', 'Emoji', 'Avatar', 'Android', 'iPhone / iPad'],
   ms: ['Menu', 'Auto', 'Solo', 'solo', 'Premium', 'Bot', 'Emoji', 'iPhone / iPad', 'Android', 'Avatar', 'Platinum', '1 online', 'Bom'],   // 'Bom' (08.12.2026): tiếng Mã Lai viết y vậy (như id); chỉ lộ những ngày luật Thử thách là Bom
   ar: ['Premium'],
-  he: ['Premium']   // tên gói giữ chữ Latin trong bản RTL
+  he: ['Premium'],   // tên gói giữ chữ Latin trong bản RTL
+  // 09.12.2026: 17 ngôn ngữ mới — từ mượn/tên riêng người dịch giữ chủ ý (Filipino viết kiểu Taglish như app ở Philippines)
+  ca: ['Premium', 'Auto', 'Off', 'Bot', 'Animals', 'Normal', 'pts', 'Bronze', 'Secret'],
+  da: ['Premium', '1 online', 'Auto', 'Bot', 'Normal', 'Start', 'Boss', 'Bronze', 'Score', 'Pause'],
+  nb: ['Premium', '1 online', 'Auto', 'Bot', 'Start', 'Pause'],
+  fi: ['Premium', 'Auto'],
+  sk: ['Premium', '1 online', 'Auto', 'Bot', 'Boss'],
+  sl: ['Premium', 'Bot', 'Boss'],
+  hr: ['Premium', 'Auto', 'Solo', 'Bot', 'Boss'],
+  fil: ['Vietnam · Ha Long Bay', 'Memory Score', 'Premium', 'Level 3', '1 online', 'Flip Match — Home', 'Settings', 'Auto', 'Background: Auto', 'Solo', 'Bot', 'Normal', 'Boss', 'pts', 'Combo Master', 'Survivor', 'Hell Mode', '10K Club', '100K Club', 'Online Ace', 'Online Legend', 'Best', 'Pause', 'Level 2'],
+  pa: ['Premium'],
+  or: ['Premium'],
+  ml: ['Premium']
 };
 
 /** Mọi ngôn ngữ trừ tiếng Việt (bản gốc). */

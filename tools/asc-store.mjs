@@ -111,6 +111,24 @@ const NGON_NGU = [
   { locale: 'ur-PK', noiDung: phan('اردو'), anh: 'ur' },
   { locale: 'hi', noiDung: phan('हिन्दी'), anh: 'hi' },
   { locale: 'ms', noiDung: phan('Bahasa Melayu'), anh: 'ms' },
+  // 09.12.2026: 16 ngôn ngữ mới (đủ 50 bản App Store cho phép; Filipino App Store không có). Chưa có ảnh riêng → anh: 'en'
+  // (thư mục không có thì giữ nguyên ảnh, ASC tự dùng ảnh bản chính). Mã theo bảng locale shortcodes của Apple.
+  { locale: 'ca', noiDung: phan('Català'), anh: 'ca' },
+  { locale: 'da', noiDung: phan('Dansk'), anh: 'da' },
+  { locale: 'no', noiDung: phan('Norsk'), anh: 'nb' },
+  { locale: 'fi', noiDung: phan('Suomi'), anh: 'fi' },
+  { locale: 'sk', noiDung: phan('Slovenčina'), anh: 'sk' },
+  { locale: 'sl-SI', noiDung: phan('Slovenščina'), anh: 'sl' },
+  { locale: 'hr', noiDung: phan('Hrvatski'), anh: 'hr' },
+  { locale: 'mr-IN', noiDung: phan('मराठी'), anh: 'mr' },
+  { locale: 'bn-BD', noiDung: phan('বাংলা'), anh: 'bn' },
+  { locale: 'pa-IN', noiDung: phan('ਪੰਜਾਬੀ'), anh: 'pa' },
+  { locale: 'gu-IN', noiDung: phan('ગુજરાતી'), anh: 'gu' },
+  { locale: 'or-IN', noiDung: phan('ଓଡ଼ିଆ'), anh: 'or' },
+  { locale: 'ta-IN', noiDung: phan('தமிழ்'), anh: 'ta' },
+  { locale: 'te-IN', noiDung: phan('తెలుగు'), anh: 'te' },
+  { locale: 'kn-IN', noiDung: phan('ಕನ್ನಡ'), anh: 'kn' },
+  { locale: 'ml-IN', noiDung: phan('മലയാളം'), anh: 'ml' },
 ];
 
 // ── App + appInfo đang soạn + phiên bản đang soạn ──
