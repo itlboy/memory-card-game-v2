@@ -7,7 +7,7 @@ const nenGa: string = laCong ? `cong_${tenCong}` : nenApp;
 import { store } from './storage';
 import { nhomLa } from './thu-nghiem-la';
 import { gaDem, taoGaTrucTiep } from './ga-truc-tiep';
-import { batOp, ganHanhTrinh, opThemChung, tenMay, opBuocMenu, opDem, opNguoi, opSuKien } from './openpanel';
+import { batOp, chiUtm, ganHanhTrinh, opThemChung, tenMay, opBuocMenu, opDem, opNguoi, opSuKien } from './openpanel';
 
 /**
  * GOOGLE ANALYTICS 4 — game web + app (app nhận qua cập nhật nóng, không cần bản store).
@@ -83,7 +83,7 @@ export function batPhanTich(): void {
   if (!laApp && /^(localhost|127\.|\[::1\])/.test(location.hostname)) return;
   // OpenPanel tự dựng chạy song song GA, qua đúng các chốt chặn trên (lib/openpanel.ts)
   batOp({
-    duong: laApp ? `/app/${nenApp}` : laCong ? `/cong/${tenCong}` : location.pathname,
+    duong: laApp ? `/app/${nenApp}` : laCong ? `/cong/${tenCong}` : location.pathname + chiUtm(location.search),
     nguon: laApp ? undefined : document.referrer || undefined,
     maMay: chauAu() ? null : store.clientId(),
     chung: { nen_tang: nenGa, ban_web: __OTA_ID__, nhom_la: nhomLa.value }

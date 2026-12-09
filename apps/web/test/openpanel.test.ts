@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { _datLaiOp, batOp, maNut, opBuocMenu, opDem, opManHinh, opHoSo, opNguoi, opSuKien, opTen } from '../src/lib/openpanel';
+import { _datLaiOp, batOp, chiUtm, maNut, opBuocMenu, opDem, opManHinh, opHoSo, opNguoi, opSuKien, opTen } from '../src/lib/openpanel';
 
 const bat = (maMay: string | null, goi: unknown[]) => {
   if (maMay) localStorage.setItem('mm.op.pid', `m${maMay}`);
@@ -151,5 +151,14 @@ describe('OpenPanel', () => {
     expect(goi[0].payload.profileId).toBe('mxyz');
     expect(localStorage.getItem('mm.op.pid')).toBe('mxyz');
     vi.useRealTimers();
+  });
+
+  it('chiUtm: chỉ giữ utm_* (bỏ mã phòng), screen_view có query vẫn có tên màn', () => {
+    expect(chiUtm('?room=123&utm_source=facebook&utm_campaign=fb_yeuxa&x=1')).toBe('?utm_source=facebook&utm_campaign=fb_yeuxa');
+    expect(chiUtm('?online=1')).toBe('');
+    expect(chiUtm('')).toBe('');
+    const goi: any[] = [];
+    batOp({ duong: '/?utm_source=reddit', maMay: null, chung: {}, gui: async (b) => { goi.push(JSON.parse(b)); } });
+    expect(goi[0].payload.properties.__path).toBe('/?utm_source=reddit');
   });
 });

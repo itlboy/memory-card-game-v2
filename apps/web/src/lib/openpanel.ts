@@ -78,7 +78,7 @@ function gui(ten: string, thamSo: ThamSo): void {
   for (const [k, v] of Object.entries(thamSo)) if (v !== undefined) properties[k] = v;
   // Tên thân thiện (lib/openpanel-ten) — tên gốc giữ ở `ma_su_kien` để đối chiếu GA
   let name = ten;
-  if (ten === 'screen_view') { const tde = tenMan(String(thamSo.__path ?? '')); if (tde) properties.__title = tde; }
+  if (ten === 'screen_view') { const tde = tenMan(String(thamSo.__path ?? '').replace(/\?.*$/, '')); if (tde) properties.__title = tde; }
   else { name = tenOp(ten, thamSo); if (name !== ten) properties.ma_su_kien = ten; }
   guiTho(JSON.stringify({ type: 'track', payload: { name, properties: dichThuocTinh(properties), profileId: profileId() } }));
 }
@@ -88,6 +88,19 @@ function guiTho(body: string): void {
   try {
     (cfg.gui ?? guiMacDinh)(body).then(() => { opDem.xong++; }, () => { opDem.loi++; });
   } catch { opDem.loi++; }
+}
+
+/*
+ * UTM VÀO OPENPANEL (09.12.2026, chủ dự án: "tạo dashboard open panel để thống kê độ hiệu quả" bài đăng nhóm Facebook/Reddit):
+ * worker OpenPanel đọc utm_* từ PHẦN QUERY của `__path` screen_view đầu phiên (parsePath → `__query` → cột utm_* của `sessions`).
+ * Trước đây chỉ gửi `location.pathname` → mọi phiên utm rỗng. Chỉ giữ khoá utm_* (bỏ ?room=, ?online=… — mã phòng không lên
+ * thống kê), mỗi giá trị cắt 100 ký tự.
+ */
+export function chiUtm(search: string): string {
+  const goc = new URLSearchParams(search), giu = new URLSearchParams();
+  for (const [k, v] of goc) if (/^utm_(source|medium|campaign|content|term)$/.test(k) && v) giu.set(k, v.slice(0, 100));
+  const s = giu.toString();
+  return s ? `?${s}` : '';
 }
 
 /** Bật (lib/phan-tich gọi sau khi qua các chốt chặn test/dev/webdriver). Gửi `screen_view` mở đầu rồi gửi bù hàng chờ. */
