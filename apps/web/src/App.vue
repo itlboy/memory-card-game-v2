@@ -1184,17 +1184,19 @@ function doiNgauNhienNeuDenGio(): void {
   ghiMocDoi();
 }
 /* Rời ván: đủ 30 phút thì đổi cả hình nền + nhạc như trên; chưa thì riêng HÌNH NỀN đổi nếu đã ≥ 5 phút từ lần đổi trước
-   (09.12.2026, chủ dự án: "đổi sau mỗi ván, nhưng vẫn tối đa 1 lần trong 5 phút" — lib/ngau-nhien.ts). */
-function doiCanhSauVan(): void {
+   (09.12.2026, chủ dự án: "đổi sau mỗi ván, nhưng vẫn tối đa 1 lần trong 5 phút" — lib/ngau-nhien.ts).
+   MỞ APP / QUAY LẠI APP cũng vậy (09.12.2026, chủ dự án: "thoát app ra vào lại trang chủ ko thấy đổi" → "làm luôn đổi hình nền
+   khi mở app"): cùng mốc 5 phút. `tu` vào sự kiện để biết đổi vì đâu. */
+function doiCanhSauVan(tu: 'sau-van' | 'mo-app' | 'hien-lai' = 'sau-van'): void {
   if (trongVan.value || !canhNgauNhien.value || !duNhipCanhSauVan()) return;
   const moi = doiCanhNgauNhien();
   if (!moi) return;
   ghiMocCanh();
-  moChucNang('hinh_nen', { canh: moi, tu: 'sau-van' });
+  moChucNang('hinh_nen', { canh: moi, tu });
 }
 watch(trongVan, (v) => { if (!v) { doiNgauNhienNeuDenGio(); doiCanhSauVan(); } });
 let henNgauNhien: ReturnType<typeof setInterval> | undefined;
-const khiHienLai = (): void => { if (!document.hidden) doiNgauNhienNeuDenGio(); };
+const khiHienLai = (): void => { if (!document.hidden) { doiNgauNhienNeuDenGio(); doiCanhSauVan('hien-lai'); } };
 /*
  * THỐNG KÊ "NGƯỜI CHƠI CÓ THÍCH PREMIUM KHÔNG" (26.11.2026, chủ dự án: "cần đặt thống kê trước, mở tính năng sau" — trước đợt
  * tặng Premium dùng thử). Mỗi lần mở app ghi MỘT sự kiện `premium_trang_thai`: có Premium không, đang dùng chủ đề + bài nhạc
@@ -1228,6 +1230,7 @@ onMounted(() => {
   ghiTrangThaiPremium();
   thuTangLuon();
   doiNgauNhienNeuDenGio();
+  doiCanhSauVan('mo-app');
   // mỗi phút: nhịp ngẫu nhiên + gói quà tặng Premium hết hạn giữa lúc app đang mở thì về bản thường ngay
   henNgauNhien = setInterval(() => { kiemHetHanTang(); doiNgauNhienNeuDenGio(); }, 60_000);
   document.addEventListener('visibilitychange', khiHienLai);
@@ -1749,7 +1752,19 @@ watch(session.summary, (s) => {
       void taiKhoan.ghiVan({
         ketQua: session.loaiKetCuc.value, score: botLevel.value === 'easy' ? 0 : diemNguoi, achievements: dat
       });
-    } else store.addScore(s.ranking.find((r) => !laBot(r.id))?.score ?? 0);   // điểm MÁY không cộng vào tổng
+    } else {
+      const diemChung = s.ranking.find((r) => !laBot(r.id))?.score ?? 0;
+      store.addScore(diemChung);   // điểm MÁY không cộng vào tổng
+      /*
+       * CHUNG MÁY LÊN BẢNG XẾP HẠNG (09.12.2026, chủ dự án đồng ý — người chơi "bi" chơi 2 người chung máy có 10.840 xu mà không
+       * có tên trên bảng): trước đây ván chung máy chỉ cộng tổng trên máy, KHÔNG đếm ván (server chỉ hiện ai có `matches > 0`)
+       * và không gửi lên. Nay: đếm là MỘT VÁN của máy (không tính thắng — tự chơi 2 người không mở được danh hiệu thắng) và gửi
+       * điểm người dẫn đầu như tổng trên máy; khách → guiKhach, tài khoản → /api/me/van (kết cục 'hoa'). Server vẫn chặn cày
+       * (mỗi 30 giây tối đa một ván).
+       */
+      store.ghiVanBoDem({ thang: false });
+      void taiKhoan.ghiVan({ ketQua: 'hoa', score: diemChung, achievements: [] });
+    }
     soVanLoat.value++;
     // Tỷ số loạt: hoà thì không ai được cộng
     const champ = s.ranking[0];

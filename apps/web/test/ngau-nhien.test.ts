@@ -148,7 +148,10 @@ describe('nhạc nền ngẫu nhiên', () => {
     expect(s).toMatch(/function doiNgauNhienNeuDenGio\(\): void \{\s*if \(trongVan\.value \|\| /);
     expect(s).toMatch(/if \(!denGioDoi\(\)\) return;\s*doiCanhNgauNhien\(\); doiNhacNgauNhien\(\);\s*ghiMocDoi\(\);/);
     expect(s).toContain('watch(trongVan, (v) => { if (!v) { doiNgauNhienNeuDenGio(); doiCanhSauVan(); } });');
-    expect(s).toMatch(/function doiCanhSauVan\(\): void \{\s*if \(trongVan\.value \|\| !canhNgauNhien\.value \|\| !duNhipCanhSauVan\(\)\) return;/);
+    expect(s).toMatch(/function doiCanhSauVan\(tu[^)]*\): void \{\s*if \(trongVan\.value \|\| !canhNgauNhien\.value \|\| !duNhipCanhSauVan\(\)\) return;/);
+    // mở app + quay lại app cũng đổi hình nền theo mốc 5 phút (09.12.2026)
+    expect(s).toContain("const khiHienLai = (): void => { if (!document.hidden) { doiNgauNhienNeuDenGio(); doiCanhSauVan('hien-lai'); } };");
+    expect(s).toMatch(/doiNgauNhienNeuDenGio\(\);\s*doiCanhSauVan\('mo-app'\);/);
     expect(s, 'không còn đổi mỗi lần về trang chủ').not.toMatch(/sc === 'menu' && cu !== 'menu'\) \{ doiCanhNgauNhien/);
     expect(s).toContain('nhacNgauNhien: nhacNgauNhien.value');
     // mặc định BẬT, trừ khi máy đang lưu một bài khác bài mặc định (đã tự chọn từ trước)
@@ -215,5 +218,16 @@ describe('thống kê trạng thái Premium mỗi lần mở app', () => {
     for (const k of ['co: daMuaPremium.value', 'chu_de: `${canh.value}|${dark.value ? \'toi\' : \'sang\'}', 'nhac_premium:', 'nn_chu_de: canhNgauNhien.value', 'nn_nhac: nhacNgauNhien.value']) expect(khoi, k).toContain(k);
     expect(khoi, 'motLan = true').toMatch(/\}, true\);/);
     expect(s).toContain('onMounted(() => {\n  ghiTrangThaiPremium();');
+  });
+});
+
+/** 09.12.2026 — ván 2 người CHUNG MÁY trước không lên bảng xếp hạng (không đếm ván, không gửi). */
+describe('ván chung máy lên bảng xếp hạng', () => {
+  it('đếm một ván (không tính thắng) và gửi điểm người dẫn đầu', () => {
+    const s = readFileSync(resolve(process.cwd(), 'src/App.vue'), 'utf8');
+    const khoi = s.slice(s.indexOf('const diemChung = '), s.indexOf('soVanLoat.value++;'));
+    expect(khoi).toContain('store.addScore(diemChung);');
+    expect(khoi).toContain('store.ghiVanBoDem({ thang: false });');
+    expect(khoi).toContain("void taiKhoan.ghiVan({ ketQua: 'hoa', score: diemChung, achievements: [] });");
   });
 });
