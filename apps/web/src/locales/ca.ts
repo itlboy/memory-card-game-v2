@@ -1581,6 +1581,8 @@ const ca: TuDien = {
   'pm.nen.qg-de': "Alemanya · Neuschwanstein",
   'pm.nen.qg-cz': "Txèquia · Pont de Carles",
   'pm.nen.qg-in': "Índia · Hawa Mahal",
+  'co.hien': "Mostra la bandera del meu país",
+  'co.hienMoTa': "Els altres veuen la bandera del teu país al costat del teu nom a les partides i a la classificació",
 };
 
 export default ca;

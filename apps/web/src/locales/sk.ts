@@ -1580,6 +1580,8 @@ const sk: TuDien = {
   'pm.nen.qg-de': "Nemecko · Neuschwanstein",
   'pm.nen.qg-cz': "Česko · Karlov most",
   'pm.nen.qg-in': "India · Hawa Mahal",
+  'co.hien': "Zobraziť vlajku mojej krajiny",
+  'co.hienMoTa': "Ostatní uvidia vlajku tvojej krajiny pri tvojom mene v hrách aj v rebríčku",
 };
 
 export default sk;

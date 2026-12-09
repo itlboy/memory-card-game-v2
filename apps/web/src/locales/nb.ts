@@ -1582,6 +1582,8 @@ const nb: TuDien = {
   'pm.nen.qg-de': "Tyskland · Neuschwanstein",
   'pm.nen.qg-cz': "Tsjekkia · Karlsbroen",
   'pm.nen.qg-in': "India · Hawa Mahal",
+  'co.hien': "Vis flagget til landet mitt",
+  'co.hienMoTa': "Andre ser flagget til landet ditt ved navnet ditt i spill og på topplisten",
 };
 
 export default nb;

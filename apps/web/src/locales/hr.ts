@@ -1595,6 +1595,8 @@ const hr: TuDien = {
   'pm.nen.qg-de': "Njemačka · Neuschwanstein",
   'pm.nen.qg-cz': "Češka · Karlov most",
   'pm.nen.qg-in': "Indija · Hawa Mahal",
+  'co.hien': "Prikaži zastavu moje zemlje",
+  'co.hienMoTa': "Drugi vide zastavu tvoje zemlje uz tvoje ime u igrama i na ljestvici",
 };
 
 export default hr;

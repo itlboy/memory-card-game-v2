@@ -1580,6 +1580,8 @@ const fi: TuDien = {
   'pm.nen.qg-de': "Saksa · Neuschwanstein",
   'pm.nen.qg-cz': "Tšekki · Kaarlensilta",
   'pm.nen.qg-in': "Intia · Hawa Mahal",
+  'co.hien': "Näytä maani lippu",
+  'co.hienMoTa': "Muut näkevät maasi lipun nimesi vieressä peleissä ja tulostaulukossa",
 };
 
 export default fi;

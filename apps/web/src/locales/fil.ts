@@ -1580,6 +1580,8 @@ const fil: TuDien = {
   'pm.nen.qg-de': "Germany · Neuschwanstein",
   'pm.nen.qg-cz': "Czechia · Charles Bridge",
   'pm.nen.qg-in': "India · Hawa Mahal",
+  'co.hien': "Ipakita ang watawat ng bansa ko",
+  'co.hienMoTa': "Makikita ng iba ang watawat ng bansa mo sa tabi ng pangalan mo sa laro at sa leaderboard",
 };
 
 export default fil;
