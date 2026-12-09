@@ -80,6 +80,25 @@ const matTuong = [[-24, 393]].concat(...[[[0, 372], [60, 322], [100, 288], [150,
   Array.from({ length: 24 }, (_, i) => { const u = (i + (k ? 1 : 0)) / 24; return [+bez3(a[0], b[0], c[0], d[0], u).toFixed(1), +(bez3(a[1], b[1], c[1], d[1], u) - 9).toFixed(1)]; })),
   [[300, 281], [324, 285]]);
 
+/*
+ * ĐẢO ĐÁ VÔI HẠ LONG (09.12.2026, bản 2 — chủ dự án: bản cột xám kẻ vạch "hơi xấu"). Đảo thật: cây PHỦ GẦN KÍN, vách đá
+ * xám chỉ lộ một mảng phía nắng, đỉnh nhiều u tròn, sườn hơi phình, chân bị sóng khoét (vệt tối) + bóng dưới nước.
+ * `u` = độ cao 4 u đỉnh (tỉ lệ h). `id` riêng cho clipPath của mảng đá.
+ */
+const daoHL = (id, cx, by, w, h, u, la, da, toi) => {
+  const L = cx - w / 2, R = cx + w / 2, f = (n) => +n.toFixed(1), y = (r) => f(by - h * r), x = (r) => f(L + w * r);
+  const vien = `M${x(.1)} ${by} C${x(-.04)} ${y(.3)} ${x(.0)} ${y(.76)} ${x(.13)} ${y(u[0])} Q${x(.23)} ${y(u[0] + .13)} ${x(.35)} ${y(u[1])} Q${x(.49)} ${y(u[1] + .15)} ${x(.62)} ${y(u[2])} Q${x(.75)} ${y(u[2] + .11)} ${x(.86)} ${y(u[3])} C${x(1.03)} ${y(.66)} ${x(.98)} ${y(.26)} ${x(.9)} ${by}Z`;
+  const da1 = `M${x(-.1)} ${by} V${y(.62)} Q${x(.08)} ${y(.7)} ${x(.14)} ${y(.56)} Q${x(.22)} ${y(.66)} ${x(.3)} ${y(.5)} Q${x(.4)} ${y(.58)} ${x(.46)} ${y(.34)} Q${x(.5)} ${y(.16)} ${x(.44)} ${by}Z`;
+  const da2 = `M${x(.66)} ${by} Q${x(.7)} ${y(.3)} ${x(.76)} ${y(.36)} Q${x(.8)} ${y(.24)} ${x(.86)} ${y(.3)} L${x(1.1)} ${by}Z`;
+  const khe = `M${x(.12)} ${y(.5)} Q${x(.15)} ${y(.3)} ${x(.13)} ${y(.08)} M${x(.27)} ${y(.44)} Q${x(.3)} ${y(.26)} ${x(.28)} ${y(.06)} M${x(.38)} ${y(.36)} Q${x(.4)} ${y(.2)} ${x(.39)} ${y(.05)}`;
+  return `<clipPath id="${id}"><path d="${vien}"/></clipPath>`
+    + `<path d="M${x(.1)} ${by} Q${f(cx)} ${f(by + h * .2)} ${x(.9)} ${by}Z" fill="${toi}" opacity=".18"/>`
+    + `<path d="${vien}" fill="${la}"/>`
+    + `<g clip-path="url(#${id})"><path d="${da1}" fill="${da}"/><path d="${da2}" fill="${da}" opacity=".8"/>`
+    + `<path d="${khe}" stroke="${toi}" stroke-opacity=".22" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+    + `<path d="M${x(-.1)} ${by} V${f(by - 3.2)} Q${f(cx)} ${f(by - 6)} ${x(1.1)} ${f(by - 3.2)} V${by}Z" fill="${toi}" opacity=".32"/></g>`;
+};
+
 export const CANH = {
   us: {
     ngay: { troi: ['#ff9a6a', '#ffcf8a', '#ffe7c4'], nuoc: ['#3d8fd0', '#2563a8'], doi: '#5b7f3c', doi2: '#7aa04a', cau: '#d9462b', mt: '#ffef9e', day: '#2563a8', bg: '#ffb27a', lung: ['#2f5bd6', '#14287a'] },
@@ -114,20 +133,20 @@ export const CANH = {
     }
   },
   vn: {
-    ngay: { troi: ['#7fd0f0', '#bfe9f5', '#eef9f2'], nuoc: ['#3fb5b0', '#1f7f8f'], nui: ['#9db3aa', '#7f998f', '#66817a'], xanh: '#5c9a5a', buom: '#c8572e', mt: '#fff6c8', day: '#1f7f8f', bg: '#9adcf2', lung: ['#2aa3a8', '#14606e'] },
-    dem: { troi: ['#0b1838', '#1c3466', '#355a7a'], nuoc: ['#173d55', '#0b2236'], nui: ['#3a4f52', '#2c4044', '#223438'], xanh: '#1f3a2e', buom: '#a8492a', mt: '#f3efd6', day: '#0b2236', bg: '#132a52', lung: ['#1d7a80', '#0b3a44'] },
+    ngay: { troi: ['#7fd0f0', '#bfe9f5', '#eef9f2'], nuoc: ['#3fb5b0', '#1f7f8f'], nui: ['#9fc8b6', '#5f9a72', '#447f5c'], da: ['#c2d3cc', '#a9b4ac', '#97a39a'], toi: '#1d3b33', buom: '#c8572e', mt: '#fff6c8', day: '#1f7f8f', bg: '#9adcf2', lung: ['#2aa3a8', '#14606e'] },
+    dem: { troi: ['#0b1838', '#1c3466', '#355a7a'], nuoc: ['#173d55', '#0b2236'], nui: ['#2c4a4c', '#22403a', '#1a3630'], da: ['#3c5254', '#3e4c4e', '#36423f'], toi: '#081814', buom: '#a8492a', mt: '#f3efd6', day: '#0b2236', bg: '#132a52', lung: ['#1d7a80', '#0b3a44'] },
     dong: (p, dem) => [...(dem ? [] : [{ id: 'chim', lop: 'trai', tinh: false, x: 0, y: 170, kieu: 'troi', tu: -60, den: 900, giay: 75, nhap: 3,
       svg: '<g fill="none" stroke="#2d4a5a" stroke-width="1.4" stroke-linecap="round"><path d="M0 0 Q3 -3 6 0 Q9 -3 12 0"/><path d="M16 -6 Q18.5 -8.5 21 -6 Q23.5 -8.5 26 -6"/><path d="M10 8 Q12 6 14 8 Q16 6 18 8"/></g>' }]),
       { id: 'thuyen', lop: 'nen', x: 176, y: 336, kieu: 'troi', tu: -246, den: 144, giay: 90, nhap: 1.2,
       svg: `<path d="M0 22 H54 L46 30 H8Z" fill="#6b3a22"/><path d="M14 22 V-14 L4 20Z M28 22 V-26 L14 20Z M42 22 V-12 L32 20Z" fill="${p.buom}"/><g stroke="#5a2c18" stroke-width="1.2"><line x1="14" y1="22" x2="14" y2="-14"/><line x1="28" y1="22" x2="28" y2="-26"/><line x1="42" y1="22" x2="42" y2="-12"/></g>` }],
     ngang: true,
     ve: (p, dem, boDong = false, k = K300) => `${troi(p, k)}${dem ? lap(k, sao(36, 11)) + may(200, 110, 18, true) : may(120, 98, 22) + may(48, 62, 12)}
-      ${lap(k, `<g opacity=".75"><g fill="${p.nui[0]}"><path d="M148 330 L151 270 Q153 254 161 250 L167 241 Q175 236 181 244 L187 251 Q196 257 198 272 L202 330Z"/><path d="M218 330 L221 286 Q225 271 233 269 L239 263 Q247 260 251 270 Q260 280 262 330Z"/></g><g fill="${p.xanh}" opacity=".8"><path d="M151 270 Q153 254 161 250 L167 241 Q175 236 181 244 L187 251 Q196 257 198 272 Q186 264 176 268 Q164 262 151 270Z"/><path d="M221 286 Q225 271 233 269 L239 263 Q247 260 251 270 Q258 278 260 288 Q248 280 238 284 Q229 280 221 286Z"/></g></g>`)}
-      ${trai(k, `<path d="M18 340 L21 264 Q23 238 33 229 L39 217 Q47 208 55 214 L61 221 Q72 228 76 248 L81 292 L86 340Z" fill="${p.nui[1]}"/><path d="M21 264 Q23 238 33 229 L39 217 Q47 208 55 214 L61 221 Q72 228 76 248 Q66 238 54 242 Q42 236 30 246 Q24 252 21 264Z" fill="${p.xanh}"/><path d="M34 250 L32 300 M48 238 L50 330 M64 250 L68 320" stroke="#000" stroke-opacity="${dem ? .22 : .14}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`)}
-      ${phai(k, `<path d="M238 345 L241 282 Q245 259 255 253 L263 245 Q271 240 279 248 Q292 259 294 285 L298 345Z" fill="${p.nui[1]}"/><path d="M241 282 Q245 259 255 253 L263 245 Q271 240 279 248 Q292 259 294 285 Q284 270 272 272 Q260 266 250 274 Q244 276 241 282Z" fill="${p.xanh}"/><path d="M254 272 L252 330 M268 262 L270 336 M284 276 L288 330" stroke="#000" stroke-opacity="${dem ? .22 : .14}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`)}
       ${nen(k, '<rect y="330" width="300" height="270" fill="url(#n)"/>')}
-      ${trai(k, `<g transform="translate(92 346) scale(.42)">${CANH.vn.thuyenTinh(p)}</g>`)}
-      ${giua(k, `<path d="M98 360 L101 302 Q103 285 111 279 L117 271 Q125 266 131 274 Q144 283 146 302 L152 360Z" fill="${p.nui[2]}"/><path d="M101 302 Q103 285 111 279 L117 271 Q125 266 131 274 Q144 283 146 302 Q136 292 126 295 Q114 290 101 302Z" fill="${p.xanh}"/><path d="M112 296 L110 350 M126 290 L128 352 M138 300 L142 346" stroke="#000" stroke-opacity="${dem ? .22 : .14}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`)}
+      ${lap(k, `<g opacity=".8">${daoHL('hlx1', 176, 331, 54, 74, [.93, 1, .9, .82], p.nui[0], p.da[0], p.toi)}${daoHL('hlx2', 240, 331, 44, 52, [.9, .97, 1, .86], p.nui[0], p.da[0], p.toi)}</g>`)}
+      ${trai(k, daoHL('hlt', 50, 342, 74, 128, [.88, 1, .95, .8], p.nui[1], p.da[1], p.toi))}
+      ${phai(k, daoHL('hlp', 268, 346, 64, 100, [.84, .95, 1, .88], p.nui[1], p.da[1], p.toi))}
+      ${trai(k, `<g transform="translate(92 348) scale(.42)">${CANH.vn.thuyenTinh(p)}</g>`)}
+      ${giua(k, daoHL('hlg', 124, 362, 54, 92, [.9, 1, .93, .84], p.nui[2], p.da[2], p.toi))}
       ${boDong ? '' : giua(k, datVat(CANH.vn.dong(p, dem)))}
       ${lap(k, `<g stroke="#fff" stroke-opacity="${dem ? .18 : .35}" stroke-width="2" stroke-linecap="round"><line x1="30" y1="400" x2="80" y2="400"/><line x1="160" y1="430" x2="230" y2="430"/><line x1="60" y1="470" x2="120" y2="470"/></g>`)}`,
     // THUYỀN ĐỨNG YÊN ở xa (09.12.2026, rà soát: cảnh cần một thuyền buồm neo cạnh đảo, ngoài thuyền trôi của lớp động)
@@ -163,8 +182,7 @@ export const CANH = {
       ${boDong ? '' : datVat(CANH.br.dong(p, dem))}`)}
       ${nen(k, '<rect y="336" width="300" height="264" fill="url(#n)"/>')}
       ${nen(k, `<path d="M0 470 Q150 440 300 470 V600 H0Z" fill="${p.cat}"/>`)}
-      ${nen(k, `<rect y="548" width="300" height="52" fill="${dem ? '#5c5a56' : '#f3efe4'}"/><path d="M0 562 ${'q7.5 -9 15 0 t15 0 '.repeat(10)}M0 582 ${'q7.5 -9 15 0 t15 0 '.repeat(10)}" stroke="${dem ? '#1c1c22' : '#2b2b2b'}" stroke-width="5" fill="none"/>`)}
-      ${trai(k, `<g fill="${p.co}"><path d="M40 470 C42 420 46 400 48 392 L52 392 C50 410 48 440 46 470Z"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M50 392 Q${30 + i * 10} ${372 + (i % 2) * 6} ${22 + i * 14} ${398 - (i % 3) * 4}" stroke="${p.co}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}</g>`)}
+            ${trai(k, `<g fill="${p.co}"><path d="M40 470 C42 420 46 400 48 392 L52 392 C50 410 48 440 46 470Z"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M50 392 Q${30 + i * 10} ${372 + (i % 2) * 6} ${22 + i * 14} ${398 - (i % 3) * 4}" stroke="${p.co}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}</g>`)}
       ${dem ? lap(k, '<g fill="#ffd77a">' + Array.from({ length: 10 }, (_, i) => `<circle cx="${12 + i * 30}" cy="${452 + (i % 2) * 3}" r="1.6"/>`).join('') + '</g>') : ''}`,
     lung: {
       // Núi Sugarloaf
