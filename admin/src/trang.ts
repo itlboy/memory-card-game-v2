@@ -99,6 +99,14 @@ export const HTML = String.raw`<!doctype html>
     <div class="cuon"><div class="cot-vung" id="ttCot"></div></div>
     <p class="loi-o" id="loi-tangtruong" hidden></p>
   </section>
+  <!-- LƯỢT TẢI TRÊN STORE (10.12.2026): /api/tai-app — số tải mới Google Play + App Store của từng app Cozy Pi, máy chủ dự án ghi mỗi sáng (taiapp.ts) -->
+  <section class="thach the" id="taiApp" data-tab="tangtruong">
+    <div class="the-dau"><div class="tieu"><h2 class="ktieu">Lượt tải trên store · tải mới</h2></div><span class="phu-nho" id="taLuc">Google Play · App Store</span></div>
+    <div class="luoi-kpi" id="taKpi"></div>
+    <div class="td-cuon"><table class="td-bang" id="taNuoc"></table></div>
+    <p class="ghi-o">Tải mới = lần đầu một máy Android / một Apple ID cài app, không tính tải lại hay cập nhật; có cả người thử qua kênh nội bộ. Google Play trễ 1–2 ngày, Apple khoảng 1 ngày. Cập nhật mỗi sáng.</p>
+    <p class="loi-o" id="loi-taiapp" hidden></p>
+  </section>
   <section class="thach the" data-tab="tangtruong">
     <div class="the-dau"><div class="tieu"><h2 class="ktieu">Giữ chân · người mới theo tuần còn quay lại</h2></div><span class="phu-nho">ngày 1 · ngày 7 sau lần đầu</span></div>
     <div class="td-cuon"><table class="td-bang" id="ttGiuChan"></table></div>
@@ -1131,7 +1139,37 @@ export const JS = String.raw`
     var l = Object.keys(g.loi || {}).map(function (k) { return g.loi[k]; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
     loiO('tangtruong', l.join(' · '));
   }
+  /* LƯỢT TẢI TRÊN STORE (10.12.2026): /api/tai-app — bản tóm tắt máy chủ dự án ghi mỗi sáng, không qua GA */
+  var taTai = 0;
+  function veTaiApp(g) {
+    var c = $('taKpi'); c.textContent = '';
+    var ngan = function (s) { if (!s) return '–'; var x = s.split('-'); return x[2] + '.' + x[1]; };
+    g.a.forEach(function (a) {
+      var ng = a.ngay.reduce(function (s, x) { return s + x[1] + x[2]; }, 0);
+      var b = el('div', 'thach kpi'), tren = el('div', 'kpi-dau'); tren.appendChild(el('span', 'nhan', a.ten + ' · tổng tải mới')); b.appendChild(tren);
+      var hang = el('div', 'kpi-so'); hang.appendChild(el('b', null, so(a.tong.android + a.tong.ios))); b.appendChild(hang);
+      b.appendChild(el('span', 'kpi-ghi', 'Android ' + so(a.tong.android) + ' · iOS ' + so(a.tong.ios) + ' · 7 ngày: ' + so(a.tuan.android + a.tuan.ios) + ' · 28 ngày: ' + so(ng)));
+      b.title = 'Số đến ngày: Android ' + ngan(a.den.android) + ', iOS ' + ngan(a.den.ios);
+      c.appendChild(b);
+    });
+    var nuoc = {}, thu = [];
+    g.a.forEach(function (a, i) { a.nuoc.forEach(function (x) { if (!nuoc[x[0]]) { nuoc[x[0]] = g.a.map(function () { return 0; }); thu.push(x[0]); } nuoc[x[0]][i] += x[1] + x[2]; }); });
+    thu.sort(function (p, q) { if (p === 'khac') return 1; if (q === 'khac') return -1; var t = function (k) { return nuoc[k].reduce(function (s, v) { return s + v; }, 0); }; return t(q) - t(p); });
+    bangTt('taNuoc', [[['Nước']].concat(g.a.map(function (a) { return [a.ten]; }))],
+      thu.map(function (k) { return [k === 'khac' ? 'Nước khác' : co(k) + ' ' + tenNuocVi(k)].concat(nuoc[k]); }));
+    var den = []; g.a.forEach(function (a) { if (a.den.android) den.push(a.den.android); if (a.den.ios) den.push(a.den.ios); }); den.sort();
+    $('taLuc').textContent = 'số đến ' + ngan(den[den.length - 1]) + ' · cập nhật ' + new Date(g.c).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+    loiO('taiapp', '');
+  }
+  function taiTaiApp(moi) {
+    if (!moi && taTai && Date.now() - taTai < 600000) return;
+    fetch('/api/tai-app', { credentials: 'same-origin' }).then(function (r) { return r.json().then(function (g) { return { ok: r.ok, g: g }; }); }).then(function (x) {
+      if (!x.ok) { loiO('taiapp', x.g && x.g.chuaCauHinh ? 'Chưa có số tải — máy chủ dự án chưa ghi lần nào.' : (x.g && x.g.loiChung) || 'Không lấy được số tải.'); return; }
+      taTai = Date.now(); veTaiApp(x.g);
+    }).catch(function () { loiO('taiapp', 'Không lấy được số tải (mất mạng?).'); });
+  }
   function taiTangTruong(moi) {
+    taiTaiApp(moi);
     if (ttDang || (!moi && ttTai && Date.now() - ttTai < 600000)) return;
     ttDang = true; $('tangTruong').classList.add('cho-o');
     fetch('/api/tangtruong' + (moi ? '?moi=1' : ''), { credentials: 'same-origin' }).then(function (r) { return r.json().then(function (g) { return { ok: r.ok, g: g }; }); }).then(function (x) {

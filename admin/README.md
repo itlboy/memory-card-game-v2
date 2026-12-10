@@ -120,3 +120,19 @@ npm test                 # khoảng/hạt (khoang.ts), hàng đợi + thử lạ
 npx tsc --noEmit
 node ~/Code/kien/my-secrets/bin/secrets.mjs run cloudflare -- npm run deploy   # chỉ từ code đã lên origin/main
 ```
+
+## Ô "Lượt tải trên store" (10.12.2026) — tab Tăng trưởng
+
+`/api/tai-app` (`src/taiapp.ts`): tải mới Google Play + App Store của Lật Thẻ và Cozy Safe (tổng, 7/28 ngày, theo nước).
+Worker KHÔNG gọi API store. Số đi đường này, mỗi sáng 07:30 trên máy chủ dự án (launchd `com.kiennt.tai-app`,
+script `~/.claude/skills/thong-ke-tai-app/tai-app-cron.sh`, nhật ký `~/Library/Logs/tai-app.log`, không in số):
+
+1. `thongke-tai.yml` chạy hai lượt (Lật Thẻ mặc định; Cozy Safe `-f android_pkg=com.cozypi.cozysafe -f ios_app=com.cozypi.cozysafe`),
+   đầu ra mã hoá age như mọi lần;
+2. tải về, giải mã bằng khoá ở my-secrets, gói bằng `admin/tools/tai-app-tom-tat.mjs` (≤ 5 KB, chỉ số tổng hợp);
+3. `wrangler secret put TAI_APP` (token my-secrets `cloudflare`), file tạm xoá ngay.
+
+BẪY: lưu bằng **secret Worker chứ không KV** vì token Cloudflare của dự án chỉ có Workers Scripts (tạo KV báo
+`Authentication error 10000`). Secret giới hạn 5 KB → script tóm tắt tự báo lỗi nếu vượt. Mỗi lần ghi secret là một
+phiên bản Worker mới (bình thường). Script tóm tắt nằm trong `admin/` chứ không `tools/` gốc: `tools/**` đổi trên main là
+`cloudflare.yml` phát hành lại game (ép cập nhật OTA).
