@@ -1,0 +1,49 @@
+# PHIÊN BẢN TRÊN CÁC STORE (chỉ đọc API) — admin/tools/phien-ban-store.mjs, cả Lật Thẻ lẫn Cozy Safe (11.12.2026).
+# Ra một JSON gọn cho ô "Phiên bản trên store" ở admin.cozypi.com (admin/src/phienban.ts).
+#
+# Repo CÔNG KHAI: bản nào đang chờ duyệt là chuyện nội bộ → đầu ra MÃ HOÁ age như thongke-tai.yml,
+# log chỉ in "xong"/"lỗi". Máy chủ dự án chạy mỗi 3 giờ (launchd com.kiennt.phien-ban), giải mã rồi
+# `wrangler secret put STORE_STATUS` — xem admin/README.md.
+#
+#   gh workflow run phien-ban-store.yml --ref main
+name: Store versions (encrypted)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: admin/tools
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Đọc store và mã hoá
+        env:
+          KEY_B64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          AGE_PUB: age1l2lcl3yquw0dwujamepv0q427fk6fpwhuy96luu5ldr4cx5y7p7ssqy0a9
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq age >/dev/null
+          T="$RUNNER_TEMP"
+          printf '%s' "$KEY_B64" | base64 -d > "$T/k.p8"
+          printf '%s' "$SA_JSON" > "$T/sa.json"
+          trap 'rm -f "$T/k.p8" "$T/sa.json" "$T/pb.json" "$T/loi.txt"' EXIT
+          ASC_KEY_PATH="$T/k.p8" PLAY_SA_JSON="$T/sa.json" node admin/tools/phien-ban-store.mjs > "$T/pb.json" 2> "$T/loi.txt" || true
+          age -r "$AGE_PUB" -o phien-ban.json.age "$T/pb.json"
+          grep -q '"loi"' "$T/pb.json" && echo "xong, có mục lỗi (xem trong bản giải mã)" || echo "xong"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: phien-ban
+          path: phien-ban.json.age
+          retention-days: 1
