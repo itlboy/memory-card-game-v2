@@ -2178,8 +2178,11 @@ KHÁC "Thách đấu ở bảng xếp hạng" ở trên (mời vào phòng chơi
 - File: server `apps/node-server/src/thachdau.ts` (bảng `van_luu`, `thach`, `thach_nguoi`), client `lib/thach-dau.ts`, `ThachDau.vue`,
   `LichSuVan.vue`, `XemLaiVan.vue`, App.vue (`thDang`, `xongThach`). Smoke MySQL thật: `tools/smoke-thach-dau.mjs` (docker.yml).
 - **Debug**: nút Thách đấu + dải lời mời ở màn Online, Lịch sử ván, `taiHop` lúc mở app — chỉ khi bật debug (mang DauDebug).
-- **Chưa làm** (mockup có): cài đặt "Không nhận lời thách", trần 3 lời thách còn hạn từ cùng một người, dải lời mời ở trang chủ, trang link
-  `?t=MÃ` cho người ngoài (server `/api/thach/link` đã có), ván Online vào lịch sử.
+- **Chưa làm** (mockup có): cài đặt "Không nhận lời thách", trần 3 lời thách còn hạn từ cùng một người, dải lời mời ở trang chủ, ván Online vào lịch sử,
+  deep link `?t=` trong app native (web đã chạy).
+- **Thách bằng link** (10.12): GỘP vào bước Tạo của màn Thách đấu (chọn "Người gần hạng" / "Bằng link") — chủ dự án: "nhiều nút quá rồi",
+  đừng thêm nút ở sảnh Online. Trang link `ThachLink.vue` mở từ `?t=MÃ` (App.vue, ẩn ở bản cổng `laCong`) — KHÔNG cần debug, ai mở cũng
+  đấu được (máy mới tự tạo mã khách). Lịch sử ván chuyển thành icon trên đầu màn Thách đấu.
 - Thống kê: `thach_tao`, `thach_moi_nhan`, `thach_nhan`, `thach_tu_choi`, `thach_het_han`, `thach_xong`, `thach_thuong`, `lich_su_mo`, `xem_lai`, `tieu_xu{noi:thach}`.
 
 ## Bảng xếp hạng: tải thêm khi cuộn + lọc người online (23.11.2026, chủ dự án: "lazyload để load thêm những người đang ẩn", "filter đi để mời thách đấu cho dễ")

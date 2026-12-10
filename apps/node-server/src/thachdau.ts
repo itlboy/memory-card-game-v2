@@ -381,7 +381,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       const [[toi]] = ai ? await pool!.query<RowDataPacket[]>('SELECT trang FROM thach_nguoi WHERE thach_id = ? AND ai = ?', [t.id, ai]) : [[undefined]];
       json(res, {
         ma: String(t.ma), tu: ten[String(t.tu_ai)] ?? { name: '', mat: '🙂' }, soThe: Number(t.so_the), diem: Number(t.diem), ms: Number(t.ms),
-        luot: Number(t.luot), han: Number(t.han), het: Number(t.han) < now(), day: Number(dem?.n ?? 0) >= THACH.LINK_TOI_DA,
+        luot: Number(t.luot), han: Number(t.han), het: Number(t.han) < now(), vanId: Number(t.van_id), day: Number(dem?.n ?? 0) >= THACH.LINK_TOI_DA,
         cuaMinh: ai !== null && String(t.tu_ai) === ai, toi: toi ? String(toi.trang) : null,
         bang: ng.map((r) => ({ ...(ten[String(r.ai)] ?? { name: '', mat: '🙂' }), diem: Number(r.diem), ms: Number(r.ms), luot: Number(r.luot), toi: String(r.ai) === ai }))
       });

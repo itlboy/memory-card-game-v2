@@ -152,6 +152,7 @@ try {
   ok(kX.data?.ket === 1 || kX.data?.ket === 0, `link: chơi bằng xu, nhanh hơn → thắng/hoà (${kX.data?.ket}, ${vanX.diem} vs ${vanA.diem})`);
   const bang = (await goi('/api/thach/link', { ma: maL })).data;
   ok(bang?.bang?.length === 1 && bang.tu?.name === 'Smk1' && bang.het === false, 'trang link: bảng có 1 người');
+  ok(bang?.vanId === tlink.data?.vanId, 'trang link: trả vanId ván người thách (xem lại)');
   if (kX.data?.ket === 1) ok(((await goi('/api/thach/thuong', { khach: X.k })).data?.thuong ?? [])[0]?.xu === E.THACH.THUONG, 'link: người thắng nhận thưởng');
 
   /* ---------- lịch sử ván ---------- */

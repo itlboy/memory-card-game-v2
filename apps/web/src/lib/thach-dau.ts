@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue';
 import { THACH, type KhoiDauVan, type NuocVan } from '@mm/engine';
-import { SERVER_URL } from './native';
+import { SERVER_URL, SITE_URL } from './native';
 import { danhTinhSanh, ghiThuong } from './taikhoan';
 import { store } from './storage';
 import { suKien } from './phan-tich';
@@ -168,6 +168,7 @@ export async function taoThach(o: { nguoi?: string[]; link?: boolean; dau: KhoiD
 export interface BanNhan { ma: string; tu: NguoiCong; diem: number; ms: number; luot: number; dau: KhoiDauVan; nuoc: NuocVan[] }
 /** Nhận bàn để đấu (một lần — mở lại sau khi nhận thì máy chủ báo daDau). */
 export async function nhanThach(ma: string): Promise<BanNhan | { loi: string }> {
+  damBaoDanhTinh();
   try { const r = await goi<BanNhan & { loi?: string }>('/api/thach/nhan', { ma }); return r.ok ? r.data : { loi: r.data.loi ?? 'mang' }; } catch { return { loi: 'mang' }; }
 }
 
@@ -183,6 +184,26 @@ export async function guiKetThach(ma: string, dau: KhoiDauVan, nuoc: readonly Nu
     await new Promise((ok) => setTimeout(ok, 1200 * (lan + 1)));
   }
   return { loi: 'mang' };
+}
+
+/* ---------- THÁCH BẰNG LINK (mockup duyệt https://claude.ai/artifact/7MvcYN1vie1QrWoMfbcWJn) ---------- */
+
+/** Link mở thẳng trang thách: `?t=MÃ` (App.vue đọc lúc mở). */
+export const urlThach = (ma: string): string => `${SITE_URL}/?t=${ma}`;
+export const laMaThach = (x: string | null): x is string => !!x && /^[A-Z0-9]{8}$/.test(x);
+
+export interface TrangLink {
+  ma: string; tu: NguoiCong; soThe: number; diem: number; ms: number; luot: number; han: number; het: boolean; day: boolean; vanId: number;
+  cuaMinh: boolean; toi: TrangNguoi | null; bang: (NguoiCong & KetSo & { toi: boolean })[];
+}
+/** Người mở link chưa có danh tính nào (máy mới) → tạo mã khách ngay để nhận + gửi kết quả được. */
+function damBaoDanhTinh(): void {
+  const dt = danhTinhSanh();
+  if (!dt.token && !dt.khach) store.khach(true);
+}
+export async function xemLink(ma: string): Promise<TrangLink | { loi: string }> {
+  damBaoDanhTinh();
+  try { const r = await goi<TrangLink & { loi?: string }>('/api/thach/link', { ma }); return r.ok ? r.data : { loi: r.data.loi ?? 'mang' }; } catch { return { loi: 'mang' }; }
 }
 
 export async function boThach(ma: string): Promise<boolean> {

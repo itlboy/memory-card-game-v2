@@ -6,7 +6,7 @@
  * Luật thắng: NHIỀU XU HƠN thắng (hoà xu → nhanh hơn → ít lượt hơn).
  */
 import { computed, onMounted, ref } from 'vue';
-import { Check, ChevronLeft, Clock, Eye, History, Play, Plus, Send, Swords, X } from 'lucide-vue-next';
+import { Check, ChevronLeft, Clock, Eye, History, Link2, Play, Plus, Send, Swords, Users, X } from 'lucide-vue-next';
 import { THACH } from '@mm/engine';
 import { t, td, bcp } from '@/lib/i18n';
 import { num } from '@/lib/format';
@@ -27,7 +27,7 @@ export type KetThachHien =
 
 const props = defineProps<{ xu: number; premium: boolean; ket: KetThachHien | null }>();
 const emit = defineEmits<{
-  close: []; tao: [soThe: number, nguoi: UngVien[]]; dau: [ma: string]; xem: [vanId: number, nhan: string]; 'lich-su': []; 'xong-ket': []
+  close: []; tao: [soThe: number, nguoi: UngVien[]]; 'tao-link': [soThe: number]; 'mo-link': [ma: string]; dau: [ma: string]; xem: [vanId: number, nhan: string]; 'lich-su': []; 'xong-ket': []
 }>();
 
 type Buoc = 'hop' | 'tao' | 'ket';
@@ -104,6 +104,8 @@ const trangNguoi = (g: ThachDi, n: ThachDi['nguoi'][number]): string => {
 const soThe = ref<number>(THACH.SO_THE[0]);
 const cua = ref<CuaSo | null | 'loi' | 'tai'>('tai');
 const chiOnline = ref(false);
+/** Thách ai: người gần hạng trên bảng Tuần, hay một LINK gửi cho bất kỳ ai (gộp một lối — chủ dự án 10.12: "nhiều nút quá rồi"). */
+const cach = ref<'gan' | 'link'>('gan');
 const chon = ref<string[]>([]);
 async function moTao(): Promise<void> {
   if (!conLuot.value) return;
@@ -136,6 +138,7 @@ function doiChon(n: UngVien): void {
     : chon.value.length < THACH.SO_NGUOI_TOI_DA ? [...chon.value, n.tk] : chon.value;
 }
 function choi(): void {
+  if (cach.value === 'link') { sfx.select(); emit('tao-link', soThe.value); return; }
   if (!daChon.value.length || !duXu.value) return;
   sfx.select();
   emit('tao', soThe.value, daChon.value);
@@ -160,6 +163,7 @@ const tieuDe = computed(() => buoc.value === 'tao' ? t('thd.taoTieuDe') : buoc.v
       <header class="thd-dau">
         <button class="btn thd-lui" type="button" :aria-label="t('menu.quayLai')" @click="lui"><ChevronLeft :size="22" /></button>
         <h2 id="thdTitle">{{ tieuDe }}</h2>
+        <button v-if="buoc === 'hop'" class="btn thd-lui co-dau-debug" type="button" :aria-label="t('lsv.ten')" :title="t('lsv.ten')" @click="emit('lich-su')"><History :size="20" /><DauDebug /></button>
         <span class="vi-xu"><DongXu :size="18" /><b>{{ num(xu) }}</b></span>
       </header>
 
@@ -199,7 +203,8 @@ const tieuDe = computed(() => buoc.value === 'tao' ? t('thd.taoTieuDe') : buoc.v
             <div v-for="g in hop.di" :key="g.ma" class="tam moi">
               <div class="tr">
                 <span class="ic"><Send :size="18" /></span>
-                <span class="n"><b>{{ ngayChu(g.luc) }} · {{ t('thd.nThe', { n: g.soThe }) }}</b><span class="mut">{{ t('thd.mocCuaBan', { x: num(g.diem), t: giay(g.ms) }) }}</span></span>
+                <span class="n"><b>{{ ngayChu(g.luc) }} · {{ t('thd.nThe', { n: g.soThe }) }}<template v-if="g.link"> · {{ t('thd.cachLink') }}</template></b><span class="mut">{{ t('thd.mocCuaBan', { x: num(g.diem), t: giay(g.ms) }) }}</span></span>
+                <button v-if="g.link" class="btn mxem" type="button" :aria-label="t('thd.moLink')" :title="t('thd.moLink')" @click="emit('mo-link', g.ma)"><Link2 :size="16" /></button>
               </div>
               <div class="cs">
                 <span v-for="(n, i) in g.nguoi" :key="i" :class="{ xanh: n.trang === 'xong' && n.ket === 1, do: n.trang === 'xong' && n.ket === -1 }">
@@ -227,16 +232,32 @@ const tieuDe = computed(() => buoc.value === 'tao' ? t('thd.taoTieuDe') : buoc.v
           <button class="btn-primary thach th-tim co-dau-debug" type="button" :disabled="!conLuot" @click="moTao">
             <Plus :size="20" /> {{ conLuot ? t('thd.tao') : t('thd.hetLuot') }}<DauDebug />
           </button>
-          <button class="btn lich-su co-dau-debug" type="button" @click="emit('lich-su')"><History :size="16" /> {{ t('lsv.ten') }}<DauDebug /></button>
         </div>
       </template>
 
       <!-- ===== TẠO ===== -->
       <template v-else-if="buoc === 'tao'">
+        <div class="tabs cach" role="tablist">
+          <button class="thach th-nho" :class="{ 'th-tim': cach === 'gan' }" role="tab" type="button" :aria-selected="cach === 'gan'" @click="cach = 'gan'"><Users :size="16" /> {{ t('thd.cachGan') }}</button>
+          <button class="thach th-nho" :class="{ 'th-tim': cach === 'link' }" role="tab" type="button" :aria-selected="cach === 'link'" @click="cach = 'link'"><Link2 :size="16" /> {{ t('thd.cachLink') }}</button>
+        </div>
         <div class="seg" role="radiogroup">
           <button v-for="n in THACH.SO_THE" :key="n" class="btn" :class="{ 'thach th-tim': soThe === n }" type="button" role="radio" :aria-checked="soThe === n" @click="soThe = n">{{ t('thd.nThe', { n }) }}</button>
         </div>
-        <p v-if="cua === 'tai'" class="trong mut">{{ t('thd.dangTai') }}</p>
+        <template v-if="cach === 'link'">
+          <div class="tam link-gt">
+            <p>{{ t('thl.gioiThieu', { n: THACH.LINK_TOI_DA }) }}</p>
+            <ul class="mut">
+              <li>{{ t('thl.luat1') }}</li>
+              <li>{{ t('thl.luat2', { n: num(THACH.THUONG) }) }}</li>
+              <li>{{ t('thl.luat3') }}</li>
+            </ul>
+          </div>
+          <div class="day link-day">
+            <button class="btn-primary thach th-tim co-dau-debug" type="button" @click="choi"><Play :size="20" /> {{ t('thd.choiVan') }}<DauDebug /></button>
+          </div>
+        </template>
+        <p v-else-if="cua === 'tai'" class="trong mut">{{ t('thd.dangTai') }}</p>
         <p v-else-if="cua === 'loi'" class="trong mut">{{ t('thd.loiMang') }}</p>
         <p v-else-if="!cua || !cua.ds.length" class="trong mut">{{ t('thd.chuaCoHang') }}</p>
         <template v-else>
@@ -365,7 +386,12 @@ const tieuDe = computed(() => buoc.value === 'tao' ? t('thd.taoTieuDe') : buoc.v
 .mxem { width: 34px; height: 34px; min-height: 34px; padding: 0; display: grid; place-items: center; flex: none; border-radius: 11px; }
 .day { display: grid; gap: 8px; }
 .day .btn-primary { min-height: 50px; }
-.lich-su { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; }
+.thd-lui.co-dau-debug { position: relative; }
+.tabs.cach { grid-template-columns: 1fr 1fr; }
+.tabs.cach button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.link-gt p { margin: 0; font-size: 14px; line-height: 1.4; }
+.link-gt ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; font-size: 13px; }
+.link-day { margin-top: auto; }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .seg .btn { min-height: 40px; font-weight: 800; }
 .seg .btn[aria-checked='true'] { background: var(--tim); color: #fff; border-color: var(--timd); }
