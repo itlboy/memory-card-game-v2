@@ -1,7 +1,7 @@
 import { createHmac, createHash, createPrivateKey, createPublicKey, sign, timingSafeEqual, verify, type webcrypto } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Pool } from 'mysql2/promise';
-import { huyHieuHoSo, maNuoc, matHoSo, mauHoSo, tenAnToan } from '@mm/engine';
+import { THACH, cuaSoHang, huyHieuHoSo, maNuoc, matHoSo, mauHoSo, tenAnToan } from '@mm/engine';
 /**
  * HUY HIỆU PREMIUM trên bảng xếp hạng (27.11.2026, chủ dự án: "chưa hiện huy hiệu người chơi premium ở bảng xếp hạng").
  * Premium nằm trên MÁY (chưa có server bán) nên máy tự khai huy hiệu đang đeo; '' = không đeo (hết Premium thì gửi '' để gỡ).
@@ -191,7 +191,7 @@ const NANG_CAP_USERS: [cot: string, cau: string][] = [
 
 /* ---------- tiêu xu (01.12.2026) ---------- */
 /** Nơi tiêu xu hợp lệ — thêm nơi mới thì thêm vào đây. */
-export const NOI_TIEU = ['bo_cho'] as const;
+export const NOI_TIEU = ['bo_cho', 'thach'] as const;
 /** Một lần tiêu tối đa (chống gửi bậy) — 5% của trần 10 triệu xu. */
 export const TIEU_TOI_DA = 500_000;
 export interface TieuBao { ma: string; xu: number; noi: typeof NOI_TIEU[number] }
@@ -563,7 +563,16 @@ export interface TaiKhoan {
   datDsOnline(f: () => string[]): void;
   /** Điểm TUẦN NÀY theo danh tính sảnh (`u:<id>` / `k:<mã băm>`) — thi đấu dùng để xếp người gần hạng nhau. */
   diemTuan(ai: string[]): Promise<Record<string, number>>;
+  /**
+   * THÁCH ĐẤU (10.12.2026): 10 người gần `ai` nhất trên bảng TUẦN (5 trên + 5 dưới, mép bảng dồn sang phía kia). Bảng tuần
+   * này chưa có mình hoặc chưa đủ `THACH.BANG_TOI_THIEU` người → bảng tuần trước. Không có hạng ở cả hai → null.
+   */
+  cuaSoTuan(ai: string, now: number): Promise<CuaSoTuan | null>;
+  /** Tên / mặt / màu công khai theo danh tính (như một dòng bảng xếp hạng) — hiện người thách / người nhận. */
+  thongTin(ai: string[]): Promise<Record<string, DongNguoi>>;
 }
+export interface DongNguoi { name: string; mat: string; mau?: string; khach?: number; ol?: { sid?: string; ban: boolean; km?: true } }
+export interface CuaSoTuan { tuan: string; nay: boolean; hang: number; tong: number; ds: (DongNguoi & { ai: string; hang: number; totalScore: number })[] }
 
 export interface EnvTaiKhoan {
   GOOGLE_CLIENT_ID?: string;
@@ -1006,6 +1015,46 @@ export async function moTaiKhoan(
         [dauTuan(Date.now()), u.length ? u : ['0'], k.length ? k : ['-']]);
       const ra: Record<string, number> = {};
       for (const r of rows as { player: string; is_guest: number; score: number }[]) ra[`${Number(r.is_guest) === 1 ? 'k' : 'u'}:${r.player}`] = Number(r.score);
+      return ra;
+    },
+    async cuaSoTuan(ai, now) {
+      const m = /^(u|k):(.+)$/.exec(ai);
+      if (!m) return null;
+      const laKhach = m[1] === 'k' ? 1 : 0, player = m[2]!;
+      const nay = dauTuan(now), truoc = dauTuan(now - 7 * 24 * 60 * 60 * 1000);
+      const thu = async (tuan: string) => {
+        const [r] = await pool!.query('SELECT score FROM weekly_scores WHERE week_start = ? AND is_guest = ? AND player = ? AND matches > 0', [tuan, laKhach, player]);
+        const w = (r as { score: number }[])[0];
+        if (!w) return null;
+        // Đếm thẳng (không lấy `tong` của topTuan — bộ đệm có thể cũ vài phút, cửa sổ sẽ lệch)
+        const [[[c]]] = [await pool!.query(`SELECT COUNT(*) AS n ${TU_TUAN} AND w.score > ?`, [tuan, Number(w.score)])] as unknown as [[[{ n: number }]]];
+        const [[[tc]]] = [await pool!.query(`SELECT COUNT(*) AS n ${TU_TUAN}`, [tuan])] as unknown as [[[{ n: number }]]];
+        return { tuan, hang: Number(c.n) + 1, tong: Math.max(Number(tc.n), Number(c.n) + 1) };
+      };
+      const a = await thu(nay);
+      const chon = a && a.tong >= THACH.BANG_TOI_THIEU ? a : (await thu(truoc)) ?? a;
+      if (!chon) return null;
+      const { tu, den } = cuaSoHang(chon.hang, chon.tong);
+      const [rows] = await pool!.query(
+        `SELECT ${COT_TUAN} ${TU_TUAN} ORDER BY w.score DESC, w.player ASC LIMIT ? OFFSET ?`, [chon.tuan, den - tu + 2, Math.max(0, tu - 1)]
+      ) as unknown as [Record<string, unknown>[]];
+      const ds = rows.map((r, i) => ({ ...dongCongKhai(r), ai: khoaDong(r), hang: tu + i }))
+        .filter((d) => d.ai !== ai).slice(0, THACH.CUA_SO);
+      return { tuan: chon.tuan, nay: chon.tuan === nay, hang: chon.hang, tong: chon.tong, ds };
+    },
+    async thongTin(ai) {
+      const u = [...new Set(ai.filter((x) => /^u:\d+$/.test(x)).map((x) => x.slice(2)))];
+      const k = [...new Set(ai.filter((x) => /^k:[0-9a-f]{64}$/.test(x)).map((x) => x.slice(2)))];
+      const ra: Record<string, DongNguoi> = {};
+      if (!u.length && !k.length) return ra;
+      const [[du], [dk]] = await Promise.all([
+        u.length ? pool!.query(`SELECT ${COT_U} FROM users WHERE id IN (?)`, [u]) : [[]],
+        k.length ? pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE guest_hash IN (?)`, [k]) : [[]],
+      ]) as unknown as [[Record<string, unknown>[]], [Record<string, unknown>[]]];
+      for (const r of [...du, ...dk]) {
+        const d = dongCongKhai(r);
+        ra[khoaDong(r)] = { name: d.name, mat: d.mat, ...(d.mau ? { mau: d.mau } : {}), ...(d.khach ? { khach: d.khach } : {}), ...(d.ol ? { ol: d.ol } : {}) };
+      }
       return ra;
     },
     async xuLy(req, res, url, json) {

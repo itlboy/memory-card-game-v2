@@ -142,6 +142,8 @@ jobs:
           MM_SERVER=http://127.0.0.1:8093 node tools/smoke-ho-so.mjs || rc=1
           # TIÊU XU (01.12.2026): trừ BXH tổng đúng một lần / mã, không hoàn khi đồng bộ, không đụng bảng tuần
           MM_SERVER=http://127.0.0.1:8093 node tools/smoke-tieu-xu.mjs || rc=1
+          # THÁCH ĐẤU + LỊCH SỬ VÁN (10.12.2026): cửa sổ 10 người bảng tuần, server phát lại ván để chấm, thưởng/hoàn một lần
+          MM_SERVER=http://127.0.0.1:8093 node tools/smoke-thach-dau.mjs || rc=1
           kill "$(cat /tmp/srv4.pid)" 2>/dev/null || true
           [ $rc -eq 0 ] || tail -60 /tmp/srv4.log
           exit $rc

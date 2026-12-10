@@ -13,6 +13,7 @@ import { RoomDO } from '../../server/src/room.js';
 import { soPhongTrongRam } from '../../server/src/sophong.js';
 import { moKho, type Kho } from './kho-mysql.js';
 import { moTaiKhoan, type TaiKhoan } from './taikhoan.js';
+import { moThachDau, type ThachDau } from './thachdau.js';
 import { moThongBao, type ThongBao } from './thongbao.js';
 import { moSanh, type XemPhong } from './sanh.js';
 import { moTkThiDau, type TkThiDau } from './tk-thidau.js';
@@ -747,6 +748,7 @@ function xuLyHttpTiep(req: IncomingMessage, res: ServerResponse, url: URL): void
   if (quanTri?.xuLy(req, res, url, json)) return;
   if (baoLoi?.xuLy(req, res, url, json)) return;
   if (hopQua?.xuLy(req, res, url, json)) return;
+  if (thachDau?.xuLy(req, res, url, json)) return;
   if (tkTen?.xuLy(req, res, url, json)) return;
 
   if (url.pathname === '/api/ping' && req.method === 'GET') {
@@ -832,6 +834,8 @@ function vaoPhongTaiCho(req: IncomingMessage, socket: Duplex, head: Buffer, url:
 
 let kho: Kho | null = null;
 let taiKhoan: TaiKhoan | null = null;
+/** Lịch sử ván + thách đấu bằng bản ghi (thachdau.ts) — cần MySQL và tầng tài khoản (danh tính, bảng tuần). */
+let thachDau: ThachDau | null = null;
 let thongBao: ThongBao | null = null;
 let tkThiDau: TkThiDau | null = null;
 /** API quản trị cụm (quantri.ts) — bật khi có QUANTRI_KEY. */
@@ -980,6 +984,14 @@ if (cum) {
 }
 batBao = true;
 hopQua = await moHopQua(kho?.pool ?? null, (k, t) => taiKhoan?.aiTu(k, t) ?? null).catch((e) => { console.error('[qua] không mở được:', (e as Error).message); return null; });
+thachDau = taiKhoan ? await moThachDau({
+  pool: kho?.pool ?? null,
+  aiTu: (k, t) => taiKhoan?.aiTu(k, t) ?? null,
+  cuaSoTuan: (ai, now) => taiKhoan!.cuaSoTuan(ai, now),
+  thongTin: (ai) => taiKhoan!.thongTin(ai),
+  bimat: createHash('sha256').update(`mm-thach:${process.env.AUTH_SECRET ?? process.env.MYSQL_URL ?? ''}`).digest('hex')
+}).catch((e) => { console.error('[thach] không mở được:', (e as Error).message); return null; }) : null;
+console.log(thachDau ? '  Lịch sử ván + thách đấu: BẬT' : '  Lịch sử ván + thách đấu: TẮT (cần MySQL + tài khoản)');
 baoLoi = await moBaoLoi(kho?.pool ?? null).catch((e) => { console.error('[baoloi] không mở được:', (e as Error).message); return null; });
 quanTri = process.env.QUANTRI_KEY ? moQuanTri({
   pool: kho?.pool ?? null, cum: () => cum, khoa: process.env.QUANTRI_KEY, baoLoi: () => baoLoi, hopQua: () => hopQua,
