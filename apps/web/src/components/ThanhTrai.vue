@@ -77,6 +77,8 @@ import type { ThongKe } from '@/lib/achievements';
 .v-ngoc { background: linear-gradient(#4fd1c5, #1fa59a); box-shadow: 0 2px 0 #157a72; }
 .v-xam { background: linear-gradient(#aab3cc, #7d88a8); box-shadow: 0 2px 0 #646f8f; }
 .tt-cham { position: absolute; right: -3px; top: -3px; width: 12px; height: 12px; border-radius: 50%; background: #ee3a5e; border: 2px solid #fff; }
-.tt-gian { flex: 1; }
+.tt-gian { flex: 1 1 0; }
+/* Khay Danh hiệu: danh sách Sắp đạt tối đa 6 dòng, màn thấp thì co lại (10.12.2026) */
+.tt-dh { flex: 0 1 auto; min-height: 0; overflow: hidden; }
 /* Cửa sổ hẹp (chỉ còn icon): styles/may-tinh.css */
 </style>

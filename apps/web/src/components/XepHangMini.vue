@@ -4,7 +4,7 @@
  * bảng xếp hạng"). Bảng TUẦN: 5 người đầu + dòng của mình. Hiện ngay bảng lần trước (bxhLanTruoc) rồi tải mới, không có vòng
  * xoay. Bấm "Xem cả bảng" → BangXepHang đầy đủ (App.vue). Lỗi mạng: giữ bảng cũ, im lặng.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Trophy } from 'lucide-vue-next';
 import { t } from '@/lib/i18n';
 import { numShort } from '@/lib/format';
@@ -14,22 +14,33 @@ import MatNguoi from './MatNguoi.vue';
 
 const emit = defineEmits<{ mo: [] }>();
 const bang = ref<BangXh | null>(bxhLanTruoc('tuan'));
-const TOP = 5;
+/** Số dòng giãn theo chiều cao khay (10.12.2026: "khi zoom to bên phải hơi trống… cho bảng xếp hạng dài ra"): tối thiểu 5 như
+ *  trước, tối đa 20 (máy chủ chỉ trả top 20). Dòng của mình ngoài phần đang hiện ghim ở cuối nên trừ ra một chỗ. */
+const soDong = ref(5);
+const vung = ref<HTMLElement | null>(null);
+const CAO_DONG = 42;   // li 38px + gap 4px
+let ro: ResizeObserver | null = null;
+onBeforeUnmount(() => ro?.disconnect());
 
 onMounted(async () => {
+  if (vung.value && typeof ResizeObserver !== 'undefined') {
+    ro = new ResizeObserver(([e]) => { if (e) soDong.value = Math.max(5, Math.min(20, Math.floor((e.contentRect.height + 4) / CAO_DONG))); });
+    ro.observe(vung.value);
+  }
   // Ghi luôn hạng cho viên 🏆 trên thanh trên (04.12.2026: viên chỉ hỏi lúc mở app / khi điểm mình tăng → bị người khác vượt thì
   // viên còn 45 trong khi bảng này đã 51). Cùng cách BangXepHang.vue làm với bảng Tuần.
   try { const b = await bangXepHang('tuan'); bang.value = b; ghiHang(b); } catch { /* giữ bảng cũ */ }
 });
 
 const ten = (d: DongBxh): string => (d.toi ? t('bxh.ban') : d.khach ? t('bxh.khach', { so: d.khach }) : d.name);
-const dong = computed(() => (bang.value?.top ?? []).slice(0, TOP).map((d, i) => ({ ...d, hang: i + 1 })));
-/** Dòng của mình khi ngoài top 5 (trong top thì đã tô ở trên). */
+const tatCa = computed(() => (bang.value?.top ?? []).map((d, i) => ({ ...d, hang: i + 1 })));
+/** Dòng của mình khi ngoài phần đang hiện (trong đó thì đã tô ở trên). */
 const toi = computed(() => {
   const m = bang.value?.toi;
-  if (!m || dong.value.some((d) => d.toi)) return null;
+  if (!m || tatCa.value.slice(0, soDong.value).some((d) => d.toi)) return null;
   return m;
 });
+const dong = computed(() => tatCa.value.slice(0, toi.value ? soDong.value - 1 : soDong.value));
 </script>
 
 <template>
@@ -39,6 +50,7 @@ const toi = computed(() => {
       <b>{{ t('tk.xepHang') }}</b>
       <span class="xh-tuan">{{ t('bxh.tuanNay') }}</span>
     </header>
+    <div ref="vung" class="xh-vung">
     <ol v-if="dong.length" class="xh-ds">
       <li v-for="d in dong" :key="d.hang" :class="{ toi: d.toi, [`h${d.hang}`]: d.hang <= 3 }">
         <span class="xh-so">{{ d.hang }}</span>
@@ -54,6 +66,7 @@ const toi = computed(() => {
       </li>
     </ol>
     <p v-else class="xh-trong">{{ t('bxh.tuanMoiMo') }}</p>
+    </div>
     <button class="xh-mo thach" type="button" @click="emit('mo')">{{ t('tk.xepHang') }} ›</button>
   </section>
 </template>
@@ -63,8 +76,9 @@ const toi = computed(() => {
 .xh-dau { display: flex; align-items: center; gap: 7px; color: #d99a00; }
 .xh-dau b { flex: 1; font-family: var(--font-display); font-size: 17px; font-weight: 800; color: var(--text); }
 .xh-tuan { font-family: var(--font-display); font-weight: 800; font-size: 13px; color: var(--muted); }
+.xh-vung { flex: 1 1 auto; min-height: 0; overflow: hidden; }
 .xh-ds { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.xh-ds li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 12px; font-size: 14px; font-weight: 700; }
+.xh-ds li { height: 38px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 12px; font-size: 14px; font-weight: 700; }
 .xh-ds li.toi { background: color-mix(in srgb, #ffd23f 30%, transparent); }
 .xh-ds li.tach { margin-top: 4px; }
 .xh-so { flex: none; width: 22px; text-align: center; font-family: var(--font-display); font-weight: 800; color: var(--muted); }

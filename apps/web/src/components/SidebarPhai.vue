@@ -24,5 +24,5 @@ const emit = defineEmits<{ vao: [string]; online: []; bxh: [] }>();
 <style scoped>
 .sidebar-phai { position: absolute; z-index: 5; top: 84px; bottom: 22px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
 .sidebar-phai > * { flex: none; }
-.sidebar-phai > :last-child { flex: 0 1 auto; min-height: 0; }
+.sidebar-phai > :last-child { flex: 1 1 auto; min-height: 0; }   /* xếp hạng giãn hết chiều cao còn lại (10.12.2026) */
 </style>
