@@ -2,7 +2,7 @@ import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes }
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { THACH, cauHinhThachDuoc, phatLaiThach, soThach, type GameConfig, type KhoiDauVan, type NuocVan } from '@mm/engine';
-import type { CuaSoTuan, DongNguoi } from './taikhoan.js';
+import type { CuaSoTuan, DongNguoi, HoSoNguoi } from './taikhoan.js';
 
 /**
  * LỊCH SỬ VÁN + THÁCH ĐẤU BẰNG BẢN GHI (10.12.2026, chủ dự án duyệt mockup https://claude.ai/artifact/4RifJp5huH7JDz6kMaUsa6,
@@ -33,12 +33,16 @@ export interface ThachDauDeps {
   aiTu: (khach: unknown, token: unknown) => string | null;
   cuaSoTuan: (ai: string, now: number) => Promise<CuaSoTuan | null>;
   thongTin: (ai: string[]) => Promise<Record<string, DongNguoi>>;
+  /** Thẻ người chơi trên bảng xếp hạng (taikhoan.ts `hoSo`). */
+  hoSo?: (ai: string, now: number) => Promise<HoSoNguoi | null>;
   bimat: string;
   now?: () => number;
   /** Báo push cho người được thách (thongbao.ts `thachMoi`). */
   baoThach?: (ai: string[], ten: string) => void;
 }
 export interface ThachDau {
+  /** Mã mờ của một danh tính — bảng xếp hạng gắn vào từng dòng để bấm là thách đúng người. */
+  tk(ai: string): string;
   xuLy(req: IncomingMessage, res: ServerResponse, url: URL, json: (res: ServerResponse, body: unknown, status?: number) => void): boolean;
 }
 
@@ -310,6 +314,25 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       const day = c ? await dayHop(c.ds.map((x) => x.ai)) : new Set<string>();
       json(res, { cua: c && { ...c, ds: c.ds.map(({ ai: x, ...r }) => ({ ...r, tk: tk(x), ...(day.has(x) ? { day: true } : {}) })) } });
     },
+    /** THẺ NGƯỜI CHƠI (bấm dòng bảng xếp hạng, 10.12.2026 mockup https://claude.ai/artifact/TGJ5WN8tKtpGwDodP9Q2y5): hạng tuần + mọi
+     *  lúc, xu, thắng/ván, đối đầu 30 ngày (thách đấu đã xong giữa hai người, phía mình), họ có đầy hộp không. */
+    async '/api/thach/nguoi'(b, ai, res, json) {
+      const dich = typeof b.tk === 'string' ? giaiTk(b.tk) : null;
+      if (!dich) { json(res, { loi: 'khongCo' }, 404); return; }
+      const t = now();
+      const [ho, day] = await Promise.all([d.hoSo ? d.hoSo(dich, t) : null, dayHop([dich])]);
+      let doi = { thang: 0, thua: 0 };
+      if (ai && ai !== dich) {
+        const [r] = await pool!.query<RowDataPacket[]>(
+          `SELECT SUM(CASE WHEN (t.tu_ai = ? AND n.ket = -1) OR (t.tu_ai = ? AND n.ket = 1) THEN 1 ELSE 0 END) AS thang,
+                  SUM(CASE WHEN (t.tu_ai = ? AND n.ket = 1) OR (t.tu_ai = ? AND n.ket = -1) THEN 1 ELSE 0 END) AS thua
+           FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id
+           WHERE n.trang = 'xong' AND t.luc > ? AND ((t.tu_ai = ? AND n.ai = ?) OR (t.tu_ai = ? AND n.ai = ?))`,
+          [ai, dich, ai, dich, t - 30 * 86_400_000, ai, dich, dich, ai]);
+        doi = { thang: Number(r[0]?.thang ?? 0), thua: Number(r[0]?.thua ?? 0) };
+      }
+      json(res, { hoSo: ho, doi, day: day.has(dich), toi: ai === dich });
+    },
     async '/api/thach/hop'(b, ai, res, json) {
       if (!ai) { json(res, { di: [], den: [], daDung: 0 }); return; }
       const ngay = ngayHopLe(b.ngay, now());
@@ -431,6 +454,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
   };
 
   return {
+    tk,
     xuLy(req, res, url, json) {
       const f = DUONG[url.pathname];
       if (!f) return false;

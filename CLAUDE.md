@@ -2198,6 +2198,16 @@ KHÁC "Thách đấu ở bảng xếp hạng" ở trên (mời vào phòng chơi
     `thachMoi` cộng tin chờ, `vongThach` (mỗi phút) gửi ngoài 22h–7h giờ máy, cách ≥10 phút/máy, gom thành "N lời thách". Bấm tin →
     `?thach=1` → mở hộp. Ô "Báo khi có người thách bạn · Bật" trong ThachChon (ẩn khi đã bật / web); công tắc "Lời thách" ở Cài đặt (debug).
 
+
+**10.12.2026 tối (mockup duyệt XTdqTr2nhMXW1oJKDMte8V + TGJ5WN8tKtpGwDodP9Q2y5):**
+- Luật: hạn lời thách **7 ngày** (`THACH.HAN_MS`), người nhận tối đa **5 lời chờ** (`CHO_TOI_DA`, server `dayHop` — chặn `loi: dayHop`,
+  `ung-vien` gắn `day`), **4 cấp 16 · 20 · 30 · 42 thẻ** (`SO_THE`; App map cấp qua `BOARD_SIZES`, đừng viết bảng số tay).
+- Chơi nhanh · Thách đấu bản GỌN: lời chờ = số đỏ trên nút đồng hồ, chuông bật thông báo = nút tiêu đề (`ThachNutDau.vue`, gắn ở
+  `wizard-head` của MenuScreen); không còn dải tím / ô thông báo / dòng "bảng tuần"; thanh chốt một dòng, phí trong nút.
+- Bảng xếp hạng (DEBUG): bấm dòng → `TheNguoiChoi.vue` (popup giữa màn: hạng tuần/mọi lúc, xu, % thắng, đối đầu 30 ngày, 4 cấp,
+  Thách đấu, Mời chơi ngay nếu rảnh online); nút "Thách" nhỏ trên dòng ẩn khi debug (`thachNho`). Mỗi dòng `/api/bxh` mang `tk`
+  (taikhoan `datTk` ← thachdau `tk`, AES-GCM, IV ngẫu nhiên nên đổi mỗi lần tải). Số liệu thẻ: `POST /api/thach/nguoi {tk}`
+  (taikhoan `hoSo`); `doi` tính PHÍA NGƯỜI HỎI (`n.ket` lưu phía người nhận).
 ## Bảng xếp hạng: tải thêm khi cuộn + lọc người online (23.11.2026, chủ dự án: "lazyload để load thêm những người đang ẩn", "filter đi để mời thách đấu cho dễ")
 
 - **Tải thêm**: giữa top 20 và 3 người chót là vùng xương xám (`li.cho-them`); IntersectionObserver (root = `.body`) thấy nó là

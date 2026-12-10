@@ -1,0 +1,141 @@
+<script setup lang="ts">
+/**
+ * THẺ NGƯỜI CHƠI (10.12.2026, mockup duyệt https://claude.ai/artifact/TGJ5WN8tKtpGwDodP9Q2y5 — chủ dự án: "bấm vào user sẽ hiện các
+ * thông tin lên và có nút thách đấu", popup GIỮA màn, 4 cấp thẻ). Mở khi bấm một dòng bảng xếp hạng (chỉ khi DEBUG):
+ * hạng tuần · hạng mọi lúc · tổng xu · tỉ lệ thắng, đối đầu thách đấu 30 ngày, 4 cấp THACH.SO_THE, nút Thách đấu (chơi ván
+ * mình trước, họ có 7 ngày), và "Mời chơi ngay" nếu họ đang rảnh online (lời mời vào phòng như nút Thách cũ).
+ */
+import { computed, nextTick, onMounted, ref } from 'vue';
+import { Swords, UserPlus, X } from 'lucide-vue-next';
+import { THACH } from '@mm/engine';
+import { t, td } from '@/lib/i18n';
+import { num } from '@/lib/format';
+import { sfx } from '@/lib/audio';
+import { conMoi, taiHop, theNguoi, type TheNguoi } from '@/lib/thach-dau';
+import type { DongBxh } from '@/lib/taikhoan';
+import MatBot from './MatBot.vue';
+import CoNuoc from './CoNuoc.vue';
+import DongXu from './DongXu.vue';
+import DauDebug from './DauDebug.vue';
+
+const props = defineProps<{ d: DongBxh; ten: string; xu: number; moiDuoc: boolean; daMoi: boolean }>();
+const emit = defineEmits<{ close: []; thach: [soThe: number]; moi: [] }>();
+
+const the = ref<TheNguoi | null | 'tai'>('tai');
+const soThe = ref<number>(THACH.SO_THE[0]);
+const dongBtn = ref<HTMLButtonElement | null>(null);
+onMounted(async () => {
+  void nextTick(() => dongBtn.value?.focus());
+  void taiHop();
+  the.value = props.d.tk ? await theNguoi(props.d.tk) : null;
+});
+
+const hs = computed(() => (the.value && the.value !== 'tai' ? the.value.hoSo : null));
+const doi = computed(() => (the.value && the.value !== 'tai' ? the.value.doi : null));
+const day = computed(() => !!(the.value && the.value !== 'tai' && the.value.day));
+const toi = computed(() => !!props.d.toi);
+const ty = computed(() => {
+  const w = hs.value?.wins ?? props.d.wins, m = hs.value?.matches ?? props.d.matches;
+  return m > 0 ? Math.round((w / m) * 100) : null;
+});
+const ra = (h: number | null | undefined): string => (h ? `#${num(h)}` : '–');
+
+/** Lý do không thách được (null = được). */
+const chan = computed<string | null>(() => {
+  if (!props.d.tk) return t('tnc.chuaCoMa');
+  if (day.value) return t('thd.dayHop', { n: THACH.CHO_TOI_DA });
+  if (conMoi.value <= 0) return t('thd.hetLuotMoi');
+  if (props.xu < THACH.PHI) return t('thd.khongDuXu');
+  return null;
+});
+function thach(): void {
+  if (chan.value || the.value === 'tai') return;
+  sfx.select();
+  emit('thach', soThe.value);
+}
+</script>
+
+<template>
+  <div class="tnc-nen" @click.self="emit('close')" @keydown.esc.stop="emit('close')">
+    <div class="tnc" role="dialog" aria-modal="true" :aria-label="ten">
+      <div class="dau">
+        <span class="av" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /></span>
+        <span class="tt">
+          <b>{{ ten }}<CoNuoc :qg="d.qg" /></b>
+          <small><i class="dot" :class="{ on: !!d.ol, ban: d.ol?.ban }" />{{ toi ? t('tnc.ban') : d.ol ? (d.ol.ban ? t('tnc.dangChoi') : t('tnc.dangOnline')) : t('tnc.offline') }}</small>
+        </span>
+        <button ref="dongBtn" class="btn thach th-nho dong" type="button" :aria-label="t('dhd.dong')" @click="emit('close')"><X :size="20" /></button>
+      </div>
+
+      <div class="so4" :class="{ mo: the === 'tai' }">
+        <span class="o thach th-nho"><b>{{ ra(hs?.hangTuan) }}</b><small>{{ t('tnc.hangTuan') }}</small></span>
+        <span class="o thach th-nho"><b>{{ ra(hs?.hangTat) }}</b><small>{{ t('tnc.moiLuc') }}</small></span>
+        <span class="o thach th-nho"><b>{{ num(hs?.totalScore ?? d.totalScore) }}</b><small>{{ t('tnc.tongXu') }}</small></span>
+        <span class="o thach th-nho"><b>{{ ty === null ? '–' : `${ty}%` }}</b><small>{{ t('tnc.thang', { w: hs?.wins ?? d.wins, m: hs?.matches ?? d.matches }) }}</small></span>
+      </div>
+
+      <template v-if="!toi">
+        <div v-if="doi && doi.thang + doi.thua > 0" class="doi">
+          <Swords :size="16" /><span>{{ t('tnc.doiDau') }}</span>
+          <span class="ty">{{ t('tnc.ban') }} <b class="xanh">{{ doi.thang }}</b> – <b class="do">{{ doi.thua }}</b></span>
+        </div>
+
+        <div class="cap" role="radiogroup" :aria-label="t('menu.soThe')">
+          <button v-for="n in THACH.SO_THE" :key="n" class="thach th-nho th-chon" type="button" role="radio" :aria-checked="soThe === n" @click="sfx.select(); soThe = n">
+            <b>{{ td(`thd.cap.${n}`) }}</b><span>{{ t('thd.nThe', { n }) }}</span>
+          </button>
+        </div>
+
+        <button class="btn-primary thach th-tim co-dau-debug nut" type="button" :disabled="!!chan || the === 'tai'" @click="thach">
+          <Swords :size="20" />
+          <template v-if="chan">{{ chan }}</template>
+          <template v-else>{{ t('tnc.thachDau') }} <small class="phi"><DongXu :size="15" />{{ num(THACH.PHI) }}</small></template>
+          <DauDebug />
+        </button>
+        <button v-if="moiDuoc" class="thach th-vang nut phu" type="button" :disabled="daMoi" @click="sfx.select(); emit('moi')">
+          <UserPlus :size="18" /> {{ t('tnc.moiNgay') }}
+        </button>
+        <p class="ghi">{{ t('tnc.ghiChu', { n: soThe, c: Math.max(0, conMoi), m: THACH.NGUOI_NGAY }) }}</p>
+      </template>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.tnc-nen {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(8, 12, 30, .45);
+  padding: calc(18px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px));
+}
+.tnc {
+  width: min(360px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  border-radius: 24px; background: var(--panel-solid, #fff); color: var(--text); box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
+}
+.dau { display: flex; align-items: center; gap: 12px; }
+.av { width: 60px; height: 60px; flex: none; display: grid; place-items: center; border-radius: 18px; background: var(--panel-soft); font-size: 34px; }
+.av.vong-mau { background: var(--m); }
+.tt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tt b { font-family: var(--font-display); font-weight: 900; font-size: 20px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tt small { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #9aa3c7; }
+.dot.on { background: #3ad27a; }
+.dot.ban { background: #f5a623; }
+.dong { width: 44px; min-width: 44px; height: 44px; padding: 0; display: grid; place-items: center; align-self: flex-start; }
+.so4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; transition: opacity .2s; }
+.so4.mo { opacity: .55; }
+.o { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 58px; padding: 6px 2px; text-align: center; line-height: 1.15; }
+.o b { font-family: var(--font-display); font-weight: 900; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.o small { font-size: 11px; font-weight: 700; color: var(--muted); }
+.doi { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: var(--panel-soft); font-size: 13px; font-weight: 700; }
+.doi .ty { margin-inline-start: auto; white-space: nowrap; }
+.doi b { font-family: var(--font-display); font-size: 16px; }
+.xanh { color: #2f9e5a; }
+.do { color: #e2475c; }
+.cap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cap button { min-height: 50px; padding: 4px 2px; display: grid; align-content: center; line-height: 1.15; }
+.cap b { font-family: var(--font-display); font-weight: 900; font-size: 14px; white-space: nowrap; }
+.cap span { font-size: 11px; font-weight: 700; opacity: .8; }
+.nut { position: relative; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin: 0; }
+.nut.phu { min-height: 46px; font-weight: 800; }
+.phi { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800; opacity: .92; }
+.ghi { margin: 0; text-align: center; color: var(--muted); font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+</style>

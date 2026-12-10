@@ -12,7 +12,7 @@ import { suKien } from './phan-tich';
  * - Lịch sử ván: mọi ván một mình / đấu máy có seed gửi lên `/api/van/luu` khi xong (mất mạng thì gửi bù lúc mở app).
  *   Máy chủ PHÁT LẠI để tự tính xu — không tin số máy gửi. Xem lại bằng chế độ người xem của useGameSession.
  * - Thách đấu: chọn 1–3 người trong 10 người gần hạng mình trên bảng Tuần, CHƠI VÁN CỦA MÌNH TRƯỚC, xong bàn mới gửi
- *   (lúc đó mới trừ phí). Người nhận đấu với bản ghi trong 24 giờ. NHIỀU XU HƠN THẮNG (hoà xu → nhanh hơn → ít lượt hơn).
+ *   (lúc đó mới trừ phí). Người nhận đấu với bản ghi trong 7 ngày (THACH.HAN_MS). NHIỀU XU HƠN THẮNG (hoà xu → nhanh hơn → ít lượt hơn).
  * - Thưởng / hoàn phí máy chủ phát ĐÚNG MỘT LẦN (đánh dấu ngay trong UPDATE); máy nhớ mã để không cộng hai lần.
  *
  * File này không import .vue. Màn: components/ThachDau.vue, LichSuVan.vue, XemLaiVan.vue; luồng ván ở App.vue (thDang).
@@ -33,6 +33,11 @@ export interface ThachDen {
   trang: TrangNguoi; toi: (KetSo & { ket: number; vanId: number }) | null;
 }
 export interface Hop { di: ThachDi[]; den: ThachDen[]; daDung: number }
+/** Thẻ người chơi trên bảng xếp hạng (`/api/thach/nguoi`). `doi`: đối đầu thách đấu 30 ngày, phía MÌNH. */
+export interface TheNguoi {
+  hoSo: { hangTuan: number | null; hangTat: number | null; totalScore: number; wins: number; matches: number } | null;
+  doi: { thang: number; thua: number }; day: boolean; toi: boolean;
+}
 export interface DongVan { id: number; kieu: string; soThe: number; diem: number; ms: number; luot: number; xong: boolean; ket: string; nhan: string; luc: number }
 export type KieuVanLuu = 'nhanh' | 'cd' | 'may' | 'ttn' | 'khac';
 
@@ -156,6 +161,10 @@ async function nhanThuong(): Promise<void> {
 
 export async function ungVien(): Promise<CuaSo | null | 'loi'> {
   try { const r = await goi<{ cua?: CuaSo | null }>('/api/thach/ung-vien'); return r.ok ? r.data.cua ?? null : 'loi'; } catch { return 'loi'; }
+}
+/** Thẻ người chơi (bấm dòng bảng xếp hạng). Lỗi mạng / server cũ → null (thẻ vẫn hiện số có sẵn trên dòng). */
+export async function theNguoi(tk: string): Promise<TheNguoi | null> {
+  try { const r = await goi<TheNguoi>('/api/thach/nguoi', { tk }); return r.ok ? r.data : null; } catch { return null; }
 }
 
 export interface KetTao { ma: string; vanId: number; diem: number; ms: number; luot: number; han: number; phi: number }

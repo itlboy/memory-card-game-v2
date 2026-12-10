@@ -63,6 +63,7 @@ import { MUA_THE_MO } from '@/lib/mua-the';
 import { TIM_THE_MO, docChon, docKieu, luuChon, luuKieu, type KieuChoi, type TimTheChon } from '@/lib/tim-the';
 import ChonTimThe from './ChonTimThe.vue';
 import ThachChon from './ThachChon.vue';
+import ThachNutDau from './ThachNutDau.vue';
 import DauDebug from './DauDebug.vue';
 import { moChonThach, type UngVien } from '@/lib/thach-dau';
 import { nhanSoPhong, soPhongXem, useSoPhongCho } from '@/lib/so-phong-cho';
@@ -745,6 +746,7 @@ const ICO3D = {
     <header v-if="buocHien !== 'players'" class="wizard-head">
       <button v-if="hienIndex > 0" class="btn back" :aria-label="t('menu.quayLai')" type="button" @click="back"><ChevronLeft :size="22" /></button>
       <h2>{{ tieuDe }}</h2>
+      <ThachNutDau v-if="step === 'nhanh' && laThach" @hop="emit('thach-hop')" />
       <!-- Chơi nhanh chỉ còn một màn (+ bước phụ quay về) — chấm tiến độ không còn nghĩa gì -->
       <span v-if="!laNhanh" class="dots" aria-hidden="true">
         <i v-for="(s, i) in path" :key="s" :class="{ on: i <= hienIndex }" />
@@ -925,7 +927,7 @@ const ICO3D = {
           </span>
         </template>
         <!-- THÁCH ĐẤU (10.12.2026, debug — mockup duyệt AuLZiaQMo6Hg6DsokRZ3xk): kiểu thứ ba, có nút chơi riêng -->
-        <ThachChon v-if="laThach" :xu="totalScore" @tao="(n, ds) => emit('thach-tao', n, ds)" @tao-link="(n) => emit('thach-link', n)" @hop="emit('thach-hop')" />
+        <ThachChon v-if="laThach" :xu="totalScore" @tao="(n, ds) => emit('thach-tao', n, ds)" @tao-link="(n) => emit('thach-link', n)" />
         <template v-else>
         <template v-if="!laTim">
         <p class="nh-nhan">{{ t('menu.buoc.count') }}</p>

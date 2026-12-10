@@ -65,13 +65,15 @@ describe('bảng xếp hạng: chữ gọn, online, thách đấu (cấu trúc)'
   const b = doc('components/BangXepHang.vue');
   it('nút Thách chỉ ở người rảnh (có sid), không ở dòng mình, ẩn khi mình đang ở phòng online', () => {
     expect(b).toContain('const thachDuoc = (d: DongBxh): boolean => !!d.ol?.sid && !d.toi && !trongPhongOnline.value;');
-    expect(b.match(/v-if="thachDuoc\(/g)?.length).toBe(4);   // bục, top, 3 người chót, danh sách lọc người online (22.11.2026)
+    // bục, top, 3 người chót, danh sách lọc người online (22.11.2026). 10.12.2026: bản DEBUG ẩn nút nhỏ (thachNho) — bấm dòng mở thẻ người chơi
+    expect(b).toContain('const thachNho = (d: DongBxh): boolean => thachDuoc(d) && !dangDebug.value;');
+    expect(b.match(/v-if="thachNho\(/g)?.length).toBe(4);
     // Lọc người online: dòng "N người đang online" là nút bật/tắt, bật thì chỉ còn người online kèm hạng thật
     expect(b).toContain(':aria-pressed="chiOnline"');
     // 23.11.2026: danh sách online lấy thẳng từ server (test/bxh-tai-them.test.ts dựng bảng thật)
     // 23.11.2026 (sau): TÍNH CẢ MÌNH — chủ dự án: "bảng xếp hạng đang bỏ tôi, cho thêm vào đi"; dòng mình có nhãn Bạn, không nút Thách
     expect(b).toContain('const dsOnline = computed(() => dsOl.value.filter((d) => d.ol || d.toi)');
-    expect(b).toContain('<li v-for="x in dsOnline" :key="`o${x.hang}`" :class="{ toi: x.d.toi }">');
+    expect(b).toContain('<li v-for="x in dsOnline" :key="`o${x.hang}`" :class="{ toi: x.d.toi, \'bam-duoc\': dangDebug }" @click="bamDong(x.d)">');
   });
   it('chữ dòng bằng cỡ tên trên bục; chấm online nhỏ 6px; "Đang chơi" nằm trong ô tên (bên phải tên)', () => {
     expect(b).toMatch(/\.bxh \.ten, \.toi-dong \.ten \{ font-size: 12\.5px; font-weight: 800; \}/);

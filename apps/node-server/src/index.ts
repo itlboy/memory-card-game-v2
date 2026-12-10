@@ -991,9 +991,11 @@ thachDau = taiKhoan ? await moThachDau({
   aiTu: (k, t) => taiKhoan?.aiTu(k, t) ?? null,
   cuaSoTuan: (ai, now) => taiKhoan!.cuaSoTuan(ai, now),
   thongTin: (ai) => taiKhoan!.thongTin(ai),
+  hoSo: (ai, now) => taiKhoan!.hoSo(ai, now),
   bimat: createHash('sha256').update(`mm-thach:${process.env.AUTH_SECRET ?? process.env.MYSQL_URL ?? ''}`).digest('hex'),
   baoThach: (ai, ten) => thongBao?.thachMoi(ai, ten)
 }).catch((e) => { console.error('[thach] không mở được:', (e as Error).message); return null; }) : null;
+if (thachDau) taiKhoan?.datTk((ai) => thachDau!.tk(ai));
 console.log(thachDau ? '  Lịch sử ván + thách đấu: BẬT' : '  Lịch sử ván + thách đấu: TẮT (cần MySQL + tài khoản)');
 baoLoi = await moBaoLoi(kho?.pool ?? null).catch((e) => { console.error('[baoloi] không mở được:', (e as Error).message); return null; });
 quanTri = process.env.QUANTRI_KEY ? moQuanTri({

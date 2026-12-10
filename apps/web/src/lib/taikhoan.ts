@@ -57,6 +57,8 @@ export interface DongBxh {
   qg?: string;
   /** Khách chưa đặt tên: số để hiện "Khách 4821". */
   khach?: number;
+  /** Mã mờ danh tính (thách đấu, 10.12.2026) — bấm dòng mở thẻ người chơi + thách đúng người. Server cũ: không có. */
+  tk?: string;
   /** Đang mở app (sảnh): `sid` khi rảnh — thách được; `ban` = đang ở phòng/ván online. Server cũ không gửi. */
   ol?: { sid?: string; ban: boolean; km?: true };
 }

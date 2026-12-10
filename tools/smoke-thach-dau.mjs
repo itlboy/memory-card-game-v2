@@ -160,6 +160,13 @@ try {
   const uvA2 = (await goi('/api/thach/ung-vien', { khach: A.k })).data?.cua?.ds ?? [];
   ok(uvA2.find((d) => d.name === 'Smk12')?.day === true && !uvA2.find((d) => d.name === 'Smk10')?.day, 'ung-vien: đánh dấu người hộp đầy');
 
+  /* ---------- thẻ người chơi (bảng xếp hạng) ---------- */
+  const the9 = await goi('/api/thach/nguoi', { khach: A.k, tk: tkTen.Smk9 });
+  ok(the9.status === 200 && the9.data?.hoSo?.hangTuan > 0 && the9.data.hoSo.totalScore >= K[8].diem, `thẻ người: hạng tuần + tổng xu (${JSON.stringify(the9.data?.hoSo)})`);
+  ok(the9.data?.doi?.thang === 1 && the9.data.doi.thua === 0, `thẻ người: đối đầu tính phía người hỏi — A thắng Smk9 1 lần (${JSON.stringify(the9.data?.doi)})`);
+  ok((await goi('/api/thach/nguoi', { khach: A.k, tk: tkSmk12 })).data?.day === true, 'thẻ người: báo hộp đầy');
+  ok((await goi('/api/thach/nguoi', { khach: A.k, tk: 'gia' })).status === 404, 'thẻ người: tk giả → 404');
+
   /* ---------- link ---------- */
   const tlink = await goi('/api/thach/tao', { khach: D.k, link: true, dau: vanA.dau, nuoc: vanA.nuoc, ngay });
   ok(tlink.status === 200 && tlink.data?.phi === 0, 'tạo link');

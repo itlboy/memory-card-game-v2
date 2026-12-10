@@ -570,7 +570,12 @@ export interface TaiKhoan {
   cuaSoTuan(ai: string, now: number): Promise<CuaSoTuan | null>;
   /** Tên / mặt / màu công khai theo danh tính (như một dòng bảng xếp hạng) — hiện người thách / người nhận. */
   thongTin(ai: string[]): Promise<Record<string, DongNguoi>>;
+  /** Gắn bộ mã hoá danh tính của thách đấu: mỗi dòng bảng xếp hạng mang `tk` (mã mờ, chỉ server giải được) để thách đúng người. */
+  datTk(f: (ai: string) => string): void;
+  /** Thẻ người chơi (bấm một dòng bảng xếp hạng, 10.12.2026): hạng tuần này, hạng mọi lúc, tổng xu, thắng / số ván. */
+  hoSo(ai: string, now: number): Promise<HoSoNguoi | null>;
 }
+export interface HoSoNguoi { hangTuan: number | null; hangTat: number | null; totalScore: number; wins: number; matches: number }
 export interface DongNguoi { name: string; mat: string; mau?: string; khach?: number; ol?: { sid?: string; ban: boolean; km?: true } }
 export interface CuaSoTuan { tuan: string; nay: boolean; hang: number; tong: number; ds: (DongNguoi & { ai: string; hang: number; totalScore: number })[] }
 
@@ -771,6 +776,7 @@ export async function moTaiKhoan(
    * nối lại — không phải định danh bền), chỉ có khi rảnh. Ai tắt "Nhận lời mời chơi" thì app không nối sảnh → không online.
    */
   let online: ((ai: string) => { sid?: string; ban: boolean; km?: true } | null) | null = null;
+  let maTk: ((ai: string) => string) | null = null;
   function dongCongKhai(r: Record<string, unknown>) {
     const khach = Number(r.la_khach) === 1, k = String(r.k);
     // Tài khoản đã đặt TÊN HỒ SƠ (25.11.2026) → hiện đúng tên đó; chưa đặt → tên Google rút gọn như cũ
@@ -784,7 +790,8 @@ export async function moTaiKhoan(
       ...(maNuoc(r.qg) ? { qg: maNuoc(r.qg) } : {}),
       khach: khach && !ten ? soKhach(k) : undefined,
       totalScore: Number(r.total_score), wins: Number(r.wins), matches: Number(r.matches),
-      ...(ol ? { ol } : {})
+      ...(ol ? { ol } : {}),
+      ...(maTk ? { tk: maTk(`${khach ? 'k' : 'u'}:${k}`) } : {})
     };
   }
   async function topVaTong(now: number) {
@@ -1006,6 +1013,32 @@ export async function moTaiKhoan(
       return ma ? `k:${ma}` : null;
     },
     datOnline(f) { online = f; },
+    datTk(f) { maTk = f; },
+    async hoSo(ai, now) {
+      const m = /^(u|k):(.+)$/.exec(ai);
+      if (!m) return null;
+      const laKhach = m[1] === 'k';
+      const [r] = laKhach
+        ? await pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE guest_hash = ? AND hidden = 0`, [m[2]])
+        : await pool!.query(`SELECT ${COT_U} FROM users WHERE id = ?`, [m[2]]);
+      const g = (r as Record<string, unknown>[])[0];
+      if (!g) return null;
+      const diem = Number(g.total_score), tuan = dauTuan(now);
+      const [[[u1]], [[k1]], [w]] = await Promise.all([
+        pool!.query('SELECT COUNT(*) AS n FROM users WHERE total_score > ? AND matches > 0', [diem]),
+        pool!.query('SELECT COUNT(*) AS n FROM guest_scores WHERE total_score > ? AND matches > 0 AND hidden = 0 AND updated_at > ?', [diem, now - KHACH_HET_HAN_MS]),
+        pool!.query('SELECT score FROM weekly_scores WHERE week_start = ? AND is_guest = ? AND player = ? AND matches > 0', [tuan, laKhach ? 1 : 0, m[2]]),
+      ]) as unknown as [[[{ n: number }]], [[{ n: number }]], [{ score: number }[]]];
+      let hangTuan: number | null = null;
+      if (w[0]) {
+        const [[[c]]] = [await pool!.query(`SELECT COUNT(*) AS n ${TU_TUAN} AND w.score > ?`, [tuan, Number(w[0].score)])] as unknown as [[[{ n: number }]]];
+        hangTuan = Number(c.n) + 1;
+      }
+      return {
+        hangTuan, hangTat: Number(g.matches) > 0 ? Number(u1.n) + Number(k1.n) + 1 : null,
+        totalScore: diem, wins: Number(g.wins), matches: Number(g.matches)
+      };
+    },
     datDsOnline(f) { dsOnline = f; },
     async diemTuan(ai) {
       const u = ai.filter((x) => /^u:\d+$/.test(x)).map((x) => x.slice(2)), k = ai.filter((x) => x.startsWith('k:')).map((x) => x.slice(2));
