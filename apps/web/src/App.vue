@@ -1708,7 +1708,7 @@ function backToMenu(): void {
 /*
  * THÁCH ĐẤU ONLINE (10.12.2026, mockup duyệt https://claude.ai/artifact/4RifJp5huH7JDz6kMaUsa6 — lib/thach-dau.ts, màn
  * components/ThachDau.vue). CHỈ KHI BẬT DEBUG (đợt đầu). Ván thách chạy như ván một mình; `thDang` rẽ nhánh kết ván: xu trong ván
- * KHÔNG cộng tổng (phần thưởng là +5.000 cho người thắng), không bảng kết quả — hết cảnh kết ván thì gửi lên rồi mở màn kết quả.
+ * CỘNG tổng như ván thường (+5.000 thêm cho người thắng cặp), không bảng kết quả — hết cảnh kết ván thì gửi lên rồi mở màn kết quả.
  *  - 'tao': người thách chơi trước; lật hết bàn mới gửi được, lúc đó mới trừ phí 2.000 xu × số người (máy chủ báo `phi`).
  *  - 'dau': người nhận đấu với bản ghi (dải đua trên bàn: xu của họ ở cùng giây chơi). Bỏ ngang cũng gửi = thua.
  */
@@ -1825,7 +1825,10 @@ watch(session.summary, (s) => {
     return;
   }
   if (thDang.value) {
-    // Ván THÁCH ĐẤU: không cộng xu ván, không bảng kết quả — hết cảnh kết ván thì gửi lên + mở màn kết quả thách
+    // Ván THÁCH ĐẤU: xu ăn được CỘNG VÀO TỔNG như ván thường (chủ dự án 10.12: "cộng vào tổng chứ"), không bảng kết quả —
+    // hết cảnh kết ván thì gửi lên + mở màn kết quả thách
+    store.addScore(s.score);
+    totalScore.value = store.totalScore();
     resultTimer = setTimeout(boThachDau, HIEN_BANG_MS[canhVan()]);
     return;
   }

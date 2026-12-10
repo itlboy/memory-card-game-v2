@@ -2169,7 +2169,7 @@ KHÁC "Thách đấu ở bảng xếp hạng" ở trên (mời vào phòng chơi
   hoặc bảng < 11 người → bảng tuần trước. Không hạng cả hai tuần → chỉ nhận. Server TÍNH LẠI cửa sổ lúc tạo (`taikhoan.ts cuaSoTuan`, đếm
   thẳng — không dùng `tong` của `topTuan` vì bộ đệm cũ làm lệch cửa sổ). Máy chỉ thấy `tk` (HMAC danh tính), không thấy mã khách.
 - **Người thách chơi trước** bàn 12/20/30 thẻ cổ điển (không thẻ đặc biệt — `cauHinhThachDuoc`), lật hết bàn mới gửi; phí trừ SAU KHI server
-  nhận (`tieuXu(phi, 'thach')`). Xu trong ván thách KHÔNG cộng tổng (như Thử thách ngày). Server PHÁT LẠI mọi ván (`phatLaiThach`) — không tin số máy gửi.
+  nhận (`tieuXu(phi, 'thach')`). Xu ăn trong ván thách CỘNG VÀO TỔNG như ván thường (chủ dự án 10.12: "cộng vào tổng chứ?"); bỏ ngang thì không. Server PHÁT LẠI mọi ván (`phatLaiThach`) — không tin số máy gửi.
 - **Người nhận** đấu cùng seed + luật; dải đua trên bàn (GameScreen prop `dua`) hiện xu + cặp của người thách ở CÙNG giây chơi
   (`xuTaiMoc`/`capTaiMoc`; `session.elapsed` tính bằng GIÂY, bản ghi tính ms — đã nhầm một lần).
 - **Thưởng/hoàn** phát một lần ở `/api/thach/thuong` (đánh dấu trong UPDATE), máy nhớ mã `mm.thachDaNhan` rồi `store.addScore` + `ghiThuong(xu, 0)`.
