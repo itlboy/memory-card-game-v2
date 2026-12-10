@@ -43,6 +43,7 @@ const conLuot = conMoi;
 const giay = (ms: number): string => `${(ms / 1000).toLocaleString(bcp(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}s`;
 const conGio = (han: number): string => {
   const p = Math.max(0, han - Date.now()) / 60_000;
+  if (p >= 24 * 60) return t('thl.conNgay', { n: Math.floor(p / 1440) });
   return p >= 60 ? t('thd.conGio', { n: Math.floor(p / 60) }) : t('thd.conPhut', { n: Math.max(1, Math.floor(p)) });
 };
 const ganHet = (han: number): boolean => han - Date.now() < 3 * 3_600_000;
@@ -222,7 +223,7 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
           </template>
           <template v-else>
             <p class="kq thua">{{ t('thd.chuaGui') }}</p>
-            <p class="mut ghi">{{ td(`thd.loi.${['hetLuot', 'ngoaiCuaSo', 'chuaXong', 'mang', 'het', 'daDau', 'khongCo'].includes(ket.loi) ? ket.loi : 'khac'}`) }}</p>
+            <p class="mut ghi">{{ td(`thd.loi.${['hetLuot', 'ngoaiCuaSo', 'dayHop', 'chuaXong', 'mang', 'het', 'daDau', 'khongCo'].includes(ket.loi) ? ket.loi : 'khac'}`) }}</p>
             <div class="day"><button class="btn-primary thach th-tim" type="button" @click="veHop">{{ t('thd.xong') }}</button></div>
           </template>
         </div>

@@ -149,6 +149,17 @@ try {
   const het = await tao(A.k, [tkTen.Smk9]);
   ok(het.status === 409 && het.data?.loi === 'hetLuot', 'người thứ 6 bị chặn (5/ngày)');
 
+  /* ---------- người nhận tối đa THACH.CHO_TOI_DA lời thách đang chờ ---------- */
+  const tkSmk12 = tkTen.Smk12;
+  for (const s of [K[2], K[3], K[4], K[5], K[12]]) {
+    const r = await tao(s.k, [tkSmk12]);
+    ok(r.status === 200, `${s.ten} thách Smk12 (${r.status} ${r.data?.loi ?? ''})`);
+  }
+  const day = await tao(K[13].k, [tkSmk12]);
+  ok(day.status === 409 && day.data?.loi === 'dayHop' && day.data?.tk?.length === 1, `lời thách thứ 6 tới Smk12 bị chặn: hộp đầy (${day.status} ${day.data?.loi})`);
+  const uvA2 = (await goi('/api/thach/ung-vien', { khach: A.k })).data?.cua?.ds ?? [];
+  ok(uvA2.find((d) => d.name === 'Smk12')?.day === true && !uvA2.find((d) => d.name === 'Smk10')?.day, 'ung-vien: đánh dấu người hộp đầy');
+
   /* ---------- link ---------- */
   const tlink = await goi('/api/thach/tao', { khach: D.k, link: true, dau: vanA.dau, nuoc: vanA.nuoc, ngay });
   ok(tlink.status === 200 && tlink.data?.phi === 0, 'tạo link');

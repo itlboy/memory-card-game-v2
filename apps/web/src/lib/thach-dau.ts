@@ -19,7 +19,8 @@ import { suKien } from './phan-tich';
  */
 
 export interface NguoiCong { name: string; mat: string; mau?: string; khach?: number; ol?: { sid?: string; ban: boolean; km?: true } }
-export interface UngVien extends NguoiCong { tk: string; hang: number; totalScore: number }
+/** `day`: người này đã có đủ THACH.CHO_TOI_DA lời thách đang chờ — không thách thêm được. */
+export interface UngVien extends NguoiCong { tk: string; hang: number; totalScore: number; day?: boolean }
 export interface CuaSo { tuan: string; nay: boolean; hang: number; tong: number; ds: UngVien[] }
 export type TrangNguoi = 'cho' | 'dang' | 'xong' | 'bo' | 'het';
 export interface KetSo { diem: number; ms: number; luot: number }
@@ -158,7 +159,7 @@ export async function ungVien(): Promise<CuaSo | null | 'loi'> {
 }
 
 export interface KetTao { ma: string; vanId: number; diem: number; ms: number; luot: number; han: number; phi: number }
-/** Gửi lời thách (sau khi đã chơi xong ván của mình). Lỗi: hetLuot · ngoaiCuaSo · chuaXong · luat · van · mang. */
+/** Gửi lời thách (sau khi đã chơi xong ván của mình). Lỗi: hetLuot · ngoaiCuaSo · dayHop · chuaXong · luat · van · mang. */
 export async function taoThach(o: { nguoi?: string[]; link?: boolean; dau: KhoiDauVan; nuoc: readonly NuocVan[] }): Promise<KetTao | { loi: string }> {
   try {
     const r = await goi<KetTao & { loi?: string }>('/api/thach/tao', {

@@ -20,14 +20,16 @@ export const THACH = {
   CUA_SO: 10,
   /** Bảng tuần này ít hơn số này (kể cả mình) → dùng bảng tuần trước. */
   BANG_TOI_THIEU: 11,
-  /** Lời mời hết hạn sau 24 giờ. */
-  HAN_MS: 24 * 60 * 60 * 1000,
+  /** Lời mời hết hạn sau 7 ngày (chủ dự án 10.12.2026: "cho lời thách đấu có hiệu lực trong 7 ngày"). */
+  HAN_MS: 7 * 24 * 60 * 60 * 1000,
+  /** Mỗi người nhận tối đa ngần này lời thách ĐANG CHỜ (chưa chơi, chưa hết hạn) — đầy thì không ai thách thêm được. */
+  CHO_TOI_DA: 5,
   /** Link thách: 7 ngày, tối đa 50 người chơi. */
   LINK_HAN_MS: 7 * 24 * 60 * 60 * 1000,
   LINK_TOI_DA: 50,
-  /** Số thẻ được chọn khi tạo thách đấu. */
-  SO_THE: [12, 20, 30] as const,
-  /** Nước tối đa một ván (chặn gửi bậy) — bàn 30 thẻ chơi tệ cũng không tới. */
+  /** Bốn cấp số thẻ khi tạo thách đấu (chủ dự án 10.12.2026: 4 cấp, "thay 12 bằng 16"). */
+  SO_THE: [16, 20, 30, 42] as const,
+  /** Nước tối đa một ván (chặn gửi bậy) — bàn 42 thẻ chơi tệ cũng không tới. */
   NUOC_TOI_DA: 4000
 } as const;
 

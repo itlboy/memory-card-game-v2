@@ -46,7 +46,7 @@ const duXu = computed(() => props.xu >= phi.value);
 
 function doiChon(n: UngVien): void {
   if (chon.value.includes(n.tk)) { sfx.select(); chon.value = chon.value.filter((k) => k !== n.tk); return; }
-  if (du.value) return;
+  if (du.value || n.day) return;
   sfx.select();
   chon.value = [...chon.value, n.tk];
 }
@@ -75,7 +75,7 @@ async function batTb(): Promise<void> {
   <div class="thc">
     <button v-if="moiCho.length" class="dai thach th-tim co-dau-debug" type="button" @click="sfx.select(); emit('hop')">
       <span class="dai-ic"><Swords :size="19" /></span>
-      <span class="dai-chu"><b>{{ t('thd.moiDangCho', { n: moiCho.length }) }}</b><small>{{ tenMoi }} · {{ t('thd.hetHan24') }}</small></span>
+      <span class="dai-chu"><b>{{ t('thd.moiDangCho', { n: moiCho.length }) }}</b><small>{{ tenMoi }} · {{ t('thd.hetHan7') }}</small></span>
       <ChevronRight :size="20" class="dai-mui" /><DauDebug />
     </button>
 
@@ -117,12 +117,12 @@ async function batTb(): Promise<void> {
       <p v-else-if="!cua || !cua.ds.length" class="trong">{{ t('thd.chuaCoHang') }}</p>
       <template v-else>
         <button
-          v-for="n in dsHien" :key="n.tk" class="ng thach" :class="{ 'th-tim': chon.includes(n.tk), khoa: !chon.includes(n.tk) && du }" type="button"
+          v-for="n in dsHien" :key="n.tk" class="ng thach" :class="{ 'th-tim': chon.includes(n.tk), khoa: !chon.includes(n.tk) && (du || n.day) }" type="button"
           :aria-pressed="chon.includes(n.tk)" :aria-disabled="!chon.includes(n.tk) && du" @click="doiChon(n)"
         >
           <span class="hg">#{{ n.hang }}</span>
           <span class="av" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><i v-if="n.ol" class="dot" :class="{ ban: n.ol.ban }" /></span>
-          <span class="n"><b>{{ ten(n) }}</b><small>{{ n.ol ? (n.ol.ban ? t('thd.dangChoi') : t('thd.dangOnline')) : t('thd.offline') }} · {{ num(n.totalScore) }}</small></span>
+          <span class="n"><b>{{ ten(n) }}</b><small>{{ n.day ? t('thd.dayHop', { n: THACH.CHO_TOI_DA }) : n.ol ? (n.ol.ban ? t('thd.dangChoi') : t('thd.dangOnline')) : t('thd.offline') }} · {{ num(n.totalScore) }}</small></span>
           <span class="vong"><Check :size="16" :stroke-width="3.2" /></span>
         </button>
         <p v-if="!dsHien.length" class="trong">{{ t('thd.khongAiOnline') }}</p>
@@ -166,7 +166,7 @@ async function batTb(): Promise<void> {
 .tb-chu b { font-size: 13.5px; }
 .tb-chu small { font-size: 12px; color: var(--muted); }
 .tb-nut { min-height: 36px; padding: 0 14px; font-family: var(--font-display); font-weight: 900; font-size: 15px; }
-.so3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.so3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .so3 button { min-height: 40px; font-family: var(--font-display); font-weight: 900; font-size: 15px; }
 .pham { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; line-height: 1.35; }
 .pham > span { flex: 1; min-width: 0; }

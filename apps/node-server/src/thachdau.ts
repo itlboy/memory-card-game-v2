@@ -197,6 +197,18 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     return Number(c?.n ?? 0);
   }
 
+  /**
+   * Người nhận đã ĐẦY hộp: đang có ≥ `THACH.CHO_TOI_DA` lời thách chờ (chưa chơi xong, chưa hết hạn) — chủ dự án 10.12.2026:
+   * "một người chỉ nhận được tối đa 5 lời mời thách đấu chờ thôi".
+   */
+  async function dayHop(ais: string[]): Promise<Set<string>> {
+    if (!ais.length) return new Set();
+    const [r] = await pool!.query<RowDataPacket[]>(
+      `SELECT n.ai, COUNT(*) AS c FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id
+       WHERE n.ai IN (?) AND n.trang IN ('cho', 'dang') AND t.han > ? GROUP BY n.ai HAVING c >= ?`, [ais, now(), THACH.CHO_TOI_DA]);
+    return new Set(r.map((x) => String(x.ai)));
+  }
+
   /** Mọi lời thách liên quan tới `ai` trong `VAN_NGAY` ngày — gửi đi (kèm từng người nhận) và nhận được. */
   async function hop(ai: string) {
     const tu = now() - VAN_NGAY * 86_400_000;
@@ -295,7 +307,8 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     async '/api/thach/ung-vien'(_b, ai, res, json) {
       if (!ai) { json(res, { cua: null }); return; }
       const c = await d.cuaSoTuan(ai, now());
-      json(res, { cua: c && { ...c, ds: c.ds.map(({ ai: x, ...r }) => ({ ...r, tk: tk(x) })) } });
+      const day = c ? await dayHop(c.ds.map((x) => x.ai)) : new Set<string>();
+      json(res, { cua: c && { ...c, ds: c.ds.map(({ ai: x, ...r }) => ({ ...r, tk: tk(x), ...(day.has(x) ? { day: true } : {}) })) } });
     },
     async '/api/thach/hop'(b, ai, res, json) {
       if (!ai) { json(res, { di: [], den: [], daDung: 0 }); return; }
@@ -316,6 +329,8 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
         dich = [...new Set(ds.map(giaiTk).filter((x): x is string => !!x && x !== ai))];
         const co = dich.length === ds.length ? await d.thongTin(dich) : {};
         if (dich.length !== ds.length || dich.some((x) => !co[x])) { json(res, { loi: 'ngoaiCuaSo' }, 409); return; }
+        const day = await dayHop(dich);
+        if (day.size) { json(res, { loi: 'dayHop', tk: [...day].map(tk) }, 409); return; }
       }
       const dau = locDau(b.dau);
       if (!dau || !cauHinhThachDuoc(dau.cfg!)) { json(res, { loi: 'luat' }, 400); return; }

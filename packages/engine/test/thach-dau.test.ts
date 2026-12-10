@@ -111,6 +111,6 @@ describe('luật được thách', () => {
     expect(cauHinhThachDuoc({ ...cfg(1), players: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }] })).toBe(false);
   });
   it('hằng số đã chốt', () => {
-    expect(THACH.PHI).toBe(2000); expect(THACH.THUONG).toBe(5000); expect(THACH.CUA_SO).toBe(10); expect(THACH.HAN_MS).toBe(86_400_000);
+    expect(THACH.PHI).toBe(2000); expect(THACH.THUONG).toBe(5000); expect(THACH.CUA_SO).toBe(10); expect(THACH.HAN_MS).toBe(7 * 86_400_000); expect(THACH.CHO_TOI_DA).toBe(5); expect(THACH.SO_THE).toEqual([16, 20, 30, 42]);
   });
 });

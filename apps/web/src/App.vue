@@ -7,7 +7,7 @@ import { MemoryGame, presetConfig, configFromOptions, isDraw, CAMPAIGN_LEVELS, L
 import ThanThoaiDialog from './components/ThanThoaiDialog.vue';
 import { datKetQuaPhat, phatVan } from './lib/xem-van';
 import { bacSoDu, baoTaiXong, batPhanTich, doiCaiDat, moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
-import { BOARD_SIZES, BOT_SPECS, OPTION_KEYS, Rng, campaignSpec, laManChot, xoayNguoiDau } from '@mm/engine';
+import { BOARD_SIZES, BOT_SPECS, OPTION_KEYS, Rng, THACH, campaignSpec, laManChot, xoayNguoiDau } from '@mm/engine';
 import type { BoardOptions, BotLevel, GameConfig, Mode, PlayerInit } from '@mm/engine';
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue';
 import KetCucFx from './components/KetCucFx.vue';
@@ -1749,9 +1749,9 @@ function vaoVanThach(cfg: GameConfig, d: ThDang): void {
   launch(cfg);
   clearResume();
 }
-/** "Chơi ván của bạn": bàn 12/20/30 thẻ kiểu Chơi nhanh cổ điển (không thẻ đặc biệt — luật thách chấm bằng xu). */
+/** "Chơi ván của bạn": bàn 16/20/30/42 thẻ (THACH.SO_THE) kiểu Chơi nhanh cổ điển (không thẻ đặc biệt — luật thách chấm bằng xu). */
 function taoThachDau(soThe: number, nguoi: thdLib.UngVien[], link = false): void {
-  const lv = ({ 12: 3, 20: 10, 30: 21 } as Record<number, number>)[soThe] ?? 3;
+  const lv = (BOARD_SIZES.find((b) => b.pairs * 2 === soThe) ?? BOARD_SIZES.find((b) => b.pairs * 2 === THACH.SO_THE[0])!).level;
   try {
     const cfg = presetConfig({ mode: 'classic', level: lv, symbols: symbols.value, seed: newSeed(), players: nguoiToi() });
     vaoVanThach(cfg, { kieu: 'tao', nguoi, link });
