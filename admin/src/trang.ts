@@ -99,6 +99,13 @@ export const HTML = String.raw`<!doctype html>
     <div class="cuon"><div class="cot-vung" id="ttCot"></div></div>
     <p class="loi-o" id="loi-tangtruong" hidden></p>
   </section>
+  <!-- PHIÊN BẢN TRÊN STORE (11.12.2026): /api/phien-ban — bản đang bán / chờ duyệt / kênh thử của từng app Cozy Pi, máy chủ dự án ghi mỗi 3 giờ (phienban.ts) -->
+  <section class="thach the" id="phienBan" data-tab="tangtruong">
+    <div class="the-dau"><div class="tieu"><h2 class="ktieu">Phiên bản trên store</h2></div><span class="phu-nho" id="pbLuc">App Store · Google Play · Microsoft Store · web</span></div>
+    <div class="td-cuon"><table class="td-bang" id="pbBang"></table></div>
+    <p class="ghi-o">Google Play không báo trạng thái duyệt qua API: bản ở cột Đang bán của Google Play có thể còn chờ Google duyệt. Microsoft Store chưa nối API, ô đó ghi tay. Cập nhật mỗi 3 giờ.</p>
+    <p class="loi-o" id="loi-phienban" hidden></p>
+  </section>
   <!-- LƯỢT TẢI TRÊN STORE (10.12.2026): /api/tai-app — số tải mới Google Play + App Store của từng app Cozy Pi, máy chủ dự án ghi mỗi sáng (taiapp.ts) -->
   <section class="thach the" id="taiApp" data-tab="tangtruong">
     <div class="the-dau"><div class="tieu"><h2 class="ktieu">Lượt tải trên store · tải mới</h2></div><span class="phu-nho" id="taLuc">Google Play · App Store</span></div>
@@ -1139,6 +1146,35 @@ export const JS = String.raw`
     var l = Object.keys(g.loi || {}).map(function (k) { return g.loi[k]; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
     loiO('tangtruong', l.join(' · '));
   }
+  /* PHIÊN BẢN TRÊN STORE (11.12.2026): /api/phien-ban — bảng máy chủ dự án ghi mỗi 3 giờ */
+  var pbTai = 0;
+  var TEN_NEN = { ios: 'iOS · App Store', iosbeta: 'iOS beta · TestFlight', mac: 'Mac App Store', play: 'Google Play', playbeta: 'Google Play · app beta', ms: 'Microsoft Store', web: 'Web · cập nhật nóng' };
+  var TT_DUYET = { WAITING_FOR_REVIEW: ['Chờ Apple duyệt', ''], IN_REVIEW: ['Apple đang duyệt', ''], PENDING_DEVELOPER_RELEASE: ['Đã duyệt, chờ bấm phát hành', 'tot'],
+    PROCESSING_FOR_DISTRIBUTION: ['Đã duyệt, đang xử lý', 'tot'], PREPARE_FOR_SUBMISSION: ['Đang soạn, chưa nộp', ''], READY_FOR_REVIEW: ['Sẵn sàng nộp', ''],
+    REJECTED: ['Bị từ chối', 'kem'], METADATA_REJECTED: ['Bị từ chối (trang store)', 'kem'], INVALID_BINARY: ['Bản dựng lỗi', 'kem'], DEVELOPER_REJECTED: ['Đã rút khỏi duyệt', 'kem'],
+    ROLLOUT: ['Đang phát hành dần', ''], DRAFT: ['Bản nháp', ''] };
+  function vePhienBan(g) {
+    var hang = [];
+    g.a.forEach(function (a) {
+      a.n.forEach(function (n, i) {
+        var t = n.cho ? (TT_DUYET[n.cho.t] || [n.cho.t, '']) : null;
+        hang.push([[i === 0 ? a.ten : '', i === 0 ? 'nhom' : ''], TEN_NEN[n.k] || n.k,
+          n.ban || (n.k === 'iosbeta' || n.k === 'playbeta' ? '' : '—'),
+          t ? [n.cho.v + ' · ' + t[0], t[1]] : [n.g || '', 'mo'],
+          (n.thu || '') + (n.thuLuc ? ' · ' + n.thuLuc.slice(8, 10) + '.' + n.thuLuc.slice(5, 7) : '') + (n.luc ? 'dựng ' + n.luc.slice(8, 10) + '.' + n.luc.slice(5, 7) + ' ' + n.luc.slice(11, 16) : '')]);
+      });
+    });
+    bangTt('pbBang', [[['App'], ['Nền tảng'], ['Đang bán'], ['Chờ duyệt'], ['Kênh thử']]], hang);
+    $('pbLuc').textContent = 'cập nhật ' + new Date(g.c).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+    loiO('phienban', g.loi && g.loi.length ? 'Lần đọc này hỏng một phần: ' + g.loi.join(' · ') : '');
+  }
+  function taiPhienBan(moi) {
+    if (!moi && pbTai && Date.now() - pbTai < 600000) return;
+    fetch('/api/phien-ban', { credentials: 'same-origin' }).then(function (r) { return r.json().then(function (g) { return { ok: r.ok, g: g }; }); }).then(function (x) {
+      if (!x.ok) { loiO('phienban', x.g && x.g.chuaCauHinh ? 'Chưa có bảng phiên bản — máy chủ dự án chưa ghi lần nào.' : (x.g && x.g.loiChung) || 'Không lấy được bảng phiên bản.'); return; }
+      pbTai = Date.now(); vePhienBan(x.g);
+    }).catch(function () { loiO('phienban', 'Không lấy được bảng phiên bản (mất mạng?).'); });
+  }
   /* LƯỢT TẢI TRÊN STORE (10.12.2026): /api/tai-app — bản tóm tắt máy chủ dự án ghi mỗi sáng, không qua GA */
   var taTai = 0;
   function veTaiApp(g) {
@@ -1169,6 +1205,7 @@ export const JS = String.raw`
     }).catch(function () { loiO('taiapp', 'Không lấy được số tải (mất mạng?).'); });
   }
   function taiTangTruong(moi) {
+    taiPhienBan(moi);
     taiTaiApp(moi);
     if (ttDang || (!moi && ttTai && Date.now() - ttTai < 600000)) return;
     ttDang = true; $('tangTruong').classList.add('cho-o');

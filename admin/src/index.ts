@@ -11,6 +11,7 @@ import { Ga, type KhoaSa } from './ga.ts';
 import { HTML, CSS, JS } from './trang.ts';
 import { layThiDau } from './thidau.ts';
 import { layTaiApp } from './taiapp.ts';
+import { layPhienBan } from './phienban.ts';
 import { layMayChu, layBaoLoi, layAnhBaoLoi, datTrangThaiBaoLoi, layNguoiOnline } from './maychu.ts';
 
 /** Mã phiên bản theo NỘI DUNG JS+CSS, gắn vào đường dẫn trong HTML. Lúc Cloudflare đang chuyển bản,
@@ -33,6 +34,8 @@ interface Env {
   QUANTRI_KEY?: string;
   /** Ô Lượt tải trên store (taiapp.ts): bản tóm tắt số tải, máy chủ dự án ghi mỗi sáng (wrangler secret). */
   TAI_APP?: string;
+  /** Ô Phiên bản trên store (phienban.ts): bản đang bán / chờ duyệt / kênh thử, máy chủ dự án ghi mỗi 3 giờ. */
+  STORE_STATUS?: string;
 }
 
 function layGa(env: Env): Ga | null {
@@ -77,6 +80,7 @@ export default {
     if (url.pathname === '/api/thidau') return layThiDau(env, Number(url.searchParams.get('ngay')) || 30);
     if (url.pathname === '/api/maychu') return layMayChu(env);
     if (url.pathname === '/api/tai-app') return layTaiApp(env);
+    if (url.pathname === '/api/phien-ban') return layPhienBan(env);
     if (url.pathname === '/api/nguoi-online') return layNguoiOnline(env);
     if (url.pathname === '/api/baoloi') return layBaoLoi(env, Number(url.searchParams.get('truoc')) || null);
     const mAnh = url.pathname.match(/^\/api\/baoloi\/(\d{1,12})\/anh$/);

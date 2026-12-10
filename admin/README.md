@@ -136,3 +136,21 @@ BẪY: lưu bằng **secret Worker chứ không KV** vì token Cloudflare của 
 `Authentication error 10000`). Secret giới hạn 5 KB → script tóm tắt tự báo lỗi nếu vượt. Mỗi lần ghi secret là một
 phiên bản Worker mới (bình thường). Script tóm tắt nằm trong `admin/` chứ không `tools/` gốc: `tools/**` đổi trên main là
 `cloudflare.yml` phát hành lại game (ép cập nhật OTA).
+
+## Ô "Phiên bản trên store" (11.12.2026) — tab Tăng trưởng
+
+`/api/phien-ban` (`src/phienban.ts`): mỗi app Cozy Pi × nền tảng (iOS, Mac App Store, Google Play, app beta, Microsoft
+Store, web/OTA) — bản đang bán, bản đang chờ duyệt kèm trạng thái App Store, bản trên kênh thử (TestFlight, Play
+alpha/internal). Cùng đường đi với ô Lượt tải, mỗi 3 giờ (launchd `com.kiennt.phien-ban`, script
+`~/.claude/skills/thong-ke-tai-app/phien-ban-cron.sh`, nhật ký `~/Library/Logs/phien-ban.log`):
+
+1. `phien-ban-store.yml` chạy `admin/tools/phien-ban-store.mjs` — MỘT lượt cho cả hai app (khoá App Store Connect và tài
+   khoản dịch vụ Play của repo này đọc được cả Cozy Safe), đầu ra mã hoá age (repo công khai: bản nào đang chờ duyệt là
+   chuyện nội bộ);
+2. giải mã, ghép ô Microsoft Store từ `~/.claude/skills/thong-ke-tai-app/phien-ban-ms.json` (GHI TAY — Partner Center
+   chưa nối API; đổi file đó khi nộp/duyệt bản MS rồi chạy lại script);
+3. `wrangler secret put STORE_STATUS` — CHỈ khi bảng đổi hoặc lần ghi trước quá 24 giờ (mỗi lần ghi là một bản Worker).
+
+BẪY: Google Play KHÔNG báo trạng thái duyệt qua API — bản trên production hiện ở cột "Đang bán" kể cả khi Google còn
+đang duyệt; muốn chắc thì xem Play Console → Tổng quan về việc xuất bản. Ở App Store "đang bán" là bản mới nhất
+`READY_FOR_SALE` (App Store Connect ghi "Ready for Distribution"), "chờ duyệt" là bản mới hơn chưa xong.

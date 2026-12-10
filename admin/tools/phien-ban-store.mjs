@@ -17,7 +17,7 @@ import { createPrivateKey, createSign, sign } from 'node:crypto';
 
 const APPS = [
   { id: 'latthe', ten: 'Lật Thẻ', ios: 'com.hello314.flipmatch', play: 'com.cozypi.flipmatch', ota: 'https://flipmatch.cozypi.com/ota/manifest.json' },
-  { id: 'cozysafe', ten: 'Cozy Safe', ios: 'com.cozypi.cozysafe', mac: true, play: 'com.cozypi.cozysafe', playBeta: 'com.cozypi.cozysafe.beta' },
+  { id: 'cozysafe', ten: 'Cozy Safe', ios: 'com.cozypi.cozysafe', mac: true, iosBeta: 'com.cozypi.cozysafe.beta', play: 'com.cozypi.cozysafe', playBeta: 'com.cozypi.cozysafe.beta' },
 ];
 // Trạng thái App Store coi như đã qua (không phải "đang chờ").
 const XONG = new Set(['READY_FOR_SALE', 'READY_FOR_DISTRIBUTION', 'REPLACED_WITH_NEW_VERSION', 'REMOVED_FROM_SALE', 'DEVELOPER_REMOVED_FROM_SALE']);
@@ -110,6 +110,11 @@ for (const a of APPS) {
     if (a.mac) {
       const mac = await thu(`${a.ten} Mac`, () => appStore(a.ios, 'MAC_OS'));
       if (mac !== undefined) n.push({ k: 'mac', ...(mac ?? { ban: null, cho: null, thu: null }) });
+    }
+    if (a.iosBeta) {
+      // App beta riêng (release.yml beta=true): chỉ có TestFlight, không thấy app thì bỏ qua.
+      const b = await thu(`${a.ten} iOS beta`, () => appStore(a.iosBeta, 'IOS'));
+      if (b) n.push({ k: 'iosbeta', ban: null, cho: null, thu: b.thu, thuLuc: b.thuLuc });
     }
   }
   if (sa) {
