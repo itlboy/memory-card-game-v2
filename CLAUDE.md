@@ -2183,7 +2183,20 @@ KHÁC "Thách đấu ở bảng xếp hạng" ở trên (mời vào phòng chơi
 - **Thách bằng link** (10.12): GỘP vào bước Tạo của màn Thách đấu (chọn "Người gần hạng" / "Bằng link") — chủ dự án: "nhiều nút quá rồi",
   đừng thêm nút ở sảnh Online. Trang link `ThachLink.vue` mở từ `?t=MÃ` (App.vue, ẩn ở bản cổng `laCong`) — KHÔNG cần debug, ai mở cũng
   đấu được (máy mới tự tạo mã khách). Lịch sử ván chuyển thành icon trên đầu màn Thách đấu.
-- Thống kê: `thach_tao`, `thach_moi_nhan`, `thach_nhan`, `thach_tu_choi`, `thach_het_han`, `thach_xong`, `thach_thuong`, `lich_su_mo`, `xem_lai`, `tieu_xu{noi:thach}`.
+- Thống kê: `thach_tao`, `thach_moi_nhan`, `thach_nhan`, `thach_tu_choi`, `thach_het_han`, `thach_xong`, `thach_thuong`, `lich_su_mo`, `xem_lai`, `tieu_xu{noi:thach}`,
+  `thach_tb_bat{kq}`, `thach_tb_tat`, `thach_tb_mo`, `kieu_choi{kieu:'thach'}`.
+- **ĐỔI 10.12 chiều (mockup duyệt https://claude.ai/artifact/AuLZiaQMo6Hg6DsokRZ3xk) — GHI ĐÈ các dòng trên nếu khác:**
+  - Hạn mức = **5 NGƯỜI MỖI NGÀY** (`THACH.NGUOI_NGAY`; đếm người, một link = 1, Premium cũng 5, hết hạn/từ chối không hoàn lượt mời).
+    Bỏ `LUOT_NGAY`/`LUOT_PREMIUM`/`SO_NGUOI_TOI_DA`. Server `daDung` đếm `thach_nguoi` (link=0) + số link.
+  - **Tạm thách được MỌI người** (chủ dự án: "chưa giới hạn 10 người"): `tk` = danh tính MÃ HOÁ AES-GCM (giải được, `giaiTk`),
+    server chỉ kiểm có thật + không phải mình. 10 người gần hạng còn là GỢI Ý. Mã chống trùng thưởng vẫn dùng HMAC cũ (`tkCu`) — đừng đổi.
+  - **Chỗ đặt**: kiểu chơi thứ 3 của **Chơi nhanh** (MenuScreen `laThach`, component `ThachChon.vue`); sảnh Online BỎ nút Thách đấu (chỉ
+    còn dải tím lời mời → hộp). Hộp `ThachDau.vue` không còn bước Tạo: "Tạo thách đấu" emit `tao-moi` → App bump `moChonThach`.
+    Người đã chọn = `thach th-tim` + dấu tích trắng.
+  - **Thông báo lời thách** (chỉ app): công tắc thứ 3 `mm.thongBao.thach` (lib/thong-bao `batThach`/`tatThach`), gửi kèm danh tính
+    (`khach` / `tkToken` — `token` của body là mã push). Server `push_subscriptions.thach_on/player/thach_cho/thach_ten/thach_sent`;
+    `thachMoi` cộng tin chờ, `vongThach` (mỗi phút) gửi ngoài 22h–7h giờ máy, cách ≥10 phút/máy, gom thành "N lời thách". Bấm tin →
+    `?thach=1` → mở hộp. Ô "Báo khi có người thách bạn · Bật" trong ThachChon (ẩn khi đã bật / web); công tắc "Lời thách" ở Cài đặt (debug).
 
 ## Bảng xếp hạng: tải thêm khi cuộn + lọc người online (23.11.2026, chủ dự án: "lazyload để load thêm những người đang ẩn", "filter đi để mời thách đấu cho dễ")
 

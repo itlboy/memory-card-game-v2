@@ -6,15 +6,15 @@
  * Luật thắng: NHIỀU XU HƠN thắng (hoà xu → nhanh hơn → ít lượt hơn).
  */
 import { computed, onMounted, ref } from 'vue';
-import { Check, ChevronLeft, Clock, Eye, History, Link2, Play, Plus, Send, Swords, Users, X } from 'lucide-vue-next';
+import { ChevronLeft, Clock, Eye, History, Link2, Play, Plus, Send, Swords, X } from 'lucide-vue-next';
 import { THACH } from '@mm/engine';
 import { t, td, bcp } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
 import { suKien } from '@/lib/phan-tich';
 import {
-  boThach, hop, luotToiDa, moiCho, taiHop, ungVien,
-  type CuaSo, type NguoiCong, type ThachDen, type ThachDi, type UngVien
+  boThach, conMoi, hop, moiCho, taiHop,
+  type NguoiCong, type ThachDen, type ThachDi
 } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
 import DongXu from './DongXu.vue';
@@ -25,19 +25,20 @@ export type KetThachHien =
   | { loai: 'gui'; nguoi: NguoiCong[]; diem: number; ms: number; phi: number }
   | { loai: 'loi'; loi: string };
 
-const props = defineProps<{ xu: number; premium: boolean; ket: KetThachHien | null }>();
+const props = defineProps<{ xu: number; ket: KetThachHien | null }>();
 const emit = defineEmits<{
-  close: []; tao: [soThe: number, nguoi: UngVien[]]; 'tao-link': [soThe: number]; 'mo-link': [ma: string]; dau: [ma: string]; xem: [vanId: number, nhan: string]; 'lich-su': []; 'xong-ket': []
+  close: []; 'tao-moi': []; 'mo-link': [ma: string]; dau: [ma: string]; xem: [vanId: number, nhan: string]; 'lich-su': []; 'xong-ket': []
 }>();
 
-type Buoc = 'hop' | 'tao' | 'ket';
+/** Bước TẠO đã sang Chơi nhanh · Thách đấu (ThachChon.vue, 10.12.2026) — "Tạo thách đấu" ở đây mở màn đó (`tao-moi`). */
+type Buoc = 'hop' | 'ket';
 const buoc = ref<Buoc>(props.ket ? 'ket' : 'hop');
 const tab = ref<'moi' | 'gui' | 'ls'>('moi');
 onMounted(() => { void taiHop(); });
 
-const toiDa = computed(() => luotToiDa(props.premium));
+const toiDa = THACH.NGUOI_NGAY;
 const daDung = computed(() => hop.value?.daDung ?? 0);
-const conLuot = computed(() => Math.max(0, toiDa.value - daDung.value));
+const conLuot = conMoi;
 
 const giay = (ms: number): string => `${(ms / 1000).toLocaleString(bcp(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}s`;
 const conGio = (han: number): string => {
@@ -100,49 +101,8 @@ const trangNguoi = (g: ThachDi, n: ThachDi['nguoi'][number]): string => {
   return td(`thd.trang.${n.trang}`) + (n.trang === 'cho' ? ` · ${conGio(g.han)}` : '');
 };
 
-/* ---------- TẠO ---------- */
-const soThe = ref<number>(THACH.SO_THE[0]);
-const cua = ref<CuaSo | null | 'loi' | 'tai'>('tai');
-const chiOnline = ref(false);
-/** Thách ai: người gần hạng trên bảng Tuần, hay một LINK gửi cho bất kỳ ai (gộp một lối — chủ dự án 10.12: "nhiều nút quá rồi"). */
-const cach = ref<'gan' | 'link'>('gan');
-const chon = ref<string[]>([]);
-async function moTao(): Promise<void> {
-  if (!conLuot.value) return;
-  sfx.select();
-  buoc.value = 'tao';
-  chon.value = [];
-  cua.value = 'tai';
-  cua.value = await ungVien();
-}
-const dsHien = computed(() => {
-  const c = cua.value;
-  if (!c || typeof c !== 'object') return [];
-  return c.ds.filter((n) => !chiOnline.value || n.ol);
-});
-const daChon = computed(() => {
-  const c = cua.value;
-  return c && typeof c === 'object' ? chon.value.map((k) => c.ds.find((n) => n.tk === k)).filter((n): n is UngVien => !!n) : [];
-});
-const phi = computed(() => daChon.value.length * THACH.PHI);
-const duXu = computed(() => props.xu >= phi.value);
-const tamHang = computed(() => {
-  const c = cua.value;
-  if (!c || typeof c !== 'object' || !c.ds.length) return null;
-  const hs = c.ds.map((n) => n.hang);
-  return { a: Math.min(...hs, c.hang), b: Math.max(...hs, c.hang) };
-});
-function doiChon(n: UngVien): void {
-  sfx.select();
-  chon.value = chon.value.includes(n.tk) ? chon.value.filter((k) => k !== n.tk)
-    : chon.value.length < THACH.SO_NGUOI_TOI_DA ? [...chon.value, n.tk] : chon.value;
-}
-function choi(): void {
-  if (cach.value === 'link') { sfx.select(); emit('tao-link', soThe.value); return; }
-  if (!daChon.value.length || !duXu.value) return;
-  sfx.select();
-  emit('tao', soThe.value, daChon.value);
-}
+/* ---------- TẠO: sang Chơi nhanh ---------- */
+function moTao(): void { sfx.select(); emit('tao-moi'); }
 
 /* ---------- KẾT QUẢ ---------- */
 function veHop(): void {
@@ -154,7 +114,7 @@ function lui(): void {
   if (buoc.value === 'hop') emit('close');
   else veHop();
 }
-const tieuDe = computed(() => buoc.value === 'tao' ? t('thd.taoTieuDe') : buoc.value === 'ket' ? t('thd.ketQua') : t('thd.ten'));
+const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.ten'));
 </script>
 
 <template>
@@ -171,8 +131,8 @@ const tieuDe = computed(() => buoc.value === 'tao' ? t('thd.taoTieuDe') : buoc.v
       <template v-if="buoc === 'hop'">
         <div class="luot">
           <span class="luot-n">{{ t('thd.homNay') }}</span>
-          <span class="pips" aria-hidden="true"><i v-for="i in toiDa" :key="i" :class="{ on: i <= conLuot }" /></span>
-          <span class="mut">{{ t('thd.luotCon', { n: conLuot, m: toiDa }) }}</span>
+          <span class="pips" aria-hidden="true"><i v-for="i in toiDa" :key="i" :class="{ on: i > daDung }" /></span>
+          <span class="mut">{{ conLuot ? t('thd.conMoi', { n: conLuot, m: toiDa }) : t('thd.hetLuotMoi') }}</span>
         </div>
         <div class="tabs" role="tablist">
           <button class="thach th-nho" :class="{ 'th-tim': tab === 'moi' }" role="tab" type="button" :aria-selected="tab === 'moi'" @click="tab = 'moi'">{{ t('thd.tab.moi') }}<span v-if="moiCho.length" class="so">{{ moiCho.length }}</span></button>
@@ -229,66 +189,10 @@ const tieuDe = computed(() => buoc.value === 'tao' ? t('thd.taoTieuDe') : buoc.v
         </div>
 
         <div class="day">
-          <button class="btn-primary thach th-tim co-dau-debug" type="button" :disabled="!conLuot" @click="moTao">
-            <Plus :size="20" /> {{ conLuot ? t('thd.tao') : t('thd.hetLuot') }}<DauDebug />
+          <button class="btn-primary thach th-tim co-dau-debug" type="button" @click="moTao">
+            <Plus :size="20" /> {{ t('thd.tao') }}<DauDebug />
           </button>
         </div>
-      </template>
-
-      <!-- ===== TẠO ===== -->
-      <template v-else-if="buoc === 'tao'">
-        <div class="tabs cach" role="tablist">
-          <button class="thach th-nho" :class="{ 'th-tim': cach === 'gan' }" role="tab" type="button" :aria-selected="cach === 'gan'" @click="cach = 'gan'"><Users :size="16" /> {{ t('thd.cachGan') }}</button>
-          <button class="thach th-nho" :class="{ 'th-tim': cach === 'link' }" role="tab" type="button" :aria-selected="cach === 'link'" @click="cach = 'link'"><Link2 :size="16" /> {{ t('thd.cachLink') }}</button>
-        </div>
-        <div class="seg" role="radiogroup">
-          <button v-for="n in THACH.SO_THE" :key="n" class="btn" :class="{ 'thach th-tim': soThe === n }" type="button" role="radio" :aria-checked="soThe === n" @click="soThe = n">{{ t('thd.nThe', { n }) }}</button>
-        </div>
-        <template v-if="cach === 'link'">
-          <div class="tam link-gt">
-            <p>{{ t('thl.gioiThieu', { n: THACH.LINK_TOI_DA }) }}</p>
-            <ul class="mut">
-              <li>{{ t('thl.luat1') }}</li>
-              <li>{{ t('thl.luat2', { n: num(THACH.THUONG) }) }}</li>
-              <li>{{ t('thl.luat3') }}</li>
-            </ul>
-          </div>
-          <div class="day link-day">
-            <button class="btn-primary thach th-tim co-dau-debug" type="button" @click="choi"><Play :size="20" /> {{ t('thd.choiVan') }}<DauDebug /></button>
-          </div>
-        </template>
-        <p v-else-if="cua === 'tai'" class="trong mut">{{ t('thd.dangTai') }}</p>
-        <p v-else-if="cua === 'loi'" class="trong mut">{{ t('thd.loiMang') }}</p>
-        <p v-else-if="!cua || !cua.ds.length" class="trong mut">{{ t('thd.chuaCoHang') }}</p>
-        <template v-else>
-          <div class="pham">
-            <span>{{ t(cua.nay ? 'thd.bangTuanNay' : 'thd.bangTuanTruoc', { h: cua.hang }) }}<template v-if="tamHang"> · {{ t('thd.thachDuoc', { a: tamHang.a, b: tamHang.b }) }}</template></span>
-            <button class="btn loc-ol" :class="{ 'thach th-xanh': chiOnline }" type="button" :aria-pressed="chiOnline" @click="chiOnline = !chiOnline"><i class="dot" />{{ t('thd.online') }}</button>
-          </div>
-          <div class="danh">
-            <button
-              v-for="n in dsHien" :key="n.tk" class="ng thach" type="button" :aria-pressed="chon.includes(n.tk)"
-              :disabled="!chon.includes(n.tk) && chon.length >= THACH.SO_NGUOI_TOI_DA" @click="doiChon(n)"
-            >
-              <span class="hg">#{{ n.hang }}</span>
-              <span class="av" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><i v-if="n.ol" class="dot" :class="{ ban: n.ol.ban }" /></span>
-              <span class="n"><b>{{ ten(n) }}</b><span class="mut">{{ n.ol ? (n.ol.ban ? t('thd.dangChoi') : t('thd.dangOnline')) : t('thd.offline') }} · {{ num(n.totalScore) }}</span></span>
-              <span class="tick"><Check :size="16" :stroke-width="3" /></span>
-            </button>
-            <p v-if="!dsHien.length" class="trong mut">{{ t('thd.khongAiOnline') }}</p>
-          </div>
-          <div class="tam chot">
-            <div class="chon-dong">
-              <span class="mut">{{ t('thd.daChon', { n: daChon.length, m: THACH.SO_NGUOI_TOI_DA }) }}</span>
-              <span v-for="n in daChon" :key="n.tk" class="av nho"><MatNguoi :mat="n.mat" /></span>
-            </div>
-            <div class="phi"><span>{{ t('thd.phiN', { n: daChon.length, x: num(THACH.PHI) }) }}</span><DongXu :size="16" /><b>{{ num(phi) }}</b></div>
-            <button class="btn-primary thach th-tim co-dau-debug" type="button" :disabled="!daChon.length || !duXu" @click="choi">
-              <Play :size="20" /> {{ duXu ? t('thd.choiVan') : t('thd.khongDuXu') }}<DauDebug />
-            </button>
-            <p class="mut ghi">{{ t('thd.choiTruoc') }}</p>
-          </div>
-        </template>
       </template>
 
       <!-- ===== KẾT QUẢ ===== -->

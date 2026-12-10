@@ -940,7 +940,9 @@ taiKhoan?.datDsOnline(() => sanh.dsAi());
 console.log(taiKhoan
   ? `  tài khoản: BẬT (${[process.env.GOOGLE_CLIENT_ID && 'Google', (process.env.APPLE_BUNDLE_ID || process.env.APPLE_SERVICES_ID) && 'Apple'].filter(Boolean).join(' + ')})`
   : '  tài khoản: TẮT (cần MYSQL_URL + GOOGLE_CLIENT_ID và/hoặc APPLE_BUNDLE_ID)');
-thongBao = await moThongBao(kho?.pool ?? null, process.env, fetch, { ghiTd: (d) => tkThiDau?.ghi('td_push', null, d) }).catch((e) => {
+thongBao = await moThongBao(kho?.pool ?? null, process.env, fetch, {
+  ghiTd: (d) => tkThiDau?.ghi('td_push', null, d), aiTu: (k, t) => taiKhoan?.aiTu(k, t) ?? null
+}).catch((e) => {
   console.error('[thongbao] không mở được:', (e as Error).message);
   return null;
 });
@@ -989,7 +991,8 @@ thachDau = taiKhoan ? await moThachDau({
   aiTu: (k, t) => taiKhoan?.aiTu(k, t) ?? null,
   cuaSoTuan: (ai, now) => taiKhoan!.cuaSoTuan(ai, now),
   thongTin: (ai) => taiKhoan!.thongTin(ai),
-  bimat: createHash('sha256').update(`mm-thach:${process.env.AUTH_SECRET ?? process.env.MYSQL_URL ?? ''}`).digest('hex')
+  bimat: createHash('sha256').update(`mm-thach:${process.env.AUTH_SECRET ?? process.env.MYSQL_URL ?? ''}`).digest('hex'),
+  baoThach: (ai, ten) => thongBao?.thachMoi(ai, ten)
 }).catch((e) => { console.error('[thach] không mở được:', (e as Error).message); return null; }) : null;
 console.log(thachDau ? '  Lịch sử ván + thách đấu: BẬT' : '  Lịch sử ván + thách đấu: TẮT (cần MySQL + tài khoản)');
 baoLoi = await moBaoLoi(kho?.pool ?? null).catch((e) => { console.error('[baoloi] không mở được:', (e as Error).message); return null; });

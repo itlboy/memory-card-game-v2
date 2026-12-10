@@ -1389,9 +1389,6 @@ function openCfgWizard(): void {
                 <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
                 <template v-else><Plus :size="20" /> {{ soNguoiOnline > 0 ? t('on.sanh.taoVaMoi') : t('on.taoPhong') }}</template>
               </button>
-              <button v-if="dangDebug" class="thach th-tim nut-thach co-dau-debug" type="button" :aria-label="t('thd.ten')" @click="moThach">
-                <Swords :size="20" /> {{ t('thd.ten') }}<span v-if="soMoiThach" class="so-do">{{ soMoiThach }}</span><DauDebug />
-              </button>
             </div>
           </div>
         </template>
@@ -1446,9 +1443,6 @@ function openCfgWizard(): void {
           <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
             <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
             <template v-else><Plus :size="22" /> {{ t('on.taoPhong') }}</template>
-          </button>
-          <button v-if="dangDebug" class="thach th-tim nut-thach co-dau-debug" type="button" :aria-label="t('thd.ten')" @click="moThach">
-            <Swords :size="20" /> {{ t('thd.ten') }}<span v-if="soMoiThach" class="so-do">{{ soMoiThach }}</span><DauDebug />
           </button>
         </div>
         <button class="link-row thach th-nho" type="button" @click="entryStep = 'join'">

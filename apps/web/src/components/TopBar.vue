@@ -18,7 +18,7 @@ import { store } from '@/lib/storage';
 import { moChucNang, suKien } from '@/lib/phan-tich';
 import { coThiDau, datGoiYThiDau, goiYThiDau } from '@/lib/thidau';
 import { botChatBat, datBotChat } from '@/lib/bot-chat';
-import { batChuong, batGioVang, coChuong, dangBat, gioVangBat, tatChuong, tatGioVang } from '@/lib/thong-bao';
+import { batChuong, batGioVang, batThach, coChuong, dangBat, gioVangBat, tatChuong, tatGioVang, tatThach, thachBat } from '@/lib/thong-bao';
 import { moCai, nenMoiCai } from '@/lib/cai-app';
 import { coNenToi, skin } from '@/lib/skin';
 import { ICON_BAI, baiChoiDuoc, baiHien, type BaiNhac } from '@/lib/nhac';
@@ -318,6 +318,18 @@ async function bamGioVang(): Promise<void> {
     if (gioVangBat.value) { await tatGioVang(); gvKq.value = 'tat'; return; }
     gvKq.value = await batGioVang();
   } finally { gvDangLam.value = false; }
+}
+
+/* Lời thách (10.12.2026, debug) — công tắc thứ ba cùng mã máy */
+const thDangLam = ref(false);
+const thKq = ref<'' | 'bat' | 'chan' | 'loi' | 'tat'>('');
+async function bamThach(): Promise<void> {
+  if (thDangLam.value) return;
+  thDangLam.value = true;
+  try {
+    if (thachBat.value) { await tatThach(); thKq.value = 'tat'; return; }
+    thKq.value = await batThach();
+  } finally { thDangLam.value = false; }
 }
 
 const soundIcon = computed(() =>
@@ -685,6 +697,10 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
           <!-- Nhắc giờ vàng 20:00 (lib/gio-vang.ts) — chỉ app có push; tin 19:55 tối đa 1 lần/ngày -->
           <button data-phang v-if="coChuong" class="item cong-tac" role="switch" type="button" :aria-checked="gioVangBat" :disabled="gvDangLam" @click="bamGioVang">
             <Flame :size="20" /><span class="tk-chu"><b>{{ t('gv.caiDat') }}</b><small v-if="gvKq === 'chan' || gvKq === 'loi'" class="loi" role="status">{{ t('gv.biChan') }}</small></span><i class="sw" :class="{ bat: gioVangBat }" aria-hidden="true" />
+          </button>
+          <!-- Lời thách (10.12.2026, debug — lib/thong-bao.ts batThach) -->
+          <button data-phang v-if="coChuong && debug" class="item cong-tac co-dau-debug" role="switch" type="button" :aria-checked="thachBat" :disabled="thDangLam" @click="bamThach">
+            <Swords :size="20" /><span class="tk-chu"><b>{{ t('thd.tbCaiDat') }}</b><small v-if="thKq === 'chan' || thKq === 'loi'" class="loi" role="status">{{ t('gv.biChan') }}</small></span><i class="sw" :class="{ bat: thachBat }" aria-hidden="true" /><DauDebug />
           </button>
           <hr class="ke" />
           <div class="item am"><Info :size="20" /><span>{{ t('cd.phienBan') }}</span><small class="kq-ban">{{ banHien }}</small></div>

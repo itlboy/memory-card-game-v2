@@ -2,6 +2,7 @@ import { ref } from 'vue';
 import { laApp, nenApp, SERVER_URL } from './native';
 import { ngonNgu } from './i18n';
 import { suKien } from './phan-tich';
+import { danhTinhSanh } from './taikhoan';
 
 /**
  * CHUÔNG "BÁO TÔI KHI CÓ PHÒNG MỚI" (18.11.2026) — server: apps/node-server/src/thongbao.ts.
@@ -24,6 +25,11 @@ const KHOA = 'mm.thongBao';
  */
 const KHOA_PHONG = 'mm.thongBao.phong';
 const KHOA_GV = 'mm.gioVang';
+/**
+ * LỜI THÁCH (10.12.2026, mockup duyệt https://claude.ai/artifact/AuLZiaQMo6Hg6DsokRZ3xk): '1' = báo khi có người thách mình.
+ * Công tắc THỨ BA trên cùng mã máy; gửi kèm danh tính (khach/tkToken) để server biết máy này của ai (thongbao.ts `player`).
+ */
+const KHOA_THACH = 'mm.thongBao.thach';
 /** Mã máy đã tắt mà chưa báo được server (mất mạng lúc bấm) — thử lại lần mở app sau. */
 const KHOA_TAT = 'mm.thongBao.tat';
 const PLUGIN = 'PushNotifications';
@@ -36,6 +42,8 @@ export const dangBat = ref(false);
 export const gioVangBat = ref(false);
 /** Người chơi đã chặn thông báo ở Cài đặt máy — bấm chuông chỉ hiện lời chỉ đường. */
 export const biChan = ref(false);
+/** Đang nhận tin "có người thách bạn". */
+export const thachBat = ref(false);
 
 function docMa(): string | null {
   try { return localStorage.getItem(KHOA); } catch { return null; }
@@ -47,6 +55,7 @@ function docCongTac(): void {
   const co = !!docMa();
   dangBat.value = co && docCo(KHOA_PHONG) !== '0';
   gioVangBat.value = co && docCo(KHOA_GV) === '1';
+  thachBat.value = co && docCo(KHOA_THACH) === '1';
 }
 function ghiMa(ma: string | null): void {
   try { if (ma) localStorage.setItem(KHOA, ma); else localStorage.removeItem(KHOA); } catch { /* bỏ qua */ }
@@ -67,12 +76,22 @@ async function guiLenServer(token: string): Promise<boolean> {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         token, nen: nenApp, lang: ngonNgu.value, lechPhut: -new Date().getTimezoneOffset(),
-        phong: docCo(KHOA_PHONG) !== '0', gioVang: docCo(KHOA_GV) === '1'
+        phong: docCo(KHOA_PHONG) !== '0', gioVang: docCo(KHOA_GV) === '1',
+        thach: docCo(KHOA_THACH) === '1', ...danhTinhGui()
       })
     });
     return res.ok;
   } catch { return false; }
 }
+
+/** Danh tính người chơi cho tin lời thách — `token` của body đã là mã máy push nên phiên tài khoản đi tên `tkToken`. */
+function danhTinhGui(): { khach?: string; tkToken?: string } {
+  const d = danhTinhSanh();
+  return d.token ? { tkToken: d.token } : d.khach ? { khach: d.khach } : {};
+}
+/** Còn công tắc nào khác ngoài `bo` đang bật không (còn thì giữ mã máy, chỉ đổi cờ trên server). */
+const conCongTacKhac = (bo: string): boolean =>
+  [KHOA_PHONG, KHOA_GV, KHOA_THACH].some((k) => k !== bo && (k === KHOA_PHONG ? docCo(k) !== '0' : docCo(k) === '1'));
 
 /** Đăng ký với APNs/FCM, chờ mã máy (tối đa 10 giây). */
 async function layMa(): Promise<string | null> {
@@ -106,9 +125,10 @@ export async function khoiDongThongBao(): Promise<void> {
   const { PushNotifications } = await import('@capacitor/push-notifications');
   // Bấm vào thông báo → vào thẳng phòng, đi CÙNG lối với link mời (App.vue đọc ?room=). Tin giờ vàng → màn Chơi online.
   void PushNotifications.addListener('pushNotificationActionPerformed', (a) => {
-    const d = a.notification.data as { room?: unknown; gv?: unknown } | undefined;
+    const d = a.notification.data as { room?: unknown; gv?: unknown; thach?: unknown } | undefined;
     const code = String(d?.room ?? '');
     if (d?.gv) { suKien('nhac_mo'); location.replace(`${location.pathname}?online=1`); return; }
+    if (d?.thach) { suKien('thach_tb_mo'); location.replace(`${location.pathname}?thach=1`); return; }
     suKien('thong_bao_mo', { co_phong: /^\d{6}$/.test(code) });
     if (/^\d{6}$/.test(code)) location.replace(`${location.pathname}?room=${code}`);
   });
@@ -123,6 +143,7 @@ export async function khoiDongThongBao(): Promise<void> {
   if (q?.receive !== 'granted') {
     biChan.value = q?.receive === 'denied';
     ghiCo(KHOA_GV, null);
+    ghiCo(KHOA_THACH, null);
     await tatChuong(false);
     return;
   }
@@ -177,7 +198,7 @@ export async function batGioVang(): Promise<'bat' | 'chan' | 'loi'> {
 export async function tatGioVang(): Promise<void> {
   ghiCo(KHOA_GV, null);
   const ma = docMa();
-  if (ma && docCo(KHOA_PHONG) !== '0') void guiLenServer(ma);
+  if (ma && conCongTacKhac(KHOA_GV)) void guiLenServer(ma);
   else { ghiMa(null); ghiCo(KHOA_PHONG, null); await tatTrenServer(ma); }
   docCongTac();
   suKien('nhac_tat');
@@ -210,7 +231,7 @@ async function tatTrenServer(ma: string | null): Promise<void> {
 /** Tắt chuông "phòng mới". Nhắc giờ vàng còn bật thì giữ mã máy (server chỉ đổi room_on); không thì xoá hẳn khỏi server. */
 export async function tatChuong(doNguoiBam = true): Promise<void> {
   const ma = docMa();
-  if (ma && docCo(KHOA_GV) === '1') {
+  if (ma && conCongTacKhac(KHOA_PHONG)) {
     ghiCo(KHOA_PHONG, '0');
     docCongTac();
     void guiLenServer(ma);
@@ -220,4 +241,38 @@ export async function tatChuong(doNguoiBam = true): Promise<void> {
     await tatTrenServer(ma);
   }
   if (doNguoiBam) suKien('thong_bao_tat');
+}
+
+/** Bật "Báo khi có người thách bạn" (ô ở Chơi nhanh · Thách đấu, hoặc Cài đặt). Máy mới bật riêng mục này: không nhận "phòng mới". */
+export async function batThach(): Promise<'bat' | 'chan' | 'loi'> {
+  const r = await xinQuyenVaMa();
+  if (r.kq !== 'ok') { suKien('thach_tb_bat', { kq: r.kq }); return r.kq; }
+  const coMaCu = !!docMa();
+  if (!coMaCu) ghiCo(KHOA_PHONG, '0');
+  ghiCo(KHOA_THACH, '1');
+  if (!(await guiLenServer(r.ma))) {
+    ghiCo(KHOA_THACH, null);
+    if (!coMaCu) ghiCo(KHOA_PHONG, null);
+    suKien('thach_tb_bat', { kq: 'loi' });
+    return 'loi';
+  }
+  ghiMa(r.ma);
+  suKien('thach_tb_bat', { kq: 'bat' });
+  return 'bat';
+}
+
+/** Tắt tin lời thách. Công tắc khác còn bật thì giữ mã máy. */
+export async function tatThach(): Promise<void> {
+  ghiCo(KHOA_THACH, null);
+  const ma = docMa();
+  if (ma && conCongTacKhac(KHOA_THACH)) void guiLenServer(ma);
+  else { ghiMa(null); ghiCo(KHOA_PHONG, null); await tatTrenServer(ma); }
+  docCongTac();
+  suKien('thach_tb_tat');
+}
+
+/** Danh tính đổi (đăng nhập / đăng xuất): khai lại với server để tin lời thách tới đúng người. */
+export function khaiLaiDanhTinh(): void {
+  const ma = docMa();
+  if (ma && docCo(KHOA_THACH) === '1') void guiLenServer(ma);
 }

@@ -96,7 +96,10 @@ export async function xemVan(id: number): Promise<VanDayDu | null> {
 export const hop = ref<Hop | null>(null);
 /** Lời mời đang chờ mình đấu (còn hạn). */
 export const moiCho = computed(() => (hop.value?.den ?? []).filter((d) => d.trang === 'cho' || d.trang === 'dang'));
-export const luotToiDa = (premium: boolean): number => (premium ? THACH.LUOT_PREMIUM : THACH.LUOT_NGAY);
+/** Số người còn mời được hôm nay (THACH.NGUOI_NGAY người mỗi ngày, đếm người; một link = 1). */
+export const conMoi = computed(() => Math.max(0, THACH.NGUOI_NGAY - (hop.value?.daDung ?? 0)));
+/** Tăng lên = mở Chơi nhanh · Thách đấu (hộp thách → "Tạo thách đấu"; MenuScreen theo dõi). */
+export const moChonThach = ref(0);
 
 const KHOA_DA_BAO = 'mm.thachDaBao';
 const KHOA_DA_NHAN = 'mm.thachDaNhan';
@@ -156,10 +159,10 @@ export async function ungVien(): Promise<CuaSo | null | 'loi'> {
 
 export interface KetTao { ma: string; vanId: number; diem: number; ms: number; luot: number; han: number; phi: number }
 /** Gửi lời thách (sau khi đã chơi xong ván của mình). Lỗi: hetLuot · ngoaiCuaSo · chuaXong · luat · van · mang. */
-export async function taoThach(o: { nguoi?: string[]; link?: boolean; dau: KhoiDauVan; nuoc: readonly NuocVan[]; premium: boolean }): Promise<KetTao | { loi: string }> {
+export async function taoThach(o: { nguoi?: string[]; link?: boolean; dau: KhoiDauVan; nuoc: readonly NuocVan[] }): Promise<KetTao | { loi: string }> {
   try {
     const r = await goi<KetTao & { loi?: string }>('/api/thach/tao', {
-      nguoi: o.nguoi, link: o.link || undefined, dau: o.dau, nuoc: o.nuoc, ngay: ngayMay(), luotToiDa: luotToiDa(o.premium)
+      nguoi: o.nguoi, link: o.link || undefined, dau: o.dau, nuoc: o.nuoc, ngay: ngayMay()
     });
     return r.ok ? r.data : { loi: r.data.loi ?? 'mang' };
   } catch { return { loi: 'mang' }; }

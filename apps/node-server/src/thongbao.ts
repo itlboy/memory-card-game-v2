@@ -129,6 +129,33 @@ export function chuThongBao(lang: string, ten: string): { tieuDe: string; than: 
   return { tieuDe: c.tieuDe, than: c.than.replace('{ten}', ten.slice(0, 40)) };
 }
 
+/**
+ * LỜI THÁCH (10.12.2026, mockup duyệt https://claude.ai/artifact/AuLZiaQMo6Hg6DsokRZ3xk): máy TỰ BẬT "Báo khi có người thách
+ * bạn" (`thach_on`) và khai danh tính (`player` = `u:<id>`/`k:<guest_hash>`, như thachdau.ts). Có lời thách tới danh tính đó →
+ * `thach_cho` + 1, `thach_ten` = người thách mới nhất; vòng mỗi phút (và ngay lúc có lời thách) gửi các máy có tin chờ, NGOÀI
+ * giờ ngủ 22h–7h theo giờ máy, mỗi máy cách nhau ≥ `CACH_THACH_MS` — tin dồn lại thành MỘT ("3 lời thách đang chờ").
+ */
+export const CACH_THACH_MS = 10 * 60_000;
+export const CHU_THACH: Record<string, { mot: string; motThan: string; nhieu: string; nhieuThan: string }> = {
+  vi: { mot: '{ten} thách bạn!', motThan: 'Vượt số xu của họ trong 24 giờ để nhận +5.000 xu.', nhieu: '{n} lời thách đang chờ', nhieuThan: 'Mở Lật Thẻ để đấu trước khi hết hạn.' },
+  en: { mot: '{ten} challenged you!', motThan: 'Beat their coins within 24 hours to win +5,000 coins.', nhieu: '{n} challenges waiting', nhieuThan: 'Open Flip Match to play before they expire.' },
+  es: { mot: '¡{ten} te ha retado!', motThan: 'Supera sus monedas en 24 horas y gana +5.000 monedas.', nhieu: '{n} retos esperando', nhieuThan: 'Abre Flip Match y juega antes de que caduquen.' },
+  pt: { mot: '{ten} desafiou você!', motThan: 'Supere as moedas dele em 24 horas e ganhe +5.000 moedas.', nhieu: '{n} desafios esperando', nhieuThan: 'Abra o Flip Match e jogue antes que expirem.' },
+  fr: { mot: '{ten} vous défie !', motThan: 'Battez ses pièces en 24 heures pour gagner +5 000 pièces.', nhieu: '{n} défis en attente', nhieuThan: 'Ouvrez Flip Match avant qu’ils expirent.' },
+  de: { mot: '{ten} fordert dich heraus!', motThan: 'Schlag seine Münzen in 24 Stunden und gewinne +5.000 Münzen.', nhieu: '{n} Herausforderungen warten', nhieuThan: 'Öffne Flip Match, bevor sie ablaufen.' },
+  id: { mot: '{ten} menantangmu!', motThan: 'Kalahkan koinnya dalam 24 jam untuk +5.000 koin.', nhieu: '{n} tantangan menunggu', nhieuThan: 'Buka Flip Match sebelum kedaluwarsa.' },
+  ja: { mot: '{ten}から挑戦状！', motThan: '24時間以内にコインで上回ると+5,000コイン。', nhieu: '挑戦状が{n}件届いています', nhieuThan: '期限切れになる前にFlip Matchを開こう。' },
+  ko: { mot: '{ten}님이 도전했어요!', motThan: '24시간 안에 코인을 넘으면 +5,000 코인.', nhieu: '도전 {n}개가 기다려요', nhieuThan: '만료 전에 Flip Match를 열어 보세요.' },
+  th: { mot: '{ten} ท้าคุณ!', motThan: 'ทำเหรียญให้มากกว่าภายใน 24 ชม. รับ +5,000 เหรียญ', nhieu: 'มีคำท้า {n} รายการรออยู่', nhieuThan: 'เปิด Flip Match ก่อนหมดเวลา' },
+  zh: { mot: '{ten} 向你发起挑战！', motThan: '24 小时内金币超过对方，赢 +5,000 金币。', nhieu: '{n} 个挑战等你应战', nhieuThan: '在过期前打开 Flip Match。' }
+};
+export function chuThach(lang: string, n: number, ten: string): { tieuDe: string; than: string } {
+  const c = CHU_THACH[lang] ?? CHU_THACH[lang.split('-')[0]!] ?? CHU_THACH.en!;
+  return n > 1
+    ? { tieuDe: c.nhieu.replace('{n}', String(n)), than: c.nhieuThan }
+    : { tieuDe: c.mot.replace('{ten}', ten.slice(0, 40) || '?'), than: c.motThan };
+}
+
 /** Giờ ngủ theo giờ địa phương của máy. `lechPhut` = phút lệch so với UTC (VN = +420). */
 export function dangGioNgu(lechPhut: number, now: number): boolean {
   const gio = new Date(now + lechPhut * 60_000).getUTCHours();
@@ -374,6 +401,10 @@ export interface ThongBao {
   datThiDau(token: string, bat: boolean): void;
   /** Một vòng xét + gửi tin giờ vàng (server tự gọi mỗi phút; test gọi tay). */
   vongGioVang(): Promise<void>;
+  /** Có lời thách mới từ người tên `ten` tới các danh tính `ai` — đánh dấu tin chờ rồi gửi (ngoài giờ ngủ). */
+  thachMoi(ai: string[], ten: string): void;
+  /** Một vòng gửi tin lời thách đang chờ (server tự gọi mỗi phút; test gọi tay). */
+  vongThach(): Promise<void>;
 }
 
 function docBody(req: IncomingMessage): Promise<Record<string, unknown> | null> {
@@ -387,7 +418,10 @@ function docBody(req: IncomingMessage): Promise<Record<string, unknown> | null> 
 
 export async function moThongBao(
   pool: Pool | null, env: EnvThongBao, layFetch: typeof fetch = fetch,
-  opts?: { ghiTd?(d: { gui: number; loi: number }): void; /** Test: không đặt hẹn giờ vòng giờ vàng. */ khongHenGio?: boolean }
+  opts?: {
+    ghiTd?(d: { gui: number; loi: number }): void; /** Test: không đặt hẹn giờ vòng giờ vàng. */ khongHenGio?: boolean;
+    /** Danh tính người chơi từ `khach`/`token` máy gửi (để báo lời thách đúng người). */ aiTu?(khach: unknown, token: unknown): string | null;
+  }
 ): Promise<ThongBao | null> {
   const apns: KhoaApns | null = env.APNS_KEY_ID && env.APNS_TEAM_ID && env.APNS_PRIVATE_KEY
     ? {
@@ -405,9 +439,13 @@ export async function moThongBao(
   // Cột cho tin thi đấu (22.11.2026): thêm vào bảng có sẵn; đã có thì MySQL báo 1060 — bỏ qua
   // Giờ vàng (28.11.2026): room_on = nhận tin "phòng mới" (chuông) — máy CHỈ bật nhắc giờ vàng thì 0; gv_on/gv_day/seen_at = giờ vàng
   for (const cot of ['td_off TINYINT NOT NULL DEFAULT 0', 'td_day INT NOT NULL DEFAULT 0', 'td_count TINYINT NOT NULL DEFAULT 0',
-    'room_on TINYINT NOT NULL DEFAULT 1', 'gv_on TINYINT NOT NULL DEFAULT 0', 'gv_day INT NOT NULL DEFAULT 0', 'seen_at BIGINT NOT NULL DEFAULT 0']) {
+    'room_on TINYINT NOT NULL DEFAULT 1', 'gv_on TINYINT NOT NULL DEFAULT 0', 'gv_day INT NOT NULL DEFAULT 0', 'seen_at BIGINT NOT NULL DEFAULT 0',
+    // Lời thách (10.12.2026)
+    'thach_on TINYINT NOT NULL DEFAULT 0', 'player VARCHAR(80) NULL', 'thach_cho SMALLINT NOT NULL DEFAULT 0',
+    "thach_ten VARCHAR(60) NOT NULL DEFAULT ''", 'thach_sent BIGINT NOT NULL DEFAULT 0']) {
     await pool.query(`ALTER TABLE push_subscriptions ADD COLUMN ${cot}`).catch((e: { errno?: number }) => { if (e.errno !== 1060) throw e; });
   }
+  await pool.query('ALTER TABLE push_subscriptions ADD INDEX idx_push_player (player)').catch((e: { errno?: number }) => { if (e.errno !== 1061) throw e; });
 
   let jwtCache: { jwt: string; luc: number } | null = null;
   const layJwt = (now: number): string => {
@@ -421,7 +459,8 @@ export async function moThongBao(
     return fcmCache.token;
   };
 
-  async function guiFcm(rows: DangKy[], phong: PublicRoom | null, td?: string, gv = false): Promise<Map<string, KetQua>> {
+  async function guiFcm(rows: DangKy[], phong: PublicRoom | null, td?: string, gv = false,
+    thach?: (r: DangKy) => { tieuDe: string; than: string }): Promise<Map<string, KetQua>> {
     const kq = new Map<string, KetQua>();
     if (!rows.length) return kq;
     let tk: string;
@@ -431,7 +470,7 @@ export async function moThongBao(
       return kq;
     }
     await Promise.all(rows.map(async (r) => {
-      const c = gv ? chuGioVang(r.lang) : phong ? chuThongBao(r.lang, phong.chuPhong) : chuThiDau(r.lang, td ?? '');
+      const c = thach ? thach(r) : gv ? chuGioVang(r.lang) : phong ? chuThongBao(r.lang, phong.chuPhong) : chuThiDau(r.lang, td ?? '');
       try {
         const res = await layFetch(`https://fcm.googleapis.com/v1/projects/${fcm!.project_id}/messages:send`, {
           method: 'POST',
@@ -439,8 +478,8 @@ export async function moThongBao(
           body: JSON.stringify({ message: {
             token: r.token,
             notification: { title: c.tieuDe, body: c.than },
-            data: gv ? { gv: '1' } : phong ? { room: phong.code } : { td: '1' },
-            android: { priority: 'high', ttl: '600s', notification: { tag: gv ? 'gio-vang' : phong ? 'phong-moi' : 'thi-dau', icon: 'ic_stat_thong_bao', color: '#5bc0f0' } }
+            data: thach ? { thach: '1' } : gv ? { gv: '1' } : phong ? { room: phong.code } : { td: '1' },
+            android: { priority: 'high', ttl: thach ? '86400s' : '600s', notification: { tag: thach ? 'thach' : gv ? 'gio-vang' : phong ? 'phong-moi' : 'thi-dau', icon: 'ic_stat_thong_bao', color: '#5bc0f0' } }
           } })
         });
         if (res.ok) kq.set(r.token, 'ok');
@@ -543,10 +582,53 @@ export async function moThongBao(
       console.log(`[thongbao] giờ vàng: gửi ${ok.length}, bỏ ${bo.length}, lỗi ${nhan.length - ok.length - bo.length}`);
     } catch (e) { console.error('[thongbao] lỗi giờ vàng:', (e as Error).message); } finally { gvDangChay = false; }
   }
-  if (!opts?.khongHenGio) setInterval(() => void vongGioVang(), 60_000).unref();
+  /* Lời thách: gửi máy có tin chờ, ngoài giờ ngủ, cách lần trước ≥ CACH_THACH_MS. GIÀNH bằng UPDATE (nhiều pod). */
+  let thDangChay = false;
+  async function vongThach(): Promise<void> {
+    if (thDangChay) return;
+    thDangChay = true;
+    try {
+      const now = Date.now();
+      const [rows] = await pool!.query(
+        'SELECT token, platform AS nen, lang, tz_offset_min AS lech_phut, last_sent_at AS gui_cuoi, thach_cho, thach_ten FROM push_subscriptions WHERE thach_on = 1 AND thach_cho > 0 AND thach_sent <= ?',
+        [now - CACH_THACH_MS]);
+      const nhan: (DangKy & { n: number; ten: string })[] = [];
+      for (const r of rows as (DangKy & { thach_cho: number; thach_ten: string })[]) {
+        if (dangGioNgu(Number(r.lech_phut), now) || !(r.nen === 'ios' ? apns : fcm)) continue;
+        const [kq] = await pool!.query('UPDATE push_subscriptions SET thach_cho = 0, thach_sent = ? WHERE token = ? AND thach_cho = ?', [now, r.token, r.thach_cho]);
+        if ((kq as { affectedRows?: number }).affectedRows === 1) nhan.push({ ...r, lech_phut: Number(r.lech_phut), n: Number(r.thach_cho), ten: String(r.thach_ten) });
+      }
+      if (!nhan.length) return;
+      const chu = (r: DangKy): { tieuDe: string; than: string } => { const x = r as DangKy & { n: number; ten: string }; return chuThach(r.lang, x.n, x.ten); };
+      const [kqIos, kqAnd] = await Promise.all([
+        apns ? guiApns(apns, layJwt(now), nhan.filter((r) => r.nen === 'ios'), (r) => {
+          const c = chu(r);
+          return { aps: { alert: { title: c.tieuDe, body: c.than }, sound: 'default', 'thread-id': 'thach' }, thach: '1' };
+        }) : Promise.resolve(new Map<string, KetQua>()),
+        fcm ? guiFcm(nhan.filter((r) => r.nen === 'android'), null, undefined, false, chu) : Promise.resolve(new Map<string, KetQua>())
+      ]);
+      const ok: string[] = []; const bo: string[] = []; const loi: typeof nhan = [];
+      for (const m of [kqIos, kqAnd]) for (const [t, v] of m) (v === 'ok' ? ok : v === 'bo' ? bo : []).push(t);
+      for (const r of nhan) if (!ok.includes(r.token) && !bo.includes(r.token)) loi.push(r);
+      // Lỗi tạm: trả tin chờ về để vòng sau gửi lại
+      for (const r of loi) await pool!.query('UPDATE push_subscriptions SET thach_cho = thach_cho + ?, thach_sent = 0 WHERE token = ?', [r.n, r.token]);
+      if (bo.length) await pool!.query('DELETE FROM push_subscriptions WHERE token IN (?)', [bo]);
+      console.log(`[thongbao] lời thách: gửi ${ok.length}, bỏ ${bo.length}, lỗi ${loi.length}`);
+    } catch (e) { console.error('[thongbao] lỗi lời thách:', (e as Error).message); } finally { thDangChay = false; }
+  }
+  if (!opts?.khongHenGio) setInterval(() => { void vongGioVang(); void vongThach(); }, 60_000).unref();
 
   return {
     vongGioVang,
+    vongThach,
+    thachMoi(ai, ten) {
+      const ds = [...new Set(ai)].filter((x) => x && x.length <= 80);
+      if (!ds.length) return;
+      void pool!.query('UPDATE push_subscriptions SET thach_cho = LEAST(thach_cho + 1, 99), thach_ten = ? WHERE thach_on = 1 AND player IN (?)',
+        [ten.slice(0, 60), ds])
+        .then(() => vongThach())
+        .catch((e) => console.error('[thongbao] lỗi ghi lời thách:', (e as Error).message));
+    },
     choThiDau(ten, conCho) {
       setTimeout(() => {
         if (!conCho()) return;
@@ -591,11 +673,14 @@ export async function moThongBao(
         // Cờ từng loại tin (28.11.2026). App cũ không gửi cờ → phòng mới BẬT (như trước), giờ vàng giữ nguyên giá trị đang có.
         const phong = b?.phong === false ? 0 : 1;
         const gv = typeof b?.gioVang === 'boolean' ? (b.gioVang ? 1 : 0) : null;
+        // Lời thách (10.12.2026): app cũ không gửi cờ → giữ nguyên. Danh tính tính lại từ khach/token (không tin chuỗi máy gửi).
+        const th = typeof b?.thach === 'boolean' ? (b.thach ? 1 : 0) : null;
+        const player = th === null ? null : opts?.aiTu?.(b?.khach, b?.tkToken) ?? null;
         await pool!.query(
-          `INSERT INTO push_subscriptions (token, platform, lang, tz_offset_min, created_at, room_on, gv_on, seen_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO push_subscriptions (token, platform, lang, tz_offset_min, created_at, room_on, gv_on, seen_at, thach_on, player) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON DUPLICATE KEY UPDATE platform = VALUES(platform), lang = VALUES(lang), tz_offset_min = VALUES(tz_offset_min), room_on = VALUES(room_on)` +
-           (gv === null ? '' : ', gv_on = VALUES(gv_on)') + ', seen_at = VALUES(seen_at)',
-          [token, nen, lang, lech, Date.now(), phong, gv ?? 0, Date.now()]
+           (gv === null ? '' : ', gv_on = VALUES(gv_on)') + (th === null ? '' : ', thach_on = VALUES(thach_on), player = VALUES(player)') + ', seen_at = VALUES(seen_at)',
+          [token, nen, lang, lech, Date.now(), phong, gv ?? 0, Date.now(), th ?? 0, player]
         );
         json(res, { ok: true });
         return true;

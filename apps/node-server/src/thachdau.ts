@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { THACH, cauHinhThachDuoc, phatLaiThach, soThach, type GameConfig, type KhoiDauVan, type NuocVan } from '@mm/engine';
@@ -13,12 +13,14 @@ import type { CuaSoTuan, DongNguoi } from './taikhoan.js';
  *
  * THÁCH ĐẤU: người thách chơi một ván rồi gửi tới 1–3 người trong 10 người gần mình trên bảng TUẦN (`cuaSoTuan`), hoặc tạo
  * LINK (ai mở cũng chơi, 7 ngày, ≤ 50 người). Người nhận chơi ĐÚNG bàn đó (cùng seed + luật), server so bằng `soThach`
- * (nhiều xu hơn thắng). Lượt/ngày theo NGÀY MÁY người thách (`ngay`), server chặn trần `LUOT_PREMIUM`.
+ * (nhiều xu hơn thắng). Hạn mức: `THACH.NGUOI_NGAY` NGƯỜI mỗi ngày theo NGÀY MÁY người thách (`ngay`) — đếm người, một link = 1
+ * (10.12.2026, mockup https://claude.ai/artifact/AuLZiaQMo6Hg6DsokRZ3xk). TẠM THỜI thách được MỌI người (chủ dự án 10.12: "chưa
+ * giới hạn 10 người") — danh sách 10 người gần hạng chỉ còn là gợi ý; `tk` giải ngược được nên bảng xếp hạng cũng gắn được.
  * XU: phí trừ ở máy (tieuXu 'thach'); thưởng/hoàn do server QUYẾT (`/api/thach/thuong` đánh dấu đã nhận trong cùng câu
  * UPDATE → hai máy hỏi cùng lúc chỉ một máy nhận), app cộng + ghi sổ thưởng tài khoản như hộp quà.
  *
- * Danh tính = `u:<id>` / `k:<guest_hash>` (`aiTu`, như sảnh/hộp quà). Danh sách người thách được trả kèm `tk` = HMAC của
- * danh tính (không lộ guest_hash); lúc tạo, server tính lại cửa sổ và chỉ nhận `tk` nằm trong đó.
+ * Danh tính = `u:<id>` / `k:<guest_hash>` (`aiTu`, như sảnh/hộp quà). Danh sách người thách được trả kèm `tk` = danh tính MÃ HOÁ
+ * AES-GCM bằng khoá server (không lộ guest_hash, máy không giả được); lúc tạo, server giải `tk` ra danh tính.
  */
 export const VAN_GIU = 200;
 export const VAN_NGAY = 30;
@@ -33,6 +35,8 @@ export interface ThachDauDeps {
   thongTin: (ai: string[]) => Promise<Record<string, DongNguoi>>;
   bimat: string;
   now?: () => number;
+  /** Báo push cho người được thách (thongbao.ts `thachMoi`). */
+  baoThach?: (ai: string[], ten: string) => void;
 }
 export interface ThachDau {
   xuLy(req: IncomingMessage, res: ServerResponse, url: URL, json: (res: ServerResponse, body: unknown, status?: number) => void): boolean;
@@ -82,7 +86,25 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
   const pool = d.pool;
   if (!pool) return null;
   const now = d.now ?? Date.now;
-  const tk = (ai: string): string => createHmac('sha256', d.bimat).update(`thach:${ai}`).digest('base64url').slice(0, 16);
+  /** Mã cũ (HMAC) — chỉ còn dùng làm mã chống trùng của thưởng, đổi là thưởng đã phát có mã khác. */
+  const tkCu = (ai: string): string => createHmac('sha256', d.bimat).update(`thach:${ai}`).digest('base64url').slice(0, 16);
+  const khoaTk = createHash('sha256').update(`tk:${d.bimat}`).digest();
+  const tk = (ai: string): string => {
+    const iv = randomBytes(12);
+    const c = createCipheriv('aes-256-gcm', khoaTk, iv);
+    const ct = Buffer.concat([c.update(ai, 'utf8'), c.final()]);
+    return Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64url');
+  };
+  const giaiTk = (x: string): string | null => {
+    try {
+      const b = Buffer.from(x, 'base64url');
+      if (b.length < 29 || b.length > 200) return null;
+      const c = createDecipheriv('aes-256-gcm', khoaTk, b.subarray(0, 12));
+      c.setAuthTag(b.subarray(12, 28));
+      const ai = Buffer.concat([c.update(b.subarray(28)), c.final()]).toString('utf8');
+      return /^[uk]:/.test(ai) ? ai : null;
+    } catch { return null; }
+  };
 
   await pool.query(`CREATE TABLE IF NOT EXISTS van_luu (
     id      BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -167,9 +189,11 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     xong: Number(r.xong) === 1, ket: String(r.ket), nhan: String(r.nhan), luc: Number(r.luc)
   });
 
-  /** Lượt đã dùng trong ngày `ngay` của người thách. */
+  /** Số NGƯỜI đã mời trong ngày `ngay` (một link = 1). Hết hạn / bị từ chối vẫn tính — không hoàn lượt mời. */
   async function daDung(ai: string, ngay: string): Promise<number> {
-    const [[c]] = await pool!.query<RowDataPacket[]>('SELECT COUNT(*) AS n FROM thach WHERE tu_ai = ? AND ngay = ?', [ai, ngay]);
+    const [[c]] = await pool!.query<RowDataPacket[]>(
+      `SELECT (SELECT COUNT(*) FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE t.tu_ai = ? AND t.ngay = ? AND t.link = 0)
+            + (SELECT COUNT(*) FROM thach WHERE tu_ai = ? AND ngay = ? AND link = 1) AS n`, [ai, ngay, ai, ngay]);
     return Number(c?.n ?? 0);
   }
 
@@ -227,7 +251,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       const [u] = await pool!.execute<ResultSetHeader>(
         thang ? 'UPDATE thach_nguoi SET thuong_tu = 1 WHERE thach_id = ? AND ai = ? AND thuong_tu = 0'
           : 'UPDATE thach_nguoi SET hoan = 1 WHERE thach_id = ? AND ai = ? AND hoan = 0', [r.id, r.ai]);
-      if (u.affectedRows === 1) ra.push({ ma: `td-${String(r.ma)}-${tk(String(r.ai)).slice(0, 6)}-${thang ? 't' : 'h'}`, xu: thang ? THACH.THUONG : THACH.PHI, loai: thang ? 'thang' : 'hoan' });
+      if (u.affectedRows === 1) ra.push({ ma: `td-${String(r.ma)}-${tkCu(String(r.ai)).slice(0, 6)}-${thang ? 't' : 'h'}`, xu: thang ? THACH.THUONG : THACH.PHI, loai: thang ? 'thang' : 'hoan' });
     }
     return ra;
   }
@@ -281,18 +305,17 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     async '/api/thach/tao'(b, ai, res, json) {
       if (!ai) { json(res, { loi: 'danhTinh' }, 401); return; }
       const ngay = ngayHopLe(b.ngay, now());
-      const toiDa = Math.min(THACH.LUOT_PREMIUM, Math.max(1, Math.floor(Number(b.luotToiDa) || THACH.LUOT_NGAY)));
       if (!ngay) { json(res, { loi: 'ngay' }, 400); return; }
-      if (await daDung(ai, ngay) >= toiDa) { json(res, { loi: 'hetLuot' }, 409); return; }
       const link = b.link === true;
       const ds = Array.isArray(b.nguoi) ? [...new Set(b.nguoi.filter((x): x is string => typeof x === 'string'))] : [];
-      if (!link && (ds.length < 1 || ds.length > THACH.SO_NGUOI_TOI_DA)) { json(res, { loi: 'nguoi' }, 400); return; }
+      if (!link && (ds.length < 1 || ds.length > THACH.NGUOI_NGAY)) { json(res, { loi: 'nguoi' }, 400); return; }
+      if (await daDung(ai, ngay) + (link ? 1 : ds.length) > THACH.NGUOI_NGAY) { json(res, { loi: 'hetLuot' }, 409); return; }
       let dich: string[] = [];
       if (!link) {
-        const c = await d.cuaSoTuan(ai, now());
-        const theoTk = new Map((c?.ds ?? []).map((x) => [tk(x.ai), x.ai]));
-        dich = ds.map((x) => theoTk.get(x)).filter((x): x is string => !!x);
-        if (dich.length !== ds.length) { json(res, { loi: 'ngoaiCuaSo' }, 409); return; }
+        // TẠM THỜI thách được mọi người (10.12.2026): giải `tk`, chỉ cần là người có thật và không phải mình
+        dich = [...new Set(ds.map(giaiTk).filter((x): x is string => !!x && x !== ai))];
+        const co = dich.length === ds.length ? await d.thongTin(dich) : {};
+        if (dich.length !== ds.length || dich.some((x) => !co[x])) { json(res, { loi: 'ngoaiCuaSo' }, 409); return; }
       }
       const dau = locDau(b.dau);
       if (!dau || !cauHinhThachDuoc(dau.cfg!)) { json(res, { loi: 'luat' }, 400); return; }
@@ -314,6 +337,10 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
         }
         for (const x of dich) await c.execute('INSERT INTO thach_nguoi (thach_id, ai) VALUES (?, ?)', [id, x]);
         await c.commit();
+        if (dich.length && d.baoThach) {
+          const toi = await d.thongTin([ai]).catch(() => ({} as Record<string, DongNguoi>));
+          d.baoThach(dich, toi[ai]?.name ?? '');
+        }
         json(res, { ma, vanId: v.id, diem: v.t.diem, ms: v.t.ms, luot: v.t.luot, han: t + (link ? THACH.LINK_HAN_MS : THACH.HAN_MS), phi: link ? 0 : dich.length * THACH.PHI });
       } catch (e) { await c.rollback().catch(() => {}); throw e; } finally { c.release(); }
     },

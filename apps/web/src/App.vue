@@ -58,7 +58,7 @@ import { kiemQua } from './lib/qua';
 import TruocVan from './components/TruocVan.vue';
 import { thongTinTruocVan, type NguCanhTruocVan, type ThongTinTruocVan } from './lib/truoc-van';
 import { lanX2, nenHoiNhac, vuaThang as vuaThangGv } from './lib/gio-vang';
-import { coChuong, gioVangBat } from './lib/thong-bao';
+import { coChuong, gioVangBat, khaiLaiDanhTinh } from './lib/thong-bao';
 const HoiNhacGioVang = defineAsyncComponent(() => import('./components/HoiNhacGioVang.vue'));
 const MatKhauDebug = defineAsyncComponent(() => import('./components/MatKhauDebug.vue'));
 import SaoBang from './components/SaoBang.vue';
@@ -353,7 +353,7 @@ if (import.meta.env.MODE !== 'test') {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void kiemQua(); });
   // LỊCH SỬ VÁN (lib/thach-dau.ts): gửi bù ván chưa lên được; THÁCH ĐẤU (debug): tải lời mời + nhận thưởng/hoàn
   onMounted(() => { setTimeout(() => { void thdLib.guiVanCho(); if (debug.value) void thdLib.taiHop(); }, 5000); });
-  watch(taiKhoanMe, () => { if (debug.value) void thdLib.taiHop(); });
+  watch(taiKhoanMe, () => { khaiLaiDanhTinh(); if (debug.value) void thdLib.taiHop(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && debug.value) void thdLib.taiHop(); });
 }
 const hoiBoVanMoi = ref(false);
@@ -1192,6 +1192,10 @@ onMounted(() => {
     // THÁCH BẰNG LINK: ?t=MÃ → trang link (ai mở cũng đấu được, không cần debug) rồi lau URL
     thachLink.value = { ma: q.get('t')! };
     setUrl(null);
+  } else if (q.get('thach') === '1' && debug.value) {
+    // Bấm thông báo "có người thách bạn" (lib/thong-bao.ts) → mở hộp lời thách
+    moThachDau();
+    setUrl(null);
   } else if (q.get('cai') === '1') {
     // Link chia sẻ hướng dẫn cài lên màn hình chính (lib/cai-app.ts): mở hộp rồi lau URL
     moCai();
@@ -1790,8 +1794,8 @@ async function xongThach(boNgang: boolean): Promise<void> {
       if (boNgang) { ketThach.value = null; return; }
       if (!v || session.summary.value?.status !== 'won') { ketThach.value = { loai: 'loi', loi: 'chuaXong' }; return; }
       const r = d.link
-        ? await thdLib.taoThach({ link: true, dau: v.dau, nuoc: v.ghi.nuoc, premium: daMuaPremium.value })
-        : await thdLib.taoThach({ nguoi: d.nguoi.map((n) => n.tk), dau: v.dau, nuoc: v.ghi.nuoc, premium: daMuaPremium.value });
+        ? await thdLib.taoThach({ link: true, dau: v.dau, nuoc: v.ghi.nuoc })
+        : await thdLib.taoThach({ nguoi: d.nguoi.map((n) => n.tk), dau: v.dau, nuoc: v.ghi.nuoc });
       if ('loi' in r) { ketThach.value = { loai: 'loi', loi: r.loi }; return; }
       if (d.link) {
         suKien('thach_tao', { link: true, so_the: v.dau.cfg?.pairs ? v.dau.cfg.pairs * 2 : 0, xu: r.diem });
@@ -2079,6 +2083,7 @@ const hasNext = computed(() => {
       @mua-the="nhoBuocTruoc(); screen = 'mua-the'"
       @tim-the="nhoBuocTruoc(); timMan = null; screen = 'tim-the'"
       @tim-man="vaoManTim"
+      @thach-tao="taoThachDau" @thach-link="(n: number) => taoThachDau(n, [], true)" @thach-hop="moThachDau"
       @so-tri-nho="showSoTriNho = true"
       :thu-thach="thuThachO" @thu-thach="moThuThach" :che="showThuThach"
       :goi-y="goiYTrangChu" :chuoi-ngay="chuoiNgayNay" :man-chien-dich="manChienDich"
@@ -2162,6 +2167,7 @@ const hasNext = computed(() => {
       @mua-the="nhoBuocTruoc(); screen = 'mua-the'"
       @tim-the="nhoBuocTruoc(); timMan = null; screen = 'tim-the'"
       @tim-man="vaoManTim"
+      @thach-tao="taoThachDau" @thach-link="(n: number) => taoThachDau(n, [], true)" @thach-hop="moThachDau"
       @so-tri-nho="showSoTriNho = true"
       :thu-thach="thuThachO" @thu-thach="moThuThach" :che="showThuThach"
       :goi-y="goiYTrangChu" :chuoi-ngay="chuoiNgayNay" :man-chien-dich="manChienDich"
@@ -2214,8 +2220,8 @@ const hasNext = computed(() => {
   />
   <!-- THÁCH ĐẤU + LỊCH SỬ VÁN (10.12.2026, debug trước — lib/thach-dau.ts) -->
   <ThachDau
-    v-if="showThachDau && debug" :key="ketThach ? `k-${ketThach.loai}` : 'hop'" :xu="totalScore" :premium="daMuaPremium" :ket="ketThach"
-    @close="showThachDau = false; ketThach = null" @tao="taoThachDau" @tao-link="(n: number) => taoThachDau(n, [], true)" @mo-link="(ma: string) => { thachLink = { ma } }" @dau="dauThachDau"
+    v-if="showThachDau && debug" :key="ketThach ? `k-${ketThach.loai}` : 'hop'" :xu="totalScore" :ket="ketThach"
+    @close="showThachDau = false; ketThach = null" @tao-moi="showThachDau = false; ketThach = null; screen = 'menu'; thdLib.moChonThach.value++" @tao-link="(n: number) => taoThachDau(n, [], true)" @mo-link="(ma: string) => { thachLink = { ma } }" @dau="dauThachDau"
     @xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }" @lich-su="showLichSuVan = true" @xong-ket="ketThach = null"
   />
   <ThachLink

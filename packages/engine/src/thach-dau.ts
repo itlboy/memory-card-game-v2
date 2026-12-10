@@ -11,10 +11,11 @@ export const THACH = {
   PHI: 2000,
   /** Thưởng cho người thắng mỗi cặp đấu. */
   THUONG: 5000,
-  /** Lượt thách mỗi ngày (một lượt gửi tới 1–3 người, hoặc một link). */
-  LUOT_NGAY: 3,
-  LUOT_PREMIUM: 5,
-  SO_NGUOI_TOI_DA: 3,
+  /**
+   * Số NGƯỜI được mời mỗi ngày (10.12.2026, chủ dự án: "mỗi ngày chỉ được mời tối đa 5 người") — đếm người, gửi một lần hay
+   * nhiều lần đều được, một link = 1; Premium cũng 5. Một lần gửi tối đa bằng số còn lại.
+   */
+  NGUOI_NGAY: 5,
   /** Số người được phép thách quanh hạng mình trên bảng TUẦN (5 trên + 5 dưới, mép bảng dồn sang phía kia). */
   CUA_SO: 10,
   /** Bảng tuần này ít hơn số này (kể cả mình) → dùng bảng tuần trước. */

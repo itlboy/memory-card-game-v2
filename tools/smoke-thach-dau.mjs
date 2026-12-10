@@ -90,9 +90,11 @@ try {
 
   /* ---------- tạo thách ---------- */
   const vanA = choi(101, 0);
-  const tao = (khach, nguoi, van = vanA, extra = {}) => goi('/api/thach/tao', { khach, nguoi, dau: van.dau, nuoc: van.nuoc, ngay, luotToiDa: 3, ...extra });
+  const tao = (khach, nguoi, van = vanA, extra = {}) => goi('/api/thach/tao', { khach, nguoi, dau: van.dau, nuoc: van.nuoc, ngay, ...extra });
   const ngoai = await tao(A.k, ['khongCoTkNay123']);
-  ok(ngoai.status === 409 && ngoai.data?.loi === 'ngoaiCuaSo', `tạo: người ngoài cửa sổ bị chặn (${ngoai.status})`);
+  ok(ngoai.status === 409 && ngoai.data?.loi === 'ngoaiCuaSo', `tạo: tk giả bị chặn (${ngoai.status})`);
+  const tkCuaA = Object.fromEntries(((await goi('/api/thach/ung-vien', { khach: B.k })).data?.cua?.ds ?? []).map((d) => [d.name, d.tk])).Smk8;
+  ok((await tao(A.k, [tkCuaA])).data?.loi === 'ngoaiCuaSo', 'tạo: không tự thách chính mình');
   const t1 = await tao(A.k, [tkTen.Smk9, tkTen.Smk10]);
   ok(t1.status === 200 && /^[A-Z0-9]{8}$/.test(t1.data?.ma ?? ''), `tạo: được mã (${t1.status} ${t1.data?.loi ?? ''})`);
   ok(t1.data?.diem === vanA.diem, `tạo: server tự phát lại ra đúng xu (${t1.data?.diem} = ${vanA.diem})`);
@@ -103,7 +105,7 @@ try {
 
   /* ---------- hộp ---------- */
   const hopA = (await goi('/api/thach/hop', { khach: A.k, ngay })).data;
-  ok(hopA?.daDung === 1 && hopA.di?.[0]?.nguoi?.length === 2 && hopA.di[0].nguoi.every((n) => n.trang === 'cho'), 'hộp người thách: 1 lượt, 2 người chờ');
+  ok(hopA?.daDung === 2 && hopA.di?.[0]?.nguoi?.length === 2 && hopA.di[0].nguoi.every((n) => n.trang === 'cho'), `hộp người thách: đã mời 2 người, 2 người chờ (${hopA?.daDung})`);
   const hopB = (await goi('/api/thach/hop', { khach: B.k, ngay })).data;
   ok(hopB?.den?.[0]?.ma === maT && hopB.den[0].trang === 'cho' && hopB.den[0].tu?.name === 'Smk8', 'hộp người nhận: thấy lời mời + tên người thách');
 
@@ -136,13 +138,19 @@ try {
   const nB2 = hopA2?.di?.find((x) => x.ma === maT)?.nguoi?.find((n) => n.name === 'Smk9');
   ok(nB2?.trang === 'xong' && nB2.ket === 1, 'hộp người thách: thấy mình thắng Smk9');
 
-  /* ---------- lượt / ngày ---------- */
-  ok((await tao(A.k, [tkTen.Smk9])).status === 200, 'tạo lượt 3');
+  /* ---------- 5 người / ngày (đã mời 3) + thách người NGOÀI 10 người gần hạng (tạm mở 10.12.2026) ---------- */
+  const tkSmk2 = Object.fromEntries((uvD?.ds ?? []).map((d) => [d.name, d.tk])).Smk2;
+  ok(!tkTen.Smk2 && !!tkSmk2, 'Smk2 nằm ngoài cửa sổ của A');
+  const quaHan = await tao(A.k, [tkTen.Smk9, tkSmk2, tkTen.Smk10]);
+  ok(quaHan.status === 409 && quaHan.data?.loi === 'hetLuot', `mời 3 người khi còn 2 bị chặn (${quaHan.status})`);
+  const ngoaiCua = await tao(A.k, [tkSmk2, tkTen.Smk9]);
+  ok(ngoaiCua.status === 200, `thách người ngoài cửa sổ + đủ 5 người (${ngoaiCua.status} ${ngoaiCua.data?.loi ?? ''})`);
+  ok(((await goi('/api/thach/hop', { khach: K[1].k, ngay })).data?.den ?? []).some((x) => x.ma === ngoaiCua.data?.ma), 'Smk2 thấy lời thách');
   const het = await tao(A.k, [tkTen.Smk9]);
-  ok(het.status === 409 && het.data?.loi === 'hetLuot', 'lượt 4 bị chặn (3/ngày)');
+  ok(het.status === 409 && het.data?.loi === 'hetLuot', 'người thứ 6 bị chặn (5/ngày)');
 
   /* ---------- link ---------- */
-  const tlink = await goi('/api/thach/tao', { khach: D.k, link: true, dau: vanA.dau, nuoc: vanA.nuoc, ngay, luotToiDa: 3 });
+  const tlink = await goi('/api/thach/tao', { khach: D.k, link: true, dau: vanA.dau, nuoc: vanA.nuoc, ngay });
   ok(tlink.status === 200 && tlink.data?.phi === 0, 'tạo link');
   const maL = tlink.data?.ma;
   const nX = await goi('/api/thach/nhan', { khach: X.k, ma: maL });
