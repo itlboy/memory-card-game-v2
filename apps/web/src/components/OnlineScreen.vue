@@ -1384,10 +1384,15 @@ function openCfgWizard(): void {
         <template v-else>
           <div class="sanh-trong">
             <b>{{ t('on.trong.tieuDe') }}</b>
-            <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
-              <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
-              <template v-else><Plus :size="20" /> {{ soNguoiOnline > 0 ? t('on.sanh.taoVaMoi') : t('on.taoPhong') }}</template>
-            </button>
+            <div class="tao-hang">
+              <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
+                <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
+                <template v-else><Plus :size="20" /> {{ soNguoiOnline > 0 ? t('on.sanh.taoVaMoi') : t('on.taoPhong') }}</template>
+              </button>
+              <button v-if="dangDebug" class="thach th-tim nut-thach co-dau-debug" type="button" :aria-label="t('thd.ten')" @click="moThach">
+                <Swords :size="20" /> {{ t('thd.ten') }}<span v-if="soMoiThach" class="so-do">{{ soMoiThach }}</span><DauDebug />
+              </button>
+            </div>
           </div>
         </template>
 
@@ -1437,15 +1442,17 @@ function openCfgWizard(): void {
 
       <!-- ĐÁY GHIM: Tạo phòng (khi đã có phòng — trống thì nút nằm trong khối mời) + Nhập mã -->
       <div class="sanh-day">
-        <button v-if="phongCho.length || o.dangTaiPhong.value" class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
-          <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
-          <template v-else><Plus :size="22" /> {{ t('on.taoPhong') }}</template>
-        </button>
+        <div v-if="phongCho.length || o.dangTaiPhong.value" class="tao-hang">
+          <button class="btn-primary tao-phong" type="button" :disabled="creatingRoom" @click="batDauTao()">
+            <template v-if="creatingRoom">{{ t('on.dangTao') }}</template>
+            <template v-else><Plus :size="22" /> {{ t('on.taoPhong') }}</template>
+          </button>
+          <button v-if="dangDebug" class="thach th-tim nut-thach co-dau-debug" type="button" :aria-label="t('thd.ten')" @click="moThach">
+            <Swords :size="20" /> {{ t('thd.ten') }}<span v-if="soMoiThach" class="so-do">{{ soMoiThach }}</span><DauDebug />
+          </button>
+        </div>
         <button class="link-row thach th-nho" type="button" @click="entryStep = 'join'">
           <Hash :size="18" /> {{ t('on.nhapMa') }}
-        </button>
-        <button v-if="dangDebug" class="link-row thach th-tim th-nho nut-thach co-dau-debug" type="button" @click="moThach">
-          <Swords :size="18" /> {{ t('thd.ten') }}<span v-if="soMoiThach" class="so-do">{{ soMoiThach }}</span><DauDebug />
         </button>
       </div>
     </template>
@@ -1901,7 +1908,11 @@ function openCfgWizard(): void {
 .dt-chu { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .dt-chu small { font-size: 12px; opacity: .9; }
 :global([dir="rtl"]) .dt-mui { transform: scaleX(-1); }
-.nut-thach { position: relative; }
+/* Tạo phòng + Thách đấu chung một hàng, có phòng hay không đều thấy.
+   Không đủ chỗ (chữ "Tạo phòng & mời" dài) thì Thách đấu tự xuống dòng, rộng hết hàng — chữ không gãy. */
+.tao-hang { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; width: 100%; }
+.tao-hang .tao-phong { flex: 999 1 auto; width: auto; white-space: nowrap; }
+.nut-thach { position: relative; flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 14px; border-radius: 16px; font-weight: 800; font-size: 15px; white-space: nowrap; }
 .so-do { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-inline-start: 6px; padding: 0 5px; border-radius: 9px;
   background: #ef4b5f; color: #fff; font-size: 11px; font-weight: 800; }
 /* dòng phòng GỌN một hàng: avatar · tên + "16 thẻ · 2/4 người" · nút Vào */
