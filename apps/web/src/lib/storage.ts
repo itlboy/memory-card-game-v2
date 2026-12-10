@@ -78,7 +78,7 @@ export interface Prefs {
 
 export interface BestRecord { score: number; moves: number; seconds: number }
 /** Một lần tiêu xu chờ server nhận (`/api/me/tieu`). */
-export interface XuCho { ma: string; xu: number; noi: 'bo_cho'; uid: number }
+export interface XuCho { ma: string; xu: number; noi: 'bo_cho' | 'thach'; uid: number }
 
 /** `hh`: ngôi sao thứ 4 — đã từng thắng màn này mà không quên lần nào. */
 export interface LevelProgress { stars: number; score: number; hh?: boolean }

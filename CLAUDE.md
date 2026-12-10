@@ -2158,6 +2158,30 @@ phòng chờ — trước đó bot đứng im từ ván thứ hai).
 - **"Chơi lại" không kẹt**: phòng thi đấu, từ lúc có 2 phiếu thì `thiDau.henLai` = +12 giây; hết hạn (alarm) vào ván với những
   người ĐÃ bấm, người đứng im nhận `closed` code `thiDau` rồi rời trận.
 
+## THÁCH ĐẤU ONLINE + LỊCH SỬ VÁN (10.12.2026, mockup duyệt https://claude.ai/artifact/4RifJp5huH7JDz6kMaUsa6) — DEBUG TRƯỚC
+
+KHÁC "Thách đấu ở bảng xếp hạng" ở trên (mời vào phòng chơi cùng lúc): đây là đấu BẤT ĐỒNG BỘ với bản ghi.
+- **Luật** (`packages/engine/src/thach-dau.ts`, hằng `THACH`): 3 lượt thách/ngày (Premium 5, ngày theo giờ máy), mỗi lượt 1–3 người, phí
+  **2.000 xu/người**, ai thắng cặp đấu **+5.000**. Hết hạn (24 giờ) hoặc bị từ chối → hoàn 2.000 (lời thách bằng link không phí, không hoàn).
+  **NHIỀU XU HƠN THẮNG** (chủ dự án 10.12: "ai ăn đc nhiều xu ng đó thắng"); bằng xu → nhanh hơn (làm tròn 0,1 s) → ít lượt hơn.
+  **Bỏ ngang (chưa lật hết bàn) là THUA** kể cả lúc bỏ đang nhiều xu hơn (server `/api/thach/ket`).
+- **Chọn ai**: 10 người gần hạng mình trên **bảng Tuần** (5 trên + 5 dưới, mép bảng dồn sang phía kia — `cuaSoHang`). Chưa có hạng tuần này
+  hoặc bảng < 11 người → bảng tuần trước. Không hạng cả hai tuần → chỉ nhận. Server TÍNH LẠI cửa sổ lúc tạo (`taikhoan.ts cuaSoTuan`, đếm
+  thẳng — không dùng `tong` của `topTuan` vì bộ đệm cũ làm lệch cửa sổ). Máy chỉ thấy `tk` (HMAC danh tính), không thấy mã khách.
+- **Người thách chơi trước** bàn 12/20/30 thẻ cổ điển (không thẻ đặc biệt — `cauHinhThachDuoc`), lật hết bàn mới gửi; phí trừ SAU KHI server
+  nhận (`tieuXu(phi, 'thach')`). Xu trong ván thách KHÔNG cộng tổng (như Thử thách ngày). Server PHÁT LẠI mọi ván (`phatLaiThach`) — không tin số máy gửi.
+- **Người nhận** đấu cùng seed + luật; dải đua trên bàn (GameScreen prop `dua`) hiện xu + cặp của người thách ở CÙNG giây chơi
+  (`xuTaiMoc`/`capTaiMoc`; `session.elapsed` tính bằng GIÂY, bản ghi tính ms — đã nhầm một lần).
+- **Thưởng/hoàn** phát một lần ở `/api/thach/thuong` (đánh dấu trong UPDATE), máy nhớ mã `mm.thachDaNhan` rồi `store.addScore` + `ghiThuong(xu, 0)`.
+- **Lịch sử ván**: MỌI NGƯỜI (không chỉ debug) gửi ván một mình / đấu máy / Thử thách ngày khi xong (`luuVanVuaXong`, hàng chờ gửi bù
+  `mm.vanChoGui`). Server `van_luu` giữ 200 ván/người, 30 ngày. Xem lại: `XemLaiVan.vue` = chế độ người xem của useGameSession + đầu đọc tua.
+- File: server `apps/node-server/src/thachdau.ts` (bảng `van_luu`, `thach`, `thach_nguoi`), client `lib/thach-dau.ts`, `ThachDau.vue`,
+  `LichSuVan.vue`, `XemLaiVan.vue`, App.vue (`thDang`, `xongThach`). Smoke MySQL thật: `tools/smoke-thach-dau.mjs` (docker.yml).
+- **Debug**: nút Thách đấu + dải lời mời ở màn Online, Lịch sử ván, `taiHop` lúc mở app — chỉ khi bật debug (mang DauDebug).
+- **Chưa làm** (mockup có): cài đặt "Không nhận lời thách", trần 3 lời thách còn hạn từ cùng một người, dải lời mời ở trang chủ, trang link
+  `?t=MÃ` cho người ngoài (server `/api/thach/link` đã có), ván Online vào lịch sử.
+- Thống kê: `thach_tao`, `thach_moi_nhan`, `thach_nhan`, `thach_tu_choi`, `thach_het_han`, `thach_xong`, `thach_thuong`, `lich_su_mo`, `xem_lai`, `tieu_xu{noi:thach}`.
+
 ## Bảng xếp hạng: tải thêm khi cuộn + lọc người online (23.11.2026, chủ dự án: "lazyload để load thêm những người đang ẩn", "filter đi để mời thách đấu cho dễ")
 
 - **Tải thêm**: giữa top 20 và 3 người chót là vùng xương xám (`li.cho-them`); IntersectionObserver (root = `.body`) thấy nó là

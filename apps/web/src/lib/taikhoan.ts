@@ -352,7 +352,7 @@ function keoVeMay(h: HoSo): void {
  * `daTieu` (tổng đã tiêu trên máy) → server hạ số trên bảng tổng; trước đó bảng của khách không bao giờ tụt. */
 const maTieu = (): string => `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
 /** Tiêu `xu` ở `noi`. Thiếu xu → false, không đổi gì. */
-export function tieuXu(xu: number, noi: 'bo_cho'): boolean {
+export function tieuXu(xu: number, noi: 'bo_cho' | 'thach'): boolean {
   if (!store.tieuXu(xu)) return false;
   const uid = me.value?.id;
   if (uid) {

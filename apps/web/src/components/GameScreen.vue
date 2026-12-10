@@ -6,6 +6,8 @@ import { NHIP_BAN_MS, phatVan, soNguoiXem, taoGuong, thaEmojiChoNguoiXem } from 
 import { tenToi } from '@/lib/ho-so';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { clock, num } from '@/lib/format';
+import MatNguoi from './MatNguoi.vue';
+import DongXu from './DongXu.vue';
 import { useBoardFit } from '@/composables/useBoardFit';
 import BoardGrid from './BoardGrid.vue';
 import HudBar from './HudBar.vue';
@@ -23,7 +25,7 @@ import ChuoiFx from './ChuoiFx.vue';
 import OptionIcon from './OptionIcon.vue';
 import type { IconName } from './OptionIcon.vue';
 import { laBot, type useGameSession } from '@/composables/useGameSession';
-import { CalendarCheck } from 'lucide-vue-next';
+import { CalendarCheck, Swords } from 'lucide-vue-next';
 import EmojiBlast from './EmojiBlast.vue';
 import EmojiDock from './EmojiDock.vue';
 import LoiNoi from './LoiNoi.vue';
@@ -40,6 +42,10 @@ const props = defineProps<{
   nhanTren?: string;
   /** Lượt Thử thách hôm nay: mất tim báo "Quên rồi! Còn N tim", xáo bài báo "Xáo bài!" (01.12.2026, luật của ngày). */
   thuThach?: boolean;
+  /** THÁCH ĐẤU (10.12.2026, lib/thach-dau.ts): đấu với bản ghi — xu + số cặp của người thách ở CÙNG giây chơi (App `duaThach`). */
+  /** Dòng trên HUD là của ván thách đấu (icon kiếm thay lịch). */
+  nhanThach?: boolean;
+  dua?: { ten: string; mat: string; mau?: string; xu: number; cap: number; tongCap: number; xong: boolean };
 }>();
 
 const emit = defineEmits<{ quit: []; 'choi-lai': [] }>();
@@ -175,7 +181,21 @@ onUnmounted(() => phatVan(null));
 
 <template>
   <section ref="gameEl" class="game" :style="fitStyle">
-    <p v-if="nhanTren" class="nhan-tren khay-nho khay-noi"><CalendarCheck :size="16" :stroke-width="2.6" aria-hidden="true" />{{ nhanTren }}</p>
+    <p v-if="nhanTren" class="nhan-tren khay-nho khay-noi" :class="{ thach: nhanThach }"><Swords v-if="nhanThach" :size="16" :stroke-width="2.6" aria-hidden="true" /><CalendarCheck v-else :size="16" :stroke-width="2.6" aria-hidden="true" />{{ nhanTren }}</p>
+    <!-- ĐUA VỚI BẢN GHI (thách đấu): hai dòng sát bàn — mình và người thách ở cùng giây chơi; ai NHIỀU XU hơn đang dẫn -->
+    <div v-if="dua" class="dua khay-nho khay-noi" role="status">
+      <span class="dg" :class="{ dan: soloScore > dua.xu }">
+        <span class="dg-ten">{{ t('thd.ban') }}</span>
+        <span class="dg-cap">{{ s.matchedCount.value }}/{{ dua.tongCap }}</span>
+        <b><DongXu :size="15" />{{ num(soloScore) }}</b>
+      </span>
+      <span class="dg bong" :class="{ dan: dua.xu > soloScore }">
+        <span class="dg-mat" :style="dua.mau ? { background: dua.mau } : undefined"><MatNguoi :mat="dua.mat" /></span>
+        <span class="dg-ten">{{ dua.ten || t('thd.anDanh') }}<small>{{ t('thd.banGhi') }}</small></span>
+        <span class="dg-cap">{{ dua.cap }}/{{ dua.tongCap }}</span>
+        <b><DongXu :size="15" />{{ num(dua.xu) }}</b>
+      </span>
+    </div>
     <HudBar
       :score="soloScore"
       :moves="s.moves.value"
@@ -333,6 +353,16 @@ onUnmounted(() => phatVan(null));
   font-family: var(--font-display); font-weight: 800; font-size: 14px;
 }
 .nhan-tren svg { color: #d99a00; }
+.nhan-tren.thach svg { color: #8a5cf6; }
+.dua { flex: none; display: grid; gap: 2px; padding: 6px 8px; border-radius: 16px; font-size: 13px; }
+.dg { display: flex; align-items: center; gap: 8px; padding: 2px 4px; border-radius: 10px; }
+.dg.dan { background: rgba(138, 92, 246, .14); }
+.dg-ten { flex: 1; min-width: 0; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dg-ten small { margin-inline-start: 6px; font-weight: 700; font-size: 11px; color: var(--muted); }
+.dg-mat { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 7px; font-size: 14px; background: var(--surface); }
+.dg-cap { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 700; }
+.dg b { display: inline-flex; align-items: center; gap: 3px; min-width: 64px; justify-content: flex-end; font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+.dg.bong { opacity: .85; }
 .game { display: flex; flex-direction: column; gap: 10px; height: 100%; position: relative; }
 .board-wrap {
   position: relative; flex: 1; min-height: 0;

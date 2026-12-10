@@ -119,18 +119,25 @@ try {
   ok(kB.status === 200 && kB.data?.ket === -1 && kB.data?.toi?.diem === vanB.diem && vanB.diem < vanA.diem, `kết quả: ít xu hơn → thua (${vanB.diem} < ${vanA.diem})`);
   ok((await goi('/api/thach/ket', { khach: B.k, ma: maT, dau: vanB.dau, nuoc: vanB.nuoc })).status === 409, 'gửi kết quả lần hai bị chặn');
   ok((await goi('/api/thach/bo', { khach: C.k, ma: maT })).data?.ok === true, 'từ chối lời mời');
+  // Bỏ ngang (chưa lật hết bàn) = thua, dù xu lúc bỏ đã cao — người thách thắng thêm một cặp
+  const t2 = await tao(A.k, [tkTen.Smk7]);
+  ok(t2.status === 200, 'tạo lời thách thứ hai (cho Smk7)');
+  ok((await goi('/api/thach/nhan', { khach: K[6].k, ma: t2.data?.ma })).status === 200, 'Smk7 nhận bàn');
+  const doDang = { ...vanB, nuoc: vanB.nuoc.slice(0, Math.floor(vanB.nuoc.length / 2)) };
+  const kBo = await goi('/api/thach/ket', { khach: K[6].k, ma: t2.data?.ma, dau: doDang.dau, nuoc: doDang.nuoc });
+  ok(kBo.status === 200 && kBo.data?.ket === -1 && kBo.data?.toi?.xong === false, `bỏ ngang → thua (${kBo.data?.ket})`);
 
   /* ---------- thưởng / hoàn ---------- */
   const thA = (await goi('/api/thach/thuong', { khach: A.k })).data?.thuong ?? [];
-  ok(thA.length === 2 && thA.some((x) => x.loai === 'thang' && x.xu === E.THACH.THUONG) && thA.some((x) => x.loai === 'hoan' && x.xu === E.THACH.PHI), `thưởng người thách: thắng + hoàn (${JSON.stringify(thA)})`);
+  ok(thA.length === 3 && thA.filter((x) => x.loai === 'thang' && x.xu === E.THACH.THUONG).length === 2 && thA.some((x) => x.loai === 'hoan' && x.xu === E.THACH.PHI), `thưởng người thách: 2 thắng + 1 hoàn (${JSON.stringify(thA)})`);
   ok(((await goi('/api/thach/thuong', { khach: A.k })).data?.thuong ?? []).length === 0, 'thưởng chỉ phát một lần');
   ok(((await goi('/api/thach/thuong', { khach: B.k })).data?.thuong ?? []).length === 0, 'người thua không có thưởng');
   const hopA2 = (await goi('/api/thach/hop', { khach: A.k, ngay })).data;
-  const nB2 = hopA2?.di?.[0]?.nguoi?.find((n) => n.name === 'Smk9');
+  const nB2 = hopA2?.di?.find((x) => x.ma === maT)?.nguoi?.find((n) => n.name === 'Smk9');
   ok(nB2?.trang === 'xong' && nB2.ket === 1, 'hộp người thách: thấy mình thắng Smk9');
 
   /* ---------- lượt / ngày ---------- */
-  ok((await tao(A.k, [tkTen.Smk9])).status === 200 && (await tao(A.k, [tkTen.Smk9])).status === 200, 'tạo lượt 2 và 3');
+  ok((await tao(A.k, [tkTen.Smk9])).status === 200, 'tạo lượt 3');
   const het = await tao(A.k, [tkTen.Smk9]);
   ok(het.status === 409 && het.data?.loi === 'hetLuot', 'lượt 4 bị chặn (3/ngày)');
 

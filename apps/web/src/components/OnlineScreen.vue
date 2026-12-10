@@ -55,6 +55,8 @@ import ChonSoThe from './ChonSoThe.vue';
 import ChonTimThe from './ChonTimThe.vue';
 import OnlineTimThe from './OnlineTimThe.vue';
 import { dangDebug } from '@/lib/debug';
+import { moiCho } from '@/lib/thach-dau';
+import DauDebug from './DauDebug.vue';
 import { TIM_THE_MO, TIM_THE_SO_THE, docChon, luuChon } from '@/lib/tim-the';
 import { useBaoPhong } from '@/composables/useBaoPhong';
 import { baoNoi, boBao } from '@/lib/dai-bao';
@@ -79,7 +81,10 @@ import ThemePicker from './ThemePicker.vue';
 
 /** `taoNgay`: CrazyGames "Instant multiplayer" — vào màn này là tạo phòng mới luôn (lib/crazy.ts). */
 const props = defineProps<{ joinCode?: string; taoNgay?: boolean }>();
-const emit = defineEmits<{ back: [] }>();
+const emit = defineEmits<{ back: []; 'thach-dau': [] }>();
+/* THÁCH ĐẤU (10.12.2026, debug trước — lib/thach-dau.ts): nút ở đáy sảnh + dải tím "N lời thách đang chờ" đầu sảnh */
+const soMoiThach = computed(() => moiCho.value.length);
+function moThach(): void { sfx.select(); emit('thach-dau'); }
 
 const o = useOnlineRoom();
 // Dải báo chung (vào/rời/sẵn sàng/nhắc/chơi lại/mất kết nối/đang xem) — một chỗ, một kiểu
@@ -1310,6 +1315,13 @@ function openCfgWizard(): void {
         <button v-if="soNguoiOnline > 0 && coSanh" class="ss-moi thach th-nho th-xanh" type="button" @click="moBangMoiSanh">{{ t('on.sanh.moiNgay') }}</button>
       </div>
 
+      <!-- THÁCH ĐẤU: lời mời đang chờ (chỉ khi bật debug) -->
+      <button v-if="dangDebug && soMoiThach" class="dai-thach thach th-tim co-dau-debug" type="button" @click="moThach">
+        <Swords :size="20" aria-hidden="true" />
+        <span class="dt-chu"><b>{{ t('thd.dai', { n: soMoiThach }) }}</b><small>{{ t('thd.daiPhu') }}</small></span>
+        <ChevronRight :size="18" class="dt-mui" aria-hidden="true" /><DauDebug />
+      </button>
+
       <!-- NHIỆM VỤ ONLINE 3 VÁN (lib/nhiem-vu-online) — một dòng; đủ 3 ván thì nút Nhận ngay tại chỗ -->
       <div class="nv-dong" :class="{ xong: nvOnline.daNhan }">
         <span class="nv-ic" aria-hidden="true"><Check v-if="nvOnline.daNhan" :size="14" :stroke-width="3" /><Target v-else :size="14" :stroke-width="2.6" /></span>
@@ -1431,6 +1443,9 @@ function openCfgWizard(): void {
         </button>
         <button class="link-row thach th-nho" type="button" @click="entryStep = 'join'">
           <Hash :size="18" /> {{ t('on.nhapMa') }}
+        </button>
+        <button v-if="dangDebug" class="link-row thach th-tim th-nho nut-thach co-dau-debug" type="button" @click="moThach">
+          <Swords :size="18" /> {{ t('thd.ten') }}<span v-if="soMoiThach" class="so-do">{{ soMoiThach }}</span><DauDebug />
         </button>
       </div>
     </template>
@@ -1881,6 +1896,14 @@ function openCfgWizard(): void {
 /* Trong sảnh mới CHỈ vùng giữa cuộn — hai danh sách không tự cuộn riêng (lồng cuộn → tiêu đề "Đang chơi" đè lên danh sách) */
 .sanh-giua .rooms { flex: none; overflow: visible; }.sanh-day { flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
 .sanh-day .link-row { margin-top: 0; }
+.dai-thach { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 16px;
+  color: #fff; text-align: start; font: inherit; }
+.dt-chu { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.dt-chu small { font-size: 12px; opacity: .9; }
+:global([dir="rtl"]) .dt-mui { transform: scaleX(-1); }
+.nut-thach { position: relative; }
+.so-do { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-inline-start: 6px; padding: 0 5px; border-radius: 9px;
+  background: #ef4b5f; color: #fff; font-size: 11px; font-weight: 800; }
 /* dòng phòng GỌN một hàng: avatar · tên + "16 thẻ · 2/4 người" · nút Vào */
 .room.gon { min-height: 0; padding: 7px 8px; gap: 9px; }
 .room.gon .av { width: 36px; height: 36px; font-size: 20px; border-radius: 11px; }

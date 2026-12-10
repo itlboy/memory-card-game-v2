@@ -352,7 +352,8 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       if (!dauMoi || !dauGoc || !cungBan(dauMoi.cfg!, dauGoc.cfg!)) { json(res, { loi: 'khacBan' }, 400); return; }
       const v = await luuVan(ai, 'thach', b.dau, b.nuoc, '', String(t.ma));
       if ('loi' in v) { json(res, { loi: v.loi }, 400); return; }
-      const ket = soThach(v.t, { xong: true, diem: Number(t.diem), ms: Number(t.ms), luot: Number(t.luot) });
+      // Bỏ ngang (chưa lật hết bàn) là THUA — kể cả lúc bỏ đang nhiều xu hơn mốc (không cho "ăn đủ xu rồi thoát")
+      const ket = v.t.xong ? soThach(v.t, { xong: true, diem: Number(t.diem), ms: Number(t.ms), luot: Number(t.luot) }) : -1;
       await pool!.execute('UPDATE van_luu SET ket = ? WHERE id = ?', [ket === 1 ? 'thang' : ket === -1 ? 'thua' : 'hoa', v.id]);
       const [u] = await pool!.execute<ResultSetHeader>(
         "UPDATE thach_nguoi SET trang = 'xong', van_id = ?, diem = ?, ms = ?, luot = ?, ket = ?, luc_xong = ? WHERE thach_id = ? AND ai = ? AND trang = 'dang'",

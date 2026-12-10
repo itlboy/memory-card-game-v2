@@ -1,0 +1,190 @@
+import { computed, ref } from 'vue';
+import { THACH, type KhoiDauVan, type NuocVan } from '@mm/engine';
+import { SERVER_URL } from './native';
+import { danhTinhSanh, ghiThuong } from './taikhoan';
+import { store } from './storage';
+import { suKien } from './phan-tich';
+
+/**
+ * THÁCH ĐẤU + LỊCH SỬ VÁN (10.12.2026, mockup duyệt https://claude.ai/artifact/4RifJp5huH7JDz6kMaUsa6 — máy chủ:
+ * apps/node-server/src/thachdau.ts, luật chung: packages/engine thach-dau.ts).
+ *
+ * - Lịch sử ván: mọi ván một mình / đấu máy có seed gửi lên `/api/van/luu` khi xong (mất mạng thì gửi bù lúc mở app).
+ *   Máy chủ PHÁT LẠI để tự tính xu — không tin số máy gửi. Xem lại bằng chế độ người xem của useGameSession.
+ * - Thách đấu: chọn 1–3 người trong 10 người gần hạng mình trên bảng Tuần, CHƠI VÁN CỦA MÌNH TRƯỚC, xong bàn mới gửi
+ *   (lúc đó mới trừ phí). Người nhận đấu với bản ghi trong 24 giờ. NHIỀU XU HƠN THẮNG (hoà xu → nhanh hơn → ít lượt hơn).
+ * - Thưởng / hoàn phí máy chủ phát ĐÚNG MỘT LẦN (đánh dấu ngay trong UPDATE); máy nhớ mã để không cộng hai lần.
+ *
+ * File này không import .vue. Màn: components/ThachDau.vue, LichSuVan.vue, XemLaiVan.vue; luồng ván ở App.vue (thDang).
+ */
+
+export interface NguoiCong { name: string; mat: string; mau?: string; khach?: number; ol?: { sid?: string; ban: boolean; km?: true } }
+export interface UngVien extends NguoiCong { tk: string; hang: number; totalScore: number }
+export interface CuaSo { tuan: string; nay: boolean; hang: number; tong: number; ds: UngVien[] }
+export type TrangNguoi = 'cho' | 'dang' | 'xong' | 'bo' | 'het';
+export interface KetSo { diem: number; ms: number; luot: number }
+export interface ThachDi {
+  ma: string; soThe: number; diem: number; ms: number; luot: number; vanId: number; link: boolean; luc: number; han: number;
+  nguoi: (NguoiCong & { trang: TrangNguoi; diem: number | null; ms: number | null; luot: number | null; ket: number | null; vanId: number | null })[];
+}
+export interface ThachDen {
+  ma: string; tu: NguoiCong; soThe: number; diem: number; ms: number; luot: number; vanId: number; link: boolean; luc: number; han: number;
+  trang: TrangNguoi; toi: (KetSo & { ket: number; vanId: number }) | null;
+}
+export interface Hop { di: ThachDi[]; den: ThachDen[]; daDung: number }
+export interface DongVan { id: number; kieu: string; soThe: number; diem: number; ms: number; luot: number; xong: boolean; ket: string; nhan: string; luc: number }
+export type KieuVanLuu = 'nhanh' | 'cd' | 'may' | 'ttn' | 'khac';
+
+async function goi<T>(path: string, body: Record<string, unknown> = {}): Promise<{ ok: boolean; status: number; data: T }> {
+  const r = await fetch(`${SERVER_URL}${path}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...danhTinhSanh(), ...body })
+  });
+  let data = {} as T;
+  try { data = (await r.json()) as T; } catch { /* máy chủ cũ / lỗi mạng giữa chừng */ }
+  return { ok: r.ok, status: r.status, data };
+}
+
+/** Ngày theo giờ máy (lượt thách làm mới lúc 0 giờ theo giờ máy — mockup). */
+export function ngayMay(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/* ---------- LỊCH SỬ VÁN: gửi lên (có hàng chờ gửi bù) ---------- */
+
+const KHOA_CHO = 'mm.vanChoGui';
+const CHO_TOI_DA = 6;   // ~1–3 KB/ván — giữ ít, mất ván cũ nhất cũng không sao
+interface VanCho { kieu: KieuVanLuu; dau: KhoiDauVan; nuoc: NuocVan[]; ket: string; nhan: string }
+const docCho = (): VanCho[] => { try { const v = JSON.parse(localStorage.getItem(KHOA_CHO) ?? '[]') as unknown; return Array.isArray(v) ? v as VanCho[] : []; } catch { return []; } };
+const ghiCho = (ds: VanCho[]): void => { try { localStorage.setItem(KHOA_CHO, JSON.stringify(ds.slice(-CHO_TOI_DA))); } catch { /* đầy bộ nhớ: bỏ */ } };
+
+let dangGui = false;
+/** Gửi các ván đang chờ (gọi lúc mở app / vừa xong ván). Lỗi 4xx = ván hỏng → bỏ; lỗi mạng / 5xx → giữ lại lần sau. */
+export async function guiVanCho(): Promise<void> {
+  if (dangGui || typeof fetch === 'undefined') return;
+  const dt = danhTinhSanh();
+  if (!dt.token && !dt.khach) return;
+  dangGui = true;
+  try {
+    for (let ds = docCho(); ds.length; ds = docCho()) {
+      const v = ds[0]!;
+      let r: { status: number };
+      try { r = await goi('/api/van/luu', { ...v }); } catch { return; }
+      if (r.status >= 500 || r.status === 404) return;   // 404 = máy chủ chưa có tính năng: giữ lại
+      ghiCho(docCho().slice(1));
+    }
+  } finally { dangGui = false; }
+}
+
+/** Ghi một ván vừa xong vào hàng chờ rồi gửi. Ván khôi phục từ ảnh chụp (không seed) thì bỏ — máy chủ không dựng lại được. */
+export function luuVanVuaXong(kieu: KieuVanLuu, v: { ghi: { nuoc: readonly NuocVan[] }; dau: KhoiDauVan } | null, ket: string, nhan = ''): void {
+  if (!v?.dau.cfg || !v.ghi.nuoc.length || v.ghi.nuoc.length > THACH.NUOC_TOI_DA) return;
+  ghiCho([...docCho(), { kieu, dau: v.dau, nuoc: [...v.ghi.nuoc], ket, nhan: nhan.slice(0, 40) }]);
+  void guiVanCho();
+}
+
+export async function dsVan(truoc?: number): Promise<DongVan[] | null> {
+  try { const r = await goi<{ van?: DongVan[] }>('/api/van/ds', truoc ? { truoc } : {}); return r.ok ? r.data.van ?? [] : null; } catch { return null; }
+}
+export interface VanDayDu extends DongVan { nguoi: NguoiCong | null; cuaToi: boolean; dau: KhoiDauVan; nuoc: NuocVan[] }
+export async function xemVan(id: number): Promise<VanDayDu | null> {
+  try { const r = await goi<VanDayDu>('/api/van/xem', { id }); return r.ok ? r.data : null; } catch { return null; }
+}
+
+/* ---------- THÁCH ĐẤU ---------- */
+
+/** Hộp thách: gửi đi + nhận được + lượt đã dùng hôm nay. null = chưa tải / máy chủ chưa có. */
+export const hop = ref<Hop | null>(null);
+/** Lời mời đang chờ mình đấu (còn hạn). */
+export const moiCho = computed(() => (hop.value?.den ?? []).filter((d) => d.trang === 'cho' || d.trang === 'dang'));
+export const luotToiDa = (premium: boolean): number => (premium ? THACH.LUOT_PREMIUM : THACH.LUOT_NGAY);
+
+const KHOA_DA_BAO = 'mm.thachDaBao';
+const KHOA_DA_NHAN = 'mm.thachDaNhan';
+const docMang = (k: string): string[] => { try { const v = JSON.parse(localStorage.getItem(k) ?? '[]') as unknown; return Array.isArray(v) ? v.map(String) : []; } catch { return []; } };
+const ghiMang = (k: string, ds: string[]): void => { try { localStorage.setItem(k, JSON.stringify(ds.slice(-200))); } catch { /* bỏ qua */ } };
+
+/** Thưởng vừa nhận (App hiện một dòng báo). */
+export const thuongVua = ref<{ xu: number; thang: number; hoan: number } | null>(null);
+
+let dangTai = false;
+/** Tải hộp + nhận thưởng/hoàn (mở app, đổi danh tính, mở màn Thách đấu, vừa đấu xong). */
+export async function taiHop(): Promise<void> {
+  if (dangTai || typeof fetch === 'undefined') return;
+  const dt = danhTinhSanh();
+  if (!dt.token && !dt.khach) return;
+  dangTai = true;
+  try {
+    const r = await goi<Hop>('/api/thach/hop', { ngay: ngayMay() });
+    if (!r.ok) return;
+    hop.value = { di: r.data.di ?? [], den: r.data.den ?? [], daDung: r.data.daDung ?? 0 };
+    // thống kê: lời mời mới lần đầu thấy / lời mời hết hạn chưa đấu
+    const daBao = new Set(docMang(KHOA_DA_BAO));
+    const moi = hop.value.den.filter((d) => !d.link && !daBao.has(d.ma));
+    for (const d of moi) {
+      if (d.trang === 'cho') suKien('thach_moi_nhan', { so_the: d.soThe });
+      else if (d.trang === 'het') suKien('thach_het_han', { so_the: d.soThe });
+      if (d.trang !== 'dang') daBao.add(d.ma);
+    }
+    ghiMang(KHOA_DA_BAO, [...daBao]);
+    await nhanThuong();
+  } catch { /* mất mạng: lần sau */ } finally { dangTai = false; }
+}
+
+/** Nhận thưởng thắng / hoàn phí: cộng xu một lần theo mã, ghi sổ thưởng (ngoài bảng tuần). */
+async function nhanThuong(): Promise<void> {
+  const r = await goi<{ thuong?: { ma: string; xu: number; loai: 'thang' | 'hoan' }[] }>('/api/thach/thuong');
+  if (!r.ok) return;
+  const da = docMang(KHOA_DA_NHAN);
+  let thang = 0, hoan = 0;
+  for (const x of r.data.thuong ?? []) {
+    if (da.includes(x.ma) || !(x.xu > 0)) continue;
+    da.push(x.ma);
+    ghiMang(KHOA_DA_NHAN, da);
+    store.addScore(x.xu, false);
+    ghiThuong(x.xu, 0);
+    if (x.loai === 'thang') thang += x.xu; else hoan += x.xu;
+  }
+  if (thang || hoan) {
+    thuongVua.value = { xu: thang + hoan, thang, hoan };
+    suKien('thach_thuong', { thang, hoan });
+  }
+}
+
+export async function ungVien(): Promise<CuaSo | null | 'loi'> {
+  try { const r = await goi<{ cua?: CuaSo | null }>('/api/thach/ung-vien'); return r.ok ? r.data.cua ?? null : 'loi'; } catch { return 'loi'; }
+}
+
+export interface KetTao { ma: string; vanId: number; diem: number; ms: number; luot: number; han: number; phi: number }
+/** Gửi lời thách (sau khi đã chơi xong ván của mình). Lỗi: hetLuot · ngoaiCuaSo · chuaXong · luat · van · mang. */
+export async function taoThach(o: { nguoi?: string[]; link?: boolean; dau: KhoiDauVan; nuoc: readonly NuocVan[]; premium: boolean }): Promise<KetTao | { loi: string }> {
+  try {
+    const r = await goi<KetTao & { loi?: string }>('/api/thach/tao', {
+      nguoi: o.nguoi, link: o.link || undefined, dau: o.dau, nuoc: o.nuoc, ngay: ngayMay(), luotToiDa: luotToiDa(o.premium)
+    });
+    return r.ok ? r.data : { loi: r.data.loi ?? 'mang' };
+  } catch { return { loi: 'mang' }; }
+}
+
+export interface BanNhan { ma: string; tu: NguoiCong; diem: number; ms: number; luot: number; dau: KhoiDauVan; nuoc: NuocVan[] }
+/** Nhận bàn để đấu (một lần — mở lại sau khi nhận thì máy chủ báo daDau). */
+export async function nhanThach(ma: string): Promise<BanNhan | { loi: string }> {
+  try { const r = await goi<BanNhan & { loi?: string }>('/api/thach/nhan', { ma }); return r.ok ? r.data : { loi: r.data.loi ?? 'mang' }; } catch { return { loi: 'mang' }; }
+}
+
+export interface KetDau { ket: 1 | 0 | -1; vanId: number; toi: KetSo & { xong: boolean }; doi: KetSo }
+/** Gửi ván đã đấu (kể cả bỏ ngang). Máy chủ phát lại rồi chấm. */
+export async function guiKetThach(ma: string, dau: KhoiDauVan, nuoc: readonly NuocVan[]): Promise<KetDau | { loi: string }> {
+  for (let lan = 0; lan < 3; lan++) {
+    try {
+      const r = await goi<KetDau & { loi?: string }>('/api/thach/ket', { ma, dau, nuoc });
+      if (r.ok) return r.data;
+      if (r.status < 500) return { loi: r.data.loi ?? 'loi' };
+    } catch { /* thử lại */ }
+    await new Promise((ok) => setTimeout(ok, 1200 * (lan + 1)));
+  }
+  return { loi: 'mang' };
+}
+
+export async function boThach(ma: string): Promise<boolean> {
+  try { const r = await goi<{ ok?: boolean }>('/api/thach/bo', { ma }); return !!r.data.ok; } catch { return false; }
+}
