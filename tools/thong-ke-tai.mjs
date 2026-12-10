@@ -89,6 +89,36 @@ async function ios() {
   kq.theoNuoc = chon('theoNuoc');
   kq.theoNguon = an?.theoNguon ?? {};
   kq.theoPhienBan = chon('theoPhienBan');
+  // 3) Đánh giá có chữ (mọi nước). KHÔNG giữ reviewerNickname — không cần, và bớt dữ liệu về người.
+  try {
+    kq.danhGia = [];
+    let url = `/v1/apps/${app.id}/customerReviews?sort=-createdDate&limit=200`;
+    while (url) {
+      const j = await json(url);
+      for (const r of j.data ?? []) {
+        const a = r.attributes;
+        kq.danhGia.push({ date: a.createdDate?.slice(0, 10), country: a.territory, rating: a.rating, title: a.title ?? '', body: a.body ?? '' });
+      }
+      url = j.links?.next;
+    }
+  } catch (e) { kq.ghiChu.push(`Đánh giá: ${e.message}`); }
+  // 4) Số lượt chấm sao (cả không viết chữ): tra cứu công khai iTunes theo từng nước — không cần khoá.
+  try { kq.saoTheoNuoc = await iosSaoTheoNuoc(app.id); } catch (e) { kq.ghiChu.push(`Số sao: ${e.message}`); }
+  return kq;
+}
+
+// Mã nước các storefront App Store (ISO 3166-1 alpha-2).
+const STOREFRONT = ('ae ag ai al am ao ar at au az ba bb bd be bf bg bh bj bm bn bo br bs bt bw by bz ca cd cg ch ci cl cm cn co cr cv cy cz de dk dm do dz ec ee eg es fi fj fm fr ga gb gd ge gh gm gr gt gw gy hk hn hr hu id ie il in iq is it jm jo jp ke kg kh kn kr kw ky kz la lb lc lk lr lt lu lv ly ma md me mg mk ml mm mn mo mr ms mt mu mv mw mx my mz na ne ng ni nl no np nr nz om pa pe pg ph pk pl pt pw py qa ro rs ru rw sa sb sc se sg si sk sl sn sr st sv sz tc td th tj tm tn to tr tt tw tz ua ug us uy uz vc ve vg vn vu xk ye za zm zw').split(' ');
+async function iosSaoTheoNuoc(appId) {
+  const kq = [];
+  for (let i = 0; i < STOREFRONT.length; i += 10) {
+    await Promise.all(STOREFRONT.slice(i, i + 10).map(async (cc) => {
+      const r = await fetch(`https://itunes.apple.com/lookup?id=${appId}&country=${cc}`).catch(() => null);
+      if (!r?.ok) return;
+      const d = (await r.json().catch(() => ({}))).results?.[0];
+      if (d?.userRatingCount) kq.push({ country: cc.toUpperCase(), count: d.userRatingCount, average: d.averageUserRating ?? null });
+    }));
+  }
   return kq;
 }
 
@@ -240,8 +270,23 @@ async function android() {
   for (const r of store) { const o = theoNgay(ngay, r.Date); o.xemTrang = (o.xemTrang ?? 0) + cot(r, 'Store listing visitors'); o.caiTuTrang = (o.caiTuTrang ?? 0) + cot(r, 'Store listing acquisitions'); }
   const theoNguon = {};
   for (const r of kenh) cong(theoNguon, r['Traffic source'] || r['Traffic Source'], cot(r, 'Store listing acquisitions'));
+  // Đánh giá: file reviews/ (mọi lượt chấm, có hoặc không chữ; CSV không có tên người viết) + điểm TB theo ngày ở stats/ratings/.
+  const danhGia = [], ghiChu = ['Số Play trễ 1–2 ngày.'];
+  try {
+    const ten = (await liet(`reviews/reviews_${ANDROID_PKG}_`)).filter((n) => n.endsWith('.csv'));
+    for (const r of (await Promise.all(ten.map(doc))).flat()) {
+      const sao = so(r['Star Rating']);
+      if (!sao) continue;
+      danhGia.push({ date: (r['Review Submit Date and Time'] || '').slice(0, 10), country: null, lang: r['Reviewer Language'] || null,
+        rating: sao, title: r['Review Title'] ?? '', body: r['Review Text'] ?? '' });
+    }
+  } catch (e) { ghiChu.push(`Đánh giá: ${e.message}`); }
+  const diemNgay = (await gom('ratings', 'overview').catch(() => []))
+    .map((r) => ({ date: r.Date, daily_avg: so(r['Daily Average Rating']) || null, total_avg: so(r['Total Average Rating']) || null }))
+    .filter((r) => r.date);
   return {
-    pkg: ANDROID_PKG, nguon: ['play-bulk-reports'], ghiChu: ['Số Play trễ 1–2 ngày.'],
+    danhGia, diemNgay,
+    pkg: ANDROID_PKG, nguon: ['play-bulk-reports'], ghiChu,
     daily: sapNgay(ngay),
     theoThietBi: nhom(tb, ['Device']), theoNuoc: nhom(nuoc, ['Country', 'Country / Region']),
     theoPhienBan: nhom(os, ['Android OS Version']), theoBanApp: nhom(ver, ['App Version Code']), theoNguon,
@@ -271,8 +316,27 @@ for (const [store, s] of [['Android', a], ['iOS', i]]) {
     sources: (s.nguon ?? []).join('+') || null, note: [s.loi, ...(s.ghiChu ?? [])].filter(Boolean).join(' ') || null, ok: !s.loi,
   });
 }
+// Đánh giá THẬT trên store (không phải lượt bấm "Viết đánh giá" trong app — cái đó không biết người ta có viết không).
+//   reviews.json: từng đánh giá {store, date, country, lang, rating, title, body} — không có tên người viết.
+//   ratings.json: tổng {store, country, count, average}; country "ALL" = cả store.
+const reviews = [], ratings = [];
+for (const [store, s] of [['Android', a], ['iOS', i]]) {
+  for (const r of s.danhGia ?? []) reviews.push({ store, lang: null, ...r });
+}
+if (i.saoTheoNuoc) {
+  const tong = i.saoTheoNuoc.reduce((t, r) => t + r.count, 0);
+  const tb = tong ? i.saoTheoNuoc.reduce((t, r) => t + r.count * (r.average ?? 0), 0) / tong : null;
+  ratings.push({ store: 'iOS', country: 'ALL', count: tong, average: tb && Math.round(tb * 100) / 100 });
+  for (const r of i.saoTheoNuoc) ratings.push({ store: 'iOS', ...r });
+}
+if (a.danhGia) {
+  const cuoi = (a.diemNgay ?? []).filter((d) => d.total_avg).at(-1);
+  const tb = a.danhGia.length ? a.danhGia.reduce((t, r) => t + r.rating, 0) / a.danhGia.length : null;
+  ratings.push({ store: 'Android', country: 'ALL', count: a.danhGia.length, average: cuoi?.total_avg ?? (tb && Math.round(tb * 100) / 100) });
+}
+reviews.sort((x, y) => (x.date < y.date ? 1 : -1));
 const { mkdirSync } = await import('node:fs');
 mkdirSync(OUT, { recursive: true });
-for (const [ten, rows] of [['daily', daily], ['breakdown', breakdown], ['status', status]]) writeFileSync(`${OUT}/${ten}.json`, JSON.stringify(rows));
-log(`✓ ghi ${OUT}/{daily,breakdown,status}.json — ${daily.length} dòng ngày, ${breakdown.length} dòng phân nhóm`);
+for (const [ten, rows] of [['daily', daily], ['breakdown', breakdown], ['status', status], ['reviews', reviews], ['ratings', ratings]]) writeFileSync(`${OUT}/${ten}.json`, JSON.stringify(rows));
+log(`✓ ghi ${OUT}/{daily,breakdown,status,reviews,ratings}.json — ${daily.length} dòng ngày, ${breakdown.length} dòng phân nhóm, ${reviews.length} đánh giá`);
 for (const [k, v] of [['iOS', i], ['Android', a]]) log(`  ${k}: ${v.loi ? `✗ ${v.loi}` : `${v.daily.length} ngày · nguồn ${v.nguon.join('+')}`}${v.ghiChu?.length ? `\n    ${v.ghiChu.join('\n    ')}` : ''}`);
