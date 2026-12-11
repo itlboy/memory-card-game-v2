@@ -382,6 +382,14 @@ function diThach(): void {
   onlineKey.value++;
   screen.value = 'online';
 }
+/** Phím tắt Thách đấu trên bảng xếp hạng → tab Thách đấu màn Online (đang dở ván thì về trang chủ như nút Online). */
+function moThachTuBxh(): void {
+  showBxh.value = false;
+  moChucNang('thach_bxh');
+  if (dangDoVan()) { goHome(); return; }
+  thdLib.tabOnline.value = 'thach';
+  screen.value = 'online';
+}
 /** Thi đấu (ThiDau.vue): trận đã chốt bàn → vào phòng thi đấu bằng mã, cùng lối với "được mời". Chỉ tới từ trang chủ. */
 function vaoPhongThiDau(ma: string): void {
   maMoiCho = ma;
@@ -2191,7 +2199,7 @@ const hasNext = computed(() => {
   <DoNhip v-if="debug && doNhip" />
 
   <TaiKhoanDialog v-if="showAccount" @pha-ky-luc="phaKyLuc" @close="showAccount = false" @danh-hieu="showAccount = false; showDanhHieu = true" @xep-hang="showAccount = false; showBxh = true" />
-  <BangXepHang v-if="showBxh" :xu="totalScore" @close="showBxh = false" @thach="thachDau" @thach-dau="(n: number, nguoi: thdLib.UngVien) => { showBxh = false; moThachMoi(n, nguoi); }" />
+  <BangXepHang v-if="showBxh" :xu="totalScore" @close="showBxh = false" @thach="thachDau" @thach-dau="(n: number, nguoi: thdLib.UngVien) => { showBxh = false; moThachMoi(n, nguoi); }" @mo-thach="moThachTuBxh" />
   <DanhHieuDialog
     v-if="showDanhHieu" :da-co="daCoSet" :tk="thongKe" :theme-khoa="themeKhoa"
     @close="showDanhHieu = false" @chinh-phuc="chinhPhuc"

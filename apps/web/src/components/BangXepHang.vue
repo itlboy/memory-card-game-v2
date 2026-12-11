@@ -10,6 +10,7 @@ import { bangXepHang, bxhLanTruoc, bxhOnline, conTheMay, datTenKhach, khachDangA
 import MatBot from './MatBot.vue';
 import DauPremium from './DauPremium.vue';
 import CoNuoc from './CoNuoc.vue';
+import DauDebug from './DauDebug.vue';
 import VachCho from './VachCho.vue';
 import { CACH_MOI_LAI_MS, daThach, soNguoiOnline, trongPhongOnline, type ThachDau } from '@/lib/sanh';
 import { ghiHang } from '@/lib/hang-xu';
@@ -28,7 +29,7 @@ import TheNguoiChoi from './TheNguoiChoi.vue';
  * bảng" — chính sách quyền riêng tư hứa nút này (pv.s2d).
  */
 const props = defineProps<{ xu?: number }>();
-const emit = defineEmits<{ close: []; thach: [ThachDau]; 'thach-dau': [soThe: number, nguoi: UngVien] }>();
+const emit = defineEmits<{ close: []; thach: [ThachDau]; 'thach-dau': [soThe: number, nguoi: UngVien]; 'mo-thach': [] }>();
 const closeBtn = ref<HTMLButtonElement | null>(null);
 /*
  * HAI TAB (20.11.2026, mockup duyệt https://claude.ai/artifact/WqxQ9L7SgMRzERfoqkCgxP — chủ dự án: "bảng xếp hạng tuần
@@ -305,6 +306,10 @@ async function luuTen(): Promise<void> {
           @click="sfx.select(); chiOnline = !chiOnline">
           <i aria-hidden="true" />{{ soOnline }}<Check v-if="chiOnline" :size="14" :stroke-width="3" aria-hidden="true" /><ListFilter v-else :size="14" :stroke-width="2.6" aria-hidden="true" />
         </button>
+        <!-- PHÍM TẮT THÁCH ĐẤU (11.12.2026, chủ dự án: "trên bảng xếp hạng cũng cho thêm phím tắt thách đấu"): sang tab Thách đấu màn Online -->
+        <button v-if="dangDebug" class="mo-thach thach th-nho th-tim co-dau-debug" type="button" :aria-label="t('thd.ten')" @click="sfx.select(); emit('mo-thach')">
+          <Swords :size="15" :stroke-width="2.6" aria-hidden="true" /><span class="sr-only">{{ t('thd.ten') }}</span><DauDebug />
+        </button>
         <button ref="closeBtn" class="btn" :aria-label="t('dhd.dong')" type="button" @click="emit('close')">
           <X :size="20" />
         </button>
@@ -447,6 +452,7 @@ async function luuTen(): Promise<void> {
 }
 .head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .head h2 { flex: 1; margin: 0; font-size: var(--text-xl); }
+.mo-thach { flex: none; width: 40px; height: 40px; min-height: 40px; padding: 0; display: grid; place-items: center; border-radius: 12px; position: relative; }
 .body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: 2px 4px 6px; margin: 0 -4px; }
 .muted { color: var(--muted); font-size: var(--text-sm); margin: 6px 0 0; }
 .loi { color: var(--bad); font-size: var(--text-sm); margin: 8px 0 0; }
