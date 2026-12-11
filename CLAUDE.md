@@ -2190,9 +2190,13 @@ KHÁC "Thách đấu ở bảng xếp hạng" ở trên (mời vào phòng chơi
     Bỏ `LUOT_NGAY`/`LUOT_PREMIUM`/`SO_NGUOI_TOI_DA`. Server `daDung` đếm `thach_nguoi` (link=0) + số link.
   - **Tạm thách được MỌI người** (chủ dự án: "chưa giới hạn 10 người"): `tk` = danh tính MÃ HOÁ AES-GCM (giải được, `giaiTk`),
     server chỉ kiểm có thật + không phải mình. 10 người gần hạng còn là GỢI Ý. Mã chống trùng thưởng vẫn dùng HMAC cũ (`tkCu`) — đừng đổi.
-  - **Chỗ đặt**: kiểu chơi thứ 3 của **Chơi nhanh** (MenuScreen `laThach`, component `ThachChon.vue`); sảnh Online BỎ nút Thách đấu (chỉ
-    còn dải tím lời mời → hộp). Hộp `ThachDau.vue` không còn bước Tạo: "Tạo thách đấu" emit `tao-moi` → App bump `moChonThach`.
-    Người đã chọn = `thach th-tim` + dấu tích trắng.
+  - **Chỗ đặt (11.12.2026, mockup A duyệt https://claude.ai/artifact/3wYuXCsC7BYFetTGJGFSXi — thay bản "kiểu thứ 3 của Chơi nhanh")**:
+    TAB thứ hai của sảnh Online (`ThachTab.vue`; tab nhớ ở lib/thach-dau `tabOnline`, chuông `ThachNutDau` lên tiêu đề khi mở tab).
+    Lời mời (Đấu/bỏ ngay trên dòng) · một dòng Đã gửi · một dòng Lịch sử (mở hộp `ThachDau.vue` đúng tab qua prop `tab`) · nút Thách mới.
+    Trang **Thách mới** = `ThachMoi.vue` (lớp phủ ở App, `moThachMoi(soThe?, nguoi?)`): ô Đối thủ → bảng chọn riêng (lọc Gần hạng /
+    Đang online / Đã đấu + tìm tên, "còn n/5 hôm nay"), 4 cấp bàn, nút gửi ghi tổng phí; link = nút nhỏ dưới ô Đối thủ. Thẻ người
+    chơi ở BXH bấm Thách đấu → mở trang này điền sẵn người + bàn. Chơi nhanh trở lại 2 kiểu; ô Online trang chủ có số đỏ lời chờ
+    (bấm khi có lời chờ → mở thẳng tab Thách đấu). Người đã chọn = `thach th-tim` + dấu tích trắng.
   - **Thông báo lời thách** (chỉ app): công tắc thứ 3 `mm.thongBao.thach` (lib/thong-bao `batThach`/`tatThach`), gửi kèm danh tính
     (`khach` / `tkToken` — `token` của body là mã push). Server `push_subscriptions.thach_on/player/thach_cho/thach_ten/thach_sent`;
     `thachMoi` cộng tin chờ, `vongThach` (mỗi phút) gửi ngoài 22h–7h giờ máy, cách ≥10 phút/máy, gom thành "N lời thách". Bấm tin →

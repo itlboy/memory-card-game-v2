@@ -29,6 +29,7 @@ import { TIM_THE_MO, cheDoGa, dangTimOnline, docChon, luuChon, type TimTheChon, 
 const SoTriNho = defineAsyncComponent(() => import('./components/SoTriNho.vue'));
 const ThuThachNgay = defineAsyncComponent(() => import('./components/ThuThachNgay.vue'));
 const ThachDau = defineAsyncComponent(() => import('./components/ThachDau.vue'));
+const ThachMoi = defineAsyncComponent(() => import('./components/ThachMoi.vue'));
 const LichSuVan = defineAsyncComponent(() => import('./components/LichSuVan.vue'));
 const XemLaiVan = defineAsyncComponent(() => import('./components/XemLaiVan.vue'));
 const ThachLink = defineAsyncComponent(() => import('./components/ThachLink.vue'));
@@ -1733,10 +1734,19 @@ const thachLink = ref<{ ma: string; moi?: boolean; ket?: 1 | 0 | -1 } | null>(nu
 const thDang = ref<ThDang | null>(null);
 let dangGuiThach = false;
 useBackCloser(33, () => showThachDau.value && !xemLaiVan.value && !showLichSuVan.value, () => { showThachDau.value = false; ketThach.value = null; });
-function moThachDau(): void {
+const thachTab = ref<'moi' | 'gui' | 'ls'>('moi');
+function moThachDau(tab: 'moi' | 'gui' | 'ls' = 'moi'): void {
   ketThach.value = null;
+  thachTab.value = tab;
   showThachDau.value = true;
   moChucNang('thach_dau');
+}
+/** THÁCH MỚI (11.12.2026, components/ThachMoi.vue): mở từ tab Thách đấu, hộp thách, hoặc thẻ người chơi ở bảng xếp hạng (điền sẵn). */
+const thachMoi = ref<{ soThe?: number; nguoi?: thdLib.UngVien } | null>(null);
+useBackCloser(34, () => !!thachMoi.value, () => { thachMoi.value = null; });
+function moThachMoi(soThe?: number, nguoi?: thdLib.UngVien): void {
+  thachMoi.value = { soThe, nguoi };
+  moChucNang('thach_moi', { tu: nguoi ? 'bxh' : 'sanh' });
 }
 const nguoiToi = (): PlayerInit[] => [{ id: 'p1', name: tenToi.value || 'Bạn', avatar: hoSo.value.mat }];   // i18n-bo-qua — dữ liệu ván
 function vaoVanThach(cfg: GameConfig, d: ThDang): void {
@@ -2083,7 +2093,6 @@ const hasNext = computed(() => {
       @mua-the="nhoBuocTruoc(); screen = 'mua-the'"
       @tim-the="nhoBuocTruoc(); timMan = null; screen = 'tim-the'"
       @tim-man="vaoManTim"
-      @thach-tao="taoThachDau" @thach-link="(n: number) => taoThachDau(n, [], true)" @thach-hop="moThachDau"
       @so-tri-nho="showSoTriNho = true"
       :thu-thach="thuThachO" @thu-thach="moThuThach" :che="showThuThach"
       :goi-y="goiYTrangChu" :chuoi-ngay="chuoiNgayNay" :man-chien-dich="manChienDich"
@@ -2097,7 +2106,7 @@ const hasNext = computed(() => {
       :join-code="joinCode"
       :tao-ngay="taoPhongKhiVao"
       @back="screen = 'menu'; joinCode = ''; taoPhongKhiVao = false"
-      @thach-dau="moThachDau"
+      @thach-dau="(k: 'gui' | 'ls') => moThachDau(k)" @thach-vao="(ma: string) => dauThachDau(ma)" @thach-moi="moThachMoi()"
     />
 
     <MuaThe
@@ -2167,7 +2176,6 @@ const hasNext = computed(() => {
       @mua-the="nhoBuocTruoc(); screen = 'mua-the'"
       @tim-the="nhoBuocTruoc(); timMan = null; screen = 'tim-the'"
       @tim-man="vaoManTim"
-      @thach-tao="taoThachDau" @thach-link="(n: number) => taoThachDau(n, [], true)" @thach-hop="moThachDau"
       @so-tri-nho="showSoTriNho = true"
       :thu-thach="thuThachO" @thu-thach="moThuThach" :che="showThuThach"
       :goi-y="goiYTrangChu" :chuoi-ngay="chuoiNgayNay" :man-chien-dich="manChienDich"
@@ -2181,7 +2189,7 @@ const hasNext = computed(() => {
   <DoNhip v-if="debug && doNhip" />
 
   <TaiKhoanDialog v-if="showAccount" @pha-ky-luc="phaKyLuc" @close="showAccount = false" @danh-hieu="showAccount = false; showDanhHieu = true" @xep-hang="showAccount = false; showBxh = true" />
-  <BangXepHang v-if="showBxh" :xu="totalScore" @close="showBxh = false" @thach="thachDau" @thach-dau="(n: number, nguoi: thdLib.UngVien) => { showBxh = false; taoThachDau(n, [nguoi]); }" />
+  <BangXepHang v-if="showBxh" :xu="totalScore" @close="showBxh = false" @thach="thachDau" @thach-dau="(n: number, nguoi: thdLib.UngVien) => { showBxh = false; moThachMoi(n, nguoi); }" />
   <DanhHieuDialog
     v-if="showDanhHieu" :da-co="daCoSet" :tk="thongKe" :theme-khoa="themeKhoa"
     @close="showDanhHieu = false" @chinh-phuc="chinhPhuc"
@@ -2219,9 +2227,13 @@ const hasNext = computed(() => {
     @da-xem="daXemLuatThuThach" @lai="ttLai++; laiThuThach()"
   />
   <!-- THÁCH ĐẤU + LỊCH SỬ VÁN (10.12.2026, debug trước — lib/thach-dau.ts) -->
+  <ThachMoi
+    v-if="thachMoi && debug" :xu="totalScore" :so-the="thachMoi.soThe" :dau-tien="thachMoi.nguoi ?? null"
+    @close="thachMoi = null" @tao="(n: number, ds: thdLib.UngVien[]) => { thachMoi = null; taoThachDau(n, ds); }" @tao-link="(n: number) => { thachMoi = null; taoThachDau(n, [], true); }"
+  />
   <ThachDau
-    v-if="showThachDau && debug" :key="ketThach ? `k-${ketThach.loai}` : 'hop'" :xu="totalScore" :ket="ketThach"
-    @close="showThachDau = false; ketThach = null" @tao-moi="showThachDau = false; ketThach = null; screen = 'menu'; thdLib.moChonThach.value++" @tao-link="(n: number) => taoThachDau(n, [], true)" @mo-link="(ma: string) => { thachLink = { ma } }" @dau="dauThachDau"
+    v-if="showThachDau && debug" :key="ketThach ? `k-${ketThach.loai}` : `hop-${thachTab}`" :xu="totalScore" :ket="ketThach" :tab="thachTab"
+    @close="showThachDau = false; ketThach = null" @tao-moi="showThachDau = false; ketThach = null; moThachMoi()" @tao-link="(n: number) => taoThachDau(n, [], true)" @mo-link="(ma: string) => { thachLink = { ma } }" @dau="dauThachDau"
     @xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }" @lich-su="showLichSuVan = true" @xong-ket="ketThach = null"
   />
   <ThachLink

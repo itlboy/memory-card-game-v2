@@ -104,8 +104,8 @@ export const hop = ref<Hop | null>(null);
 export const moiCho = computed(() => (hop.value?.den ?? []).filter((d) => d.trang === 'cho' || d.trang === 'dang'));
 /** Số người còn mời được hôm nay (THACH.NGUOI_NGAY người mỗi ngày, đếm người; một link = 1). */
 export const conMoi = computed(() => Math.max(0, THACH.NGUOI_NGAY - (hop.value?.daDung ?? 0)));
-/** Tăng lên = mở Chơi nhanh · Thách đấu (hộp thách → "Tạo thách đấu"; MenuScreen theo dõi). */
-export const moChonThach = ref(0);
+/** Tab đang mở ở sảnh Online (11.12.2026: Thách đấu là tab cạnh Phòng chơi) — nhớ qua lúc chơi ván thách. */
+export const tabOnline = ref<'phong' | 'thach'>('phong');
 
 const KHOA_DA_BAO = 'mm.thachDaBao';
 const KHOA_DA_NHAN = 'mm.thachDaNhan';

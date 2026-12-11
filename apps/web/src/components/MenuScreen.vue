@@ -16,7 +16,7 @@ const tr = t;
  */
 // dichGoiYTuyChon: lib/goi-y-tuy-chon.ts (dùng chung với OnlineScreen)
 import { BOARD_SIZES, BOT_SPECS, CAMPAIGN_LEVELS, LEVEL_KEYS, OPTION_KEYS, OPTION_LABELS, campaignSpec, levelSpec, optionSummary } from '@mm/engine';
-import { Bot, CalendarCheck, ChartColumn, Check, ChevronLeft, Crown, Flame, Gift, Globe, Map, Play, Swords, Target, Timer, Users, X } from 'lucide-vue-next';
+import { Bot, CalendarCheck, ChartColumn, Check, ChevronLeft, Crown, Flame, Gift, Globe, Map, Play, Target, Timer, Users, X } from 'lucide-vue-next';
 import { dangDebug } from '@/lib/debug';
 /** Tìm Thẻ hiện trong luồng chơi khi đã mở cho mọi người, hoặc với người đang bật DEBUG (chủ dự án 26.11.2026:
  *  "chỉ có debuger mới chơi được", "ghép vào trong màn chơi luôn" — không chơi riêng ở trang Debug). */
@@ -62,12 +62,9 @@ import type { IconName } from './OptionIcon.vue';
 import { MUA_THE_MO } from '@/lib/mua-the';
 import { TIM_THE_MO, docChon, docKieu, luuChon, luuKieu, type KieuChoi, type TimTheChon } from '@/lib/tim-the';
 import ChonTimThe from './ChonTimThe.vue';
-import ThachChon from './ThachChon.vue';
-import ThachNutDau from './ThachNutDau.vue';
-import DauDebug from './DauDebug.vue';
-import { moChonThach, type UngVien } from '@/lib/thach-dau';
 import { nhanSoPhong, soPhongXem, useSoPhongCho } from '@/lib/so-phong-cho';
 import { soNguoiOnline } from '@/lib/sanh';
+import { moiCho, tabOnline } from '@/lib/thach-dau';
 
 const props = defineProps<{
   themes: CardTheme[];
@@ -123,11 +120,9 @@ const emit = defineEmits<{
   'thu-thach': [];
   /** Chạm mặt trời/trăng ở trang chủ — tính năng ẨN đổi sáng ↔ tối (18.10.2026). */
   'doi-nen': [];
-  /** Thách đấu ở Chơi nhanh (debug): chơi ván của mình rồi gửi cho `nguoi` / tạo link / mở hộp lời thách. */
-  'thach-tao': [soThe: number, nguoi: UngVien[]];
-  'thach-link': [soThe: number];
-  'thach-hop': [];
 }>();
+/** Ô Online: có lời thách đang chờ (debug) thì mở thẳng tab Thách đấu. */
+function moOnline(): void { sfx.select(); if (dangDebug.value && moiCho.value.length) tabOnline.value = 'thach'; emit('online'); }
 /** Số phòng công khai đang chờ — chấm trên ô Online (lib/so-phong-cho.ts). */
 const soPhongCho = useSoPhongCho();
 
@@ -446,7 +441,6 @@ const tenDangDung = computed(() => {
 const kieuNho = ref<KieuChoi>(docKieu());
 const kieu = computed<KieuChoi>(() => (hienTim.value ? kieuNho.value : 'thuong'));
 function chonKieu(k: KieuChoi): void {
-  if (thachNho.value) { thachNho.value = false; sfx.select(); if (k === kieuNho.value) return; }
   if (k === kieuNho.value) return;
   sfx.select();
   kieuNho.value = k;
@@ -456,18 +450,6 @@ function chonKieu(k: KieuChoi): void {
 /** Số thẻ + độ khó của Tìm Thẻ (đối thủ lấy theo màn: một mình / mức máy đang chọn). */
 const timChon = ref<TimTheChon>(docChon());
 const laTim = computed(() => kieu.value === 'tim');
-/** Kiểu THÁCH ĐẤU ở Chơi nhanh (10.12.2026, chỉ DEBUG) — không lưu như Kiểu chơi (Đấu máy / Chiến dịch không có). */
-const thachNho = ref(false);
-const laThach = computed(() => thachNho.value && dangDebug.value && !props.botLevel);
-function chonThach(): void {
-  if (thachNho.value) return;
-  sfx.select();
-  thachNho.value = true;
-  moChucNang('kieu_choi', { kieu: 'thach', man: 'choi_nhanh' });
-}
-watch(kieuNho, () => { thachNho.value = false; });
-/** App (hộp thách → "Tạo thách đấu") mở thẳng Chơi nhanh · Thách đấu. */
-watch(moChonThach, () => { vaoNhanh(); step.value = 'nhanh'; thachNho.value = true; });
 /** CHIẾN DỊCH: thanh "Lật cặp | Tìm Thẻ" trên bản đồ (28.11.2026) — nhớ riêng, không dính Kiểu chơi ở Chơi nhanh. */
 const kieuCD = ref<KieuChoi>(hienTim.value ? docKieuCD() : 'thuong');
 function chonKieuCD(k: KieuChoi): void {
@@ -746,7 +728,6 @@ const ICO3D = {
     <header v-if="buocHien !== 'players'" class="wizard-head">
       <button v-if="hienIndex > 0" class="btn back" :aria-label="t('menu.quayLai')" type="button" @click="back"><ChevronLeft :size="22" /></button>
       <h2>{{ tieuDe }}</h2>
-      <ThachNutDau v-if="step === 'nhanh' && laThach" @hop="emit('thach-hop')" />
       <!-- Chơi nhanh chỉ còn một màn (+ bước phụ quay về) — chấm tiến độ không còn nghĩa gì -->
       <span v-if="!laNhanh" class="dots" aria-hidden="true">
         <i v-for="(s, i) in path" :key="s" :class="{ on: i <= hienIndex }" />
@@ -831,7 +812,7 @@ const ICO3D = {
           <button class="o-vuong neon g-amber" type="button" :title="t('menu.dauMayMo')" @click="pickBotMode()">
             <Bot class="opt-icon" :size="30" aria-hidden="true" /><img class="ico3d" :src="ICO3D.dauMay" alt="" aria-hidden="true"><strong :class="{ 'tu-dai': tuDai(t('menu.dauMay')) }">{{ t('menu.dauMay') }}</strong>
           </button>
-          <button class="o-vuong o-co-so neon g-blue" type="button" :title="t('menu.onlineMo')" @click="sfx.select(); emit('online')">
+          <button class="o-vuong o-co-so neon g-blue" type="button" :title="t('menu.onlineMo')" @click="moOnline">
             <Globe class="opt-icon" :size="30" aria-hidden="true" /><img class="ico3d" :src="ICO3D.online" alt="" aria-hidden="true"><strong :class="{ 'tu-dai': tuDai(t('menu.online')) }">{{ t('menu.online') }}</strong>
             <!-- NHÃN "● N online" (26.11.2026, mockup B duyệt https://claude.ai/artifact/FbPTdLUCEZMaZhfMcKsKs2 — chủ dự án chê viên ba con
                  số nền xám mờ "xấu quá"): một nhãn trắng nổi khối DÁN LỆCH mép trên, nghiêng nhẹ, CÙNG KIỂU nhãn "Màn N" của nút Chiến
@@ -841,6 +822,9 @@ const ICO3D = {
               class="nhan-online" :class="{ 'co-phong': soPhongCho > 0 }"
               :aria-label="[t('bxh.dangOnline', { n: soNguoiOnline }), soPhongCho > 0 ? t('menu.soPhongCho', { n: soPhongCho }) : '', soPhongXem > 0 ? t('menu.soPhongXem', { n: soPhongXem }) : ''].filter(Boolean).join(' · ')"
             ><i aria-hidden="true" />{{ t('menu.nOnline', { n: soNguoiOnline > 99 ? '99+' : soNguoiOnline }) }}</span>
+            <!-- THÁCH ĐẤU (11.12.2026, mockup A duyệt https://claude.ai/artifact/3wYuXCsC7BYFetTGJGFSXi — debug): số lời thách đang chờ, góc
+                 TRÁI (nhãn "N online" ở mép trên bên phải — không che). Mở Online → tab Thách đấu. -->
+            <span v-if="dangDebug && moiCho.length" class="so-thach" :aria-label="t('thd.dai', { n: moiCho.length })">{{ moiCho.length }}</span>
           </button>
         </div>
 
@@ -913,22 +897,14 @@ const ICO3D = {
         tắt mở bước phụ. KHÔNG SCROLL: hàng ô và dòng co theo chỗ còn lại (min 44px vùng chạm).
       -->
       <div v-else-if="step === 'nhanh'" key="nhanh" class="step-body nhanh">
-        <template v-if="hienTim || dangDebug">
+        <template v-if="hienTim">
           <p class="nh-nhan">{{ t('menu.kieuChoi') }}</p>
-          <span class="kieu-seg" :class="{ ba: dangDebug }" role="radiogroup" :aria-label="t('menu.kieuChoi')">
-            <button
-              v-for="k in (dangDebug ? ['thuong', 'tim', 'thach'] as const : ['thuong', 'tim'] as const)" :key="k" class="nut-kieu thach th-nho th-chon"
-              :class="{ 'co-dau-debug': k === 'thach' }" type="button" role="radio"
-              :aria-checked="laThach ? k === 'thach' : kieu === k" @click="k === 'thach' ? chonThach() : chonKieu(k)"
-            >
-              <template v-if="k === 'thach'"><Swords :size="15" /> {{ t('thd.ten') }}<DauDebug /></template>
-              <template v-else>{{ k === 'tim' ? t('tt.ten') : t('menu.kieu.thuong') }}<span v-if="k === 'tim'" class="moi-dan thach th-vang th-nho">{{ t('mt.moi') }}</span></template>
+          <span class="kieu-seg" role="radiogroup" :aria-label="t('menu.kieuChoi')">
+            <button v-for="k in (['thuong', 'tim'] as const)" :key="k" class="nut-kieu thach th-nho th-chon" type="button" role="radio" :aria-checked="kieu === k" @click="chonKieu(k)">
+              {{ k === 'tim' ? t('tt.ten') : t('menu.kieu.thuong') }}<span v-if="k === 'tim'" class="moi-dan thach th-vang th-nho">{{ t('mt.moi') }}</span>
             </button>
           </span>
         </template>
-        <!-- THÁCH ĐẤU (10.12.2026, debug — mockup duyệt AuLZiaQMo6Hg6DsokRZ3xk): kiểu thứ ba, có nút chơi riêng -->
-        <ThachChon v-if="laThach" :xu="totalScore" @tao="(n, ds) => emit('thach-tao', n, ds)" @tao-link="(n) => emit('thach-link', n)" />
-        <template v-else>
         <template v-if="!laTim">
         <p class="nh-nhan">{{ t('menu.buoc.count') }}</p>
         <span class="ranh so-nguoi" role="radiogroup" :aria-label="t('menu.buoc.count')">
@@ -954,7 +930,6 @@ const ICO3D = {
         <button class="btn-primary nh-bat-dau" type="button" @click="batDauNhanh">
           {{ laTim ? t('tt.batDau', { n: timChon.soThe }) : t('menu.batDau', { ban: tenBan }) }}
         </button>
-        </template>
       </div>
 
       <!-- ĐẤU MÁY MỘT MÀN (mockup 17.11.2026): đối thủ + bàn (BanChon dùng chung với Chơi nhanh) + Bắt đầu -->
@@ -1577,6 +1552,8 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
 
 .o-co-so { position: relative; }
 .o-co-so { overflow: visible; }
+.so-thach { position: absolute; top: -8px; inset-inline-start: -6px; z-index: 2; min-width: 24px; height: 24px; padding: 0 6px; display: grid; place-items: center;
+  border-radius: 99px; background: #ef4b5f; color: #fff; font: 900 13px var(--font-display); box-shadow: 0 0 0 2.5px #fff, 0 3px 6px rgba(0, 0, 0, .2); }
 /* Nhãn dán "● N online" — cùng kiểu nhãn "Màn N" (keo-thach.css: lệch lên mép trên, nghiêng 4°), nền trắng nổi khối */
 .nhan-online {
   position: absolute; top: -11px; right: 6px; z-index: 2; display: inline-flex; align-items: center; gap: 5px;
@@ -1611,9 +1588,6 @@ section.panel.trang-chu { background: none; border: 0; box-shadow: none; backdro
   .may-mo.an-thap { display: none; }
 }
 .kieu-cd { margin: 0 0 10px; }
-.kieu-seg.ba { grid-template-columns: 1fr 1fr 1.25fr; }
-.kieu-seg.ba .nut-kieu { font-size: 15px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; }
-.nut-kieu.co-dau-debug { overflow: visible; }
 .nut-kieu .moi-dan { position: absolute; top: -9px; right: 6px; font-size: 10.5px; padding: 1px 7px; text-shadow: none; }
 /* ===== TRANG CHỦ GỌN (01.12.2026, mockup duyệt WPVw6FMtv11ZmNXbtthEFc — mở cho mọi người 1.11.28: `.cd-khung.gon` khi có ô Thử thách) =====
    Hai viên to Chỉ số trí nhớ / Premium → hai nút tròn nhỏ hai mép, số nhỏ dán dưới. Số liệu 29.11–01.12: viên trí nhớ 8 người

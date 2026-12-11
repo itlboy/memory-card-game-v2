@@ -25,15 +25,15 @@ export type KetThachHien =
   | { loai: 'gui'; nguoi: NguoiCong[]; diem: number; ms: number; phi: number }
   | { loai: 'loi'; loi: string };
 
-const props = defineProps<{ xu: number; ket: KetThachHien | null }>();
+const props = defineProps<{ xu: number; ket: KetThachHien | null; tab?: 'moi' | 'gui' | 'ls' }>();
 const emit = defineEmits<{
   close: []; 'tao-moi': []; 'mo-link': [ma: string]; dau: [ma: string]; xem: [vanId: number, nhan: string]; 'lich-su': []; 'xong-ket': []
 }>();
 
-/** Bước TẠO đã sang Chơi nhanh · Thách đấu (ThachChon.vue, 10.12.2026) — "Tạo thách đấu" ở đây mở màn đó (`tao-moi`). */
+/** Bước TẠO là trang Thách mới (ThachMoi.vue, 11.12.2026) — "Tạo thách đấu" ở đây mở trang đó (`tao-moi`). */
 type Buoc = 'hop' | 'ket';
 const buoc = ref<Buoc>(props.ket ? 'ket' : 'hop');
-const tab = ref<'moi' | 'gui' | 'ls'>('moi');
+const tab = ref<'moi' | 'gui' | 'ls'>(props.tab ?? 'moi');
 onMounted(() => { void taiHop(); });
 
 const toiDa = THACH.NGUOI_NGAY;

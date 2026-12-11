@@ -8,7 +8,7 @@ import CoNuoc from './CoNuoc.vue';
 import {
   BOARD_SIZES, CAMPAIGN_LEVELS, DEFAULT_ROOM_CONFIG, OPTION_KEYS, OPTION_LABELS, ROOM_LIMITS, levelSpec, optionSummary
 } from '@mm/engine';
-import { Bot, Brain, Check, ChevronLeft, ChevronRight, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings, Settings2, Swords, Target, Timer, Users, WifiOff, X } from 'lucide-vue-next';
+import { Bot, Brain, Check, ChevronLeft, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings, Settings2, Swords, Target, Timer, Users, WifiOff, X } from 'lucide-vue-next';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useBackCloser } from '@/composables/useBackGuard';
 import { ghiUrl, urlApp } from '@/lib/appUrl';
@@ -55,7 +55,9 @@ import ChonSoThe from './ChonSoThe.vue';
 import ChonTimThe from './ChonTimThe.vue';
 import OnlineTimThe from './OnlineTimThe.vue';
 import { dangDebug } from '@/lib/debug';
-import { moiCho } from '@/lib/thach-dau';
+import { moiCho, tabOnline } from '@/lib/thach-dau';
+import ThachTab from './ThachTab.vue';
+import ThachNutDau from './ThachNutDau.vue';
 import DauDebug from './DauDebug.vue';
 import { TIM_THE_MO, TIM_THE_SO_THE, docChon, luuChon } from '@/lib/tim-the';
 import { useBaoPhong } from '@/composables/useBaoPhong';
@@ -81,10 +83,12 @@ import ThemePicker from './ThemePicker.vue';
 
 /** `taoNgay`: CrazyGames "Instant multiplayer" — vào màn này là tạo phòng mới luôn (lib/crazy.ts). */
 const props = defineProps<{ joinCode?: string; taoNgay?: boolean }>();
-const emit = defineEmits<{ back: []; 'thach-dau': [] }>();
-/* THÁCH ĐẤU (10.12.2026, debug trước — lib/thach-dau.ts): nút ở đáy sảnh + dải tím "N lời thách đang chờ" đầu sảnh */
+const emit = defineEmits<{ back: []; 'thach-dau': [tab: 'gui' | 'ls']; 'thach-vao': [ma: string]; 'thach-moi': [] }>();
+/* THÁCH ĐẤU (11.12.2026, mockup A duyệt https://claude.ai/artifact/3wYuXCsC7BYFetTGJGFSXi — debug): TAB thứ hai của sảnh, cạnh
+   Phòng chơi (components/ThachTab.vue). Tab nhớ trong lib/thach-dau `tabOnline` — chơi xong ván thách quay về vẫn đúng tab. */
 const soMoiThach = computed(() => moiCho.value.length);
-function moThach(): void { sfx.select(); emit('thach-dau'); }
+const tabThach = computed(() => dangDebug.value && tabOnline.value === 'thach');
+function doiTab(k: 'phong' | 'thach'): void { if (tabOnline.value === k) return; sfx.select(); tabOnline.value = k; if (k === 'thach') moChucNang('thach_dau'); }
 
 const o = useOnlineRoom();
 // Dải báo chung (vào/rời/sẵn sàng/nhắc/chơi lại/mất kết nối/đang xem) — một chỗ, một kiểu
@@ -1287,6 +1291,7 @@ function openCfgWizard(): void {
     <div class="head">
       <button class="btn back" :aria-label="t('menu.quayLai')" type="button" @click="backEntry"><ChevronLeft :size="22" /></button>
       <h2>{{ entryStep === 'choose' ? t('menu.online') : entryStep === 'create' ? t('on.taoPhongMoi') : t('on.vaoPhong') }}</h2>
+      <ThachNutDau v-if="entryStep === 'choose' && tabThach" />
       <button v-if="entryStep === 'choose'" class="btn nut-cd thach th-nho" type="button" :aria-label="t('xv.caiDatOnline')" @click="sfx.select(); moCaiDat = true; moChucNang('online_cai_dat')"><Settings :size="20" /></button>
     </div>
     <CaiDatOnline v-if="moCaiDat" @dong="moCaiDat = false" />
@@ -1300,6 +1305,14 @@ function openCfgWizard(): void {
       thành một dòng ở dưới, dành cho phòng riêng tư.
     -->
     <template v-if="entryStep === 'choose'">
+      <div v-if="dangDebug" class="tab-sanh" role="tablist">
+        <button class="thach th-nho" :class="{ 'th-troi': !tabThach }" role="tab" type="button" :aria-selected="!tabThach" @click="doiTab('phong')"><Hash :size="16" />{{ t('thd.tabPhong') }}</button>
+        <button class="thach th-nho co-dau-debug" :class="{ 'th-tim': tabThach }" role="tab" type="button" :aria-selected="tabThach" @click="doiTab('thach')">
+          <Swords :size="16" />{{ t('thd.ten') }}<span v-if="soMoiThach" class="so-tab">{{ soMoiThach }}</span><DauDebug />
+        </button>
+      </div>
+      <ThachTab v-if="tabThach" @dau="(ma: string) => emit('thach-vao', ma)" @hop="(k: 'gui' | 'ls') => emit('thach-dau', k)" @moi="emit('thach-moi')" />
+      <template v-else>
       <!--
         SẢNH MỚI (02.12.2026, mockup duyệt https://claude.ai/artifact/EsdTH59uAmwMYHubQAMW4i): dòng "đang online" + số phòng, dòng
         NHIỆM VỤ 3 VÁN (gọn một hàng), giữa là danh sách CUỘN TRONG KHUNG (phòng đông người lên trước, dòng gọn; phòng đang chơi gom
@@ -1314,13 +1327,6 @@ function openCfgWizard(): void {
         <!-- NÚT MỜI THẬT: mở danh sách người online; chọn người rồi mới tạo phòng + gửi lời mời -->
         <button v-if="soNguoiOnline > 0 && coSanh" class="ss-moi thach th-nho th-xanh" type="button" @click="moBangMoiSanh">{{ t('on.sanh.moiNgay') }}</button>
       </div>
-
-      <!-- THÁCH ĐẤU: lời mời đang chờ (chỉ khi bật debug) -->
-      <button v-if="dangDebug && soMoiThach" class="dai-thach thach th-tim co-dau-debug" type="button" @click="moThach">
-        <Swords :size="20" aria-hidden="true" />
-        <span class="dt-chu"><b>{{ t('thd.dai', { n: soMoiThach }) }}</b><small>{{ t('thd.daiPhu') }}</small></span>
-        <ChevronRight :size="18" class="dt-mui" aria-hidden="true" /><DauDebug />
-      </button>
 
       <!-- NHIỆM VỤ ONLINE 3 VÁN (lib/nhiem-vu-online) — một dòng; đủ 3 ván thì nút Nhận ngay tại chỗ -->
       <div class="nv-dong" :class="{ xong: nvOnline.daNhan }">
@@ -1449,6 +1455,7 @@ function openCfgWizard(): void {
           <Hash :size="18" /> {{ t('on.nhapMa') }}
         </button>
       </div>
+      </template>
     </template>
 
     <!-- BƯỚC 2a: tạo phòng — chỉ cần tên -->
@@ -1897,11 +1904,12 @@ function openCfgWizard(): void {
 /* Trong sảnh mới CHỈ vùng giữa cuộn — hai danh sách không tự cuộn riêng (lồng cuộn → tiêu đề "Đang chơi" đè lên danh sách) */
 .sanh-giua .rooms { flex: none; overflow: visible; }.sanh-day { flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
 .sanh-day .link-row { margin-top: 0; }
-.dai-thach { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 16px;
-  color: #fff; text-align: start; font: inherit; }
-.dt-chu { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
-.dt-chu small { font-size: 12px; opacity: .9; }
-:global([dir="rtl"]) .dt-mui { transform: scaleX(-1); }
+.tab-sanh { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-bottom: 4px; border-radius: 18px;
+  background: var(--panel-soft); box-shadow: inset 0 0 0 1.5px var(--line, rgba(128, 128, 170, .25)); }
+.tab-sanh button { position: relative; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: var(--font-display); font-weight: 900; font-size: 15px; white-space: nowrap; }
+.so-tab { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: #ef4b5f; color: #fff;
+  font: 900 11.5px var(--font-display); }
 /* Tạo phòng + Thách đấu chung một hàng, có phòng hay không đều thấy.
    Không đủ chỗ (chữ "Tạo phòng & mời" dài) thì Thách đấu tự xuống dòng, rộng hết hàng — chữ không gãy. */
 .tao-hang { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; width: 100%; }
