@@ -1708,6 +1708,8 @@ const vi = {
   'thd.guiThach': "Gửi thách",
   'thd.conHomNay': "còn {n}/{m} lượt hôm nay",
   'thd.timTen': "Tìm tên người chơi",
+  'thd.dangTim': "Đang tìm kiếm…",
+  'thd.khongThay': "Không tìm thấy ai tên “{q}”",
   'thd.loc.gan': "Gần hạng",
   'thd.loc.on': "Đang online",
   'thd.loc.da': "Đã đấu",

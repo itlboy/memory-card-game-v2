@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { maPhongDangDo } from '@/lib/phien-online';
+import { LoaderCircle } from 'lucide-vue-next';
 import { boEmojiVeMacDinh } from '@/lib/emoji';
 import { skinVeMacDinh } from '@/lib/skin';
 import { datPingSo } from '@/lib/ping-so';
@@ -1814,12 +1815,16 @@ const nhanTrenThach = computed(() => {
   return d.kieu === 'tao' ? t('thd.hudTao') : t('thd.hudDau', { ten: d.tu.name || t('thd.anDanh') });
 });
 /** Hết ván thách (thắng / thua / bỏ ngang): gửi lên máy chủ, mở màn kết quả. */
+/** Đang gửi kết quả ván thách lên máy chủ → phủ "Đang gửi…" lên trang chủ, không để trang chủ trơ trọi rồi bảng mời/kết quả
+ *  mới bật lên sau (chủ dự án 11.12.2026: "chơi xong lại thoát ra trang chủ sau đó mới hiện"). */
+const thachDangGui = ref(false);
 async function xongThach(boNgang: boolean, thang: boolean): Promise<void> {
   const d = thDang.value;
   const v = session.vanGhi.value;
   thDang.value = null;
   if (!d || dangGuiThach) return;
   dangGuiThach = true;
+  thachDangGui.value = !(d.kieu === 'tao' && boNgang);
   try {
     if (d.kieu === 'tao') {
       if (boNgang) { ketThach.value = null; return; }
@@ -1850,6 +1855,7 @@ async function xongThach(boNgang: boolean, thang: boolean): Promise<void> {
     }
   } finally {
     dangGuiThach = false;
+    thachDangGui.value = false;
     void thdLib.taiHop().then(() => { totalScore.value = store.totalScore(); });
     if (!thachLink.value) showThachDau.value = true;
   }
@@ -2261,6 +2267,9 @@ const hasNext = computed(() => {
     @close="showThachDau = false; ketThach = null" @tao-moi="showThachDau = false; ketThach = null; moThachMoi()" @tao-link="(n: number) => taoThachDau(n, [], true)" @mo-link="(ma: string) => { thachLink = { ma } }" @dau="dauThachDau"
     @xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }" @lich-su="showLichSuVan = true" @xong-ket="ketThach = null; showThachDau = false; thdLib.tabOnline.value = 'thach'; screen = 'online'"
   />
+  <div v-if="thachDangGui" class="thach-gui-phu" role="status" aria-live="polite">
+    <div class="thach-gui-hop"><LoaderCircle :size="22" :stroke-width="2.6" class="thach-gui-quay" aria-hidden="true" />{{ t('bl.dangGui') }}</div>
+  </div>
   <ThachLink
     v-if="thachLink" :key="`${thachLink.ma ?? 'tao'}-${thachLink.ket ?? ''}`" :ma="thachLink.ma" :moi="thachLink.moi" :ket="thachLink.ket"
     @close="thachLink = null" @dau="(ma: string, v: number) => dauThachDau(ma, v)"
@@ -2365,6 +2374,12 @@ const hasNext = computed(() => {
 </template>
 
 <style scoped>
+/* Phủ "Đang gửi…" sau ván thách (11.12.2026) — chặn bấm vào trang chủ trong lúc chờ máy chủ */
+.thach-gui-phu { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(10, 16, 40, .45); }
+.thach-gui-hop { display: flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 18px; background: var(--panel-solid); color: var(--text); font-weight: 800; font-size: 16px; box-shadow: 0 6px 0 rgba(0, 0, 0, .18), 0 12px 28px rgba(0, 0, 0, .25); }
+.thach-gui-quay { color: var(--accent, #3b82f6); animation: thach-gui-quay 1s linear infinite; }
+@keyframes thach-gui-quay { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .thach-gui-quay { animation-duration: 3s; } }
 main {
   /* position: relative để màn đang rời (.screen-leave-active, inset: 0) neo
      theo đây thay vì theo viewport */

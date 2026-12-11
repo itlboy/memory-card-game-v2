@@ -1698,6 +1698,8 @@ const el: TuDien = {
   'thd.guiThach': "Send challenge",
   'thd.conHomNay': "{n}/{m} challenges left today",
   'thd.timTen': "Search player name",
+  'thd.dangTim': "Searching…",
+  'thd.khongThay': "No player named “{q}”",
   'thd.loc.gan': "Near rank",
   'thd.loc.on': "Online",
   'thd.loc.da': "Played",

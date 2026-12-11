@@ -6,7 +6,7 @@
  * Mở từ tab Thách đấu (màn Online), hộp ThachDau, hoặc thẻ người chơi trên bảng xếp hạng (`dauTien` điền sẵn người + bàn).
  */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
-import { Check, ChevronLeft, Clock, Link2, Play, Plus, Search, Send, Trophy, X } from 'lucide-vue-next';
+import { Check, ChevronLeft, Clock, Link2, LoaderCircle, Play, Plus, Search, Send, Trophy, X } from 'lucide-vue-next';
 import { THACH } from '@mm/engine';
 import { t, td } from '@/lib/i18n';
 import { num } from '@/lib/format';
@@ -51,12 +51,18 @@ const daDau = computed(() => {
 });
 /** DEBUG: gõ từ 2 chữ → tìm trên toàn bộ người chơi (máy chủ), không chỉ 20 người quanh hạng. */
 const timXa = ref<UngVien[] | null>(null);
+/** Đang chờ máy chủ tìm (kể cả lúc chờ gõ xong) → hiện "Đang tìm kiếm…" thay vì "không có ai" rồi mới hiện kết quả (chủ dự án 11.12.2026). */
+const dangTim = ref(false);
 let timHen: ReturnType<typeof setTimeout> | undefined;
 watch(tim, (q) => {
   clearTimeout(timHen);
   const s = q.trim();
-  if (!dangDebug.value || s.length < 2) { timXa.value = null; return; }
-  timHen = setTimeout(async () => { const r = await timNguoi(s); if (tim.value.trim() === s) timXa.value = r; }, 350);
+  if (!dangDebug.value || s.length < 2) { timXa.value = null; dangTim.value = false; return; }
+  timXa.value = null; dangTim.value = true;
+  timHen = setTimeout(async () => {
+    const r = await timNguoi(s);
+    if (tim.value.trim() === s) { timXa.value = r; dangTim.value = false; }
+  }, 350);
 });
 onUnmounted(() => clearTimeout(timHen));
 const dsHien = computed(() => {
@@ -163,6 +169,8 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
           <div class="danh">
             <p v-if="cua === 'tai'" class="trong">{{ t('thd.dangTai') }}</p>
             <p v-else-if="cua === 'loi'" class="trong">{{ t('thd.loiMang') }}</p>
+            <p v-else-if="dangTim" class="trong tim-tai" role="status"><LoaderCircle :size="18" :stroke-width="2.6" class="quay" aria-hidden="true" />{{ t('thd.dangTim') }}</p>
+            <p v-else-if="!dsHien.length && tim.trim()" class="trong">{{ t('thd.khongThay', { q: tim.trim() }) }}</p>
             <p v-else-if="!dsHien.length" class="trong">{{ t('thd.chuaCoHang') }}</p>
             <!-- DÒNG Y NHƯ BẢNG XẾP HẠNG (11.12.2026, chủ dự án: "giống với bảng xếp hạng, chỉ là có thêm nút select thôi"): hạng · mặt
                  (chấm online) · tên + cờ + "Đang chơi" · điểm vàng — thêm đúng một nút chọn tròn cuối dòng; bấm cả dòng cũng chọn -->
@@ -246,6 +254,10 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 .loc button { min-height: 36px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
 .danh { flex: 1; min-height: 0; overflow-y: auto; padding: 3px 2px 6px; }
 .trong { margin: 0; padding: 20px 10px; text-align: center; color: var(--muted); font-size: 14px; }
+.tim-tai { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.tim-tai .quay { animation: tm-quay 1s linear infinite; }
+@keyframes tm-quay { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tim-tai .quay { animation-duration: 3s; } }
 /* BẢN SAO DÒNG BẢNG XẾP HẠNG (BangXepHang.vue, cỡ chữ gọn 21.11.2026) — sửa bên đó thì sửa cả đây */
 .sheet { --toi-nen: #ffe7b3; --toi-vien: #f0c64a; --toi-day: 2px; --toi-chu: #3d2f08; --toi-phu: #5b4510; --toi-so: #8a5a00; --diem: #b97800; --ol: #22a55a; --ol-ban: #e08a12; }
 :global([data-theme='dark'] .thm .sheet) { --toi-nen: #2e2817; --toi-vien: #8f7124; --toi-day: 1.5px; --toi-chu: #f0dfae; --toi-phu: #c9b27a; --toi-so: #ffcf4d; --diem: #ffcf4d; --ol: #3ccf75; --ol-ban: #f2a23a; }
