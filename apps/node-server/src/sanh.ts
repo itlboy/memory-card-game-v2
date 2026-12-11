@@ -1,4 +1,4 @@
-import { matHoSo, mauHoSo, tenAnToan, type PublicRoom } from '@mm/engine';
+import { maNuoc, matHoSo, mauHoSo, tenAnToan, type PublicRoom } from '@mm/engine';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { createHash, randomBytes } from 'node:crypto';
@@ -44,7 +44,7 @@ const KHOA_TU_CHOI_MS = 60 * 60_000;
  */
 export type TrangThai = 'chu' | 'choi' | 'phong';
 /** `mat`: avatar HỒ SƠ người chơi tự chọn nếu app gửi (`?mat=`, 25.11.2026), không thì sảnh bốc. `mau`: màu hồ sơ, có thì kèm. */
-export interface NguoiSanh { sid: string; ten: string; mat: string; mau?: string; tt: TrangThai }
+export interface NguoiSanh { sid: string; ten: string; mat: string; mau?: string; tt: TrangThai; qg?: string }
 interface KetNoi extends NguoiSanh {
   ws: WebSocket; song: boolean; moi: { id: string; ma: string; het: number } | null;
   /** Danh tính trên bảng xếp hạng (`u:<id>` / `k:<mã băm khách>`) — app gửi sau khi nối, server tự xác minh. */
@@ -292,6 +292,8 @@ export function moSanh(opts: {
       // vật + màu người đó chọn). Chỉ nhận giá trị trong danh sách chung (engine ho-so.ts); app cũ không gửi → bốc như cũ.
       mat: matHoSo(url.searchParams.get('mat')) ?? opts.avatars[randomBytes(1)[0]! % opts.avatars.length] ?? '🙂',
       ...(mauHoSo(url.searchParams.get('mau')) ? { mau: mauHoSo(url.searchParams.get('mau')) } : {}),
+      // Cờ ở danh sách "Đang online" (11.12.2026): nước từ header Cloudflare, app tắt "Hiện cờ nước tôi" thì gửi `anco=1`.
+      ...(url.searchParams.get('anco') !== '1' && maNuoc(nuoc) ? { qg: maNuoc(nuoc) } : {}),
       tt: docTt(url.searchParams.get('tt')),
       luc: now(), hd: null, hdLuc: now(), tk: null,
       ph: /^[A-Za-z0-9]{8,32}$/.test(url.searchParams.get('ph') ?? '') ? url.searchParams.get('ph')! : ''
@@ -391,7 +393,7 @@ export function moSanh(opts: {
       const khoa = `${ma}:${k.sid}`;
       const d = daMoi.get(khoa);
       ra.push({
-        sid: k.sid, ten: k.ten, mat: k.mat, ...(k.mau ? { mau: k.mau } : {}), tt: k.tt,
+        sid: k.sid, ten: k.ten, mat: k.mat, ...(k.mau ? { mau: k.mau } : {}), ...(k.qg ? { qg: k.qg } : {}), tt: k.tt,
         // Đang ở phòng online CHỈ có mình với máy (app khai `choi`, hd ở màn online — 02.12.2026): nhãn "đấu máy online"
         ...(k.tt === 'choi' && k.hd?.l === 'online' ? { may: true as const } : {}),
         ...(d && d > t && k.moi?.ma === ma && k.moi.het > t ? { daMoi: k.moi.het - t } : {}),

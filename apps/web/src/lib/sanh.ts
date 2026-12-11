@@ -5,6 +5,7 @@ import { store } from './storage';
 import { danhTinhSanh, maKhachTrenBang, me } from './taikhoan';
 import { ngonNgu } from './i18n';
 import { hoSo, tenToi } from './ho-so';
+import { anCo } from './co-quoc-gia';
 import { maMayHienTai } from './thong-bao';
 import { coThiDau, datCuaGui, goiYThiDau, nhanTinThiDau, quenThiDau } from './thidau';
 import { datCuaGuiXv, matNoiXv, nhanTinXv, noiLaiXv, xaXv } from './xem-van';
@@ -171,7 +172,7 @@ function batNhipApp(s: WebSocket): void {
 function mo(): void {
   if (ws || !nenMo() || typeof WebSocket === 'undefined') return;
   clearTimeout(henNoi);
-  const q = new URLSearchParams({ ten: store.playerNames()[0] ?? '', tt: ttHienTai(), mot: choiMotMinh.value ? '1' : '0', td: '1', nt: nenApp, nn: ngonNgu.value, nm: nhanLoiMoi.value ? '1' : '0', ph: phien || (phien = maPhien()) });
+  const q = new URLSearchParams({ ten: store.playerNames()[0] ?? '', tt: ttHienTai(), mot: choiMotMinh.value ? '1' : '0', td: '1', nt: nenApp, nn: ngonNgu.value, nm: nhanLoiMoi.value ? '1' : '0', ph: phien || (phien = maPhien()), ...(anCo.value ? { anco: '1' } : {}) });
   // Hồ sơ người chơi: con vật + màu mình chọn hiện ở danh sách "Đang online" và lời mời của người khác (server ≥ 1.10.3)
   const hs = store.hoSo();
   if (hs?.xong) { q.set('mat', hs.mat); q.set('mau', hs.mau); }
@@ -309,7 +310,7 @@ export function tuChoiMoi(): void {
 /* ---------- phía chủ phòng ---------- */
 
 /** `tt: 'phong'` = đang ở phòng / ván online — KHÔNG mời được (server chỉ gửi cho client `v: 2`). */
-export interface NguoiOnline { sid: string; ten: string; mat: string; mau?: string; tt: 'chu' | 'choi' | 'phong'; daMoi?: number; choMoi?: number; tuChoi?: true; may?: true }
+export interface NguoiOnline { sid: string; ten: string; mat: string; mau?: string; qg?: string; tt: 'chu' | 'choi' | 'phong'; daMoi?: number; choMoi?: number; tuChoi?: true; may?: true }
 /** Lần tải danh sách mời gần nhất: TỔNG số đang online (khớp ô Chơi online) và số người tắt nhận lời mời (chỉ đếm). */
 export const dsTong = ref(0);
 export const dsAn = ref(0);

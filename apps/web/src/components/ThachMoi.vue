@@ -154,7 +154,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
             <h3>{{ t('thd.chonDoiThu') }}</h3>
             <span v-if="!dangDebug" class="cn">{{ t('thd.conHomNay', { n: conLuot, m: THACH.LAN_NGAY }) }}</span>
           </div>
-          <label class="tim"><Search :size="16" /><input v-model="tim" type="search" :placeholder="t('thd.timTen')" :aria-label="t('thd.timTen')"></label>
+          <label class="tim"><Search :size="16" /><input :value="tim" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" @input="tim = ($event.target as HTMLInputElement).value" :placeholder="t('thd.timTen')" :aria-label="t('thd.timTen')"></label>
           <div class="loc" role="radiogroup">
             <button v-for="k in (['gan', 'da'] as const)" :key="k" class="thach th-nho" :class="{ 'th-xanh': loc === k }" type="button" role="radio" :aria-checked="loc === k" @click="sfx.select(); loc = k">
               {{ td(`thd.loc.${k}`) }}

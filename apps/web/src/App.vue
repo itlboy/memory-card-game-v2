@@ -1300,7 +1300,9 @@ function thuTangLuon(): void {
   // Bản cổng game: vẫn tặng, nhưng KHÔNG phủ bảng lên menu (cổng chấm "vào ván trong ≤ 1 cú bấm") — báo bằng dải nổi trên cùng,
   // tự tắt sau 5 giây, không chặn bấm (28.11.2026, chủ dự án: "cho bên cổng"). Chữ dùng lại hai câu đã dịch của bảng Premium.
   if (laCong) { baoNoi({ loai: 'tot', ic: 'chuPhong', chu: `${t('pm.qua.tieuDe')} ${t('pm.b.con', { n: ngayConLai() })}`, ms: 5000 }); return; }
-  premiumTu.value = 'qua'; showPremium.value = true;
+  // Bản thường: tặng LẶNG LẼ, không bật bảng Premium (11.12.2026, chủ dự án: "bỏ luôn popup premium đi").
+  // Vẫn chỉ vào nút Premium một lần (như lúc đóng bảng quà cũ) để người chơi biết mình đã có quà.
+  batChiNutPremium();
 }
 watch(() => hoSo.value.xong, (x) => { if (x) thuTangLuon(); });
 onMounted(() => {

@@ -77,9 +77,10 @@ describe('tặng luôn (27.11.2026)', () => {
     pm.batChiNutPremium();
     expect(pm.chiNutPremium.value, 'đã chỉ rồi thì thôi').toBe(false);
   });
-  it('App: mở app đã qua màn chào là tặng + mở bảng Premium ở chế độ quà; đóng bảng quà thì bật chỉ nút', () => {
+  it('App: mở app đã qua màn chào là tặng LẶNG LẼ (11.12.2026 bỏ popup) + bật chỉ nút', () => {
     const s = readFileSync(resolve(process.cwd(), 'src/App.vue'), 'utf8');
-    expect(s).toMatch(/if \(!hoSo\.value\.xong \|\| !tangTuDong\(\)\) return;[\s\S]*premiumTu\.value = 'qua'; showPremium\.value = true;/);
+    expect(s).toMatch(/if \(!hoSo\.value\.xong \|\| !tangTuDong\(\)\) return;[\s\S]*batChiNutPremium\(\);\n\}/);
+    expect(s).not.toContain("premiumTu.value = 'qua'; showPremium.value = true;");
     expect(s).toContain("@close=\"if (premiumTu === 'qua') batChiNutPremium(); showPremium = false\"");
   });
 });
