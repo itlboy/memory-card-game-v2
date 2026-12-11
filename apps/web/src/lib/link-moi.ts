@@ -24,6 +24,15 @@ export function maPhongTuLink(url: string): string | null {
   } catch { return null; }
 }
 
+/** Mã thách đấu từ link `?t=MÃ` (8 ký tự hoa/số, như lib/thach-dau.ts `laMaThach`). 12.12.2026, rà soát: App Links Android khớp
+ *  mọi đường của tên miền nên link thách cũng mở app — trước đây chỉ đọc `room` nên link thách bị mất. */
+export function maThachTuLink(url: string): string | null {
+  try {
+    const ma = new URL(url).searchParams.get('t');
+    return ma && /^[A-Z0-9]{8}$/.test(ma) ? ma : null;
+  } catch { return null; }
+}
+
 /** Link đã xử lý trong phiên này. */
 function daXuLy(): string[] {
   try { return JSON.parse(sessionStorage.getItem(KHOA) ?? '[]') as string[]; } catch { return []; }
@@ -31,12 +40,14 @@ function daXuLy(): string[] {
 
 function moPhong(url: string, luonMo: boolean): void {
   const code = maPhongTuLink(url);
-  if (!code) return;
+  const ma = code ? null : maThachTuLink(url);
+  if (!code && !ma) return;
   const ds = daXuLy();
   if (!luonMo && ds.includes(url)) return;
   try { sessionStorage.setItem(KHOA, JSON.stringify([...ds.filter((u) => u !== url), url].slice(-20))); } catch { /* vẫn mở */ }
-  if (new URLSearchParams(location.search).get('room') === code) return;
-  location.replace(`${location.pathname}?room=${code}`);
+  const q = new URLSearchParams(location.search);
+  if (code ? q.get('room') === code : q.get('t') === ma) return;
+  location.replace(`${location.pathname}?${code ? `room=${code}` : `t=${ma}`}`);
 }
 
 export function ganLinkMoi(): void {

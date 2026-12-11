@@ -10,7 +10,7 @@ import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
 import { moChucNang } from '@/lib/phan-tich';
 import { useBackCloser } from '@/composables/useBackGuard';
-import { dsVan, type DongVan } from '@/lib/thach-dau';
+import { DAU_THACH, dsVan, type DongVan } from '@/lib/thach-dau';
 import DauDebug from './DauDebug.vue';
 
 const emit = defineEmits<{ dong: []; xem: [id: number] }>();
@@ -58,7 +58,7 @@ const ketChu = (v: DongVan): { chu: string; lop: string } => {
       <header class="lsv-dau">
         <button class="btn lsv-lui" type="button" :aria-label="t('menu.quayLai')" @click="emit('dong')"><ChevronLeft :size="22" /></button>
         <h2 id="lsvTitle">{{ t('lsv.ten') }}</h2>
-        <span class="mut co-dau-debug nhan-30">{{ t('lsv.ngay30') }}<DauDebug /></span>
+        <span class="mut nhan-30" :class="{ 'co-dau-debug': DAU_THACH }">{{ t('lsv.ngay30') }}<DauDebug v-if="DAU_THACH" /></span>
       </header>
       <div class="locs">
         <button v-for="k in LOC" :key="k" class="btn" :class="{ 'thach th-tim': loc === k }" type="button" :aria-pressed="loc === k" @click="sfx.select(); loc = k">{{ td(`lsv.loc.${k}`) }}</button>

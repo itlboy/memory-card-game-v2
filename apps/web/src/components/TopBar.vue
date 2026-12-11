@@ -7,6 +7,7 @@ import { canh, canhNgauNhien } from '@/lib/canh';
 import { tenBaiNhac } from '@/lib/ten-bai-nhac';
 import DauPremium from './DauPremium.vue';
 import DauDebug from './DauDebug.vue';
+import { DAU_THACH, thachMo } from '@/lib/thach-dau';
 import { Award, Bell, Bot, Bug, ChevronLeft, ChevronRight, CircleCheck, Clock, Crown, Flame, HelpCircle, Image, Info, Languages, MailPlus, Menu, MessageSquareWarning, Music, Star, Palette, Pencil, RefreshCw, Settings2, Shuffle, Smartphone, SmartphoneNfc, Swords, Trophy, UserRound, Volume1, Volume2, VolumeX, X } from 'lucide-vue-next';
 import { SITE_URL, laApp, nenApp } from '@/lib/native';
 import { STORE_APP } from '@/lib/goi-y-app';
@@ -717,8 +718,8 @@ const hienMeo = computed(() => meo.value && !doiHang.value && !props.dungYen && 
             <Flame :size="20" /><span class="tk-chu"><b>{{ t('gv.caiDat') }}</b><small v-if="gvKq === 'chan' || gvKq === 'loi'" class="loi" role="status">{{ t('gv.biChan') }}</small></span><i class="sw" :class="{ bat: gioVangBat }" aria-hidden="true" />
           </button>
           <!-- Lời thách (10.12.2026, debug — lib/thong-bao.ts batThach) -->
-          <button data-phang v-if="coChuong && debug" class="item cong-tac co-dau-debug" role="switch" type="button" :aria-checked="thachBat" :disabled="thDangLam" @click="bamThach">
-            <Swords :size="20" /><span class="tk-chu"><b>{{ t('thd.tbCaiDat') }}</b><small v-if="thKq === 'chan' || thKq === 'loi'" class="loi" role="status">{{ t('gv.biChan') }}</small></span><i class="sw" :class="{ bat: thachBat }" aria-hidden="true" /><DauDebug />
+          <button data-phang v-if="coChuong && thachMo" class="item cong-tac" :class="{ 'co-dau-debug': DAU_THACH }" role="switch" type="button" :aria-checked="thachBat" :disabled="thDangLam" @click="bamThach">
+            <Swords :size="20" /><span class="tk-chu"><b>{{ t('thd.tbCaiDat') }}</b><small v-if="thKq === 'chan' || thKq === 'loi'" class="loi" role="status">{{ t('gv.biChan') }}</small></span><i class="sw" :class="{ bat: thachBat }" aria-hidden="true" /><DauDebug v-if="DAU_THACH" />
           </button>
           <hr class="ke" />
           <div class="item am"><Info :size="20" /><span>{{ t('cd.phienBan') }}</span><small class="kq-ban">{{ banHien }}</small></div>

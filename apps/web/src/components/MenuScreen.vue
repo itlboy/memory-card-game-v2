@@ -64,7 +64,7 @@ import { TIM_THE_MO, docChon, docKieu, luuChon, luuKieu, type KieuChoi, type Tim
 import ChonTimThe from './ChonTimThe.vue';
 import { nhanSoPhong, soPhongXem, useSoPhongCho } from '@/lib/so-phong-cho';
 import { soNguoiOnline } from '@/lib/sanh';
-import { moiCho, tabOnline } from '@/lib/thach-dau';
+import { moiCho, tabOnline, thachMo } from '@/lib/thach-dau';
 
 const props = defineProps<{
   themes: CardTheme[];
@@ -122,7 +122,7 @@ const emit = defineEmits<{
   'doi-nen': [];
 }>();
 /** Ô Online: có lời thách đang chờ (debug) thì mở thẳng tab Thách đấu. */
-function moOnline(): void { sfx.select(); if (dangDebug.value && moiCho.value.length) tabOnline.value = 'thach'; emit('online'); }
+function moOnline(): void { sfx.select(); if (thachMo.value && moiCho.value.length) tabOnline.value = 'thach'; emit('online'); }
 /** Số phòng công khai đang chờ — chấm trên ô Online (lib/so-phong-cho.ts). */
 const soPhongCho = useSoPhongCho();
 
@@ -824,7 +824,7 @@ const ICO3D = {
             ><i aria-hidden="true" />{{ t('menu.nOnline', { n: soNguoiOnline > 99 ? '99+' : soNguoiOnline }) }}</span>
             <!-- THÁCH ĐẤU (11.12.2026, mockup A duyệt https://claude.ai/artifact/3wYuXCsC7BYFetTGJGFSXi — debug): số lời thách đang chờ, góc
                  TRÁI (nhãn "N online" ở mép trên bên phải — không che). Mở Online → tab Thách đấu. -->
-            <span v-if="dangDebug && moiCho.length" class="so-thach" :aria-label="t('thd.dai', { n: moiCho.length })">{{ moiCho.length }}</span>
+            <span v-if="thachMo && moiCho.length" class="so-thach" :aria-label="t('thd.dai', { n: moiCho.length })">{{ moiCho.length }}</span>
           </button>
         </div>
 

@@ -12,7 +12,7 @@ import { t, td } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
 import { dangDebug } from '@/lib/debug';
-import { conLuot, taiHop, theNguoi, type TheNguoi } from '@/lib/thach-dau';
+import { conLuot, DAU_THACH, taiHop, theNguoi, type TheNguoi } from '@/lib/thach-dau';
 import type { DongBxh } from '@/lib/taikhoan';
 import MatBot from './MatBot.vue';
 import CoNuoc from './CoNuoc.vue';
@@ -87,11 +87,11 @@ function thach(): void {
           </button>
         </div>
 
-        <button class="btn-primary thach th-tim co-dau-debug nut" type="button" :disabled="!!chan || the === 'tai'" @click="thach">
+        <button class="btn-primary thach th-tim nut" :class="{ 'co-dau-debug': DAU_THACH }" type="button" :disabled="!!chan || the === 'tai'" @click="thach">
           <Swords :size="20" />
           <template v-if="chan">{{ chan }}</template>
           <template v-else>{{ t('tnc.thachDau') }} <small class="phi"><DongXu :size="15" />{{ num(THACH.CUOC[0]!) }}</small></template>
-          <DauDebug />
+          <DauDebug v-if="DAU_THACH" />
         </button>
         <button v-if="moiDuoc" class="thach th-vang nut phu" type="button" :disabled="daMoi" @click="sfx.select(); emit('moi')">
           <UserPlus :size="18" /> {{ t('tnc.moiNgay') }}

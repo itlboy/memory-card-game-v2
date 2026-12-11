@@ -14,7 +14,7 @@ import { num } from '@/lib/format';
 import { t, tTen } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
 import { suKien } from '@/lib/phan-tich';
-import { boThach, chuXu, hop, moiCho, taiHop, xuVanDen, xuVanDi, type NguoiCong, type ThachDen } from '@/lib/thach-dau';
+import { boThach, DAU_THACH, chuXu, hop, moiCho, taiHop, xuVanDen, xuVanDi, type NguoiCong, type ThachDen } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
 import DauDebug from './DauDebug.vue';
 import DauPremium from './DauPremium.vue';
@@ -102,8 +102,8 @@ async function bo(d: ThachDen): Promise<void> {
 <template>
   <div class="tht">
     <!-- 11.12.2026 (chủ dự án, ảnh máy thật): nút XANH LÁ như Tạo phòng, đặt TRÊN CÙNG như khối Tạo phòng ở tab Phòng chơi -->
-    <button class="btn-primary co-dau-debug moi" type="button" @click="sfx.select(); emit('moi')">
-      <Plus :size="20" /> {{ t('thd.thachMoi') }}<DauDebug />
+    <button class="btn-primary moi" :class="{ 'co-dau-debug': DAU_THACH }" type="button" @click="sfx.select(); emit('moi')">
+      <Plus :size="20" /> {{ t('thd.thachMoi') }}<DauDebug v-if="DAU_THACH" />
     </button>
     <div class="muc"><b>{{ t('thd.loiChoBan') }}</b><span>{{ t('thd.luatThangNgan') }}</span></div>
     <div class="ds">

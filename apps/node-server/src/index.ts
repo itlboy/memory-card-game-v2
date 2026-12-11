@@ -13,7 +13,7 @@ import { RoomDO } from '../../server/src/room.js';
 import { soPhongTrongRam } from '../../server/src/sophong.js';
 import { moKho, type Kho } from './kho-mysql.js';
 import { moTaiKhoan, type TaiKhoan } from './taikhoan.js';
-import { moThachDau, type ThachDau } from './thachdau.js';
+import { moThachDau, quanTriTuEnv, type ThachDau } from './thachdau.js';
 import { moThongBao, type ThongBao } from './thongbao.js';
 import { moSanh, type XemPhong } from './sanh.js';
 import { moTkThiDau, type TkThiDau } from './tk-thidau.js';
@@ -1013,7 +1013,8 @@ thachDau = taiKhoan ? await moThachDau({
   hoSo: (ai, now) => taiKhoan!.hoSo(ai, now),
   bimat: createHash('sha256').update(`mm-thach:${process.env.AUTH_SECRET ?? process.env.MYSQL_URL ?? ''}`).digest('hex'),
   baoThach: (ai, ten) => { thongBao?.thachMoi(ai, ten); baoSanhThach(ai); },
-  baoKet: (tuAi, ten, ket) => { thongBao?.thachKet(tuAi, ten, ket); baoSanhThach([tuAi]); }
+  baoKet: (tuAi, ten, ket) => { thongBao?.thachKet(tuAi, ten, ket); baoSanhThach([tuAi]); },
+  laQuanTri: quanTriTuEnv(process.env.THACH_ADMIN)
 }).catch((e) => { console.error('[thach] không mở được:', (e as Error).message); return null; }) : null;
 if (thachDau) taiKhoan?.datTk((ai) => thachDau!.tk(ai));
 console.log(thachDau ? '  Lịch sử ván + thách đấu: BẬT' : '  Lịch sử ván + thách đấu: TẮT (cần MySQL + tài khoản)');

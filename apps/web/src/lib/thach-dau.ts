@@ -122,6 +122,11 @@ export const moiCho = computed(() => (hop.value?.den ?? []).filter((d) => d.tran
 export const conLuot = computed(() => Math.max(0, THACH.LAN_NGAY - (hop.value?.daDung ?? 0)));
 /** Thách đấu MỞ CHO MỌI NGƯỜI chưa — đổi thành true lúc phát hành công khai (popup giới thiệu ThachBao tự bật theo cờ này). */
 export const THACH_CONG_KHAI = false;
+/** MỘT CỜ cho mọi chỗ hiện Thách đấu (12.12.2026, rà soát: trước đây ~20 chỗ khoá cứng bằng debug, lật THACH_CONG_KHAI không đủ).
+ *  Quyền RIÊNG của debug (≤ 20 người, không hạn lượt, tìm cả bảng) vẫn theo dangDebug — và máy chủ chỉ cho quản trị. */
+export const thachMo = computed(() => THACH_CONG_KHAI || dangDebug.value);
+/** Huy hiệu bình thí nghiệm trên nút Thách đấu: chỉ khi CHƯA công khai. */
+export const DAU_THACH = !THACH_CONG_KHAI;
 /** Debug: số người tối đa một lần (máy chủ DEBUG_NGUOI), không hạn lượt/ngày. */
 export const DEBUG_NGUOI = 20;
 /** Tab đang mở ở sảnh Online (11.12.2026: Thách đấu là tab cạnh Phòng chơi) — nhớ qua lúc chơi ván thách. */
@@ -170,7 +175,9 @@ export async function taiHop(): Promise<void> {
 export async function truPhi(ma: string, phi: number): Promise<void> {
   const da = docMang(KHOA_DA_TRU);
   if (!da.includes(ma)) {
-    if (phi > 0) tieuXu(phi, 'thach');
+    // Thiếu xu (tieuXu từ chối) → KHÔNG ghi đã trừ, KHÔNG báo /da-tru (12.12.2026, rà soát): máy chủ giữ phiNo, lần mở app sau trừ lại;
+    // chưa trừ thì người thách không được thưởng/hoàn.
+    if (phi > 0 && !tieuXu(phi, 'thach')) return;
     da.push(ma);
     ghiMang(KHOA_DA_TRU, da);
   }
@@ -179,13 +186,14 @@ export async function truPhi(ma: string, phi: number): Promise<void> {
 
 /** NGƯỜI NHẬN ĐẶT CƯỢC (11.12.2026, chủ dự án: "người nhận cũng cược"): trừ đúng một lần theo mã lúc nhận bàn. Máy chủ coi như đã
  *  cược khi đã nhận bàn (thắng nhận xuThang, hoà hoàn đủ). */
-export function truCuoc(ma: string, cuoc: number): void {
+export function truCuoc(ma: string, cuoc: number): boolean {
   const k = `n:${ma}`;
   const da = docMang(KHOA_DA_TRU);
-  if (da.includes(k) || !(cuoc > 0)) return;
-  tieuXu(cuoc, 'thach');
+  if (da.includes(k) || !(cuoc > 0)) return true;
+  if (!tieuXu(cuoc, 'thach')) return false;   // thiếu xu: không cho vào ván (12.12.2026, rà soát — trước đây vẫn chơi như đã cược)
   da.push(k);
   ghiMang(KHOA_DA_TRU, da);
+  return true;
 }
 /** Mức cược chọn lần trước (nhớ ở máy). */
 const KHOA_CUOC = 'mm.thachCuoc';
@@ -242,7 +250,7 @@ async function nhanThuong(): Promise<void> {
 }
 
 export async function ungVien(): Promise<CuaSo | null | 'loi'> {
-  try { const r = await goi<{ cua?: CuaSo | null }>('/api/thach/ung-vien', dangDebug.value ? { dbg: '1412' } : {}); return r.ok ? r.data.cua ?? null : 'loi'; } catch { return 'loi'; }
+  try { const r = await goi<{ cua?: CuaSo | null }>('/api/thach/ung-vien', dangDebug.value ? { dbg: true } : {}); return r.ok ? r.data.cua ?? null : 'loi'; } catch { return 'loi'; }
 }
 /** Tìm tên trên TOÀN BỘ người chơi (debug, 11.12.2026 — thách tài khoản khác của mình). Lỗi → []. */
 export async function timNguoi(q: string): Promise<UngVien[]> {
@@ -261,8 +269,8 @@ export async function taoThach(o: { nguoi?: string[]; link?: boolean; cuoc?: num
     ghiDaDung();
     const r = await goi<KetTao & { loi?: string }>('/api/thach/tao', {
       nguoi: o.nguoi, link: o.link || undefined, cuoc: o.link ? undefined : o.cuoc, dau: o.dau, nuoc: o.nuoc, tz: muiGio(),
-      // debug: bỏ hạn lượt, ≤ 20 người một lần (máy chủ DEBUG_NGUOI; mã = mật khẩu debug, cửa mềm)
-      ...(dangDebug.value ? { dbg: '1412' } : {})
+      // debug: XIN bỏ hạn lượt, ≤ 20 người một lần — máy chủ chỉ cho danh tính quản trị (env THACH_ADMIN)
+      ...(dangDebug.value ? { dbg: true } : {})
     });
     return r.ok ? r.data : { loi: r.data.loi ?? 'mang' };
   } catch { return { loi: 'mang' }; }
@@ -272,7 +280,7 @@ export async function taoThach(o: { nguoi?: string[]; link?: boolean; cuoc?: num
  *  /tao kiểm lại sau). */
 export async function kiemThach(nguoi: string[]): Promise<{ loi: 'hetLuot' | 'dayHop'; tk?: string[] } | null> {
   try {
-    const r = await goi<{ ok?: boolean; loi?: string; tk?: string[] }>('/api/thach/kiem', { nguoi, tz: muiGio(), ...(dangDebug.value ? { dbg: '1412' } : {}) });
+    const r = await goi<{ ok?: boolean; loi?: string; tk?: string[] }>('/api/thach/kiem', { nguoi, tz: muiGio(), ...(dangDebug.value ? { dbg: true } : {}) });
     if (!r.ok) return null;
     if (r.data.loi === 'hetLuot') return { loi: 'hetLuot' };
     if (r.data.loi === 'dayHop') return { loi: 'dayHop', tk: r.data.tk ?? [] };

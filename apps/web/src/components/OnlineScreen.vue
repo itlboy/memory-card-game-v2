@@ -56,7 +56,7 @@ import ChonSoThe from './ChonSoThe.vue';
 import ChonTimThe from './ChonTimThe.vue';
 import OnlineTimThe from './OnlineTimThe.vue';
 import { dangDebug } from '@/lib/debug';
-import { moiCho, tabOnline } from '@/lib/thach-dau';
+import { DAU_THACH, moiCho, tabOnline, thachMo } from '@/lib/thach-dau';
 import ThachTab from './ThachTab.vue';
 import ThachNutDau from './ThachNutDau.vue';
 import DauDebug from './DauDebug.vue';
@@ -88,7 +88,7 @@ const emit = defineEmits<{ back: []; 'thach-dau': [tab: 'gui' | 'ls']; 'thach-va
 /* THÁCH ĐẤU (11.12.2026, mockup A duyệt https://claude.ai/artifact/3wYuXCsC7BYFetTGJGFSXi — debug): TAB thứ hai của sảnh, cạnh
    Phòng chơi (components/ThachTab.vue). Tab nhớ trong lib/thach-dau `tabOnline` — chơi xong ván thách quay về vẫn đúng tab. */
 const soMoiThach = computed(() => moiCho.value.length);
-const tabThach = computed(() => dangDebug.value && tabOnline.value === 'thach');
+const tabThach = computed(() => thachMo.value && tabOnline.value === 'thach');
 function doiTab(k: 'phong' | 'thach'): void { if (tabOnline.value === k) return; sfx.select(); tabOnline.value = k; if (k === 'thach') moChucNang('thach_dau'); }
 
 const o = useOnlineRoom();
@@ -1306,10 +1306,10 @@ function openCfgWizard(): void {
       thành một dòng ở dưới, dành cho phòng riêng tư.
     -->
     <template v-if="entryStep === 'choose'">
-      <div v-if="dangDebug" class="tab-sanh" role="tablist">
+      <div v-if="thachMo" class="tab-sanh" role="tablist">
         <button class="thach th-nho" :class="{ 'th-troi': !tabThach }" role="tab" type="button" :aria-selected="!tabThach" @click="doiTab('phong')"><Hash :size="16" />{{ t('thd.tabPhong') }}</button>
-        <button class="thach th-nho co-dau-debug" :class="{ 'th-tim': tabThach }" role="tab" type="button" :aria-selected="tabThach" @click="doiTab('thach')">
-          <Swords :size="16" />{{ t('thd.ten') }}<span v-if="soMoiThach" class="so-tab">{{ soMoiThach }}</span><DauDebug />
+        <button class="thach th-nho" :class="{ 'th-tim': tabThach, 'co-dau-debug': DAU_THACH }" role="tab" type="button" :aria-selected="tabThach" @click="doiTab('thach')">
+          <Swords :size="16" />{{ t('thd.ten') }}<span v-if="soMoiThach" class="so-tab">{{ soMoiThach }}</span><DauDebug v-if="DAU_THACH" />
         </button>
       </div>
       <ThachTab v-if="tabThach" @dau="(ma: string) => emit('thach-vao', ma)" @hop="(k: 'gui' | 'ls') => emit('thach-dau', k)" @moi="emit('thach-moi')" @xem="(id: number, nhan: string) => emit('thach-xem', id, nhan)" />

@@ -23,8 +23,8 @@ import type { CuaSoTuan, DongNguoi, HoSoNguoi } from './taikhoan.js';
  * AES-GCM bằng khoá server (không lộ guest_hash, máy không giả được); lúc tạo, server giải `tk` ra danh tính.
  */
 export const VAN_GIU = 200;
-/** Mã debug (trùng MatKhauDebug.vue — cửa mềm) và số người tối đa một lần khi debug. */
-const MA_DEBUG = '1412';
+/** Số người tối đa một lần khi DEBUG. Debug chỉ mở cho danh tính QUẢN TRỊ (`laQuanTri`, env THACH_ADMIN) — trước 12.12.2026 là mã
+ *  '1412' nằm trong gói web, ai đọc gói cũng bỏ được hạn mức (rà soát trước khi công khai). */
 export const DEBUG_NGUOI = 20;
 /** Debug: danh sách gợi ý lấy cả bảng tuần, tối đa ngần này người. */
 export const DEBUG_BANG = 300;
@@ -47,7 +47,17 @@ export interface ThachDauDeps {
   baoThach?: (ai: string[], ten: string) => void;
   /** Người nhận vừa đấu xong lời thách của `tuAi` — push báo người thách (11.12.2026). `ket` theo phía người thách. */
   baoKet?: (tuAi: string, ten: string, ket: 1 | 0 | -1) => void;
+  /** Danh tính được dùng quyền debug (bỏ hạn lượt, ≤ DEBUG_NGUOI người, cả bảng tuần). Không có = không ai. */
+  laQuanTri?: (ai: string) => boolean;
 }
+/** Danh sách quản trị từ env THACH_ADMIN: các danh tính `u:<id>` / `k:<guest_hash>` cách nhau dấu phẩy. */
+export function quanTriTuEnv(v: string | undefined): (ai: string) => boolean {
+  const ds = new Set((v ?? '').split(',').map((x) => x.trim()).filter(Boolean));
+  return (ai) => ds.has(ai);
+}
+/** GIỚI HẠN TẦN SUẤT mỗi IP (12.12.2026, rà soát): /api/thach/* + /api/van/* chung một ngưỡng, /api/thach/tim (tìm tên cả bảng)
+ *  ngưỡng riêng thấp hơn. Theo pod — đủ chặn vòng lặp spam, không cần chính xác tuyệt đối. */
+export const TAN_SUAT = { CUA_SO_MS: 60_000, CHUNG: 120, TIM: 20 } as const;
 export interface ThachDau {
   /** Mã mờ của một danh tính — bảng xếp hạng gắn vào từng dòng để bấm là thách đúng người. */
   tk(ai: string): string;
@@ -101,6 +111,16 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
   const pool = d.pool;
   if (!pool) return null;
   const now = d.now ?? Date.now;
+  /** Máy xin quyền debug (`dbg: true`) VÀ danh tính là quản trị (env THACH_ADMIN) — máy chủ quyết, không tin máy. */
+  const laDebug = (b: Record<string, unknown>, ai: string): boolean => b.dbg === true && !!d.laQuanTri?.(ai);
+  /** Đếm request mỗi IP trong cửa sổ TAN_SUAT.CUA_SO_MS. */
+  const demIp = new Map<string, { tu: number; n: number }>();
+  const quaTanSuat = (khoa: string, toiDa: number): boolean => {
+    const t = now(), c = demIp.get(khoa);
+    if (!c || t - c.tu >= TAN_SUAT.CUA_SO_MS) { demIp.set(khoa, { tu: t, n: 1 }); return false; }
+    return ++c.n > toiDa;
+  };
+  setInterval(() => { const t = now(); for (const [k, c] of demIp) if (t - c.tu >= TAN_SUAT.CUA_SO_MS) demIp.delete(k); }, 60_000).unref();
   /** Mã cũ (HMAC) — chỉ còn dùng làm mã chống trùng của thưởng, đổi là thưởng đã phát có mã khác. */
   const tkCu = (ai: string): string => createHmac('sha256', d.bimat).update(`thach:${ai}`).digest('base64url').slice(0, 16);
   const khoaTk = createHash('sha256').update(`tk:${d.bimat}`).digest();
@@ -202,15 +222,30 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       "UPDATE thach_nguoi SET trang = 'xong', ket = -1, diem = 0, ms = 0, luot = 0, luc_xong = ? WHERE trang = 'dang' AND luc_nhan < ?",
       [now(), now() - THACH.DANG_TOI_DA_MS]);
   }
-  /** Khoá tuần tự /tao (một tiến trình Node): kiểm lượt + đầy hộp rồi mới ghi, hai lần gửi song song không vượt hạn mức. */
+  /** Khoá tuần tự /tao: kiểm lượt + đầy hộp rồi mới ghi, hai lần gửi song song không vượt hạn mức. Trong pod: hàng đợi Promise;
+   *  GIỮA CÁC POD (12.12.2026, rà soát: nhiều pod là vượt hạn): thêm khoá MySQL GET_LOCK trên một kết nối riêng. Không lấy được
+   *  khoá trong 5 s → vẫn chạy (khoá chỉ chặn đua, không đáng làm hỏng việc gửi). */
   let hangTao: Promise<unknown> = Promise.resolve();
-  const tuanTu = <T>(f: () => Promise<T>): Promise<T> => { const p = hangTao.then(f, f); hangTao = p.catch(() => {}); return p; };
+  const coKhoa = async <T>(f: () => Promise<T>): Promise<T> => {
+    const c = await pool.getConnection().catch(() => null);
+    if (!c) return f();
+    try {
+      await c.query("SELECT GET_LOCK('thach_tao', 5)").catch(() => {});
+      return await f();
+    } finally { await c.query("SELECT RELEASE_LOCK('thach_tao')").catch(() => {}); c.release(); }
+  };
+  const tuanTu = <T>(f: () => Promise<T>): Promise<T> => { const g = () => coKhoa(f); const p = hangTao.then(g, g); hangTao = p.catch(() => {}); return p; };
   const GIAO_LAI_MS = 2 * 60 * 1000;
 
   /** Dọn ván quá hạn mỗi giờ (ván thuộc một lời thách còn được tham chiếu thì cũng chỉ giữ tới hạn này). */
   const don = (): void => {
     void pool.execute('DELETE FROM van_luu WHERE luc < ?', [now() - VAN_NGAY * 86_400_000])
       .catch((e) => console.error('[thach] dọn ván lỗi:', (e as Error).message));
+    // Lời thách quá VAN_NGAY ngày (hộp chỉ hiện chừng ấy, ván của nó cũng đã bị dọn) — 12.12.2026, rà soát: trước đây không bao giờ dọn
+    const cu = now() - VAN_NGAY * 86_400_000;
+    void pool.execute('DELETE n FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE t.luc < ? AND t.han < ?', [cu, now()])
+      .then(() => pool.execute('DELETE FROM thach WHERE luc < ? AND han < ?', [cu, now()]))
+      .catch((e) => console.error('[thach] dọn lời thách lỗi:', (e as Error).message));
   };
   don();
   setInterval(don, 3_600_000).unref();
@@ -300,14 +335,14 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
    * THƯỞNG/HOÀN chưa phát của `ai`, GIAO HAI BƯỚC (11.12.2026, rà soát: trước đây đánh dấu đã phát trước khi máy nhận được → phản hồi
    * rơi là mất xu): cờ 0 → 2 (đang giao, `giao_*` = lúc giao) trong câu UPDATE có điều kiện (hai máy hỏi cùng lúc chỉ một máy nhận),
    * máy cộng xu rồi gọi `/api/thach/thuong/xac` → cờ 1. Giao quá GIAO_LAI_MS chưa xác nhận → giao lại (máy chống cộng trùng bằng mã).
-   * Người thách chỉ được thưởng/hoàn khi ĐÃ TRỪ PHÍ (`phi_da = 1`); LINK không có thưởng cho người thách (không phí → không vòi xu).
+   * Người thách chỉ được thưởng/hoàn khi ĐÃ TRỪ PHÍ (`phi_da = 1`); LINK không có thưởng cho CẢ HAI phía (không phí → không vòi xu; 12.12.2026 rà soát: người nhận link từng được 5.000 mỗi link).
    */
   async function thuong(ai: string) {
     await chotDang();
     const t = now(), cu = t - GIAO_LAI_MS;
     const ra: { ma: string; xu: number; loai: 'thang' | 'hoan' }[] = [];
     const [a] = await pool!.query<RowDataPacket[]>(
-      `SELECT t.id, t.ma, t.cuoc, n.ket FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE n.ai = ? AND n.trang = 'xong' AND t.cuoc >= 0
+      `SELECT t.id, t.ma, t.cuoc, n.ket FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE n.ai = ? AND n.trang = 'xong' AND t.link = 0 AND t.cuoc >= 0
          AND (n.ket = 1 OR (n.ket = 0 AND t.cuoc > 0)) AND (n.thuong_den = 0 OR (n.thuong_den = 2 AND n.giao_den < ?))`, [ai, cu]);
     for (const r of a) {
       const [u] = await pool!.execute<ResultSetHeader>(
@@ -356,10 +391,11 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       const ds = Array.isArray(b.nguoi) ? [...new Set(b.nguoi.filter((x): x is string => typeof x === 'string'))] : [];
       // DEBUG (11.12.2026, chủ dự án: "chế độ debug chưa được phép mời toàn bộ à"): bỏ hạn lượt/ngày, ≤ DEBUG_NGUOI người một lần.
       // CỬA MỀM như mật khẩu debug của app (MatKhauDebug.vue, mã nằm trong gói web) — hộp chờ 10 lời của người nhận vẫn chặn spam.
-      const dbg = b.dbg === MA_DEBUG;
-      // Máy cũ không gửi `cuoc` → 0 = luật cũ; máy mới gửi một trong THACH.CUOC (mức khác → 400)
-      const cuoc = link || b.cuoc === undefined ? 0 : Number(b.cuoc);
-      if (cuoc !== 0 && cuoc !== KHONG_CUOC && !THACH.CUOC.includes(cuoc)) { json(res, { loi: 'cuoc' }, 400); return; }
+      const dbg = laDebug(b, ai);
+      // Lời thường PHẢI gửi `cuoc` là một mức THACH.CUOC hoặc KHONG_CUOC (12.12.2026, rà soát: thiếu cuoc từng tính 0 = luật cũ →
+      // người gửi mất phí 2.000, người nhận thắng 5.000 → hai tài khoản một người lời 3.000 mỗi cặp). Link luôn 0, không thưởng.
+      const cuoc = link ? 0 : Number(b.cuoc);
+      if (!link && cuoc !== KHONG_CUOC && !THACH.CUOC.includes(cuoc)) { json(res, { loi: 'cuoc' }, 400); return; }
       if (!link && (ds.length < 1 || ds.length > (dbg ? DEBUG_NGUOI : THACH.NGUOI_LAN))) { json(res, { loi: 'nguoi' }, 400); return; }
       if (!dbg && await daDung(ai, ngay) >= THACH.LAN_NGAY) { json(res, { loi: 'hetLuot' }, 409); return; }
       let dich: string[] = [];
@@ -441,7 +477,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     async '/api/thach/ung-vien'(b, ai, res, json) {
       if (!ai) { json(res, { cua: null }); return; }
       // DEBUG (11.12.2026, chủ dự án: "giới hạn mà tôi nói là số người trong bảng xếp hạng"): cả bảng tuần (≤ DEBUG_BANG người)
-      const c = await d.cuaSoTuan(ai, now(), b.dbg === MA_DEBUG ? DEBUG_BANG : undefined);
+      const c = await d.cuaSoTuan(ai, now(), laDebug(b, ai) ? DEBUG_BANG : undefined);
       const day = c ? await dayHop(c.ds.map((x) => x.ai)) : new Set<string>();
       json(res, { cua: c && { ...c, ds: c.ds.map(({ ai: x, ...r }) => ({ ...r, tk: tk(x), ...(day.has(x) ? { day: true } : {}) })) } });
     },
@@ -481,7 +517,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
      *  hộp → ván mất trắng). Chỉ đọc; /tao vẫn kiểm lại (có thể đổi trong lúc chơi). */
     async '/api/thach/kiem'(b, ai, res, json) {
       if (!ai) { json(res, { ok: true }); return; }
-      const dbg = b.dbg === MA_DEBUG;
+      const dbg = laDebug(b, ai);
       if (!dbg && await daDung(ai, ngayTheoTz(b.tz, now())) >= THACH.LAN_NGAY) { json(res, { loi: 'hetLuot' }); return; }
       const ds = Array.isArray(b.nguoi) ? b.nguoi.filter((x): x is string => typeof x === 'string').slice(0, DEBUG_NGUOI) : [];
       const dich = ds.map((x) => [x, giaiTk(x)] as const).filter((x): x is readonly [string, string] => !!x[1]);
@@ -596,6 +632,10 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       const f = DUONG[url.pathname];
       if (!f) return false;
       if (req.method !== 'POST') { json(res, { loi: 'phuongThuc' }, 405); return true; }
+      const ip = String(req.headers['cf-connecting-ip'] ?? req.socket?.remoteAddress ?? '?');
+      if (quaTanSuat(`c:${ip}`, TAN_SUAT.CHUNG) || (url.pathname === '/api/thach/tim' && quaTanSuat(`t:${ip}`, TAN_SUAT.TIM))) {
+        json(res, { loi: 'nhieu' }, 429); return true;
+      }
       void (async () => {
         const b = await docThan(req);
         if (!b) { json(res, { loi: 'than' }, 400); return; }

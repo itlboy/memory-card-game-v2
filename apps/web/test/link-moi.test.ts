@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { maPhongTuLink } from '@/lib/link-moi';
+import { maPhongTuLink, maThachTuLink } from '@/lib/link-moi';
 
 /**
  * LINK MỜI MỞ THẲNG APP: ba nơi phải khớp nhau — file xác minh trên web
@@ -19,6 +19,12 @@ describe('mã phòng từ link', () => {
     expect(maPhongTuLink('https://flipmatch.cozypi.com/?room=12345')).toBeNull();
     expect(maPhongTuLink('https://flipmatch.cozypi.com/privacy.html')).toBeNull();
     expect(maPhongTuLink('rác')).toBeNull();
+  });
+  it('đọc mã thách ?t= 8 ký tự hoa/số (App Links Android khớp mọi đường — link thách không được rơi)', () => {
+    expect(maThachTuLink('https://flipmatch.cozypi.com/?t=AB12CD34')).toBe('AB12CD34');
+    expect(maThachTuLink('https://flipmatch.cozypi.com/?t=ab12cd34')).toBeNull();
+    expect(maThachTuLink('https://flipmatch.cozypi.com/?room=123456')).toBeNull();
+    expect(maThachTuLink('rác')).toBeNull();
   });
 });
 
@@ -44,12 +50,12 @@ describe('iOS Universal Links', () => {
     for (const h of HOSTS) expect(e).toContain(`applinks:${h}`);
     for (const h of BO) expect(e).not.toContain(h);
   });
-  it('apple-app-site-association trỏ đúng bundle iOS, chỉ nhận ?room=', () => {
+  it('apple-app-site-association trỏ đúng bundle iOS, chỉ nhận ?room= và ?t=', () => {
     const p = 'public/.well-known/apple-app-site-association';
     if (!existsSync(resolve(process.cwd(), p))) return;   // thêm ở bước 2 (cần Team ID)
     const j = JSON.parse(goc(p));
     const d = j.applinks.details[0];
     expect(d.appIDs[0]).toMatch(/^[A-Z0-9]{10}\.com\.hello314\.flipmatch$/);
-    expect(d.components[0]['?']).toEqual({ room: '??????' });
+    expect(d.components.map((c: { '?': unknown }) => c['?'])).toEqual([{ room: '??????' }, { t: '????????' }]);
   });
 });

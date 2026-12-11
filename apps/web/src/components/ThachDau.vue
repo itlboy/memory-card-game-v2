@@ -12,7 +12,7 @@ import { THACH, xuThang } from '@mm/engine';
 import { t, td, bcp, tTen } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import {
-  chuXu, hop, taiHop, xuVanDen, xuVanDi,
+  chuXu, DAU_THACH, hop, taiHop, xuVanDen, xuVanDi,
   type NguoiCong, type ThachDi, type UngVien
 } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
@@ -116,7 +116,7 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
       <header class="thd-dau">
         <button class="btn thd-lui" type="button" :aria-label="t('menu.quayLai')" @click="lui"><ChevronLeft :size="22" /></button>
         <h2 id="thdTitle">{{ tieuDe }}</h2>
-        <button v-if="buoc === 'hop'" class="btn thd-lui co-dau-debug" type="button" :aria-label="t('lsv.ten')" :title="t('lsv.ten')" @click="emit('lich-su')"><History :size="20" /><DauDebug /></button>
+        <button v-if="buoc === 'hop'" class="btn thd-lui" :class="{ 'co-dau-debug': DAU_THACH }" type="button" :aria-label="t('lsv.ten')" :title="t('lsv.ten')" @click="emit('lich-su')"><History :size="20" /><DauDebug v-if="DAU_THACH" /></button>
         <span class="vi-xu"><DongXu :size="18" /><b>{{ num(xu) }}</b></span>
       </header>
 

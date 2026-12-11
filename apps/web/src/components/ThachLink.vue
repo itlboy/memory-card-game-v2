@@ -5,7 +5,7 @@ import ChuTen from '@/components/ChuTen.vue';
  * `/api/thach/link`). Hai việc:
  *  - `tao`: chọn 12/20/30 thẻ → App chơi ván của mình → server giữ bản ghi, trả mã → quay lại đây ở chế độ xem (`moi`) để chia sẻ.
  *  - xem `ma` (mở từ `?t=MÃ`, hoặc ván vừa tạo): người thách, mốc xu, hạn, BẢNG RIÊNG của link (≤ 50 người), nút Đấu.
- * Luật như thách online: nhiều xu hơn thắng (+5.000), bỏ ngang là thua; link 7 ngày, không phí.
+ * Luật như thách online: nhiều xu hơn thắng, bỏ ngang là thua; link 7 ngày, không phí, KHÔNG thưởng xu (12.12.2026 — chặn cày xu bằng link).
  */
 import { computed, onMounted, ref } from 'vue';
 import { ChevronLeft, Eye, Share2, Swords } from 'lucide-vue-next';
@@ -65,7 +65,7 @@ async function chiaSe(): Promise<void> {
         <p v-else-if="!tr" class="trong mut">{{ t('thd.dangTai') }}</p>
         <template v-else>
           <p v-if="moi" class="moi-tao">{{ t('thl.daTao') }}</p>
-          <p v-else-if="ket !== undefined" class="moi-tao" :class="{ thua: ket === -1 }">{{ ket === 1 ? t('thd.banThangKq') + ' +' + num(THACH.THUONG) : ket === 0 ? t('thd.hoa') : t('thd.suytNua') }}</p>
+          <p v-else-if="ket !== undefined" class="moi-tao" :class="{ thua: ket === -1 }">{{ ket === 1 ? t('thd.banThangKq') : ket === 0 ? t('thd.hoa') : t('thd.suytNua') }}</p>
           <div class="tam dau-link">
             <span class="av" :style="tr.tu.mau ? { background: tr.tu.mau } : undefined"><MatNguoi :mat="tr.tu.mat" /></span>
             <span class="n">

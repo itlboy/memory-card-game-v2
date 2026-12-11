@@ -13,7 +13,7 @@ import { BOARD_SIZES, levelSpec, OPTION_KEYS, THACH, xuThang } from '@mm/engine'
 import { bcp, t, td, tTen } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
-import { banChon, conLuot, cuocChon, datBan, datCuoc, DEBUG_NGUOI, hop, kiemThach, taiHop, timNguoi, ungVien, type BanPhongThach, type CauBanThach, type CuaSo, type UngVien } from '@/lib/thach-dau';
+import { banChon, conLuot, DAU_THACH, cuocChon, datBan, datCuoc, DEBUG_NGUOI, hop, kiemThach, taiHop, timNguoi, ungVien, type BanPhongThach, type CauBanThach, type CuaSo, type UngVien } from '@/lib/thach-dau';
 import { loadThemes, type CardTheme } from '@/lib/themes';
 import { anhEmoji } from '@/lib/emoji';
 import { choiDuoc } from '@/lib/premium';
@@ -230,11 +230,11 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
           </div>
           <p class="cuoc-tom">{{ t('thd.cuoc.tom', { n: num(xuThang(cuoc)), p: Math.round(THACH.PHI_HT * 100) }) }}</p>
         </div>
-        <button class="btn-primary thach th-tim co-dau-debug gui" type="button" :disabled="cheLink ? !tran : (!chon.length || !duXu || !tran || dangKiem)" :aria-busy="dangKiem" @click="gui">
+        <button class="btn-primary thach th-tim gui" :class="{ 'co-dau-debug': DAU_THACH }" type="button" :disabled="cheLink ? !tran : (!chon.length || !duXu || !tran || dangKiem)" :aria-busy="dangKiem" @click="gui">
           <component :is="cheLink ? Play : Send" :size="20" />
           {{ cheLink ? t('thd.choiLayLink') : !chon.length ? t('thd.chonTruoc') : !duXu ? t('thd.khongDuXu') : t('thd.choiGui') }}
           <small v-if="!cheLink && chon.length" class="phi"><DongXu :size="15" />{{ num(phi) }}</small>
-          <DauDebug />
+          <DauDebug v-if="DAU_THACH" />
         </button>
       </div>
 
