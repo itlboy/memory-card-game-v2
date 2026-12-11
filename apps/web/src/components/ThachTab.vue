@@ -43,6 +43,10 @@ async function bo(d: ThachDen): Promise<void> {
 
 <template>
   <div class="tht">
+    <!-- 11.12.2026 (chủ dự án, ảnh máy thật): nút XANH LÁ như Tạo phòng, đặt TRÊN CÙNG như khối Tạo phòng ở tab Phòng chơi -->
+    <button class="btn-primary co-dau-debug moi" type="button" @click="sfx.select(); emit('moi')">
+      <Plus :size="22" /> {{ t('thd.thachMoi') }}<DauDebug />
+    </button>
     <div class="muc"><b>{{ t('thd.loiChoBan') }}</b><span>{{ t('thd.luatThangNgan') }}</span></div>
     <div class="ds">
       <p v-if="!hop" class="trong">{{ t('thd.dangTai') }}</p>
@@ -69,9 +73,6 @@ async function bo(d: ThachDen): Promise<void> {
         </button>
       </template>
     </div>
-    <button class="btn-primary thach th-tim co-dau-debug moi" type="button" @click="sfx.select(); emit('moi')">
-      <Plus :size="22" /> {{ t('thd.thachMoi') }}<DauDebug />
-    </button>
   </div>
 </template>
 
@@ -95,5 +96,5 @@ async function bo(d: ThachDen): Promise<void> {
 .tom { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 16px; font: inherit; color: inherit; }
 .tom .n b { font-size: 15px; }
 .chong { display: flex; padding-inline-end: 8px; }
-.moi { margin-top: 0; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; position: relative; }
+.moi { flex: none; margin: 6px 0 2px; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; position: relative; }
 </style>
