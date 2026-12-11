@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createHash, timingSafeEqual } from 'node:crypto';
-import type { Pool } from 'mysql2/promise';
+import type { Pool, RowDataPacket } from 'mysql2/promise';
 import type { Cum } from './cum.js';
 import { doSucKhoe, mucCanhBao, type SucKhoe } from './suc-khoe-may.js';
 import type { BaoLoi } from './baoloi.js';
@@ -108,6 +108,48 @@ export function moQuanTri(opts: {
   const BOT_TEN = '%\u2060%';
   const dauNgayVN = (t: number): number => { const d = new Date(t + 7 * 3600_000); d.setUTCHours(0, 0, 0, 0); return d.getTime() - 7 * 3600_000; };
 
+  /**
+   * THỐNG KÊ THÁCH ĐẤU (12.12.2026, chủ dự án: "thêm thống kê xem số lượt thách đấu / chấp nhận / từ chối thế nào"): đếm thẳng từ
+   * bảng thach + thach_nguoi theo ngày giờ VN. Lời thường: lời gửi, người được mời, nhận đấu, từ chối, hết hạn chưa đấu, còn chờ,
+   * kết quả phía người nhận; link: số link, lượt người mở chơi. Kèm phân bố mức cược + tỷ lệ nhận = nhận / (nhận + từ chối + hết hạn).
+   */
+  async function thachDau(soNgay: number): Promise<unknown> {
+    const pool = opts.pool;
+    if (!pool) return { loi: 'chưa có MySQL' };
+    const t = now(), tu = dauNgayVN(t) - (soNgay - 1) * 86_400_000;
+    const VN = 7 * 3600_000;
+    try {
+      const [rows] = await pool.query<RowDataPacket[]>(
+        `SELECT FLOOR((t.luc + ?) / 86400000) AS d, t.link, COUNT(DISTINCT t.id) AS loi_thach, COUNT(DISTINCT t.tu_ai) AS nguoi_gui,
+                COUNT(n.ai) AS moi, COUNT(DISTINCT n.ai) AS nguoi_nhan,
+                COALESCE(SUM(n.trang IN ('dang', 'xong')), 0) AS nhan, COALESCE(SUM(n.trang = 'bo'), 0) AS tu_choi,
+                COALESCE(SUM(n.trang = 'cho' AND t.han < ?), 0) AS het_han, COALESCE(SUM(n.trang = 'cho' AND t.han >= ?), 0) AS cho,
+                COALESCE(SUM(n.trang = 'xong' AND n.ket = 1), 0) AS nhan_thang, COALESCE(SUM(n.trang = 'xong' AND n.ket = -1), 0) AS nhan_thua,
+                COALESCE(SUM(n.trang = 'xong' AND n.ket = 0), 0) AS hoa
+         FROM thach t LEFT JOIN thach_nguoi n ON n.thach_id = t.id WHERE t.luc >= ? GROUP BY d, t.link ORDER BY d DESC`, [VN, t, t, tu]);
+      const [cuoc] = await pool.query<RowDataPacket[]>('SELECT cuoc, COUNT(*) AS n FROM thach WHERE luc >= ? AND link = 0 GROUP BY cuoc ORDER BY cuoc', [tu]);
+      const so = (x: unknown): number => Number(x ?? 0);
+      const ngay = (d: number): string => new Date(d * 86_400_000).toISOString().slice(0, 10);
+      const tyLe = (a: number, b: number): number | null => (b > 0 ? Math.round((a / b) * 1000) / 10 : null);
+      const thuong = rows.filter((r) => so(r.link) === 0), link = rows.filter((r) => so(r.link) === 1);
+      const cong = (ds: RowDataPacket[], k: string): number => ds.reduce((a, r) => a + so(r[k]), 0);
+      const tongThuong = Object.fromEntries(['loi_thach', 'moi', 'nhan', 'tu_choi', 'het_han', 'cho', 'nhan_thang', 'nhan_thua', 'hoa'].map((k) => [k, cong(thuong, k)]));
+      return {
+        soNgay, tuNgay: ngay(Math.floor((tu + VN) / 86_400_000)),
+        loiThuong: { ...tongThuong, tyLeNhanPhanTram: tyLe(tongThuong.nhan!, tongThuong.nhan! + tongThuong.tu_choi! + tongThuong.het_han!), tyLeTuChoiPhanTram: tyLe(tongThuong.tu_choi!, tongThuong.moi!) },
+        link: { soLink: cong(link, 'loi_thach'), luotChoi: cong(link, 'nhan'), nguoiTao: cong(link, 'nguoi_gui') },
+        mucCuoc: cuoc.map((r) => ({ cuoc: so(r.cuoc), loiThach: so(r.n) })),
+        theoNgay: rows.map((r) => ({
+          ngay: ngay(so(r.d)), link: so(r.link) === 1, loiThach: so(r.loi_thach), nguoiGui: so(r.nguoi_gui), moi: so(r.moi), nguoiNhan: so(r.nguoi_nhan),
+          nhan: so(r.nhan), tuChoi: so(r.tu_choi), hetHan: so(r.het_han), cho: so(r.cho), nhanThang: so(r.nhan_thang), nhanThua: so(r.nhan_thua), hoa: so(r.hoa)
+        }))
+      };
+    } catch (e) {
+      if ((e as { code?: string }).code === 'ER_NO_SUCH_TABLE') return { loi: 'chưa có bảng thách đấu' };
+      throw e;
+    }
+  }
+
   async function tong(): Promise<unknown> {
     const t = now();
     const homNay = dauNgayVN(t), bayNgay = t - 7 * 86_400_000;
@@ -179,11 +221,13 @@ export function moQuanTri(opts: {
       soLuong: { type: 'number', description: 'Số thư (mặc định 10, tối đa 50)' },
       chiMoi: { type: 'boolean', description: 'Chỉ thư chưa xử lý (trạng thái khác "xong")' } } } },
     { name: 'nguoi_online', description: 'Ai đang mở app lúc này (kết nối sảnh): tên, avatar, nền tảng, ngôn ngữ, nước, Google hay khách, đang làm gì (hd.l: chu trang chủ · menu đang chọn bàn · nhanh chơi nhanh · cd Chiến dịch màn hd.man · may đấu máy hd.may · tim Tìm Thẻ · timcd Chiến dịch Tìm Thẻ · mua Mưa Thẻ · ttn Thử thách hôm nay (hd.o choi = đang chơi cửa hd.cua lượt hd.luot / lo = xem lộ trình; hd.luat luật của ngày, hd.bac bậc 0–4) · online phòng hd.ma, hd.o = lobby/playing/xem/sanh), làm từ lúc nào (hdLuc), số xu / danh hiệu / màn Chiến dịch / Premium / bản app (tk), nối lúc nào (luc). App bản cũ không gửi hd/tk.', inputSchema: { type: 'object', properties: {} } },
+    { name: 'thach_dau', description: 'Thống kê Thách đấu theo ngày (giờ VN): số lời thách gửi, người được mời, nhận đấu, từ chối, hết hạn chưa đấu, còn chờ, thắng/thua/hoà phía người nhận, tỷ lệ nhận/từ chối, link (số link, lượt chơi), phân bố mức cược. Mặc định 7 ngày.', inputSchema: { type: 'object', properties: { soNgay: { type: 'integer', minimum: 1, maximum: 30 } } } },
     { name: 'cum_may_chu', description: 'Sức khoẻ cụm máy chủ: từng máy/pod với CPU, RAM, swap, ổ cứng của máy (%), RAM pod, số phòng giữ, ai giữ sảnh; Redis và MySQL + độ trễ; danh sách cảnh báo (≥ 80% vàng, ≥ 95% đỏ).', inputSchema: { type: 'object', properties: {} } }
   ];
   async function goiCongCu(ten: string, a: Record<string, unknown>): Promise<unknown> {
     if (ten === 'tong_quan') return tong();
     if (ten === 'cum_may_chu') return cum();
+    if (ten === 'thach_dau') return thachDau(Math.min(30, Math.max(1, Math.floor(Number(a.soNgay) || 7))));
     if (ten === 'nguoi_online') return { luc: now(), nguoi: opts.nguoiOnline?.() ?? [] };
     if (ten === 'xem_phong') return /^[0-9]{6}$/.test(String(a.ma ?? '')) ? (await dsPhong(String(a.ma)))[0] ?? { loi: 'không có phòng đang mở mang mã này' } : { loi: 'mã phải là 6 số' };
     if (ten === 'danh_sach_phong') return locPhong(await dsPhong(), a);
@@ -326,6 +370,7 @@ export function moQuanTri(opts: {
       const sp = url.searchParams;
       const viec = url.pathname === '/api/quantri/cum' ? cum()
         : url.pathname === '/api/quantri/tong' ? tong()
+        : url.pathname === '/api/quantri/thach' ? thachDau(Math.min(30, Math.max(1, Math.floor(Number(sp.get('soNgay')) || 7))))
         : url.pathname === '/api/quantri/phong' ? dsPhong().then((ds) => locPhong(ds, {
           trangThai: sp.get('trangThai') ?? undefined,
           congKhai: sp.has('congKhai') ? sp.get('congKhai') === '1' : undefined,

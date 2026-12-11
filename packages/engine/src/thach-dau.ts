@@ -21,12 +21,13 @@ export const THACH = {
   /** Phí hệ thống trên tổng hai bên cược. */
   PHI_HT: 0.2,
   /**
-   * LƯỢT TẠO mỗi ngày (11.12.2026, chủ dự án: "một ngày được tạo 3 lần thách đấu, tối đa mỗi lần 5 người") — một link = 1 lượt.
+   * LƯỢT TẠO mỗi ngày — một link = 1 lượt. 11.12.2026: 3 lượt × 5 người; 12.12.2026 chủ dự án: "mỗi ván cho thách 3 người, tối đa
+   * 10 lượt" (nâng số lần, bớt người mỗi lần → muốn thách nhiều người phải chơi nhiều ván hơn).
    * Ngày tính theo GIỜ MÁY CHỦ + múi giờ máy (`tz`), không theo ngày máy gửi — đổi ngày trên điện thoại không lách được.
    */
-  LAN_NGAY: 3,
+  LAN_NGAY: 10,
   /** Mỗi lượt thách tối đa ngần này người. */
-  NGUOI_LAN: 5,
+  NGUOI_LAN: 3,
   /** Số người gợi ý quanh hạng mình trên bảng TUẦN (10 trên + 10 dưới từ 11.12.2026 — chủ dự án: "10 người chơi trên và dưới thay vì
    *  5"; mép bảng dồn sang phía kia). */
   CUA_SO: 20,

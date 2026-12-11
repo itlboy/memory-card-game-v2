@@ -901,7 +901,7 @@ const ICO3D = {
           <p class="nh-nhan">{{ t('menu.kieuChoi') }}</p>
           <span class="kieu-seg" role="radiogroup" :aria-label="t('menu.kieuChoi')">
             <button v-for="k in (['thuong', 'tim'] as const)" :key="k" class="nut-kieu thach th-nho th-chon" type="button" role="radio" :aria-checked="kieu === k" @click="chonKieu(k)">
-              {{ k === 'tim' ? t('tt.ten') : t('menu.kieu.thuong') }}<span v-if="k === 'tim'" class="moi-dan thach th-vang th-nho">{{ t('mt.moi') }}</span>
+              {{ k === 'tim' ? t('tt.ten') : t('menu.kieu.thuong') }}
             </button>
           </span>
         </template>
@@ -938,7 +938,7 @@ const ICO3D = {
           <p class="nh-nhan">{{ t('menu.kieuChoi') }}</p>
           <span class="kieu-seg" role="radiogroup" :aria-label="t('menu.kieuChoi')">
             <button v-for="k in (['thuong', 'tim'] as const)" :key="k" class="nut-kieu thach th-nho th-chon" type="button" role="radio" :aria-checked="kieu === k" @click="chonKieu(k)">
-              {{ k === 'tim' ? t('tt.ten') : t('menu.kieu.thuong') }}<span v-if="k === 'tim'" class="moi-dan thach th-vang th-nho">{{ t('mt.moi') }}</span>
+              {{ k === 'tim' ? t('tt.ten') : t('menu.kieu.thuong') }}
             </button>
           </span>
         </template>
@@ -1049,7 +1049,7 @@ const ICO3D = {
              hỏi thẳng số thẻ, độ khó để bước tuỳ chọn lo. -->
         <span v-if="mode === 'campaign' && hienTim" class="kieu-seg kieu-cd" role="radiogroup" :aria-label="t('menu.kieuChoi')">
           <button v-for="k in (['thuong', 'tim'] as const)" :key="k" class="nut-kieu thach th-nho th-chon" type="button" role="radio" :aria-checked="kieuCD === k" @click="chonKieuCD(k)">
-            {{ k === 'tim' ? t('tt.ten') : t('ctd.latCap') }}<span v-if="k === 'tim'" class="moi-dan thach th-vang th-nho">{{ t('mt.moi') }}</span>
+            {{ k === 'tim' ? t('tt.ten') : t('ctd.latCap') }}
           </button>
         </span>
         <LevelMapTim

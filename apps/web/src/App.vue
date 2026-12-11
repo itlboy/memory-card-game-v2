@@ -1749,6 +1749,8 @@ function backToMenu(): void {
  */
 const showThachDau = ref(false);
 const ketThach = ref<KetThachHien | null>(null);
+/** Thống kê LỖI thách đấu (12.12.2026, rà soát): mọi màn lỗi đi qua ketThach → một chỗ đếm (hetLuot, dayHop, chuaXong, daDau, het…). */
+watch(ketThach, (k) => { if (k?.loai === 'loi') suKien('thach_loi', { loi: k.loi, ben: k.ben ?? 'tao' }); });
 const showLichSuVan = ref(false);
 const xemLaiVan = ref<{ id: number; nhan?: string } | null>(null);
 type ThDang =
@@ -1852,7 +1854,14 @@ async function dauThachDauThat(ma: string, vanLink?: number): Promise<void> {
   try { bg = phatLaiThach(r.dau, r.nuoc); } catch { ketThach.value = { loai: 'loi', loi: 'khac' }; return; }
   if (!link && (r.cuoc ?? cuocMoi) > 0) {
     // Thiếu xu lúc trừ (xu đổi giữa lúc kiểm và lúc nhận) → không vào ván; máy chủ tự chốt bỏ dở = thua sau hạn
-    if (!thdLib.truCuoc(ma, r.cuoc ?? cuocMoi)) { sfx.miss(); baoNoi({ loai: 'can', ic: 'canhBao', chu: t('thd.cuoc.canXu', { n: num(r.cuoc ?? cuocMoi) }) }); void thdLib.taiHop(); return; }
+    const soDuNhan = store.totalScore();
+    if (!thdLib.truCuoc(ma, r.cuoc ?? cuocMoi)) {
+      // Trả lời thách về hàng chờ (máy chủ cho trong 2 phút) — không thì bị chốt thua mất cược chưa từng trả
+      sfx.miss(); baoNoi({ loai: 'can', ic: 'canhBao', chu: t('thd.cuoc.canXu', { n: num(r.cuoc ?? cuocMoi) }) });
+      suKien('thach_loi', { loi: 'thieuXuNhan', ben: 'nhan' });
+      void thdLib.traThach(ma).finally(() => void thdLib.taiHop()); return;
+    }
+    suKien('tieu_xu', { noi: 'thach_cuoc', xu: r.cuoc ?? cuocMoi, so_du_truoc: bacSoDu(soDuNhan) });
     totalScore.value = store.totalScore();
   }
   // Thói quen: bao lâu sau khi nhận lời mời thì chơi (giờ, làm tròn) — đo độ "nóng" của lời thách

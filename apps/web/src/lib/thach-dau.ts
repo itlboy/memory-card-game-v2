@@ -121,10 +121,18 @@ export const moiCho = computed(() => (hop.value?.den ?? []).filter((d) => d.tran
 /** Số LƯỢT thách còn hôm nay (THACH.LAN_NGAY lượt/ngày, mỗi lượt ≤ THACH.NGUOI_LAN người; một link = 1 lượt). */
 export const conLuot = computed(() => Math.max(0, THACH.LAN_NGAY - (hop.value?.daDung ?? 0)));
 /** Thách đấu MỞ CHO MỌI NGƯỜI chưa — đổi thành true lúc phát hành công khai (popup giới thiệu ThachBao tự bật theo cờ này). */
-export const THACH_CONG_KHAI = false;
+export const THACH_CONG_KHAI = true;   // MỞ CHO MỌI NGƯỜI 12.12.2026 (chủ dự án: "làm đi rồi triển khai công khai nhé")
 /** MỘT CỜ cho mọi chỗ hiện Thách đấu (12.12.2026, rà soát: trước đây ~20 chỗ khoá cứng bằng debug, lật THACH_CONG_KHAI không đủ).
  *  Quyền RIÊNG của debug (≤ 20 người, không hạn lượt, tìm cả bảng) vẫn theo dangDebug — và máy chủ chỉ cho quản trị. */
 export const thachMo = computed(() => THACH_CONG_KHAI || dangDebug.value);
+/** NHÃN "MỚI" của Thách đấu (12.12.2026, chủ dự án: "triển khai thì cho thách đấu nút mới"): hiện tới khi mở tab Thách đấu lần đầu. */
+const KHOA_DA_XEM = 'mm.thachDaXem';
+export const thachDaXem = ref<boolean>((() => { try { return localStorage.getItem(KHOA_DA_XEM) === '1'; } catch { return true; } })());
+export function danhDauThachDaXem(): void {
+  if (thachDaXem.value) return;
+  thachDaXem.value = true;
+  try { localStorage.setItem(KHOA_DA_XEM, '1'); } catch { /* bỏ qua */ }
+}
 /** Huy hiệu bình thí nghiệm trên nút Thách đấu: chỉ khi CHƯA công khai. */
 export const DAU_THACH = !THACH_CONG_KHAI;
 /** Debug: số người tối đa một lần (máy chủ DEBUG_NGUOI), không hạn lượt/ngày. */
@@ -355,6 +363,10 @@ export async function xemLink(ma: string): Promise<TrangLink | { loi: string }> 
   try { const r = await goi<TrangLink & { loi?: string }>('/api/thach/link', { ma }); return r.ok ? r.data : { loi: r.data.loi ?? 'mang' }; } catch { return { loi: 'mang' }; }
 }
 
+/** Trả lại lời thách vừa nhận (máy không trừ được cược): máy chủ đưa về 'cho' trong 2 phút sau lúc nhận (12.12.2026, rà soát). */
+export async function traThach(ma: string): Promise<boolean> {
+  try { const r = await goi<{ ok?: boolean }>('/api/thach/tra', { ma }); return !!r.data.ok; } catch { return false; }
+}
 export async function boThach(ma: string): Promise<boolean> {
   try { const r = await goi<{ ok?: boolean }>('/api/thach/bo', { ma }); return !!r.data.ok; } catch { return false; }
 }

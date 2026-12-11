@@ -111,7 +111,9 @@ describe('app: bảng xếp hạng', () => {
     await nut.trigger('click');
     expect(w.find('.buc').exists()).toBe(false);
     expect(w.findAll('ol.bxh li').map((li) => li.find('.hang').text())).toEqual(['33', '2']);
-    expect(w.findAll('ol.bxh li').map((li) => li.find('button.td').exists())).toEqual([true, false]);
+    // Thách đấu công khai (12.12.2026, THACH_CONG_KHAI): nút Thách nhỏ trên dòng ẩn — bấm dòng mở thẻ người chơi (có Thách đấu)
+    expect(w.findAll('ol.bxh li').map((li) => li.find('button.td').exists())).toEqual([false, false]);
+    expect(w.findAll('ol.bxh li').every((li) => li.classes().includes('bam-duoc'))).toBe(true);
     w.unmount();
   });
 });

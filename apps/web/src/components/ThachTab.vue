@@ -8,8 +8,8 @@ import ChuTen from '@/components/ChuTen.vue';
  * nhiều thì có nút view all"): ≤ HIEN_TOI_DA dòng hiện hết; nhiều hơn → HIEN_TOI_DA dòng mới nhất + "Xem tất cả (N)" mở hộp ThachDau
  * đúng tab. Mục rỗng thì ẩn. Bấm dòng đã đấu xong → xem ván của người kia.
  */
-import { computed, onMounted } from 'vue';
-import { ChevronRight, Plus, Swords, X } from 'lucide-vue-next';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { ChevronRight, Play, Plus, Swords, X } from 'lucide-vue-next';
 import { num } from '@/lib/format';
 import { t, tTen } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
@@ -23,6 +23,32 @@ import CoNuoc from './CoNuoc.vue';
 const emit = defineEmits<{ dau: [ma: string]; hop: [tab: 'gui' | 'ls']; moi: []; xem: [vanId: number, nhan: string] }>();
 const HIEN_TOI_DA = 3;
 onMounted(() => { void taiHop(); });
+
+/*
+ * LỊCH SỬ TỰ GIÃN (12.12.2026, mockup duyệt https://claude.ai/artifact/QyHV3vkgFDY52MbZMFwqgb — chủ dự án: "màn còn trống thì nên tự
+ * tính số dòng theo chỗ trống, giống bảng xếp hạng"): đo chỗ còn lại dưới tiêu đề Lịch sử trong khung cuộn, chia theo cao một dòng;
+ * thừa dòng thì chừa chỗ cho nút "Xem tất cả". Ít nhất HIEN_TOI_DA dòng (màn quá thấp thì khung tự cuộn như cũ).
+ */
+const dsEl = ref<HTMLElement | null>(null);
+const lsMuc = ref<HTMLElement | null>(null);
+const soLs = ref(HIEN_TOI_DA);
+const KHOANG = 8, CAO_NUT_HET = 46, DONG_MAC_DINH = 52;
+function doLs(): void {
+  const ds = dsEl.value, muc = lsMuc.value;
+  if (!ds || !muc) return;
+  const dong = ds.querySelector<HTMLElement>('.dong.ls');
+  const cao = dong?.offsetHeight || DONG_MAC_DINH;
+  const con = ds.clientHeight - (muc.offsetTop + muc.offsetHeight) - KHOANG - 8;   // 8 = đệm dưới khung cuộn
+  const vua = (h: number) => Math.floor((h + KHOANG) / (cao + KHOANG));
+  let n = vua(con);
+  if (n < lsDs.value.length) n = vua(con - CAO_NUT_HET);
+  soLs.value = Math.max(HIEN_TOI_DA, n);
+}
+let ro: ResizeObserver | null = null;
+onMounted(() => {
+  if (typeof ResizeObserver !== 'undefined' && dsEl.value) { ro = new ResizeObserver(() => doLs()); ro.observe(dsEl.value); }
+});
+onBeforeUnmount(() => ro?.disconnect());
 
 const ten = (n: NguoiCong): string => n.name || t('thd.anDanh');
 const conHan = (han: number): string => {
@@ -86,6 +112,7 @@ const lsDs = computed<Dong[]>(() => {
   return ra.sort((x, y) => y.luc - x.luc);
 });
 const soCho = computed(() => guiDs.value.filter((x) => x.kq === 'ch').length);
+watch(() => [lsDs.value.length, guiDs.value.length, moiCho.value.length, !!hop.value], () => { void nextTick(doLs); }, { immediate: true });
 const soThang = computed(() => lsDs.value.filter((x) => x.kq === 'th').length);
 function bamDong(x: Dong): void {
   if (!x.van) return;
@@ -106,7 +133,7 @@ async function bo(d: ThachDen): Promise<void> {
       <Plus :size="20" /> {{ t('thd.thachMoi') }}<DauDebug v-if="DAU_THACH" />
     </button>
     <div class="muc"><b>{{ t('thd.loiChoBan') }}</b><span>{{ t('thd.luatThangNgan') }}</span></div>
-    <div class="ds">
+    <div ref="dsEl" class="ds">
       <p v-if="!hop" class="trong">{{ t('thd.dangTai') }}</p>
       <template v-else>
         <div v-for="d in moiCho" :key="d.ma" class="loi">
@@ -123,17 +150,19 @@ async function bo(d: ThachDen): Promise<void> {
             <span class="av" :class="{ 'vong-mau': !!x.ai.mau }" :style="x.ai.mau ? { '--m': x.ai.mau } : undefined"><MatNguoi :mat="x.ai.mat" /></span>
             <span class="n"><b><ChuTen :chu="x.ten" /><CoNuoc :qg="x.ai.qg" /></b><small>{{ x.phu }}</small></span>
             <span class="kq" :class="x.kq">{{ x.nhan }}</span>
+            <button v-if="x.van" class="xem-lai thach th-tim th-nho" type="button" :aria-label="t('thd.xemLai')" :title="t('thd.xemLai')" @click.stop="bamDong(x)"><Play :size="16" fill="currentColor" /></button>
           </div>
           <button v-if="guiDs.length > HIEN_TOI_DA" class="xem-het thach th-nho" type="button" @click="sfx.select(); emit('hop', 'gui')">{{ t('thd.xemTatCa', { n: guiDs.length }) }}<ChevronRight :size="16" /></button>
         </template>
         <template v-if="lsDs.length">
-          <div class="muc"><b>{{ t('thd.tab.ls') }}</b><span>{{ t('thd.lsTom', { n: lsDs.length, w: soThang }) }}</span></div>
-          <div v-for="x in lsDs.slice(0, HIEN_TOI_DA)" :key="x.k" class="dong" :class="{ 'bam-duoc': !!x.van }" @click="bamDong(x)">
+          <div ref="lsMuc" class="muc"><b>{{ t('thd.tab.ls') }}</b><span>{{ t('thd.lsTom', { n: lsDs.length, w: soThang }) }}</span></div>
+          <div v-for="x in lsDs.slice(0, soLs)" :key="x.k" class="dong ls" :class="{ 'bam-duoc': !!x.van }" @click="bamDong(x)">
             <span class="av" :class="{ 'vong-mau': !!x.ai.mau }" :style="x.ai.mau ? { '--m': x.ai.mau } : undefined"><MatNguoi :mat="x.ai.mat" /></span>
             <span class="n"><b><ChuTen :chu="x.ten" /></b><small>{{ x.phu }}</small></span>
             <span class="kq" :class="x.kq">{{ x.nhan }}</span>
+            <button v-if="x.van" class="xem-lai thach th-tim th-nho" type="button" :aria-label="t('thd.xemLai')" :title="t('thd.xemLai')" @click.stop="bamDong(x)"><Play :size="16" fill="currentColor" /></button>
           </div>
-          <button v-if="lsDs.length > HIEN_TOI_DA" class="xem-het thach th-nho" type="button" @click="sfx.select(); emit('hop', 'ls')">{{ t('thd.xemTatCa', { n: lsDs.length }) }}<ChevronRight :size="16" /></button>
+          <button v-if="lsDs.length > soLs" class="xem-het thach th-nho" type="button" @click="sfx.select(); emit('hop', 'ls')">{{ t('thd.xemTatCa', { n: lsDs.length }) }}<ChevronRight :size="16" /></button>
         </template>
       </template>
     </div>
@@ -142,7 +171,7 @@ async function bo(d: ThachDen): Promise<void> {
 
 <style scoped>
 .tht { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
-.ds { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 3px 2px 8px; }
+.ds { position: relative; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 3px 2px 8px; }
 .muc { display: flex; align-items: baseline; gap: 8px; margin: 4px 2px 0; }
 .muc b { font-family: var(--font-display); font-weight: 900; font-size: 15px; }
 .muc span { margin-inline-start: auto; color: var(--muted); font-size: 12px; font-weight: 700; }
@@ -159,6 +188,9 @@ async function bo(d: ThachDen): Promise<void> {
 .dau { min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-display); font-weight: 900; font-size: 15px; flex: none; }
 .dong { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 15px; background: var(--panel-soft); box-shadow: inset 0 0 0 1.5px var(--line, rgba(128, 128, 170, .3)); }
 .dong.bam-duoc { cursor: pointer; }
+.dong.ls { min-height: 52px; padding-inline-end: 6px; }
+/* Nút ▶ Xem lại trên từng dòng (12.12.2026 — trước đây cả dòng bấm được mà không có gì gợi ý) */
+.xem-lai { flex: none; width: 38px; height: 38px; min-height: 38px; padding: 0; display: grid; place-items: center; border-radius: 12px; }
 .dong .av { width: 34px; height: 34px; border-radius: 11px; font-size: 19px; }
 .dong .n b { display: flex; align-items: center; font-family: var(--font-display); font-weight: 800; font-size: 15px; }   /* cùng phông tên như BXH / Chọn đối thủ */
 .kq { flex: none; padding: 3px 10px; border-radius: 99px; font-family: var(--font-display); font-size: 13px; font-weight: 800; white-space: nowrap; }

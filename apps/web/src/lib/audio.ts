@@ -655,6 +655,27 @@ class Sfx {
   vut(): void { this.voice(560, { dur: 0.28, type: 'sine', gain: 0.045, slideTo: 160 }); }
   nhayBoc(i: number): void { this.voice(660 + (i % 2) * 220 + i * 18, { dur: 0.06, type: 'square', gain: 0.022 }); }
   /** Mưa xu: n tiếng "keng" nối nhau (xu theo cập nhật, nhận nhiều xu một lúc). */
+  /** THÁCH ĐẤU THẮNG (12.12.2026, mockup duyệt https://claude.ai/artifact/QyHV3vkgFDY52MbZMFwqgb — "có cả nhạc nhé"): kèn chiến
+   *  thắng + mưa xu đúng lúc thẻ thưởng nảy (~0,9s), lấp lánh như vương miện. */
+  thachThang(): void {
+    this.victory();
+    setTimeout(() => this.muaXu(8), 900);
+    this.vuongMien();
+  }
+  /** THÁCH ĐẤU THUA: kèn "wah wah wah" đi xuống giọng thứ (buồn nhưng không trêu như máy cười), nốt cuối trượt và rung nhẹ,
+   *  nền mưa rì rào nhỏ khớp mưa rơi trên sân. */
+  thachThua(): void {
+    this.noise(2.2, { freq: 2600, type: 'bandpass', gain: 0.012 });                            // mưa
+    [392, 370, 349].forEach((f, i) => {
+      this.voice(f, { dur: 0.42, type: 'sawtooth', gain: 0.03, delay: 0.25 + i * 0.48, slideTo: f * 0.97 });
+      this.voice(f / 2, { dur: 0.42, type: 'triangle', gain: 0.04, delay: 0.25 + i * 0.48 });
+    });
+    for (let i = 0; i < 6; i++) {                                                               // nốt cuối "wah…" rung rung
+      const f = 330 - i * 3, f2 = i % 2 ? f * 0.985 : f;
+      this.voice(f2, { dur: 0.22, type: 'sawtooth', gain: 0.03 - i * 0.003, delay: 1.7 + i * 0.18, slideTo: f2 * 0.99 });
+    }
+    [165, 196, 247].forEach((f) => this.voice(f, { dur: 1.4, type: 'triangle', gain: 0.03, delay: 1.7 }));   // Mi thứ ngân
+  }
   muaXu(n = 6): void { for (let i = 0; i < n; i++) this.voice(1320 + (i % 3) * 180 + i * 30, { dur: 0.05, type: 'triangle', gain: 0.028, delay: i * 0.07 }); }
   /** Đường lộ trình vẽ dần tới cửa mới (Thử thách): "vút" nhẹ đi LÊN. */
   veDuong(): void { this.voice(330, { dur: 0.9, type: 'sine', gain: 0.03, slideTo: 760 }); this.voice(990, { dur: 0.12, type: 'triangle', gain: 0.022, delay: 0.85 }); }

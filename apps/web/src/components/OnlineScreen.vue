@@ -56,7 +56,7 @@ import ChonSoThe from './ChonSoThe.vue';
 import ChonTimThe from './ChonTimThe.vue';
 import OnlineTimThe from './OnlineTimThe.vue';
 import { dangDebug } from '@/lib/debug';
-import { DAU_THACH, moiCho, tabOnline, thachMo } from '@/lib/thach-dau';
+import { DAU_THACH, danhDauThachDaXem, moiCho, tabOnline, thachDaXem, thachMo } from '@/lib/thach-dau';
 import ThachTab from './ThachTab.vue';
 import ThachNutDau from './ThachNutDau.vue';
 import DauDebug from './DauDebug.vue';
@@ -89,6 +89,7 @@ const emit = defineEmits<{ back: []; 'thach-dau': [tab: 'gui' | 'ls']; 'thach-va
    Phòng chơi (components/ThachTab.vue). Tab nhớ trong lib/thach-dau `tabOnline` — chơi xong ván thách quay về vẫn đúng tab. */
 const soMoiThach = computed(() => moiCho.value.length);
 const tabThach = computed(() => thachMo.value && tabOnline.value === 'thach');
+watch(tabThach, (v) => { if (v) danhDauThachDaXem(); }, { immediate: true });
 function doiTab(k: 'phong' | 'thach'): void { if (tabOnline.value === k) return; sfx.select(); tabOnline.value = k; if (k === 'thach') moChucNang('thach_dau'); }
 
 const o = useOnlineRoom();
@@ -1309,7 +1310,7 @@ function openCfgWizard(): void {
       <div v-if="thachMo" class="tab-sanh" role="tablist">
         <button class="thach th-nho" :class="{ 'th-troi': !tabThach }" role="tab" type="button" :aria-selected="!tabThach" @click="doiTab('phong')"><Hash :size="16" />{{ t('thd.tabPhong') }}</button>
         <button class="thach th-nho" :class="{ 'th-tim': tabThach, 'co-dau-debug': DAU_THACH }" role="tab" type="button" :aria-selected="tabThach" @click="doiTab('thach')">
-          <Swords :size="16" />{{ t('thd.ten') }}<span v-if="soMoiThach" class="so-tab">{{ soMoiThach }}</span><DauDebug v-if="DAU_THACH" />
+          <Swords :size="16" />{{ t('thd.ten') }}<span v-if="soMoiThach" class="so-tab">{{ soMoiThach }}</span><span v-else-if="!thachDaXem" class="moi-tab">{{ t('mt.moi') }}</span><DauDebug v-if="DAU_THACH" />
         </button>
       </div>
       <ThachTab v-if="tabThach" @dau="(ma: string) => emit('thach-vao', ma)" @hop="(k: 'gui' | 'ls') => emit('thach-dau', k)" @moi="emit('thach-moi')" @xem="(id: number, nhan: string) => emit('thach-xem', id, nhan)" />
@@ -1909,6 +1910,7 @@ function openCfgWizard(): void {
   background: var(--panel-soft); box-shadow: inset 0 0 0 1.5px var(--line, rgba(128, 128, 170, .25)); }
 .tab-sanh button { position: relative; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   font-family: var(--font-display); font-weight: 900; font-size: 15px; white-space: nowrap; }
+.moi-tab { margin-inline-start: 5px; padding: 1px 7px; border-radius: 99px; background: #ffcf3f; color: #5a3a00; font-size: 10.5px; font-weight: 900; line-height: 1.5; rotate: 4deg; }
 .so-tab { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: #ef4b5f; color: #fff;
   font: 900 11.5px var(--font-display); }
 /* Tạo phòng + Thách đấu chung một hàng, có phòng hay không đều thấy.

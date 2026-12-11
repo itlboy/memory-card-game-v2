@@ -142,11 +142,16 @@ const hangToi = computed(() => (cua.value && typeof cua.value === 'object' ? cua
 const toiMau = computed(() => (hoSo.value.xong ? hoSo.value.mau : undefined));
 const toiQg = computed(() => bxhLanTruoc('tuan')?.toi?.qg ?? bxhLanTruoc('tat')?.toi?.qg ?? undefined);
 
+/* ĐẾM NGƯỜI x/3 (12.12.2026, chủ dự án: "chọn xong số người tối đa mời thì phải báo là đã mời hết, hoặc có nút x/3 người"):
+ * chip đếm ở tiêu đề bảng chọn + nhãn Đối thủ; chọn đủ thì báo một lần, bấm thêm người khi đã đủ thì báo lại. */
+const baoDu = (): void => baoNoi({ loai: 'tot', ic: 'canhBao', chu: t('thd.duNguoi', { m: tran.value }) });
 function doiChon(n: UngVien): void {
   if (daChon(n)) { sfx.select(); chon.value = chon.value.filter((c) => c.tk !== n.tk); return; }
-  if (du.value || n.day) return;
+  if (n.day) return;
+  if (du.value) { sfx.miss(); baoDu(); return; }
   sfx.select();
   chon.value = [...chon.value, n];
+  if (du.value && tran.value > 1) baoDu();
 }
 function bo(n: UngVien): void { sfx.select(); chon.value = chon.value.filter((c) => c.tk !== n.tk); }
 function doiLink(v: boolean): void { if (v && !tran.value) return; sfx.select(); cheLink.value = v; }
@@ -181,7 +186,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
         <h2 id="thmTitle">{{ t('thd.thachMoi') }}</h2>
       </header>
 
-      <p class="nhan">{{ t('thd.doiThu') }}</p>
+      <p class="nhan nhan-dem">{{ t('thd.doiThu') }}<span v-if="!cheLink && tran" class="dem-nguoi" :class="{ du }">{{ t('thd.demNguoi', { n: chon.length, m: tran }) }}</span></p>
       <div v-if="cheLink" class="doithu link">
         <span class="cong"><Link2 :size="22" /></span>
         <span class="lk-chu"><b>{{ t('thd.quaLink') }}</b><small>{{ t('thd.quaLinkPhu') }}</small></span>
@@ -245,6 +250,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
           <div class="sh-dau">
             <h3>{{ t('thd.chonDoiThu') }}</h3>
             <span v-if="!dangDebug" class="cn">{{ t('thd.conHomNay', { n: conLuot, m: THACH.LAN_NGAY }) }}</span>
+            <span v-if="tran" class="dem-nguoi" :class="{ du }" role="status">{{ t('thd.demNguoi', { n: chon.length, m: tran }) }}</span>
           </div>
           <label class="tim"><Search :size="16" /><input :value="tim" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" @input="tim = ($event.target as HTMLInputElement).value" :placeholder="t('thd.timTen')" :aria-label="t('thd.timTen')"></label>
           <div class="loc" role="radiogroup">
@@ -274,7 +280,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
               <li v-if="viTriToi === dsHien.length" class="toi"><span class="hang">{{ num(hangToi) }}</span><span class="mat" :class="{ 'vong-mau': !!toiMau }" :style="toiMau ? { '--m': toiMau } : undefined"><MatBot :mat="hoSo.mat || '🙂'" /><DauPremium :loai="huyHieuDangDeo || undefined" /></span><span class="ten"><span class="tt">{{ tenToi || t('thd.ban') }}</span><CoNuoc :qg="toiQg" /><i class="nhan-ban">{{ t('bxh.ban') }}</i></span><span class="so">{{ diemToi == null ? '–' : num(diemToi) }}</span><span class="cho-chon" /></li>
             </ol>
           </div>
-          <button class="btn-primary xong" type="button" @click="sfx.select(); moBang = false">{{ chon.length ? t('thd.xongN', { n: chon.length }) : t('thd.xong') }}</button>
+          <button class="btn-primary xong" type="button" @click="sfx.select(); moBang = false">{{ chon.length ? t('thd.xongNM', { n: chon.length, m: tran }) : t('thd.xong') }}</button>
         </div>
       </div>
     </div>
@@ -386,4 +392,10 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 .av.vong-mau { background: var(--m); }
 .av .dot { right: -3px; bottom: -3px; width: 11px; height: 11px; box-shadow: 0 0 0 2px var(--panel-solid, #fff); }
 .xong { margin-top: 0; min-height: 50px; }
+.nhan-dem { display: flex; align-items: center; gap: 8px; }
+.dem-nguoi {
+  margin-inline-start: auto; flex: none; padding: 3px 10px; border-radius: 99px; font-family: var(--font-display); font-weight: 900; font-size: 13px;
+  background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.dem-nguoi.du { background: #2f9e5a; color: #fff; }
 </style>

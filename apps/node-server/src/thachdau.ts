@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
-import { THACH, KHONG_CUOC, cauHinhThachDuoc, phatLaiThach, soTheThachDuoc, vanGuiDuoc, phiMoiNguoi, soThach, xuThang, type GameConfig, type KhoiDauVan, type NuocVan } from '@mm/engine';
+import { THACH, cauHinhThachDuoc, phatLaiThach, soTheThachDuoc, vanGuiDuoc, phiMoiNguoi, soThach, xuThang, type GameConfig, type KhoiDauVan, type NuocVan } from '@mm/engine';
 import type { CuaSoTuan, DongNguoi, HoSoNguoi } from './taikhoan.js';
 
 /**
@@ -236,6 +236,10 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
   };
   const tuanTu = <T>(f: () => Promise<T>): Promise<T> => { const g = () => coKhoa(f); const p = hangTao.then(g, g); hangTao = p.catch(() => {}); return p; };
   const GIAO_LAI_MS = 2 * 60 * 1000;
+  /** Nhận lại bàn / trả lại lời thách được trong ngần này sau lúc nhận (chưa có kết quả). */
+  const NHAN_LAI_MS = 2 * 60 * 1000;
+  /** Kết quả gửi bù muộn (mất mạng lâu) vẫn nhận nếu ván bị chốt thua chưa quá ngần này và người thách chưa nhận thưởng. */
+  const BU_MUON_MS = 24 * 3600 * 1000;
 
   /** Dọn ván quá hạn mỗi giờ (ván thuộc một lời thách còn được tham chiếu thì cũng chỉ giữ tới hạn này). */
   const don = (): void => {
@@ -262,7 +266,8 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       [ai, kieu, so, t.diem, t.ms, t.luot, t.xong ? 1 : 0, ket.slice(0, 8), nhan.slice(0, 40), JSON.stringify(dau), JSON.stringify(nuocTho), now()]);
     // Giữ VAN_GIU ván mới nhất mỗi người
     const [cu] = await (c ?? pool!).query<RowDataPacket[]>('SELECT id FROM van_luu WHERE ai = ? ORDER BY id DESC LIMIT 1 OFFSET ?', [ai, VAN_GIU]);
-    if (cu[0]) await (c ?? pool!).execute('DELETE FROM van_luu WHERE ai = ? AND id <= ?', [ai, cu[0].id]);
+    // KHÔNG xoá ván còn được lời thách CÒN HẠN tham chiếu (12.12.2026, rà soát: người chơi nhiều đẩy mất ván thách → người nhận kẹt)
+    if (cu[0]) await (c ?? pool!).execute('DELETE FROM van_luu WHERE ai = ? AND id <= ? AND id NOT IN (SELECT van_id FROM thach WHERE tu_ai = ? AND han > ?)', [ai, cu[0].id, ai, now()]);
     return { id: r.insertId, t, dau, so };
   }
 
@@ -298,7 +303,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
   /** Mọi lời thách liên quan tới `ai` trong `VAN_NGAY` ngày — gửi đi (kèm từng người nhận) và nhận được. */
   async function hop(ai: string) {
     const tu = now() - VAN_NGAY * 86_400_000;
-    const [di] = await pool!.query<RowDataPacket[]>('SELECT * FROM thach WHERE tu_ai = ? AND luc > ? ORDER BY id DESC LIMIT 40', [ai, tu]);
+    const [di] = await pool!.query<RowDataPacket[]>('SELECT * FROM thach WHERE tu_ai = ? AND luc > ? ORDER BY id DESC LIMIT 100', [ai, tu]);
     const [den] = await pool!.query<RowDataPacket[]>(
       `SELECT t.*, n.trang, n.diem AS n_diem, n.ms AS n_ms, n.luot AS n_luot, n.ket AS n_ket, n.van_id AS n_van, n.luc_xong
        FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE n.ai = ? AND t.luc > ? ORDER BY t.id DESC LIMIT 60`, [ai, tu]);
@@ -342,13 +347,17 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     const t = now(), cu = t - GIAO_LAI_MS;
     const ra: { ma: string; xu: number; loai: 'thang' | 'hoan' }[] = [];
     const [a] = await pool!.query<RowDataPacket[]>(
-      `SELECT t.id, t.ma, t.cuoc, n.ket FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE n.ai = ? AND n.trang = 'xong' AND t.link = 0 AND t.cuoc >= 0
-         AND (n.ket = 1 OR (n.ket = 0 AND t.cuoc > 0)) AND (n.thuong_den = 0 OR (n.thuong_den = 2 AND n.giao_den < ?))`, [ai, cu]);
+      `SELECT t.id, t.ma, t.cuoc, t.phi_da, n.ket FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE n.ai = ? AND n.trang = 'xong' AND t.link = 0 AND t.cuoc >= 0
+         AND ((t.phi_da = 1 AND (n.ket = 1 OR (n.ket = 0 AND t.cuoc > 0))) OR (t.phi_da = 0 AND t.han < ? AND t.cuoc > 0))
+         AND (n.thuong_den = 0 OR (n.thuong_den = 2 AND n.giao_den < ?))`, [ai, t, cu]);
     for (const r of a) {
       const [u] = await pool!.execute<ResultSetHeader>(
         'UPDATE thach_nguoi SET thuong_den = 2, giao_den = ? WHERE thach_id = ? AND ai = ? AND (thuong_den = 0 OR (thuong_den = 2 AND giao_den < ?))',
         [t, r.id, ai, cu]);
       // Cược: thắng nhận cả hai phần trừ phí; hoà hoàn đúng phần mình cược
+      // Người thách KHÔNG trả phí (phi_da = 0) tới hết hạn → hoàn đúng phần cược người nhận đã đặt, bất kể kết quả (12.12.2026, rà soát:
+      // trước đây người nhận vẫn được thưởng dù người thách chưa trả → hai tài khoản in xu)
+      if (u.affectedRows === 1 && Number(r.phi_da) === 0) { ra.push({ ma: `td-${String(r.ma)}-n`, xu: Number(r.cuoc), loai: 'hoan' }); continue; }
       if (u.affectedRows === 1) ra.push(Number(r.ket) === 1 ? { ma: `td-${String(r.ma)}-n`, xu: xuThang(Number(r.cuoc)), loai: 'thang' } : { ma: `td-${String(r.ma)}-n`, xu: Number(r.cuoc), loai: 'hoan' });
     }
     const [b] = await pool!.query<RowDataPacket[]>(
@@ -392,10 +401,11 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       // DEBUG (11.12.2026, chủ dự án: "chế độ debug chưa được phép mời toàn bộ à"): bỏ hạn lượt/ngày, ≤ DEBUG_NGUOI người một lần.
       // CỬA MỀM như mật khẩu debug của app (MatKhauDebug.vue, mã nằm trong gói web) — hộp chờ 10 lời của người nhận vẫn chặn spam.
       const dbg = laDebug(b, ai);
-      // Lời thường PHẢI gửi `cuoc` là một mức THACH.CUOC hoặc KHONG_CUOC (12.12.2026, rà soát: thiếu cuoc từng tính 0 = luật cũ →
+      // Lời thường PHẢI gửi `cuoc` là một mức THACH.CUOC (12.12.2026, rà soát: thiếu cuoc từng tính 0 = luật cũ →
       // người gửi mất phí 2.000, người nhận thắng 5.000 → hai tài khoản một người lời 3.000 mỗi cặp). Link luôn 0, không thưởng.
       const cuoc = link ? 0 : Number(b.cuoc);
-      if (!link && cuoc !== KHONG_CUOC && !THACH.CUOC.includes(cuoc)) { json(res, { loi: 'cuoc' }, 400); return; }
+      // KHONG_CUOC (thách miễn phí) tạm KHÔNG nhận (12.12.2026, rà soát: app không dùng; miễn phí thì khách giả lấp đầy hộp người khác)
+      if (!link && !THACH.CUOC.includes(cuoc)) { json(res, { loi: 'cuoc' }, 400); return; }
       if (!link && (ds.length < 1 || ds.length > (dbg ? DEBUG_NGUOI : THACH.NGUOI_LAN))) { json(res, { loi: 'nguoi' }, 400); return; }
       if (!dbg && await daDung(ai, ngay) >= THACH.LAN_NGAY) { json(res, { loi: 'hetLuot' }, 409); return; }
       let dich: string[] = [];
@@ -551,23 +561,37 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
         if (Number(c?.n ?? 0) >= THACH.LINK_TOI_DA) { json(res, { loi: 'day' }, 409); return; }
         await pool!.execute('INSERT IGNORE INTO thach_nguoi (thach_id, ai) VALUES (?, ?)', [t.id, ai]);
       }
-      const [u] = await pool!.execute<ResultSetHeader>(
-        "UPDATE thach_nguoi SET trang = 'dang', luc_nhan = ? WHERE thach_id = ? AND ai = ? AND trang = 'cho'", [now(), t.id, ai]);
-      if (u.affectedRows !== 1) { json(res, { loi: 'daDau' }, 409); return; }
+      // Tìm ván người thách TRƯỚC khi nhận (12.12.2026, rà soát: trước đây đổi 'dang' rồi mới thấy mất ván → kẹt rồi bị chốt thua)
       const [[v]] = await pool!.query<RowDataPacket[]>('SELECT dau, nuoc FROM van_luu WHERE id = ?', [t.van_id]);
       if (!v) { json(res, { loi: 'khongCo' }, 404); return; }
+      const [u] = await pool!.execute<ResultSetHeader>(
+        "UPDATE thach_nguoi n JOIN thach t ON t.id = n.thach_id SET n.trang = 'dang', n.luc_nhan = ? WHERE n.thach_id = ? AND n.ai = ? AND n.trang = 'cho' AND t.han > ?",
+        [now(), t.id, ai, now()]);
+      if (u.affectedRows !== 1) {
+        // NHẬN LẠI được trong NHAN_LAI_MS khi chưa có kết quả (phản hồi /nhan bị rơi → bấm lại không thành "đã đấu" rồi bị chốt thua)
+        const [[n]] = await pool!.query<RowDataPacket[]>('SELECT trang, luc_nhan, van_id FROM thach_nguoi WHERE thach_id = ? AND ai = ?', [t.id, ai]);
+        if (!n || String(n.trang) !== 'dang' || n.van_id !== null || Number(n.luc_nhan) < now() - NHAN_LAI_MS) { json(res, { loi: 'daDau' }, 409); return; }
+      }
       const ten = await d.thongTin([String(t.tu_ai)]);
       json(res, {
         ma: String(t.ma), tu: { ...(ten[String(t.tu_ai)] ?? { name: '', mat: '🙂' }), tk: tk(String(t.tu_ai)) }, diem: Number(t.diem), ms: Number(t.ms), luot: Number(t.luot), cuoc: Number(t.cuoc ?? 0),
         dau: JSON.parse(String(v.dau)), nuoc: JSON.parse(String(v.nuoc))
       });
     },
+    /** TRẢ LẠI lời thách vừa nhận (máy không trừ được cược — thiếu xu): về 'cho' nếu chưa quá NHAN_LAI_MS và chưa có kết quả. */
+    async '/api/thach/tra'(b, ai, res, json) {
+      if (!ai) { json(res, { ok: false }); return; }
+      const [u] = await pool!.execute<ResultSetHeader>(
+        "UPDATE thach_nguoi n JOIN thach t ON t.id = n.thach_id SET n.trang = 'cho', n.luc_nhan = NULL WHERE t.ma = ? AND t.link = 0 AND n.ai = ? AND n.trang = 'dang' AND n.van_id IS NULL AND n.luc_nhan >= ?",
+        [String(b.ma ?? ''), ai, now() - NHAN_LAI_MS]);
+      json(res, { ok: u.affectedRows === 1 });
+    },
     /** Gửi ván đã chơi (kể cả bỏ ngang = không xong): server phát lại, so với người thách, ghi kết quả. */
     async '/api/thach/ket'(b, ai, res, json) {
       if (!ai) { json(res, { loi: 'danhTinh' }, 401); return; }
       const [[t]] = await pool!.query<RowDataPacket[]>('SELECT * FROM thach WHERE ma = ?', [String(b.ma ?? '')]);
       if (!t) { json(res, { loi: 'khongCo' }, 404); return; }
-      const [[n]] = await pool!.query<RowDataPacket[]>('SELECT trang, ket, van_id, diem, ms, luot FROM thach_nguoi WHERE thach_id = ? AND ai = ?', [t.id, ai]);
+      const [[n]] = await pool!.query<RowDataPacket[]>('SELECT trang, ket, van_id, diem, ms, luot, luc_nhan, thuong_tu FROM thach_nguoi WHERE thach_id = ? AND ai = ?', [t.id, ai]);
       // GỬI LẠI sau khi đã ghi (phản hồi lần trước bị rơi): trả đúng kết quả đã ghi, không lưu thêm ván
       if (n && String(n.trang) === 'xong' && n.van_id !== null) {
         const [[vx]] = await pool!.query<RowDataPacket[]>('SELECT xong FROM van_luu WHERE id = ?', [n.van_id]);
@@ -575,17 +599,22 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
           doi: { diem: Number(t.diem), ms: Number(t.ms), luot: Number(t.luot) } });
         return;
       }
-      if (!n || String(n.trang) !== 'dang') { json(res, { loi: 'chuaNhan' }, 409); return; }
+      // GỬI BÙ MUỘN (12.12.2026, rà soát: mất mạng quá 1 giờ → chotDang chốt thua, kết quả thật bị vứt): ván bị chốt (xong, chưa có
+      // van_id) trong BU_MUON_MS và người thách CHƯA được giao thưởng → vẫn chấm ván thật
+      const buMuon = !!n && String(n.trang) === 'xong' && n.van_id === null && Number(n.thuong_tu) === 0 && Number(n.luc_nhan) >= now() - BU_MUON_MS;
+      if (!n || (String(n.trang) !== 'dang' && !buMuon)) { json(res, { loi: 'chuaNhan' }, 409); return; }
       const [[vt]] = await pool!.query<RowDataPacket[]>('SELECT dau FROM van_luu WHERE id = ?', [t.van_id]);
       const dauMoi = locDau(b.dau), dauGoc = vt ? locDau(JSON.parse(String(vt.dau))) : null;
       if (!dauMoi || !dauGoc || !cungBan(dauMoi.cfg!, dauGoc.cfg!)) { json(res, { loi: 'khacBan' }, 400); return; }
       const v = await luuVan(ai, 'thach', b.dau, b.nuoc, '', String(t.ma));
       if ('loi' in v) { json(res, { loi: v.loi }, 400); return; }
-      // Bỏ ngang (chưa lật hết bàn) là THUA — kể cả lúc bỏ đang nhiều xu hơn mốc (không cho "ăn đủ xu rồi thoát")
-      const ket = v.t.xong ? soThach(v.t, { xong: true, diem: Number(t.diem), ms: Number(t.ms), luot: Number(t.luot) }) : -1;
+      // Bỏ ngang (chưa lật hết bàn) là THUA — kể cả lúc bỏ đang nhiều xu hơn mốc (không cho "ăn đủ xu rồi thoát").
+      // Bàn có GIỚI HẠN (tim/giờ/lượt) mà hết giới hạn thì ván đã kết thúc hợp lệ → so xu như người thách (12.12.2026, rà soát:
+      // trước đây hết tim ở 800 xu vẫn thua người hết tim ở 300 xu)
+      const ket = vanGuiDuoc(dauGoc.cfg!, v.t) ? soThach(v.t, { xong: true, diem: Number(t.diem), ms: Number(t.ms), luot: Number(t.luot) }) : -1;
       await pool!.execute('UPDATE van_luu SET ket = ? WHERE id = ?', [ket === 1 ? 'thang' : ket === -1 ? 'thua' : 'hoa', v.id]);
       const [u] = await pool!.execute<ResultSetHeader>(
-        "UPDATE thach_nguoi SET trang = 'xong', van_id = ?, diem = ?, ms = ?, luot = ?, ket = ?, luc_xong = ? WHERE thach_id = ? AND ai = ? AND trang = 'dang'",
+        "UPDATE thach_nguoi SET trang = 'xong', van_id = ?, diem = ?, ms = ?, luot = ?, ket = ?, luc_xong = ? WHERE thach_id = ? AND ai = ? AND (trang = 'dang' OR (trang = 'xong' AND van_id IS NULL AND thuong_tu = 0))",
         [v.id, v.t.diem, v.t.ms, v.t.luot, ket, now(), t.id, ai]);
       if (u.affectedRows !== 1) { json(res, { loi: 'daDau' }, 409); return; }
       // Báo người thách (push) — lời thách thường (link không báo: một link nhiều người đấu)

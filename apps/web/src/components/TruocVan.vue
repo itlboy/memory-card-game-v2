@@ -115,8 +115,9 @@ const saoTrong = (n: number): string => '★'.repeat(3 - Math.min(3, n === 4 ? 3
 
 <style scoped>
 .tv-nen {
-  position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 14, 32, .5);
-  padding: env(safe-area-inset-top, 0px) 12px calc(14px + env(safe-area-inset-bottom, 0px)); animation: tv-mo .25s ease both;
+  /* GIỮA MÀN (12.12.2026, chủ dự án: "cho thông báo sắp vào bàn chơi lên giữa màn hình… đang ở dưới đáy hơi khó nhìn") */
+  position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(10, 14, 32, .5);
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px)); animation: tv-mo .25s ease both;
 }
 .tv {
   width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; border-radius: 28px; background: var(--panel-solid); color: var(--fg);
@@ -203,6 +204,6 @@ const saoTrong = (n: number): string => '★'.repeat(3 - Math.min(3, n === 4 ? 3
 .tv-nut .chinh { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px; font: 900 19px var(--font-display); }
 .tv-nut .phu { padding: 13px 14px; font: 800 14px var(--font-body); }
 @keyframes tv-mo { from { opacity: 0; } }
-@keyframes tv-len { from { transform: translateY(110%); } }
+@keyframes tv-len { from { transform: scale(.85); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tv, .tv-nen, .lm, .lm > i, .lm .mat { animation: none !important; } .tv-dem i { animation-duration: 0s !important; transform: scaleX(1); opacity: .25; } }
 </style>

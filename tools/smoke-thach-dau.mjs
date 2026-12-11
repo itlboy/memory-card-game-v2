@@ -98,6 +98,7 @@ try {
   // Lời thường BẮT BUỘC có mức cược (12.12.2026) — mặc định mức thấp nhất
   const CUOC = E.THACH.CUOC[0], PHI = E.phiMoiNguoi(CUOC), THANG = E.xuThang(CUOC);
   const tao = (khach, nguoi, van = vanA, extra = {}) => goi('/api/thach/tao', { khach, nguoi, dau: van.dau, nuoc: van.nuoc, ngay, cuoc: CUOC, ...extra });
+  ok((await tao(A.k, ['x'], vanA, { cuoc: E.KHONG_CUOC })).data?.loi === 'cuoc', 'tạo: thách miễn phí (KHONG_CUOC) tạm không nhận');
   const thieuCuoc = await goi('/api/thach/tao', { khach: A.k, nguoi: ['x'], dau: vanA.dau, nuoc: vanA.nuoc, ngay });
   ok(thieuCuoc.status === 400 && thieuCuoc.data?.loi === 'cuoc', `tạo: thiếu cược bị chặn (${thieuCuoc.status} ${thieuCuoc.data?.loi})`);
   const ngoai = await tao(A.k, ['khongCoTkNay123']);
@@ -122,7 +123,11 @@ try {
   /* ---------- nhận + kết quả ---------- */
   const nB = await goi('/api/thach/nhan', { khach: B.k, ma: maT });
   ok(nB.status === 200 && Array.isArray(nB.data?.nuoc) && nB.data?.dau?.cfg?.seed === 101, 'nhận: có bàn + bản ghi');
-  ok((await goi('/api/thach/nhan', { khach: B.k, ma: maT })).status === 409, 'nhận lần hai bị chặn');
+  // 12.12.2026: phản hồi /nhan rơi → bấm lại trong 2 phút vẫn nhận được bàn; quá 2 phút thì 'daDau'
+  ok((await goi('/api/thach/nhan', { khach: B.k, ma: maT })).status === 200, 'nhận lại trong 2 phút (phản hồi rơi) vẫn được');
+  await db.query("UPDATE thach_nguoi n JOIN thach t ON t.id = n.thach_id SET n.luc_nhan = ? WHERE t.ma = ? AND n.ai = ?", [Date.now() - 3 * 60_000, maT, `k:${B.h}`]);
+  ok((await goi('/api/thach/nhan', { khach: B.k, ma: maT })).status === 409, 'nhận lần hai sau 2 phút bị chặn');
+  ok((await goi('/api/thach/tra', { khach: B.k, ma: maT })).data?.ok === false, 'trả lại sau 2 phút: không được');
   ok((await goi('/api/thach/nhan', { khach: A.k, ma: maT })).data?.loi === 'cuaMinh', 'người thách không tự nhận');
   const khac = choi(999, 0);
   ok((await goi('/api/thach/ket', { khach: B.k, ma: maT, dau: khac.dau, nuoc: khac.nuoc })).data?.loi === 'khacBan', 'kết quả: khác bàn bị từ chối');
@@ -136,6 +141,8 @@ try {
   const t2 = await tao(A.k, [tkTen.Smk7]);
   ok(t2.status === 200, 'tạo lời thách thứ hai (cho Smk7)');
   ok((await goi('/api/thach/nhan', { khach: K[6].k, ma: t2.data?.ma })).status === 200, 'Smk7 nhận bàn');
+  ok((await goi('/api/thach/tra', { khach: K[6].k, ma: t2.data?.ma })).data?.ok === true, 'trả lại trong 2 phút (máy thiếu xu cược) → về chờ');
+  ok((await goi('/api/thach/nhan', { khach: K[6].k, ma: t2.data?.ma })).status === 200, 'Smk7 nhận lại bàn sau khi trả');
   const doDang = { ...vanB, nuoc: vanB.nuoc.slice(0, Math.floor(vanB.nuoc.length / 2)) };
   const kBo = await goi('/api/thach/ket', { khach: K[6].k, ma: t2.data?.ma, dau: doDang.dau, nuoc: doDang.nuoc });
   ok(kBo.status === 200 && kBo.data?.ket === -1 && kBo.data?.toi?.xong === false, `bỏ ngang → thua (${kBo.data?.ket})`);
@@ -184,13 +191,20 @@ try {
   // Tìm tên toàn bộ người chơi (debug): thấy cả người ngoài cửa sổ, không có chính mình
   const tim = (await goi('/api/thach/tim', { khach: K[24].k, q: 'Smk2' })).data?.ds ?? [];
   ok(tim.some((d) => d.name === 'Smk23') && !tim.some((d) => d.name === 'Smk25') && tim.every((d) => typeof d.tk === 'string'), 'tìm tên thấy Smk23, không thấy chính mình');
-  const sauNguoi = await tao(A.k, ['Smk1', 'Smk2', 'Smk3', 'Smk4', 'Smk5', 'Smk6'].map((n) => tkTen[n]));
-  ok(sauNguoi.status === 400 && sauNguoi.data?.loi === 'nguoi', `một lượt 6 người bị chặn (${sauNguoi.status})`);
+  const sauNguoi = await tao(A.k, ['Smk1', 'Smk2', 'Smk3', 'Smk4'].map((n) => tkTen[n]));
+  ok(sauNguoi.status === 400 && sauNguoi.data?.loi === 'nguoi', `một lượt 4 người bị chặn (tối đa 3) (${sauNguoi.status})`);
   const ngoaiCua = await tao(A.k, [tkSmk2, tkTen.Smk9]);
   ok(ngoaiCua.status === 200, `lượt thứ 3: thách người ngoài cửa sổ (${ngoaiCua.status} ${ngoaiCua.data?.loi ?? ''})`);
   ok(((await goi('/api/thach/hop', { khach: K[22].k })).data?.den ?? []).some((x) => x.ma === ngoaiCua.data?.ma), 'Smk23 thấy lời thách');
+  // Lấp lượt còn lại trong ngày bằng bản sao dòng `thach` (10 lượt/ngày từ 12.12.2026 — chơi thật đủ chừng ấy ván thì chậm)
+  const [[mau]] = await db.query('SELECT * FROM thach WHERE ma = ?', [ngoaiCua.data?.ma]);
+  const [[daDungA]] = await db.query('SELECT COUNT(*) AS n FROM thach WHERE tu_ai = ? AND ngay = ?', [mau.tu_ai, mau.ngay]);
+  for (let i = Number(daDungA.n); i < E.THACH.LAN_NGAY; i++) {
+    await db.query('INSERT INTO thach (ma, tu_ai, van_id, so_the, diem, ms, luot, link, ngay, luc, han, phi_da, cuoc) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, 1, ?)',
+      [randomBytes(6).toString('hex').toUpperCase().slice(0, 8), mau.tu_ai, mau.van_id, mau.so_the, mau.diem, mau.ms, mau.luot, mau.ngay, mau.luc, mau.han, mau.cuoc]);
+  }
   const het = await tao(A.k, [tkTen.Smk9]);
-  ok(het.status === 409 && het.data?.loi === 'hetLuot', 'lượt thứ 4 bị chặn (3 lượt/ngày)');
+  ok(het.status === 409 && het.data?.loi === 'hetLuot', `lượt thứ ${E.THACH.LAN_NGAY + 1} bị chặn (${E.THACH.LAN_NGAY} lượt/ngày)`);
   ok((await goi('/api/thach/kiem', { khach: A.k, nguoi: [tkTen.Smk9] })).data?.loi === 'hetLuot', 'kiểm trước: hết lượt báo ngay');
   ok((await goi('/api/thach/kiem', { khach: A.k, nguoi: [tkTen.Smk9], dbg: true })).data?.loi === 'hetLuot', 'kiểm trước: dbg của người thường KHÔNG bỏ hạn lượt');
   const tim2 = (await goi('/api/thach/tim', { khach: K[24].k, q: 'Smk2' })).data?.ds ?? [];
