@@ -86,7 +86,7 @@ export function taoGuong(s: ReturnType<typeof useGameSession>, g: MemoryGame, le
 }
 export function datKetQuaPhat(kq: KetQuaXem | null): void { ketQuaPhat.value = kq; }
 export interface DongVan {
-  sid: string; ten: string; mat: string; mau?: string;
+  sid: string; ten: string; mat: string; mau?: string; qg?: string;
   hd: Record<string, string | number | boolean> | null;
   n: number; tt: boolean; luc: number;
 }

@@ -530,7 +530,7 @@ export class RoomDO extends DurableObject<Env> {
     // Nhịp 5 phút: phòng chờ không ai vào/ra vẫn phải khai lại định kỳ, không
     // thì bản ghi quá HAN_BAN_GHI_MS và phòng đang sống rơi khỏi danh sách.
     const nhip = Math.floor(Date.now() / 300_000);
-    return [r.code, chu.name, chu.avatar ?? '', chu.anh ?? '', chu.mau ?? '', r.players.length, r.config.level, nhip, dangChoi ? 'choi' : ''].join('|');
+    return [r.code, chu.name, chu.avatar ?? '', chu.anh ?? '', chu.mau ?? '', chu.qg ?? '', r.players.length, r.config.level, nhip, dangChoi ? 'choi' : ''].join('|');
   }
 
   /** Chữ ký lần khai gần nhất; `null` = chưa từng đồng bộ trong lần thức này. */
@@ -577,6 +577,7 @@ export class RoomDO extends DurableObject<Env> {
         avatar: chu.avatar ?? AVATARS[0]!,
         ...(chu.anh ? { anh: chu.anh } : {}),
         ...(chu.mau ? { mau: chu.mau } : {}),
+        ...(chu.qg ? { qg: chu.qg } : {}),
         nguoi: r.players.length,
         toiDa: ROOM_LIMITS.maxPlayers,
         the: pairsForLevel(r.config.level) * 2,

@@ -1367,7 +1367,7 @@ function openCfgWizard(): void {
               >
                 <span class="av" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
                 <span class="body">
-                  <span class="rname">{{ r.chuPhong }}</span>
+                  <span class="rname">{{ r.chuPhong }}<CoNuoc :qg="r.qg" /></span>
                   <span class="meta">
                     <template v-if="dangVaoPhong === r.code">{{ t('on.dangVaoPhong') }}</template>
                     <template v-else>{{ t('on.soThe', { n: r.the }) }} · {{ t('on.sanh.nguoi', { n: r.nguoi, max: r.toiDa }) }}</template>
@@ -1414,7 +1414,7 @@ function openCfgWizard(): void {
                   <span class="cham-do" aria-hidden="true" />
                   <span class="av" :class="{ 'vong-mau': !!vn.mau }" :style="vn.mau ? { '--m': vn.mau } : undefined"><MatNguoi :mat="vn.mat" /></span>
                   <span class="body">
-                    <span class="rname">{{ vn.ten }}</span>
+                    <span class="rname">{{ vn.ten }}<CoNuoc :qg="vn.qg" /></span>
                     <span class="meta">{{ tenLoaiVan(vn.hd) }}<i v-if="vn.n" class="so-xem"><Eye :size="12" class="mat-xem" aria-hidden="true" />{{ vn.n }}</i></span>
                   </span>
                   <span class="nut-xem">{{ t('on.xem') }}</span>
@@ -1429,7 +1429,7 @@ function openCfgWizard(): void {
                   <span class="cham-do" aria-hidden="true" />
                   <span class="av" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
                   <span class="body">
-                    <span class="rname">{{ r.ten?.length ? r.ten.join(', ') : r.chuPhong }}</span>
+                    <span class="rname">{{ r.ten?.length ? r.ten.join(', ') : r.chuPhong }}<CoNuoc v-if="(r.ten?.length ?? 0) <= 1" :qg="r.qg" /></span>
                     <span class="meta">
                       <template v-if="dangVaoPhong === r.code">{{ t('on.dangVaoPhong') }}</template>
                       <template v-else>{{ t('on.soThe', { n: r.the }) }}</template>

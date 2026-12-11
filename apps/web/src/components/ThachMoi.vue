@@ -20,6 +20,9 @@ import DongXu from './DongXu.vue';
 import DauDebug from './DauDebug.vue';
 import { dangDebug } from '@/lib/debug';
 import { baoNoi } from '@/lib/dai-bao';
+import { hoSo, tenToi } from '@/lib/ho-so';
+import { huyHieuDangDeo } from '@/lib/premium';
+import { bxhLanTruoc } from '@/lib/taikhoan';
 
 const props = defineProps<{ xu: number; soThe?: number; dauTien?: UngVien | UngVien[] | null }>();
 const emit = defineEmits<{ close: []; tao: [soThe: number, nguoi: UngVien[], cuoc: number]; 'tao-link': [soThe: number] }>();
@@ -96,6 +99,9 @@ const viTriToi = computed(() => {
 });
 const diemToi = computed(() => (cua.value && typeof cua.value === 'object' ? cua.value.diem ?? null : null));
 const hangToi = computed(() => (cua.value && typeof cua.value === 'object' ? cua.value.hang : 0));
+/** Dòng "Bạn" giống bảng xếp hạng (11.12.2026, chủ dự án: "chỗ bạn sao ko hiện giống trên bảng xếp hạng"): mặt + tên + cờ + nhãn Bạn. */
+const toiMau = computed(() => (hoSo.value.xong ? hoSo.value.mau : undefined));
+const toiQg = computed(() => bxhLanTruoc('tuan')?.toi?.qg ?? bxhLanTruoc('tat')?.toi?.qg ?? undefined);
 
 function doiChon(n: UngVien): void {
   if (daChon(n)) { sfx.select(); chon.value = chon.value.filter((c) => c.tk !== n.tk); return; }
@@ -212,7 +218,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
                  (chấm online) · tên + cờ + "Đang chơi" · điểm vàng — thêm đúng một nút chọn tròn cuối dòng; bấm cả dòng cũng chọn -->
             <ol v-else class="bxh">
               <template v-for="(n, i) in dsHien" :key="n.tk">
-                <li v-if="i === viTriToi" class="toi"><span class="hang">{{ num(hangToi) }}</span><span class="ten"><span class="tt">{{ t('thd.ban') }}</span></span><span class="so">{{ diemToi == null ? '–' : num(diemToi) }}</span><span class="cho-chon" /></li>
+                <li v-if="i === viTriToi" class="toi"><span class="hang">{{ num(hangToi) }}</span><span class="mat" :class="{ 'vong-mau': !!toiMau }" :style="toiMau ? { '--m': toiMau } : undefined"><MatBot :mat="hoSo.mat || '🙂'" /><DauPremium :loai="huyHieuDangDeo || undefined" /></span><span class="ten"><span class="tt">{{ tenToi || t('thd.ban') }}</span><CoNuoc :qg="toiQg" /><i class="nhan-ban">{{ t('bxh.ban') }}</i></span><span class="so">{{ diemToi == null ? '–' : num(diemToi) }}</span><span class="cho-chon" /></li>
                 <li :class="{ chon: daChon(n), khoa: !daChon(n) && (du || n.day) }" @click="doiChon(n)">
                   <span class="hang">{{ n.hang ? num(n.hang) : '–' }}</span>
                   <span class="mat" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatBot :mat="n.mat ?? '🙂'" /><DauPremium :loai="n.hh" /><i v-if="n.ol" class="dot" :class="{ ban: n.ol.ban }" /></span>
@@ -221,7 +227,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
                   <button class="chon-nut thach th-nho" :class="{ 'th-tim': daChon(n) }" type="button" :aria-pressed="daChon(n)" :aria-label="ten(n)" :aria-disabled="!daChon(n) && (du || n.day)" @click.stop="doiChon(n)"><Check v-if="daChon(n)" :size="13" :stroke-width="3.4" /></button>
                 </li>
               </template>
-              <li v-if="viTriToi === dsHien.length" class="toi"><span class="hang">{{ num(hangToi) }}</span><span class="ten"><span class="tt">{{ t('thd.ban') }}</span></span><span class="so">{{ diemToi == null ? '–' : num(diemToi) }}</span><span class="cho-chon" /></li>
+              <li v-if="viTriToi === dsHien.length" class="toi"><span class="hang">{{ num(hangToi) }}</span><span class="mat" :class="{ 'vong-mau': !!toiMau }" :style="toiMau ? { '--m': toiMau } : undefined"><MatBot :mat="hoSo.mat || '🙂'" /><DauPremium :loai="huyHieuDangDeo || undefined" /></span><span class="ten"><span class="tt">{{ tenToi || t('thd.ban') }}</span><CoNuoc :qg="toiQg" /><i class="nhan-ban">{{ t('bxh.ban') }}</i></span><span class="so">{{ diemToi == null ? '–' : num(diemToi) }}</span><span class="cho-chon" /></li>
             </ol>
           </div>
           <button class="btn-primary xong" type="button" @click="sfx.select(); moBang = false">{{ chon.length ? t('thd.xongN', { n: chon.length }) : t('thd.xong') }}</button>
@@ -318,6 +324,8 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 .ten { flex: 1; min-width: 0; display: flex; align-items: center; font-size: 12.5px; font-weight: 800; overflow: hidden; white-space: nowrap; }
 .ten .tt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ten .dang-choi { flex: none; margin-inline-start: 6px; font-size: 10.5px; font-weight: 700; color: var(--ol-ban); }
+.ten .nhan-ban { flex: none; font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: #c2621a; border-radius: 8px; padding: 1px 6px; margin-inline-start: 6px; }
+:global([data-theme='dark'] .thm) .ten .nhan-ban { color: #ffe39a; background: #6b5214; }
 .ten .day-chu { flex: 0 1 auto; min-width: 0; margin-inline-start: 6px; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; font-weight: 800; color: #e2475c; }
 .so { flex: none; min-width: 5ch; font-family: var(--font-display); font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; color: var(--diem); }
 .dot { position: absolute; right: -1px; bottom: 1px; width: 6px; height: 6px; border-radius: 50%; background: var(--ol); box-shadow: 0 0 0 1.5px var(--panel-solid); }

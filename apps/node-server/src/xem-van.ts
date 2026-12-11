@@ -63,7 +63,7 @@ export interface PhatSong {
 }
 /** Phần kết nối sảnh module này đọc / ghi. */
 export interface KetNoiXv {
-  sid: string; ten: string; mat: string; mau?: string;
+  sid: string; ten: string; mat: string; mau?: string; qg?: string;
   hd: Record<string, string | number | boolean> | null;
   /** Mã phiên app — nối lại cùng phiên thì gắn lại ván đang phát. */
   ph?: string;
@@ -78,6 +78,8 @@ export interface KetNoiXv {
 }
 export interface DongXv {
   sid: string; ten: string; mat: string; mau?: string;
+  /** Mã nước (cờ) của người chơi — danh sách "Đang chơi — vào xem" (11.12.2026). */
+  qg?: string;
   hd: Record<string, string | number | boolean> | null;
   /** Số người đang xem. */
   n: number;
@@ -105,7 +107,7 @@ interface Phat<K> extends PhatSong {
   /** null = người chơi đang mất kết nối (chờ `CHO_MAT_MS`). */
   chu: K | null;
   ph: string;
-  ten: string; mat: string; mau?: string; hd: KetNoiXv['hd'];
+  ten: string; mat: string; mau?: string; qg?: string; hd: KetNoiXv['hd'];
   /** Người chơi gửi sự kiện (app mới + máy chủ có kho). */
   sk: boolean;
   /** Mã ván sự kiện hiện tại + seq cuối đã nhận. */
@@ -146,9 +148,9 @@ export function moXemVan<K extends KetNoiXv>(o: {
   /** Người xem này đi đường sự kiện với ván này. */
   const diSk = (p: Phat<K>, x: K): boolean => p.sk && !p.hong && !!x.xvSk;
   const khoaKho = (p: Phat<K>, id: string): string => `${p.khoa}:${id}`;
-  const thongTin = (p: Phat<K>): { ten: string; mat: string; mau?: string; hd: KetNoiXv['hd'] } => {
+  const thongTin = (p: Phat<K>): { ten: string; mat: string; mau?: string; qg?: string; hd: KetNoiXv['hd'] } => {
     const c = p.chu ?? p;
-    return { ten: c.ten, mat: c.mat, ...(c.mau ? { mau: c.mau } : {}), hd: c.hd };
+    return { ten: c.ten, mat: c.mat, ...(c.mau ? { mau: c.mau } : {}), ...(c.qg ? { qg: c.qg } : {}), hd: c.hd };
   };
 
   function ds(): DongXv[] {
@@ -280,7 +282,7 @@ export function moXemVan<K extends KetNoiXv>(o: {
           }
           if (!p) {
             p = {
-              khoa: k.sid, chu: k, ph: k.ph ?? '', ten: k.ten, mat: k.mat, ...(k.mau ? { mau: k.mau } : {}), hd: k.hd,
+              khoa: k.sid, chu: k, ph: k.ph ?? '', ten: k.ten, mat: k.mat, ...(k.mau ? { mau: k.mau } : {}), ...(k.qg ? { qg: k.qg } : {}), hd: k.hd,
               tt, ban: null, xem: new Set(), luc: now(), sk: false, id: null, seq: 0, hong: false, kq: null, dung: false, lechC: 0, cho: Promise.resolve()
             };
             phat.set(p.khoa, p);

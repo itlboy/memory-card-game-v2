@@ -84,27 +84,20 @@ describe('app: bảng xếp hạng', () => {
   }
   const hangHien = (w: { findAll(s: string): { find(s: string): { text(): string } }[] }) => w.findAll('ol.bxh > li:not(.cho-them):not(.cham)').map((li) => li.find('.hang').text());
 
-  it('giữa top và 3 người chót là vùng xương tự tải; cuộn tới thì nối 20 dòng một, giáp người chót thì vùng đó mất', async () => {
-    const { w, goi, cuon } = await dung();
-    expect(w.find('li.cho-them').exists(), 'chưa tải: có vùng xương thay dòng ···').toBe(true);
-    expect(w.find('li.cham').exists()).toBe(false);
+  it('NẠP SẴN tới hạng 100 ngay khi mở (11.12.2026: "cuộn xuống cứ hiện loading"): nối 20 dòng một, giáp người chót thì vùng xương mất', async () => {
+    const { w, goi } = await dung();
+    await new Promise((r) => setTimeout(r, 100)); await w.vm.$nextTick();
+    expect(goi, 'không cần cuộn: tự xin các trang tới hạng 100 (ở đây bảng chỉ 60)').toEqual([20, 40]);
     expect(w.html()).not.toMatch(/Tải thêm|Load more/);     // KHÔNG có nút bấm
-    await cuon();
-    expect(goi).toEqual([20]);
-    expect(hangHien(w).slice(-4)).toEqual(['40', '58', '59', '60']);
-    expect(w.find('li.cho-them').exists()).toBe(true);
-    await cuon();
-    expect(goi).toEqual([20, 40]);
     const h = hangHien(w).map(Number);
     expect(h).toEqual(Array.from({ length: 57 }, (_, i) => i + 4));          // 4…60 liền nhau, không lặp với 3 người chót
     expect(w.find('li.cho-them').exists(), 'giáp 3 người chót: hết vùng tải').toBe(false);
     w.unmount();
   });
 
-  it('dòng mình ngoài top: ghim ở đáy cho tới khi tải tới đúng vị trí thì ghim ẩn (không hiện hai lần)', async () => {
-    const { w, cuon } = await dung({ toiHang: 35 });
-    expect(w.find('.ghim').exists()).toBe(true);
-    await cuon();
+  it('dòng mình ngoài top: nạp sẵn tới đúng vị trí thì ghim ẩn (không hiện hai lần)', async () => {
+    const { w } = await dung({ toiHang: 35 });
+    await new Promise((r) => setTimeout(r, 100)); await w.vm.$nextTick();
     expect(w.find('.ghim').exists()).toBe(false);
     expect(w.findAll('ol.bxh li.toi').length).toBe(1);
     w.unmount();

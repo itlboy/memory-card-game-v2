@@ -98,6 +98,7 @@ async function tai(): Promise<void> {
     cungBang = `${l}|${w ?? ''}`;
     bang.value = b;
     void truotDong(truoc);
+    void napSan(so);
     if (l === 'tuan' && !w) ghiHang(b);
     void keoToiMinh();
   } catch { if (so === luot && !bang.value) loi.value = true; } finally { if (so === luot) dangTai.value = false; }
@@ -305,12 +306,21 @@ async function taiThem(): Promise<void> {
     if (so === luot && mocEl.value && conGiua.value) quanSat();
   }
 }
+/** NẠP SẴN tới hạng 100 ngay khi mở bảng (11.12.2026, chủ dự án: "cuộn xuống cứ hiện loading"): trước đây mỗi lần
+ *  chạm đáy mới xin 20 dòng. Quá 100 thì vẫn xin dần, nhưng xin sớm hơn (rootMargin lớn) nên thường không kịp thấy. */
+const NAP_SAN = 100;
+async function napSan(so: number): Promise<void> {
+  for (let i = 0; i < 6 && so === luot && conGiua.value && hangCuoiDaCo.value < NAP_SAN; i++) {
+    if (dangThem) { await new Promise((r) => setTimeout(r, 150)); continue; }
+    await taiThem();
+  }
+}
 const mocEl = ref<HTMLElement | null>(null);
 let io: IntersectionObserver | null = null;
 function quanSat(): void {
   io?.disconnect(); io = null;
   if (!mocEl.value || typeof IntersectionObserver === 'undefined') return;
-  io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) void taiThem(); }, { root: vungCuon.value, rootMargin: '120px 0px' });
+  io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) void taiThem(); }, { root: vungCuon.value, rootMargin: '900px 0px' });
   io.observe(mocEl.value);
 }
 watch(mocEl, quanSat, { flush: 'post' });

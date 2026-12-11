@@ -739,6 +739,8 @@ export interface PublicRoom {
   anh?: string;
   /** Màu hồ sơ của chủ phòng (25.11.2026), nếu có. */
   mau?: string;
+  /** Mã nước (cờ) của chủ phòng (11.12.2026), nếu có. */
+  qg?: string;
   /** Số người đang ở trong phòng, và trần của phòng. */
   nguoi: number;
   toiDa: number;
