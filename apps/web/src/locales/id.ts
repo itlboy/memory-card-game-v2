@@ -557,7 +557,6 @@ const id: TuDien = {
   'bxh.tabMoiLuc': 'Sepanjang waktu',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': 'Minggu ini',
   'bxh.tuanTruoc': 'Minggu lalu',
   'bxh.tuanSau': 'Minggu depan',

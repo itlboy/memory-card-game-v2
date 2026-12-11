@@ -579,7 +579,6 @@ const uk: TuDien = {
   'bxh.tabMoiLuc': 'За весь час',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': 'Цей тиждень',
   'bxh.tuanTruoc': 'Минулий тиждень',
   'bxh.tuanSau': 'Наступний тиждень',

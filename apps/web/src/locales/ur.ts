@@ -556,7 +556,6 @@ const ur: TuDien = {
   'bxh.tabMoiLuc': 'ہمیشہ کا',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': 'یہ ہفتہ',
   'bxh.tuanTruoc': 'پچھلا ہفتہ',
   'bxh.tuanSau': 'اگلا ہفتہ',

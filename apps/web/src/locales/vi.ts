@@ -561,7 +561,6 @@ const vi = {
   'bxh.tabMoiLuc': 'Mọi lúc',
   'bxh.timTen': "Tìm tên người chơi",
   'bxh.timDem': "{n} người khớp · hạng theo {bang}",
-  'bxh.chuaChoiTuan': "Chưa chơi tuần này",
   'bxh.tuanNay': 'Tuần này',
   'bxh.tuanTruoc': 'Tuần trước',
   'bxh.tuanSau': 'Tuần sau',

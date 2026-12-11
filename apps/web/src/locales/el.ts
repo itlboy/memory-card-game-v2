@@ -558,7 +558,6 @@ const el: TuDien = {
   'bxh.tabMoiLuc': 'Όλων των εποχών',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': 'Αυτή η εβδομάδα',
   'bxh.tuanTruoc': 'Προηγούμενη εβδομάδα',
   'bxh.tuanSau': 'Επόμενη εβδομάδα',

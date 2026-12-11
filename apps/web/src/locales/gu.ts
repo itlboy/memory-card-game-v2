@@ -554,7 +554,6 @@ const gu: TuDien = {
   'bxh.tabMoiLuc': 'બધા સમયનું',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': 'આ અઠવાડિયું',
   'bxh.tuanTruoc': 'ગયું અઠવાડિયું',
   'bxh.tuanSau': 'આવતું અઠવાડિયું',

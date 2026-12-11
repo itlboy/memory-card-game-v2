@@ -554,7 +554,6 @@ const pa: TuDien = {
   'bxh.tabMoiLuc': "ਹਰ ਸਮੇਂ ਦਾ",
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': "ਇਹ ਹਫ਼ਤਾ",
   'bxh.tuanTruoc': "ਪਿਛਲਾ ਹਫ਼ਤਾ",
   'bxh.tuanSau': "ਅਗਲਾ ਹਫ਼ਤਾ",

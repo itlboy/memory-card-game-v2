@@ -396,7 +396,7 @@ async function luuTen(): Promise<void> {
             <li v-for="(x, i) in timKq" :key="`t${i}-${x.tk ?? x.name}`" :class="{ toi: x.toi, 'bam-duoc': dangDebug }" @click="bamDong(x)">
               <span class="hang">{{ x.hang == null ? '—' : num(x.hang) }}</span>
               <span class="mat" :class="{ 'vong-mau': !!x.mau }" :style="x.mau ? { '--m': x.mau } : undefined"><MatBot :mat="x.mat ?? '🙂'" /><DauPremium :loai="x.hh" /><i v-if="x.ol && !x.toi" class="dot" :class="{ ban: x.ol.ban }" /></span>
-              <span class="ten"><span class="tt"><template v-for="(p, j) in catKhop(ten(x))" :key="j"><mark v-if="p.k" class="khop">{{ p.s }}</mark><template v-else>{{ p.s }}</template></template></span><CoNuoc :qg="x.qg" /><i v-if="x.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-else-if="x.hang == null" class="dang-choi">{{ t('bxh.chuaChoiTuan') }}</small></span>
+              <span class="ten"><span class="tt"><template v-for="(p, j) in catKhop(ten(x))" :key="j"><mark v-if="p.k" class="khop">{{ p.s }}</mark><template v-else>{{ p.s }}</template></template></span><CoNuoc :qg="x.qg" /><i v-if="x.toi" class="nhan-ban">{{ t('bxh.ban') }}</i></span>
               <span class="so">{{ x.hang == null ? '' : num(x.totalScore) }}</span>
             </li>
           </ol>

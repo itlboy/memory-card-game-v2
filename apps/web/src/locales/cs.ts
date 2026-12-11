@@ -566,7 +566,6 @@ const cs: TuDien = {
   'bxh.tabMoiLuc': 'Celkově',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': 'Tento týden',
   'bxh.tuanTruoc': 'Minulý týden',
   'bxh.tuanSau': 'Příští týden',

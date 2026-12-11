@@ -554,7 +554,6 @@ const kn: TuDien = {
   'bxh.tabMoiLuc': "ಎಲ್ಲ ಕಾಲ",
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': "ಈ ವಾರ",
   'bxh.tuanTruoc': "ಕಳೆದ ವಾರ",
   'bxh.tuanSau': "ಮುಂದಿನ ವಾರ",

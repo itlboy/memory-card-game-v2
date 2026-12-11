@@ -588,7 +588,6 @@ const ar: TuDien = {
   'bxh.tabMoiLuc': 'كل الأوقات',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': 'هذا الأسبوع',
   'bxh.tuanTruoc': 'الأسبوع الماضي',
   'bxh.tuanSau': 'الأسبوع القادم',

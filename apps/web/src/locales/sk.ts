@@ -554,7 +554,6 @@ const sk: TuDien = {
   'bxh.tabMoiLuc': "Všetky časy",
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': "Tento týždeň",
   'bxh.tuanTruoc': "Minulý týždeň",
   'bxh.tuanSau': "Budúci týždeň",

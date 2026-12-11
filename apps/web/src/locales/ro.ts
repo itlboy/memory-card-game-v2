@@ -569,7 +569,6 @@ const ro: TuDien = {
   'bxh.tabMoiLuc': 'Din totdeauna',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': 'Săptămâna asta',
   'bxh.tuanTruoc': 'Săptămâna trecută',
   'bxh.tuanSau': 'Săptămâna viitoare',

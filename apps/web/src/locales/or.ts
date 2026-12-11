@@ -554,7 +554,6 @@ const or_: TuDien = {
   'bxh.tabMoiLuc': "ସବୁ ସମୟ",
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': "ଏହି ସପ୍ତାହ",
   'bxh.tuanTruoc': "ଗତ ସପ୍ତାହ",
   'bxh.tuanSau': "ଆସନ୍ତା ସପ୍ତାହ",

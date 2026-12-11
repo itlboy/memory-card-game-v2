@@ -554,7 +554,6 @@ const te: TuDien = {
   'bxh.tabMoiLuc': "అన్ని కాలాలు",
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': "ఈ వారం",
   'bxh.tuanTruoc': "గత వారం",
   'bxh.tuanSau': "వచ్చే వారం",

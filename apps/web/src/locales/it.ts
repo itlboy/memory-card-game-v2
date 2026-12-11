@@ -558,7 +558,6 @@ const it: TuDien = {
   'bxh.tabMoiLuc': 'Sempre',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': 'Questa settimana',
   'bxh.tuanTruoc': 'Settimana scorsa',
   'bxh.tuanSau': 'Settimana dopo',

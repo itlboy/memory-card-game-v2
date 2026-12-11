@@ -554,7 +554,6 @@ const ja: TuDien = {
   'bxh.tabMoiLuc': '累計',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': '今週',
   'bxh.tuanTruoc': '先週',
   'bxh.tuanSau': '翌週',

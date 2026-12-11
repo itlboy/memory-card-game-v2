@@ -554,7 +554,6 @@ const fi: TuDien = {
   'bxh.tabMoiLuc': "Kaikki aika",
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': "Tämä viikko",
   'bxh.tuanTruoc': "Viime viikko",
   'bxh.tuanSau': "Ensi viikko",

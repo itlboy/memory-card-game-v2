@@ -578,7 +578,6 @@ const pl: TuDien = {
   'bxh.tabMoiLuc': 'Wszech czasów',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': 'Ten tydzień',
   'bxh.tuanTruoc': 'Poprzedni tydzień',
   'bxh.tuanSau': 'Następny tydzień',

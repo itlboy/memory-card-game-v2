@@ -561,7 +561,6 @@ const hu: TuDien = {
   'bxh.tabMoiLuc': 'Minden idők',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': 'Ez a hét',
   'bxh.tuanTruoc': 'Előző hét',
   'bxh.tuanSau': 'Következő hét',

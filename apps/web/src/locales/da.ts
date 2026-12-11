@@ -555,7 +555,6 @@ const da: TuDien = {
   'bxh.tabMoiLuc': "Alle tider",
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': "Denne uge",
   'bxh.tuanTruoc': "Sidste uge",
   'bxh.tuanSau': "Næste uge",

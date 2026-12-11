@@ -554,7 +554,6 @@ const fil: TuDien = {
   'bxh.tabMoiLuc': "Buong panahon",
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': "Ngayong linggo",
   'bxh.tuanTruoc': "Nakaraang linggo",
   'bxh.tuanSau': "Susunod na linggo",

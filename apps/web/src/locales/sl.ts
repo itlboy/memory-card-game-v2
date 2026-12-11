@@ -560,7 +560,6 @@ const sl: TuDien = {
   'bxh.tabMoiLuc': "Vseh časov",
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': "Ta teden",
   'bxh.tuanTruoc': "Prejšnji teden",
   'bxh.tuanSau': "Naslednji teden",

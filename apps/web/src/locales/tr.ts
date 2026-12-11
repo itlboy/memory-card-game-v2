@@ -557,7 +557,6 @@ const tr: TuDien = {
   'bxh.tabMoiLuc': 'Tüm zamanlar',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': 'Bu hafta',
   'bxh.tuanTruoc': 'Geçen hafta',
   'bxh.tuanSau': 'Sonraki hafta',

@@ -554,7 +554,6 @@ const hi: TuDien = {
   'bxh.tabMoiLuc': "अब तक",
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': "इस हफ़्ते",
   'bxh.tuanTruoc': "पिछले हफ़्ते",
   'bxh.tuanSau': "अगले हफ़्ते",

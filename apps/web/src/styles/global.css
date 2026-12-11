@@ -539,3 +539,5 @@ button {
 .ten-nguoi { color: #15803d; font-weight: 900; unicode-bidi: isolate; }
 [data-theme='dark'] .ten-nguoi { color: #4ade80; }
 button .ten-nguoi, .tren-mau .ten-nguoi { color: inherit; }
+/* Khung bọc câu có tên luôn là chữ liền dòng — luật `.x span { display: grid/flex }` của component cha không được bẻ nó ra từng mẩu */
+span.chu-ten { display: inline !important; }

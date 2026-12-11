@@ -554,7 +554,6 @@ const ko: TuDien = {
   'bxh.tabMoiLuc': '전체',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': '이번 주',
   'bxh.tuanTruoc': '지난주',
   'bxh.tuanSau': '다음 주',

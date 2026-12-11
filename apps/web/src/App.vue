@@ -1761,7 +1761,7 @@ function moThachDau(tab: 'moi' | 'gui' | 'ls' = 'moi'): void {
   moChucNang('thach_dau');
 }
 /** POPUP THÁCH (ThachBao.vue): chỉ khi đang ở trang chủ và không có lớp phủ nào khác (quà, đánh giá, hộp thoại…). */
-const thachBaoRanh = computed(() => screen.value === 'menu' && !thachMoi.value && !thachGuiPop.value && !showThachDau.value && !thachLink.value && !showBxh.value
+const thachBaoRanh = computed(() => (screen.value === 'menu' || (screen.value === 'online' && thdLib.tabOnline.value === 'thach' && !onlineRef.value?.dangChoi)) && !thachMoi.value && !thachGuiPop.value && !showThachDau.value && !thachLink.value && !showBxh.value
   && !showAccount.value && !showDanhHieu.value && !showHoSo.value && !showPremium.value && !showDebug.value && !showThuThach.value
   && !showSoTriNho.value && !showHinhNen.value && !showNhac.value && !showHuyHieu.value && !showRules.value && !showBaoLoi.value
   && !showLichSuVan.value && !hopDanhGia.value && !quaCho.value.length && !thDang.value && !thachDangMo.value && !thachDangGui.value);
@@ -1972,7 +1972,9 @@ function boThachDau(): void {
   const thang = session.summary.value?.status === 'won';
   session.stop();
   session.summary.value = null;
-  screen.value = 'menu';
+  // Hết ván thách: kết quả / popup gửi nằm trên TAB THÁCH ĐẤU, không phải trang chủ (11.12.2026, chủ dự án: "nó phải trên nền
+  // của thách đấu"). Thách qua link vẫn về trang chủ — trang link tự mở.
+  if (thDang.value && !thDang.value.link) moTabThach(); else screen.value = 'menu';
   clearResume();
   void xongThach(dangDo, thang);
 }
@@ -2003,6 +2005,10 @@ watch(session.summary, (s) => {
     // hết cảnh kết ván thì gửi lên + mở màn kết quả thách
     store.addScore(s.score);
     totalScore.value = store.totalScore();
+    // ĐẾM LÀ MỘT VÁN + gửi lên sổ như ván đấu máy (11.12.2026, chủ dự án: "kkk có chơi vài ván thách đấu rồi, bạn ko cộng
+    // vào à") — trước đây chỉ cộng xu ở máy: số ván đứng yên, tài khoản không nhận xu ván thách ở máy chủ.
+    store.ghiVanBoDem({ thang: s.status === 'won' });
+    void taiKhoan.ghiVan({ ketQua: s.status === 'won' ? 'thang' : 'thua', score: s.score });
     resultTimer = setTimeout(boThachDau, HIEN_BANG_MS[canhVan()]);
     return;
   }
@@ -2358,7 +2364,7 @@ const hasNext = computed(() => {
   <!-- Hộp lời nhắn xin đánh giá (lib/xin-danh-gia, 02.12.2026) -->
   <!-- Quà từ Lật Thẻ (lib/qua.ts) — vd cảm ơn góp ý -->
   <HopQua />
-  <ThachBao v-if="dangDebug || thdLib.THACH_CONG_KHAI" :ranh="thachBaoRanh" @dau="(ma: string) => dauThachDau(ma)" @mo="moTabThach" @xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }" @da-gui="moThachDau('gui')" />
+  <ThachBao v-if="dangDebug || thdLib.THACH_CONG_KHAI" :ranh="thachBaoRanh" @hien="(h: string) => { if (h !== 'gt' && screen === 'menu') moTabThach(); }" @dau="(ma: string) => dauThachDau(ma)" @mo="moTabThach" @xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }" @da-gui="moThachDau('gui')" />
   <HopDanhGia v-if="hopDanhGia" :ly="hopDanhGia.ly" :lan="hopDanhGia.lan" :thu="hopDanhGia.thu" @dong="hopDanhGia = null" />
   <ThuThachNgay
     v-if="showThuThach" :key="`ttn-${ttTrangThai.ngay}-${ttLai}`" :trang-thai="ttTrangThai" :vua-xong="ttVuaXong" :xu-vua="ttXuVua"

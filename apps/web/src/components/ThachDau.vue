@@ -320,7 +320,7 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
   background: linear-gradient(#fff4c8, #ffe48a); color: #7a5200; box-shadow: 0 4px 0 #d9a92a, inset 0 0 0 1.5px #f2c94c;
 }
 :global([data-theme='dark'] .the-qua:not(.xam)) { background: linear-gradient(#5a4512, #3e2f0b); color: #ffd96a; box-shadow: 0 4px 0 #2a1f06, inset 0 0 0 1.5px #8a6a1c; }
-.the-qua span { display: grid; line-height: 1.2; }
+.the-qua > span { display: grid; line-height: 1.2; }
 .the-qua b { font-family: var(--font-display); font-weight: 900; font-size: 26px; }
 .the-qua small { font-size: 12px; font-weight: 700; opacity: .85; }
 .the-qua.xam { background: var(--o); color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--ov); text-align: center; }

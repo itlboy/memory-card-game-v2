@@ -554,7 +554,6 @@ const zh: TuDien = {
   'bxh.tabMoiLuc': '总榜',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': '本周',
   'bxh.tuanTruoc': '上周',
   'bxh.tuanSau': '下周',

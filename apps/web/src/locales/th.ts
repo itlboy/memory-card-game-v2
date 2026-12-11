@@ -555,7 +555,6 @@ const th: TuDien = {
   'bxh.tabMoiLuc': 'ตลอดกาล',
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': 'สัปดาห์นี้',
   'bxh.tuanTruoc': 'สัปดาห์ที่แล้ว',
   'bxh.tuanSau': 'สัปดาห์ถัดไป',

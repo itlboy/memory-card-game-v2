@@ -554,7 +554,6 @@ const ml: TuDien = {
   'bxh.tabMoiLuc': "എക്കാലവും",
   'bxh.timTen': "Search player name",
   'bxh.timDem': "{n} matches · ranked by {bang}",
-  'bxh.chuaChoiTuan': "No games this week",
   'bxh.tuanNay': "ഈ ആഴ്ച",
   'bxh.tuanTruoc': "കഴിഞ്ഞ ആഴ്ച",
   'bxh.tuanSau': "അടുത്ത ആഴ്ച",

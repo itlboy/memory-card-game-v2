@@ -29,7 +29,7 @@ import DauPremium from './DauPremium.vue';
 import CoNuoc from './CoNuoc.vue';
 
 const props = defineProps<{ ranh: boolean }>();
-const emit = defineEmits<{ dau: [ma: string]; mo: []; xem: [vanId: number, nhan: string]; 'da-gui': [] }>();
+const emit = defineEmits<{ dau: [ma: string]; mo: []; xem: [vanId: number, nhan: string]; 'da-gui': []; hien: [loai: 'moi' | 'ket' | 'gt'] }>();
 
 const KHOA_BAO = 'mm.thachPopup';
 const KHOA_GT = 'mm.thachGioiThieu';
@@ -70,6 +70,7 @@ const hien = computed<'moi' | 'ket' | 'gt' | null>(() => {
   return null;
 });
 watch(hien, (h) => {
+  if (h) emit('hien', h);   // App chuyển sang tab Thách đấu để popup nằm trên nền thách (11.12.2026)
   if (h) suKien('thach_popup', { loai: h === 'moi' ? 'moi' : h === 'ket' ? 'ket' : 'gioi_thieu', hanh: 'hien', so: (h === 'ket' ? ketMoi.value.length : moi.value.length) || undefined });
 });
 
@@ -271,7 +272,7 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
   background: linear-gradient(#fff4c8, #ffe48a); color: #7a5200; box-shadow: 0 4px 0 #d9a92a, inset 0 0 0 1.5px #f2c94c;
 }
 :global([data-theme='dark'] .tb .the-qua:not(.xam)) { background: linear-gradient(#5a4512, #3e2f0b); color: #ffd96a; box-shadow: 0 4px 0 #2a1f06, inset 0 0 0 1.5px #8a6a1c; }
-.the-qua span { display: grid; line-height: 1.2; }
+.the-qua > span { display: grid; line-height: 1.2; }
 .the-qua b { font-family: var(--font-display); font-weight: 900; font-size: 24px; }
 .the-qua small { font-size: 12px; font-weight: 700; opacity: .85; }
 .the-qua.xam { background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg); box-shadow: none; text-align: center; }
