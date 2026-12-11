@@ -139,13 +139,15 @@ try {
   ok(nB2?.trang === 'xong' && nB2.ket === 1, 'hộp người thách: thấy mình thắng Smk9');
 
   /* ---------- 5 người / ngày (đã mời 3) + thách người NGOÀI 10 người gần hạng (tạm mở 10.12.2026) ---------- */
-  const tkSmk2 = Object.fromEntries((uvD?.ds ?? []).map((d) => [d.name, d.tk])).Smk2;
-  ok(!tkTen.Smk2 && !!tkSmk2, 'Smk2 nằm ngoài cửa sổ của A');
+  // Cửa sổ 20 người (10 trên + 10 dưới): A hạng 8 → thấy 1..21; Smk23 ngoài cửa sổ, lấy mã qua cửa sổ của Smk25
+  const uvCuoi = (await goi('/api/thach/ung-vien', { khach: K[24].k })).data?.cua;
+  const tkSmk2 = Object.fromEntries((uvCuoi?.ds ?? []).map((d) => [d.name, d.tk])).Smk23;
+  ok(!tkTen.Smk23 && !!tkSmk2, 'Smk23 nằm ngoài cửa sổ của A');
   const quaHan = await tao(A.k, [tkTen.Smk9, tkSmk2, tkTen.Smk10]);
   ok(quaHan.status === 409 && quaHan.data?.loi === 'hetLuot', `mời 3 người khi còn 2 bị chặn (${quaHan.status})`);
   const ngoaiCua = await tao(A.k, [tkSmk2, tkTen.Smk9]);
   ok(ngoaiCua.status === 200, `thách người ngoài cửa sổ + đủ 5 người (${ngoaiCua.status} ${ngoaiCua.data?.loi ?? ''})`);
-  ok(((await goi('/api/thach/hop', { khach: K[1].k, ngay })).data?.den ?? []).some((x) => x.ma === ngoaiCua.data?.ma), 'Smk2 thấy lời thách');
+  ok(((await goi('/api/thach/hop', { khach: K[22].k, ngay })).data?.den ?? []).some((x) => x.ma === ngoaiCua.data?.ma), 'Smk23 thấy lời thách');
   const het = await tao(A.k, [tkTen.Smk9]);
   ok(het.status === 409 && het.data?.loi === 'hetLuot', 'người thứ 6 bị chặn (5/ngày)');
 
