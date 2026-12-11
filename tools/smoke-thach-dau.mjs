@@ -165,6 +165,9 @@ try {
   ok(thC.some((x) => x.loai === 'thang' && x.xu === E.xuThang(5000) && x.xu === 8000), `cược: người thách thắng nhận 8.000 (${JSON.stringify(thC)})`);
   await goi('/api/thach/thuong/xac', { khach: A.k, ma: thC.map((x) => x.ma) });
   ok(((await goi('/api/thach/thuong', { khach: K[10].k })).data?.thuong ?? []).length === 0, 'cược: người thua không nhận gì');
+  // Trả lại lượt trong ngày cho A (lượt đếm theo dòng `thach`, kể cả dbg) — các bước sau tính đúng 2 lượt đã dùng
+  await db.query('DELETE n FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE t.ma IN (?)', [[tc.data?.ma]]);
+  await db.query('DELETE FROM thach WHERE ma IN (?)', [[tc.data?.ma]]);
 
   /* ---------- 5 người / ngày (đã mời 3) + thách người NGOÀI 10 người gần hạng (tạm mở 10.12.2026) ---------- */
   // Cửa sổ 20 người (10 trên + 10 dưới): A hạng 8 → thấy 1..21; Smk23 ngoài cửa sổ, lấy mã qua cửa sổ của Smk25
