@@ -21,7 +21,8 @@ import { suKien } from './phan-tich';
 export interface NguoiCong { name: string; mat: string; mau?: string; hh?: string; qg?: string; khach?: number; ol?: { sid?: string; ban: boolean; km?: true } }
 /** `day`: người này đã có đủ THACH.CHO_TOI_DA lời thách đang chờ — không thách thêm được. */
 export interface UngVien extends NguoiCong { tk: string; hang: number; totalScore: number; day?: boolean }
-export interface CuaSo { tuan: string; nay: boolean; hang: number; tong: number; ds: UngVien[] }
+/** `diem`: điểm tuần CỦA MÌNH (dòng "Bạn" — không phải tổng xu). */
+export interface CuaSo { tuan: string; nay: boolean; hang: number; tong: number; diem?: number; ds: UngVien[] }
 export type TrangNguoi = 'cho' | 'dang' | 'xong' | 'bo' | 'het';
 export interface KetSo { diem: number; ms: number; luot: number }
 export interface ThachDi {

@@ -577,7 +577,7 @@ export interface TaiKhoan {
 }
 export interface HoSoNguoi { hangTuan: number | null; hangTat: number | null; totalScore: number; wins: number; matches: number }
 export interface DongNguoi { name: string; mat: string; mau?: string; khach?: number; ol?: { sid?: string; ban: boolean; km?: true } }
-export interface CuaSoTuan { tuan: string; nay: boolean; hang: number; tong: number; ds: (DongNguoi & { ai: string; hang: number; totalScore: number })[] }
+export interface CuaSoTuan { tuan: string; nay: boolean; hang: number; tong: number; diem?: number; ds: (DongNguoi & { ai: string; hang: number; totalScore: number })[] }
 
 export interface EnvTaiKhoan {
   GOOGLE_CLIENT_ID?: string;
@@ -1062,7 +1062,7 @@ export async function moTaiKhoan(
         // Đếm thẳng (không lấy `tong` của topTuan — bộ đệm có thể cũ vài phút, cửa sổ sẽ lệch)
         const [[[c]]] = [await pool!.query(`SELECT COUNT(*) AS n ${TU_TUAN} AND w.score > ?`, [tuan, Number(w.score)])] as unknown as [[[{ n: number }]]];
         const [[[tc]]] = [await pool!.query(`SELECT COUNT(*) AS n ${TU_TUAN}`, [tuan])] as unknown as [[[{ n: number }]]];
-        return { tuan, hang: Number(c.n) + 1, tong: Math.max(Number(tc.n), Number(c.n) + 1) };
+        return { tuan, hang: Number(c.n) + 1, tong: Math.max(Number(tc.n), Number(c.n) + 1), diem: Number(w.score) };
       };
       const a = await thu(nay);
       const chon = a && a.tong >= THACH.BANG_TOI_THIEU ? a : (await thu(truoc)) ?? a;
@@ -1073,7 +1073,7 @@ export async function moTaiKhoan(
       ) as unknown as [Record<string, unknown>[]];
       const ds = rows.map((r, i) => ({ ...dongCongKhai(r), ai: khoaDong(r), hang: tu + i }))
         .filter((d) => d.ai !== ai).slice(0, THACH.CUA_SO);
-      return { tuan: chon.tuan, nay: chon.tuan === nay, hang: chon.hang, tong: chon.tong, ds };
+      return { tuan: chon.tuan, nay: chon.tuan === nay, hang: chon.hang, tong: chon.tong, diem: chon.diem, ds };
     },
     async thongTin(ai) {
       const u = [...new Set(ai.filter((x) => /^u:\d+$/.test(x)).map((x) => x.slice(2)))];

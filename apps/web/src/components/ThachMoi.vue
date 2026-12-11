@@ -61,6 +61,7 @@ const viTriToi = computed(() => {
   const i = dsHien.value.findIndex((n) => n.hang > c.hang);
   return i < 0 ? dsHien.value.length : i;
 });
+const diemToi = computed(() => (cua.value && typeof cua.value === 'object' ? cua.value.diem ?? null : null));
 const hangToi = computed(() => (cua.value && typeof cua.value === 'object' ? cua.value.hang : 0));
 
 function doiChon(n: UngVien): void {
@@ -154,7 +155,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
                  (chấm online) · tên + cờ + "Đang chơi" · điểm vàng — thêm đúng một nút chọn tròn cuối dòng; bấm cả dòng cũng chọn -->
             <ol v-else class="bxh">
               <template v-for="(n, i) in dsHien" :key="n.tk">
-                <li v-if="i === viTriToi" class="toi"><span class="hang">{{ num(hangToi) }}</span><span class="ten"><span class="tt">{{ t('thd.ban') }}</span></span><span class="so">{{ num(xu) }}</span><span class="cho-chon" /></li>
+                <li v-if="i === viTriToi" class="toi"><span class="hang">{{ num(hangToi) }}</span><span class="ten"><span class="tt">{{ t('thd.ban') }}</span></span><span class="so">{{ diemToi == null ? '–' : num(diemToi) }}</span><span class="cho-chon" /></li>
                 <li :class="{ chon: daChon(n), khoa: !daChon(n) && (du || n.day) }" @click="doiChon(n)">
                   <span class="hang">{{ num(n.hang) }}</span>
                   <span class="mat" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatBot :mat="n.mat ?? '🙂'" /><DauPremium :loai="n.hh" /><i v-if="n.ol" class="dot" :class="{ ban: n.ol.ban }" /></span>
@@ -163,7 +164,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
                   <button class="chon-nut thach th-nho" :class="{ 'th-tim': daChon(n) }" type="button" :aria-pressed="daChon(n)" :aria-label="ten(n)" :aria-disabled="!daChon(n) && (du || n.day)" @click.stop="doiChon(n)"><Check v-if="daChon(n)" :size="13" :stroke-width="3.4" /></button>
                 </li>
               </template>
-              <li v-if="viTriToi === dsHien.length" class="toi"><span class="hang">{{ num(hangToi) }}</span><span class="ten"><span class="tt">{{ t('thd.ban') }}</span></span><span class="so">{{ num(xu) }}</span><span class="cho-chon" /></li>
+              <li v-if="viTriToi === dsHien.length" class="toi"><span class="hang">{{ num(hangToi) }}</span><span class="ten"><span class="tt">{{ t('thd.ban') }}</span></span><span class="so">{{ diemToi == null ? '–' : num(diemToi) }}</span><span class="cho-chon" /></li>
             </ol>
           </div>
           <button class="btn-primary xong" type="button" @click="sfx.select(); moBang = false">{{ chon.length ? t('thd.xongN', { n: chon.length }) : t('thd.xong') }}</button>
@@ -234,14 +235,14 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 .trong { margin: 0; padding: 20px 10px; text-align: center; color: var(--muted); font-size: 14px; }
 /* BẢN SAO DÒNG BẢNG XẾP HẠNG (BangXepHang.vue, cỡ chữ gọn 21.11.2026) — sửa bên đó thì sửa cả đây */
 .sheet { --toi-nen: #ffe7b3; --toi-vien: #f0c64a; --toi-day: 2px; --toi-chu: #3d2f08; --toi-phu: #5b4510; --toi-so: #8a5a00; --diem: #b97800; --ol: #22a55a; --ol-ban: #e08a12; }
-:global([data-theme='dark'] .thm .sheet) { --toi-nen: #2e2817; --toi-vien: #8f7124; --toi-day: 1.5px; --toi-chu: #f0dfae; --toi-phu: #c9b27a; --toi-so: #ffcf4d; --ol: #3ccf75; --ol-ban: #f2a23a; }
+:global([data-theme='dark'] .thm .sheet) { --toi-nen: #2e2817; --toi-vien: #8f7124; --toi-day: 1.5px; --toi-chu: #f0dfae; --toi-phu: #c9b27a; --toi-so: #ffcf4d; --diem: #ffcf4d; --ol: #3ccf75; --ol-ban: #f2a23a; }
 .bxh { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .bxh li { display: flex; align-items: center; gap: 7px; padding: 4px 6px; min-height: 34px; box-sizing: border-box; border-radius: 9px; background: color-mix(in srgb, var(--fg) 5%, transparent); cursor: pointer; }
 .bxh li.toi { cursor: default; background: var(--toi-nen); color: var(--toi-chu); box-shadow: inset 0 0 0 var(--toi-day) var(--toi-vien); }
 .bxh li.toi .hang { color: var(--toi-phu); }
 .bxh li.toi .so { color: var(--toi-so); }
 .bxh li.chon { background: color-mix(in srgb, #7a52e0 14%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #7a52e0 55%, transparent); }
-.bxh li.khoa { opacity: .42; }
+.bxh li.khoa { opacity: .62; }
 .hang { min-width: 22px; flex: none; text-align: center; font-weight: 800; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .mat { position: relative; font-size: 17px; line-height: 1; flex: 0 0 auto; }
 .ten { flex: 1; min-width: 0; display: flex; align-items: center; font-size: 12.5px; font-weight: 800; overflow: hidden; white-space: nowrap; }
