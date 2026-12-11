@@ -206,6 +206,8 @@ function mo(): void {
     if (m.t === 'phong' && Array.isArray(m.rooms)) { phongDay.value = { rooms: m.rooms as PublicRoom[], luc: Date.now() }; return; }
     // Số online server đẩy ngay khi có người vào / ra sảnh (28.11.2026) — không chờ lần hỏi 20 giây
     if (m.t === 'so') { ghiSoOnline(m.tong); return; }
+    // THÁCH ĐẤU TỨC THÌ (11.12.2026): máy chủ báo hộp thách đổi (lời mới / có kết quả) → tải lại hộp, popup bật ngay
+    if (m.t === 'thach') { void import('./thach-dau').then((x) => x.taiHop()).catch(() => undefined); return; }
     if (nhanTinThiDau(m)) return;
     if (nhanTinXv(m)) return;
     if (m.t === 'moi' && /^\d{6}$/.test(String(m.ma)) && (!trongPhongOnline.value || phongChiMay.value)) {

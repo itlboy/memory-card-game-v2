@@ -309,6 +309,24 @@ async function duongDiSanh(daChuyen: boolean): Promise<Exclude<DuongDi, 'khong'>
   return 'ban';
 }
 
+/**
+ * THÁCH ĐẤU TỨC THÌ (11.12.2026, chủ dự án: "làm đẩy tức thì đi"): có lời thách mới / có kết quả → báo qua sảnh cho người
+ * đang mở app, app tải lại hộp và bật popup ngay (trước đây phải đổi màn / mở lại app mới thấy). Sảnh ở pod khác thì nhờ
+ * pod đó qua /api/sanh/bao-thach. Hỏng thì thôi — thông báo đẩy và lần mở app sau vẫn lo.
+ */
+function baoSanhThach(ai: string[]): void {
+  if (!ai.length) return;
+  void duongDiSanh(false).then((di) => {
+    if (di === 'toi') { sanh.baoThach(ai); return; }
+    if (di === 'ban') return;
+    const u = new URL('/api/sanh/bao-thach', di.diaChi);
+    const r = httpRequest(u, { method: 'POST', headers: { 'content-type': 'application/json', 'x-lt-chuyen': cum?.pod ?? '1' } }, (ve) => { ve.resume(); });
+    r.on('error', () => undefined);
+    r.setTimeout(3000, () => r.destroy());
+    r.end(JSON.stringify({ ai }));
+  }).catch(() => undefined);
+}
+
 /** Mất quyền giữ phòng (pod khác đã giành — pod này treo quá hạn): bỏ khỏi RAM NGAY, không ghi gì nữa. */
 function boPhong(code: string): void {
   const p = phongs.get(code);
@@ -994,8 +1012,8 @@ thachDau = taiKhoan ? await moThachDau({
   thongTin: (ai) => taiKhoan!.thongTin(ai),
   hoSo: (ai, now) => taiKhoan!.hoSo(ai, now),
   bimat: createHash('sha256').update(`mm-thach:${process.env.AUTH_SECRET ?? process.env.MYSQL_URL ?? ''}`).digest('hex'),
-  baoThach: (ai, ten) => thongBao?.thachMoi(ai, ten),
-  baoKet: (tuAi, ten, ket) => thongBao?.thachKet(tuAi, ten, ket)
+  baoThach: (ai, ten) => { thongBao?.thachMoi(ai, ten); baoSanhThach(ai); },
+  baoKet: (tuAi, ten, ket) => { thongBao?.thachKet(tuAi, ten, ket); baoSanhThach([tuAi]); }
 }).catch((e) => { console.error('[thach] không mở được:', (e as Error).message); return null; }) : null;
 if (thachDau) taiKhoan?.datTk((ai) => thachDau!.tk(ai));
 console.log(thachDau ? '  Lịch sử ván + thách đấu: BẬT' : '  Lịch sử ván + thách đấu: TẮT (cần MySQL + tài khoản)');

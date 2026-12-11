@@ -256,7 +256,8 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
   display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; box-shadow: inset 0 0 0 2px var(--line, rgba(128, 128, 170, .3));
   font-family: var(--font-display); font-weight: 900; font-size: 17px;
 }
-.doithu.rong { color: var(--muted); cursor: pointer; }
+.doithu.rong { color: var(--muted); cursor: pointer; min-height: 64px; padding: 8px 12px; font-size: 16px; }   /* nhỏ hơn (chủ dự án 11.12.2026) */
+.doithu.rong .cong { width: 36px; height: 36px; border-radius: 12px; }
 .doithu.link { position: relative; flex-wrap: nowrap; justify-content: flex-start; text-align: start; padding: 12px 14px; }
 .lk-chu { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .lk-chu b { font-size: 16px; }
@@ -325,7 +326,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 .ten .tt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ten .dang-choi { flex: none; margin-inline-start: 6px; font-size: 10.5px; font-weight: 700; color: var(--ol-ban); }
 .ten .nhan-ban { flex: none; font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: #c2621a; border-radius: 8px; padding: 1px 6px; margin-inline-start: 6px; }
-:global([data-theme='dark'] .thm) .ten .nhan-ban { color: #ffe39a; background: #6b5214; }
+:global([data-theme='dark'] .thm .ten .nhan-ban) { color: #ffe39a; background: #6b5214; }   /* :global(...) phải bọc CẢ selector — bọc nửa là Vue bỏ phần sau, tô cả khung .thm (lỗi 1.13.31) */
 .ten .day-chu { flex: 0 1 auto; min-width: 0; margin-inline-start: 6px; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; font-weight: 800; color: #e2475c; }
 .so { flex: none; min-width: 5ch; font-family: var(--font-display); font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; color: var(--diem); }
 .dot { position: absolute; right: -1px; bottom: 1px; width: 6px; height: 6px; border-radius: 50%; background: var(--ol); box-shadow: 0 0 0 1.5px var(--panel-solid); }

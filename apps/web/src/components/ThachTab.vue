@@ -160,8 +160,8 @@ async function bo(d: ThachDen): Promise<void> {
 .dong { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 15px; background: var(--panel-soft); box-shadow: inset 0 0 0 1.5px var(--line, rgba(128, 128, 170, .3)); }
 .dong.bam-duoc { cursor: pointer; }
 .dong .av { width: 34px; height: 34px; border-radius: 11px; font-size: 19px; }
-.dong .n b { display: flex; align-items: center; font-family: inherit; font-weight: 800; font-size: 13.5px; }
-.kq { flex: none; padding: 4px 9px; border-radius: 99px; font-size: 12px; font-weight: 900; white-space: nowrap; }
+.dong .n b { display: flex; align-items: center; font-family: var(--font-display); font-weight: 800; font-size: 15px; }   /* cùng phông tên như BXH / Chọn đối thủ */
+.kq { flex: none; padding: 3px 10px; border-radius: 99px; font-family: var(--font-display); font-size: 13px; font-weight: 800; white-space: nowrap; }
 .kq.th { background: #2f9e5a; color: #fff; } .kq.tu { background: #e5485c; color: #fff; } .kq.ho { background: #3b82f6; color: #fff; }
 .kq.ch, .kq.het { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--muted); }
 .xem-het { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-weight: 800; font-size: 13.5px; }

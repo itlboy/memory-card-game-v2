@@ -119,6 +119,8 @@ export interface Sanh {
   dong(): void;
   /** Nhiều pod: mất quyền giữ sảnh → đóng mọi kết nối (1012, app tự nối lại và được chuyển sang pod giữ mới). */
   xaKetNoi(): void;
+  /** THÁCH ĐẤU TỨC THÌ (11.12.2026): báo `{t:'thach'}` cho mọi kết nối của các danh tính — app tải lại hộp, bật popup ngay. */
+  baoThach(ai: string[]): number;
 }
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -223,6 +225,13 @@ export function moSanh(opts: {
   }
 
   function gui(k: KetNoi, tin: unknown): void { try { k.ws.send(JSON.stringify(tin)); } catch { /* đã đóng */ } }
+  function baoThach(ai: string[]): number {
+    if (!ai.length) return 0;
+    const can = new Set(ai);
+    let n = 0;
+    for (const k of ketNoi.values()) if (k.ai && can.has(k.ai)) { gui(k, { t: 'thach' }); n++; }
+    return n;
+  }
   const xv: XemVan | null = opts.xemVan === false ? null : moXemVan({
     ketNoi, gui, hien, now, kho: opts.khoVan, choMatMs: opts.xemVanChoMs,
     guiTho: (k, tin) => { try { k.ws.send(tin); } catch { /* đã đóng */ } }
@@ -408,6 +417,7 @@ export function moSanh(opts: {
   }
 
   return {
+    baoThach,
     nhanUpgrade(req, url, socket, head) {
       if (url.pathname !== '/ws/sanh') return false;
       if (ketNoi.size >= TOI_DA_KET_NOI) { socket.destroy(); return true; }
@@ -418,6 +428,14 @@ export function moSanh(opts: {
     xuLyHttp(req, res, url) {
       if (!url.pathname.startsWith('/api/sanh/')) return false;
       if (req.method !== 'POST') { json(res, { loi: 'phuongThuc' }, 405); return true; }
+      // Pod khác (nơi nhận /api/thach) nhờ pod giữ sảnh báo. Chỉ là tin "hộp đổi, tải lại" — không mang dữ liệu, gọi bừa cũng vô hại.
+      if (url.pathname === '/api/sanh/bao-thach') {
+        void docBody(req).then((b) => {
+          const ds = Array.isArray(b?.ai) ? (b!.ai as unknown[]).filter((x): x is string => typeof x === 'string' && /^[uk]:[\w-]{1,80}$/.test(x)).slice(0, 20) : [];
+          json(res, { ok: true, n: baoThach(ds) });
+        });
+        return true;
+      }
       if (url.pathname === '/api/sanh/ds') {
         void xacThuc(req, res).then((x) => {
           if (!x) return;

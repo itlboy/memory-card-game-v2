@@ -1690,7 +1690,7 @@ const vi = {
   'thd.cuoc.canXu': "Cần {n} xu để nhận lời thách này",
   'thd.cuoc.muc': "Mức cược mỗi người",
   'thd.cuoc.vi': "Ví: {n} xu",
-  'thd.cuoc.tom': "Hai bên cùng cược · thắng nhận {n} xu (phí {p}%)",
+  'thd.cuoc.tom': "Hai bên cùng cược · thắng nhận {n} xu",
   'thd.cuoc.hoaHoan': "Hoà — mỗi bên được hoàn {n} xu",
   'thd.cuoc.datKhiDau': "Cược {n} xu khi bấm Đấu",
   'thd.cuoc.cuocX': "Cược {n}",

@@ -1676,7 +1676,7 @@ const sk: TuDien = {
   'thd.cuoc.canXu': "You need {n} coins to accept this challenge",
   'thd.cuoc.muc': "Stake per player",
   'thd.cuoc.vi': "Wallet: {n} coins",
-  'thd.cuoc.tom': "Both sides stake · winner gets {n} coins ({p}% fee)",
+  'thd.cuoc.tom': "Both sides stake · winner gets {n} coins",
   'thd.cuoc.hoaHoan': "Draw — each side gets {n} coins back",
   'thd.cuoc.datKhiDau': "Stake {n} coins when you tap Play",
   'thd.cuoc.cuocX': "Stake {n}",
