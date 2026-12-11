@@ -25,7 +25,10 @@ import { huyHieuDangDeo } from '@/lib/premium';
 import { bxhLanTruoc } from '@/lib/taikhoan';
 
 /** `ban`: thách TỪ PHÒNG ONLINE (11.12.2026, debug) — bàn đã chọn ở phòng, chỉ hiện để đọc thay hàng 4 cấp số thẻ. */
-const props = defineProps<{ xu: number; soThe?: number; dauTien?: UngVien | UngVien[] | null; ban?: BanPhongThach | null }>();
+/** `nhung`: NHÚNG vào tab "Chơi sau" của bảng Mời trong phòng online (11.12.2026, mockup duyệt https://claude.ai/artifact/JiR5qs4oowKEV7Wp5SGFkX
+ *  — debug): không lớp phủ / đầu trang, danh sách chọn người nằm ngay trong tab (không mở bảng riêng), chân = bàn theo phòng + cược + gửi.
+ *  `coMay`: phòng có máy → một dòng "máy không tham gia" (ván thách luôn chơi một mình). */
+const props = defineProps<{ xu: number; soThe?: number; dauTien?: UngVien | UngVien[] | null; ban?: BanPhongThach | null; nhung?: boolean; coMay?: boolean }>();
 const emit = defineEmits<{ close: []; tao: [soThe: number, nguoi: UngVien[], cuoc: number]; 'tao-link': [soThe: number] }>();
 
 const soThe = ref<number>(props.ban ? props.ban.soThe : props.soThe && (THACH.SO_THE as readonly number[]).includes(props.soThe) ? props.soThe : THACH.SO_THE[0]);
@@ -135,19 +138,20 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 </script>
 
 <template>
-  <div class="overlay" role="dialog" aria-modal="true" aria-labelledby="thmTitle" @keydown.esc="lui">
-    <div class="thm">
-      <header class="dau">
+  <div :class="nhung ? 'goc-nhung' : 'overlay'" :role="nhung ? undefined : 'dialog'" :aria-modal="nhung ? undefined : 'true'" :aria-labelledby="nhung ? undefined : 'thmTitle'" @keydown.esc="nhung || lui()">
+    <div class="thm" :class="{ nhung }">
+      <header v-if="!nhung" class="dau">
         <button class="btn lui" type="button" :aria-label="t('menu.quayLai')" @click="lui"><ChevronLeft :size="22" /></button>
         <h2 id="thmTitle">{{ t('thd.thachMoi') }}</h2>
       </header>
 
-      <p class="nhan">{{ t('thd.doiThu') }}</p>
+      <p v-if="!nhung" class="nhan">{{ t('thd.doiThu') }}</p>
       <div v-if="cheLink" class="doithu link">
         <span class="cong"><Link2 :size="22" /></span>
         <span class="lk-chu"><b>{{ t('thd.quaLink') }}</b><small>{{ t('thd.quaLinkPhu') }}</small></span>
         <button class="xo thach th-nho" type="button" :aria-label="t('thd.boLink')" @click="doiLink(false)"><X :size="12" :stroke-width="3" /></button>
       </div>
+      <template v-if="nhung" />
       <button v-else-if="!chon.length" class="doithu rong thach" type="button" :disabled="!tran" @click="sfx.select(); moBang = true">
         <span class="cong"><Plus :size="24" /></span>{{ tran ? t('thd.chonDoiThu') : t('thd.hetLuotMoi') }}
       </button>
@@ -161,28 +165,33 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
           <span class="av"><Plus :size="22" /></span><span class="pt">{{ t('thd.them') }}</span>
         </button>
       </div>
-      <button v-if="!cheLink" class="lk thach th-nho" type="button" :disabled="!tran" @click="doiLink(true)"><Link2 :size="16" />{{ t('thd.hoacLink') }}</button>
+      <button v-if="!cheLink && !nhung" class="lk thach th-nho" type="button" :disabled="!tran" @click="doiLink(true)"><Link2 :size="16" />{{ t('thd.hoacLink') }}</button>
 
-      <p class="nhan">{{ t('thd.banChoi') }}</p>
-      <div v-if="ban" class="ban-phong">
+      <p v-if="!nhung" class="nhan">{{ t('thd.banChoi') }}</p>
+      <div v-if="ban && !nhung" class="ban-phong">
         <span class="bp-hinh" aria-hidden="true"><img v-for="h in ban.hinh" :key="h" :src="h" alt=""></span>
         <span class="bp-chu"><b>{{ t('on.ban', { n: ban.soThe }) }}</b><small>{{ ban.tom }}</small></span>
         <span class="bp-theo">{{ t('thd.phong.theoPhong') }}</span>
       </div>
-      <p v-if="ban?.boDacBiet" class="bp-bo">{{ t('thd.phong.boDacBiet') }}</p>
+      <p v-if="ban?.boDacBiet && !nhung" class="bp-bo">{{ t('thd.phong.boDacBiet') }}</p>
       <div v-else-if="!ban" class="cap" role="radiogroup" :aria-label="t('thd.banChoi')">
         <button v-for="n in THACH.SO_THE" :key="n" class="thach th-nho th-chon" type="button" role="radio" :aria-checked="soThe === n" :aria-label="t('thd.nThe', { n })" @click="sfx.select(); soThe = n">
           <b>{{ n }}</b><span>{{ td(`thd.cap.${n}`) }}</span>
         </button>
       </div>
 
-      <div class="luat">
+      <div v-if="!nhung" class="luat">
         <span><Trophy :size="15" /><span>{{ t('thd.luatThang') }}</span></span>
         <span><Play :size="15" /><span>{{ cheLink ? t('thd.luatLink') : t('thd.luatTruoc') }}</span></span>
         <span><Clock :size="15" /><span>{{ cheLink ? t('thl.luat1') : t('thd.luatHan') }}</span></span>
       </div>
 
       <div class="cuoi">
+        <!-- Nhúng: bàn theo phòng một dòng gọn ngay trên cược -->
+        <template v-if="nhung && ban">
+          <p class="bro"><b>{{ t('on.ban', { n: ban.soThe }) }}</b><small>{{ ban.tom }}</small><em>{{ t('thd.phong.theoPhong') }}</em></p>
+          <p v-if="ban.boDacBiet || coMay" class="bp-bo">{{ [ban.boDacBiet ? t('thd.phong.boDacBiet') : '', coMay ? t('thd.phong.mayKhong') : ''].filter(Boolean).join(' ') }}</p>
+        </template>
         <div v-if="!cheLink" class="cuoc">
           <p class="cuoc-nhan"><b>{{ t('thd.cuoc.muc') }}</b><span>{{ t('thd.cuoc.vi', { n: num(xu) }) }}</span></p>
           <div class="cuoc-chips" role="radiogroup" :aria-label="t('thd.cuoc.muc')">
@@ -201,11 +210,11 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
         </button>
       </div>
 
-      <!-- BẢNG CHỌN ĐỐI THỦ -->
-      <div v-if="moBang" class="sheet-nen" @click.self="moBang = false">
-        <div class="sheet" role="dialog" :aria-label="t('thd.chonDoiThu')">
-          <span class="keo" aria-hidden="true" />
-          <div class="sh-dau">
+      <!-- BẢNG CHỌN ĐỐI THỦ — nhúng thì nằm ngay trong tab (order đặt nó trên chân), không lớp phủ -->
+      <div v-if="moBang || (nhung && !cheLink)" :class="nhung ? 'ds-nhung' : 'sheet-nen'" @click.self="nhung || (moBang = false)">
+        <div class="sheet" :class="{ 'sheet-nhung': nhung }" :role="nhung ? undefined : 'dialog'" :aria-label="t('thd.chonDoiThu')">
+          <span v-if="!nhung" class="keo" aria-hidden="true" />
+          <div v-if="!nhung" class="sh-dau">
             <h3>{{ t('thd.chonDoiThu') }}</h3>
             <span v-if="!dangDebug" class="cn">{{ t('thd.conHomNay', { n: conLuot, m: THACH.LAN_NGAY }) }}</span>
           </div>
@@ -237,7 +246,8 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
               <li v-if="viTriToi === dsHien.length" class="toi"><span class="hang">{{ num(hangToi) }}</span><span class="mat" :class="{ 'vong-mau': !!toiMau }" :style="toiMau ? { '--m': toiMau } : undefined"><MatBot :mat="hoSo.mat || '🙂'" /><DauPremium :loai="huyHieuDangDeo || undefined" /></span><span class="ten"><span class="tt">{{ tenToi || t('thd.ban') }}</span><CoNuoc :qg="toiQg" /><i class="nhan-ban">{{ t('bxh.ban') }}</i></span><span class="so">{{ diemToi == null ? '–' : num(diemToi) }}</span><span class="cho-chon" /></li>
             </ol>
           </div>
-          <button class="btn-primary xong" type="button" @click="sfx.select(); moBang = false">{{ chon.length ? t('thd.xongN', { n: chon.length }) : t('thd.xong') }}</button>
+          <button v-if="nhung" class="lk thach th-nho" type="button" :disabled="!tran" @click="doiLink(true)"><Link2 :size="16" />{{ t('thd.hoacLink') }}</button>
+          <button v-else class="btn-primary xong" type="button" @click="sfx.select(); moBang = false">{{ chon.length ? t('thd.xongN', { n: chon.length }) : t('thd.xong') }}</button>
         </div>
       </div>
     </div>
@@ -354,4 +364,18 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 .av.vong-mau { background: var(--m); }
 .av .dot { right: -3px; bottom: -3px; width: 11px; height: 11px; box-shadow: 0 0 0 2px var(--panel-solid, #fff); }
 .xong { margin-top: 0; min-height: 50px; }
+/* NHÚNG trong bảng Mời (tab Chơi sau) */
+.goc-nhung { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.thm.nhung { width: 100%; height: auto; flex: 1; min-height: 0; padding: 0; border-radius: 0; background: none; overflow: visible; gap: 6px; }
+.thm.nhung .cuoi { order: 3; margin-top: 0; padding-top: 8px; border-top: 1.5px solid var(--line, rgba(128, 128, 170, .3)); gap: 6px; }
+.thm.nhung .thach.chip-cuoc { min-height: 42px; }
+.thm.nhung .cuoc-tom { font-size: 12px; }
+.ds-nhung { order: 1; flex: 1; min-height: 0; display: flex; }
+.sheet.sheet-nhung { height: auto; flex: 1; min-height: 0; padding: 0; border-radius: 0; background: none; gap: 6px; }
+.sheet.sheet-nhung .lk { margin-top: 2px; }
+.bro { margin: 0; display: flex; align-items: baseline; gap: 8px; font-family: var(--font-display); font-size: 14px; }
+.bro b { font-weight: 800; flex: none; }
+.bro small { flex: 1; min-width: 0; font: 700 12px var(--font-body, inherit); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bro em { flex: none; font: 800 11px var(--font-body, inherit); font-style: normal; color: var(--muted); }
+.thm.nhung .bp-bo { margin: -3px 0 0; }
 </style>

@@ -56,7 +56,7 @@ import ChonSoThe from './ChonSoThe.vue';
 import ChonTimThe from './ChonTimThe.vue';
 import OnlineTimThe from './OnlineTimThe.vue';
 import { dangDebug } from '@/lib/debug';
-import { moiCho, tabOnline, type BanPhongThach } from '@/lib/thach-dau';
+import { moiCho, tabOnline, type BanPhongThach, type UngVien } from '@/lib/thach-dau';
 import ThachTab from './ThachTab.vue';
 import ThachNutDau from './ThachNutDau.vue';
 import DauDebug from './DauDebug.vue';
@@ -84,7 +84,7 @@ import ThemePicker from './ThemePicker.vue';
 
 /** `taoNgay`: CrazyGames "Instant multiplayer" — vào màn này là tạo phòng mới luôn (lib/crazy.ts). */
 const props = defineProps<{ joinCode?: string; taoNgay?: boolean }>();
-const emit = defineEmits<{ back: []; 'thach-dau': [tab: 'gui' | 'ls']; 'thach-vao': [ma: string]; 'thach-moi': []; 'thach-xem': [vanId: number, nhan: string]; 'thach-phong': [ban: BanPhongThach] }>();
+const emit = defineEmits<{ back: []; 'thach-dau': [tab: 'gui' | 'ls']; 'thach-vao': [ma: string]; 'thach-moi': []; 'thach-xem': [vanId: number, nhan: string]; 'thach-gui': [soThe: number, nguoi: UngVien[], cuoc: number, link: boolean, ban: BanPhongThach] }>();
 /* THÁCH ĐẤU (11.12.2026, mockup A duyệt https://claude.ai/artifact/3wYuXCsC7BYFetTGJGFSXi — debug): TAB thứ hai của sảnh, cạnh
    Phòng chơi (components/ThachTab.vue). Tab nhớ trong lib/thach-dau `tabOnline` — chơi xong ván thách quay về vẫn đúng tab. */
 const soMoiThach = computed(() => moiCho.value.length);
@@ -898,23 +898,30 @@ watch(() => o.error.value, (e) => { if (e && dangMoVan.value) { clearTimeout(moV
 onBeforeUnmount(() => clearTimeout(moVanTimer));
 
 /*
- * THÁCH TỪ PHÒNG (11.12.2026, debug — chủ dự án: "thách đấu là một kiểu lời mời… thay vì chơi online ngay trực tiếp thì nó là
- * thách đấu chơi sau"). Phòng chỉ có mình chủ phòng (không máy, không người) thì nút chính thành "Thách đấu · chơi sau": mở Thách
- * mới với ĐÚNG bàn của phòng (cỡ, bộ thẻ, luật). Thẻ đặc biệt bỏ ra — thách so bằng bàn, thẻ đặc biệt ngẫu nhiên không cho thách
- * (engine cauHinhThachDuoc). Tìm Thẻ chưa có bản ghi phát lại → chưa thách được.
+ * THÁCH TỪ PHÒNG = MỜI CHƠI SAU (11.12.2026, debug — mockup duyệt https://claude.ai/artifact/JiR5qs4oowKEV7Wp5SGFkX; bản 1.13.33 thay
+ * nút Bắt đầu bị chủ dự án gạt: "ko hợp lý… nên cho vào nút add kia là mời sau"). Ô "+ Mời" mở bảng hai tab Chơi ngay / Chơi sau;
+ * Chơi sau dùng ĐÚNG bàn của phòng (cỡ, bộ thẻ, luật). Thẻ đặc biệt bỏ (engine cauHinhThachDuoc). Ván thách chơi một mình — máy
+ * không tham gia. Tìm Thẻ chưa có bản ghi phát lại → không có tab Chơi sau.
  */
-const thachPhong = computed(() => dangDebug.value && o.isHost.value && !laTimPhong.value && (o.room.value?.players.length ?? 0) < 2);
-function moThachPhong(): void {
+const banThach = computed<BanPhongThach | null>(() => {
   const c = o.room.value?.config;
-  if (!c) return;
-  sfx.select();
+  if (!dangDebug.value || !c || laTimPhong.value) return null;
   const ids = c.themeIds.length ? c.themeIds : allThemes.value.filter((x) => !x.premium).map((x) => x.id);
   const symbols = [...new Set(allThemes.value.filter((x) => ids.includes(x.id)).flatMap((x) => x.symbols))];
   const bat = OPTION_KEYS.filter((k) => k !== 'special' && c.options[k] > 0).map((k) => td(`opt.${k}`));
-  emit('thach-phong', {
+  return {
     level: c.level, options: { ...c.options, special: 0 }, symbols, soThe: cardCount.value,
     tom: `${boBan.value} · ${bat.length ? bat.join(', ') : t('on.luatThuong')}`, hinh: hinhBan.value, boDacBiet: c.options.special > 0
-  });
+  };
+});
+function guiThach(soThe: number, nguoi: UngVien[], cuoc: number, link: boolean): void {
+  const b = banThach.value;
+  if (!b || soNguoiThat.value > 1) return;   // có người vào giữa lúc chọn → thôi (bảng tự đóng vì coTheMoi tắt)
+  moMoiOnline.value = false;
+  // Rời phòng hẳn trước khi vào ván thách (chốt 11.12.2026: chơi xong về tab Thách, không mở lại phòng) — máy đi theo phòng
+  o.thoatPhong();
+  ghiUrl(location.pathname);
+  emit('thach-gui', soThe, nguoi, cuoc, link, b);
 }
 
 const startLabel = computed(() => {
@@ -1701,9 +1708,9 @@ function openCfgWizard(): void {
           </span>
           <!-- Mời người đang online (lib/sanh.ts) — số = người đang rảnh có thể mời -->
           <button
-            v-else-if="coTheMoi && dsMoi !== null" data-phang class="o-ghe moi-online" type="button"
+            v-else-if="coTheMoi && (dsMoi !== null || banThach)" data-phang class="o-ghe moi-online" type="button"
             @click="sfx.select(); moMoiOnline = true"
-          ><span class="cong"><Plus :size="22" :stroke-width="2.8" /></span><span class="chu">{{ t('moi.nut') }}</span><b v-if="soMoiDuoc" class="so">{{ soMoiDuoc > 9 ? '9+' : soMoiDuoc }}</b></button>
+          ><span class="cong"><Plus :size="22" :stroke-width="2.8" /></span><span class="chu">{{ banThach ? t('moi.nutSau') : t('moi.nut') }}<small v-if="banThach" class="chu-phu">{{ t('moi.nutSauPhu') }}</small></span><b v-if="soMoiDuoc" class="so">{{ soMoiDuoc > 9 ? '9+' : soMoiDuoc }}</b></button>
           <button v-else data-phang class="o-ghe" type="button" @click="sfx.select(); moMoi = true; moChonCK = false">
             <span class="cong"><Link2 :size="20" :stroke-width="2.6" /></span><span class="chu">{{ t('on.moiBan') }}</span>
           </button>
@@ -1715,7 +1722,7 @@ function openCfgWizard(): void {
         <button
           v-else-if="o.isHost.value && o.room.value?.status === 'lobby'" data-phang class="o-ghe may" type="button"
           @click="sfx.select(); o.themMay()"
-        ><span class="cong"><Bot :size="22" :stroke-width="2.4" /></span><span class="chu">{{ t('on.themMay') }}</span></button>
+        ><span class="cong"><Bot :size="22" :stroke-width="2.4" /><i class="cong-xanh" aria-hidden="true"><Plus :size="12" :stroke-width="3.6" /></i></span><span class="chu">{{ t('on.themMay') }}</span></button>
         <span v-else class="cho-chu">{{ t('on.choTrongMot') }}</span>
       </li>
       <!-- Kín ghế vì MÁY mà mới có mình mình: vẫn mời được — người vào thế chỗ máy (cả hàng) -->
@@ -1749,16 +1756,8 @@ function openCfgWizard(): void {
         <span class="nh-sua">{{ t('menu.nhanh.doi') }} ›</span>
       </button>
       </div>
-      <!-- THÁCH TỪ PHÒNG (debug): phòng chỉ có mình → nút chính là Thách đấu · chơi sau; có người/máy vào thì về Bắt đầu -->
-      <template v-if="thachPhong">
-        <p class="goi-thach">{{ t('thd.phong.goi') }}</p>
-        <button class="btn-primary thach th-tim co-dau-debug nut-thach-phong" type="button" @click="moThachPhong">
-          <Swords :size="20" :stroke-width="2.6" aria-hidden="true" />{{ t('thd.phong.nut') }}<DauDebug />
-        </button>
-      </template>
       <!-- Chưa đủ sẵn sàng: nút XÁM XANH vẫn bấm được (→ bảng Nhắc); đủ: XANH LÁ sáng (mockup duyệt 19.11.2026) -->
       <button
-        v-else
         class="btn-primary nut-bat-dau" type="button"
         :class="{ dangMo: dangMoVan, 'cho-nguoi': coTheBam && !canStart, sang: canStart && !dangMoVan }"
         :disabled="!coTheBam || dangMoVan"
@@ -1846,8 +1845,9 @@ function openCfgWizard(): void {
     @dong="moMoiSanh = false" @tai-lai="taiDsSanh()" @moi-tao="moiTuSanh"
   />
   <MoiOnline
-    v-if="moMoiOnline && coTheMoi && dsMoi !== null" :ds="dsMoi" :ma="o.room.value?.code ?? ''" :token="o.layToken()" :dang-tai="!daTaiDsMoi"
-    @dong="moMoiOnline = false" @tai-lai="taiDsMoi()"
+    v-if="moMoiOnline && coTheMoi && (dsMoi !== null || banThach)" :ds="dsMoi ?? []" :ma="o.room.value?.code ?? ''" :token="o.layToken()" :dang-tai="dsMoi !== null && !daTaiDsMoi"
+    :thach="banThach" :xu="store.totalScore()" :co-may="coMay"
+    @dong="moMoiOnline = false" @tai-lai="taiDsMoi()" @thach-gui="guiThach"
   />
 
   <ChonDoi
@@ -2512,6 +2512,12 @@ input:focus { outline: none; border-color: var(--accent); }
 .o-ghe.may .cong { background: linear-gradient(#c3a2ff, #8f55ec); border-color: #6c38c6; color: #fff; }
 .o-ghe:is(.may, .moi-online) .chu { color: var(--fg); }
 .o-ghe .chu { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.o-ghe .chu:has(.chu-phu) { white-space: normal; text-align: center; line-height: 1.15; }
+.o-ghe .chu-phu { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+/* Thêm máy: dấu cộng XANH ở góc icon (11.12.2026, chủ dự án: "logo thêm máy cũng cho dấu cộng xanh vào cho dễ nhìn") */
+.o-ghe .cong { position: relative; }
+.cong-xanh { position: absolute; right: -8px; bottom: -8px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(#a3ec72, #46ad22); color: #fff; box-shadow: 0 0 0 2px var(--panel-solid, #fff); }
 .o-ghe .so { font-size: 11px; min-width: 18px; padding: 0 6px; border-radius: 999px; background: #3fbf4a; color: #fff; }
 .lobby-list.ghe li.ghe-trong .them-may { min-height: 28px; font-size: 12px; }
 .lobby-list.ghe li.ca-hang { grid-column: 1 / -1; min-height: 0; padding: 8px; display: flex; }
@@ -2524,8 +2530,6 @@ input:focus { outline: none; border-color: var(--accent); }
 .nv-chip.chua { color: var(--muted); background: color-mix(in srgb, var(--fg) 7%, transparent); }
 :root[data-theme='dark'] .nv-chip { color: #ffb27a; background: rgba(232, 89, 12, .2); }
 :root[data-theme='dark'] .nv-chip.chua { color: var(--muted); background: color-mix(in srgb, var(--fg) 8%, transparent); }
-.goi-thach { margin: 4px 0 -4px; text-align: center; font-size: 13px; font-weight: 700; opacity: .75; }
-.nut-thach-phong { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .nut-bat-dau { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
 .nut-bat-dau.cho-nguoi { --nhan-nen: #dde5f2; --nhan-chu: #2d3c66; box-shadow: none; }
 :root[data-skin='keo'] .nut-bat-dau.cho-nguoi {

@@ -18,9 +18,11 @@ describe('thách từ phòng online', () => {
     expect(vanGuiDuoc({ ...goc, lives: 3 }, { xong: false, ket: false })).toBe(false);
     expect(vanGuiDuoc(goc, { xong: true, ket: true })).toBe(true);
   });
-  it('nút thách ở phòng chờ chỉ khi debug, có DauDebug', () => {
-    const src = readFileSync(resolve(__dirname, '../src/components/OnlineScreen.vue'), 'utf8');
-    expect(src).toMatch(/const thachPhong = computed\(\(\) => dangDebug\.value/);
-    expect(src).toMatch(/nut-thach-phong[^]*?<DauDebug \/>/);
+  it('mời chơi sau: chỉ debug, nằm trong bảng Mời (không thay nút Bắt đầu), tab có DauDebug', () => {
+    const on = readFileSync(resolve(__dirname, '../src/components/OnlineScreen.vue'), 'utf8');
+    expect(on).toMatch(/const banThach = computed<BanPhongThach \| null>\(\(\) => \{\n\s+const c = o\.room\.value\?\.config;\n\s+if \(!dangDebug\.value/);
+    expect(on).not.toMatch(/nut-thach-phong/);
+    const mo = readFileSync(resolve(__dirname, '../src/components/MoiOnline.vue'), 'utf8');
+    expect(mo).toMatch(/co-dau-debug[^]*?<DauDebug \/>/);
   });
 });

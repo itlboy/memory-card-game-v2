@@ -1776,11 +1776,6 @@ function thachLai(n: thdLib.NguoiCong, soThe: number): void {
   thachMoi.value = { soThe, nguoi: { ...n, tk: n.tk, hang: 0, totalScore: 0 } };
   moChucNang('thach_moi', { tu: 'thach_lai' });
 }
-/** Thách từ phòng online (11.12.2026, debug): phòng chỉ có mình → Thách mới với bàn của phòng. */
-function moThachTuPhong(ban: thdLib.BanPhongThach): void {
-  thachMoi.value = { soThe: ban.soThe, ban };
-  moChucNang('thach_moi', { tu: 'phong' });
-}
 function moThachMoi(soThe?: number, nguoi?: thdLib.UngVien): void {
   thachMoi.value = { soThe, nguoi };
   moChucNang('thach_moi', { tu: nguoi ? 'bxh' : 'sanh' });
@@ -2263,7 +2258,7 @@ const hasNext = computed(() => {
       :join-code="joinCode"
       :tao-ngay="taoPhongKhiVao"
       @back="screen = 'menu'; joinCode = ''; taoPhongKhiVao = false"
-      @thach-dau="(k: 'gui' | 'ls') => moThachDau(k)" @thach-vao="(ma: string) => dauThachDau(ma)" @thach-moi="moThachMoi()" @thach-phong="moThachTuPhong" @thach-xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }"
+      @thach-dau="(k: 'gui' | 'ls') => moThachDau(k)" @thach-vao="(ma: string) => dauThachDau(ma)" @thach-moi="moThachMoi()" @thach-gui="(n: number, ds: thdLib.UngVien[], c: number, link: boolean, ban: thdLib.BanPhongThach) => taoThachDau(n, ds, link, c, ban)" @thach-xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }"
     />
 
     <MuaThe
