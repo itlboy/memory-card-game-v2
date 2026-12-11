@@ -18,7 +18,7 @@ defineProps<{ n: number; chu: string; nhan?: string }>();
       <span class="av"><slot name="mat" /></span>
       <span class="chu">
         <span v-if="nhan" class="nhan">{{ nhan }}</span>
-        <b class="ten"><ChuTen :chu="chu" /></b>
+        <b class="ten tren-mau"><ChuTen :chu="chu" /></b>
       </span>
     </div>
   </div>

@@ -1788,7 +1788,7 @@ function openCfgWizard(): void {
       <!-- ĐÃ SẴN SÀNG: thẻ trạng thái xanh lá + nút nhỏ "Huỷ sẵn sàng" RIÊNG — bản cũ gộp vào nút lớn
            ("Đã sẵn sàng — bấm để huỷ") nên dễ lỡ tay huỷ (mockup duyệt 19.11.2026). -->
       <template v-else-if="meReady">
-        <div class="the-san" role="status">
+        <div class="the-san tren-mau" role="status">
           <span class="the-tick" aria-hidden="true"><Check :size="26" :stroke-width="3.4" /></span>
           <span><b>{{ t('on.banDaSan') }}</b><small><ChuTen :chu="readyCount.ok === readyCount.need ? tTen('on.duChoChu', { ten: tenChu }) : tTen('on.choChuSan', { ten: tenChu, ok: readyCount.ok, need: readyCount.need })" /></small></span>
         </div>

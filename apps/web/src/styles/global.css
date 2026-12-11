@@ -538,6 +538,8 @@ button {
    Trên nền màu (nút, dải tím, thẻ báo màu) giữ màu chữ của nền, chỉ đậm lên. */
 .ten-nguoi { color: #15803d; font-weight: 800; unicode-bidi: isolate; }   /* 800 = độ đậm cao nhất đã nạp (Nunito/Baloo) */
 [data-theme='dark'] .ten-nguoi { color: #4ade80; }
+/* Trên NỀN MÀU (ô vàng "X đi trước", viên xanh đếm ngược, dải báo, thẻ sẵn sàng…) tên theo màu chữ của khối — xanh lá trên vàng/xanh
+   khó đọc (chủ dự án 11.12.2026). Khối nền màu mới có tên người thì gắn `tren-mau`. */
 button .ten-nguoi, .tren-mau .ten-nguoi { color: inherit; }
 /* Khung bọc câu có tên luôn là chữ liền dòng — luật `.x span { display: grid/flex }` của component cha không được bẻ nó ra từng mẩu */
 span.chu-ten { display: inline !important; }

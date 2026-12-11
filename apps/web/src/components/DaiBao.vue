@@ -15,7 +15,7 @@ import IconVong from './IconVong.vue';
   <Teleport to="body">
     <Transition name="dai-bao">
       <div
-        v-if="baoHien" :key="baoHien.so" class="dai-bao" :class="`b-${baoHien.loai}`"
+        v-if="baoHien" :key="baoHien.so" class="dai-bao tren-mau" :class="`b-${baoHien.loai}`"
         :role="baoHien.loai === 'can' || baoHien.loai === 'mang' ? 'alert' : 'status'"
       >
         <span v-if="baoHien.mat || baoHien.anh" class="db-mat" :class="{ 'co-mau': !!baoHien.mau }" :style="baoHien.mau ? { '--m': baoHien.mau } : undefined">
