@@ -1875,6 +1875,8 @@ const vi = {
   'thd.nhanThuong': "+{n} xu từ thách đấu",
   'thd.cachGan': "Người gần hạng",
   'thd.cachLink': "Bằng link",
+  'thd.daDauLink': "{n}/{m} người đã đấu",
+  'thd.vuotMoc': "{n} vượt mốc",
   'thd.moLink': "Bảng & chia sẻ link",
   'thl.ten': "Thách bằng link",
   'thl.conNgay': "Còn {n} ngày",

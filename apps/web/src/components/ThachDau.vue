@@ -7,18 +7,20 @@ import ChuTen from '@/components/ChuTen.vue';
  * Luật thắng: NHIỀU XU HƠN thắng (hoà xu → nhanh hơn → ít lượt hơn).
  */
 import { computed, onMounted, ref } from 'vue';
-import { ChevronLeft, Eye, History, Link2, Play, Send, Swords } from 'lucide-vue-next';
+import { Check, ChevronLeft, Clock, Copy, Eye, History, Link2, Minus, Play, Send, Swords, X } from 'lucide-vue-next';
 import { THACH, xuThang } from '@mm/engine';
 import { t, td, bcp, tTen } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
 import { rung } from '@/lib/rung';
 import {
-  chuXu, DAU_THACH, hop, taiHop, xuVanDen, xuVanDi,
+  chuXu, DAU_THACH, hop, taiHop, urlThach, xuVanDen, xuVanDi,
   type NguoiCong, type ThachDi, type UngVien
 } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
 import CoNuoc from './CoNuoc.vue';
+import DauPremium from './DauPremium.vue';
+import { suKien } from '@/lib/phan-tich';
 import DongXu from './DongXu.vue';
 import DauDebug from './DauDebug.vue';
 import DoiDau from './DoiDau.vue';
@@ -37,8 +39,8 @@ const emit = defineEmits<{
 type Buoc = 'hop' | 'ket';
 const buoc = ref<Buoc>(props.ket ? 'ket' : 'hop');
 /** Hộp chỉ còn Đã gửi + Lịch sử (11.12.2026): lời mời nhận được xem ở tab Thách đấu của sảnh Online (ThachTab.vue). */
-/** Đã gửi: lời thách nhiều người (debug mời 20+) chỉ hiện CS_TOI_DA người, "+N" mở hết (11.12.2026: "lịch sử cũng quá to"). */
-const CS_TOI_DA = 6;
+/** Đã gửi: lời thách nhiều người (debug mời 20+) chỉ hiện CS_TOI_DA ô (≈ 2 hàng lưới), "+N" mở hết (11.12.2026: "lịch sử cũng quá to"). */
+const CS_TOI_DA = 11;
 const moRong = ref<Record<string, boolean>>({});
 const tab = ref<'gui' | 'ls'>(props.tab === 'ls' ? 'ls' : 'gui');
 onMounted(() => { void taiHop(); });
@@ -65,6 +67,31 @@ const ngayChu = (luc: number): string => {
   return d.toLocaleDateString(bcp(), { day: 'numeric', month: 'long' });
 };
 const ten = (n: NguoiCong): string => n.name || t('thd.anDanh');
+/** "3 phút trước" / "2 giờ trước" — một đơn vị, Intl dịch sẵn cho mọi ngôn ngữ. */
+const lucTruoc = (luc: number): string => {
+  const p = Math.round((luc - Date.now()) / 60_000);
+  const f = new Intl.RelativeTimeFormat(bcp(), { numeric: 'auto' });
+  return p > -60 ? f.format(Math.min(0, p), 'minute') : p > -1440 ? f.format(Math.round(p / 60), 'hour') : f.format(Math.round(p / 1440), 'day');
+};
+type NguoiDi = ThachDi['nguoi'][number];
+/** Dấu góc dưới phải avatar: th = bạn thắng, tu = bạn thua, hoa, cho (chờ / đang đấu / hết hạn / bỏ). */
+const dauTrang = (n: NguoiDi): 'th' | 'tu' | 'hoa' | 'cho' => n.trang === 'xong' ? (n.ket === 1 ? 'th' : n.ket === -1 ? 'tu' : 'hoa') : 'cho';
+const dem = (g: ThachDi): { thang: number; thua: number; cho: number } => ({
+  thang: g.nguoi.filter((n) => n.trang === 'xong' && n.ket === 1).length,
+  thua: g.nguoi.filter((n) => n.trang === 'xong' && n.ket === -1).length,
+  cho: g.nguoi.filter((n) => n.trang === 'cho' || n.trang === 'dang').length
+});
+/** Thẻ link: số người đấu hơn mốc của mình. */
+const vuot = (g: ThachDi): number => g.nguoi.filter((n) => n.trang === 'xong' && n.ket === -1).length;
+const daChep = ref<string | null>(null);
+let henChep: ReturnType<typeof setTimeout> | undefined;
+async function chepLink(ma: string): Promise<void> {
+  sfx.select();
+  try { await navigator.clipboard.writeText(urlThach(ma)); } catch { return; }
+  daChep.value = ma;
+  clearTimeout(henChep); henChep = setTimeout(() => { daChep.value = null; }, 2000);
+  suKien('thach_link_chep', { loai: 'link', cho: 'da_gui' });
+}
 
 /* ---------- HỘP ---------- */
 
@@ -102,7 +129,7 @@ const coNgay = (ds: { luc: number }[], i: number): string | null => {
   const n = ngayChu(ds[i]!.luc);
   return i === 0 || ngayChu(ds[i - 1]!.luc) !== n ? n : null;
 };
-const trangNguoi = (g: ThachDi, n: ThachDi['nguoi'][number]): string => {
+const trangNguoi = (g: ThachDi, n: NguoiDi): string => {
   if (n.trang === 'xong') return n.ket === 1 ? t('thd.banThang') : n.ket === 0 ? t('thd.hoa') : t('thd.banThua');
   return td(`thd.trang.${n.trang}`) + (n.trang === 'cho' ? ` · ${conGio(g.han)}` : '');
 };
@@ -143,19 +170,34 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
         <div class="danh">
           <p v-if="!hop" class="trong mut">{{ t('thd.dangTai') }}</p>
           <template v-else-if="tab === 'gui'">
-            <div v-for="g in hop.di" :key="g.ma" class="tam moi">
-              <div class="tr">
-                <span class="ic"><Send :size="18" /></span>
-                <span class="n"><b>{{ ngayChu(g.luc) }} · {{ t('thd.nThe', { n: g.soThe }) }}<template v-if="g.link"> · {{ t('thd.cachLink') }}</template></b><span class="mut">{{ t('thd.mocCuaBan', { x: num(g.diem), t: giay(g.ms) }) }}</span></span>
-                <button v-if="g.link" class="btn mxem" type="button" :aria-label="t('thd.moLink')" :title="t('thd.moLink')" @click="emit('mo-link', g.ma)"><Link2 :size="16" /></button>
+            <!-- Đã gửi gọn (11.12.2026, mockup duyệt https://claude.ai/artifact/KTZ7ZYWYZBdh8r324suM62): nhãn ngày, thẻ không icon gửi,
+                 chip ✓/✗/đồng hồ bên phải, người nhận là lưới avatar màu + vương miện + cờ + dấu trạng thái; thẻ link có Chép. -->
+            <template v-for="(g, gi) in hop.di" :key="g.ma">
+              <div v-if="coNgay(hop.di, gi)" class="ngay">{{ coNgay(hop.di, gi) }}</div>
+              <div class="tam moi gon">
+                <div class="tr">
+                  <span v-if="g.link" class="ic lk-ic"><Link2 :size="18" :stroke-width="2.5" /></span>
+                  <span class="n"><b>{{ t('thd.nThe', { n: g.soThe }) }}<template v-if="g.link"> · {{ t('thd.cachLink') }}</template><template v-else-if="(g.cuoc ?? 0) > 0"> · {{ t('thd.cuoc.cuocX', { n: num(g.cuoc ?? 0) }) }}</template></b><span class="mut">{{ t('thd.mocCuaBan', { x: num(g.diem), t: giay(g.ms) }) }} · {{ lucTruoc(g.luc) }}</span></span>
+                  <span v-if="!g.link" class="tom">
+                    <span v-if="dem(g).thang" class="p th"><Check :size="11" :stroke-width="4" />{{ dem(g).thang }}</span>
+                    <span v-if="dem(g).thua" class="p tu"><X :size="11" :stroke-width="4" />{{ dem(g).thua }}</span>
+                    <span v-if="dem(g).cho" class="p cho"><Clock :size="11" :stroke-width="3.2" />{{ dem(g).cho }}</span>
+                  </span>
+                  <button v-else class="btn mxem" type="button" :aria-label="t('thd.moLink')" :title="t('thd.moLink')" @click="emit('mo-link', g.ma)"><Link2 :size="16" /></button>
+                </div>
+                <template v-if="g.link">
+                  <div class="lk-o"><span class="url">{{ urlThach(g.ma) }}</span><button class="btn thach th-nho chep" type="button" @click="chepLink(g.ma)"><Check v-if="daChep === g.ma" :size="15" :stroke-width="3" /><Copy v-else :size="15" :stroke-width="2.6" />{{ t('thl.chep') }}</button></div>
+                  <div class="lk-so">{{ t('thd.daDauLink', { n: g.nguoi.length, m: THACH.LINK_TOI_DA }) }}<template v-if="vuot(g)"> · <span class="xanh">{{ t('thd.vuotMoc', { n: vuot(g) }) }}</span></template></div>
+                </template>
+                <div v-else class="luoi">
+                  <component :is="n.vanId ? 'button' : 'div'" v-for="(n, i) in (moRong[g.ma] ? g.nguoi : g.nguoi.slice(0, CS_TOI_DA))" :key="i" class="ngn" :class="{ 'co-xem': !!n.vanId }" :type="n.vanId ? 'button' : undefined" :title="`${ten(n)} · ${trangNguoi(g, n)}`" @click="n.vanId && emit('xem', n.vanId, ten(n))">
+                    <span class="av" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><DauPremium :loai="n.hh" /><CoNuoc :qg="n.qg" goc /><i class="ttd" :class="dauTrang(n)"><Check v-if="dauTrang(n) === 'th'" :stroke-width="4" /><X v-else-if="dauTrang(n) === 'tu'" :stroke-width="4" /><Minus v-else-if="dauTrang(n) === 'hoa'" :stroke-width="4" /><Clock v-else :stroke-width="3.2" /></i></span>
+                    <span class="tn">{{ ten(n) }}</span>
+                  </component>
+                  <div v-if="!moRong[g.ma] && g.nguoi.length > CS_TOI_DA" class="ngn"><button class="them-o thach th-nho" type="button" :aria-label="`+${g.nguoi.length - CS_TOI_DA}`" @click="sfx.select(); moRong[g.ma] = true">+{{ g.nguoi.length - CS_TOI_DA }}</button></div>
+                </div>
               </div>
-              <div class="cs">
-                <span v-for="(n, i) in (moRong[g.ma] ? g.nguoi : g.nguoi.slice(0, CS_TOI_DA))" :key="i" :class="{ xanh: n.trang === 'xong' && n.ket === 1, do: n.trang === 'xong' && n.ket === -1 }">
-                  <span class="mat-nho"><MatNguoi :mat="n.mat" /></span> {{ ten(n) }}<CoNuoc :qg="n.qg" /> · {{ trangNguoi(g, n) }}
-                </span>
-                <button v-if="!moRong[g.ma] && g.nguoi.length > CS_TOI_DA" class="thach th-nho them-cs" type="button" @click="sfx.select(); moRong[g.ma] = true">+{{ g.nguoi.length - CS_TOI_DA }}</button>
-              </div>
-            </div>
+            </template>
             <p v-if="!hop.di.length" class="trong mut">{{ t('thd.chuaGui') }}</p>
           </template>
           <template v-else>
@@ -359,4 +401,32 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
 .ket .day .hai { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ket .day .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 .ket .day .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+/* Đã gửi gọn (mockup https://claude.ai/artifact/KTZ7ZYWYZBdh8r324suM62) */
+.tam.gon { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 9px; border-radius: 16px; }
+.tam.gon .tr { gap: 9px; }
+.tam.gon .n b { font-family: var(--font-display); font-weight: 900; }
+.tam.gon .n .mut { font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ic.lk-ic { width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(#6fb6ff, #3f7fe0); box-shadow: 0 2px 0 #2a5bb0; }
+.tom { display: flex; gap: 3px; flex: none; }
+.p { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px 2px 5px; border-radius: 99px; font-size: 11px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.p.th { background: #22b35e; color: #fff; }
+.p.tu { background: #e5484d; color: #fff; }
+.p.cho { background: color-mix(in srgb, var(--fg) 10%, transparent); color: var(--muted); }
+.luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px 2px; padding: 2px 2px 0; }
+.ngn { display: grid; justify-items: center; gap: 3px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+.ngn.co-xem { cursor: pointer; }
+.ngn .av { width: 40px; height: 40px; border-radius: 12px; font-size: 22px; box-shadow: 0 2px 0 rgba(0, 0, 0, .18); }
+.ngn .tn { max-width: 56px; font-size: 10.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.them-o { width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 13px; display: grid; place-items: center; font: 900 15px var(--font-display); }
+.ttd { position: absolute; right: -4px; bottom: -4px; z-index: 1; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-style: normal; color: #fff; background: #8890b5; box-shadow: 0 0 0 2px var(--o); }
+.ttd svg { width: 10px; height: 10px; }
+.ttd.th { background: #22b35e; }
+.ttd.tu { background: #e5484d; }
+.lk-o { display: flex; align-items: center; gap: 8px; padding: 5px 5px 5px 10px; border-radius: 12px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.url { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; color: #6a4fd6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:global([data-theme='dark'] .thd .url) { color: #a993ff; }
+.chep { flex: none; min-height: 32px; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; }
+.lk-so { padding: 0 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.lk-so b { color: var(--fg); }
+.lk-so .xanh { color: var(--xanh); }
 </style>

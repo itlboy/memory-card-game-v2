@@ -1864,6 +1864,8 @@ const id: TuDien = {
   'thd.nhanThuong': "+{n} coins from challenges",
   'thd.cachGan': "Near your rank",
   'thd.cachLink': "By link",
+  'thd.daDauLink': "{n}/{m} played",
+  'thd.vuotMoc': "{n} beat your score",
   'thd.moLink': "Board & share link",
   'thl.ten': "Link challenge",
   'thl.conNgay': "{n}d left",
