@@ -11,7 +11,7 @@
  * `rảnh` do App quyết (đang ở trang chủ, không lớp phủ khác). Đo: `thach_popup {loai, hanh}`.
  */
 import { computed, ref, watch } from 'vue';
-import { Clock, Eye, LayoutGrid, Link2, Play, Swords, Trophy, Users, X } from 'lucide-vue-next';
+import { Clock, Eye, LayoutGrid, Link2, Play, Swords, Trophy, Users } from 'lucide-vue-next';
 import { THACH } from '@mm/engine';
 import { bcp, t } from '@/lib/i18n';
 import { num } from '@/lib/format';
@@ -19,6 +19,7 @@ import { sfx } from '@/lib/audio';
 import { suKien } from '@/lib/phan-tich';
 import { dangDebug } from '@/lib/debug';
 import { store } from '@/lib/storage';
+import { hoSo } from '@/lib/ho-so';
 import { hop, moiCho, THACH_CONG_KHAI, type NguoiCong, type ThachDen } from '@/lib/thach-dau';
 import DoiDau from './DoiDau.vue';
 import DongXu from './DongXu.vue';
@@ -79,7 +80,7 @@ const conHan = (han: number): string => {
 };
 const giay = (ms: number): string => `${(ms / 1000).toLocaleString(bcp(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}s`;
 const ganHet = (han: number): boolean => han - Date.now() < 3 * 3_600_000;
-const mot = computed(() => (moi.value.length === 1 ? moi.value[0]! : null));
+const dauMoi = computed(() => moi.value[0] ?? null);
 
 function dongMoi(hanh: 'sau' | 'dau' | 'xem'): void {
   const ds = moi.value.map((d) => d.ma);
@@ -107,13 +108,12 @@ function xemKet(): void {
 }
 function chiTiet(): void { sfx.select(); dongKet('chi_tiet'); emit('da-gui'); }
 function dau(): void {
-  const d = mot.value;
+  const d = dauMoi.value;
   if (!d) return;
   sfx.select();
   dongMoi('dau');
   emit('dau', d.ma);
 }
-function xem(): void { sfx.select(); dongMoi('xem'); emit('mo'); }
 function xongGt(hanh: 'sau' | 'thu'): void {
   suKien('thach_popup', { loai: 'gioi_thieu', hanh });
   daGt.value = true;
@@ -125,33 +125,37 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
 <template>
   <Teleport to="body">
     <div v-if="hien" class="tb-phu" @click.self="sau">
-      <!-- 1 · LỜI THÁCH MỚI -->
-      <div v-if="hien === 'moi'" class="tb khay" role="dialog" aria-modal="true" :aria-label="mot ? t('thd.pp.thachBan', { ten: ten(mot.tu) }) : t('thd.pp.nMoi', { n: moi.length })">
-        <div class="dau-tb">
-          <span v-if="mot" class="av" :class="{ 'vong-mau': !!mot.tu.mau }" :style="mot.tu.mau ? { '--m': mot.tu.mau } : undefined"><MatNguoi :mat="mot.tu.mat" /><DauPremium :loai="mot.tu.hh" /><CoNuoc :qg="mot.tu.qg" goc /></span>
-          <span v-else class="chong" aria-hidden="true"><span v-for="d in moi.slice(0, 3)" :key="d.ma" class="av nho" :class="{ 'vong-mau': !!d.tu.mau }" :style="d.tu.mau ? { '--m': d.tu.mau } : undefined"><MatNguoi :mat="d.tu.mat" /></span></span>
-          <span class="chu">
-            <b>{{ mot ? t('thd.pp.thachBan', { ten: ten(mot.tu) }) : t('thd.pp.nMoi', { n: moi.length }) }}</b>
-            <small>{{ mot ? t('thd.pp.anHon', { ten: ten(mot.tu) }) : t('thd.pp.nMoiPhu', { x: num(THACH.THUONG) }) }}</small>
-          </span>
-          <button class="x thach th-nho" type="button" :aria-label="t('dhd.dong')" @click="sau"><X :size="16" :stroke-width="2.8" /></button>
-        </div>
-        <div v-if="mot" class="tb-chip">
-          <span><LayoutGrid :size="14" />{{ t('thd.nThe', { n: mot.soThe }) }}</span>
-          <span class="vang">{{ t('thd.pp.moc', { x: num(mot.diem) }) }}</span>
-          <span :class="{ gap: ganHet(mot.han) }"><Clock :size="14" />{{ conHan(mot.han) }}</span>
-          <span class="vang"><Trophy :size="14" />+{{ num(THACH.THUONG) }}</span>
-        </div>
-        <div v-else class="ds">
-          <div v-for="d in moi.slice(0, 3)" :key="d.ma">
-            <span class="tt">{{ ten(d.tu) }}<CoNuoc :qg="d.tu.qg" /></span>
-            <small>{{ t('thd.nThe', { n: d.soThe }) }} · <span :class="{ gap: ganHet(d.han) }">{{ conHan(d.han) }}</span></small>
+      <!-- 1 · LỜI THÁCH MỚI (11.12.2026 làm lại, mockup duyệt https://claude.ai/artifact/BBsLRudBGQJLn8QK3g4Anx — chủ dự án: "popup này hãy
+           cho đẹp hơn"): dải tím đối đầu hai avatar + VS, mốc cần vượt to + ô Thắng vàng, phụ một dòng; nhiều lời → hiện lời đầu + "1/N". -->
+      <div v-if="hien === 'moi' && dauMoi" class="tb khay lm" role="dialog" aria-modal="true" :aria-label="t('thd.pp.thachBan', { ten: ten(dauMoi.tu) })">
+        <div class="lm-dai">
+          <span v-if="moi.length > 1" class="lm-so">1/{{ moi.length }}</span>
+          <div class="lm-vs">
+            <div class="lm-ng lac">
+              <span class="av lm-av" :class="{ 'vong-mau': !!dauMoi.tu.mau }" :style="dauMoi.tu.mau ? { '--m': dauMoi.tu.mau } : undefined"><MatNguoi :mat="dauMoi.tu.mat" /><DauPremium :loai="dauMoi.tu.hh" /><CoNuoc :qg="dauMoi.tu.qg" goc /></span>
+              <b>{{ ten(dauMoi.tu) }}</b><small>{{ t('thd.pp.nguoiThach') }}</small>
+            </div>
+            <span class="lm-chu-vs" aria-hidden="true">VS</span>
+            <div class="lm-ng">
+              <span class="av lm-av" :style="{ background: hoSo.mau }"><MatNguoi :mat="hoSo.mat" /></span>
+              <b>{{ t('thd.ban') }}</b><small>&nbsp;</small>
+            </div>
           </div>
         </div>
-        <div class="nut">
-          <button class="btn sau-nut" type="button" @click="sau">{{ t('thd.pp.deSau') }}</button>
-          <button v-if="mot" class="btn-primary thach th-tim chinh" type="button" @click="dau"><Swords :size="18" :stroke-width="2.6" />{{ t('thd.pp.dauNgay') }}</button>
-          <button v-else class="btn-primary thach th-tim chinh" type="button" @click="xem"><Swords :size="18" :stroke-width="2.6" />{{ t('thd.pp.xem') }}</button>
+        <div class="lm-than">
+          <p class="lm-td">{{ t('thd.pp.thachBan', { ten: ten(dauMoi.tu) }) }}</p>
+          <div class="lm-moc">
+            <div><small>{{ t('thd.pp.mocVuot') }}</small><b><DongXu :size="24" />{{ num(dauMoi.diem) }} xu</b></div>
+            <div class="lm-thuong"><small>{{ t('thd.kp.thang') }}</small><span>+{{ num(THACH.THUONG) }}</span></div>
+          </div>
+          <div class="lm-phu">
+            <span><LayoutGrid :size="15" />{{ t('thd.nThe', { n: dauMoi.soThe }) }}</span>
+            <span :class="{ gap: ganHet(dauMoi.han) }"><Clock :size="15" />{{ conHan(dauMoi.han) }}</span>
+          </div>
+          <div class="nut">
+            <button class="btn sau-nut" type="button" @click="sau">{{ t('thd.pp.deSau') }}</button>
+            <button class="btn-primary thach th-tim chinh lm-dau" type="button" @click="dau"><Swords :size="19" :stroke-width="2.6" />{{ t('thd.pp.dauNgay') }}</button>
+          </div>
         </div>
       </div>
 
@@ -267,4 +271,37 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
 .the-qua.xam { background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg); box-shadow: none; text-align: center; }
 .the-qua.xam b { font-size: 16px; }
 .ic.tim { background: #7a52e0; } .ic.xanh { background: #2f9e5a; } .ic.vang { background: #f0a500; } .ic.lam { background: #3b82f6; }
+
+/* Popup lời mời làm lại (11.12.2026) */
+.tb.lm { padding: 0; gap: 0; overflow: hidden; }
+.lm-dai { position: relative; margin-bottom: 14px; padding: 18px 14px 22px; border-radius: 0 0 50% 50% / 0 0 24px 24px; color: #fff; text-align: center; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, #9d8cff 0%, #6a55f0 55%, #4b37c9 100%); }
+.lm-dai::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .07) 0 14px, transparent 14px 34px); }
+.lm-so { position: absolute; top: 10px; inset-inline-end: 12px; z-index: 2; font-size: 11.5px; font-weight: 800; background: rgba(0, 0, 0, .25); border-radius: 99px; padding: 2px 9px; }
+.lm-vs { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.lm-ng { display: grid; justify-items: center; gap: 5px; width: 100px; }
+.lm-ng b { font-family: var(--font-display); font-weight: 900; font-size: 15px; line-height: 1.1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lm-ng small { font-size: 11px; font-weight: 700; opacity: .85; margin-top: -4px; }
+.av.lm-av { width: 72px; height: 72px; border-radius: 22px; font-size: 40px; box-shadow: 0 5px 0 rgba(0, 0, 0, .25), 0 0 0 3px rgba(255, 255, 255, .9); }
+.lac .lm-av { animation: lm-lac 2.4s ease-in-out infinite; }
+@keyframes lm-lac { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.lm-chu-vs { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(#ffe066, #fbbf24); color: #6b3f00;
+  font-family: var(--font-display); font-weight: 900; font-size: 19px; box-shadow: 0 4px 0 #c98f0a, 0 0 0 4px rgba(255, 255, 255, .35); animation: lm-dap 1.6s ease-in-out infinite; }
+@keyframes lm-dap { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+.lm-than { padding: 0 14px 14px; text-align: center; display: grid; gap: 12px; }
+.lm-td { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 23px; line-height: 1.15; overflow-wrap: anywhere; }
+.lm-moc { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 18px; text-align: start;
+  background: color-mix(in srgb, var(--fg) 6%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 10%, transparent); }
+.lm-moc small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+.lm-moc b { display: flex; align-items: center; gap: 7px; font-family: var(--font-display); font-weight: 900; font-size: 28px; line-height: 1; color: #b97800; }
+:global([data-theme='dark'] .tb .lm-moc b) { color: #ffcf4d; }
+.lm-thuong { display: grid; justify-items: center; padding: 6px 12px; border-radius: 14px; background: linear-gradient(#ffd54a, #fbbf24); color: #5a3a00; box-shadow: 0 4px 0 #c98f0a; }
+.lm-thuong small { color: #7a5200; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.lm-thuong span { font-family: var(--font-display); font-weight: 900; font-size: 19px; line-height: 1.1; }
+.lm-phu { display: flex; justify-content: center; gap: 14px; margin-top: -2px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.lm-phu span { display: inline-flex; align-items: center; gap: 5px; }
+.lm-dau { position: relative; overflow: hidden; }
+.lm-dau::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent); animation: lm-loe 2.8s ease-in-out infinite; }
+@keyframes lm-loe { 0%, 55% { transform: translateX(0); } 100% { transform: translateX(475%); } }
+@media (prefers-reduced-motion: reduce) { .lac .lm-av, .lm-chu-vs, .lm-dau::after { animation: none; } }
 </style>

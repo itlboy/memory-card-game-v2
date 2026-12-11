@@ -37,12 +37,13 @@ interface Dong { k: string; ai: NguoiCong; ten: string; phu: string; kq: Kq; nha
 const kqCua = (trang: string, ket: number | null | undefined): Kq =>
   trang === 'cho' || trang === 'dang' ? 'ch' : trang === 'het' || trang === 'bo' ? 'het' : ket === 1 ? 'th' : ket === 0 ? 'ho' : 'tu';
 
-/** Đã gửi: mỗi người mình thách một dòng — đang chờ lên đầu, rồi mới nhất trước. */
+/** Đã gửi: CHỈ lời đang chờ (11.12.2026, chủ dự án: "lịch sử đang lặp lại kìa" — ván đã có kết quả chỉ nằm ở Lịch sử). */
 const guiDs = computed<Dong[]>(() => {
   const ra: Dong[] = [];
   for (const g of hop.value?.di ?? []) {
     for (const n of g.nguoi) {
       const kq = kqCua(n.trang, n.ket);
+      if (kq !== 'ch') continue;
       ra.push({
         k: `g-${g.ma}-${n.vanId ?? n.name}`, ai: n, ten: ten(n), luc: g.luc, van: n.vanId, kq,
         phu: n.diem !== null ? t('thd.soVs', { n: g.soThe, a: num(g.diem), b: num(n.diem) }) : `${t('thd.nThe', { n: g.soThe })} · ${t('thd.pp.moc', { x: num(g.diem) })}`,
