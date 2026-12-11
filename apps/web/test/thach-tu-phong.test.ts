@@ -1,0 +1,26 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { soTheThachDuoc, vanGuiDuoc, type GameConfig } from '@mm/engine';
+
+/** THÁCH TỪ PHÒNG ONLINE (11.12.2026, debug): bàn của phòng, thua giữa chừng (có giới hạn) vẫn gửi. */
+describe('thách từ phòng online', () => {
+  it('mọi cỡ bàn của phòng đều thách được, cỡ lạ thì không', () => {
+    expect(soTheThachDuoc(12)).toBe(true);
+    expect(soTheThachDuoc(16)).toBe(true);
+    expect(soTheThachDuoc(13)).toBe(false);
+  });
+  it('có tim/giờ/lượt: thua giữa chừng vẫn gửi; không giới hạn: phải lật hết', () => {
+    const goc: GameConfig = { mode: 'classic', cols: 4, rows: 3, pairs: 6, symbols: [], seed: 1 };
+    expect(vanGuiDuoc(goc, { xong: false, ket: true })).toBe(false);
+    expect(vanGuiDuoc({ ...goc, lives: 3 }, { xong: false, ket: true })).toBe(true);
+    expect(vanGuiDuoc({ ...goc, timeLimit: 60 }, { xong: false, ket: true })).toBe(true);
+    expect(vanGuiDuoc({ ...goc, lives: 3 }, { xong: false, ket: false })).toBe(false);
+    expect(vanGuiDuoc(goc, { xong: true, ket: true })).toBe(true);
+  });
+  it('nút thách ở phòng chờ chỉ khi debug, có DauDebug', () => {
+    const src = readFileSync(resolve(__dirname, '../src/components/OnlineScreen.vue'), 'utf8');
+    expect(src).toMatch(/const thachPhong = computed\(\(\) => dangDebug\.value/);
+    expect(src).toMatch(/nut-thach-phong[^]*?<DauDebug \/>/);
+  });
+});

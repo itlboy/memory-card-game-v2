@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
-import { THACH, cauHinhThachDuoc, phatLaiThach, phiMoiNguoi, soThach, xuThang, type GameConfig, type KhoiDauVan, type NuocVan } from '@mm/engine';
+import { THACH, cauHinhThachDuoc, phatLaiThach, soTheThachDuoc, vanGuiDuoc, phiMoiNguoi, soThach, xuThang, type GameConfig, type KhoiDauVan, type NuocVan } from '@mm/engine';
 import type { CuaSoTuan, DongNguoi, HoSoNguoi } from './taikhoan.js';
 
 /**
@@ -366,13 +366,14 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       }
       const dau = locDau(b.dau);
       const soThe = dau ? (dau.cfg!.pairs ?? Math.floor(dau.cfg!.cols * dau.cfg!.rows / 2)) * 2 : 0;
-      if (!dau || !cauHinhThachDuoc(dau.cfg!) || !(THACH.SO_THE as readonly number[]).includes(soThe)) { json(res, { loi: 'luat' }, 400); return; }
+      if (!dau || !cauHinhThachDuoc(dau.cfg!) || !soTheThachDuoc(soThe)) { json(res, { loi: 'luat' }, 400); return; }
       const c = await pool!.getConnection();
       try {
         await c.beginTransaction();
         const v = await luuVan(ai, 'thach', b.dau, b.nuoc, 'thach', link ? 'link' : `${dich.length}`, c);
         if ('loi' in v) { await c.rollback(); json(res, { loi: v.loi }, 400); return; }
-        if (!v.t.xong) { await c.rollback(); json(res, { loi: 'chuaXong' }, 400); return; }
+        // Lật hết bàn, hoặc luật có tim/giờ/lượt đã thua giữa chừng (11.12.2026 — thách từ phòng online, xu tính tới lúc thua)
+        if (!vanGuiDuoc(dau.cfg!, v.t)) { await c.rollback(); json(res, { loi: 'chuaXong' }, 400); return; }
         const t = now();
         let ma = maNgau(), id = 0;
         for (let i = 0; i < 5 && !id; i++) {

@@ -24,6 +24,11 @@ export interface NguoiCong { name: string; mat: string; mau?: string; hh?: strin
 export interface UngVien extends NguoiCong { tk: string; hang: number; totalScore: number; day?: boolean }
 /** `diem`: điểm tuần CỦA MÌNH (dòng "Bạn" — không phải tổng xu). */
 export interface CuaSo { tuan: string; nay: boolean; hang: number; tong: number; diem?: number; ds: UngVien[] }
+/** Bàn lấy từ PHÒNG ONLINE (thách từ phòng, 11.12.2026): cỡ + luật + biểu tượng của mọi bộ phòng chọn. `tom` = chữ "bộ · luật" như
+ *  dòng Bàn ở phòng chờ; `boDacBiet` = phòng bật thẻ đặc biệt nhưng thách bỏ (báo một dòng). */
+export interface BanPhongThach {
+  level: number; options: import('@mm/engine').BoardOptions; symbols: string[]; soThe: number; tom: string; hinh: string[]; boDacBiet: boolean;
+}
 export type TrangNguoi = 'cho' | 'dang' | 'xong' | 'bo' | 'het';
 export interface KetSo { diem: number; ms: number; luot: number }
 /** `phiNo`: phí máy CHƯA báo đã trừ (phản hồi tạo bị rơi) — taiHop trừ bù rồi báo /da-tru. */

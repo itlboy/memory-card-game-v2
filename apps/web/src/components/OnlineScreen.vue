@@ -56,7 +56,7 @@ import ChonSoThe from './ChonSoThe.vue';
 import ChonTimThe from './ChonTimThe.vue';
 import OnlineTimThe from './OnlineTimThe.vue';
 import { dangDebug } from '@/lib/debug';
-import { moiCho, tabOnline } from '@/lib/thach-dau';
+import { moiCho, tabOnline, type BanPhongThach } from '@/lib/thach-dau';
 import ThachTab from './ThachTab.vue';
 import ThachNutDau from './ThachNutDau.vue';
 import DauDebug from './DauDebug.vue';
@@ -84,7 +84,7 @@ import ThemePicker from './ThemePicker.vue';
 
 /** `taoNgay`: CrazyGames "Instant multiplayer" — vào màn này là tạo phòng mới luôn (lib/crazy.ts). */
 const props = defineProps<{ joinCode?: string; taoNgay?: boolean }>();
-const emit = defineEmits<{ back: []; 'thach-dau': [tab: 'gui' | 'ls']; 'thach-vao': [ma: string]; 'thach-moi': []; 'thach-xem': [vanId: number, nhan: string] }>();
+const emit = defineEmits<{ back: []; 'thach-dau': [tab: 'gui' | 'ls']; 'thach-vao': [ma: string]; 'thach-moi': []; 'thach-xem': [vanId: number, nhan: string]; 'thach-phong': [ban: BanPhongThach] }>();
 /* THÁCH ĐẤU (11.12.2026, mockup A duyệt https://claude.ai/artifact/3wYuXCsC7BYFetTGJGFSXi — debug): TAB thứ hai của sảnh, cạnh
    Phòng chơi (components/ThachTab.vue). Tab nhớ trong lib/thach-dau `tabOnline` — chơi xong ván thách quay về vẫn đúng tab. */
 const soMoiThach = computed(() => moiCho.value.length);
@@ -896,6 +896,26 @@ watch(() => o.room.value?.chon?.id, (id) => {
 // suốt 6 giây ngay trên dòng lỗi (ảnh chủ dự án gửi 15.11.2026).
 watch(() => o.error.value, (e) => { if (e && dangMoVan.value) { clearTimeout(moVanTimer); dangMoVan.value = false; } });
 onBeforeUnmount(() => clearTimeout(moVanTimer));
+
+/*
+ * THÁCH TỪ PHÒNG (11.12.2026, debug — chủ dự án: "thách đấu là một kiểu lời mời… thay vì chơi online ngay trực tiếp thì nó là
+ * thách đấu chơi sau"). Phòng chỉ có mình chủ phòng (không máy, không người) thì nút chính thành "Thách đấu · chơi sau": mở Thách
+ * mới với ĐÚNG bàn của phòng (cỡ, bộ thẻ, luật). Thẻ đặc biệt bỏ ra — thách so bằng bàn, thẻ đặc biệt ngẫu nhiên không cho thách
+ * (engine cauHinhThachDuoc). Tìm Thẻ chưa có bản ghi phát lại → chưa thách được.
+ */
+const thachPhong = computed(() => dangDebug.value && o.isHost.value && !laTimPhong.value && (o.room.value?.players.length ?? 0) < 2);
+function moThachPhong(): void {
+  const c = o.room.value?.config;
+  if (!c) return;
+  sfx.select();
+  const ids = c.themeIds.length ? c.themeIds : allThemes.value.filter((x) => !x.premium).map((x) => x.id);
+  const symbols = [...new Set(allThemes.value.filter((x) => ids.includes(x.id)).flatMap((x) => x.symbols))];
+  const bat = OPTION_KEYS.filter((k) => k !== 'special' && c.options[k] > 0).map((k) => td(`opt.${k}`));
+  emit('thach-phong', {
+    level: c.level, options: { ...c.options, special: 0 }, symbols, soThe: cardCount.value,
+    tom: `${boBan.value} · ${bat.length ? bat.join(', ') : t('on.luatThuong')}`, hinh: hinhBan.value, boDacBiet: c.options.special > 0
+  });
+}
 
 const startLabel = computed(() => {
   const r = o.room.value;
@@ -1729,8 +1749,16 @@ function openCfgWizard(): void {
         <span class="nh-sua">{{ t('menu.nhanh.doi') }} ›</span>
       </button>
       </div>
+      <!-- THÁCH TỪ PHÒNG (debug): phòng chỉ có mình → nút chính là Thách đấu · chơi sau; có người/máy vào thì về Bắt đầu -->
+      <template v-if="thachPhong">
+        <p class="goi-thach">{{ t('thd.phong.goi') }}</p>
+        <button class="btn-primary thach th-tim co-dau-debug nut-thach-phong" type="button" @click="moThachPhong">
+          <Swords :size="20" :stroke-width="2.6" aria-hidden="true" />{{ t('thd.phong.nut') }}<DauDebug />
+        </button>
+      </template>
       <!-- Chưa đủ sẵn sàng: nút XÁM XANH vẫn bấm được (→ bảng Nhắc); đủ: XANH LÁ sáng (mockup duyệt 19.11.2026) -->
       <button
+        v-else
         class="btn-primary nut-bat-dau" type="button"
         :class="{ dangMo: dangMoVan, 'cho-nguoi': coTheBam && !canStart, sang: canStart && !dangMoVan }"
         :disabled="!coTheBam || dangMoVan"
@@ -2496,6 +2524,8 @@ input:focus { outline: none; border-color: var(--accent); }
 .nv-chip.chua { color: var(--muted); background: color-mix(in srgb, var(--fg) 7%, transparent); }
 :root[data-theme='dark'] .nv-chip { color: #ffb27a; background: rgba(232, 89, 12, .2); }
 :root[data-theme='dark'] .nv-chip.chua { color: var(--muted); background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.goi-thach { margin: 4px 0 -4px; text-align: center; font-size: 13px; font-weight: 700; opacity: .75; }
+.nut-thach-phong { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .nut-bat-dau { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
 .nut-bat-dau.cho-nguoi { --nhan-nen: #dde5f2; --nhan-chu: #2d3c66; box-shadow: none; }
 :root[data-skin='keo'] .nut-bat-dau.cho-nguoi {

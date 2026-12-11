@@ -1,5 +1,6 @@
 import { apNuoc, dungVan, laNuoc, NUOC, type KhoiDauVan, type NuocVan } from './phat-lai.js';
 import type { GameConfig } from './types.js';
+import { BOARD_SIZES } from './campaign.js';
 
 /**
  * THÁCH ĐẤU BẰNG BẢN GHI (10.12.2026, chủ dự án duyệt mockup https://claude.ai/artifact/4RifJp5huH7JDz6kMaUsa6 và
@@ -78,7 +79,11 @@ export function soThach(a: KetThach, b: KetThach): 1 | -1 | 0 {
 }
 
 /** Tiến độ bản ghi: mốc (ms chơi) mỗi lần XU đổi kèm số xu lúc đó, mốc từng cặp ghép được, và kết quả cuối. */
-export interface TienDoBanGhi extends KetThach { moc: number[]; xu: [ms: number, diem: number][]; capTong: number }
+export interface TienDoBanGhi extends KetThach {
+  moc: number[]; xu: [ms: number, diem: number][]; capTong: number;
+  /** Ván ĐÃ KẾT THÚC theo luật (thắng, hoặc thua vì hết tim / hết giờ / hết lượt) — khác `xong` (lật hết bàn). */
+  ket: boolean;
+}
 
 /**
  * Phát lại một ván ĐỘC LẬP (không cần giao diện) để lấy kết quả — server dùng để KHÔNG tin số máy gửi lên, app dùng để
@@ -107,7 +112,7 @@ export function phatLaiThach(dau: KhoiDauVan, nuoc: readonly NuocVan[]): TienDoB
   const nguoi = g.players[0];
   const xong = g.status === 'won' && (nguoi?.pairs ?? 0) >= capTong;
   const cuoi = nuoc.length ? dau.t0 + nuoc[nuoc.length - 1]![2] : dau.t0;
-  return { xong, diem: nguoi?.score ?? 0, ms: Math.round(g.elapsed(cuoi) * 1000), luot: g.moves, moc, xu, capTong };
+  return { xong, ket: g.finished, diem: nguoi?.score ?? 0, ms: Math.round(g.elapsed(cuoi) * 1000), luot: g.moves, moc, xu, capTong };
 }
 
 /** Số xu bản ghi có ở thời điểm `ms` (ms chơi của người nhận) — thanh đua hiện số này. */
@@ -128,6 +133,13 @@ export function capTaiMoc(t: TienDoBanGhi, ms: number): number {
 export function cauHinhThachDuoc(cfg: GameConfig): boolean {
   return (cfg.players?.length ?? 1) <= 1 && !(cfg.specialRate && cfg.specialRate > 0) && !cfg.teamFlip && !cfg.teamTurn;
 }
+
+/** Luật có giới hạn (tim / giờ / số lượt): thua giữa chừng vẫn gửi thách được, xu tính tới lúc thua (chủ dự án 11.12.2026). */
+export const coGioiHan = (cfg: GameConfig): boolean => !!(cfg.lives || cfg.timeLimit || cfg.moveLimit);
+/** Bản ghi đủ điều kiện làm lời thách: lật hết bàn, HOẶC ván có giới hạn đã kết thúc vì hết giới hạn. */
+export const vanGuiDuoc = (cfg: GameConfig, t: Pick<TienDoBanGhi, 'xong' | 'ket'>): boolean => t.xong || (t.ket && coGioiHan(cfg));
+/** Số thẻ được thách: mọi cỡ bàn có trong BOARD_SIZES (từ 11.12.2026 thách tạo từ phòng online dùng đúng bàn của phòng). */
+export const soTheThachDuoc = (n: number): boolean => BOARD_SIZES.some((b) => b.pairs * 2 === n);
 
 /** Nhắc lại nước bắt đầu (bản ghi luôn mở bằng nó, trừ ván đếm ngược) — để app kiểm bản ghi trước khi gửi. */
 export const NUOC_BAT_DAU = NUOC.batDau;

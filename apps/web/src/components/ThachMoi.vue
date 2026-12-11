@@ -11,7 +11,7 @@ import { THACH, xuThang } from '@mm/engine';
 import { bcp, t, td, tTen } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
-import { conLuot, cuocChon, datCuoc, DEBUG_NGUOI, hop, kiemThach, taiHop, timNguoi, ungVien, type CuaSo, type UngVien } from '@/lib/thach-dau';
+import { conLuot, cuocChon, datCuoc, DEBUG_NGUOI, hop, kiemThach, taiHop, timNguoi, ungVien, type BanPhongThach, type CuaSo, type UngVien } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
 import MatBot from './MatBot.vue';
 import DauPremium from './DauPremium.vue';
@@ -24,10 +24,11 @@ import { hoSo, tenToi } from '@/lib/ho-so';
 import { huyHieuDangDeo } from '@/lib/premium';
 import { bxhLanTruoc } from '@/lib/taikhoan';
 
-const props = defineProps<{ xu: number; soThe?: number; dauTien?: UngVien | UngVien[] | null }>();
+/** `ban`: thách TỪ PHÒNG ONLINE (11.12.2026, debug) — bàn đã chọn ở phòng, chỉ hiện để đọc thay hàng 4 cấp số thẻ. */
+const props = defineProps<{ xu: number; soThe?: number; dauTien?: UngVien | UngVien[] | null; ban?: BanPhongThach | null }>();
 const emit = defineEmits<{ close: []; tao: [soThe: number, nguoi: UngVien[], cuoc: number]; 'tao-link': [soThe: number] }>();
 
-const soThe = ref<number>(props.soThe && (THACH.SO_THE as readonly number[]).includes(props.soThe) ? props.soThe : THACH.SO_THE[0]);
+const soThe = ref<number>(props.ban ? props.ban.soThe : props.soThe && (THACH.SO_THE as readonly number[]).includes(props.soThe) ? props.soThe : THACH.SO_THE[0]);
 // Mảng = quay lại sau khi bỏ ngang ván tạo thách (giữ đúng những người đã chọn)
 const chon = ref<UngVien[]>(Array.isArray(props.dauTien) ? [...props.dauTien] : props.dauTien ? [props.dauTien] : []);
 const moBang = ref(false);
@@ -163,7 +164,13 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
       <button v-if="!cheLink" class="lk thach th-nho" type="button" :disabled="!tran" @click="doiLink(true)"><Link2 :size="16" />{{ t('thd.hoacLink') }}</button>
 
       <p class="nhan">{{ t('thd.banChoi') }}</p>
-      <div class="cap" role="radiogroup" :aria-label="t('thd.banChoi')">
+      <div v-if="ban" class="ban-phong">
+        <span class="bp-hinh" aria-hidden="true"><img v-for="h in ban.hinh" :key="h" :src="h" alt=""></span>
+        <span class="bp-chu"><b>{{ t('on.ban', { n: ban.soThe }) }}</b><small>{{ ban.tom }}</small></span>
+        <span class="bp-theo">{{ t('thd.phong.theoPhong') }}</span>
+      </div>
+      <p v-if="ban?.boDacBiet" class="bp-bo">{{ t('thd.phong.boDacBiet') }}</p>
+      <div v-else-if="!ban" class="cap" role="radiogroup" :aria-label="t('thd.banChoi')">
         <button v-for="n in THACH.SO_THE" :key="n" class="thach th-nho th-chon" type="button" role="radio" :aria-checked="soThe === n" :aria-label="t('thd.nThe', { n })" @click="sfx.select(); soThe = n">
           <b>{{ n }}</b><span>{{ td(`thd.cap.${n}`) }}</span>
         </button>
@@ -273,6 +280,14 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 .xo { position: absolute; top: -8px; right: -2px; width: 24px; height: 24px; min-height: 24px; border-radius: 50%; display: grid; place-items: center; padding: 0; }
 .lk { align-self: center; min-height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; }
 .lk:disabled { opacity: .5; cursor: default; }
+.ban-phong { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 6px 12px; border-radius: 16px; background: var(--panel-soft); }
+.bp-hinh { display: flex; flex: none; }
+.bp-hinh img { width: 26px; height: 26px; margin-inline-end: -8px; }
+.bp-chu { flex: 1; display: grid; line-height: 1.2; padding-inline-start: 8px; min-width: 0; }
+.bp-chu b { font-family: var(--font-display); font-weight: 800; font-size: 16px; }
+.bp-chu small { font-size: 12px; font-weight: 700; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bp-theo { flex: none; font-size: 11px; font-weight: 800; opacity: .7; }
+.bp-bo { margin: -2px 2px 0; font-size: 12px; font-weight: 700; opacity: .75; }
 .cap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .cap button { min-height: 54px; padding: 4px 2px; display: grid; align-content: center; line-height: 1.1; }
 .cap b { font-family: var(--font-display); font-weight: 900; font-size: 19px; }
