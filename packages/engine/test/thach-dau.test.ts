@@ -32,13 +32,13 @@ function choi(c: GameConfig, nhip = 700, dung = 0, sai = 1): { dau: KhoiDauVan; 
 }
 
 describe('cửa sổ 10 người quanh hạng', () => {
-  it('giữa bảng: 5 trên + 5 dưới', () => expect(cuaSoHang(43, 60)).toEqual({ tu: 38, den: 48 }));
-  it('hạng 1: 10 người dưới', () => expect(cuaSoHang(1, 60)).toEqual({ tu: 1, den: 11 }));
-  it('hạng 2: 1 trên + 9 dưới', () => expect(cuaSoHang(2, 60)).toEqual({ tu: 1, den: 11 }));
-  it('cuối bảng: 10 người trên', () => expect(cuaSoHang(60, 60)).toEqual({ tu: 50, den: 60 }));
+  it('giữa bảng: 10 trên + 10 dưới', () => expect(cuaSoHang(43, 60)).toEqual({ tu: 33, den: 53 }));
+  it('hạng 1: 20 người dưới', () => expect(cuaSoHang(1, 60)).toEqual({ tu: 1, den: 21 }));
+  it('hạng 2: 1 trên + 19 dưới', () => expect(cuaSoHang(2, 60)).toEqual({ tu: 1, den: 21 }));
+  it('cuối bảng: 20 người trên', () => expect(cuaSoHang(60, 60)).toEqual({ tu: 40, den: 60 }));
   it('bảng nhỏ hơn cửa sổ: cả bảng', () => expect(cuaSoHang(3, 6)).toEqual({ tu: 1, den: 6 }));
   it('luôn đúng 11 hạng (gồm mình) khi bảng đủ', () => {
-    for (let h = 1; h <= 30; h++) { const c = cuaSoHang(h, 30); expect(c.den - c.tu).toBe(10); expect(h).toBeGreaterThanOrEqual(c.tu); expect(h).toBeLessThanOrEqual(c.den); }
+    for (let h = 1; h <= 30; h++) { const c = cuaSoHang(h, 30); expect(c.den - c.tu).toBe(20); expect(h).toBeGreaterThanOrEqual(c.tu); expect(h).toBeLessThanOrEqual(c.den); }
   });
 });
 
@@ -111,6 +111,6 @@ describe('luật được thách', () => {
     expect(cauHinhThachDuoc({ ...cfg(1), players: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }] })).toBe(false);
   });
   it('hằng số đã chốt', () => {
-    expect(THACH.PHI).toBe(2000); expect(THACH.THUONG).toBe(5000); expect(THACH.CUA_SO).toBe(10); expect(THACH.HAN_MS).toBe(7 * 86_400_000); expect(THACH.CHO_TOI_DA).toBe(5); expect(THACH.SO_THE).toEqual([16, 20, 30, 42]);
+    expect(THACH.PHI).toBe(2000); expect(THACH.THUONG).toBe(5000); expect(THACH.CUA_SO).toBe(20); expect(THACH.HAN_MS).toBe(7 * 86_400_000); expect(THACH.CHO_TOI_DA).toBe(5); expect(THACH.SO_THE).toEqual([16, 20, 30, 42]);
   });
 });

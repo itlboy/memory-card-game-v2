@@ -16,8 +16,9 @@ export const THACH = {
    * nhiều lần đều được, một link = 1; Premium cũng 5. Một lần gửi tối đa bằng số còn lại.
    */
   NGUOI_NGAY: 5,
-  /** Số người được phép thách quanh hạng mình trên bảng TUẦN (5 trên + 5 dưới, mép bảng dồn sang phía kia). */
-  CUA_SO: 10,
+  /** Số người gợi ý quanh hạng mình trên bảng TUẦN (10 trên + 10 dưới từ 11.12.2026 — chủ dự án: "10 người chơi trên và dưới thay vì
+   *  5"; mép bảng dồn sang phía kia). */
+  CUA_SO: 20,
   /** Bảng tuần này ít hơn số này (kể cả mình) → dùng bảng tuần trước. */
   BANG_TOI_THIEU: 11,
   /** Lời mời hết hạn sau 7 ngày (chủ dự án 10.12.2026: "cho lời thách đấu có hiệu lực trong 7 ngày"). */
@@ -34,7 +35,7 @@ export const THACH = {
 } as const;
 
 /**
- * 10 người gần nhất quanh hạng `hang` trên bảng có `tong` người (kể cả mình): 5 trên + 5 dưới; ở mép bảng thì dồn sang
+ * THACH.CUA_SO người gần nhất quanh hạng `hang` trên bảng có `tong` người (kể cả mình): nửa trên + nửa dưới; ở mép bảng thì dồn sang
  * phía kia (hạng 1 → hạng 2..11; cuối bảng → 10 người trên). Trả khoảng hạng `[tu, den]` GỒM cả mình.
  */
 export function cuaSoHang(hang: number, tong: number, n: number = THACH.CUA_SO): { tu: number; den: number } {

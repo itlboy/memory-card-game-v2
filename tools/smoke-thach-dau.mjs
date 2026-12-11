@@ -57,10 +57,10 @@ const db = await createConnection({ uri: MYSQL_URL });
 const ngay = new Date().toISOString().slice(0, 10);
 const tuanNay = (() => { const d = new Date(); const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); const thu = (new Date(t).getUTCDay() + 6) % 7; return new Date(t - thu * 86400000).toISOString().slice(0, 10); })();
 const tuanTruoc = new Date(Date.parse(tuanNay) - 7 * 86400000).toISOString().slice(0, 10);
-// 15 khách trên bảng tuần này, điểm 100_000 + 1000·i (cao hơn mọi dòng khác của CI); "A" ở giữa (thứ 8 từ trên)
+// 25 khách trên bảng tuần này (cửa sổ 20 người từ 11.12.2026), điểm 100_000 + 1000·i (cao hơn mọi dòng khác của CI); "A" ở giữa (thứ 8 từ trên)
 const ma = () => randomBytes(24).toString('base64url');
 const bam = (k) => createHash('sha256').update(`mm-khach:${k}`).digest('hex');
-const K = Array.from({ length: 15 }, (_, i) => ({ k: ma(), diem: 100_000 + (15 - i) * 1000, ten: `Smk${i + 1}` }));
+const K = Array.from({ length: 25 }, (_, i) => ({ k: ma(), diem: 100_000 + (25 - i) * 1000, ten: `Smk${i + 1}` }));
 for (const x of K) {
   x.h = bam(x.k);
   await db.execute('INSERT INTO guest_scores (guest_hash, name, total_score, wins, matches, created_at, updated_at) VALUES (?, ?, ?, 1, 1, ?, ?)', [x.h, x.ten, x.diem, Date.now(), Date.now()]);
@@ -74,16 +74,16 @@ const NGOAI = { k: ma() };   // người lạ, không trên bảng
 
 try {
   const A = K[7], B = K[8], C = K[9], D = K[0], X = K[14];
-  /* ---------- cửa sổ 10 người ---------- */
+  /* ---------- cửa sổ 20 người (10 trên + 10 dưới) ---------- */
   const uv = await goi('/api/thach/ung-vien', { khach: A.k });
   const cua = uv.data?.cua;
   ok(uv.status === 200 && cua && cua.nay === true, `ung-vien: bảng tuần này (${uv.status})`);
-  ok(cua?.ds?.length === 10, `ung-vien: đúng 10 người (${cua?.ds?.length})`);
+  ok(cua?.ds?.length === 20, `ung-vien: đúng 20 người (${cua?.ds?.length})`);
   ok(cua?.ds?.every((d) => typeof d.tk === 'string' && !('ai' in d)), 'ung-vien: chỉ trả tk, không lộ danh tính');
   const tkTen = Object.fromEntries((cua?.ds ?? []).map((d) => [d.name, d.tk]));
   ok(!!tkTen.Smk9 && !!tkTen.Smk10 && !tkTen.Smk8, 'ung-vien: có người kề trên/dưới, không có chính mình');
   const uvD = (await goi('/api/thach/ung-vien', { khach: D.k })).data?.cua;
-  ok(uvD?.ds?.length === 10 && uvD.ds.every((d) => d.hang > uvD.hang), 'ung-vien hạng đầu (trong nhóm smoke): 10 người dưới');
+  ok(uvD?.ds?.length === 20 && uvD.ds.every((d) => d.hang > uvD.hang), 'ung-vien hạng đầu (trong nhóm smoke): 20 người dưới');
   const uvG = (await goi('/api/thach/ung-vien', { khach: G.k })).data?.cua;
   ok(uvG && uvG.nay === false, 'ung-vien: không có hạng tuần này → bảng tuần trước');
   ok((await goi('/api/thach/ung-vien', { khach: NGOAI.k })).data?.cua === null, 'ung-vien: không có hạng → null');
