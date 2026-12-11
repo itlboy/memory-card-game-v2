@@ -1096,7 +1096,7 @@ export async function moTaiKhoan(
       const m = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
       const [[du], [dk]] = await Promise.all([
         pool!.query(`SELECT ${COT_U} FROM users WHERE name LIKE ? OR ten_hien LIKE ? ORDER BY total_score DESC LIMIT 30`, [m, m]),
-        pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE name LIKE ? ORDER BY total_score DESC LIMIT 30`, [m]),
+        pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE hidden = 0 AND name LIKE ? ORDER BY total_score DESC LIMIT 30`, [m]),
       ]) as unknown as [[Record<string, unknown>[]], [Record<string, unknown>[]]];
       return [...du, ...dk].map((r) => ({ ...dongCongKhai(r), ai: khoaDong(r), hang: 0 }))
         .sort((a, b) => b.totalScore - a.totalScore).slice(0, 30);
