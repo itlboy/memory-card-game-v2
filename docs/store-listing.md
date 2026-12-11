@@ -20,9 +20,12 @@ Kịch bản ở `tools/chup-store-kichban.mjs`; thêm ngôn ngữ = thêm một
 Anh — và icon 512×512 (`apps/web/public/icon-512.png`).
 
 **Ảnh Play hiện dùng bộ v2** (`KICHBAN=tools/chup-store-v2.mjs`, CI `play-store.yml`): màn thật trong
-khung máy + chữ quảng cáo (`tools/anh-store-chu.mjs`). 10 cảnh, Play lấy 8 đầu: chơi · thắng ·
-**2 người cùng máy** · chiến dịch · bộ hình · đấu máy · online · danh hiệu (rồi sáng/tối · cỡ bàn chỉ
-App Store). Máy phải hiện TRỌN, không cắt đáy (03.11.2026). Tên người trong cảnh 2 người phải NGẮN
+khung máy + chữ quảng cáo (`tools/anh-store-chu.mjs`). 10 cảnh, Play lấy 8 đầu. Từ 1.14 (mockup C + D duyệt 11.12.2026):
+**1v1 online · thắng 1v1** · chơi · Tìm Thẻ · chiến dịch · đấu máy · trí nhớ · giao diện · danh hiệu · ngôn ngữ.
+Hai ảnh đầu là ván online THẬT giữa máy chụp (Sam, sáng) và một trình duyệt phụ (Mia, tối) qua máy chủ test, **phủ kín ảnh**
+(học từ game ghép cặp top: bàn kín khung, gần như không chữ) — chỉ một dải chữ trên cùng che thanh đầu app; iPad vẫn dùng khung máy.
+Kịch bản ghép cặp bằng trí nhớ (1.13.29 bỏ ký hiệu lá úp khỏi DOM), chỉ bấm lá thứ hai khi lá đầu thật sự lật (đúng lượt),
+chụp VICTORY khi `.ketcuc-fx` hiện + 0,8 s (bảng kết quả che ở 2,3 s). Máy phải hiện TRỌN, không cắt đáy (03.11.2026). Tên người trong cảnh 2 người phải NGẮN
 (ô tên người chưa tới lượt cắt chữ: "Маша" ra "Ма…").
 
 ## Chung
