@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, createHmac } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { THACH, cauHinhThachDuoc, phatLaiThach, soThach, type GameConfig, type KhoiDauVan, type NuocVan } from '@mm/engine';
@@ -102,8 +102,11 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
   /** Mã cũ (HMAC) — chỉ còn dùng làm mã chống trùng của thưởng, đổi là thưởng đã phát có mã khác. */
   const tkCu = (ai: string): string => createHmac('sha256', d.bimat).update(`thach:${ai}`).digest('base64url').slice(0, 16);
   const khoaTk = createHash('sha256').update(`tk:${d.bimat}`).digest();
+  // IV TẤT ĐỊNH theo danh tính (11.12.2026): cùng người → cùng `tk` ở mọi lần tải. IV ngẫu nhiên làm `tk` đổi mỗi lần → app không
+  // nhận ra người đã thấy (popup kết quả báo lại mãi, chọn trùng một người hai lần). Vẫn mờ (không giải được nếu không có khoá);
+  // IV = HMAC(danh tính) nên hai danh tính khác nhau không dùng chung IV.
   const tk = (ai: string): string => {
-    const iv = randomBytes(12);
+    const iv = createHmac('sha256', khoaTk).update(`iv:${ai}`).digest().subarray(0, 12);
     const c = createCipheriv('aes-256-gcm', khoaTk, iv);
     const ct = Buffer.concat([c.update(ai, 'utf8'), c.final()]);
     return Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64url');
@@ -455,6 +458,21 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       if (!ai) { json(res, { di: [], den: [], daDung: 0 }); return; }
       await chotDang();
       json(res, { ...(await hop(ai)), daDung: await daDung(ai, ngayTheoTz(b.tz, now())) });
+    },
+    /** KIỂM TRƯỚC khi người thách bấm "Chơi & gửi" (11.12.2026, rà soát: trước đây chơi hết ván mới biết hết lượt / người nhận đầy
+     *  hộp → ván mất trắng). Chỉ đọc; /tao vẫn kiểm lại (có thể đổi trong lúc chơi). */
+    async '/api/thach/kiem'(b, ai, res, json) {
+      if (!ai) { json(res, { ok: true }); return; }
+      const dbg = b.dbg === MA_DEBUG;
+      if (!dbg && await daDung(ai, ngayTheoTz(b.tz, now())) >= THACH.LAN_NGAY) { json(res, { loi: 'hetLuot' }); return; }
+      const ds = Array.isArray(b.nguoi) ? b.nguoi.filter((x): x is string => typeof x === 'string').slice(0, DEBUG_NGUOI) : [];
+      const dich = ds.map((x) => [x, giaiTk(x)] as const).filter((x): x is readonly [string, string] => !!x[1]);
+      if (dich.length) {
+        await chotDang();
+        const day = await dayHop(dich.map((x) => x[1]));
+        if (day.size) { json(res, { loi: 'dayHop', tk: dich.filter((x) => day.has(x[1])).map((x) => x[0]) }); return; }
+      }
+      json(res, { ok: true });
     },
     async '/api/thach/tao'(b, ai, res, json) {
       if (!ai) { json(res, { loi: 'danhTinh' }, 401); return; }

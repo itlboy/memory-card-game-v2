@@ -106,7 +106,7 @@ export async function xemVan(id: number): Promise<VanDayDu | null> {
 /** Hộp thách: gửi đi + nhận được + lượt đã dùng hôm nay. null = chưa tải / máy chủ chưa có. */
 export const hop = ref<Hop | null>(null);
 /** Lời mời đang chờ mình đấu (còn hạn). Lời đã nhận bàn mà bỏ dở ('dang') không đấu lại được — máy chủ tự chốt thua sau 1 giờ. */
-export const moiCho = computed(() => (hop.value?.den ?? []).filter((d) => d.trang === 'cho'));
+export const moiCho = computed(() => (hop.value?.den ?? []).filter((d) => d.trang === 'cho' && d.han > Date.now()));
 /** Số LƯỢT thách còn hôm nay (THACH.LAN_NGAY lượt/ngày, mỗi lượt ≤ THACH.NGUOI_LAN người; một link = 1 lượt). */
 export const conLuot = computed(() => Math.max(0, THACH.LAN_NGAY - (hop.value?.daDung ?? 0)));
 /** Thách đấu MỞ CHO MỌI NGƯỜI chưa — đổi thành true lúc phát hành công khai (popup giới thiệu ThachBao tự bật theo cờ này). */
@@ -133,6 +133,7 @@ export async function taiHop(): Promise<void> {
   if (!dt.token && !dt.khach) return;
   dangTai = true;
   try {
+    await guiBuKet();   // kết quả chờ gửi lên trước, để hộp tải về đã có kết quả đó
     const r = await goi<Hop>('/api/thach/hop', { tz: muiGio() });
     if (!r.ok) return;
     hop.value = { di: r.data.di ?? [], den: r.data.den ?? [], daDung: r.data.daDung ?? 0 };
@@ -215,6 +216,18 @@ export async function taoThach(o: { nguoi?: string[]; link?: boolean; dau: KhoiD
   } catch { return { loi: 'mang' }; }
 }
 
+/** Kiểm trước khi chơi ván tạo thách: hết lượt hôm nay / người nhận đầy hộp (`tk` của họ). Mạng lỗi / máy chủ cũ → null (cho chơi,
+ *  /tao kiểm lại sau). */
+export async function kiemThach(nguoi: string[]): Promise<{ loi: 'hetLuot' | 'dayHop'; tk?: string[] } | null> {
+  try {
+    const r = await goi<{ ok?: boolean; loi?: string; tk?: string[] }>('/api/thach/kiem', { nguoi, tz: muiGio(), ...(dangDebug.value ? { dbg: '1412' } : {}) });
+    if (!r.ok) return null;
+    if (r.data.loi === 'hetLuot') return { loi: 'hetLuot' };
+    if (r.data.loi === 'dayHop') return { loi: 'dayHop', tk: r.data.tk ?? [] };
+    return null;
+  } catch { return null; }
+}
+
 export interface BanNhan { ma: string; tu: NguoiCong; diem: number; ms: number; luot: number; dau: KhoiDauVan; nuoc: NuocVan[] }
 /** Nhận bàn để đấu (một lần — mở lại sau khi nhận thì máy chủ báo daDau). */
 export async function nhanThach(ma: string): Promise<BanNhan | { loi: string }> {
@@ -225,6 +238,31 @@ export async function nhanThach(ma: string): Promise<BanNhan | { loi: string }> 
 
 export interface KetDau { ket: 1 | 0 | -1; vanId: number; toi: KetSo & { xong: boolean }; doi: KetSo }
 /** Gửi ván đã đấu (kể cả bỏ ngang). Máy chủ phát lại rồi chấm; gửi lại sau khi đã ghi → máy chủ trả đúng kết quả cũ. */
+/** KẾT QUẢ CHỜ GỬI (11.12.2026 rà soát): /ket hỏng vì mạng → lưu ván ở máy, gửi bù lúc tải hộp / có mạng lại. Máy chủ chấm lại
+ *  từ chính ván đó và /ket chạy lại an toàn (trả kết quả cũ) — không để lời thách nằm `dang` rồi bị chốt thua oan sau 1 giờ. */
+const KHOA_KET_CHO = 'mm.thachKetCho';
+type KetCho = { ma: string; dau: KhoiDauVan; nuoc: readonly NuocVan[] };
+const docKetCho = (): KetCho[] => { try { const v = JSON.parse(localStorage.getItem(KHOA_KET_CHO) ?? '[]') as unknown; return Array.isArray(v) ? v as KetCho[] : []; } catch { return []; } };
+const ghiKetCho = (ds: KetCho[]): void => { try { if (ds.length) localStorage.setItem(KHOA_KET_CHO, JSON.stringify(ds.slice(-5))); else localStorage.removeItem(KHOA_KET_CHO); } catch { /* đầy bộ nhớ */ } };
+export function luuKetCho(ma: string, dau: KhoiDauVan, nuoc: readonly NuocVan[]): void {
+  ghiKetCho([...docKetCho().filter((x) => x.ma !== ma), { ma, dau, nuoc }]);
+}
+let dangGuiBu = false;
+async function guiBuKet(): Promise<void> {
+  const ds = docKetCho();
+  if (!ds.length || dangGuiBu) return;
+  dangGuiBu = true;
+  try {
+    for (const x of ds) {
+      try {
+        const r = await goi<{ loi?: string }>('/api/thach/ket', { ma: x.ma, dau: x.dau, nuoc: x.nuoc });
+        if (r.ok || r.status < 500) { ghiKetCho(docKetCho().filter((y) => y.ma !== x.ma)); if (r.ok) suKien('thach_ket_bu'); }
+      } catch { break; }   // còn mất mạng: lần sau
+    }
+  } finally { dangGuiBu = false; }
+}
+if (typeof window !== 'undefined') window.addEventListener('online', () => { void guiBuKet().then(() => taiHop()); });
+
 export async function guiKetThach(ma: string, dau: KhoiDauVan, nuoc: readonly NuocVan[]): Promise<KetDau | { loi: string }> {
   for (let lan = 0; lan < 3; lan++) {
     try {

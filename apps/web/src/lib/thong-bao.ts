@@ -4,6 +4,9 @@ import { ngonNgu } from './i18n';
 import { suKien } from './phan-tich';
 import { danhTinhSanh } from './taikhoan';
 
+/** Lần bấm thông báo "có người thách bạn" (tăng mỗi lần) — App.vue theo dõi để mở tab Thách đấu. */
+export const moThachTuTb = ref(0);
+
 /**
  * CHUÔNG "BÁO TÔI KHI CÓ PHÒNG MỚI" (18.11.2026) — server: apps/node-server/src/thongbao.ts.
  *
@@ -128,7 +131,8 @@ export async function khoiDongThongBao(): Promise<void> {
     const d = a.notification.data as { room?: unknown; gv?: unknown; thach?: unknown } | undefined;
     const code = String(d?.room ?? '');
     if (d?.gv) { suKien('nhac_mo'); location.replace(`${location.pathname}?online=1`); return; }
-    if (d?.thach) { suKien('thach_tb_mo'); location.replace(`${location.pathname}?thach=1`); return; }
+    // Thách đấu: KHÔNG tải lại app (11.12.2026, rà soát: reload làm mất ván đang chơi) — App mở tab Thách đấu, đang chơi thì chờ ván xong
+    if (d?.thach) { suKien('thach_tb_mo'); moThachTuTb.value++; return; }
     suKien('thong_bao_mo', { co_phong: /^\d{6}$/.test(code) });
     if (/^\d{6}$/.test(code)) location.replace(`${location.pathname}?room=${code}`);
   });

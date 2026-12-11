@@ -167,6 +167,10 @@ try {
   ok(((await goi('/api/thach/hop', { khach: K[22].k })).data?.den ?? []).some((x) => x.ma === ngoaiCua.data?.ma), 'Smk23 thấy lời thách');
   const het = await tao(A.k, [tkTen.Smk9]);
   ok(het.status === 409 && het.data?.loi === 'hetLuot', 'lượt thứ 4 bị chặn (3 lượt/ngày)');
+  ok((await goi('/api/thach/kiem', { khach: A.k, nguoi: [tkTen.Smk9] })).data?.loi === 'hetLuot', 'kiểm trước: hết lượt báo ngay');
+  ok((await goi('/api/thach/kiem', { khach: A.k, nguoi: [tkTen.Smk9], dbg: '1412' })).data?.ok === true, 'kiểm trước: debug bỏ hạn lượt');
+  const tim2 = (await goi('/api/thach/tim', { khach: K[24].k, q: 'Smk2' })).data?.ds ?? [];
+  ok(tim2.find((d) => d.name === 'Smk23')?.tk === tim.find((d) => d.name === 'Smk23')?.tk, 'tk ổn định giữa hai lần tải');
   const dbg = await tao(A.k, [tkTen.Smk9], vanA, { dbg: '1412' });
   ok(dbg.status === 200, `debug: bỏ hạn lượt (${dbg.status} ${dbg.data?.loi ?? ''})`);
 
@@ -190,6 +194,8 @@ try {
   }
   const day = await tao(K[18].k, [tkSmk12]);
   ok(day.status === 409 && day.data?.loi === 'dayHop' && day.data?.tk?.length === 1, `lời thách thứ 11 tới Smk12 bị chặn: hộp đầy (${day.status} ${day.data?.loi})`);
+  const kiemDay = (await goi('/api/thach/kiem', { khach: K[18].k, nguoi: [tkSmk12] })).data;
+  ok(kiemDay?.loi === 'dayHop' && kiemDay?.tk?.[0] === tkSmk12, 'kiểm trước: hộp đầy báo đúng người');
   ok((await goi('/api/van/xem', { khach: K[11].k, id: vanCho })).status === 403, 'người nhận CHƯA đấu không xem được ván người thách');
   const uvA2 = (await goi('/api/thach/ung-vien', { khach: A.k })).data?.cua?.ds ?? [];
   ok(uvA2.find((d) => d.name === 'Smk12')?.day === true && !uvA2.find((d) => d.name === 'Smk10')?.day, 'ung-vien: đánh dấu người hộp đầy');

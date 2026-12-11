@@ -11,7 +11,7 @@ import { THACH } from '@mm/engine';
 import { t, td } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
-import { conLuot, DEBUG_NGUOI, hop, taiHop, timNguoi, ungVien, type CuaSo, type UngVien } from '@/lib/thach-dau';
+import { conLuot, DEBUG_NGUOI, hop, kiemThach, taiHop, timNguoi, ungVien, type CuaSo, type UngVien } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
 import MatBot from './MatBot.vue';
 import DauPremium from './DauPremium.vue';
@@ -19,12 +19,14 @@ import CoNuoc from './CoNuoc.vue';
 import DongXu from './DongXu.vue';
 import DauDebug from './DauDebug.vue';
 import { dangDebug } from '@/lib/debug';
+import { baoNoi } from '@/lib/dai-bao';
 
-const props = defineProps<{ xu: number; soThe?: number; dauTien?: UngVien | null }>();
+const props = defineProps<{ xu: number; soThe?: number; dauTien?: UngVien | UngVien[] | null }>();
 const emit = defineEmits<{ close: []; tao: [soThe: number, nguoi: UngVien[]]; 'tao-link': [soThe: number] }>();
 
 const soThe = ref<number>(props.soThe && (THACH.SO_THE as readonly number[]).includes(props.soThe) ? props.soThe : THACH.SO_THE[0]);
-const chon = ref<UngVien[]>(props.dauTien ? [props.dauTien] : []);
+// Mảng = quay lại sau khi bỏ ngang ván tạo thách (giữ đúng những người đã chọn)
+const chon = ref<UngVien[]>(Array.isArray(props.dauTien) ? [...props.dauTien] : props.dauTien ? [props.dauTien] : []);
 const moBang = ref(false);
 /** GỬI BẰNG LINK (11.12.2026, chủ dự án: "bấm vào gửi link cho bạn bè là start vào ván luôn là sao? ko hiểu"): bấm chỉ đổi ô Đối thủ
  *  sang "Bạn bè qua link" + giải thích "bạn chơi trước, xong ván mới có link"; vào ván bằng nút chính. */
@@ -91,10 +93,23 @@ function doiChon(n: UngVien): void {
 }
 function bo(n: UngVien): void { sfx.select(); chon.value = chon.value.filter((c) => c.tk !== n.tk); }
 function doiLink(v: boolean): void { if (v && !tran.value) return; sfx.select(); cheLink.value = v; }
-function gui(): void {
+const dangKiem = ref(false);
+async function gui(): Promise<void> {
   if (cheLink.value) { if (!tran.value) return; sfx.select(); emit('tao-link', soThe.value); return; }
-  if (!chon.value.length || !duXu.value || !tran.value) return;
+  if (!chon.value.length || !duXu.value || !tran.value || dangKiem.value) return;
   sfx.select();
+  // Kiểm trước khi chơi (11.12.2026): hết lượt / ai đó đầy hộp → báo ngay, bỏ chọn người đầy, KHÔNG vào ván
+  dangKiem.value = true;
+  const k = await kiemThach(chon.value.map((n) => n.tk));
+  dangKiem.value = false;
+  if (k?.loi === 'hetLuot') { baoNoi({ loai: 'can', ic: 'canhBao', chu: t('thd.loi.hetLuot') }); return; }
+  if (k?.loi === 'dayHop') {
+    const day = new Set(k.tk ?? []);
+    const ten = chon.value.filter((n) => day.has(n.tk)).map((n) => n.name || t('thd.anDanh')).join(', ');
+    chon.value = chon.value.filter((n) => !day.has(n.tk));
+    baoNoi({ loai: 'can', ic: 'canhBao', chu: t('thd.loi.dayHopTen', { ten, n: THACH.CHO_TOI_DA }), ms: 5000 });
+    return;
+  }
   emit('tao', soThe.value, chon.value);
 }
 function lui(): void { if (moBang.value) moBang.value = false; else emit('close'); }
@@ -144,7 +159,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 
       <div class="cuoi">
         <p v-if="!cheLink" class="phi1">{{ t('thd.phiDong', { p: num(THACH.PHI), n: num(THACH.THUONG) }) }}</p>
-        <button class="btn-primary thach th-tim co-dau-debug gui" type="button" :disabled="cheLink ? !tran : (!chon.length || !duXu || !tran)" @click="gui">
+        <button class="btn-primary thach th-tim co-dau-debug gui" type="button" :disabled="cheLink ? !tran : (!chon.length || !duXu || !tran || dangKiem)" :aria-busy="dangKiem" @click="gui">
           <component :is="cheLink ? Play : Send" :size="20" />
           {{ cheLink ? t('thd.choiLayLink') : !chon.length ? t('thd.chonTruoc') : !duXu ? t('thd.khongDuXu') : t('thd.choiGui') }}
           <small v-if="!cheLink && chon.length" class="phi"><DongXu :size="15" />{{ num(phi) }}</small>

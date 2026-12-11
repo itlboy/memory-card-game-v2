@@ -47,7 +47,8 @@ const ketMoi = computed<KetDi[]>(() => {
     if (g.link) continue;
     for (const n of g.nguoi) {
       if (n.trang !== 'xong' || n.ket === null || n.diem === null) continue;
-      const k = `${g.ma}:${n.tk ?? n.name}:${n.vanId ?? ''}`;
+      // Khoá theo VÁN (vanId không đổi), không theo `tk` — máy chủ cũ trả `tk` khác nhau mỗi lần tải (11.12.2026: báo lại mãi)
+      const k = `${g.ma}:${n.vanId ?? n.name}`;
       if (daKet.value.has(k)) continue;
       ra.push({ k, n, ket: (Math.sign(n.ket) as 1 | 0 | -1), xuToi: g.diem, xuDoi: n.diem, ms: n.ms ?? 0, vanId: n.vanId, soThe: g.soThe });
     }
