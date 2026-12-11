@@ -6,7 +6,7 @@
  * Luật thắng: NHIỀU XU HƠN thắng (hoà xu → nhanh hơn → ít lượt hơn).
  */
 import { computed, onMounted, ref } from 'vue';
-import { ChevronLeft, Eye, History, Link2, Play, Send } from 'lucide-vue-next';
+import { ChevronLeft, Eye, History, Link2, Play, Send, Swords } from 'lucide-vue-next';
 import { THACH } from '@mm/engine';
 import { t, td, bcp } from '@/lib/i18n';
 import { num } from '@/lib/format';
@@ -17,15 +17,16 @@ import {
 import MatNguoi from './MatNguoi.vue';
 import DongXu from './DongXu.vue';
 import DauDebug from './DauDebug.vue';
+import DoiDau from './DoiDau.vue';
 
 export type KetThachHien =
-  | { loai: 'dau'; ten: NguoiCong; ket: 1 | 0 | -1; toi: { diem: number; ms: number; luot: number }; doi: { diem: number; ms: number; luot: number }; vanDoi: number; vanToi: number }
+  | { loai: 'dau'; ten: NguoiCong; ket: 1 | 0 | -1; toi: { diem: number; ms: number; luot: number }; doi: { diem: number; ms: number; luot: number }; vanDoi: number; vanToi: number; soThe: number }
   | { loai: 'gui'; nguoi: NguoiCong[]; diem: number; ms: number; phi: number }
   | { loai: 'loi'; loi: string };
 
 const props = defineProps<{ xu: number; ket: KetThachHien | null; tab?: 'moi' | 'gui' | 'ls' }>();
 const emit = defineEmits<{
-  close: []; 'tao-moi': []; 'mo-link': [ma: string]; dau: [ma: string]; xem: [vanId: number, nhan: string]; 'lich-su': []; 'xong-ket': []
+  close: []; 'tao-moi': []; 'mo-link': [ma: string]; dau: [ma: string]; xem: [vanId: number, nhan: string]; 'lich-su': []; 'xong-ket': []; 'thach-lai': [nguoi: NguoiCong, soThe: number]
 }>();
 
 /** Bước TẠO là trang Thách mới (ThachMoi.vue, 11.12.2026) — "Tạo thách đấu" ở đây mở trang đó (`tao-moi`). */
@@ -162,18 +163,21 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
       <template v-else-if="ket">
         <div class="ket">
           <template v-if="ket.loai === 'dau'">
-            <p class="kq" :class="ket.ket === 1 ? 'thang' : ket.ket === -1 ? 'thua' : ''">{{ ket.ket === 1 ? t('thd.banThangKq') : ket.ket === 0 ? t('thd.hoa') : t('thd.suytNua') }}</p>
-            <p class="mut ghi">{{ ket.toi.diem === ket.doi.diem ? t('thd.bangXu', { ten: ten(ket.ten) }) : t(ket.toi.diem > ket.doi.diem ? 'thd.honXu' : 'thd.kemXu', { ten: ten(ket.ten), n: num(Math.abs(ket.toi.diem - ket.doi.diem)) }) }}</p>
-            <div class="vs">
-              <div class="nguoi" :class="{ thang: ket.ket === 1 }"><span class="ten-vs">{{ t('thd.ban') }}</span><b><DongXu :size="18" />{{ num(ket.toi.diem) }}</b><span>{{ giay(ket.toi.ms) }} · {{ t('thd.nLuot', { n: ket.toi.luot }) }}</span></div>
-              <span class="x">VS</span>
-              <div class="nguoi" :class="{ thang: ket.ket === -1 }"><span class="av"><MatNguoi :mat="ket.ten.mat" /></span><span class="ten-vs">{{ ten(ket.ten) }}</span><b><DongXu :size="18" />{{ num(ket.doi.diem) }}</b><span>{{ giay(ket.doi.ms) }} · {{ t('thd.nLuot', { n: ket.doi.luot }) }}</span></div>
+            <!-- Màn kết quả mới (11.12.2026, mockup duyệt https://claude.ai/artifact/DY76HFmaMwmYT4KLHTWmKc) -->
+            <DoiDau :ket="ket.ket" :doi="ket.ten" :tieu-de="ket.ket === 1 ? t('thd.banThangKq') : ket.ket === 0 ? t('thd.hoa') : t('thd.suytNua')" />
+            <div class="so-sanh">
+              <div><span :class="{ hon: ket.toi.diem > ket.doi.diem }"><DongXu :size="17" />{{ num(ket.toi.diem) }}</span><small>{{ t('thd.cs.xu') }}</small><span :class="{ hon: ket.doi.diem > ket.toi.diem }"><DongXu :size="17" />{{ num(ket.doi.diem) }}</span></div>
+              <div><span :class="{ hon: ket.toi.ms < ket.doi.ms }">{{ giay(ket.toi.ms) }}</span><small>{{ t('thd.cs.tg') }}</small><span :class="{ hon: ket.doi.ms < ket.toi.ms }">{{ giay(ket.doi.ms) }}</span></div>
+              <div><span :class="{ hon: ket.toi.luot < ket.doi.luot }">{{ ket.toi.luot }}</span><small>{{ t('thd.cs.luot') }}</small><span :class="{ hon: ket.doi.luot < ket.toi.luot }">{{ ket.doi.luot }}</span></div>
             </div>
-            <div v-if="ket.ket === 1" class="thuong"><DongXu :size="26" />+{{ num(THACH.THUONG) }}</div>
-            <p v-else class="mut ghi">{{ ket.ket === -1 ? t('thd.hoNhan', { ten: ten(ket.ten), n: num(THACH.THUONG) }) : t('thd.hoaKhongAi') }}</p>
+            <div v-if="ket.ket === 1" class="the-qua"><DongXu :size="30" /><span><b>+{{ num(THACH.THUONG) }}</b><small>{{ t('thd.thuongThang') }}</small></span></div>
+            <div v-else class="the-qua xam"><span><b>{{ ket.ket === -1 ? t('thd.hoNhanXu', { ten: ten(ket.ten), n: num(THACH.THUONG) }) : t('thd.hoaKhongAi') }}</b><small>{{ ket.toi.diem === ket.doi.diem ? t('thd.bangXu', { ten: ten(ket.ten) }) : t(ket.toi.diem > ket.doi.diem ? 'thd.honXu' : 'thd.kemXu', { ten: ten(ket.ten), n: num(Math.abs(ket.toi.diem - ket.doi.diem)) }) }}</small></span></div>
             <div class="day">
-              <button class="btn" type="button" @click="emit('xem', ket.vanDoi, ten(ket.ten))"><Eye :size="16" /> {{ t('thd.xemVanHo', { ten: ten(ket.ten) }) }}</button>
-              <button class="btn-primary thach th-tim" type="button" @click="veHop">{{ t('thd.loiMoiKhac') }}</button>
+              <button v-if="ket.ten.tk" class="btn-primary thach th-tim" type="button" @click="emit('thach-lai', ket.ten, ket.soThe)"><Swords :size="18" :stroke-width="2.6" /> {{ t('thd.thachLai', { ten: ten(ket.ten) }) }}</button>
+              <div class="hai">
+                <button class="btn thach" type="button" @click="emit('xem', ket.vanDoi, ten(ket.ten))"><Eye :size="16" /> {{ t('thd.xemVanHoNgan') }}</button>
+                <button class="btn thach" type="button" @click="veHop">{{ t('thd.loiMoiKhac') }}</button>
+              </div>
             </div>
           </template>
           <template v-else-if="ket.loai === 'gui'">
@@ -295,5 +299,26 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
 .thuong { align-self: center; display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 99px; background: var(--o); box-shadow: 0 3px 0 var(--ov);
   font-family: var(--font-display); font-weight: 900; font-size: 24px; color: var(--vang); }
 .ket .day { margin-top: auto; }
+.so-sanh { display: grid; border-radius: 18px; background: var(--o); box-shadow: inset 0 0 0 1.5px var(--ov); overflow: hidden; }
+.so-sanh div { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 9px 12px; }
+.so-sanh div + div { border-top: 1.5px solid var(--ov); }
+.so-sanh span { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-display); font-weight: 900; font-size: 18px; font-variant-numeric: tabular-nums; }
+.so-sanh span:last-child { justify-content: flex-end; }
+.so-sanh small { min-width: 64px; text-align: center; color: var(--muted); font-size: 12px; font-weight: 700; }
+.so-sanh .hon { color: #2f9e5a; }
+.so-sanh .hon::after { content: '▲'; font-size: 10px; }
+:global([data-theme='dark'] .so-sanh .hon) { color: #5fd68a; }
+.the-qua {
+  display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px; border-radius: 18px; text-align: start;
+  background: linear-gradient(#fff4c8, #ffe48a); color: #7a5200; box-shadow: 0 4px 0 #d9a92a, inset 0 0 0 1.5px #f2c94c;
+}
+:global([data-theme='dark'] .the-qua:not(.xam)) { background: linear-gradient(#5a4512, #3e2f0b); color: #ffd96a; box-shadow: 0 4px 0 #2a1f06, inset 0 0 0 1.5px #8a6a1c; }
+.the-qua span { display: grid; line-height: 1.2; }
+.the-qua b { font-family: var(--font-display); font-weight: 900; font-size: 26px; }
+.the-qua small { font-size: 12px; font-weight: 700; opacity: .85; }
+.the-qua.xam { background: var(--o); color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--ov); text-align: center; }
+.the-qua.xam b { font-size: 17px; color: var(--fg); }
+.ket .day .hai { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ket .day .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 .ket .day .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 </style>

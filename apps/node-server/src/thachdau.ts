@@ -266,13 +266,14 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
         link: Number(r.link) === 1, luc: Number(r.luc), han: Number(r.han),
         ...(Number(r.phi_da) === 0 && Number(r.link) === 0 ? { phiNo: nguoi.filter((n) => n.thach_id === r.id).length * THACH.PHI } : {}),
         nguoi: nguoi.filter((n) => n.thach_id === r.id).map((n) => ({
-          ...(ten[String(n.ai)] ?? { name: '', mat: '🙂' }), trang: trangThai(String(n.trang), Number(r.han)),
+          ...(ten[String(n.ai)] ?? { name: '', mat: '🙂' }), tk: tk(String(n.ai)), trang: trangThai(String(n.trang), Number(r.han)),
           diem: n.diem === null ? null : Number(n.diem), ms: n.ms === null ? null : Number(n.ms), luot: n.luot === null ? null : Number(n.luot),
           ket: n.ket === null ? null : -Number(n.ket), vanId: n.van_id === null ? null : Number(n.van_id)
         }))
       })),
       den: den.map((r) => ({
-        ma: String(r.ma), tu: ten[String(r.tu_ai)] ?? { name: '', mat: '🙂' }, soThe: Number(r.so_the), diem: Number(r.diem), ms: Number(r.ms),
+        // `tk` của người thách: nút "Thách lại" ở màn kết quả (11.12.2026)
+        ma: String(r.ma), tu: { ...(ten[String(r.tu_ai)] ?? { name: '', mat: '🙂' }), tk: tk(String(r.tu_ai)) }, soThe: Number(r.so_the), diem: Number(r.diem), ms: Number(r.ms),
         luot: Number(r.luot), vanId: Number(r.van_id), link: Number(r.link) === 1, luc: Number(r.luc), han: Number(r.han),
         trang: trangThai(String(r.trang), Number(r.han)),
         toi: r.n_diem === null ? null : { diem: Number(r.n_diem), ms: Number(r.n_ms), luot: Number(r.n_luot), ket: Number(r.n_ket), vanId: Number(r.n_van) }
@@ -485,7 +486,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       if (!v) { json(res, { loi: 'khongCo' }, 404); return; }
       const ten = await d.thongTin([String(t.tu_ai)]);
       json(res, {
-        ma: String(t.ma), tu: ten[String(t.tu_ai)] ?? { name: '', mat: '🙂' }, diem: Number(t.diem), ms: Number(t.ms), luot: Number(t.luot),
+        ma: String(t.ma), tu: { ...(ten[String(t.tu_ai)] ?? { name: '', mat: '🙂' }), tk: tk(String(t.tu_ai)) }, diem: Number(t.diem), ms: Number(t.ms), luot: Number(t.luot),
         dau: JSON.parse(String(v.dau)), nuoc: JSON.parse(String(v.nuoc))
       });
     },

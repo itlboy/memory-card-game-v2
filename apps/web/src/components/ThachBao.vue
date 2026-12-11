@@ -3,26 +3,31 @@
  * HAI POPUP THÁCH ĐẤU giữa màn (11.12.2026, mockup duyệt https://claude.ai/artifact/8BeYzi3VtuM5CWzPtYgyJQ — chủ dự án: "popup cho ở giữa"):
  *  1. LỜI THÁCH MỚI khi mở app (chỉ ở trang chủ): một lời → tên + cờ, bàn, mốc xu, còn bao lâu, Đấu ngay / Để sau; nhiều lời → gộp,
  *     liệt kê ≤ 3, Xem lời mời (tab Thách đấu). Mỗi lời báo MỘT lần (`mm.thachPopup`), lần sau chỉ còn số đỏ ở ô Online.
+ *  3. KẾT QUẢ CHO NGƯỜI THÁCH (11.12.2026, mockup duyệt https://claude.ai/artifact/DY76HFmaMwmYT4KLHTWmKc — chủ dự án: "người thách
+ *     đấu ko hiện bảng kết quả"): đối thủ đấu xong lời mình gửi → một người: sân đối đầu nhỏ + thưởng, Xem ván họ; nhiều người: danh
+ *     sách Thắng/Thua/Hoà + tổng thưởng, Xem chi tiết (hộp Đã gửi). Mỗi kết quả báo MỘT lần (`mm.thachKetBao`). Thứ tự: lời mới → kết quả → giới thiệu.
  *  2. GIỚI THIỆU TÍNH NĂNG cho người chơi cũ, mỗi máy một lần (`mm.thachGioiThieu`): khi tính năng mở được (`THACH_CONG_KHAI` hoặc
  *     debug), người đã có xu (đã chơi trước đó), không cùng lúc với popup 1. Thử ngay → tab Thách đấu.
  * `rảnh` do App quyết (đang ở trang chủ, không lớp phủ khác). Đo: `thach_popup {loai, hanh}`.
  */
 import { computed, ref, watch } from 'vue';
-import { Clock, LayoutGrid, Link2, Play, Swords, Trophy, Users, X } from 'lucide-vue-next';
+import { Clock, Eye, LayoutGrid, Link2, Play, Swords, Trophy, Users, X } from 'lucide-vue-next';
 import { THACH } from '@mm/engine';
-import { t } from '@/lib/i18n';
+import { bcp, t } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
 import { suKien } from '@/lib/phan-tich';
 import { dangDebug } from '@/lib/debug';
 import { store } from '@/lib/storage';
-import { moiCho, THACH_CONG_KHAI, type NguoiCong, type ThachDen } from '@/lib/thach-dau';
+import { hop, moiCho, THACH_CONG_KHAI, type NguoiCong, type ThachDen } from '@/lib/thach-dau';
+import DoiDau from './DoiDau.vue';
+import DongXu from './DongXu.vue';
 import MatNguoi from './MatNguoi.vue';
 import DauPremium from './DauPremium.vue';
 import CoNuoc from './CoNuoc.vue';
 
 const props = defineProps<{ ranh: boolean }>();
-const emit = defineEmits<{ dau: [ma: string]; mo: [] }>();
+const emit = defineEmits<{ dau: [ma: string]; mo: []; xem: [vanId: number, nhan: string]; 'da-gui': [] }>();
 
 const KHOA_BAO = 'mm.thachPopup';
 const KHOA_GT = 'mm.thachGioiThieu';
@@ -31,15 +36,39 @@ const ghi = (ds: string[]): void => { try { localStorage.setItem(KHOA_BAO, JSON.
 const daGt = ref((() => { try { return localStorage.getItem(KHOA_GT) === '1'; } catch { return true; } })());
 const daBao = ref(new Set(doc()));
 
+const KHOA_KET = 'mm.thachKetBao';
+const docKet = (): string[] => { try { const v = JSON.parse(localStorage.getItem(KHOA_KET) ?? '[]') as unknown; return Array.isArray(v) ? v.map(String) : []; } catch { return []; } };
+const daKet = ref(new Set(docKet()));
+interface KetDi { k: string; n: NguoiCong; ket: 1 | 0 | -1; xuToi: number; xuDoi: number; ms: number; vanId: number | null; soThe: number }
+/** Người đã đấu xong lời mình gửi (không tính link — link không có thưởng cho người tạo), chưa báo. `ket` đã theo phía mình. */
+const ketMoi = computed<KetDi[]>(() => {
+  const ra: KetDi[] = [];
+  for (const g of hop.value?.di ?? []) {
+    if (g.link) continue;
+    for (const n of g.nguoi) {
+      if (n.trang !== 'xong' || n.ket === null || n.diem === null) continue;
+      const k = `${g.ma}:${n.tk ?? n.name}:${n.vanId ?? ''}`;
+      if (daKet.value.has(k)) continue;
+      ra.push({ k, n, ket: (Math.sign(n.ket) as 1 | 0 | -1), xuToi: g.diem, xuDoi: n.diem, ms: n.ms ?? 0, vanId: n.vanId, soThe: g.soThe });
+    }
+  }
+  return ra;
+});
+const motKet = computed(() => (ketMoi.value.length === 1 ? ketMoi.value[0]! : null));
+const tongThuong = computed(() => ketMoi.value.filter((x) => x.ket === 1).length * THACH.THUONG);
+
 const moDuoc = computed(() => THACH_CONG_KHAI || dangDebug.value);
 const moi = computed<ThachDen[]>(() => moiCho.value.filter((d) => !d.link && !daBao.value.has(d.ma)));
-const hien = computed<'moi' | 'gt' | null>(() => {
+const hien = computed<'moi' | 'ket' | 'gt' | null>(() => {
   if (!props.ranh || !moDuoc.value) return null;
   if (moi.value.length) return 'moi';
+  if (ketMoi.value.length) return 'ket';
   if (!daGt.value && store.totalScore() > 0) return 'gt';
   return null;
 });
-watch(hien, (h) => { if (h) suKien('thach_popup', { loai: h === 'moi' ? 'moi' : 'gioi_thieu', hanh: 'hien', so: moi.value.length || undefined }); });
+watch(hien, (h) => {
+  if (h) suKien('thach_popup', { loai: h === 'moi' ? 'moi' : h === 'ket' ? 'ket' : 'gioi_thieu', hanh: 'hien', so: (h === 'ket' ? ketMoi.value.length : moi.value.length) || undefined });
+});
 
 const ten = (n: NguoiCong): string => n.name || t('thd.anDanh');
 const conHan = (han: number): string => {
@@ -47,6 +76,7 @@ const conHan = (han: number): string => {
   if (p >= 24 * 60) return t('thl.conNgay', { n: Math.floor(p / 1440) });
   return p >= 60 ? t('thd.conGio', { n: Math.floor(p / 60) }) : t('thd.conPhut', { n: Math.max(1, Math.floor(p)) });
 };
+const giay = (ms: number): string => `${(ms / 1000).toLocaleString(bcp(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}s`;
 const ganHet = (han: number): boolean => han - Date.now() < 3 * 3_600_000;
 const mot = computed(() => (moi.value.length === 1 ? moi.value[0]! : null));
 
@@ -56,11 +86,25 @@ function dongMoi(hanh: 'sau' | 'dau' | 'xem'): void {
   daBao.value = new Set([...daBao.value, ...ds]);
   ghi([...daBao.value]);
 }
+function dongKet(hanh: 'sau' | 'xem' | 'chi_tiet'): void {
+  const ds = ketMoi.value.map((x) => x.k);
+  suKien('thach_popup', { loai: 'ket', hanh, so: ds.length });
+  daKet.value = new Set([...daKet.value, ...ds]);
+  try { localStorage.setItem(KHOA_KET, JSON.stringify([...daKet.value].slice(-200))); } catch { /* bỏ qua */ }
+}
 function sau(): void {
   sfx.select();
   if (hien.value === 'moi') dongMoi('sau');
+  else if (hien.value === 'ket') dongKet('sau');
   else xongGt('sau');
 }
+function xemKet(): void {
+  const x = motKet.value;
+  sfx.select();
+  if (x?.vanId) { const nhan = ten(x.n); dongKet('xem'); emit('xem', x.vanId, nhan); return; }
+  dongKet('chi_tiet'); emit('da-gui');
+}
+function chiTiet(): void { sfx.select(); dongKet('chi_tiet'); emit('da-gui'); }
 function dau(): void {
   const d = mot.value;
   if (!d) return;
@@ -107,6 +151,28 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
           <button class="btn sau-nut" type="button" @click="sau">{{ t('thd.pp.deSau') }}</button>
           <button v-if="mot" class="btn-primary thach th-tim chinh" type="button" @click="dau"><Swords :size="18" :stroke-width="2.6" />{{ t('thd.pp.dauNgay') }}</button>
           <button v-else class="btn-primary thach th-tim chinh" type="button" @click="xem"><Swords :size="18" :stroke-width="2.6" />{{ t('thd.pp.xem') }}</button>
+        </div>
+      </div>
+
+      <!-- 3 · KẾT QUẢ CHO NGƯỜI THÁCH -->
+      <div v-else-if="hien === 'ket'" class="tb khay" role="dialog" aria-modal="true" :aria-label="motKet ? t('thd.kp.mot', { ten: ten(motKet.n) }) : t('thd.kp.nhieu')">
+        <b class="gt-tieu">{{ motKet ? t('thd.kp.mot', { ten: ten(motKet.n) }) : t('thd.kp.nhieu') }}</b>
+        <p class="gt-phu">{{ motKet ? t('thd.nThe', { n: motKet.soThe }) : t('thd.kp.nhieuPhu', { n: ketMoi.length }) }}</p>
+        <DoiDau v-if="motKet" :ket="motKet.ket" :doi="motKet.n" nho :xu-toi="motKet.xuToi" :xu-doi="motKet.xuDoi" />
+        <div v-else class="dk">
+          <div v-for="x in ketMoi.slice(0, 4)" :key="x.k">
+            <span class="av nho" :class="{ 'vong-mau': !!x.n.mau }" :style="x.n.mau ? { '--m': x.n.mau } : undefined"><MatNguoi :mat="x.n.mat" /></span>
+            <span class="tt"><b>{{ ten(x.n) }}<CoNuoc :qg="x.n.qg" /></b><small>{{ t('thd.kp.xuGiay', { x: num(x.xuDoi), s: giay(x.ms) }) }}</small></span>
+            <span class="nhan-kq" :class="x.ket === 1 ? 'th' : x.ket === -1 ? 'tu' : 'ho'">{{ x.ket === 1 ? `${t('thd.kp.thang')} +${num(THACH.THUONG)}` : x.ket === -1 ? t('thd.kp.thua') : t('thd.hoa') }}</span>
+          </div>
+          <small v-if="ketMoi.length > 4" class="con">+{{ ketMoi.length - 4 }}</small>
+        </div>
+        <div v-if="tongThuong" class="the-qua"><DongXu :size="28" /><span><b>+{{ num(tongThuong) }}</b><small>{{ motKet ? t('thd.kp.daCong') : t('thd.kp.tong') }}</small></span></div>
+        <div v-else-if="motKet" class="the-qua xam"><span><b>{{ motKet.ket === -1 ? t('thd.kp.thuaPhu', { ten: ten(motKet.n) }) : t('thd.hoaKhongAi') }}</b></span></div>
+        <div class="nut">
+          <button class="btn sau-nut" type="button" @click="sau">{{ t('dhd.dong') }}</button>
+          <button v-if="motKet && motKet.vanId" class="btn-primary thach th-tim chinh" type="button" @click="xemKet"><Eye :size="18" :stroke-width="2.6" />{{ t('thd.xemVanHoNgan') }}</button>
+          <button v-else class="btn-primary thach th-tim chinh" type="button" @click="chiTiet">{{ t('thd.kp.chiTiet') }}</button>
         </div>
       </div>
 
@@ -180,5 +246,24 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
 .luat { display: grid; gap: 7px; }
 .luat div { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; line-height: 1.35; }
 .luat .ic { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: #fff; }
+.dk { display: grid; gap: 7px; }
+.dk > div { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 16px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.dk .av.nho { box-shadow: none; }
+.dk .tt { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+.dk .tt b { display: flex; align-items: center; font-weight: 800; font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dk .tt small { color: var(--muted); font-weight: 700; font-size: 12px; }
+.dk .con { text-align: center; color: var(--muted); font-weight: 800; }
+.nhan-kq { flex: none; padding: 5px 10px; border-radius: 99px; color: #fff; font-weight: 900; font-size: 12.5px; white-space: nowrap; }
+.nhan-kq.th { background: #2f9e5a; } .nhan-kq.tu { background: #e5485c; } .nhan-kq.ho { background: #3b82f6; }
+.the-qua {
+  display: flex; align-items: center; justify-content: center; gap: 10px; padding: 9px 14px; border-radius: 18px;
+  background: linear-gradient(#fff4c8, #ffe48a); color: #7a5200; box-shadow: 0 4px 0 #d9a92a, inset 0 0 0 1.5px #f2c94c;
+}
+:global([data-theme='dark'] .tb .the-qua:not(.xam)) { background: linear-gradient(#5a4512, #3e2f0b); color: #ffd96a; box-shadow: 0 4px 0 #2a1f06, inset 0 0 0 1.5px #8a6a1c; }
+.the-qua span { display: grid; line-height: 1.2; }
+.the-qua b { font-family: var(--font-display); font-weight: 900; font-size: 24px; }
+.the-qua small { font-size: 12px; font-weight: 700; opacity: .85; }
+.the-qua.xam { background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg); box-shadow: none; text-align: center; }
+.the-qua.xam b { font-size: 16px; }
 .ic.tim { background: #7a52e0; } .ic.xanh { background: #2f9e5a; } .ic.vang { background: #f0a500; } .ic.lam { background: #3b82f6; }
 </style>

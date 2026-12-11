@@ -19,7 +19,7 @@ import { suKien } from './phan-tich';
  * File này không import .vue. Màn: components/ThachDau.vue, LichSuVan.vue, XemLaiVan.vue; luồng ván ở App.vue (thDang).
  */
 
-export interface NguoiCong { name: string; mat: string; mau?: string; hh?: string; qg?: string; khach?: number; ol?: { sid?: string; ban: boolean; km?: true } }
+export interface NguoiCong { name: string; mat: string; mau?: string; hh?: string; qg?: string; khach?: number; tk?: string; ol?: { sid?: string; ban: boolean; km?: true } }
 /** `day`: người này đã có đủ THACH.CHO_TOI_DA lời thách đang chờ — không thách thêm được. */
 export interface UngVien extends NguoiCong { tk: string; hang: number; totalScore: number; day?: boolean }
 /** `diem`: điểm tuần CỦA MÌNH (dòng "Bạn" — không phải tổng xu). */

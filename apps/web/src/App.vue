@@ -1766,6 +1766,13 @@ function moTabThach(): void { thdLib.tabOnline.value = 'thach'; screen.value = '
 /** THÁCH MỚI (11.12.2026, components/ThachMoi.vue): mở từ tab Thách đấu, hộp thách, hoặc thẻ người chơi ở bảng xếp hạng (điền sẵn). */
 const thachMoi = ref<{ soThe?: number; nguoi?: thdLib.UngVien } | null>(null);
 useBackCloser(34, () => !!thachMoi.value, () => { thachMoi.value = null; });
+/** THÁCH LẠI (11.12.2026, màn kết quả mới): mở Thách mới chọn sẵn người vừa đấu, cùng số thẻ. Vẫn tốn một lượt như thường. */
+function thachLai(n: thdLib.NguoiCong, soThe: number): void {
+  if (!n.tk) return;
+  showThachDau.value = false; ketThach.value = null;
+  thachMoi.value = { soThe, nguoi: { ...n, tk: n.tk, hang: 0, totalScore: 0 } };
+  moChucNang('thach_moi', { tu: 'thach_lai' });
+}
 function moThachMoi(soThe?: number, nguoi?: thdLib.UngVien): void {
   thachMoi.value = { soThe, nguoi };
   moChucNang('thach_moi', { tu: nguoi ? 'bxh' : 'sanh' });
@@ -1851,7 +1858,7 @@ async function xongThach(boNgang: boolean, thang: boolean): Promise<void> {
       if ('loi' in r) { if (d.link) { thachLink.value = { ma: d.ma }; return; } ketThach.value = { loai: 'loi', loi: r.loi }; return; }
       suKien('thach_xong', { ket: r.ket, bo: boNgang || undefined, so_the: v.dau.cfg?.pairs ? v.dau.cfg.pairs * 2 : 0 });
       if (d.link) { thachLink.value = { ma: d.ma, ket: r.ket }; return; }   // link: về trang link (bảng có dòng của mình)
-      ketThach.value = { loai: 'dau', ten: d.tu, ket: r.ket, toi: r.toi, doi: r.doi, vanDoi: d.vanDoi, vanToi: r.vanId };
+      ketThach.value = { loai: 'dau', ten: d.tu, ket: r.ket, toi: r.toi, doi: r.doi, vanDoi: d.vanDoi, vanToi: r.vanId, soThe: v.dau.cfg?.pairs ? v.dau.cfg.pairs * 2 : 16 };
     }
   } finally {
     dangGuiThach = false;
@@ -2248,7 +2255,7 @@ const hasNext = computed(() => {
   <!-- Hộp lời nhắn xin đánh giá (lib/xin-danh-gia, 02.12.2026) -->
   <!-- Quà từ Lật Thẻ (lib/qua.ts) — vd cảm ơn góp ý -->
   <HopQua />
-  <ThachBao v-if="dangDebug || thdLib.THACH_CONG_KHAI" :ranh="thachBaoRanh" @dau="(ma: string) => dauThachDau(ma)" @mo="moTabThach" />
+  <ThachBao v-if="dangDebug || thdLib.THACH_CONG_KHAI" :ranh="thachBaoRanh" @dau="(ma: string) => dauThachDau(ma)" @mo="moTabThach" @xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }" @da-gui="moThachDau('gui')" />
   <HopDanhGia v-if="hopDanhGia" :ly="hopDanhGia.ly" :lan="hopDanhGia.lan" :thu="hopDanhGia.thu" @dong="hopDanhGia = null" />
   <ThuThachNgay
     v-if="showThuThach" :key="`ttn-${ttTrangThai.ngay}-${ttLai}`" :trang-thai="ttTrangThai" :vua-xong="ttVuaXong" :xu-vua="ttXuVua"
@@ -2266,6 +2273,7 @@ const hasNext = computed(() => {
     v-if="showThachDau && debug" :key="ketThach ? `k-${ketThach.loai}` : `hop-${thachTab}`" :xu="totalScore" :ket="ketThach" :tab="thachTab"
     @close="showThachDau = false; ketThach = null" @tao-moi="showThachDau = false; ketThach = null; moThachMoi()" @tao-link="(n: number) => taoThachDau(n, [], true)" @mo-link="(ma: string) => { thachLink = { ma } }" @dau="dauThachDau"
     @xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }" @lich-su="showLichSuVan = true" @xong-ket="ketThach = null; showThachDau = false; thdLib.tabOnline.value = 'thach'; screen = 'online'"
+    @thach-lai="thachLai"
   />
   <div v-if="thachDangGui" class="thach-gui-phu" role="status" aria-live="polite">
     <div class="thach-gui-hop"><LoaderCircle :size="22" :stroke-width="2.6" class="thach-gui-quay" aria-hidden="true" />{{ t('bl.dangGui') }}</div>
