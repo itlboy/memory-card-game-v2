@@ -632,8 +632,10 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       const f = DUONG[url.pathname];
       if (!f) return false;
       if (req.method !== 'POST') { json(res, { loi: 'phuongThuc' }, 405); return true; }
-      const ip = String(req.headers['cf-connecting-ip'] ?? req.socket?.remoteAddress ?? '?');
-      if (quaTanSuat(`c:${ip}`, TAN_SUAT.CHUNG) || (url.pathname === '/api/thach/tim' && quaTanSuat(`t:${ip}`, TAN_SUAT.TIM))) {
+      // Chỉ đếm request đi qua tunnel Cloudflare (luôn mang cf-connecting-ip): gọi thẳng pod (smoke CI, nội bộ) không bị chặn,
+      // và không gom mọi người chung một IP khi thiếu header
+      const ip = req.headers['cf-connecting-ip'];
+      if (typeof ip === 'string' && ip && (quaTanSuat(`c:${ip}`, TAN_SUAT.CHUNG) || (url.pathname === '/api/thach/tim' && quaTanSuat(`t:${ip}`, TAN_SUAT.TIM)))) {
         json(res, { loi: 'nhieu' }, 429); return true;
       }
       void (async () => {
