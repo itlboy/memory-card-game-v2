@@ -156,6 +156,31 @@ export function chuThach(lang: string, n: number, ten: string): { tieuDe: string
     : { tieuDe: c.mot.replace('{ten}', ten.slice(0, 40) || '?'), than: c.motThan };
 }
 
+/**
+ * KẾT QUẢ CHO NGƯỜI THÁCH (11.12.2026, chủ dự án: "làm luôn push cho người thách"): người nhận đấu xong → `ket_cho` + 1, `ket_ten` =
+ * người vừa đấu, `ket_kq` = kết quả (phía người thách) của lần mới nhất. Gửi chung vòng với lời thách (ngoài giờ ngủ, cách ≥ CACH_THACH_MS
+ * riêng theo `ket_sent`), dồn nhiều thành một tin. Bấm → tab Thách đấu (cùng `thach: '1'`).
+ */
+export const CHU_KET: Record<string, { mot: string; thang: string; thua: string; hoa: string; nhieu: string; nhieuThan: string }> = {
+  vi: { mot: '{ten} đã đấu lời thách của bạn', thang: 'Bạn thắng! Mở Lật Thẻ nhận +5.000 xu.', thua: '{ten} thắng lần này — thách lại để gỡ nhé!', hoa: 'Hoà — mở Lật Thẻ xem kết quả.', nhieu: '{n} người đã đấu lời thách của bạn', nhieuThan: 'Mở Lật Thẻ xem kết quả.' },
+  en: { mot: '{ten} played your challenge', thang: 'You won! Open Flip Match to claim +5,000 coins.', thua: '{ten} won this time — challenge them again!', hoa: "It's a draw — open Flip Match to see the result.", nhieu: '{n} players played your challenge', nhieuThan: 'Open Flip Match to see the results.' },
+  es: { mot: '{ten} jugó tu reto', thang: '¡Ganaste! Abre Flip Match y recibe +5.000 monedas.', thua: '{ten} ganó esta vez: ¡rétalo otra vez!', hoa: 'Empate: abre Flip Match para ver el resultado.', nhieu: '{n} jugadores jugaron tu reto', nhieuThan: 'Abre Flip Match para ver los resultados.' },
+  pt: { mot: '{ten} jogou seu desafio', thang: 'Você venceu! Abra o Flip Match e receba +5.000 moedas.', thua: '{ten} venceu desta vez — desafie de novo!', hoa: 'Empate — abra o Flip Match para ver o resultado.', nhieu: '{n} jogadores jogaram seu desafio', nhieuThan: 'Abra o Flip Match para ver os resultados.' },
+  fr: { mot: '{ten} a joué votre défi', thang: 'Vous avez gagné ! Ouvrez Flip Match pour recevoir +5 000 pièces.', thua: '{ten} a gagné cette fois — relancez le défi !', hoa: 'Égalité — ouvrez Flip Match pour voir le résultat.', nhieu: '{n} joueurs ont joué votre défi', nhieuThan: 'Ouvrez Flip Match pour voir les résultats.' },
+  de: { mot: '{ten} hat deine Herausforderung gespielt', thang: 'Du hast gewonnen! Öffne Flip Match und hol dir +5.000 Münzen.', thua: '{ten} hat diesmal gewonnen — fordere erneut heraus!', hoa: 'Unentschieden — öffne Flip Match für das Ergebnis.', nhieu: '{n} Spieler haben deine Herausforderung gespielt', nhieuThan: 'Öffne Flip Match für die Ergebnisse.' },
+  id: { mot: '{ten} memainkan tantanganmu', thang: 'Kamu menang! Buka Flip Match untuk ambil +5.000 koin.', thua: '{ten} menang kali ini — tantang lagi!', hoa: 'Seri — buka Flip Match untuk melihat hasilnya.', nhieu: '{n} pemain memainkan tantanganmu', nhieuThan: 'Buka Flip Match untuk melihat hasilnya.' },
+  ja: { mot: '{ten}があなたの挑戦に応じました', thang: '勝利！Flip Matchを開いて+5,000コインを受け取ろう。', thua: '今回は{ten}の勝ち。もう一度挑戦しよう！', hoa: '引き分け。Flip Matchで結果を確認。', nhieu: '{n}人があなたの挑戦に応じました', nhieuThan: 'Flip Matchを開いて結果を確認。' },
+  ko: { mot: '{ten}님이 도전에 응했어요', thang: '승리! Flip Match에서 +5,000 코인을 받으세요.', thua: '이번엔 {ten}님 승리 — 다시 도전해 보세요!', hoa: '무승부 — Flip Match에서 결과를 확인하세요.', nhieu: '{n}명이 도전에 응했어요', nhieuThan: 'Flip Match에서 결과를 확인하세요.' },
+  th: { mot: '{ten} เล่นคำท้าของคุณแล้ว', thang: 'คุณชนะ! เปิด Flip Match รับ +5,000 เหรียญ', thua: '{ten} ชนะครั้งนี้ — ท้าอีกครั้งเลย!', hoa: 'เสมอ — เปิด Flip Match เพื่อดูผล', nhieu: '{n} คนเล่นคำท้าของคุณแล้ว', nhieuThan: 'เปิด Flip Match เพื่อดูผล' },
+  zh: { mot: '{ten} 应战了你的挑战', thang: '你赢了！打开 Flip Match 领取 +5,000 金币。', thua: '这次 {ten} 赢了——再挑战一次吧！', hoa: '平局——打开 Flip Match 查看结果。', nhieu: '{n} 位玩家应战了你的挑战', nhieuThan: '打开 Flip Match 查看结果。' }
+};
+export function chuKet(lang: string, n: number, ten: string, kq: number): { tieuDe: string; than: string } {
+  const c = CHU_KET[lang] ?? CHU_KET[lang.split('-')[0]!] ?? CHU_KET.en!;
+  const t = ten.slice(0, 40) || '?';
+  if (n > 1) return { tieuDe: c.nhieu.replace('{n}', String(n)), than: c.nhieuThan };
+  return { tieuDe: c.mot.replace('{ten}', t), than: (kq === 1 ? c.thang : kq === -1 ? c.thua : c.hoa).replace('{ten}', t) };
+}
+
 /** Giờ ngủ theo giờ địa phương của máy. `lechPhut` = phút lệch so với UTC (VN = +420). */
 export function dangGioNgu(lechPhut: number, now: number): boolean {
   const gio = new Date(now + lechPhut * 60_000).getUTCHours();
@@ -405,6 +430,10 @@ export interface ThongBao {
   thachMoi(ai: string[], ten: string): void;
   /** Một vòng gửi tin lời thách đang chờ (server tự gọi mỗi phút; test gọi tay). */
   vongThach(): Promise<void>;
+  /** Người tên `ten` vừa đấu xong lời thách của danh tính `tuAi`; `ket` theo phía người thách. */
+  thachKet(tuAi: string, ten: string, ket: 1 | 0 | -1): void;
+  /** Một vòng gửi tin kết quả cho người thách. */
+  vongKet(): Promise<void>;
 }
 
 function docBody(req: IncomingMessage): Promise<Record<string, unknown> | null> {
@@ -442,7 +471,9 @@ export async function moThongBao(
     'room_on TINYINT NOT NULL DEFAULT 1', 'gv_on TINYINT NOT NULL DEFAULT 0', 'gv_day INT NOT NULL DEFAULT 0', 'seen_at BIGINT NOT NULL DEFAULT 0',
     // Lời thách (10.12.2026)
     'thach_on TINYINT NOT NULL DEFAULT 0', 'player VARCHAR(80) NULL', 'thach_cho SMALLINT NOT NULL DEFAULT 0',
-    "thach_ten VARCHAR(60) NOT NULL DEFAULT ''", 'thach_sent BIGINT NOT NULL DEFAULT 0']) {
+    "thach_ten VARCHAR(60) NOT NULL DEFAULT ''", 'thach_sent BIGINT NOT NULL DEFAULT 0',
+    // Kết quả cho người thách (11.12.2026)
+    'ket_cho SMALLINT NOT NULL DEFAULT 0', "ket_ten VARCHAR(60) NOT NULL DEFAULT ''", 'ket_kq TINYINT NOT NULL DEFAULT 0', 'ket_sent BIGINT NOT NULL DEFAULT 0']) {
     await pool.query(`ALTER TABLE push_subscriptions ADD COLUMN ${cot}`).catch((e: { errno?: number }) => { if (e.errno !== 1060) throw e; });
   }
   await pool.query('ALTER TABLE push_subscriptions ADD INDEX idx_push_player (player)').catch((e: { errno?: number }) => { if (e.errno !== 1061) throw e; });
@@ -616,11 +647,52 @@ export async function moThongBao(
       console.log(`[thongbao] lời thách: gửi ${ok.length}, bỏ ${bo.length}, lỗi ${loi.length}`);
     } catch (e) { console.error('[thongbao] lỗi lời thách:', (e as Error).message); } finally { thDangChay = false; }
   }
-  if (!opts?.khongHenGio) setInterval(() => { void vongGioVang(); void vongThach(); }, 60_000).unref();
+  /* Kết quả cho người thách: như vongThach, cột riêng (ket_*) để hai loại tin không nuốt nhau. */
+  let ketDangChay = false;
+  async function vongKet(): Promise<void> {
+    if (ketDangChay) return;
+    ketDangChay = true;
+    try {
+      const now = Date.now();
+      const [rows] = await pool!.query(
+        'SELECT token, platform AS nen, lang, tz_offset_min AS lech_phut, last_sent_at AS gui_cuoi, ket_cho, ket_ten, ket_kq FROM push_subscriptions WHERE thach_on = 1 AND ket_cho > 0 AND ket_sent <= ?',
+        [now - CACH_THACH_MS]);
+      const nhan: (DangKy & { n: number; ten: string; kq: number })[] = [];
+      for (const r of rows as (DangKy & { ket_cho: number; ket_ten: string; ket_kq: number })[]) {
+        if (dangGioNgu(Number(r.lech_phut), now) || !(r.nen === 'ios' ? apns : fcm)) continue;
+        const [kq] = await pool!.query('UPDATE push_subscriptions SET ket_cho = 0, ket_sent = ? WHERE token = ? AND ket_cho = ?', [now, r.token, r.ket_cho]);
+        if ((kq as { affectedRows?: number }).affectedRows === 1) nhan.push({ ...r, lech_phut: Number(r.lech_phut), n: Number(r.ket_cho), ten: String(r.ket_ten), kq: Number(r.ket_kq) });
+      }
+      if (!nhan.length) return;
+      const chu = (r: DangKy): { tieuDe: string; than: string } => { const x = r as DangKy & { n: number; ten: string; kq: number }; return chuKet(r.lang, x.n, x.ten, x.kq); };
+      const [kqIos, kqAnd] = await Promise.all([
+        apns ? guiApns(apns, layJwt(now), nhan.filter((r) => r.nen === 'ios'), (r) => {
+          const c = chu(r);
+          return { aps: { alert: { title: c.tieuDe, body: c.than }, sound: 'default', 'thread-id': 'thach' }, thach: '1' };
+        }) : Promise.resolve(new Map<string, KetQua>()),
+        fcm ? guiFcm(nhan.filter((r) => r.nen === 'android'), null, undefined, false, chu) : Promise.resolve(new Map<string, KetQua>())
+      ]);
+      const ok: string[] = []; const bo: string[] = []; const loi: typeof nhan = [];
+      for (const m of [kqIos, kqAnd]) for (const [t, v] of m) (v === 'ok' ? ok : v === 'bo' ? bo : []).push(t);
+      for (const r of nhan) if (!ok.includes(r.token) && !bo.includes(r.token)) loi.push(r);
+      for (const r of loi) await pool!.query('UPDATE push_subscriptions SET ket_cho = ket_cho + ?, ket_sent = 0 WHERE token = ?', [r.n, r.token]);
+      if (bo.length) await pool!.query('DELETE FROM push_subscriptions WHERE token IN (?)', [bo]);
+      console.log(`[thongbao] kết quả thách: gửi ${ok.length}, bỏ ${bo.length}, lỗi ${loi.length}`);
+    } catch (e) { console.error('[thongbao] lỗi kết quả thách:', (e as Error).message); } finally { ketDangChay = false; }
+  }
+  if (!opts?.khongHenGio) setInterval(() => { void vongGioVang(); void vongThach(); void vongKet(); }, 60_000).unref();
 
   return {
     vongGioVang,
     vongThach,
+    vongKet,
+    thachKet(tuAi, ten, ket) {
+      if (!tuAi || tuAi.length > 80) return;
+      void pool!.query('UPDATE push_subscriptions SET ket_cho = LEAST(ket_cho + 1, 99), ket_ten = ?, ket_kq = ? WHERE thach_on = 1 AND player = ?',
+        [ten.slice(0, 60), ket, tuAi])
+        .then(() => vongKet())
+        .catch((e) => console.error('[thongbao] lỗi ghi kết quả thách:', (e as Error).message));
+    },
     thachMoi(ai, ten) {
       const ds = [...new Set(ai)].filter((x) => x && x.length <= 80);
       if (!ds.length) return;

@@ -2,10 +2,15 @@
 /**
  * TAB THÁCH ĐẤU TRONG MÀN ONLINE (11.12.2026, mockup A duyệt https://claude.ai/artifact/3wYuXCsC7BYFetTGJGFSXi — chủ dự án: "nên suy
  * nghĩ lại chỗ đặt tính năng này"; Thách đấu rời Chơi nhanh, về cạnh Phòng chơi vì cùng là chơi với người). Chỉ khi DEBUG.
- * Lời mời nhận được (Đấu ngay trên dòng) · một dòng gộp Đã gửi · một dòng Lịch sử (hai dòng này mở hộp ThachDau đúng tab) · Thách mới.
+ * Lời mời nhận được (Đấu ngay trên dòng) · Đã gửi · Lịch sử · Thách mới.
+ * ĐÃ GỬI + LỊCH SỬ HIỆN THẲNG (11.12.2026, mockup duyệt https://claude.ai/artifact/CnYtBUqYzg7BrUvegze1bA — chủ dự án: "ít thì hiện hết,
+ * nhiều thì có nút view all"): ≤ HIEN_TOI_DA dòng hiện hết; nhiều hơn → HIEN_TOI_DA dòng mới nhất + "Xem tất cả (N)" mở hộp ThachDau
+ * đúng tab. Mục rỗng thì ẩn. Bấm dòng đã đấu xong → xem ván của người kia.
  */
 import { computed, onMounted } from 'vue';
-import { ChevronRight, History, Plus, Send, Swords, X } from 'lucide-vue-next';
+import { ChevronRight, Plus, Swords, X } from 'lucide-vue-next';
+import { THACH } from '@mm/engine';
+import { num } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
 import { suKien } from '@/lib/phan-tich';
@@ -15,7 +20,8 @@ import DauDebug from './DauDebug.vue';
 import DauPremium from './DauPremium.vue';
 import CoNuoc from './CoNuoc.vue';
 
-const emit = defineEmits<{ dau: [ma: string]; hop: [tab: 'gui' | 'ls']; moi: [] }>();
+const emit = defineEmits<{ dau: [ma: string]; hop: [tab: 'gui' | 'ls']; moi: []; xem: [vanId: number, nhan: string] }>();
+const HIEN_TOI_DA = 3;
 onMounted(() => { void taiHop(); });
 
 const ten = (n: NguoiCong): string => n.name || t('thd.anDanh');
@@ -26,16 +32,59 @@ const conHan = (han: number): string => {
 };
 const ganHet = (han: number): boolean => han - Date.now() < 3 * 3_600_000;
 
-/** Người mình đã thách còn chờ trả lời (gộp mọi lời đã gửi). */
-const choTraLoi = computed(() => (hop.value?.di ?? []).flatMap((g) => g.nguoi.filter((n) => n.trang === 'cho' || n.trang === 'dang')));
-/** Ván thách đã xong 30 ngày (cả hai chiều) + số ván thắng. */
-const lsTom = computed(() => {
-  const h = hop.value;
-  let van = 0, thang = 0;
-  for (const d of h?.den ?? []) if (d.trang === 'xong' && d.toi) { van++; if (d.toi.ket === 1) thang++; }
-  for (const g of h?.di ?? []) for (const n of g.nguoi) if (n.trang === 'xong') { van++; if (n.ket === 1) thang++; }
-  return { van, thang };
+type Kq = 'th' | 'tu' | 'ho' | 'ch' | 'het';
+interface Dong { k: string; ai: NguoiCong; ten: string; phu: string; kq: Kq; nhan: string; van: number | null; luc: number }
+const kqCua = (trang: string, ket: number | null | undefined): Kq =>
+  trang === 'cho' || trang === 'dang' ? 'ch' : trang === 'het' || trang === 'bo' ? 'het' : ket === 1 ? 'th' : ket === 0 ? 'ho' : 'tu';
+
+/** Đã gửi: mỗi người mình thách một dòng — đang chờ lên đầu, rồi mới nhất trước. */
+const guiDs = computed<Dong[]>(() => {
+  const ra: Dong[] = [];
+  for (const g of hop.value?.di ?? []) {
+    for (const n of g.nguoi) {
+      const kq = kqCua(n.trang, n.ket);
+      ra.push({
+        k: `g-${g.ma}-${n.vanId ?? n.name}`, ai: n, ten: ten(n), luc: g.luc, van: n.vanId, kq,
+        phu: n.diem !== null ? t('thd.soVs', { n: g.soThe, a: num(g.diem), b: num(n.diem) }) : `${t('thd.nThe', { n: g.soThe })} · ${t('thd.pp.moc', { x: num(g.diem) })}`,
+        nhan: kq === 'ch' ? `${t('thd.tt.cho')} · ${conHan(g.han)}` : kq === 'th' ? `${t('thd.kp.thang')} +${num(THACH.THUONG)}` : kq === 'tu' ? t('thd.kp.thua') : kq === 'ho' ? t('thd.hoa') : n.trang === 'bo' ? t('thd.tt.boQua') : t('thd.tt.het')
+      });
+    }
+  }
+  return ra.sort((x, y) => Number(y.kq === 'ch') - Number(x.kq === 'ch') || y.luc - x.luc);
 });
+/** Lịch sử 30 ngày: ván đã có kết quả, cả hai chiều (mình thách / người ta thách mình), mới nhất trước. */
+const lsDs = computed<Dong[]>(() => {
+  const h = hop.value;
+  const ra: Dong[] = [];
+  for (const d of h?.den ?? []) {
+    if (d.trang === 'cho' || d.trang === 'dang') continue;
+    const kq = kqCua(d.trang, d.toi?.ket);
+    ra.push({
+      k: `n-${d.ma}`, ai: d.tu, ten: t('thd.xThachBan', { ten: ten(d.tu) }), luc: d.luc, van: d.trang === 'xong' ? d.vanId : null, kq,
+      phu: d.toi ? t('thd.soVs', { n: d.soThe, a: num(d.toi.diem), b: num(d.diem) }) : t('thd.nThe', { n: d.soThe }),
+      nhan: kq === 'th' ? `${t('thd.kp.thang')} +${num(THACH.THUONG)}` : kq === 'tu' ? t('thd.kp.thua') : kq === 'ho' ? t('thd.hoa') : d.trang === 'bo' ? t('thd.tt.boQua') : t('thd.tt.het')
+    });
+  }
+  for (const g of h?.di ?? []) {
+    for (const n of g.nguoi) {
+      if (n.trang === 'cho' || n.trang === 'dang') continue;
+      const kq = kqCua(n.trang, n.ket);
+      ra.push({
+        k: `d-${g.ma}-${n.vanId ?? n.name}`, ai: n, ten: t('thd.banThachX', { ten: ten(n) }), luc: g.luc, van: n.vanId, kq,
+        phu: n.diem !== null ? t('thd.soVs', { n: g.soThe, a: num(g.diem), b: num(n.diem) }) : t('thd.nThe', { n: g.soThe }),
+        nhan: kq === 'th' ? `${t('thd.kp.thang')} +${num(THACH.THUONG)}` : kq === 'tu' ? (g.link ? t('thd.kp.thua') : `${t('thd.kp.thua')} −${num(THACH.PHI)}`) : kq === 'ho' ? t('thd.hoa') : n.trang === 'bo' ? t('thd.tt.boQua') : t('thd.tt.het')
+      });
+    }
+  }
+  return ra.sort((x, y) => y.luc - x.luc);
+});
+const soCho = computed(() => guiDs.value.filter((x) => x.kq === 'ch').length);
+const soThang = computed(() => lsDs.value.filter((x) => x.kq === 'th').length);
+function bamDong(x: Dong): void {
+  if (!x.van) return;
+  sfx.select();
+  emit('xem', x.van, x.ai.name || t('thd.anDanh'));
+}
 
 async function bo(d: ThachDen): Promise<void> {
   sfx.select();
@@ -61,18 +110,24 @@ async function bo(d: ThachDen): Promise<void> {
         </div>
         <p v-if="!moiCho.length" class="trong">{{ t('thd.chuaCoMoi') }}</p>
 
-        <div class="muc"><b>{{ t('thd.cuaBan') }}</b></div>
-        <button class="tom thach" type="button" @click="sfx.select(); emit('hop', 'gui')">
-          <Send :size="20" />
-          <span class="n"><b>{{ t('thd.tab.gui') }}</b><small>{{ t('thd.choTraLoi', { n: choTraLoi.length }) }}</small></span>
-          <span class="chong" aria-hidden="true"><span v-for="(n, i) in choTraLoi.slice(0, 4)" :key="i" class="av nho" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /></span></span>
-          <ChevronRight :size="18" />
-        </button>
-        <button class="tom thach" type="button" @click="sfx.select(); emit('hop', 'ls')">
-          <History :size="20" />
-          <span class="n"><b>{{ t('thd.tab.ls') }}</b><small>{{ t('thd.lsTom', { n: lsTom.van, w: lsTom.thang }) }}</small></span>
-          <ChevronRight :size="18" />
-        </button>
+        <template v-if="guiDs.length">
+          <div class="muc"><b>{{ t('thd.tab.gui') }}</b><span>{{ t('thd.choTraLoi', { n: soCho }) }}</span></div>
+          <div v-for="x in guiDs.slice(0, HIEN_TOI_DA)" :key="x.k" class="dong" :class="{ 'bam-duoc': !!x.van }" @click="bamDong(x)">
+            <span class="av" :class="{ 'vong-mau': !!x.ai.mau }" :style="x.ai.mau ? { '--m': x.ai.mau } : undefined"><MatNguoi :mat="x.ai.mat" /></span>
+            <span class="n"><b>{{ x.ten }}<CoNuoc :qg="x.ai.qg" /></b><small>{{ x.phu }}</small></span>
+            <span class="kq" :class="x.kq">{{ x.nhan }}</span>
+          </div>
+          <button v-if="guiDs.length > HIEN_TOI_DA" class="xem-het thach th-nho" type="button" @click="sfx.select(); emit('hop', 'gui')">{{ t('thd.xemTatCa', { n: guiDs.length }) }}<ChevronRight :size="16" /></button>
+        </template>
+        <template v-if="lsDs.length">
+          <div class="muc"><b>{{ t('thd.tab.ls') }}</b><span>{{ t('thd.lsTom', { n: lsDs.length, w: soThang }) }}</span></div>
+          <div v-for="x in lsDs.slice(0, HIEN_TOI_DA)" :key="x.k" class="dong" :class="{ 'bam-duoc': !!x.van }" @click="bamDong(x)">
+            <span class="av" :class="{ 'vong-mau': !!x.ai.mau }" :style="x.ai.mau ? { '--m': x.ai.mau } : undefined"><MatNguoi :mat="x.ai.mat" /></span>
+            <span class="n"><b>{{ x.ten }}</b><small>{{ x.phu }}</small></span>
+            <span class="kq" :class="x.kq">{{ x.nhan }}</span>
+          </div>
+          <button v-if="lsDs.length > HIEN_TOI_DA" class="xem-het thach th-nho" type="button" @click="sfx.select(); emit('hop', 'ls')">{{ t('thd.xemTatCa', { n: lsDs.length }) }}<ChevronRight :size="16" /></button>
+        </template>
       </template>
     </div>
   </div>
@@ -95,6 +150,14 @@ async function bo(d: ThachDen): Promise<void> {
 .gap { color: #e2475c; font-weight: 800; }
 .bo { width: 38px; height: 38px; min-height: 38px; padding: 0; flex: none; display: grid; place-items: center; color: var(--muted); }
 .dau { min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-display); font-weight: 900; font-size: 15px; flex: none; }
+.dong { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 15px; background: var(--panel-soft); box-shadow: inset 0 0 0 1.5px var(--line, rgba(128, 128, 170, .3)); }
+.dong.bam-duoc { cursor: pointer; }
+.dong .av { width: 34px; height: 34px; border-radius: 11px; font-size: 19px; }
+.dong .n b { display: flex; align-items: center; font-family: inherit; font-weight: 800; font-size: 13.5px; }
+.kq { flex: none; padding: 4px 9px; border-radius: 99px; font-size: 12px; font-weight: 900; white-space: nowrap; }
+.kq.th { background: #2f9e5a; color: #fff; } .kq.tu { background: #e5485c; color: #fff; } .kq.ho { background: #3b82f6; color: #fff; }
+.kq.ch, .kq.het { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--muted); }
+.xem-het { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-weight: 800; font-size: 13.5px; }
 .tom { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 16px; font: inherit; color: inherit; }
 .tom .n b { font-size: 15px; }
 .chong { display: flex; padding-inline-end: 8px; }

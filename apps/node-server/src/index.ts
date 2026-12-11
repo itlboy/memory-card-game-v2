@@ -994,7 +994,8 @@ thachDau = taiKhoan ? await moThachDau({
   thongTin: (ai) => taiKhoan!.thongTin(ai),
   hoSo: (ai, now) => taiKhoan!.hoSo(ai, now),
   bimat: createHash('sha256').update(`mm-thach:${process.env.AUTH_SECRET ?? process.env.MYSQL_URL ?? ''}`).digest('hex'),
-  baoThach: (ai, ten) => thongBao?.thachMoi(ai, ten)
+  baoThach: (ai, ten) => thongBao?.thachMoi(ai, ten),
+  baoKet: (tuAi, ten, ket) => thongBao?.thachKet(tuAi, ten, ket)
 }).catch((e) => { console.error('[thach] không mở được:', (e as Error).message); return null; }) : null;
 if (thachDau) taiKhoan?.datTk((ai) => thachDau!.tk(ai));
 console.log(thachDau ? '  Lịch sử ván + thách đấu: BẬT' : '  Lịch sử ván + thách đấu: TẮT (cần MySQL + tài khoản)');

@@ -45,6 +45,8 @@ export interface ThachDauDeps {
   now?: () => number;
   /** Báo push cho người được thách (thongbao.ts `thachMoi`). */
   baoThach?: (ai: string[], ten: string) => void;
+  /** Người nhận vừa đấu xong lời thách của `tuAi` — push báo người thách (11.12.2026). `ket` theo phía người thách. */
+  baoKet?: (tuAi: string, ten: string, ket: 1 | 0 | -1) => void;
 }
 export interface ThachDau {
   /** Mã mờ của một danh tính — bảng xếp hạng gắn vào từng dòng để bấm là thách đúng người. */
@@ -534,6 +536,11 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
         "UPDATE thach_nguoi SET trang = 'xong', van_id = ?, diem = ?, ms = ?, luot = ?, ket = ?, luc_xong = ? WHERE thach_id = ? AND ai = ? AND trang = 'dang'",
         [v.id, v.t.diem, v.t.ms, v.t.luot, ket, now(), t.id, ai]);
       if (u.affectedRows !== 1) { json(res, { loi: 'daDau' }, 409); return; }
+      // Báo người thách (push) — lời thách thường (link không báo: một link nhiều người đấu)
+      if (Number(t.link) !== 1 && d.baoKet) {
+        const baoKet = d.baoKet, tuAi = String(t.tu_ai), ketTu = ket === 1 ? -1 : ket === -1 ? 1 : 0;
+        void d.thongTin([ai]).then((x) => baoKet(tuAi, x[ai]?.name ?? '', ketTu)).catch(() => {});
+      }
       json(res, { ket, vanId: v.id, toi: { diem: v.t.diem, ms: v.t.ms, luot: v.t.luot, xong: v.t.xong }, doi: { diem: Number(t.diem), ms: Number(t.ms), luot: Number(t.luot) } });
     },
     async '/api/thach/bo'(b, ai, res, json) {
