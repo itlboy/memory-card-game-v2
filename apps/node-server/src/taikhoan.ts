@@ -993,7 +993,7 @@ export async function moTaiKhoan(
   const TU_TUAN = `FROM weekly_scores w
      LEFT JOIN users u ON w.is_guest = 0 AND u.id = CAST(w.player AS UNSIGNED)
      LEFT JOIN guest_scores g ON w.is_guest = 1 AND g.guest_hash = w.player
-     WHERE w.week_start = ? AND w.matches > 0 AND ((w.is_guest = 0 AND u.id IS NOT NULL) OR (w.is_guest = 1 AND g.hidden = 0))`;
+     WHERE w.week_start = ? AND (w.matches > 0 OR w.score > 0) AND ((w.is_guest = 0 AND u.id IS NOT NULL) OR (w.is_guest = 1 AND g.hidden = 0))`;
   const COT_TUAN = "w.player AS k, w.is_guest AS la_khach, COALESCE(u.name, g.name, '') AS name, u.ten_hien AS ten_hien, COALESCE(u.mat, g.mat) AS mat, COALESCE(u.mau, g.mau) AS mau, COALESCE(u.hh, g.hh) AS hh, COALESCE(u.qg, g.qg) AS qg, w.score AS total_score, w.wins, w.matches";
   const tuanCache = new Map<string, { luc: number; top: Record<string, unknown>[]; tong: number; cuoi: Record<string, unknown>[]; coTruoc: boolean }>();
   async function topTuan(tuan: string, now: number) {
@@ -1025,7 +1025,9 @@ export async function moTaiKhoan(
       const w = (r as Record<string, unknown>[])[0];
       m = { ...g, total_score: w ? Number(w.score) : 0, wins: w ? Number(w.wins) : 0, matches: w ? Number(w.matches) : 0 };
     }
-    const coMat = !!m && Number(m.matches) > 0;
+    // Có xu tuần này là CÓ HẠNG, dù xu đến từ đường không đếm ván (thách đấu, thử thách ngày, quà, thưởng): trước đây
+    // chỉ xét số ván → 4.920 xu mà hạng "–", tuần 07.12.2026 có 36 người bị giấu khỏi bảng như vậy.
+    const coMat = !!m && (Number(m.matches) > 0 || Number(m.total_score) > 0);
     const top = ghepTop(chung.top, coMat ? m : undefined, k, laKhach)
       .map((r) => ({ ...dongCongKhai(r), toi: k !== null && String(r.k) === k && (Number(r.la_khach) === 1) === laKhach }));
     const tong = chung.tong;
