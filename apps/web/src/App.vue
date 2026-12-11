@@ -2234,7 +2234,7 @@ const hasNext = computed(() => {
   <ThachDau
     v-if="showThachDau && debug" :key="ketThach ? `k-${ketThach.loai}` : `hop-${thachTab}`" :xu="totalScore" :ket="ketThach" :tab="thachTab"
     @close="showThachDau = false; ketThach = null" @tao-moi="showThachDau = false; ketThach = null; moThachMoi()" @tao-link="(n: number) => taoThachDau(n, [], true)" @mo-link="(ma: string) => { thachLink = { ma } }" @dau="dauThachDau"
-    @xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }" @lich-su="showLichSuVan = true" @xong-ket="ketThach = null"
+    @xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }" @lich-su="showLichSuVan = true" @xong-ket="ketThach = null; showThachDau = false; thdLib.tabOnline.value = 'thach'; screen = 'online'"
   />
   <ThachLink
     v-if="thachLink" :key="`${thachLink.ma ?? 'tao'}-${thachLink.ket ?? ''}`" :ma="thachLink.ma" :moi="thachLink.moi" :ket="thachLink.ket"

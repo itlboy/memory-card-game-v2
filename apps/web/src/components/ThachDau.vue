@@ -6,15 +6,13 @@
  * Luật thắng: NHIỀU XU HƠN thắng (hoà xu → nhanh hơn → ít lượt hơn).
  */
 import { computed, onMounted, ref } from 'vue';
-import { ChevronLeft, Clock, Eye, History, Link2, Play, Plus, Send, Swords, X } from 'lucide-vue-next';
+import { ChevronLeft, Eye, History, Link2, Play, Send } from 'lucide-vue-next';
 import { THACH } from '@mm/engine';
 import { t, td, bcp } from '@/lib/i18n';
 import { num } from '@/lib/format';
-import { sfx } from '@/lib/audio';
-import { suKien } from '@/lib/phan-tich';
 import {
-  boThach, conMoi, hop, moiCho, taiHop,
-  type NguoiCong, type ThachDen, type ThachDi
+  hop, taiHop,
+  type NguoiCong, type ThachDi
 } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
 import DongXu from './DongXu.vue';
@@ -33,12 +31,10 @@ const emit = defineEmits<{
 /** Bước TẠO là trang Thách mới (ThachMoi.vue, 11.12.2026) — "Tạo thách đấu" ở đây mở trang đó (`tao-moi`). */
 type Buoc = 'hop' | 'ket';
 const buoc = ref<Buoc>(props.ket ? 'ket' : 'hop');
-const tab = ref<'moi' | 'gui' | 'ls'>(props.tab ?? 'moi');
+/** Hộp chỉ còn Đã gửi + Lịch sử (11.12.2026): lời mời nhận được xem ở tab Thách đấu của sảnh Online (ThachTab.vue). */
+const tab = ref<'gui' | 'ls'>(props.tab === 'ls' ? 'ls' : 'gui');
 onMounted(() => { void taiHop(); });
 
-const toiDa = THACH.NGUOI_NGAY;
-const daDung = computed(() => hop.value?.daDung ?? 0);
-const conLuot = conMoi;
 
 const giay = (ms: number): string => `${(ms / 1000).toLocaleString(bcp(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}s`;
 const conGio = (han: number): string => {
@@ -46,7 +42,6 @@ const conGio = (han: number): string => {
   if (p >= 24 * 60) return t('thl.conNgay', { n: Math.floor(p / 1440) });
   return p >= 60 ? t('thd.conGio', { n: Math.floor(p / 60) }) : t('thd.conPhut', { n: Math.max(1, Math.floor(p)) });
 };
-const ganHet = (han: number): boolean => han - Date.now() < 3 * 3_600_000;
 const ngayChu = (luc: number): string => {
   const d = new Date(luc), h = new Date();
   const cung = (a: Date, b: Date): boolean => a.toDateString() === b.toDateString();
@@ -57,11 +52,6 @@ const ngayChu = (luc: number): string => {
 const ten = (n: NguoiCong): string => n.name || t('thd.anDanh');
 
 /* ---------- HỘP ---------- */
-async function bo(d: ThachDen): Promise<void> {
-  sfx.select();
-  if (await boThach(d.ma)) { suKien('thach_tu_choi', { so_the: d.soThe }); void taiHop(); }
-}
-function dau(d: ThachDen): void { sfx.select(); emit('dau', d.ma); }
 
 /** Lịch sử thách: lời mời đã xong / bỏ / hết hạn + từng người mình đã thách — mới nhất trước, nhóm theo ngày. */
 interface DongLs { k: string; luc: number; ai: NguoiCong; tieuDe: string; phu: string; kq: 'thang' | 'thua' | 'hoa' | 'het' | 'bo' | 'cho'; xu: string; van: number | null; nhanXem: string }
@@ -102,14 +92,14 @@ const trangNguoi = (g: ThachDi, n: ThachDi['nguoi'][number]): string => {
   return td(`thd.trang.${n.trang}`) + (n.trang === 'cho' ? ` · ${conGio(g.han)}` : '');
 };
 
-/* ---------- TẠO: sang Chơi nhanh ---------- */
-function moTao(): void { sfx.select(); emit('tao-moi'); }
 
 /* ---------- KẾT QUẢ ---------- */
+/** Xong màn KẾT QUẢ → về tab Thách đấu ở sảnh Online (11.12.2026, chủ dự án không biết "trang xem lời mời ở đâu": hộp này không còn
+ *  là chỗ thứ hai xem lời mời — App nhận `xong-ket` rồi mở Online · Thách đấu). */
 function veHop(): void {
-  buoc.value = 'hop';
-  if (props.ket) emit('xong-ket');
   void taiHop();
+  if (props.ket) { emit('xong-ket'); return; }
+  buoc.value = 'hop';
 }
 function lui(): void {
   if (buoc.value === 'hop') emit('close');
@@ -130,36 +120,13 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
 
       <!-- ===== HỘP ===== -->
       <template v-if="buoc === 'hop'">
-        <div class="luot">
-          <span class="luot-n">{{ t('thd.homNay') }}</span>
-          <span class="pips" aria-hidden="true"><i v-for="i in toiDa" :key="i" :class="{ on: i > daDung }" /></span>
-          <span class="mut">{{ conLuot ? t('thd.conMoi', { n: conLuot, m: toiDa }) : t('thd.hetLuotMoi') }}</span>
-        </div>
-        <div class="tabs" role="tablist">
-          <button class="thach th-nho" :class="{ 'th-tim': tab === 'moi' }" role="tab" type="button" :aria-selected="tab === 'moi'" @click="tab = 'moi'">{{ t('thd.tab.moi') }}<span v-if="moiCho.length" class="so">{{ moiCho.length }}</span></button>
+        <div class="tabs hai-tab" role="tablist">
           <button class="thach th-nho" :class="{ 'th-tim': tab === 'gui' }" role="tab" type="button" :aria-selected="tab === 'gui'" @click="tab = 'gui'">{{ t('thd.tab.gui') }}</button>
           <button class="thach th-nho" :class="{ 'th-tim': tab === 'ls' }" role="tab" type="button" :aria-selected="tab === 'ls'" @click="tab = 'ls'">{{ t('thd.tab.ls') }}</button>
         </div>
 
         <div class="danh">
           <p v-if="!hop" class="trong mut">{{ t('thd.dangTai') }}</p>
-          <template v-else-if="tab === 'moi'">
-            <div v-for="d in moiCho" :key="d.ma" class="tam moi">
-              <div class="tr">
-                <span class="av" :class="{ 'vong-mau': !!d.tu.mau }" :style="d.tu.mau ? { '--m': d.tu.mau } : undefined"><MatNguoi :mat="d.tu.mat" /></span>
-                <span class="n"><b>{{ t('thd.xThachBan', { ten: ten(d.tu) }) }}</b><span class="mut">{{ t('thd.mocMoi', { n: d.soThe, x: num(d.diem) }) }}</span></span>
-              </div>
-              <div class="cs">
-                <span :class="{ het: ganHet(d.han) }"><Clock :size="14" /> {{ conGio(d.han) }}</span>
-                <span><DongXu :size="14" /> {{ t('thd.thangDuoc', { n: num(THACH.THUONG) }) }}</span>
-              </div>
-              <div class="hai">
-                <button v-if="d.trang === 'cho'" class="btn" type="button" @click="bo(d)"><X :size="16" /> {{ t('thd.boQua') }}</button>
-                <button class="btn-primary thach th-tim" type="button" @click="dau(d)"><Swords :size="18" /> {{ t('thd.dau') }}</button>
-              </div>
-            </div>
-            <p v-if="!moiCho.length" class="trong mut">{{ t('thd.chuaCoMoi') }}</p>
-          </template>
           <template v-else-if="tab === 'gui'">
             <div v-for="g in hop.di" :key="g.ma" class="tam moi">
               <div class="tr">
@@ -189,11 +156,6 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
           </template>
         </div>
 
-        <div class="day">
-          <button class="btn-primary thach th-tim co-dau-debug" type="button" @click="moTao">
-            <Plus :size="20" /> {{ t('thd.tao') }}<DauDebug />
-          </button>
-        </div>
       </template>
 
       <!-- ===== KẾT QUẢ ===== -->
@@ -292,7 +254,7 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
 .day { display: grid; gap: 8px; }
 .day .btn-primary { min-height: 50px; }
 .thd-lui.co-dau-debug { position: relative; }
-.tabs.cach { grid-template-columns: 1fr 1fr; }
+.tabs.cach, .tabs.hai-tab { grid-template-columns: 1fr 1fr; }
 .tabs.cach button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .link-gt p { margin: 0; font-size: 14px; line-height: 1.4; }
 .link-gt ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; font-size: 13px; }
