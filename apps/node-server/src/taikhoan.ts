@@ -893,6 +893,60 @@ export async function moTaiKhoan(
     return { ds: ds.filter((d) => d.ol).sort((x, y) => x.hang - y.hang) };
   }
 
+  /**
+   * TÌM TRONG BẢNG XẾP HẠNG (11.12.2026, mockup duyệt https://claude.ai/artifact/2RkfnpH4wx22f1b2GdjMKH): tên chứa `q` (≥ 2 chữ),
+   * tối đa TIM_BXH người, kèm HẠNG THẬT ở bảng đang xem. Bảng tuần: người khớp tên nhưng chưa chơi tuần đó vẫn hiện, `hang: null`.
+   * LIKE '%q%' quét cả bảng users/guest_scores (không dùng được index) — vài trăm–vài chục nghìn dòng vẫn chỉ vài ms; hạng đếm
+   * MỘT câu cho mỗi MỨC ĐIỂM khác nhau trong kết quả (không phải mỗi người).
+   */
+  const TIM_BXH = 100;
+  async function timBxh(loai: 'tat' | 'tuan', tuan: string, qTho: unknown, uid: number | null, ma: string | null, now: number) {
+    const q = typeof qTho === 'string' ? qTho.trim().slice(0, 30) : '';
+    if (q.length < 2) return { ds: [] };
+    const m = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    const moc = now - KHACH_HET_HAN_MS;
+    const toi = khoaNguoiXem(uid, ma);
+    const [[du], [dk]] = await Promise.all([
+      pool!.query(`SELECT ${COT_U} FROM users WHERE matches > 0 AND (name LIKE ? OR ten_hien LIKE ?) ORDER BY total_score DESC LIMIT ?`, [m, m, TIM_BXH]),
+      pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE matches > 0 AND hidden = 0 AND updated_at > ? AND name LIKE ? ORDER BY total_score DESC LIMIT ?`, [moc, m, TIM_BXH]),
+    ]) as unknown as [[Record<string, unknown>[]], [Record<string, unknown>[]]];
+    let rows: Record<string, unknown>[] = [...du, ...dk];
+    const diemTuan = new Map<string, Record<string, unknown>>();
+    if (loai === 'tuan') {
+      const [w] = await pool!.query(
+        `SELECT ${COT_TUAN} ${TU_TUAN} AND (COALESCE(u.name, g.name) LIKE ? OR u.ten_hien LIKE ?) ORDER BY w.score DESC LIMIT ?`, [tuan, m, m, TIM_BXH]
+      ) as unknown as [Record<string, unknown>[]];
+      for (const r of w) diemTuan.set(khoaDong(r), r);
+      // Người chơi tuần đó trước (điểm tuần), rồi người khớp tên nhưng chưa chơi tuần đó (không hạng)
+      rows = [...w, ...rows.filter((r) => !diemTuan.has(khoaDong(r)))];
+    }
+    const muc = new Map<number, number>();
+    const hangCua = async (diem: number): Promise<number> => {
+      const co = muc.get(diem);
+      if (co !== undefined) return co;
+      let tren: number;
+      if (loai === 'tuan') {
+        const [[c]] = await pool!.query(`SELECT COUNT(*) AS n ${TU_TUAN} AND w.score > ?`, [tuan, diem]) as unknown as [[{ n: number }]];
+        tren = Number(c.n);
+      } else {
+        const [[[a]], [[b]]] = await Promise.all([
+          pool!.query('SELECT COUNT(*) AS n FROM users WHERE total_score > ? AND matches > 0', [diem]),
+          pool!.query('SELECT COUNT(*) AS n FROM guest_scores WHERE total_score > ? AND matches > 0 AND hidden = 0 AND updated_at > ?', [diem, moc]),
+        ]) as unknown as [[[{ n: number }]], [[{ n: number }]]];
+        tren = Number(a.n) + Number(b.n);
+      }
+      muc.set(diem, tren + 1);
+      return tren + 1;
+    };
+    const coHang = loai === 'tat' ? rows : rows.filter((r) => diemTuan.has(khoaDong(r)));
+    const khongHang = loai === 'tat' ? [] : rows.filter((r) => !diemTuan.has(khoaDong(r)));
+    const xep = coHang.sort((a, b) => Number(b.total_score) - Number(a.total_score)).slice(0, TIM_BXH);
+    const ds: Record<string, unknown>[] = [];
+    for (const r of xep) ds.push({ ...dongCongKhai(r), hang: await hangCua(Number(r.total_score)), toi: toi !== null && khoaDong(r) === toi });
+    for (const r of khongHang.slice(0, Math.max(0, TIM_BXH - ds.length))) ds.push({ ...dongCongKhai({ ...r, total_score: 0, wins: 0, matches: 0 }), hang: null, toi: toi !== null && khoaDong(r) === toi });
+    return { ds };
+  }
+
   async function bangXepHang(uid: number | null, ma: string | null, now: number) {
     const tu = now - KHACH_HET_HAN_MS;
     const chung = await topVaTong(now);
@@ -1169,7 +1223,12 @@ export async function moTaiKhoan(
          * GET (bản app cũ): chỉ top. POST `{ khach }`: thêm `toi` = hạng của người đang xem
          * (tài khoản qua phiên, hoặc khách qua mã) — mã khách đi trong THÂN, không lên URL/log.
          */
-        const than = req.method === 'POST' ? await docThan(req) as { khach?: unknown; loai?: unknown; tuan?: unknown; tu?: unknown; online?: unknown } | null : null;
+        const than = req.method === 'POST' ? await docThan(req) as { khach?: unknown; loai?: unknown; tuan?: unknown; tu?: unknown; online?: unknown; tim?: unknown } | null : null;
+        if (than && typeof than.tim === 'string') {
+          const loai = than.loai === 'tuan' ? 'tuan' as const : 'tat' as const;
+          json(res, await timBxh(loai, tuanHopLe(than.tuan, now), than.tim, uidTu(req, now, true), maKhach(than.khach), now));
+          return true;
+        }
         // Bản app cũ không gửi `tu` / `online` → chạy y như trước
         if (than && (than.online === true || than.tu !== undefined)) {
           const loai = than.loai === 'tuan' ? 'tuan' as const : 'tat' as const;

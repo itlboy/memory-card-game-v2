@@ -91,6 +91,6 @@ describe('thẻ máy — server', () => {
     const { readFileSync } = await import('node:fs');
     const sv = readFileSync('../node-server/src/taikhoan.ts', 'utf8');
     expect(sv).toContain("uidTu(req, now, p === '/api/me/van')");
-    expect(sv.match(/uidTu\(req, now, true\)/g)?.length).toBe(3);   // cả ba chỗ đều trong /api/bxh
+    expect(sv.match(/uidTu\(req, now, true\)/g)?.length).toBe(4);   // cả bốn chỗ đều trong /api/bxh (thêm tìm 11.12.2026)
   });
 });

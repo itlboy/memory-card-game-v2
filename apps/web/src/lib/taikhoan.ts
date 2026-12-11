@@ -642,6 +642,14 @@ export async function trangBxh(loai: LoaiBxh, tuan: string | undefined, tu: numb
   const r = await goi<{ ds?: DongHang[]; het?: boolean }>('/api/bxh', { method: 'POST', body: JSON.stringify({ ...thanBxh(loai, tuan), tu }) });
   return Array.isArray(r.ds) ? { ds: r.ds, het: r.het !== false } : { ds: [], het: true };
 }
+/** TÌM trong bảng (11.12.2026): tên chứa `q`, ≤ 100 người, kèm hạng thật ở bảng đang xem (`hang: null` = chưa chơi tuần đó).
+ *  Server cũ không biết `tim` → trả trang đầu (có `het`) → coi như lỗi, trả null. */
+export async function timBxh(loai: LoaiBxh, tuan: string | undefined, q: string): Promise<(Omit<DongHang, 'hang'> & { hang: number | null })[] | null> {
+  try {
+    const r = await goi<{ ds?: (Omit<DongHang, 'hang'> & { hang: number | null })[]; het?: boolean }>('/api/bxh', { method: 'POST', body: JSON.stringify({ ...thanBxh(loai, tuan), tim: q }) });
+    return Array.isArray(r.ds) && r.het === undefined ? r.ds : null;
+  } catch { return null; }
+}
 /** Mọi người đang online (kể cả ngoài top 20) kèm hạng thật — bộ lọc "người đang online". Server cũ → rỗng. */
 export async function bxhOnline(loai: LoaiBxh, tuan?: string): Promise<DongHang[]> {
   const r = await goi<{ ds?: DongHang[] }>('/api/bxh', { method: 'POST', body: JSON.stringify({ ...thanBxh(loai, tuan), online: true }) });

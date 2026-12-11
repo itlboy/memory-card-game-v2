@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Check, Flag, ListFilter, Swords, X } from 'lucide-vue-next';
+import { Check, Flag, ListFilter, LoaderCircle, Search, Swords, X } from 'lucide-vue-next';
 import { sfx } from '@/lib/audio';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { moChucNang } from '@/lib/phan-tich';
 import { t } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { store } from '@/lib/storage';
-import { bangXepHang, bxhLanTruoc, bxhOnline, conTheMay, datTenKhach, khachDangAn, me, trangBxh, type BangXh, type DongBxh, type DongHang, type LoaiBxh } from '@/lib/taikhoan';
+import { bangXepHang, bxhLanTruoc, bxhOnline, conTheMay, datTenKhach, khachDangAn, me, timBxh, trangBxh, type BangXh, type DongBxh, type DongHang, type LoaiBxh } from '@/lib/taikhoan';
 import MatBot from './MatBot.vue';
 import DauPremium from './DauPremium.vue';
 import CoNuoc from './CoNuoc.vue';
@@ -193,6 +193,43 @@ function thach(d: DongBxh): void {
  * (TheNguoiChoi) có Thách đấu + Mời chơi ngay; nút "Thách" nhỏ trên từng dòng ẩn đi. Bản thường giữ nguyên như cũ.
  */
 const thachNho = (d: DongBxh): boolean => thachDuoc(d) && !dangDebug.value;
+/* ---------- TÌM TRONG BẢNG (11.12.2026, mockup duyệt https://claude.ai/artifact/2RkfnpH4wx22f1b2GdjMKH) ----------
+ * Gõ từ 2 chữ → máy chủ tìm TOÀN BỘ người chơi (≤ 100), hạng theo bảng đang xem (tab + tuần đang lùi xem). Xoá ô → bảng cũ y nguyên
+ * (bảng không bị gỡ khỏi DOM nên giữ vị trí cuộn). Đo `xep_hang_tim` một lần mỗi lần mở bảng có gõ tìm. */
+type DongTim = DongBxh & { hang: number | null };
+const tim = ref('');
+const timKq = ref<DongTim[] | null>(null);
+const timDang = ref(false);
+const timLoi = ref(false);
+const dangTimBang = computed(() => tim.value.trim().length >= 2);
+let timHen: ReturnType<typeof setTimeout> | undefined;
+let timLuot = 0;
+let daDoTim = false;
+watch([tim, loai, tuanXem], () => {
+  clearTimeout(timHen);
+  const q = tim.value.trim();
+  timKq.value = null; timLoi.value = false;
+  if (q.length < 2) { timDang.value = false; return; }
+  timDang.value = true;
+  const so = ++timLuot;
+  timHen = setTimeout(async () => {
+    if (!daDoTim) { daDoTim = true; moChucNang('xep_hang_tim', { loai: loai.value }); }
+    const r = await timBxh(loai.value, tuanXem.value, q);
+    if (so !== timLuot) return;
+    timDang.value = false;
+    if (r) timKq.value = r; else timLoi.value = true;
+  }, 350);
+});
+onBeforeUnmount(() => clearTimeout(timHen));
+/** Tách tên thành phần thường + phần khớp (tô vàng), không phân biệt hoa thường. */
+function catKhop(ten: string): { s: string; k: boolean }[] {
+  const q = tim.value.trim();
+  const i = q ? ten.toLocaleLowerCase().indexOf(q.toLocaleLowerCase()) : -1;
+  if (i < 0) return [{ s: ten, k: false }];
+  return [{ s: ten.slice(0, i), k: false }, { s: ten.slice(i, i + q.length), k: true }, { s: ten.slice(i + q.length), k: false }].filter((x) => x.s);
+}
+const tenBangTim = computed(() => (loai.value === 'tat' ? t('bxh.tabMoiLuc') : tenTuan.value || t('bxh.tuanNay')));
+
 const moThe = ref<DongBxh | null>(null);
 function bamDong(d: DongBxh | undefined): void {
   if (!d || !dangDebug.value) return;
@@ -322,8 +359,9 @@ async function luuTen(): Promise<void> {
         <button class="tab thach th-nho th-chon" role="tab" type="button" :aria-selected="loai === 'tuan'" @click="doiLoai('tuan')">{{ t('bxh.tabTuan') }}</button>
         <button class="tab thach th-nho th-chon" role="tab" type="button" :aria-selected="loai === 'tat'" @click="doiLoai('tat')">{{ t('bxh.tabMoiLuc') }}</button>
       </div>
+      <label class="o-tim" :class="{ dang: !!tim }"><Search :size="16" aria-hidden="true" /><input :value="tim" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" :placeholder="t('bxh.timTen')" :aria-label="t('bxh.timTen')" @input="tim = ($event.target as HTMLInputElement).value"><button v-if="tim" class="xoa-tim thach th-nho" type="button" :aria-label="t('dhd.dong')" @click="tim = ''"><X :size="13" :stroke-width="3" /></button></label>
       <!-- Luôn giữ chỗ khi ở tab Tuần (chưa có dữ liệu thì ghi "Tuần này") — hàng hiện muộn là nội dung giật xuống -->
-      <div v-if="loai === 'tuan'" class="tuan">
+      <div v-if="loai === 'tuan' && !dangTimBang" class="tuan">
         <button class="thach th-nho" type="button" :aria-label="t('bxh.tuanTruoc')" :disabled="!tuan?.coTruoc" @click="doiTuan(-1)">‹</button>
         <!-- MỘT DÒNG (20.11.2026, chủ dự án: "viết cùng 1 dòng cho đỡ tốn diện tích"): "Tuần này · còn 2 ngày" -->
         <div class="giua"><b>{{ tenTuan || t('bxh.tuanNay') }}</b><small v-if="phuTuan" :class="{ dem: !tuan || tuan.nay }"> · {{ phuTuan }}</small></div>
@@ -332,7 +370,7 @@ async function luuTen(): Promise<void> {
 
       <!-- BỤC TOP 3 GỌN, ĐỨNG YÊN (20.11.2026 tối, mockup duyệt https://claude.ai/artifact/4GKeTS7QbeoLB2XV3phdne — bỏ vương miện,
            nhỏ ~1/3, NẰM NGOÀI vùng cuộn nên cuộn chỉ kéo hạng 4 trở đi). Thứ tự 2·1·3; thiếu người thì ô trống giữ chỗ. -->
-      <div v-if="bang && !tuanTrong && bang.top.length && !chiOnline" class="buc" :class="{ mo: dangTai }">
+      <div v-if="bang && !tuanTrong && bang.top.length && !chiOnline && !dangTimBang" class="buc" :class="{ mo: dangTai }">
       <div class="bui" aria-hidden="true"><i v-for="(h, k) in HAT" :key="k" :class="{ sao: h.sao }" :style="h.st" /></div>
       <div v-for="i in [1, 0, 2]" :key="i" class="bn" :class="[`n${i + 1}`, { 'bam-duoc': dangDebug && !!bang.top[i] }]" @click="bamDong(bang.top[i])" :data-k="bang.top[i] ? khoa(bang.top[i]!) : undefined">
         <template v-if="bang.top[i]">
@@ -348,7 +386,23 @@ async function luuTen(): Promise<void> {
         <div class="bac" aria-hidden="true">{{ i + 1 }}</div>
       </div>
           </div>
-      <div ref="vungCuon" class="body">
+      <div v-if="dangTimBang" class="body tim-body">
+        <p v-if="timDang" class="trong tim-tai" role="status"><LoaderCircle :size="18" :stroke-width="2.6" class="quay-tim" aria-hidden="true" />{{ t('thd.dangTim') }}</p>
+        <p v-else-if="timLoi" class="trong">{{ t('thd.loiMang') }}</p>
+        <p v-else-if="timKq && !timKq.length" class="trong">{{ t('thd.khongThay', { q: tim.trim() }) }}</p>
+        <template v-else-if="timKq">
+          <p class="tim-dem">{{ t('bxh.timDem', { n: timKq.length, bang: tenBangTim }) }}</p>
+          <ol class="bxh">
+            <li v-for="(x, i) in timKq" :key="`t${i}-${x.tk ?? x.name}`" :class="{ toi: x.toi, 'bam-duoc': dangDebug }" @click="bamDong(x)">
+              <span class="hang">{{ x.hang == null ? '—' : num(x.hang) }}</span>
+              <span class="mat" :class="{ 'vong-mau': !!x.mau }" :style="x.mau ? { '--m': x.mau } : undefined"><MatBot :mat="x.mat ?? '🙂'" /><DauPremium :loai="x.hh" /><i v-if="x.ol && !x.toi" class="dot" :class="{ ban: x.ol.ban }" /></span>
+              <span class="ten"><span class="tt"><template v-for="(p, j) in catKhop(ten(x))" :key="j"><mark v-if="p.k" class="khop">{{ p.s }}</mark><template v-else>{{ p.s }}</template></template></span><CoNuoc :qg="x.qg" /><i v-if="x.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-else-if="x.hang == null" class="dang-choi">{{ t('bxh.chuaChoiTuan') }}</small></span>
+              <span class="so">{{ x.hang == null ? '' : num(x.totalScore) }}</span>
+            </li>
+          </ol>
+        </template>
+      </div>
+      <div v-show="!dangTimBang" ref="vungCuon" class="body">
         <div v-if="bang && tuanTrong" class="trong">
           <span class="to" aria-hidden="true"><Flag :size="40" :stroke-width="2.2" /></span>
           <b>{{ t('bxh.tuanMoi') }}</b>
@@ -579,6 +633,17 @@ async function luuTen(): Promise<void> {
 .tuan .giua small { font-size: 13px; font-weight: 700; color: var(--muted); }
 .tuan .giua small.dem { color: #c2621a; }
 .trong { text-align: center; padding: 22px 8px 14px; display: grid; gap: 6px; justify-items: center; }
+.o-tim { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px 0 12px; border-radius: 14px; background: var(--panel-soft); color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line, rgba(128, 128, 170, .3)); flex: none; }
+.o-tim.dang { box-shadow: inset 0 0 0 2px #7a52e0; color: var(--fg); }
+.o-tim input { flex: 1; min-width: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 15px; outline: none; }
+.o-tim input::-webkit-search-cancel-button { display: none; }
+.o-tim .xoa-tim { flex: none; width: 24px; height: 24px; min-height: 24px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 14%, transparent); color: var(--fg); cursor: pointer; }
+.tim-dem { margin: 2px 0 8px; text-align: center; color: var(--muted); font-size: 12px; font-weight: 700; }
+.tim-tai { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); }
+.quay-tim { animation: bxh-quay 1s linear infinite; }
+@keyframes bxh-quay { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .quay-tim { animation-duration: 3s; } }
+mark.khop { background: color-mix(in srgb, #ffd54a 55%, transparent); color: inherit; border-radius: 4px; padding: 0 1px; }
 .trong .to { font-size: 44px; line-height: 1; }
 .trong b { font: 800 18px var(--font-display); }
 .trong p { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.45; max-width: 30ch; }

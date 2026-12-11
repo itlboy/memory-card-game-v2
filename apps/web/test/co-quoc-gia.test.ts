@@ -60,6 +60,6 @@ describe('cờ quốc gia', () => {
     expect(doc('src/components/DaiNguoiChoi.vue').match(/<CoNuoc :qg="\w+\.qg" goc \/>/g)).toHaveLength(4);
     expect(doc('src/components/OnlineGame.vue').match(/<CoNuoc :qg="qgCua\(/g)).toHaveLength(1);
     expect(doc('src/components/OnlineScreen.vue').match(/<CoNuoc :qg="p\.qg"/g)).toHaveLength(2);
-    expect(doc('src/components/BangXepHang.vue').match(/<CoNuoc :qg=/g)).toHaveLength(5);
+    expect(doc('src/components/BangXepHang.vue').match(/<CoNuoc :qg=/g)).toHaveLength(6);   // + danh sách tìm (11.12.2026)
   });
 });
