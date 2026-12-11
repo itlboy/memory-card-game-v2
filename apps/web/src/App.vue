@@ -1793,7 +1793,7 @@ const nhanTrenThach = computed(() => {
   return d.kieu === 'tao' ? t('thd.hudTao') : t('thd.hudDau', { ten: d.tu.name || t('thd.anDanh') });
 });
 /** Hết ván thách (thắng / thua / bỏ ngang): gửi lên máy chủ, mở màn kết quả. */
-async function xongThach(boNgang: boolean): Promise<void> {
+async function xongThach(boNgang: boolean, thang: boolean): Promise<void> {
   const d = thDang.value;
   const v = session.vanGhi.value;
   thDang.value = null;
@@ -1802,7 +1802,7 @@ async function xongThach(boNgang: boolean): Promise<void> {
   try {
     if (d.kieu === 'tao') {
       if (boNgang) { ketThach.value = null; return; }
-      if (!v || session.summary.value?.status !== 'won') { ketThach.value = { loai: 'loi', loi: 'chuaXong' }; return; }
+      if (!v || !thang) { ketThach.value = { loai: 'loi', loi: 'chuaXong' }; return; }
       const r = d.link
         ? await thdLib.taoThach({ link: true, dau: v.dau, nuoc: v.ghi.nuoc })
         : await thdLib.taoThach({ nguoi: d.nguoi.map((n) => n.tk), dau: v.dau, nuoc: v.ghi.nuoc });
@@ -1836,11 +1836,13 @@ async function xongThach(boNgang: boolean): Promise<void> {
 function boThachDau(): void {
   const g = session.game.value;
   const dangDo = !!g && !g.finished;
+  // Lấy "thắng" TRƯỚC khi xoá summary (11.12.2026: đọc sau khi xoá → mọi lời thách tự tạo báo "Phải lật hết bàn")
+  const thang = session.summary.value?.status === 'won';
   session.stop();
   session.summary.value = null;
   screen.value = 'menu';
   clearResume();
-  void xongThach(dangDo);
+  void xongThach(dangDo, thang);
 }
 /** Thưởng / hoàn vừa nhận (lib/thach-dau `thuongVua`) → số xu trên thanh trên. */
 watch(thdLib.thuongVua, (v) => { if (v) totalScore.value = store.totalScore(); });

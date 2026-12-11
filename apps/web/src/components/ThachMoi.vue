@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * THÁCH MỚI (11.12.2026, mockup A duyệt https://claude.ai/artifact/3wYuXCsC7BYFetTGJGFSXi — thay ThachChon trong Chơi nhanh, chủ dự án:
- * "trang cấu hình gọn gàng hơn"). Chỉ ba việc: Đối thủ (ô to → BẢNG CHỌN riêng: lọc Gần hạng · Đang online · Đã đấu + ô tìm tên, số lượt
+ * "trang cấu hình gọn gàng hơn"). Chỉ ba việc: Đối thủ (ô to → BẢNG CHỌN riêng: lọc Gần hạng · Đã đấu (online hiện ngay trên dòng) + ô tìm tên, số lượt
  * còn hôm nay ở đầu bảng), Bàn chơi (4 cấp THACH.SO_THE), Gửi thách (nút ghi tổng phí). Link là dòng chữ dưới ô Đối thủ.
  * Mở từ tab Thách đấu (màn Online), hộp ThachDau, hoặc thẻ người chơi trên bảng xếp hạng (`dauTien` điền sẵn người + bàn).
  */
@@ -13,6 +13,9 @@ import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
 import { conMoi, hop, taiHop, ungVien, type CuaSo, type UngVien } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
+import MatBot from './MatBot.vue';
+import DauPremium from './DauPremium.vue';
+import CoNuoc from './CoNuoc.vue';
 import DongXu from './DongXu.vue';
 import DauDebug from './DauDebug.vue';
 
@@ -26,7 +29,7 @@ const moBang = ref(false);
  *  sang "Bạn bè qua link" + giải thích "bạn chơi trước, xong ván mới có link"; vào ván bằng nút chính. */
 const cheLink = ref(false);
 const cua = ref<CuaSo | null | 'loi' | 'tai'>('tai');
-const loc = ref<'gan' | 'on' | 'da'>('gan');
+const loc = ref<'gan' | 'da'>('gan');
 const tim = ref('');
 onMounted(async () => { void taiHop(); cua.value = await ungVien(); });
 
@@ -48,7 +51,7 @@ const dsHien = computed(() => {
   const c = cua.value;
   if (!c || typeof c !== 'object') return [];
   const q = tim.value.trim().toLocaleLowerCase();
-  return c.ds.filter((n) => (loc.value !== 'on' || !!n.ol) && (loc.value !== 'da' || daDau.value.has(n.name))
+  return c.ds.filter((n) => (loc.value !== 'da' || daDau.value.has(n.name))
     && (!q || ten(n).toLocaleLowerCase().includes(q)));
 });
 /** Dòng "Bạn" chen đúng hạng mình (chỉ ở Gần hạng, không tìm): trước người đầu tiên đứng sau mình. */
@@ -139,28 +142,29 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
           </div>
           <label class="tim"><Search :size="16" /><input v-model="tim" type="search" :placeholder="t('thd.timTen')" :aria-label="t('thd.timTen')"></label>
           <div class="loc" role="radiogroup">
-            <button v-for="k in (['gan', 'on', 'da'] as const)" :key="k" class="thach th-nho" :class="{ 'th-xanh': loc === k }" type="button" role="radio" :aria-checked="loc === k" @click="sfx.select(); loc = k">
-              <i v-if="k === 'on'" class="dot" />{{ td(`thd.loc.${k}`) }}
+            <button v-for="k in (['gan', 'da'] as const)" :key="k" class="thach th-nho" :class="{ 'th-xanh': loc === k }" type="button" role="radio" :aria-checked="loc === k" @click="sfx.select(); loc = k">
+              {{ td(`thd.loc.${k}`) }}
             </button>
           </div>
           <div class="danh">
             <p v-if="cua === 'tai'" class="trong">{{ t('thd.dangTai') }}</p>
             <p v-else-if="cua === 'loi'" class="trong">{{ t('thd.loiMang') }}</p>
-            <p v-else-if="!dsHien.length" class="trong">{{ loc === 'on' ? t('thd.khongAiOnline') : t('thd.chuaCoHang') }}</p>
-            <template v-for="(n, i) in dsHien" :key="n.tk">
-              <div v-if="i === viTriToi" class="ng toi"><span class="hg">#{{ hangToi }}</span><span class="n"><b>{{ t('thd.ban') }}</b></span><span class="so">{{ num(xu) }}</span></div>
-              <button
-                class="ng thach" :class="{ 'th-tim': daChon(n), khoa: !daChon(n) && (du || n.day), day: n.day }" type="button"
-                :aria-pressed="daChon(n)" :aria-disabled="!daChon(n) && (du || n.day)" @click="doiChon(n)"
-              >
-                <span class="hg">#{{ n.hang }}</span>
-                <span class="av" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><i v-if="n.ol" class="dot" :class="{ ban: n.ol.ban }" /></span>
-                <span class="n"><b>{{ ten(n) }}</b><small v-if="n.day" class="day-chu">{{ t('thd.dayHop', { n: THACH.CHO_TOI_DA }) }}</small><small v-else-if="n.ol" class="ol-chu" :class="{ ban: n.ol.ban }">{{ n.ol.ban ? t('thd.dangChoi') : t('thd.dangOnline') }}</small></span>
-                <span v-if="!n.day" class="so">{{ num(n.totalScore) }}</span>
-                <span class="vong"><Check :size="13" :stroke-width="3.4" /></span>
-              </button>
-            </template>
-            <div v-if="viTriToi === dsHien.length && dsHien.length" class="ng toi"><span class="hg">#{{ hangToi }}</span><span class="n"><b>{{ t('thd.ban') }}</b></span><span class="so">{{ num(xu) }}</span></div>
+            <p v-else-if="!dsHien.length" class="trong">{{ t('thd.chuaCoHang') }}</p>
+            <!-- DÒNG Y NHƯ BẢNG XẾP HẠNG (11.12.2026, chủ dự án: "giống với bảng xếp hạng, chỉ là có thêm nút select thôi"): hạng · mặt
+                 (chấm online) · tên + cờ + "Đang chơi" · điểm vàng — thêm đúng một nút chọn tròn cuối dòng; bấm cả dòng cũng chọn -->
+            <ol v-else class="bxh">
+              <template v-for="(n, i) in dsHien" :key="n.tk">
+                <li v-if="i === viTriToi" class="toi"><span class="hang">{{ num(hangToi) }}</span><span class="ten"><span class="tt">{{ t('thd.ban') }}</span></span><span class="so">{{ num(xu) }}</span><span class="cho-chon" /></li>
+                <li :class="{ chon: daChon(n), khoa: !daChon(n) && (du || n.day) }" @click="doiChon(n)">
+                  <span class="hang">{{ num(n.hang) }}</span>
+                  <span class="mat" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatBot :mat="n.mat ?? '🙂'" /><DauPremium :loai="n.hh" /><i v-if="n.ol" class="dot" :class="{ ban: n.ol.ban }" /></span>
+                  <span class="ten"><span class="tt">{{ ten(n) }}</span><CoNuoc :qg="n.qg" /><small v-if="n.day" class="day-chu">{{ t('thd.dayHop', { n: THACH.CHO_TOI_DA }) }}</small><small v-else-if="n.ol?.ban" class="dang-choi">{{ t('bxh.dangChoi') }}</small><span v-else-if="n.ol" class="sr-only">{{ t('bxh.online') }}</span></span>
+                  <span class="so">{{ num(n.totalScore) }}</span>
+                  <button class="chon-nut thach th-nho" :class="{ 'th-tim': daChon(n) }" type="button" :aria-pressed="daChon(n)" :aria-label="ten(n)" :aria-disabled="!daChon(n) && (du || n.day)" @click.stop="doiChon(n)"><Check v-if="daChon(n)" :size="13" :stroke-width="3.4" /></button>
+                </li>
+              </template>
+              <li v-if="viTriToi === dsHien.length" class="toi"><span class="hang">{{ num(hangToi) }}</span><span class="ten"><span class="tt">{{ t('thd.ban') }}</span></span><span class="so">{{ num(xu) }}</span><span class="cho-chon" /></li>
+            </ol>
           </div>
           <button class="btn-primary xong" type="button" @click="sfx.select(); moBang = false">{{ chon.length ? t('thd.xongN', { n: chon.length }) : t('thd.xong') }}</button>
         </div>
@@ -224,39 +228,35 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 .cn { color: var(--muted); font-size: 12px; font-weight: 800; white-space: nowrap; }
 .tim { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px; border-radius: 14px; background: var(--panel-soft); color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line, rgba(128, 128, 170, .3)); }
 .tim input { flex: 1; min-width: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 15px; outline: none; }
-.loc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.loc { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .loc button { min-height: 36px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
-.dot { width: 9px; height: 9px; border-radius: 50%; background: #3ad27a; display: inline-block; }
-.danh { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 3px 2px 6px; }
+.danh { flex: 1; min-height: 0; overflow-y: auto; padding: 3px 2px 6px; }
 .trong { margin: 0; padding: 20px 10px; text-align: center; color: var(--muted); font-size: 14px; }
-.danh { gap: 6px !important; }
-/* DÒNG GỌN KIỂU BẢNG XẾP HẠNG (11.12.2026, chủ dự án: "hàng người chơi nhỏ lại, hiển thị giống bảng xếp hạng"): 40px, hạng · mặt
-   nhỏ · tên (+ trạng thái online nhỏ bên phải tên) · điểm vàng canh phải · vòng chọn nhỏ */
-.ng { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 36px; padding: 3px 8px 3px 6px; border-radius: 10px; text-align: start; font: inherit; color: inherit; flex: none; }
-.ng.toi { min-height: 36px; background: #ffe7b3; color: #3d2f08; box-shadow: inset 0 0 0 2px #f0c64a; }
-:global([data-theme='dark'] .thm .ng.toi) { background: #2e2817; color: #f0dfae; box-shadow: inset 0 0 0 1.5px #8f7124; }
-.hg { min-width: 24px; flex: none; text-align: center; font-weight: 800; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.ng.toi .hg { color: inherit; opacity: .75; }
-.so { flex: none; font-family: var(--font-display); font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; color: #b97800; }
-:global([data-theme='dark'] .thm .so) { color: #ffcf4d; }
-.ng.th-tim .so { color: #fff; }
+/* BẢN SAO DÒNG BẢNG XẾP HẠNG (BangXepHang.vue, cỡ chữ gọn 21.11.2026) — sửa bên đó thì sửa cả đây */
+.sheet { --toi-nen: #ffe7b3; --toi-vien: #f0c64a; --toi-day: 2px; --toi-chu: #3d2f08; --toi-phu: #5b4510; --toi-so: #8a5a00; --diem: #b97800; --ol: #22a55a; --ol-ban: #e08a12; }
+:global([data-theme='dark'] .thm .sheet) { --toi-nen: #2e2817; --toi-vien: #8f7124; --toi-day: 1.5px; --toi-chu: #f0dfae; --toi-phu: #c9b27a; --toi-so: #ffcf4d; --ol: #3ccf75; --ol-ban: #f2a23a; }
+.bxh { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.bxh li { display: flex; align-items: center; gap: 7px; padding: 4px 6px; min-height: 34px; box-sizing: border-box; border-radius: 9px; background: color-mix(in srgb, var(--fg) 5%, transparent); cursor: pointer; }
+.bxh li.toi { cursor: default; background: var(--toi-nen); color: var(--toi-chu); box-shadow: inset 0 0 0 var(--toi-day) var(--toi-vien); }
+.bxh li.toi .hang { color: var(--toi-phu); }
+.bxh li.toi .so { color: var(--toi-so); }
+.bxh li.chon { background: color-mix(in srgb, #7a52e0 14%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #7a52e0 55%, transparent); }
+.bxh li.khoa { opacity: .42; }
+.hang { min-width: 22px; flex: none; text-align: center; font-weight: 800; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mat { position: relative; font-size: 17px; line-height: 1; flex: 0 0 auto; }
+.ten { flex: 1; min-width: 0; display: flex; align-items: center; font-size: 12.5px; font-weight: 800; overflow: hidden; white-space: nowrap; }
+.ten .tt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ten .dang-choi { flex: none; margin-inline-start: 6px; font-size: 10.5px; font-weight: 700; color: var(--ol-ban); }
+.ten .day-chu { flex: 0 1 auto; min-width: 0; margin-inline-start: 6px; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; font-weight: 800; color: #e2475c; }
+.so { flex: none; min-width: 5ch; font-family: var(--font-display); font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; color: var(--diem); }
+.dot { position: absolute; right: -1px; bottom: 1px; width: 6px; height: 6px; border-radius: 50%; background: var(--ol); box-shadow: 0 0 0 1.5px var(--panel-solid); }
+.dot.ban { background: var(--ol-ban); }
+/* Nút chọn: viên tròn nhỏ cuối dòng — trống khi chưa chọn, tím + dấu tích khi đã chọn */
+.chon-nut { flex: none; width: 26px; height: 26px; min-height: 26px; padding: 0; display: grid; place-items: center; border-radius: 50%; color: transparent; }
+.chon-nut.th-tim { color: #fff; }
+.cho-chon { flex: none; width: 26px; }
 .av { position: relative; width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--panel-soft); font-size: 22px; }
-.ng .av { width: 28px; height: 28px; border-radius: 9px; font-size: 16px; }
 .av.vong-mau { background: var(--m); }
-.av .dot { position: absolute; right: -3px; bottom: -3px; width: 11px; height: 11px; border: 2px solid var(--panel-solid, #fff); }
-.dot.ban { background: #f5a623; }
-.n { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; line-height: 1.3; }
-.n b { min-width: 0; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.n small { flex: none; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
-.n .ol-chu { color: #22a55a; }
-.n .ol-chu.ban { color: #e08a12; }
-.n .day-chu { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #e2475c; font-weight: 800; }
-.ng.th-tim .n small { color: rgba(255, 255, 255, .9); }
-.vong { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--line, rgba(128, 128, 170, .35)); color: transparent; }
-.ng.th-tim { color: #fff; }
-.ng.th-tim .hg { color: rgba(255, 255, 255, .85); }
-.ng.th-tim .vong { background: #fff; color: #6d45d8; box-shadow: none; }
-.ng.th-tim .av .dot { border-color: #7a52e0; }
-.ng.khoa { opacity: .42; }
+.av .dot { right: -3px; bottom: -3px; width: 11px; height: 11px; box-shadow: 0 0 0 2px var(--panel-solid, #fff); }
 .xong { margin-top: 0; min-height: 50px; }
 </style>
