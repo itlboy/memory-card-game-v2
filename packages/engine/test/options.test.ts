@@ -282,3 +282,84 @@ describe('mô tả cho HUD và phòng chờ', () => {
     }
   });
 });
+
+/*
+ * XÁO ĐỀU THEO TIẾN ĐỘ + CHỈ XÁO LÁ ĐÃ LỘ (11.12.2026, `config.xaoDeu`). Chủ dự án: "thẻ được xáo nên chia đều theo số lượng thẻ được
+ * mở… chứ không phải trước nhiều sau không xáo nữa"; "xáo cả các lá chưa từng lật!!! làm như vậy để làm gì?"; "thẻ được xáo mà mở
+ * nhầm vẫn tính là nhầm… mất tim".
+ */
+describe('xáo đều (xaoDeu)', () => {
+  const choiBot = (level: number, muc: 1 | 2 | 3, seed: number) => {
+    const cfg = configFromOptions({ options: { time: 0, lives: 0, peek: 0, special: 0, shuffle: muc }, level, symbols: SYMBOLS, seed });
+    const g = new MemoryGame({ ...cfg, players: [{ id: 'p', name: 'P' }], flipBackMs: 1 });
+    g.start(0);
+    const mem = createBotMemory();
+    const rng = new Rng(seed + 1);
+    const daLo = new Set<number>();          // ô đã từng mở (theo LÁ: đổi chỗ thì dấu đi theo lá)
+    const mocGhep: number[] = [];
+    let laChuaLo = 0, t = 0, i = 0;
+    const xet = (evs: GameEvent[]) => {
+      for (const e of evs) {
+        if (e.type !== 'shuffle') continue;
+        mocGhep.push(g.cards.filter((c) => g.isMatched(c.index)).length / 2);
+        const [a, b] = e.affected;
+        if (!daLo.has(a) && !daLo.has(b)) laChuaLo++;
+        const sa = daLo.has(a), sb = daLo.has(b);
+        if (sa !== sb) { daLo.delete(sa ? a : b); daLo.add(sa ? b : a); }
+      }
+    };
+    while (!g.finished && i++ < 6000) {
+      t += 50;
+      xet(g.tick(t));
+      const v = publicView(g, t, () => true);
+      observe(mem, v, 'normal');
+      if (g.locked) continue;
+      const pick = botPick(v, mem, rng, 'normal');
+      if (pick === null) break;
+      daLo.add(pick);
+      xet(g.flip(pick, t));
+      xet(g.tick(t + 5));
+    }
+    return { cfg, mocGhep, laChuaLo, cap: cfg.pairs ?? 0 };
+  };
+
+  it('cấu hình mới đều bật xaoDeu', () => {
+    expect(configFromOptions({ options: { ...DEFAULT_OPTIONS, shuffle: 2 }, level: 21, symbols: SYMBOLS, seed: 1 }).xaoDeu).toBe(true);
+  });
+
+  it('các lần xáo rải đều theo số cặp đã ghép — nửa sau ván vẫn có xáo, không lần nào xáo hai lá chưa lộ', () => {
+    for (const [level, muc, seed] of [[21, 3, 5], [38, 2, 7], [38, 3, 11]] as const) {
+      const { cfg, mocGhep, laChuaLo, cap } = choiBot(level, muc, seed);
+      const lan = cfg.shuffleCount!;
+      expect(mocGhep.length, `cấp ${level}: hứa ${lan}`).toBe(lan);
+      mocGhep.forEach((m, k) => expect(m, `lần ${k + 1}`).toBeGreaterThanOrEqual(Math.floor((cap * (k + 1)) / (lan + 1))));
+      expect(mocGhep.filter((m) => m >= cap / 2).length, `cấp ${level}: nửa sau ván phải còn xáo`).toBeGreaterThanOrEqual(Math.floor(lan / 2));
+      expect(laChuaLo, 'xáo hai lá chưa ai thấy').toBe(0);
+    }
+  });
+
+  it('lá đã lộ bị xáo đi mà mở nhầm chỗ cũ vẫn là nhầm — mất tim', () => {
+    const g = new MemoryGame({ mode: 'survival', cols: 4, rows: 4, symbols: SYMBOLS, seed: 3, lives: 5, players: [{ id: 'p', name: 'P' }], flipBackMs: 1, shuffleCount: 7, xaoDeu: true });
+    g.start(0);
+    const s = pairSlots(g);
+    // lộ cặp 1 và 2 (lật sai), ghép cặp 0 → tới mốc xáo đầu, xáo trong các lá đã lộ
+    let t = 10;
+    for (const ev of [g.flip(s[1]![0], t), g.flip(s[2]![0], t)]) void ev;
+    g.tick(t + 5);
+    t += 20; g.flip(s[1]![1], t); g.flip(s[2]![1], t); g.tick(t + 5);
+    t += 20;
+    const evs = [...g.flip(s[0]![0], t), ...g.flip(s[0]![1], t), ...g.tick(t + 5)];
+    const xao = evs.find((e) => e.type === 'shuffle');
+    expect(xao, 'phải xáo sau khi ghép cặp đầu').toBeDefined();
+    const [a, b] = (xao as { affected: [number, number] }).affected;
+    // Lá ở ô a vừa sang ô b. Mở đôi của lá đang nằm ở a nhưng bấm nhầm vào ô CŨ của đôi (nếu đôi bị dời) → mất tim.
+    const laA = g.cards[a]!;
+    const doi = g.cards.find((c) => c.pairId === laA.pairId && c.index !== a)!;
+    const sai = g.cards.find((c) => !g.isMatched(c.index) && c.pairId !== laA.pairId && c.index !== a && c.index !== b) ?? g.cards[b]!;
+    const tim = g.players[0]!.lives;
+    t += 20;
+    const r = [...g.flip(a, t), ...g.flip(sai.index === doi.index ? b : sai.index, t)];
+    expect(r.some((e) => e.type === 'life-lost'), 'đôi đã lộ (dù bị xáo) mà mở sai vẫn mất tim').toBe(true);
+    expect(g.players[0]!.lives).toBe(tim - 1);
+  });
+});

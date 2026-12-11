@@ -457,6 +457,7 @@ export function levelConfig(level: Level, symbols: readonly string[], seed: numb
     starMisses: level.starMisses,
     lives: level.lives,
     shuffleCount: level.shuffleCount,
+    xaoDeu: true,
     peekMs: level.peekMs
   };
 }

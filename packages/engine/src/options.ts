@@ -196,7 +196,7 @@ export function configFromOptions({ options, level, symbols, seed, players }: Bu
   }
   if (options.lives > 0) cfg.lives = livesFor(the, options.lives as 1 | 2 | 3);
   if (options.peek > 0) cfg.peekMs = peekSecondsFor(the, options.peek as 1 | 2 | 3) * 1000;
-  if (options.shuffle > 0) cfg.shuffleCount = shuffleCountFor(the, options.shuffle as 1 | 2 | 3);
+  if (options.shuffle > 0) { cfg.shuffleCount = shuffleCountFor(the, options.shuffle as 1 | 2 | 3); cfg.xaoDeu = true; }
   if (options.special > 0) {
     cfg.specialRate = specialCardsFor(spec.pairs, options.special as 1 | 2 | 3) / spec.pairs;
   }

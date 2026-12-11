@@ -290,7 +290,7 @@ export function cauHinhCua(cua: number, ngay: string, symbols: readonly string[]
   const powers = [...new Set(luat.flatMap((l) => THE_LUAT[l] ?? []))];
   const cfg: GameConfig = {
     mode: 'classic', cols: c.cols, rows: c.rows, pairs: c.the / 2, symbols,
-    seed: seedCua(ngay, cua, bac, luot), timeLimit: gioCua(cua, ngay, bac, luot), shuffleCount: xaoCua(cua, ngay, bac, luot),
+    seed: seedCua(ngay, cua, bac, luot), timeLimit: gioCua(cua, ngay, bac, luot), shuffleCount: xaoCua(cua, ngay, bac, luot), xaoDeu: true,
     lives: timCua(cua, ngay, bac, luot), peekMs: luat.includes('xemTruoc') ? XEM_TRUOC[kepBac(bac)]! * 1000 : 0
   };
   if (powers.length) { cfg.powers = powers; cfg.specialRate = luat.includes('mayMan') ? 0.35 : 0.3; }

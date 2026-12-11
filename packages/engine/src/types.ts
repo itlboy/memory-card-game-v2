@@ -104,6 +104,11 @@ export interface GameConfig {
    * nhớ vị trí thay vì vào đồng hồ, nên mặc định TẮT.
    */
   shuffleCount?: number;
+  /**
+   * Xáo ĐỀU theo số cặp đã ghép + chỉ xáo lá đã từng lộ (11.12.2026, game.ts `xaoTheoTienDo`). Mọi cấu hình MỚI đều bật; thiếu
+   * cờ = cách cũ theo nước đi — để ván đã lưu / xem lại / phát lại thách đấu tạo từ cấu hình cũ vẫn ra đúng như lúc chơi.
+   */
+  xaoDeu?: boolean;
   /** Độ trễ úp lại 2 thẻ khác nhau, ms. */
   flipBackMs?: number;
   /** Giới hạn mỗi lượt (giây) — multiplayer. null = không giới hạn. */

@@ -553,6 +553,7 @@ export class MemoryGame {
     if (!nhip || this.finished) return [];
     const lan = this.config.shuffleCount ?? 0;
     if (this.shuffled >= lan) return [];
+    if (this.config.xaoDeu) return this.xaoTheoTienDo(lan);
     /*
      * Đo KHOẢNG CÁCH từ lần xáo trước, không dùng `moves % nhip`. Phép chia lấy
      * dư đòi mốc rơi CHÍNH XÁC vào một nước có xét xáo; trượt một nước là mất
@@ -572,6 +573,35 @@ export class MemoryGame {
     this.shuffled++;
     this.lastShuffleAt = this.moves;
     return [{ type: 'shuffle', affected: [a, b] }];
+  }
+
+  /**
+   * XÁO ĐỀU THEO TIẾN ĐỘ BÀN (11.12.2026, chủ dự án: "thẻ được xáo nên chia đều theo số lượng thẻ được mở để đều ván chứ không phải
+   * trước nhiều sau không xáo nữa"; "xáo cả các lá chưa từng lật!!! làm như vậy để làm gì?"). Cách cũ (`shuffleEvery`) chia theo
+   * NƯỚC ĐI: đầu ván toàn lật thăm dò nên nước đi tăng vọt → các lần xáo dồn hết vào đầu, nửa sau bàn đứng yên; và đổi chỗ hai lá
+   * chưa ai thấy thì chẳng phá trí nhớ của ai.
+   *  - Mốc lần thứ k (1..lan): đã ghép đủ ⌊cặp × k / (lan + 1)⌋ cặp → các lần xáo rải đều từ đầu tới gần cuối bàn.
+   *    Nhiều lần xáo hơn số cặp thì vài mốc trùng nhau: mỗi nước đi tối đa MỘT lần, mốc dồn được bù ở nước kế.
+   *  - Chỉ xáo lá ĐÃ TỪNG LỘ: hai lá đã lộ đổi chỗ; chỉ còn một lá đã lộ thì đổi với một lá chưa lộ; chưa lá nào lộ thì CHỜ.
+   * Chỉ khi `config.xaoDeu` — cấu hình cũ (ván đã lưu, xem lại, phát lại thách đấu) vẫn chạy cách cũ để phát lại không lệch.
+   */
+  private xaoTheoTienDo(lan: number): GameEvent[] {
+    if (this.moves === 0 || (this.shuffled > 0 && this.moves === this.lastShuffleAt)) return [];
+    const moc = Math.max(1, Math.floor((this.totalPairs * (this.shuffled + 1)) / (lan + 1)));
+    if (this.matched.size < moc) return [];
+    const con = this.cards
+      .filter((c) => !c.blank && !this.isMatched(c.index) && !this.selection.includes(c.index))
+      .map((c) => c.index);
+    const daLo = con.filter((i) => this.seen.has(i));
+    const chuaLo = con.filter((i) => !this.seen.has(i));
+    let cap: [number, number];
+    if (daLo.length >= 2) cap = this.rng.sample(daLo, 2) as [number, number];
+    else if (daLo.length === 1 && chuaLo.length) cap = [daLo[0]!, this.rng.sample(chuaLo, 1)[0]!];
+    else return [];
+    this.swapCards(cap[0], cap[1]);
+    this.shuffled++;
+    this.lastShuffleAt = this.moves;
+    return [{ type: 'shuffle', affected: cap }];
   }
 
   /** Chuyển lượt, bỏ qua người đang bị đóng băng (MP-02, thẻ freeze). */
