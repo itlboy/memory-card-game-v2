@@ -14,6 +14,8 @@ import { sfx } from '@/lib/audio';
 import type { NguoiCong } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
 import DongXu from './DongXu.vue';
+import HoiThongBao from './HoiThongBao.vue';
+import { nenHoi } from '@/lib/thong-bao';
 
 const props = defineProps<{ trang: 'gui' | 'xong' | 'loi'; nguoi: NguoiCong[]; diem: number | null; ms: number | null; phi: number }>();
 const emit = defineEmits<{ xong: []; xem: []; 'gui-lai': [] }>();
@@ -24,8 +26,11 @@ const giay = (ms: number): string => `${(ms / 1000).toLocaleString(bcp(), { mini
 const soOk = ref(0);
 let hen: ReturnType<typeof setTimeout>[] = [];
 const huyHen = (): void => { hen.forEach(clearTimeout); hen = []; };
+/** Hỏi bật thông báo ngay khi gửi xong (lib/thong-bao `nenHoi`) — chốt một lần lúc sang `xong`. */
+const hoi = ref(false);
 watch(() => props.trang, (tr) => {
   huyHen();
+  if (tr === 'xong') hoi.value = nenHoi('gui');
   if (tr === 'gui') { soOk.value = 0; return; }
   if (tr === 'loi') { soOk.value = 0; sfx.miss(); return; }
   sfx.win();
@@ -63,7 +68,8 @@ onBeforeUnmount(huyHen);
         <template v-if="phi > 0 || trang === 'loi'"><div v-if="trang === 'xong'" class="phi hien"><DongXu :size="15" />{{ t('thd.gp.daTru', { n: num(phi) }) }}</div>
         <div v-else-if="trang === 'loi'" class="phi">{{ t('thd.gp.chuaTru') }}</div>
         <div v-else class="phi mo"><DongXu :size="15" />{{ t('thd.gp.phi', { n: num(phi) }) }}</div></template>
-        <div class="nut">
+        <HoiThongBao v-if="trang === 'xong' && hoi" cho="gui" kieu="o" @xong="hoi = false" />
+        <div v-else class="nut">
           <template v-if="trang === 'loi'">
             <button class="btn thach" type="button" @click="sfx.select(); emit('xong')">{{ t('thd.pp.deSau') }}</button>
             <button class="btn-primary thach th-tim" type="button" @click="sfx.select(); emit('gui-lai')"><RotateCw :size="18" :stroke-width="2.6" />{{ t('thd.guiLai') }}</button>

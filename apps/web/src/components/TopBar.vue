@@ -19,7 +19,7 @@ import { store } from '@/lib/storage';
 import { moChucNang, suKien } from '@/lib/phan-tich';
 import { coThiDau, datGoiYThiDau, goiYThiDau } from '@/lib/thidau';
 import { botChatBat, datBotChat } from '@/lib/bot-chat';
-import { batChuong, batGioVang, batThach, coChuong, dangBat, gioVangBat, tatChuong, tatGioVang, tatThach, thachBat } from '@/lib/thong-bao';
+import { batChuong, batGioVang, batThach, coChuong, dangBat, gioVangBat, tatChuong, tatGioVang, tatThach, thachBat, tuBatThach } from '@/lib/thong-bao';
 import { moCai, nenMoiCai } from '@/lib/cai-app';
 import { coNenToi, skin } from '@/lib/skin';
 import { ICON_BAI, baiChoiDuoc, baiHien, type BaiNhac } from '@/lib/nhac';
@@ -719,7 +719,7 @@ const hienMeo = computed(() => meo.value && !doiHang.value && !props.dungYen && 
           </button>
           <!-- Lời thách (10.12.2026, debug — lib/thong-bao.ts batThach) -->
           <button data-phang v-if="coChuong && thachMo" class="item cong-tac" :class="{ 'co-dau-debug': DAU_THACH }" role="switch" type="button" :aria-checked="thachBat" :disabled="thDangLam" @click="bamThach">
-            <Swords :size="20" /><span class="tk-chu"><b>{{ t('thd.tbCaiDat') }}</b><small v-if="thKq === 'chan' || thKq === 'loi'" class="loi" role="status">{{ t('gv.biChan') }}</small></span><i class="sw" :class="{ bat: thachBat }" aria-hidden="true" /><DauDebug v-if="DAU_THACH" />
+            <Swords :size="20" /><span class="tk-chu"><b>{{ t('thd.tbCaiDat') }}<i v-if="tuBatThach" class="tu-bat">{{ t('tbh.tuBat') }}</i></b><small v-if="thKq === 'chan' || thKq === 'loi'" class="loi" role="status">{{ t('gv.biChan') }}</small></span><i class="sw" :class="{ bat: thachBat }" aria-hidden="true" /><DauDebug v-if="DAU_THACH" />
           </button>
           <hr class="ke" />
           <div class="item am"><Info :size="20" /><span>{{ t('cd.phienBan') }}</span><small class="kq-ban">{{ banHien }}</small></div>
@@ -1214,4 +1214,5 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 5.2vw, var(--text-
 }
 .kq-ban { margin-inline-start: auto; font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .item:disabled { opacity: .6; cursor: default; }
+.tu-bat { margin-inline-start: 6px; padding: 1px 7px; border-radius: 99px; background: #22b35e; color: #fff; font-style: normal; font-size: 10.5px; font-weight: 800; white-space: nowrap; vertical-align: 2px; }
 </style>

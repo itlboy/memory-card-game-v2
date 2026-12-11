@@ -37,6 +37,10 @@ const KHOA_THACH = 'mm.thongBao.thach';
 const KHOA_TAT = 'mm.thongBao.tat';
 const PLUGIN = 'PushNotifications';
 
+/** Mục Lời thách được TỰ BẬT (chưa ai bấm) — Cài đặt hiện nhãn "Tự bật" tới khi người chơi chạm vào công tắc. */
+const KHOA_TU_BAT = 'mm.thongBao.thachTuBat';
+/** Số lần "Để sau" ở từng chỗ hỏi + lúc ẩn dải ở tab Thách đấu. */
+const KHOA_HOI = 'mm.tbHoi';
 /** Chuông có được vẽ không. */
 export const coChuong = ref(false);
 /** Chuông "báo phòng mới" đang bật. */
@@ -47,6 +51,45 @@ export const gioVangBat = ref(false);
 export const biChan = ref(false);
 /** Đang nhận tin "có người thách bạn". */
 export const thachBat = ref(false);
+
+/** Tin Thách đấu đang bật nhờ tự bật (chưa ai chạm công tắc). */
+export const tuBatThach = ref(false);
+
+/*
+ * XIN THÔNG BÁO ĐÚNG LÚC (11.12.2026, mockup duyệt https://claude.ai/artifact/6whT21EBcbxGn8SVXcNeUF): KHÔNG hỏi lúc mở app (iOS
+ * chỉ cho hộp hệ thống hiện MỘT lần). Hai chỗ: `gui` = popup "Đã gửi lời thách", `tab` = dải cam đầu tab Thách đấu khi có lời
+ * chờ. Mỗi chỗ tối đa HOI_TOI_DA lần "Để sau"; dải tab bấm × ẩn 7 ngày. Chỉ app có push (coChuong) và chưa nhận tin thách.
+ */
+export type ChoHoi = 'gui' | 'tab';
+const HOI_TOI_DA = 2;
+const AN_TAB_MS = 7 * 86_400_000;
+type SoHoi = Partial<Record<ChoHoi, number>> & { anTab?: number };
+const docHoi = (): SoHoi => { try { return JSON.parse(localStorage.getItem(KHOA_HOI) ?? '{}') as SoHoi; } catch { return {}; } };
+export function nenHoi(cho: ChoHoi, now = Date.now()): boolean {
+  if (!coChuong.value || thachBat.value) return false;
+  const h = docHoi();
+  if ((h[cho] ?? 0) >= HOI_TOI_DA) return false;
+  return !(cho === 'tab' && h.anTab && now - h.anTab < AN_TAB_MS);
+}
+export function boQuaHoi(cho: ChoHoi): void {
+  const h = docHoi();
+  h[cho] = (h[cho] ?? 0) + 1;
+  if (cho === 'tab') h.anTab = Date.now();
+  try { localStorage.setItem(KHOA_HOI, JSON.stringify(h)); } catch { /* bỏ qua */ }
+  suKien('tb_hoi', { cho, kq: 'de_sau', lan: h[cho] });
+}
+/** Bấm Bật ở chỗ hỏi: xin quyền + bật tin thách; ghi thống kê theo chỗ. */
+export async function batTuChoHoi(cho: ChoHoi): Promise<'bat' | 'chan' | 'loi'> {
+  const kq = await batThach();
+  suKien('tb_hoi', { cho, kq });
+  return kq;
+}
+/** Máy đã chặn: iOS mở thẳng trang Cài đặt của app (`app-settings:`), Android không có lối tương tự → trả false để hiện chỉ đường. */
+export function moCaiDatMay(cho: ChoHoi): boolean {
+  suKien('tb_hoi', { cho, kq: 'mo_cai_dat' });
+  if (nenApp !== 'ios') return false;
+  try { location.href = 'app-settings:'; return true; } catch { return false; }
+}
 
 function docMa(): string | null {
   try { return localStorage.getItem(KHOA); } catch { return null; }
@@ -59,6 +102,7 @@ function docCongTac(): void {
   dangBat.value = co && docCo(KHOA_PHONG) !== '0';
   gioVangBat.value = co && docCo(KHOA_GV) === '1';
   thachBat.value = co && docCo(KHOA_THACH) === '1';
+  tuBatThach.value = thachBat.value && docCo(KHOA_TU_BAT) === '1';
 }
 function ghiMa(ma: string | null): void {
   try { if (ma) localStorage.setItem(KHOA, ma); else localStorage.removeItem(KHOA); } catch { /* bỏ qua */ }
@@ -152,7 +196,13 @@ export async function khoiDongThongBao(): Promise<void> {
     return;
   }
   const ma = await layMa();
-  if (ma) { if (ma !== docMa()) void tatTrenServer(docMa()); ghiMa(ma); void guiLenServer(ma); }
+  if (!ma) return;
+  if (ma !== docMa()) void tatTrenServer(docMa());
+  // BẬT SẴN TIN THÁCH ĐẤU (11.12.2026, mockup duyệt https://claude.ai/artifact/6whT21EBcbxGn8SVXcNeUF): máy đã cho phép thông báo
+  // mà chưa từng bật/tắt mục Lời thách → tự bật (138 máy đăng ký, chỉ 1 máy nhận tin thách). Người chơi đã tắt ('0') thì thôi.
+  if (docCo(KHOA_THACH) === null) { ghiCo(KHOA_THACH, '1'); ghiCo(KHOA_TU_BAT, '1'); suKien('thach_tb_tu_bat'); }
+  ghiMa(ma);
+  void guiLenServer(ma);
 }
 
 let baoLuc = 0;
@@ -254,6 +304,7 @@ export async function batThach(): Promise<'bat' | 'chan' | 'loi'> {
   const coMaCu = !!docMa();
   if (!coMaCu) ghiCo(KHOA_PHONG, '0');
   ghiCo(KHOA_THACH, '1');
+  ghiCo(KHOA_TU_BAT, null);
   if (!(await guiLenServer(r.ma))) {
     ghiCo(KHOA_THACH, null);
     if (!coMaCu) ghiCo(KHOA_PHONG, null);
@@ -267,7 +318,8 @@ export async function batThach(): Promise<'bat' | 'chan' | 'loi'> {
 
 /** Tắt tin lời thách. Công tắc khác còn bật thì giữ mã máy. */
 export async function tatThach(): Promise<void> {
-  ghiCo(KHOA_THACH, null);
+  ghiCo(KHOA_THACH, '0');   // '0' = người chơi TỰ TẮT → không tự bật lại (khoiDongThongBao)
+  ghiCo(KHOA_TU_BAT, null); tuBatThach.value = false;
   const ma = docMa();
   if (ma && conCongTacKhac(KHOA_THACH)) void guiLenServer(ma);
   else { ghiMa(null); ghiCo(KHOA_PHONG, null); await tatTrenServer(ma); }

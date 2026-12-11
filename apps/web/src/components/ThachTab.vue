@@ -19,6 +19,8 @@ import MatNguoi from './MatNguoi.vue';
 import DauDebug from './DauDebug.vue';
 import DauPremium from './DauPremium.vue';
 import CoNuoc from './CoNuoc.vue';
+import HoiThongBao from './HoiThongBao.vue';
+import { nenHoi } from '@/lib/thong-bao';
 
 const emit = defineEmits<{ dau: [ma: string]; hop: [tab: 'gui' | 'ls']; moi: []; xem: [vanId: number, nhan: string] }>();
 const HIEN_TOI_DA = 3;
@@ -29,6 +31,9 @@ onMounted(() => { void taiHop(); });
  * tính số dòng theo chỗ trống, giống bảng xếp hạng"): đo chỗ còn lại dưới tiêu đề Lịch sử trong khung cuộn, chia theo cao một dòng;
  * thừa dòng thì chừa chỗ cho nút "Xem tất cả". Ít nhất HIEN_TOI_DA dòng (màn quá thấp thì khung tự cuộn như cũ).
  */
+/** Dải "Đừng lỡ lời thách" (lib/thong-bao `nenHoi('tab')`): có lời chờ + app có push + chưa nhận tin thách. */
+const daXongHoi = ref(false);
+const hoiTab = computed(() => !daXongHoi.value && moiCho.value.length > 0 && nenHoi('tab'));
 const dsEl = ref<HTMLElement | null>(null);
 const lsMuc = ref<HTMLElement | null>(null);
 const soLs = ref(HIEN_TOI_DA);
@@ -132,6 +137,7 @@ async function bo(d: ThachDen): Promise<void> {
     <button class="btn-primary moi" :class="{ 'co-dau-debug': DAU_THACH }" type="button" @click="sfx.select(); emit('moi')">
       <Plus :size="20" /> {{ t('thd.thachMoi') }}<DauDebug v-if="DAU_THACH" />
     </button>
+    <HoiThongBao v-if="hoiTab" cho="tab" kieu="dai" @xong="daXongHoi = true" />
     <div class="muc"><b>{{ t('thd.loiChoBan') }}</b><span>{{ t('thd.luatThangNgan') }}</span></div>
     <div ref="dsEl" class="ds">
       <p v-if="!hop" class="trong">{{ t('thd.dangTai') }}</p>
