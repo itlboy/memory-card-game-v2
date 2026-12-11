@@ -12,10 +12,12 @@ export const THACH = {
   /** Thưởng cho người thắng mỗi cặp đấu. */
   THUONG: 5000,
   /**
-   * Số NGƯỜI được mời mỗi ngày (10.12.2026, chủ dự án: "mỗi ngày chỉ được mời tối đa 5 người") — đếm người, gửi một lần hay
-   * nhiều lần đều được, một link = 1; Premium cũng 5. Một lần gửi tối đa bằng số còn lại.
+   * LƯỢT TẠO mỗi ngày (11.12.2026, chủ dự án: "một ngày được tạo 3 lần thách đấu, tối đa mỗi lần 5 người") — một link = 1 lượt.
+   * Ngày tính theo GIỜ MÁY CHỦ + múi giờ máy (`tz`), không theo ngày máy gửi — đổi ngày trên điện thoại không lách được.
    */
-  NGUOI_NGAY: 5,
+  LAN_NGAY: 3,
+  /** Mỗi lượt thách tối đa ngần này người. */
+  NGUOI_LAN: 5,
   /** Số người gợi ý quanh hạng mình trên bảng TUẦN (10 trên + 10 dưới từ 11.12.2026 — chủ dự án: "10 người chơi trên và dưới thay vì
    *  5"; mép bảng dồn sang phía kia). */
   CUA_SO: 20,
@@ -23,8 +25,11 @@ export const THACH = {
   BANG_TOI_THIEU: 11,
   /** Lời mời hết hạn sau 7 ngày (chủ dự án 10.12.2026: "cho lời thách đấu có hiệu lực trong 7 ngày"). */
   HAN_MS: 7 * 24 * 60 * 60 * 1000,
-  /** Mỗi người nhận tối đa ngần này lời thách ĐANG CHỜ (chưa chơi, chưa hết hạn) — đầy thì không ai thách thêm được. */
-  CHO_TOI_DA: 5,
+  /** Mỗi người nhận tối đa ngần này lời thách ĐANG CHỜ (chưa chơi, chưa hết hạn) — đầy thì không ai thách thêm được.
+   *  10 từ 11.12.2026 (người gửi được 3 × 5 người/ngày). */
+  CHO_TOI_DA: 10,
+  /** Đã nhận bàn mà quá ngần này chưa gửi kết quả (tắt app / F5 / rớt mạng giữa ván) → tính THUA (bỏ ngang). */
+  DANG_TOI_DA_MS: 60 * 60 * 1000,
   /** Link thách: 7 ngày, tối đa 50 người chơi. */
   LINK_HAN_MS: 7 * 24 * 60 * 60 * 1000,
   LINK_TOI_DA: 50,

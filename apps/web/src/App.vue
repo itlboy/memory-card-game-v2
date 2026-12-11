@@ -353,9 +353,11 @@ if (import.meta.env.MODE !== 'test') {
   watch(taiKhoanMe, () => { void kiemQua(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void kiemQua(); });
   // LỊCH SỬ VÁN (lib/thach-dau.ts): gửi bù ván chưa lên được; THÁCH ĐẤU (debug): tải lời mời + nhận thưởng/hoàn
-  onMounted(() => { setTimeout(() => { void thdLib.guiVanCho(); if (debug.value) void thdLib.taiHop(); }, 5000); });
-  watch(taiKhoanMe, () => { khaiLaiDanhTinh(); if (debug.value) void thdLib.taiHop(); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && debug.value) void thdLib.taiHop(); });
+  // Không bật debug mà từng chơi thách (link) → vẫn tải hộp để nhận thưởng + trừ bù phí (thdLib.daDungThach)
+  const canHop = (): boolean => debug.value || thdLib.daDungThach();
+  onMounted(() => { setTimeout(() => { void thdLib.guiVanCho(); if (canHop()) void thdLib.taiHop(); }, 5000); });
+  watch(taiKhoanMe, () => { khaiLaiDanhTinh(); if (canHop()) void thdLib.taiHop(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && canHop()) void thdLib.taiHop(); });
 }
 const hoiBoVanMoi = ref(false);
 let maMoiCho = '';
@@ -1056,7 +1058,9 @@ const setUrl = ghiQuery;
 /** Lưu snapshot ván đang chơi — gọi sau mỗi biến động và trước khi rời trang. */
 function persistGame(): void {
   const g = session.game.value;
-  if (!g || g.finished) return;
+  // Ván THÁCH không lưu để khôi phục (11.12.2026, rà soát): F5 dựng lại thành ván thường → lời thách kẹt + lách luật bỏ ngang.
+  // Bỏ dở thì máy chủ tự chốt thua sau THACH.DANG_TOI_DA_MS.
+  if (!g || g.finished || thDang.value) return;
   try {
     sessionStorage.setItem(RESUME_KEY, JSON.stringify({ snap: g.snapshot(), levelId: levelId.value, bot: botLevel.value, may: session.bots.value }));
   } catch { /* chế độ riêng tư */ }
@@ -1821,7 +1825,7 @@ async function xongThach(boNgang: boolean, thang: boolean): Promise<void> {
         return;
       }
       const soDu = store.totalScore();
-      if (r.phi > 0) tieuXu(r.phi, 'thach');
+      await thdLib.truPhi(r.ma, r.phi);   // trừ một lần theo mã + báo máy chủ (rơi thì mở app lần sau trừ bù)
       totalScore.value = store.totalScore();
       suKien('thach_tao', { so_nguoi: d.nguoi.length, so_the: v.dau.cfg?.pairs ? v.dau.cfg.pairs * 2 : 0, xu: r.diem });
       suKien('tieu_xu', { noi: 'thach', xu: r.phi, so_du_truoc: bacSoDu(soDu) });
@@ -1829,7 +1833,8 @@ async function xongThach(boNgang: boolean, thang: boolean): Promise<void> {
     } else {
       if (!v) { ketThach.value = { loai: 'loi', loi: 'khac' }; return; }
       const r = await thdLib.guiKetThach(d.ma, v.dau, v.ghi.nuoc);
-      if ('loi' in r) { ketThach.value = { loai: 'loi', loi: r.loi }; return; }
+      // Link: lỗi cũng về trang link (người không bật debug không thấy hộp ThachDau — trước đây lỗi im lặng)
+      if ('loi' in r) { if (d.link) { thachLink.value = { ma: d.ma }; return; } ketThach.value = { loai: 'loi', loi: r.loi }; return; }
       suKien('thach_xong', { ket: r.ket, bo: boNgang || undefined, so_the: v.dau.cfg?.pairs ? v.dau.cfg.pairs * 2 : 0 });
       if (d.link) { thachLink.value = { ma: d.ma, ket: r.ket }; return; }   // link: về trang link (bảng có dòng của mình)
       ketThach.value = { loai: 'dau', ten: d.tu, ket: r.ket, toi: r.toi, doi: r.doi, vanDoi: d.vanDoi, vanToi: r.vanId };

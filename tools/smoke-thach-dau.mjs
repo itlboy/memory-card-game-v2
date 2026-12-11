@@ -36,8 +36,8 @@ const goi = async (path, body) => {
 const SYM = ['🐙', '🍋', '🦊', '🐠', '🍓', '🌵', '🐼', '🦁', '🐯', '🐨', '🐰', '🦄', '🐸', '🐻', '🦉'];
 const T0 = Date.now();
 /** Chơi một ván bằng engine: mỗi cặp lật sai `sai` lần trước rồi lật đúng. */
-function choi(seed, sai = 0, pairs = 6, nhip = 600) {
-  const cfg = { mode: 'classic', cols: 3, rows: 4, symbols: SYM, seed, pairs, players: [{ id: 'p1', name: 'P' }] };
+function choi(seed, sai = 0, pairs = 8, nhip = 600) {
+  const cfg = { mode: 'classic', cols: 4, rows: 4, symbols: SYM, seed, pairs, players: [{ id: 'p1', name: 'P' }] };
   const g = new E.MemoryGame(cfg);
   const ghi = new E.GhiVan(T0);
   let now = T0;
@@ -105,7 +105,8 @@ try {
 
   /* ---------- hộp ---------- */
   const hopA = (await goi('/api/thach/hop', { khach: A.k, ngay })).data;
-  ok(hopA?.daDung === 2 && hopA.di?.[0]?.nguoi?.length === 2 && hopA.di[0].nguoi.every((n) => n.trang === 'cho'), `hộp người thách: đã mời 2 người, 2 người chờ (${hopA?.daDung})`);
+  ok(hopA?.daDung === 1 && hopA.di?.[0]?.nguoi?.length === 2 && hopA.di[0].nguoi.every((n) => n.trang === 'cho'), `hộp người thách: dùng 1 lượt, 2 người chờ (${hopA?.daDung})`);
+  ok(hopA?.di?.[0]?.phiNo === 2 * E.THACH.PHI, `hộp: báo phí CHƯA trừ (${hopA?.di?.[0]?.phiNo})`);
   const hopB = (await goi('/api/thach/hop', { khach: B.k, ngay })).data;
   ok(hopB?.den?.[0]?.ma === maT && hopB.den[0].trang === 'cho' && hopB.den[0].tu?.name === 'Smk8', 'hộp người nhận: thấy lời mời + tên người thách');
 
@@ -119,7 +120,8 @@ try {
   const vanB = choi(101, 2);
   const kB = await goi('/api/thach/ket', { khach: B.k, ma: maT, dau: vanB.dau, nuoc: vanB.nuoc });
   ok(kB.status === 200 && kB.data?.ket === -1 && kB.data?.toi?.diem === vanB.diem && vanB.diem < vanA.diem, `kết quả: ít xu hơn → thua (${vanB.diem} < ${vanA.diem})`);
-  ok((await goi('/api/thach/ket', { khach: B.k, ma: maT, dau: vanB.dau, nuoc: vanB.nuoc })).status === 409, 'gửi kết quả lần hai bị chặn');
+  const kB2 = await goi('/api/thach/ket', { khach: B.k, ma: maT, dau: vanB.dau, nuoc: vanB.nuoc });
+  ok(kB2.status === 200 && kB2.data?.ket === -1 && kB2.data?.vanId === kB.data?.vanId, 'gửi lại kết quả: trả đúng kết quả đã ghi, không ghi ván mới');
   ok((await goi('/api/thach/bo', { khach: C.k, ma: maT })).data?.ok === true, 'từ chối lời mời');
   // Bỏ ngang (chưa lật hết bàn) = thua, dù xu lúc bỏ đã cao — người thách thắng thêm một cặp
   const t2 = await tao(A.k, [tkTen.Smk7]);
@@ -130,9 +132,19 @@ try {
   ok(kBo.status === 200 && kBo.data?.ket === -1 && kBo.data?.toi?.xong === false, `bỏ ngang → thua (${kBo.data?.ket})`);
 
   /* ---------- thưởng / hoàn ---------- */
+  ok(((await goi('/api/thach/thuong', { khach: A.k })).data?.thuong ?? []).length === 0, 'chưa báo trừ phí → chưa có thưởng/hoàn');
+  for (const m of [maT, t2.data?.ma]) ok((await goi('/api/thach/da-tru', { khach: A.k, ma: m })).data?.ok === true, `báo đã trừ phí ${m}`);
+  ok((await goi('/api/thach/da-tru', { khach: A.k, ma: maT })).data?.ok === false, 'báo trừ phí lần hai: không đổi');
+  ok(!(await goi('/api/thach/hop', { khach: A.k })).data?.di?.some((x) => x.phiNo), 'hộp: hết báo phí chưa trừ');
   const thA = (await goi('/api/thach/thuong', { khach: A.k })).data?.thuong ?? [];
   ok(thA.length === 3 && thA.filter((x) => x.loai === 'thang' && x.xu === E.THACH.THUONG).length === 2 && thA.some((x) => x.loai === 'hoan' && x.xu === E.THACH.PHI), `thưởng người thách: 2 thắng + 1 hoàn (${JSON.stringify(thA)})`);
-  ok(((await goi('/api/thach/thuong', { khach: A.k })).data?.thuong ?? []).length === 0, 'thưởng chỉ phát một lần');
+  ok(((await goi('/api/thach/thuong', { khach: A.k })).data?.thuong ?? []).length === 0, 'thưởng đang giao: máy khác hỏi không nhận trùng');
+  await goi('/api/thach/thuong/xac', { khach: A.k, ma: thA.map((x) => x.ma) });
+  const [[xac]] = await db.query("SELECT SUM(n.thuong_tu = 1) + SUM(n.hoan = 1) AS n FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE t.tu_ai = ?", [`k:${A.h}`]);
+  ok(Number(xac.n) === 3, `xác nhận thưởng: 3 mục đã phát xong (${xac.n})`);
+  // Giao mà không xác nhận (phản hồi rơi) → quá 2 phút giao lại
+  await db.query("UPDATE thach_nguoi n JOIN thach t ON t.id = n.thach_id SET n.thuong_tu = 2, n.giao_tu = 0 WHERE t.ma = ? AND n.trang = 'xong'", [maT]);
+  ok(((await goi('/api/thach/thuong', { khach: A.k })).data?.thuong ?? []).length === 1, 'thưởng giao chưa xác nhận quá hạn → giao lại');
   ok(((await goi('/api/thach/thuong', { khach: B.k })).data?.thuong ?? []).length === 0, 'người thua không có thưởng');
   const hopA2 = (await goi('/api/thach/hop', { khach: A.k, ngay })).data;
   const nB2 = hopA2?.di?.find((x) => x.ma === maT)?.nguoi?.find((n) => n.name === 'Smk9');
@@ -146,22 +158,35 @@ try {
   // Tìm tên toàn bộ người chơi (debug): thấy cả người ngoài cửa sổ, không có chính mình
   const tim = (await goi('/api/thach/tim', { khach: K[24].k, q: 'Smk2' })).data?.ds ?? [];
   ok(tim.some((d) => d.name === 'Smk23') && !tim.some((d) => d.name === 'Smk25') && tim.every((d) => typeof d.tk === 'string'), 'tìm tên thấy Smk23, không thấy chính mình');
-  const quaHan = await tao(A.k, [tkTen.Smk9, tkSmk2, tkTen.Smk10]);
-  ok(quaHan.status === 409 && quaHan.data?.loi === 'hetLuot', `mời 3 người khi còn 2 bị chặn (${quaHan.status})`);
+  const sauNguoi = await tao(A.k, ['Smk1', 'Smk2', 'Smk3', 'Smk4', 'Smk5', 'Smk6'].map((n) => tkTen[n]));
+  ok(sauNguoi.status === 400 && sauNguoi.data?.loi === 'nguoi', `một lượt 6 người bị chặn (${sauNguoi.status})`);
   const ngoaiCua = await tao(A.k, [tkSmk2, tkTen.Smk9]);
-  ok(ngoaiCua.status === 200, `thách người ngoài cửa sổ + đủ 5 người (${ngoaiCua.status} ${ngoaiCua.data?.loi ?? ''})`);
-  ok(((await goi('/api/thach/hop', { khach: K[22].k, ngay })).data?.den ?? []).some((x) => x.ma === ngoaiCua.data?.ma), 'Smk23 thấy lời thách');
+  ok(ngoaiCua.status === 200, `lượt thứ 3: thách người ngoài cửa sổ (${ngoaiCua.status} ${ngoaiCua.data?.loi ?? ''})`);
+  ok(((await goi('/api/thach/hop', { khach: K[22].k })).data?.den ?? []).some((x) => x.ma === ngoaiCua.data?.ma), 'Smk23 thấy lời thách');
   const het = await tao(A.k, [tkTen.Smk9]);
-  ok(het.status === 409 && het.data?.loi === 'hetLuot', 'người thứ 6 bị chặn (5/ngày)');
+  ok(het.status === 409 && het.data?.loi === 'hetLuot', 'lượt thứ 4 bị chặn (3 lượt/ngày)');
+
+  /* ---------- bỏ dở quá DANG_TOI_DA_MS (F5 / tắt app giữa ván) → thua ---------- */
+  const tkSmk22 = Object.fromEntries((uvCuoi?.ds ?? []).map((d) => [d.name, d.tk])).Smk22;
+  const tDo = await tao(K[20].k, [tkSmk22]);
+  ok(tDo.status === 200 && (await goi('/api/thach/nhan', { khach: K[21].k, ma: tDo.data?.ma })).status === 200, 'Smk22 nhận bàn rồi bỏ dở');
+  await db.query("UPDATE thach_nguoi n JOIN thach t ON t.id = n.thach_id SET n.luc_nhan = ? WHERE t.ma = ?", [Date.now() - E.THACH.DANG_TOI_DA_MS - 1000, tDo.data?.ma]);
+  const denDo = ((await goi('/api/thach/hop', { khach: K[21].k })).data?.den ?? []).find((x) => x.ma === tDo.data?.ma);
+  ok(denDo?.trang === 'xong' && denDo.toi?.ket === -1, `bỏ dở quá giờ → thua (${denDo?.trang} ${denDo?.toi?.ket})`);
 
   /* ---------- người nhận tối đa THACH.CHO_TOI_DA lời thách đang chờ ---------- */
   const tkSmk12 = tkTen.Smk12;
-  for (const s of [K[2], K[3], K[4], K[5], K[12]]) {
+  const guiDay = [K[1], K[2], K[3], K[4], K[5], K[12], K[13], K[15], K[16], K[17]];
+  ok(guiDay.length === E.THACH.CHO_TOI_DA, 'đủ người gửi cho hộp đầy');
+  let vanCho = 0;
+  for (const s of guiDay) {
     const r = await tao(s.k, [tkSmk12]);
     ok(r.status === 200, `${s.ten} thách Smk12 (${r.status} ${r.data?.loi ?? ''})`);
+    vanCho = r.data?.vanId ?? vanCho;
   }
-  const day = await tao(K[13].k, [tkSmk12]);
-  ok(day.status === 409 && day.data?.loi === 'dayHop' && day.data?.tk?.length === 1, `lời thách thứ 6 tới Smk12 bị chặn: hộp đầy (${day.status} ${day.data?.loi})`);
+  const day = await tao(K[18].k, [tkSmk12]);
+  ok(day.status === 409 && day.data?.loi === 'dayHop' && day.data?.tk?.length === 1, `lời thách thứ 11 tới Smk12 bị chặn: hộp đầy (${day.status} ${day.data?.loi})`);
+  ok((await goi('/api/van/xem', { khach: K[11].k, id: vanCho })).status === 403, 'người nhận CHƯA đấu không xem được ván người thách');
   const uvA2 = (await goi('/api/thach/ung-vien', { khach: A.k })).data?.cua?.ds ?? [];
   ok(uvA2.find((d) => d.name === 'Smk12')?.day === true && !uvA2.find((d) => d.name === 'Smk10')?.day, 'ung-vien: đánh dấu người hộp đầy');
 
@@ -173,18 +198,24 @@ try {
   ok((await goi('/api/thach/nguoi', { khach: A.k, tk: 'gia' })).status === 404, 'thẻ người: tk giả → 404');
 
   /* ---------- link ---------- */
-  const tlink = await goi('/api/thach/tao', { khach: D.k, link: true, dau: vanA.dau, nuoc: vanA.nuoc, ngay });
+  const tlink = await goi('/api/thach/tao', { khach: D.k, link: true, dau: vanA.dau, nuoc: vanA.nuoc });
   ok(tlink.status === 200 && tlink.data?.phi === 0, 'tạo link');
   const maL = tlink.data?.ma;
   const nX = await goi('/api/thach/nhan', { khach: X.k, ma: maL });
   ok(nX.status === 200, 'người lạ mở link nhận được bàn');
-  const vanX = choi(101, 0, 6, 400);
+  const vanX = choi(101, 0, 8, 400);
   const kX = await goi('/api/thach/ket', { khach: X.k, ma: maL, dau: vanX.dau, nuoc: vanX.nuoc });
   ok(kX.data?.ket === 1 || kX.data?.ket === 0, `link: chơi bằng xu, nhanh hơn → thắng/hoà (${kX.data?.ket}, ${vanX.diem} vs ${vanA.diem})`);
   const bang = (await goi('/api/thach/link', { ma: maL })).data;
   ok(bang?.bang?.length === 1 && bang.tu?.name === 'Smk1' && bang.het === false, 'trang link: bảng có 1 người');
   ok(bang?.vanId === tlink.data?.vanId, 'trang link: trả vanId ván người thách (xem lại)');
   if (kX.data?.ket === 1) ok(((await goi('/api/thach/thuong', { khach: X.k })).data?.thuong ?? [])[0]?.xu === E.THACH.THUONG, 'link: người thắng nhận thưởng');
+  // Link: người chơi link THUA thì người tạo KHÔNG được thưởng (link không phí → không thành vòi xu)
+  const Y = K[19];
+  ok((await goi('/api/thach/nhan', { khach: Y.k, ma: maL })).status === 200, 'người thứ hai mở link');
+  const kY = await goi('/api/thach/ket', { khach: Y.k, ma: maL, dau: vanA.dau, nuoc: vanA.nuoc.slice(0, 4) });
+  ok(kY.data?.ket === -1, 'link: bỏ ngang → thua');
+  ok(((await goi('/api/thach/thuong', { khach: D.k })).data?.thuong ?? []).length === 0, 'link: người tạo không nhận thưởng khi người chơi link thua');
 
   /* ---------- lịch sử ván ---------- */
   const v1 = choi(55, 1);

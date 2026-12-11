@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue';
 import { THACH, type KhoiDauVan, type NuocVan } from '@mm/engine';
 import { SERVER_URL, SITE_URL } from './native';
-import { danhTinhSanh, ghiThuong } from './taikhoan';
+import { danhTinhSanh, ghiThuong, tieuXu } from './taikhoan';
 import { store } from './storage';
 import { suKien } from './phan-tich';
 
@@ -25,8 +25,9 @@ export interface UngVien extends NguoiCong { tk: string; hang: number; totalScor
 export interface CuaSo { tuan: string; nay: boolean; hang: number; tong: number; diem?: number; ds: UngVien[] }
 export type TrangNguoi = 'cho' | 'dang' | 'xong' | 'bo' | 'het';
 export interface KetSo { diem: number; ms: number; luot: number }
+/** `phiNo`: phí máy CHƯA báo đã trừ (phản hồi tạo bị rơi) — taiHop trừ bù rồi báo /da-tru. */
 export interface ThachDi {
-  ma: string; soThe: number; diem: number; ms: number; luot: number; vanId: number; link: boolean; luc: number; han: number;
+  ma: string; soThe: number; diem: number; ms: number; luot: number; vanId: number; link: boolean; luc: number; han: number; phiNo?: number;
   nguoi: (NguoiCong & { trang: TrangNguoi; diem: number | null; ms: number | null; luot: number | null; ket: number | null; vanId: number | null })[];
 }
 export interface ThachDen {
@@ -51,10 +52,12 @@ async function goi<T>(path: string, body: Record<string, unknown> = {}): Promise
   return { ok: r.ok, status: r.status, data };
 }
 
-/** Ngày theo giờ máy (lượt thách làm mới lúc 0 giờ theo giờ máy — mockup). */
-export function ngayMay(d = new Date()): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+/** Múi giờ máy (phút, dương = phía đông). Máy chủ tính NGÀY theo giờ của nó + múi này (11.12.2026) — đổi ngày máy không lách được lượt. */
+export const muiGio = (): number => -new Date().getTimezoneOffset();
+/** Máy này đã từng dính tới thách đấu (chơi link / tạo / nhận) → mở app là tải hộp + nhận thưởng, kể cả khi không bật debug. */
+const KHOA_CO = 'mm.thachCo';
+export const daDungThach = (): boolean => { try { return localStorage.getItem(KHOA_CO) === '1'; } catch { return false; } };
+const ghiDaDung = (): void => { try { localStorage.setItem(KHOA_CO, '1'); } catch { /* bỏ qua */ } };
 
 /* ---------- LỊCH SỬ VÁN: gửi lên (có hàng chờ gửi bù) ---------- */
 
@@ -101,15 +104,16 @@ export async function xemVan(id: number): Promise<VanDayDu | null> {
 
 /** Hộp thách: gửi đi + nhận được + lượt đã dùng hôm nay. null = chưa tải / máy chủ chưa có. */
 export const hop = ref<Hop | null>(null);
-/** Lời mời đang chờ mình đấu (còn hạn). */
-export const moiCho = computed(() => (hop.value?.den ?? []).filter((d) => d.trang === 'cho' || d.trang === 'dang'));
-/** Số người còn mời được hôm nay (THACH.NGUOI_NGAY người mỗi ngày, đếm người; một link = 1). */
-export const conMoi = computed(() => Math.max(0, THACH.NGUOI_NGAY - (hop.value?.daDung ?? 0)));
+/** Lời mời đang chờ mình đấu (còn hạn). Lời đã nhận bàn mà bỏ dở ('dang') không đấu lại được — máy chủ tự chốt thua sau 1 giờ. */
+export const moiCho = computed(() => (hop.value?.den ?? []).filter((d) => d.trang === 'cho'));
+/** Số LƯỢT thách còn hôm nay (THACH.LAN_NGAY lượt/ngày, mỗi lượt ≤ THACH.NGUOI_LAN người; một link = 1 lượt). */
+export const conLuot = computed(() => Math.max(0, THACH.LAN_NGAY - (hop.value?.daDung ?? 0)));
 /** Tab đang mở ở sảnh Online (11.12.2026: Thách đấu là tab cạnh Phòng chơi) — nhớ qua lúc chơi ván thách. */
 export const tabOnline = ref<'phong' | 'thach'>('phong');
 
 const KHOA_DA_BAO = 'mm.thachDaBao';
 const KHOA_DA_NHAN = 'mm.thachDaNhan';
+const KHOA_DA_TRU = 'mm.thachDaTru';
 const docMang = (k: string): string[] => { try { const v = JSON.parse(localStorage.getItem(k) ?? '[]') as unknown; return Array.isArray(v) ? v.map(String) : []; } catch { return []; } };
 const ghiMang = (k: string, ds: string[]): void => { try { localStorage.setItem(k, JSON.stringify(ds.slice(-200))); } catch { /* bỏ qua */ } };
 
@@ -124,7 +128,7 @@ export async function taiHop(): Promise<void> {
   if (!dt.token && !dt.khach) return;
   dangTai = true;
   try {
-    const r = await goi<Hop>('/api/thach/hop', { ngay: ngayMay() });
+    const r = await goi<Hop>('/api/thach/hop', { tz: muiGio() });
     if (!r.ok) return;
     hop.value = { di: r.data.di ?? [], den: r.data.den ?? [], daDung: r.data.daDung ?? 0 };
     // thống kê: lời mời mới lần đầu thấy / lời mời hết hạn chưa đấu
@@ -136,14 +140,31 @@ export async function taiHop(): Promise<void> {
       if (d.trang !== 'dang') daBao.add(d.ma);
     }
     ghiMang(KHOA_DA_BAO, [...daBao]);
+    // TRỪ BÙ phí của lời thách mà phản hồi tạo bị rơi (máy chủ đã ghi, máy chưa trừ) — trước khi nhận thưởng/hoàn
+    for (const g of hop.value.di) if (g.phiNo) await truPhi(g.ma, g.phiNo);
     await nhanThuong();
   } catch { /* mất mạng: lần sau */ } finally { dangTai = false; }
 }
 
-/** Nhận thưởng thắng / hoàn phí: cộng xu một lần theo mã, ghi sổ thưởng (ngoài bảng tuần). */
+/**
+ * TRỪ PHÍ một lời thách đúng một lần (nhớ mã ở máy) rồi báo máy chủ `/da-tru`. Máy chủ chỉ trả thưởng/hoàn cho người thách khi đã
+ * báo trừ (11.12.2026, rà soát: trước đây mất phản hồi tạo là lời thách vẫn đi mà không mất phí).
+ */
+export async function truPhi(ma: string, phi: number): Promise<void> {
+  const da = docMang(KHOA_DA_TRU);
+  if (!da.includes(ma)) {
+    if (phi > 0) tieuXu(phi, 'thach');
+    da.push(ma);
+    ghiMang(KHOA_DA_TRU, da);
+  }
+  try { await goi('/api/thach/da-tru', { ma }); } catch { /* lần mở app sau báo lại (phiNo còn) */ }
+}
+
+/** Nhận thưởng thắng / hoàn phí: cộng xu một lần theo mã, ghi sổ thưởng (ngoài bảng tuần), rồi XÁC NHẬN với máy chủ. */
 async function nhanThuong(): Promise<void> {
   const r = await goi<{ thuong?: { ma: string; xu: number; loai: 'thang' | 'hoan' }[] }>('/api/thach/thuong');
   if (!r.ok) return;
+  const xac = (r.data.thuong ?? []).map((x) => x.ma);
   const da = docMang(KHOA_DA_NHAN);
   let thang = 0, hoan = 0;
   for (const x of r.data.thuong ?? []) {
@@ -158,6 +179,8 @@ async function nhanThuong(): Promise<void> {
     thuongVua.value = { xu: thang + hoan, thang, hoan };
     suKien('thach_thuong', { thang, hoan });
   }
+  // Đã cộng (hoặc đã cộng từ lần trước) → xác nhận; rơi thì máy chủ giao lại sau 2 phút, mã chống cộng trùng
+  if (xac.length) { try { await goi('/api/thach/thuong/xac', { ma: xac }); } catch { /* lần sau */ } }
 }
 
 export async function ungVien(): Promise<CuaSo | null | 'loi'> {
@@ -173,11 +196,13 @@ export async function theNguoi(tk: string): Promise<TheNguoi | null> {
 }
 
 export interface KetTao { ma: string; vanId: number; diem: number; ms: number; luot: number; han: number; phi: number }
-/** Gửi lời thách (sau khi đã chơi xong ván của mình). Lỗi: hetLuot · ngoaiCuaSo · dayHop · chuaXong · luat · van · mang. */
+/** Gửi lời thách (sau khi đã chơi xong ván của mình). Lỗi: hetLuot · nguoi · ngoaiCuaSo · dayHop · chuaXong · luat · van · mang.
+ *  Thành công → App trừ phí bằng `truPhi` (máy chủ nhớ phí chưa trừ, mở app lần sau trừ bù). */
 export async function taoThach(o: { nguoi?: string[]; link?: boolean; dau: KhoiDauVan; nuoc: readonly NuocVan[] }): Promise<KetTao | { loi: string }> {
   try {
+    ghiDaDung();
     const r = await goi<KetTao & { loi?: string }>('/api/thach/tao', {
-      nguoi: o.nguoi, link: o.link || undefined, dau: o.dau, nuoc: o.nuoc, ngay: ngayMay()
+      nguoi: o.nguoi, link: o.link || undefined, dau: o.dau, nuoc: o.nuoc, tz: muiGio()
     });
     return r.ok ? r.data : { loi: r.data.loi ?? 'mang' };
   } catch { return { loi: 'mang' }; }
@@ -187,11 +212,12 @@ export interface BanNhan { ma: string; tu: NguoiCong; diem: number; ms: number; 
 /** Nhận bàn để đấu (một lần — mở lại sau khi nhận thì máy chủ báo daDau). */
 export async function nhanThach(ma: string): Promise<BanNhan | { loi: string }> {
   damBaoDanhTinh();
+  ghiDaDung();
   try { const r = await goi<BanNhan & { loi?: string }>('/api/thach/nhan', { ma }); return r.ok ? r.data : { loi: r.data.loi ?? 'mang' }; } catch { return { loi: 'mang' }; }
 }
 
 export interface KetDau { ket: 1 | 0 | -1; vanId: number; toi: KetSo & { xong: boolean }; doi: KetSo }
-/** Gửi ván đã đấu (kể cả bỏ ngang). Máy chủ phát lại rồi chấm. */
+/** Gửi ván đã đấu (kể cả bỏ ngang). Máy chủ phát lại rồi chấm; gửi lại sau khi đã ghi → máy chủ trả đúng kết quả cũ. */
 export async function guiKetThach(ma: string, dau: KhoiDauVan, nuoc: readonly NuocVan[]): Promise<KetDau | { loi: string }> {
   for (let lan = 0; lan < 3; lan++) {
     try {

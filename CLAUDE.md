@@ -2173,6 +2173,18 @@ KHÁC "Thách đấu ở bảng xếp hạng" ở trên (mời vào phòng chơi
 - **Người nhận** đấu cùng seed + luật; dải đua trên bàn (GameScreen prop `dua`) hiện xu + cặp của người thách ở CÙNG giây chơi
   (`xuTaiMoc`/`capTaiMoc`; `session.elapsed` tính bằng GIÂY, bản ghi tính ms — đã nhầm một lần).
 - **Thưởng/hoàn** phát một lần ở `/api/thach/thuong` (đánh dấu trong UPDATE), máy nhớ mã `mm.thachDaNhan` rồi `store.addScore` + `ghiThuong(xu, 0)`.
+- **SỬA SAU RÀ SOÁT ĐỘC LẬP (11.12.2026) — đừng gỡ:**
+  - Thưởng GIAO HAI BƯỚC: cờ 0 → 2 (`giao_den`/`giao_tu` = lúc giao) → máy cộng xong gọi `/api/thach/thuong/xac` → 1; quá 2 phút chưa xác
+    nhận thì giao lại (phản hồi rơi không mất xu; máy chống cộng trùng bằng mã).
+  - Phí: `thach.phi_da` (dòng mới 0, dòng cũ mặc định 1). Máy trừ qua `thdLib.truPhi` (nhớ `mm.thachDaTru`) rồi `/api/thach/da-tru`;
+    `hop` trả `phiNo` cho lời chưa báo → `taiHop` trừ bù. Người thách chỉ được thưởng/hoàn khi `phi_da = 1`.
+  - LINK không thưởng người tạo khi người chơi link thua (link không phí → từng là vòi xu bằng danh tính khách giả).
+  - Đã nhận bàn ('dang') quá `THACH.DANG_TOI_DA_MS` (1 giờ) → `chotDang` chốt THUA. Hết hạn chỉ áp cho 'cho' (không hoàn phí cho 'dang').
+    Ván thách KHÔNG lưu để khôi phục (`persistGame` bỏ qua khi `thDang`) — F5 không dựng lại thành ván thường. `moiCho` chỉ gồm 'cho'.
+  - `/ket` gửi lại sau khi đã ghi → trả đúng kết quả cũ (không 409, không lưu thêm ván). `/tao` chạy tuần tự (`tuanTu`), kiểm `SO_THE`.
+  - Người nhận chỉ xem ván người thách (`/api/van/xem`) sau khi đã đấu xong / từ chối. `cungBan` so cả `xaoDeu`.
+  - Máy từng dính thách (`mm.thachCo`, `daDungThach`) tải hộp lúc mở app dù không bật debug (nhận thưởng link). Lỗi gửi kết quả link → về trang link.
+  - `/api/thach/tim` (tìm tên toàn bộ người chơi, ô tìm của ThachMoi khi debug) — máy chủ không chặn debug (vốn đã thách được mọi người).
 - **Lịch sử ván**: MỌI NGƯỜI (không chỉ debug) gửi ván một mình / đấu máy / Thử thách ngày khi xong (`luuVanVuaXong`, hàng chờ gửi bù
   `mm.vanChoGui`). Server `van_luu` giữ 200 ván/người, 30 ngày. Xem lại: `XemLaiVan.vue` = chế độ người xem của useGameSession + đầu đọc tua.
 - File: server `apps/node-server/src/thachdau.ts` (bảng `van_luu`, `thach`, `thach_nguoi`), client `lib/thach-dau.ts`, `ThachDau.vue`,
@@ -2186,8 +2198,8 @@ KHÁC "Thách đấu ở bảng xếp hạng" ở trên (mời vào phòng chơi
 - Thống kê: `thach_tao`, `thach_moi_nhan`, `thach_nhan`, `thach_tu_choi`, `thach_het_han`, `thach_xong`, `thach_thuong`, `lich_su_mo`, `xem_lai`, `tieu_xu{noi:thach}`,
   `thach_tb_bat{kq}`, `thach_tb_tat`, `thach_tb_mo`, `kieu_choi{kieu:'thach'}`.
 - **ĐỔI 10.12 chiều (mockup duyệt https://claude.ai/artifact/AuLZiaQMo6Hg6DsokRZ3xk) — GHI ĐÈ các dòng trên nếu khác:**
-  - Hạn mức = **5 NGƯỜI MỖI NGÀY** (`THACH.NGUOI_NGAY`; đếm người, một link = 1, Premium cũng 5, hết hạn/từ chối không hoàn lượt mời).
-    Bỏ `LUOT_NGAY`/`LUOT_PREMIUM`/`SO_NGUOI_TOI_DA`. Server `daDung` đếm `thach_nguoi` (link=0) + số link.
+  - Hạn mức (11.12.2026 ghi đè): **3 LƯỢT/ngày, mỗi lượt ≤ 5 người** (`THACH.LAN_NGAY`, `NGUOI_LAN`; một link = 1 lượt; `daDung` đếm
+    dòng `thach`). NGÀY theo giờ MÁY CHỦ + múi giờ máy gửi lên (`tz`, `ngayTheoTz`) — không tin ngày máy (đổi ngày là lách lượt).
   - **Tạm thách được MỌI người** (chủ dự án: "chưa giới hạn 10 người"): `tk` = danh tính MÃ HOÁ AES-GCM (giải được, `giaiTk`),
     server chỉ kiểm có thật + không phải mình. 10 người gần hạng còn là GỢI Ý. Mã chống trùng thưởng vẫn dùng HMAC cũ (`tkCu`) — đừng đổi.
   - **Chỗ đặt (11.12.2026, mockup A duyệt https://claude.ai/artifact/3wYuXCsC7BYFetTGJGFSXi — thay bản "kiểu thứ 3 của Chơi nhanh")**:
@@ -2204,7 +2216,7 @@ KHÁC "Thách đấu ở bảng xếp hạng" ở trên (mời vào phòng chơi
 
 
 **10.12.2026 tối (mockup duyệt XTdqTr2nhMXW1oJKDMte8V + TGJ5WN8tKtpGwDodP9Q2y5):**
-- Luật: hạn lời thách **7 ngày** (`THACH.HAN_MS`), người nhận tối đa **5 lời chờ** (`CHO_TOI_DA`, server `dayHop` — chặn `loi: dayHop`,
+- Luật: hạn lời thách **7 ngày** (`THACH.HAN_MS`), người nhận tối đa **10 lời chờ** (từ 11.12.2026) (`CHO_TOI_DA`, server `dayHop` — chặn `loi: dayHop`,
   `ung-vien` gắn `day`), **4 cấp 16 · 20 · 30 · 42 thẻ** (`SO_THE`; App map cấp qua `BOARD_SIZES`, đừng viết bảng số tay).
 - Chơi nhanh · Thách đấu bản GỌN: lời chờ = số đỏ trên nút đồng hồ, chuông bật thông báo = nút tiêu đề (`ThachNutDau.vue`, gắn ở
   `wizard-head` của MenuScreen); không còn dải tím / ô thông báo / dòng "bảng tuần"; thanh chốt một dòng, phí trong nút.

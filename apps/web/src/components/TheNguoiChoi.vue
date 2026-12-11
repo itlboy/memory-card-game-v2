@@ -11,7 +11,7 @@ import { THACH } from '@mm/engine';
 import { t, td } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
-import { conMoi, taiHop, theNguoi, type TheNguoi } from '@/lib/thach-dau';
+import { conLuot, taiHop, theNguoi, type TheNguoi } from '@/lib/thach-dau';
 import type { DongBxh } from '@/lib/taikhoan';
 import MatBot from './MatBot.vue';
 import CoNuoc from './CoNuoc.vue';
@@ -44,7 +44,7 @@ const ra = (h: number | null | undefined): string => (h ? `#${num(h)}` : '–');
 const chan = computed<string | null>(() => {
   if (!props.d.tk) return t('tnc.chuaCoMa');
   if (day.value) return t('thd.dayHop', { n: THACH.CHO_TOI_DA });
-  if (conMoi.value <= 0) return t('thd.hetLuotMoi');
+  if (conLuot.value <= 0) return t('thd.hetLuotMoi');
   if (props.xu < THACH.PHI) return t('thd.khongDuXu');
   return null;
 });
@@ -95,7 +95,7 @@ function thach(): void {
         <button v-if="moiDuoc" class="thach th-vang nut phu" type="button" :disabled="daMoi" @click="sfx.select(); emit('moi')">
           <UserPlus :size="18" /> {{ t('tnc.moiNgay') }}
         </button>
-        <p class="ghi">{{ t('tnc.ghiChu', { n: soThe, c: Math.max(0, conMoi), m: THACH.NGUOI_NGAY }) }}</p>
+        <p class="ghi">{{ t('tnc.ghiChu', { n: soThe, c: conLuot, m: THACH.LAN_NGAY }) }}</p>
       </template>
     </div>
   </div>

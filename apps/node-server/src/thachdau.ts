@@ -71,7 +71,7 @@ export function locDau(x: unknown): KhoiDauVan | null {
 /** Hai luật có cùng bàn và cùng điều kiện (người nhận phải chơi đúng ván của người thách). */
 export function cungBan(a: GameConfig, b: GameConfig): boolean {
   const k = (c: GameConfig) => JSON.stringify([c.mode, c.cols, c.rows, c.seed, c.pairs ?? null, c.symbols, c.timeLimit ?? null, c.moveLimit ?? null,
-    c.lives ?? null, c.peekMs ?? 0, c.shuffleCount ?? 0, c.flipBackMs ?? null, c.specialRate ?? 0, c.powers ?? null]);
+    c.lives ?? null, c.peekMs ?? 0, c.shuffleCount ?? 0, c.flipBackMs ?? null, c.specialRate ?? 0, c.powers ?? null, c.xaoDeu ?? false]);
   return k(a) === k(b);
 }
 
@@ -81,10 +81,13 @@ const maNgau = (): string => {
   for (let i = 0; i < 8; i++) s += chu[Math.floor(Math.random() * chu.length)];
   return s;
 };
-const ngayHopLe = (v: unknown, now: number): string | null => {
-  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
-  const t = Date.parse(`${v}T12:00:00Z`);
-  return Number.isFinite(t) && Math.abs(t - now) < 2 * 24 * 60 * 60 * 1000 ? v : null;
+/**
+ * NGÀY TÍNH LƯỢT theo GIỜ MÁY CHỦ + múi giờ máy (`tz` phút, như -getTimezoneOffset; 11.12.2026 — trước đây tin ngày máy gửi ±2 ngày,
+ * đổi ngày điện thoại là có thêm lượt). Đổi múi giờ chỉ xê dịch được trong một ngày. Máy cũ không gửi `tz` → giờ Việt Nam.
+ */
+export const ngayTheoTz = (tz: unknown, now: number): string => {
+  const p = typeof tz === 'number' && Number.isInteger(tz) && Math.abs(tz) <= 14 * 60 ? tz : 7 * 60;
+  return new Date(now + p * 60_000).toISOString().slice(0, 10);
 };
 
 export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
@@ -161,9 +164,34 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     thuong_den TINYINT      NOT NULL DEFAULT 0,
     thuong_tu  TINYINT      NOT NULL DEFAULT 0,
     hoan       TINYINT      NOT NULL DEFAULT 0,
+    giao_den   BIGINT       NULL,
+    giao_tu    BIGINT       NULL,
     PRIMARY KEY (thach_id, ai),
     INDEX idx_tn_ai (ai, trang)
   ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+  /* NÂNG BẢNG (11.12.2026, rà soát): MySQL không có ADD COLUMN IF NOT EXISTS → dò information_schema.
+     - thach.phi_da: máy đã báo TRỪ PHÍ chưa. Dòng cũ mặc định 1 (đã trừ theo cách cũ); dòng mới chèn 0, máy trừ xong gọi /da-tru.
+     - thach_nguoi.giao_den / giao_tu: lúc GIAO thưởng (cờ = 2) — máy chưa xác nhận sau 2 phút thì giao lại (phản hồi rơi không mất xu). */
+  const NANG: [bang: string, cot: string, cau: string][] = [
+    ['thach', 'phi_da', 'ALTER TABLE thach ADD COLUMN phi_da TINYINT NOT NULL DEFAULT 1'],
+    ['thach_nguoi', 'giao_den', 'ALTER TABLE thach_nguoi ADD COLUMN giao_den BIGINT NULL'],
+    ['thach_nguoi', 'giao_tu', 'ALTER TABLE thach_nguoi ADD COLUMN giao_tu BIGINT NULL'],
+  ];
+  for (const [bang, cot, cau] of NANG) {
+    const [[co]] = await pool.query<RowDataPacket[]>(
+      'SELECT 1 AS x FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', [bang, cot]);
+    if (!co) await pool.query(cau);
+  }
+  /** Lời thách nhận bàn rồi bỏ dở quá THACH.DANG_TOI_DA_MS (tắt app / F5 giữa ván) → THUA, như bỏ ngang. Chạy trước mọi đọc hộp. */
+  async function chotDang(): Promise<void> {
+    await pool!.execute(
+      "UPDATE thach_nguoi SET trang = 'xong', ket = -1, diem = 0, ms = 0, luot = 0, luc_xong = ? WHERE trang = 'dang' AND luc_nhan < ?",
+      [now(), now() - THACH.DANG_TOI_DA_MS]);
+  }
+  /** Khoá tuần tự /tao (một tiến trình Node): kiểm lượt + đầy hộp rồi mới ghi, hai lần gửi song song không vượt hạn mức. */
+  let hangTao: Promise<unknown> = Promise.resolve();
+  const tuanTu = <T>(f: () => Promise<T>): Promise<T> => { const p = hangTao.then(f, f); hangTao = p.catch(() => {}); return p; };
+  const GIAO_LAI_MS = 2 * 60 * 1000;
 
   /** Dọn ván quá hạn mỗi giờ (ván thuộc một lời thách còn được tham chiếu thì cũng chỉ giữ tới hạn này). */
   const don = (): void => {
@@ -194,11 +222,9 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     xong: Number(r.xong) === 1, ket: String(r.ket), nhan: String(r.nhan), luc: Number(r.luc)
   });
 
-  /** Số NGƯỜI đã mời trong ngày `ngay` (một link = 1). Hết hạn / bị từ chối vẫn tính — không hoàn lượt mời. */
+  /** Số LƯỢT tạo trong ngày `ngay` (một link = 1 lượt, THACH.LAN_NGAY lượt/ngày). Hết hạn / bị từ chối vẫn tính. */
   async function daDung(ai: string, ngay: string): Promise<number> {
-    const [[c]] = await pool!.query<RowDataPacket[]>(
-      `SELECT (SELECT COUNT(*) FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE t.tu_ai = ? AND t.ngay = ? AND t.link = 0)
-            + (SELECT COUNT(*) FROM thach WHERE tu_ai = ? AND ngay = ? AND link = 1) AS n`, [ai, ngay, ai, ngay]);
+    const [[c]] = await pool!.query<RowDataPacket[]>('SELECT COUNT(*) AS n FROM thach WHERE tu_ai = ? AND ngay = ?', [ai, ngay]);
     return Number(c?.n ?? 0);
   }
 
@@ -227,11 +253,13 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       : [[] as RowDataPacket[]];
     const ten = await d.thongTin([...den.map((r) => String(r.tu_ai)), ...nguoi.map((r) => String(r.ai))]);
     const t = now();
-    const trangThai = (trang: string, han: number) => (trang === 'cho' || trang === 'dang') && han < t ? 'het' : trang;
+    // Hết hạn chỉ với lời CHƯA nhận — đã nhận bàn ('dang') thì chờ kết quả hoặc chotDang (bỏ dở quá giờ = thua)
+    const trangThai = (trang: string, han: number) => trang === 'cho' && han < t ? 'het' : trang;
     return {
       di: di.map((r) => ({
         ma: String(r.ma), soThe: Number(r.so_the), diem: Number(r.diem), ms: Number(r.ms), luot: Number(r.luot), vanId: Number(r.van_id),
         link: Number(r.link) === 1, luc: Number(r.luc), han: Number(r.han),
+        ...(Number(r.phi_da) === 0 && Number(r.link) === 0 ? { phiNo: nguoi.filter((n) => n.thach_id === r.id).length * THACH.PHI } : {}),
         nguoi: nguoi.filter((n) => n.thach_id === r.id).map((n) => ({
           ...(ten[String(n.ai)] ?? { name: '', mat: '🙂' }), trang: trangThai(String(n.trang), Number(r.han)),
           diem: n.diem === null ? null : Number(n.diem), ms: n.ms === null ? null : Number(n.ms), luot: n.luot === null ? null : Number(n.luot),
@@ -247,33 +275,103 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     };
   }
 
-  /** Thưởng/hoàn chưa phát của `ai` — đánh dấu ĐÃ PHÁT ngay trong câu UPDATE (chỉ một máy nhận). */
+  /**
+   * THƯỞNG/HOÀN chưa phát của `ai`, GIAO HAI BƯỚC (11.12.2026, rà soát: trước đây đánh dấu đã phát trước khi máy nhận được → phản hồi
+   * rơi là mất xu): cờ 0 → 2 (đang giao, `giao_*` = lúc giao) trong câu UPDATE có điều kiện (hai máy hỏi cùng lúc chỉ một máy nhận),
+   * máy cộng xu rồi gọi `/api/thach/thuong/xac` → cờ 1. Giao quá GIAO_LAI_MS chưa xác nhận → giao lại (máy chống cộng trùng bằng mã).
+   * Người thách chỉ được thưởng/hoàn khi ĐÃ TRỪ PHÍ (`phi_da = 1`); LINK không có thưởng cho người thách (không phí → không vòi xu).
+   */
   async function thuong(ai: string) {
-    const t = now();
+    await chotDang();
+    const t = now(), cu = t - GIAO_LAI_MS;
     const ra: { ma: string; xu: number; loai: 'thang' | 'hoan' }[] = [];
-    // Người nhận thắng
     const [a] = await pool!.query<RowDataPacket[]>(
-      `SELECT t.id, t.ma FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE n.ai = ? AND n.trang = 'xong' AND n.ket = 1 AND n.thuong_den = 0`, [ai]);
+      `SELECT t.id, t.ma FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE n.ai = ? AND n.trang = 'xong' AND n.ket = 1
+         AND (n.thuong_den = 0 OR (n.thuong_den = 2 AND n.giao_den < ?))`, [ai, cu]);
     for (const r of a) {
-      const [u] = await pool!.execute<ResultSetHeader>('UPDATE thach_nguoi SET thuong_den = 1 WHERE thach_id = ? AND ai = ? AND thuong_den = 0', [r.id, ai]);
+      const [u] = await pool!.execute<ResultSetHeader>(
+        'UPDATE thach_nguoi SET thuong_den = 2, giao_den = ? WHERE thach_id = ? AND ai = ? AND (thuong_den = 0 OR (thuong_den = 2 AND giao_den < ?))',
+        [t, r.id, ai, cu]);
       if (u.affectedRows === 1) ra.push({ ma: `td-${String(r.ma)}-n`, xu: THACH.THUONG, loai: 'thang' });
     }
-    // Người thách: người nhận thua → thắng; hết hạn / từ chối → hoàn phí (link không có phí từng người → không hoàn)
     const [b] = await pool!.query<RowDataPacket[]>(
-      `SELECT t.id, t.ma, t.link, t.han, n.ai, n.trang, n.ket, n.thuong_tu, n.hoan FROM thach t JOIN thach_nguoi n ON n.thach_id = t.id
-       WHERE t.tu_ai = ? AND ((n.trang = 'xong' AND n.ket = -1 AND n.thuong_tu = 0)
-         OR (t.link = 0 AND n.hoan = 0 AND (n.trang = 'bo' OR (n.trang IN ('cho', 'dang') AND t.han < ?))))`, [ai, t]);
+      `SELECT t.id, t.ma, n.ai, n.trang FROM thach t JOIN thach_nguoi n ON n.thach_id = t.id
+       WHERE t.tu_ai = ? AND t.link = 0 AND t.phi_da = 1 AND (
+         (n.trang = 'xong' AND n.ket = -1 AND (n.thuong_tu = 0 OR (n.thuong_tu = 2 AND n.giao_tu < ?)))
+         OR ((n.trang = 'bo' OR (n.trang = 'cho' AND t.han < ?)) AND (n.hoan = 0 OR (n.hoan = 2 AND n.giao_tu < ?))))`, [ai, cu, t, cu]);
     for (const r of b) {
       const thang = String(r.trang) === 'xong';
+      const cot = thang ? 'thuong_tu' : 'hoan';
       const [u] = await pool!.execute<ResultSetHeader>(
-        thang ? 'UPDATE thach_nguoi SET thuong_tu = 1 WHERE thach_id = ? AND ai = ? AND thuong_tu = 0'
-          : 'UPDATE thach_nguoi SET hoan = 1 WHERE thach_id = ? AND ai = ? AND hoan = 0', [r.id, r.ai]);
+        `UPDATE thach_nguoi SET ${cot} = 2, giao_tu = ? WHERE thach_id = ? AND ai = ? AND (${cot} = 0 OR (${cot} = 2 AND giao_tu < ?))`, [t, r.id, r.ai, cu]);
       if (u.affectedRows === 1) ra.push({ ma: `td-${String(r.ma)}-${tkCu(String(r.ai)).slice(0, 6)}-${thang ? 't' : 'h'}`, xu: thang ? THACH.THUONG : THACH.PHI, loai: thang ? 'thang' : 'hoan' });
     }
     return ra;
   }
+  /** Máy xác nhận đã cộng các mã thưởng (`td-MA-n` / `td-MA-xxxxxx-t|h`) → cờ 2 → 1. */
+  async function xacThuong(ai: string, ma: string[]): Promise<void> {
+    for (const m of ma.slice(0, 100)) {
+      const x = /^td-([A-Z0-9]{8})-(?:(n)|([A-Za-z0-9_-]{6})-([th]))$/.exec(m);
+      if (!x) continue;
+      const [[t]] = await pool!.query<RowDataPacket[]>('SELECT id, tu_ai FROM thach WHERE ma = ?', [x[1]]);
+      if (!t) continue;
+      if (x[2]) { await pool!.execute('UPDATE thach_nguoi SET thuong_den = 1 WHERE thach_id = ? AND ai = ? AND thuong_den = 2', [t.id, ai]); continue; }
+      if (String(t.tu_ai) !== ai) continue;
+      const [ns] = await pool!.query<RowDataPacket[]>('SELECT ai FROM thach_nguoi WHERE thach_id = ?', [t.id]);
+      const n = ns.find((r) => tkCu(String(r.ai)).slice(0, 6) === x[3]);
+      if (!n) continue;
+      const cot = x[4] === 't' ? 'thuong_tu' : 'hoan';
+      await pool!.execute(`UPDATE thach_nguoi SET ${cot} = 1 WHERE thach_id = ? AND ai = ? AND ${cot} = 2`, [t.id, n.ai]);
+    }
+  }
 
   type Json = (res: ServerResponse, body: unknown, status?: number) => void;
+  /** Tạo lời thách — chạy tuần tự (`tuanTu`). Hạn mức: THACH.LAN_NGAY lượt/ngày, mỗi lượt ≤ THACH.NGUOI_LAN người. */
+  async function taoThach(b: Record<string, unknown>, ai: string, res: ServerResponse, json: Json): Promise<void> {
+      const ngay = ngayTheoTz(b.tz, now());
+      const link = b.link === true;
+      const ds = Array.isArray(b.nguoi) ? [...new Set(b.nguoi.filter((x): x is string => typeof x === 'string'))] : [];
+      if (!link && (ds.length < 1 || ds.length > THACH.NGUOI_LAN)) { json(res, { loi: 'nguoi' }, 400); return; }
+      if (await daDung(ai, ngay) >= THACH.LAN_NGAY) { json(res, { loi: 'hetLuot' }, 409); return; }
+      let dich: string[] = [];
+      if (!link) {
+        // TẠM THỜI thách được mọi người (10.12.2026): giải `tk`, chỉ cần là người có thật và không phải mình
+        dich = [...new Set(ds.map(giaiTk).filter((x): x is string => !!x && x !== ai))];
+        const co = dich.length === ds.length ? await d.thongTin(dich) : {};
+        if (dich.length !== ds.length || dich.some((x) => !co[x])) { json(res, { loi: 'ngoaiCuaSo' }, 409); return; }
+        await chotDang();
+        const day = await dayHop(dich);
+        if (day.size) { json(res, { loi: 'dayHop', tk: [...day].map(tk) }, 409); return; }
+      }
+      const dau = locDau(b.dau);
+      const soThe = dau ? (dau.cfg!.pairs ?? Math.floor(dau.cfg!.cols * dau.cfg!.rows / 2)) * 2 : 0;
+      if (!dau || !cauHinhThachDuoc(dau.cfg!) || !(THACH.SO_THE as readonly number[]).includes(soThe)) { json(res, { loi: 'luat' }, 400); return; }
+      const c = await pool!.getConnection();
+      try {
+        await c.beginTransaction();
+        const v = await luuVan(ai, 'thach', b.dau, b.nuoc, 'thach', link ? 'link' : `${dich.length}`, c);
+        if ('loi' in v) { await c.rollback(); json(res, { loi: v.loi }, 400); return; }
+        if (!v.t.xong) { await c.rollback(); json(res, { loi: 'chuaXong' }, 400); return; }
+        const t = now();
+        let ma = maNgau(), id = 0;
+        for (let i = 0; i < 5 && !id; i++) {
+          try {
+            const [r] = await c.execute<ResultSetHeader>(
+              'INSERT INTO thach (ma, tu_ai, van_id, so_the, diem, ms, luot, link, ngay, luc, han, phi_da) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+              [ma, ai, v.id, v.so, v.t.diem, v.t.ms, v.t.luot, link ? 1 : 0, ngay, t, t + (link ? THACH.LINK_HAN_MS : THACH.HAN_MS), link ? 1 : 0]);
+            id = r.insertId;
+          } catch (e) { if ((e as { code?: string }).code !== 'ER_DUP_ENTRY') throw e; ma = maNgau(); }
+        }
+        for (const x of dich) await c.execute('INSERT INTO thach_nguoi (thach_id, ai) VALUES (?, ?)', [id, x]);
+        await c.commit();
+        if (dich.length && d.baoThach) {
+          const toi = await d.thongTin([ai]).catch(() => ({} as Record<string, DongNguoi>));
+          d.baoThach(dich, toi[ai]?.name ?? '');
+        }
+        json(res, { ma, vanId: v.id, diem: v.t.diem, ms: v.t.ms, luot: v.t.luot, han: t + (link ? THACH.LINK_HAN_MS : THACH.HAN_MS), phi: link ? 0 : dich.length * THACH.PHI });
+      } catch (e) { await c.rollback().catch(() => {}); throw e; } finally { c.release(); }
+  }
+
   const DUONG: Record<string, (b: Record<string, unknown>, ai: string | null, res: ServerResponse, json: Json) => Promise<void>> = {
     /* ---------- lịch sử ván ---------- */
     async '/api/van/luu'(b, ai, res, json) {
@@ -299,8 +397,9 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       let duoc = String(r.ai) === ai;
       if (!duoc) {
         const [[c]] = await pool!.query<RowDataPacket[]>(
+          // Người nhận chỉ xem được ván người thách SAU KHI đã đấu xong / từ chối (11.12.2026, rà soát: trước đây xem trước rồi mới chơi)
           `SELECT 1 AS x FROM thach t LEFT JOIN thach_nguoi n ON n.thach_id = t.id
-           WHERE (t.van_id = ? OR n.van_id = ?) AND (t.tu_ai = ? OR n.ai = ?) LIMIT 1`, [id, id, ai, ai]);
+           WHERE (t.van_id = ? OR n.van_id = ?) AND (t.tu_ai = ? OR (n.ai = ? AND n.trang IN ('xong', 'bo'))) LIMIT 1`, [id, id, ai, ai]);
         duoc = !!c;
       }
       if (!duoc) { json(res, { loi: 'khongDuoc' }, 403); return; }
@@ -344,56 +443,23 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     },
     async '/api/thach/hop'(b, ai, res, json) {
       if (!ai) { json(res, { di: [], den: [], daDung: 0 }); return; }
-      const ngay = ngayHopLe(b.ngay, now());
-      json(res, { ...(await hop(ai)), daDung: ngay ? await daDung(ai, ngay) : 0 });
+      await chotDang();
+      json(res, { ...(await hop(ai)), daDung: await daDung(ai, ngayTheoTz(b.tz, now())) });
     },
     async '/api/thach/tao'(b, ai, res, json) {
       if (!ai) { json(res, { loi: 'danhTinh' }, 401); return; }
-      const ngay = ngayHopLe(b.ngay, now());
-      if (!ngay) { json(res, { loi: 'ngay' }, 400); return; }
-      const link = b.link === true;
-      const ds = Array.isArray(b.nguoi) ? [...new Set(b.nguoi.filter((x): x is string => typeof x === 'string'))] : [];
-      if (!link && (ds.length < 1 || ds.length > THACH.NGUOI_NGAY)) { json(res, { loi: 'nguoi' }, 400); return; }
-      if (await daDung(ai, ngay) + (link ? 1 : ds.length) > THACH.NGUOI_NGAY) { json(res, { loi: 'hetLuot' }, 409); return; }
-      let dich: string[] = [];
-      if (!link) {
-        // TẠM THỜI thách được mọi người (10.12.2026): giải `tk`, chỉ cần là người có thật và không phải mình
-        dich = [...new Set(ds.map(giaiTk).filter((x): x is string => !!x && x !== ai))];
-        const co = dich.length === ds.length ? await d.thongTin(dich) : {};
-        if (dich.length !== ds.length || dich.some((x) => !co[x])) { json(res, { loi: 'ngoaiCuaSo' }, 409); return; }
-        const day = await dayHop(dich);
-        if (day.size) { json(res, { loi: 'dayHop', tk: [...day].map(tk) }, 409); return; }
-      }
-      const dau = locDau(b.dau);
-      if (!dau || !cauHinhThachDuoc(dau.cfg!)) { json(res, { loi: 'luat' }, 400); return; }
-      const c = await pool!.getConnection();
-      try {
-        await c.beginTransaction();
-        const v = await luuVan(ai, 'thach', b.dau, b.nuoc, 'thach', link ? 'link' : `${dich.length}`, c);
-        if ('loi' in v) { await c.rollback(); json(res, { loi: v.loi }, 400); return; }
-        if (!v.t.xong) { await c.rollback(); json(res, { loi: 'chuaXong' }, 400); return; }
-        const t = now();
-        let ma = maNgau(), id = 0;
-        for (let i = 0; i < 5 && !id; i++) {
-          try {
-            const [r] = await c.execute<ResultSetHeader>(
-              'INSERT INTO thach (ma, tu_ai, van_id, so_the, diem, ms, luot, link, ngay, luc, han) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-              [ma, ai, v.id, v.so, v.t.diem, v.t.ms, v.t.luot, link ? 1 : 0, ngay, t, t + (link ? THACH.LINK_HAN_MS : THACH.HAN_MS)]);
-            id = r.insertId;
-          } catch (e) { if ((e as { code?: string }).code !== 'ER_DUP_ENTRY') throw e; ma = maNgau(); }
-        }
-        for (const x of dich) await c.execute('INSERT INTO thach_nguoi (thach_id, ai) VALUES (?, ?)', [id, x]);
-        await c.commit();
-        if (dich.length && d.baoThach) {
-          const toi = await d.thongTin([ai]).catch(() => ({} as Record<string, DongNguoi>));
-          d.baoThach(dich, toi[ai]?.name ?? '');
-        }
-        json(res, { ma, vanId: v.id, diem: v.t.diem, ms: v.t.ms, luot: v.t.luot, han: t + (link ? THACH.LINK_HAN_MS : THACH.HAN_MS), phi: link ? 0 : dich.length * THACH.PHI });
-      } catch (e) { await c.rollback().catch(() => {}); throw e; } finally { c.release(); }
+      await tuanTu(() => taoThach(b, ai, res, json));
+    },
+    /** Máy đã trừ phí lời thách `ma` (sau khi tạo, hoặc trừ bù lúc mở app nếu phản hồi /tao bị rơi). */
+    async '/api/thach/da-tru'(b, ai, res, json) {
+      if (!ai) { json(res, { ok: false }); return; }
+      const [u] = await pool!.execute<ResultSetHeader>('UPDATE thach SET phi_da = 1 WHERE ma = ? AND tu_ai = ? AND phi_da = 0', [String(b.ma ?? ''), ai]);
+      json(res, { ok: u.affectedRows === 1 });
     },
     /** Nhận bàn để đấu: trả luật + bản ghi người thách. Link: ai mở cũng thêm được (≤ LINK_TOI_DA, không phải chính mình). */
     async '/api/thach/nhan'(b, ai, res, json) {
       if (!ai) { json(res, { loi: 'danhTinh' }, 401); return; }
+      await chotDang();
       const [[t]] = await pool!.query<RowDataPacket[]>('SELECT * FROM thach WHERE ma = ?', [String(b.ma ?? '')]);
       if (!t) { json(res, { loi: 'khongCo' }, 404); return; }
       if (Number(t.han) < now()) { json(res, { loi: 'het' }, 410); return; }
@@ -419,7 +485,14 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       if (!ai) { json(res, { loi: 'danhTinh' }, 401); return; }
       const [[t]] = await pool!.query<RowDataPacket[]>('SELECT * FROM thach WHERE ma = ?', [String(b.ma ?? '')]);
       if (!t) { json(res, { loi: 'khongCo' }, 404); return; }
-      const [[n]] = await pool!.query<RowDataPacket[]>('SELECT trang FROM thach_nguoi WHERE thach_id = ? AND ai = ?', [t.id, ai]);
+      const [[n]] = await pool!.query<RowDataPacket[]>('SELECT trang, ket, van_id, diem, ms, luot FROM thach_nguoi WHERE thach_id = ? AND ai = ?', [t.id, ai]);
+      // GỬI LẠI sau khi đã ghi (phản hồi lần trước bị rơi): trả đúng kết quả đã ghi, không lưu thêm ván
+      if (n && String(n.trang) === 'xong' && n.van_id !== null) {
+        const [[vx]] = await pool!.query<RowDataPacket[]>('SELECT xong FROM van_luu WHERE id = ?', [n.van_id]);
+        json(res, { ket: Number(n.ket), vanId: Number(n.van_id), toi: { diem: Number(n.diem), ms: Number(n.ms), luot: Number(n.luot), xong: Number(vx?.xong ?? 0) === 1 },
+          doi: { diem: Number(t.diem), ms: Number(t.ms), luot: Number(t.luot) } });
+        return;
+      }
       if (!n || String(n.trang) !== 'dang') { json(res, { loi: 'chuaNhan' }, 409); return; }
       const [[vt]] = await pool!.query<RowDataPacket[]>('SELECT dau FROM van_luu WHERE id = ?', [t.van_id]);
       const dauMoi = locDau(b.dau), dauGoc = vt ? locDau(JSON.parse(String(vt.dau))) : null;
@@ -443,6 +516,10 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     },
     async '/api/thach/thuong'(_b, ai, res, json) {
       json(res, { thuong: ai ? await thuong(ai) : [] });
+    },
+    async '/api/thach/thuong/xac'(b, ai, res, json) {
+      if (ai && Array.isArray(b.ma)) await xacThuong(ai, b.ma.filter((x): x is string => typeof x === 'string'));
+      json(res, { ok: true });
     },
     /** Trang link (không cần danh tính): ai thách, mốc cần vượt, bảng của link. */
     async '/api/thach/link'(b, ai, res, json) {

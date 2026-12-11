@@ -11,7 +11,7 @@ import { THACH } from '@mm/engine';
 import { t, td } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
-import { conMoi, hop, taiHop, timNguoi, ungVien, type CuaSo, type UngVien } from '@/lib/thach-dau';
+import { conLuot, hop, taiHop, timNguoi, ungVien, type CuaSo, type UngVien } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
 import MatBot from './MatBot.vue';
 import DauPremium from './DauPremium.vue';
@@ -35,7 +35,8 @@ const tim = ref('');
 onMounted(async () => { void taiHop(); cua.value = await ungVien(); });
 
 const ten = (n: { name: string }): string => n.name || t('thd.anDanh');
-const tran = computed(() => conMoi.value);
+/** Tối đa người chọn được lượt này: còn lượt thì THACH.NGUOI_LAN, hết lượt thì 0. */
+const tran = computed(() => (conLuot.value > 0 ? THACH.NGUOI_LAN : 0));
 const du = computed(() => chon.value.length >= tran.value);
 const phi = computed(() => chon.value.length * THACH.PHI);
 const duXu = computed(() => props.xu >= phi.value);
@@ -151,7 +152,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
           <span class="keo" aria-hidden="true" />
           <div class="sh-dau">
             <h3>{{ t('thd.chonDoiThu') }}</h3>
-            <span class="cn">{{ t('thd.conHomNay', { n: Math.max(0, tran - chon.length), m: THACH.NGUOI_NGAY }) }}</span>
+            <span class="cn">{{ t('thd.conHomNay', { n: conLuot, m: THACH.LAN_NGAY }) }}</span>
           </div>
           <label class="tim"><Search :size="16" /><input v-model="tim" type="search" :placeholder="t('thd.timTen')" :aria-label="t('thd.timTen')"></label>
           <div class="loc" role="radiogroup">
