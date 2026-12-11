@@ -9,8 +9,16 @@ import type { GameConfig } from './types.js';
 export const THACH = {
   /** Phí mỗi người được thách (chủ dự án: 300 "ít quá" → 2.000). */
   PHI: 2000,
-  /** Thưởng cho người thắng mỗi cặp đấu. */
+  /** Thưởng cho người thắng mỗi cặp đấu — LUẬT CŨ (lời thách `cuoc = 0`, trước 1.13.27). */
   THUONG: 5000,
+  /**
+   * MỨC CƯỢC (11.12.2026, chủ dự án: "cho người dùng chọn số tiền cược 2k/5k/10k/20k, hệ thống lấy phí 20%", "người nhận cũng cược";
+   * mockup https://claude.ai/artifact/ToUxdJVhEDT1LL8NM531L1). Hai bên cùng đặt; người thắng nhận cả hai phần trừ PHI_HT; hoà hoàn đủ
+   * cả hai; từ chối / hết hạn hoàn đủ người thách. Link không cược.
+   */
+  CUOC: [2000, 5000, 10000, 20000] as readonly number[],
+  /** Phí hệ thống trên tổng hai bên cược. */
+  PHI_HT: 0.2,
   /**
    * LƯỢT TẠO mỗi ngày (11.12.2026, chủ dự án: "một ngày được tạo 3 lần thách đấu, tối đa mỗi lần 5 người") — một link = 1 lượt.
    * Ngày tính theo GIỜ MÁY CHỦ + múi giờ máy (`tz`), không theo ngày máy gửi — đổi ngày trên điện thoại không lách được.
@@ -123,3 +131,10 @@ export function cauHinhThachDuoc(cfg: GameConfig): boolean {
 
 /** Nhắc lại nước bắt đầu (bản ghi luôn mở bằng nó, trừ ván đếm ngược) — để app kiểm bản ghi trước khi gửi. */
 export const NUOC_BAT_DAU = NUOC.batDau;
+
+/** Xu người thắng nhận về (gồm cả phần mình đã cược) — `cuoc` 0 = lời thách luật cũ (THACH.THUONG). */
+export function xuThang(cuoc: number): number {
+  return cuoc > 0 ? Math.round(cuoc * 2 * (1 - THACH.PHI_HT)) : THACH.THUONG;
+}
+/** Phí mỗi người nhận mà người thách trả lúc gửi — `cuoc` 0 = luật cũ (THACH.PHI). */
+export const phiMoiNguoi = (cuoc: number): number => (cuoc > 0 ? cuoc : THACH.PHI);

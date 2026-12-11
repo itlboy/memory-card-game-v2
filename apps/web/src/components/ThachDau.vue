@@ -7,11 +7,11 @@
  */
 import { computed, onMounted, ref } from 'vue';
 import { ChevronLeft, Eye, History, Link2, Play, Send, Swords } from 'lucide-vue-next';
-import { THACH } from '@mm/engine';
+import { THACH, xuThang } from '@mm/engine';
 import { t, td, bcp } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import {
-  hop, taiHop,
+  chuXu, hop, taiHop, xuVanDen, xuVanDi,
   type NguoiCong, type ThachDi, type UngVien
 } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
@@ -20,7 +20,7 @@ import DauDebug from './DauDebug.vue';
 import DoiDau from './DoiDau.vue';
 
 export type KetThachHien =
-  | { loai: 'dau'; ten: NguoiCong; ket: 1 | 0 | -1; toi: { diem: number; ms: number; luot: number }; doi: { diem: number; ms: number; luot: number }; vanDoi: number; vanToi: number; soThe: number }
+  | { loai: 'dau'; ten: NguoiCong; cuoc?: number; ket: 1 | 0 | -1; toi: { diem: number; ms: number; luot: number }; doi: { diem: number; ms: number; luot: number }; vanDoi: number; vanToi: number; soThe: number }
   | { loai: 'gui'; nguoi: NguoiCong[]; diem: number; ms: number; phi: number }
   | { loai: 'loi'; loi: string; ben?: 'nhan'; lai?: { soThe: number; nguoi: UngVien[] }; guiLai?: boolean };
 
@@ -67,7 +67,7 @@ const lichSu = computed<DongLs[]>(() => {
       k: `n-${d.ma}`, luc: d.luc, ai: d.tu, tieuDe: t('thd.xThachBan', { ten: ten(d.tu) }),
       phu: d.toi ? t('thd.soVs', { n: d.soThe, a: num(d.toi.diem), b: num(d.diem) }) : t('thd.nThe', { n: d.soThe }),
       kq: d.trang === 'het' ? 'het' : d.trang === 'bo' ? 'bo' : k === 1 ? 'thang' : k === 0 ? 'hoa' : 'thua',
-      xu: k === 1 ? `+${num(THACH.THUONG)}` : '0', van: d.trang === 'xong' ? d.vanId : null, nhanXem: ten(d.tu)
+      xu: chuXu(xuVanDen(d), num, (n) => t('thd.hoan', { n })) || '0', van: d.trang === 'xong' ? d.vanId : null, nhanXem: ten(d.tu)
     });
   }
   for (const g of h.di) {
@@ -77,7 +77,7 @@ const lichSu = computed<DongLs[]>(() => {
         k: `d-${g.ma}-${n.name}-${n.vanId ?? ''}`, luc: g.luc, ai: n, tieuDe: t('thd.banThachX', { ten: ten(n) }),
         phu: n.diem !== null ? t('thd.soVs', { n: g.soThe, a: num(g.diem), b: num(n.diem) }) : t('thd.nThe', { n: g.soThe }),
         kq: n.trang === 'het' ? 'het' : n.trang === 'bo' ? 'bo' : n.ket === 1 ? 'thang' : n.ket === 0 ? 'hoa' : 'thua',
-        xu: n.trang === 'het' || n.trang === 'bo' ? (g.link ? '0' : t('thd.hoan', { n: num(THACH.PHI) })) : n.ket === 1 ? `+${num(THACH.THUONG)}` : `−${num(THACH.PHI)}`,
+        xu: chuXu(xuVanDi(g, n.ket, n.trang), num, (n2) => t('thd.hoan', { n: n2 })) || '0',
         van: n.vanId, nhanXem: ten(n)
       });
     }
@@ -170,8 +170,8 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
               <div><span :class="{ hon: ket.toi.ms < ket.doi.ms }">{{ giay(ket.toi.ms) }}</span><small>{{ t('thd.cs.tg') }}</small><span :class="{ hon: ket.doi.ms < ket.toi.ms }">{{ giay(ket.doi.ms) }}</span></div>
               <div><span :class="{ hon: ket.toi.luot < ket.doi.luot }">{{ ket.toi.luot }}</span><small>{{ t('thd.cs.luot') }}</small><span :class="{ hon: ket.doi.luot < ket.toi.luot }">{{ ket.doi.luot }}</span></div>
             </div>
-            <div v-if="ket.ket === 1" class="the-qua"><DongXu :size="30" /><span><b>+{{ num(THACH.THUONG) }}</b><small>{{ t('thd.thuongThang') }}</small></span></div>
-            <div v-else class="the-qua xam"><span><b>{{ ket.ket === -1 ? t('thd.hoNhanXu', { ten: ten(ket.ten), n: num(THACH.THUONG) }) : t('thd.hoaKhongAi') }}</b><small>{{ ket.toi.diem === ket.doi.diem ? t('thd.bangXu', { ten: ten(ket.ten) }) : t(ket.toi.diem > ket.doi.diem ? 'thd.honXu' : 'thd.kemXu', { ten: ten(ket.ten), n: num(Math.abs(ket.toi.diem - ket.doi.diem)) }) }}</small></span></div>
+            <div v-if="ket.ket === 1" class="the-qua"><DongXu :size="30" /><span><b>+{{ num(xuThang(ket.cuoc ?? 0)) }}</b><small>{{ t('thd.thuongThang') }}</small></span></div>
+            <div v-else class="the-qua xam"><span><b>{{ ket.ket === -1 ? t('thd.hoNhanXu', { ten: ten(ket.ten), n: num(xuThang(ket.cuoc ?? 0)) }) : (ket.cuoc ? t('thd.cuoc.hoaHoan', { n: num(ket.cuoc) }) : t('thd.hoaKhongAi')) }}</b><small>{{ ket.toi.diem === ket.doi.diem ? t('thd.bangXu', { ten: ten(ket.ten) }) : t(ket.toi.diem > ket.doi.diem ? 'thd.honXu' : 'thd.kemXu', { ten: ten(ket.ten), n: num(Math.abs(ket.toi.diem - ket.doi.diem)) }) }}</small></span></div>
             <div class="day">
               <button v-if="ket.ten.tk" class="btn-primary thach th-tim" type="button" @click="emit('thach-lai', ket.ten, ket.soThe)"><Swords :size="18" :stroke-width="2.6" /> {{ t('thd.thachLai', { ten: ten(ket.ten) }) }}</button>
               <div class="hai">

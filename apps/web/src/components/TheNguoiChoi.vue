@@ -46,7 +46,7 @@ const chan = computed<string | null>(() => {
   if (!props.d.tk) return t('tnc.chuaCoMa');
   if (day.value) return t('thd.dayHop', { n: THACH.CHO_TOI_DA });
   if (conLuot.value <= 0 && !dangDebug.value) return t('thd.hetLuotMoi');   // debug: không hạn lượt
-  if (props.xu < THACH.PHI) return t('thd.khongDuXu');
+  if (props.xu < THACH.CUOC[0]!) return t('thd.khongDuXu');
   return null;
 });
 function thach(): void {
@@ -90,7 +90,7 @@ function thach(): void {
         <button class="btn-primary thach th-tim co-dau-debug nut" type="button" :disabled="!!chan || the === 'tai'" @click="thach">
           <Swords :size="20" />
           <template v-if="chan">{{ chan }}</template>
-          <template v-else>{{ t('tnc.thachDau') }} <small class="phi"><DongXu :size="15" />{{ num(THACH.PHI) }}</small></template>
+          <template v-else>{{ t('tnc.thachDau') }} <small class="phi"><DongXu :size="15" />{{ num(THACH.CUOC[0]!) }}</small></template>
           <DauDebug />
         </button>
         <button v-if="moiDuoc" class="thach th-vang nut phu" type="button" :disabled="daMoi" @click="sfx.select(); emit('moi')">

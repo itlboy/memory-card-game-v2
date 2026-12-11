@@ -3,7 +3,7 @@ import { CHU_KET, chuKet } from '../../node-server/src/thongbao';
 
 describe('push kết quả cho người thách', () => {
   it('một người: tên + câu theo kết quả', () => {
-    expect(chuKet('vi', 1, 'An', 1)).toEqual({ tieuDe: 'An đã đấu lời thách của bạn', than: 'Bạn thắng! Mở Lật Thẻ nhận +5.000 xu.' });
+    expect(chuKet('vi', 1, 'An', 1)).toEqual({ tieuDe: 'An đã đấu lời thách của bạn', than: 'Bạn thắng! Mở Lật Thẻ nhận thưởng.' });
     expect(chuKet('vi', 1, 'An', -1).than).toContain('An thắng');
     expect(chuKet('vi', 1, 'An', 0).than).toContain('Hoà');
   });

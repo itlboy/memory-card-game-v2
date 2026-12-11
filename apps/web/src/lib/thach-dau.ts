@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue';
-import { THACH, type KhoiDauVan, type NuocVan } from '@mm/engine';
+import { THACH, phiMoiNguoi, xuThang, type KhoiDauVan, type NuocVan } from '@mm/engine';
 import { SERVER_URL, SITE_URL } from './native';
 import { danhTinhSanh, ghiThuong, tieuXu } from './taikhoan';
 import { dangDebug } from './debug';
@@ -29,10 +29,12 @@ export interface KetSo { diem: number; ms: number; luot: number }
 /** `phiNo`: phí máy CHƯA báo đã trừ (phản hồi tạo bị rơi) — taiHop trừ bù rồi báo /da-tru. */
 export interface ThachDi {
   ma: string; soThe: number; diem: number; ms: number; luot: number; vanId: number; link: boolean; luc: number; han: number; phiNo?: number;
+  /** Mức cược mỗi bên (0/thiếu = luật cũ). */
+  cuoc?: number;
   nguoi: (NguoiCong & { trang: TrangNguoi; diem: number | null; ms: number | null; luot: number | null; ket: number | null; vanId: number | null })[];
 }
 export interface ThachDen {
-  ma: string; tu: NguoiCong; soThe: number; diem: number; ms: number; luot: number; vanId: number; link: boolean; luc: number; han: number;
+  ma: string; tu: NguoiCong; soThe: number; diem: number; ms: number; luot: number; vanId: number; link: boolean; luc: number; han: number; cuoc?: number;
   trang: TrangNguoi; toi: (KetSo & { ket: number; vanId: number }) | null;
 }
 export interface Hop { di: ThachDi[]; den: ThachDen[]; daDung: number }
@@ -166,6 +168,25 @@ export async function truPhi(ma: string, phi: number): Promise<void> {
   try { await goi('/api/thach/da-tru', { ma }); } catch { /* lần mở app sau báo lại (phiNo còn) */ }
 }
 
+/** NGƯỜI NHẬN ĐẶT CƯỢC (11.12.2026, chủ dự án: "người nhận cũng cược"): trừ đúng một lần theo mã lúc nhận bàn. Máy chủ coi như đã
+ *  cược khi đã nhận bàn (thắng nhận xuThang, hoà hoàn đủ). */
+export function truCuoc(ma: string, cuoc: number): void {
+  const k = `n:${ma}`;
+  const da = docMang(KHOA_DA_TRU);
+  if (da.includes(k) || !(cuoc > 0)) return;
+  tieuXu(cuoc, 'thach');
+  da.push(k);
+  ghiMang(KHOA_DA_TRU, da);
+}
+/** Mức cược chọn lần trước (nhớ ở máy). */
+const KHOA_CUOC = 'mm.thachCuoc';
+export const cuocChon = ref<number>((() => { try { const v = Number(localStorage.getItem(KHOA_CUOC)); return THACH.CUOC.includes(v) ? v : THACH.CUOC[0]!; } catch { return THACH.CUOC[0]!; } })());
+export function datCuoc(v: number): void {
+  if (!THACH.CUOC.includes(v)) return;
+  cuocChon.value = v;
+  try { localStorage.setItem(KHOA_CUOC, String(v)); } catch { /* bỏ qua */ }
+}
+
 /** Nhận thưởng thắng / hoàn phí: cộng xu một lần theo mã, ghi sổ thưởng (ngoài bảng tuần), rồi XÁC NHẬN với máy chủ. */
 async function nhanThuong(): Promise<void> {
   const r = await goi<{ thuong?: { ma: string; xu: number; loai: 'thang' | 'hoan' }[] }>('/api/thach/thuong');
@@ -201,14 +222,14 @@ export async function theNguoi(tk: string): Promise<TheNguoi | null> {
   try { const r = await goi<TheNguoi>('/api/thach/nguoi', { tk }); return r.ok ? r.data : null; } catch { return null; }
 }
 
-export interface KetTao { ma: string; vanId: number; diem: number; ms: number; luot: number; han: number; phi: number }
+export interface KetTao { ma: string; vanId: number; diem: number; ms: number; luot: number; han: number; phi: number; cuoc?: number }
 /** Gửi lời thách (sau khi đã chơi xong ván của mình). Lỗi: hetLuot · nguoi · ngoaiCuaSo · dayHop · chuaXong · luat · van · mang.
  *  Thành công → App trừ phí bằng `truPhi` (máy chủ nhớ phí chưa trừ, mở app lần sau trừ bù). */
-export async function taoThach(o: { nguoi?: string[]; link?: boolean; dau: KhoiDauVan; nuoc: readonly NuocVan[] }): Promise<KetTao | { loi: string }> {
+export async function taoThach(o: { nguoi?: string[]; link?: boolean; cuoc?: number; dau: KhoiDauVan; nuoc: readonly NuocVan[] }): Promise<KetTao | { loi: string }> {
   try {
     ghiDaDung();
     const r = await goi<KetTao & { loi?: string }>('/api/thach/tao', {
-      nguoi: o.nguoi, link: o.link || undefined, dau: o.dau, nuoc: o.nuoc, tz: muiGio(),
+      nguoi: o.nguoi, link: o.link || undefined, cuoc: o.link ? undefined : o.cuoc, dau: o.dau, nuoc: o.nuoc, tz: muiGio(),
       // debug: bỏ hạn lượt, ≤ 20 người một lần (máy chủ DEBUG_NGUOI; mã = mật khẩu debug, cửa mềm)
       ...(dangDebug.value ? { dbg: '1412' } : {})
     });
@@ -228,7 +249,7 @@ export async function kiemThach(nguoi: string[]): Promise<{ loi: 'hetLuot' | 'da
   } catch { return null; }
 }
 
-export interface BanNhan { ma: string; tu: NguoiCong; diem: number; ms: number; luot: number; dau: KhoiDauVan; nuoc: NuocVan[] }
+export interface BanNhan { ma: string; tu: NguoiCong; diem: number; ms: number; luot: number; cuoc?: number; dau: KhoiDauVan; nuoc: NuocVan[] }
 /** Nhận bàn để đấu (một lần — mở lại sau khi nhận thì máy chủ báo daDau). */
 export async function nhanThach(ma: string): Promise<BanNhan | { loi: string }> {
   damBaoDanhTinh();
@@ -297,4 +318,28 @@ export async function xemLink(ma: string): Promise<TrangLink | { loi: string }> 
 
 export async function boThach(ma: string): Promise<boolean> {
   try { const r = await goi<{ ok?: boolean }>('/api/thach/bo', { ma }); return !!r.data.ok; } catch { return false; }
+}
+
+/**
+ * XU MỘT VÁN THÁCH ĐÃ XONG, theo phía mình (11.12.2026, cược). `xu` > 0 nhận, < 0 mất, 0 không đổi; `hoan` = tiền trả lại.
+ * Luật cũ (`cuoc` 0): người nhận thắng +THUONG, thua/hoà 0; người thách thua/hoà −PHI, bỏ/hết hạn hoàn PHI.
+ */
+/** Chữ xu ngắn: "+3.200" / "−2.000" / "hoàn 2.000" / "". */
+export function chuXu(x: { xu: number; hoan: boolean }, num: (n: number) => string, hoan: (n: string) => string): string {
+  return x.hoan ? hoan(num(x.xu)) : x.xu > 0 ? `+${num(x.xu)}` : x.xu < 0 ? `−${num(-x.xu)}` : '';
+}
+export function xuVanDen(d: ThachDen): { xu: number; hoan: boolean } {
+  const c = d.cuoc ?? 0, k = d.toi?.ket;
+  if (d.trang !== 'xong') return { xu: 0, hoan: false };
+  if (k === 1) return { xu: xuThang(c), hoan: false };
+  if (k === 0) return { xu: c, hoan: c > 0 };
+  return { xu: -c, hoan: false };
+}
+export function xuVanDi(g: ThachDi, ket: number | null, trang: TrangNguoi): { xu: number; hoan: boolean } {
+  const c = g.cuoc ?? 0;
+  if (g.link) return { xu: 0, hoan: false };   // link không thưởng/phí cho người tạo
+  if (trang === 'het' || trang === 'bo') return { xu: phiMoiNguoi(c), hoan: true };
+  if (ket === 1) return { xu: xuThang(c), hoan: false };
+  if (ket === 0 && c > 0) return { xu: c, hoan: true };
+  return { xu: -phiMoiNguoi(c), hoan: false };
 }

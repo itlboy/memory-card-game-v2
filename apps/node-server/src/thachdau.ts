@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
-import { THACH, cauHinhThachDuoc, phatLaiThach, soThach, type GameConfig, type KhoiDauVan, type NuocVan } from '@mm/engine';
+import { THACH, cauHinhThachDuoc, phatLaiThach, phiMoiNguoi, soThach, xuThang, type GameConfig, type KhoiDauVan, type NuocVan } from '@mm/engine';
 import type { CuaSoTuan, DongNguoi, HoSoNguoi } from './taikhoan.js';
 
 /**
@@ -186,6 +186,8 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     ['thach', 'phi_da', 'ALTER TABLE thach ADD COLUMN phi_da TINYINT NOT NULL DEFAULT 1'],
     ['thach_nguoi', 'giao_den', 'ALTER TABLE thach_nguoi ADD COLUMN giao_den BIGINT NULL'],
     ['thach_nguoi', 'giao_tu', 'ALTER TABLE thach_nguoi ADD COLUMN giao_tu BIGINT NULL'],
+    // Mức cược mỗi bên (11.12.2026). 0 = luật cũ (phí THACH.PHI, thắng THACH.THUONG, người nhận không mất gì).
+    ['thach', 'cuoc', 'ALTER TABLE thach ADD COLUMN cuoc INT NOT NULL DEFAULT 0'],
   ];
   for (const [bang, cot, cau] of NANG) {
     const [[co]] = await pool.query<RowDataPacket[]>(
@@ -268,8 +270,8 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     return {
       di: di.map((r) => ({
         ma: String(r.ma), soThe: Number(r.so_the), diem: Number(r.diem), ms: Number(r.ms), luot: Number(r.luot), vanId: Number(r.van_id),
-        link: Number(r.link) === 1, luc: Number(r.luc), han: Number(r.han),
-        ...(Number(r.phi_da) === 0 && Number(r.link) === 0 ? { phiNo: nguoi.filter((n) => n.thach_id === r.id).length * THACH.PHI } : {}),
+        link: Number(r.link) === 1, luc: Number(r.luc), han: Number(r.han), cuoc: Number(r.cuoc ?? 0),
+        ...(Number(r.phi_da) === 0 && Number(r.link) === 0 ? { phiNo: nguoi.filter((n) => n.thach_id === r.id).length * phiMoiNguoi(Number(r.cuoc ?? 0)) } : {}),
         nguoi: nguoi.filter((n) => n.thach_id === r.id).map((n) => ({
           ...(ten[String(n.ai)] ?? { name: '', mat: '🙂' }), tk: tk(String(n.ai)), trang: trangThai(String(n.trang), Number(r.han)),
           diem: n.diem === null ? null : Number(n.diem), ms: n.ms === null ? null : Number(n.ms), luot: n.luot === null ? null : Number(n.luot),
@@ -279,7 +281,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       den: den.map((r) => ({
         // `tk` của người thách: nút "Thách lại" ở màn kết quả (11.12.2026)
         ma: String(r.ma), tu: { ...(ten[String(r.tu_ai)] ?? { name: '', mat: '🙂' }), tk: tk(String(r.tu_ai)) }, soThe: Number(r.so_the), diem: Number(r.diem), ms: Number(r.ms),
-        luot: Number(r.luot), vanId: Number(r.van_id), link: Number(r.link) === 1, luc: Number(r.luc), han: Number(r.han),
+        luot: Number(r.luot), vanId: Number(r.van_id), link: Number(r.link) === 1, luc: Number(r.luc), han: Number(r.han), cuoc: Number(r.cuoc ?? 0),
         trang: trangThai(String(r.trang), Number(r.han)),
         toi: r.n_diem === null ? null : { diem: Number(r.n_diem), ms: Number(r.n_ms), luot: Number(r.n_luot), ket: Number(r.n_ket), vanId: Number(r.n_van) }
       }))
@@ -297,25 +299,27 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     const t = now(), cu = t - GIAO_LAI_MS;
     const ra: { ma: string; xu: number; loai: 'thang' | 'hoan' }[] = [];
     const [a] = await pool!.query<RowDataPacket[]>(
-      `SELECT t.id, t.ma FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE n.ai = ? AND n.trang = 'xong' AND n.ket = 1
-         AND (n.thuong_den = 0 OR (n.thuong_den = 2 AND n.giao_den < ?))`, [ai, cu]);
+      `SELECT t.id, t.ma, t.cuoc, n.ket FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE n.ai = ? AND n.trang = 'xong'
+         AND (n.ket = 1 OR (n.ket = 0 AND t.cuoc > 0)) AND (n.thuong_den = 0 OR (n.thuong_den = 2 AND n.giao_den < ?))`, [ai, cu]);
     for (const r of a) {
       const [u] = await pool!.execute<ResultSetHeader>(
         'UPDATE thach_nguoi SET thuong_den = 2, giao_den = ? WHERE thach_id = ? AND ai = ? AND (thuong_den = 0 OR (thuong_den = 2 AND giao_den < ?))',
         [t, r.id, ai, cu]);
-      if (u.affectedRows === 1) ra.push({ ma: `td-${String(r.ma)}-n`, xu: THACH.THUONG, loai: 'thang' });
+      // Cược: thắng nhận cả hai phần trừ phí; hoà hoàn đúng phần mình cược
+      if (u.affectedRows === 1) ra.push(Number(r.ket) === 1 ? { ma: `td-${String(r.ma)}-n`, xu: xuThang(Number(r.cuoc)), loai: 'thang' } : { ma: `td-${String(r.ma)}-n`, xu: Number(r.cuoc), loai: 'hoan' });
     }
     const [b] = await pool!.query<RowDataPacket[]>(
-      `SELECT t.id, t.ma, n.ai, n.trang FROM thach t JOIN thach_nguoi n ON n.thach_id = t.id
+      `SELECT t.id, t.ma, t.cuoc, n.ai, n.trang, n.ket FROM thach t JOIN thach_nguoi n ON n.thach_id = t.id
        WHERE t.tu_ai = ? AND t.link = 0 AND t.phi_da = 1 AND (
          (n.trang = 'xong' AND n.ket = -1 AND (n.thuong_tu = 0 OR (n.thuong_tu = 2 AND n.giao_tu < ?)))
-         OR ((n.trang = 'bo' OR (n.trang = 'cho' AND t.han < ?)) AND (n.hoan = 0 OR (n.hoan = 2 AND n.giao_tu < ?))))`, [ai, cu, t, cu]);
+         OR ((n.trang = 'bo' OR (n.trang = 'cho' AND t.han < ?) OR (n.trang = 'xong' AND n.ket = 0 AND t.cuoc > 0))
+             AND (n.hoan = 0 OR (n.hoan = 2 AND n.giao_tu < ?))))`, [ai, cu, t, cu]);
     for (const r of b) {
-      const thang = String(r.trang) === 'xong';
+      const thang = String(r.trang) === 'xong' && Number(r.ket) === -1;
       const cot = thang ? 'thuong_tu' : 'hoan';
       const [u] = await pool!.execute<ResultSetHeader>(
         `UPDATE thach_nguoi SET ${cot} = 2, giao_tu = ? WHERE thach_id = ? AND ai = ? AND (${cot} = 0 OR (${cot} = 2 AND giao_tu < ?))`, [t, r.id, r.ai, cu]);
-      if (u.affectedRows === 1) ra.push({ ma: `td-${String(r.ma)}-${tkCu(String(r.ai)).slice(0, 6)}-${thang ? 't' : 'h'}`, xu: thang ? THACH.THUONG : THACH.PHI, loai: thang ? 'thang' : 'hoan' });
+      if (u.affectedRows === 1) ra.push({ ma: `td-${String(r.ma)}-${tkCu(String(r.ai)).slice(0, 6)}-${thang ? 't' : 'h'}`, xu: thang ? xuThang(Number(r.cuoc)) : phiMoiNguoi(Number(r.cuoc)), loai: thang ? 'thang' : 'hoan' });
     }
     return ra;
   }
@@ -345,6 +349,9 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       // DEBUG (11.12.2026, chủ dự án: "chế độ debug chưa được phép mời toàn bộ à"): bỏ hạn lượt/ngày, ≤ DEBUG_NGUOI người một lần.
       // CỬA MỀM như mật khẩu debug của app (MatKhauDebug.vue, mã nằm trong gói web) — hộp chờ 10 lời của người nhận vẫn chặn spam.
       const dbg = b.dbg === MA_DEBUG;
+      // Máy cũ không gửi `cuoc` → 0 = luật cũ; máy mới gửi một trong THACH.CUOC (mức khác → 400)
+      const cuoc = link || b.cuoc === undefined ? 0 : Number(b.cuoc);
+      if (cuoc !== 0 && !THACH.CUOC.includes(cuoc)) { json(res, { loi: 'cuoc' }, 400); return; }
       if (!link && (ds.length < 1 || ds.length > (dbg ? DEBUG_NGUOI : THACH.NGUOI_LAN))) { json(res, { loi: 'nguoi' }, 400); return; }
       if (!dbg && await daDung(ai, ngay) >= THACH.LAN_NGAY) { json(res, { loi: 'hetLuot' }, 409); return; }
       let dich: string[] = [];
@@ -371,8 +378,8 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
         for (let i = 0; i < 5 && !id; i++) {
           try {
             const [r] = await c.execute<ResultSetHeader>(
-              'INSERT INTO thach (ma, tu_ai, van_id, so_the, diem, ms, luot, link, ngay, luc, han, phi_da) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-              [ma, ai, v.id, v.so, v.t.diem, v.t.ms, v.t.luot, link ? 1 : 0, ngay, t, t + (link ? THACH.LINK_HAN_MS : THACH.HAN_MS), link ? 1 : 0]);
+              'INSERT INTO thach (ma, tu_ai, van_id, so_the, diem, ms, luot, link, ngay, luc, han, phi_da, cuoc) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+              [ma, ai, v.id, v.so, v.t.diem, v.t.ms, v.t.luot, link ? 1 : 0, ngay, t, t + (link ? THACH.LINK_HAN_MS : THACH.HAN_MS), link ? 1 : 0, cuoc]);
             id = r.insertId;
           } catch (e) { if ((e as { code?: string }).code !== 'ER_DUP_ENTRY') throw e; ma = maNgau(); }
         }
@@ -382,7 +389,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
           const toi = await d.thongTin([ai]).catch(() => ({} as Record<string, DongNguoi>));
           d.baoThach(dich, toi[ai]?.name ?? '');
         }
-        json(res, { ma, vanId: v.id, diem: v.t.diem, ms: v.t.ms, luot: v.t.luot, han: t + (link ? THACH.LINK_HAN_MS : THACH.HAN_MS), phi: link ? 0 : dich.length * THACH.PHI });
+        json(res, { ma, vanId: v.id, diem: v.t.diem, ms: v.t.ms, luot: v.t.luot, han: t + (link ? THACH.LINK_HAN_MS : THACH.HAN_MS), phi: link ? 0 : dich.length * phiMoiNguoi(cuoc), cuoc });
       } catch (e) { await c.rollback().catch(() => {}); throw e; } finally { c.release(); }
   }
 
@@ -506,7 +513,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       if (!v) { json(res, { loi: 'khongCo' }, 404); return; }
       const ten = await d.thongTin([String(t.tu_ai)]);
       json(res, {
-        ma: String(t.ma), tu: { ...(ten[String(t.tu_ai)] ?? { name: '', mat: '🙂' }), tk: tk(String(t.tu_ai)) }, diem: Number(t.diem), ms: Number(t.ms), luot: Number(t.luot),
+        ma: String(t.ma), tu: { ...(ten[String(t.tu_ai)] ?? { name: '', mat: '🙂' }), tk: tk(String(t.tu_ai)) }, diem: Number(t.diem), ms: Number(t.ms), luot: Number(t.luot), cuoc: Number(t.cuoc ?? 0),
         dau: JSON.parse(String(v.dau)), nuoc: JSON.parse(String(v.nuoc))
       });
     },

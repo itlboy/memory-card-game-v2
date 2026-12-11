@@ -137,17 +137,17 @@ export function chuThongBao(lang: string, ten: string): { tieuDe: string; than: 
  */
 export const CACH_THACH_MS = 10 * 60_000;
 export const CHU_THACH: Record<string, { mot: string; motThan: string; nhieu: string; nhieuThan: string }> = {
-  vi: { mot: '{ten} thách bạn!', motThan: 'Vượt số xu của họ trong 24 giờ để nhận +5.000 xu.', nhieu: '{n} lời thách đang chờ', nhieuThan: 'Mở Lật Thẻ để đấu trước khi hết hạn.' },
-  en: { mot: '{ten} challenged you!', motThan: 'Beat their coins within 24 hours to win +5,000 coins.', nhieu: '{n} challenges waiting', nhieuThan: 'Open Flip Match to play before they expire.' },
-  es: { mot: '¡{ten} te ha retado!', motThan: 'Supera sus monedas en 24 horas y gana +5.000 monedas.', nhieu: '{n} retos esperando', nhieuThan: 'Abre Flip Match y juega antes de que caduquen.' },
-  pt: { mot: '{ten} desafiou você!', motThan: 'Supere as moedas dele em 24 horas e ganhe +5.000 moedas.', nhieu: '{n} desafios esperando', nhieuThan: 'Abra o Flip Match e jogue antes que expirem.' },
-  fr: { mot: '{ten} vous défie !', motThan: 'Battez ses pièces en 24 heures pour gagner +5 000 pièces.', nhieu: '{n} défis en attente', nhieuThan: 'Ouvrez Flip Match avant qu’ils expirent.' },
-  de: { mot: '{ten} fordert dich heraus!', motThan: 'Schlag seine Münzen in 24 Stunden und gewinne +5.000 Münzen.', nhieu: '{n} Herausforderungen warten', nhieuThan: 'Öffne Flip Match, bevor sie ablaufen.' },
-  id: { mot: '{ten} menantangmu!', motThan: 'Kalahkan koinnya dalam 24 jam untuk +5.000 koin.', nhieu: '{n} tantangan menunggu', nhieuThan: 'Buka Flip Match sebelum kedaluwarsa.' },
-  ja: { mot: '{ten}から挑戦状！', motThan: '24時間以内にコインで上回ると+5,000コイン。', nhieu: '挑戦状が{n}件届いています', nhieuThan: '期限切れになる前にFlip Matchを開こう。' },
-  ko: { mot: '{ten}님이 도전했어요!', motThan: '24시간 안에 코인을 넘으면 +5,000 코인.', nhieu: '도전 {n}개가 기다려요', nhieuThan: '만료 전에 Flip Match를 열어 보세요.' },
-  th: { mot: '{ten} ท้าคุณ!', motThan: 'ทำเหรียญให้มากกว่าภายใน 24 ชม. รับ +5,000 เหรียญ', nhieu: 'มีคำท้า {n} รายการรออยู่', nhieuThan: 'เปิด Flip Match ก่อนหมดเวลา' },
-  zh: { mot: '{ten} 向你发起挑战！', motThan: '24 小时内金币超过对方，赢 +5,000 金币。', nhieu: '{n} 个挑战等你应战', nhieuThan: '在过期前打开 Flip Match。' }
+  vi: { mot: '{ten} thách bạn!', motThan: 'Ăn nhiều xu hơn họ để thắng.', nhieu: '{n} lời thách đang chờ', nhieuThan: 'Mở Lật Thẻ để đấu trước khi hết hạn.' },
+  en: { mot: '{ten} challenged you!', motThan: 'Earn more coins than them to win.', nhieu: '{n} challenges waiting', nhieuThan: 'Open Flip Match to play before they expire.' },
+  es: { mot: '¡{ten} te ha retado!', motThan: 'Consigue más monedas que tu rival para ganar.', nhieu: '{n} retos esperando', nhieuThan: 'Abre Flip Match y juega antes de que caduquen.' },
+  pt: { mot: '{ten} desafiou você!', motThan: 'Faça mais moedas que o rival para vencer.', nhieu: '{n} desafios esperando', nhieuThan: 'Abra o Flip Match e jogue antes que expirem.' },
+  fr: { mot: '{ten} vous défie !', motThan: 'Gagnez plus de pièces que votre rival pour l’emporter.', nhieu: '{n} défis en attente', nhieuThan: 'Ouvrez Flip Match avant qu’ils expirent.' },
+  de: { mot: '{ten} fordert dich heraus!', motThan: 'Hol mehr Münzen als dein Gegner, um zu gewinnen.', nhieu: '{n} Herausforderungen warten', nhieuThan: 'Öffne Flip Match, bevor sie ablaufen.' },
+  id: { mot: '{ten} menantangmu!', motThan: 'Kumpulkan koin lebih banyak dari lawan untuk menang.', nhieu: '{n} tantangan menunggu', nhieuThan: 'Buka Flip Match sebelum kedaluwarsa.' },
+  ja: { mot: '{ten}から挑戦状！', motThan: '相手より多くのコインを獲得して勝とう。', nhieu: '挑戦状が{n}件届いています', nhieuThan: '期限切れになる前にFlip Matchを開こう。' },
+  ko: { mot: '{ten}님이 도전했어요!', motThan: '상대보다 코인을 더 모으면 승리!', nhieu: '도전 {n}개가 기다려요', nhieuThan: '만료 전에 Flip Match를 열어 보세요.' },
+  th: { mot: '{ten} ท้าคุณ!', motThan: 'เก็บเหรียญให้มากกว่าคู่แข่งเพื่อชนะ', nhieu: 'มีคำท้า {n} รายการรออยู่', nhieuThan: 'เปิด Flip Match ก่อนหมดเวลา' },
+  zh: { mot: '{ten} 向你发起挑战！', motThan: '比对手赢得更多金币即可获胜。', nhieu: '{n} 个挑战等你应战', nhieuThan: '在过期前打开 Flip Match。' }
 };
 export function chuThach(lang: string, n: number, ten: string): { tieuDe: string; than: string } {
   const c = CHU_THACH[lang] ?? CHU_THACH[lang.split('-')[0]!] ?? CHU_THACH.en!;
@@ -162,17 +162,17 @@ export function chuThach(lang: string, n: number, ten: string): { tieuDe: string
  * riêng theo `ket_sent`), dồn nhiều thành một tin. Bấm → tab Thách đấu (cùng `thach: '1'`).
  */
 export const CHU_KET: Record<string, { mot: string; thang: string; thua: string; hoa: string; nhieu: string; nhieuThan: string }> = {
-  vi: { mot: '{ten} đã đấu lời thách của bạn', thang: 'Bạn thắng! Mở Lật Thẻ nhận +5.000 xu.', thua: '{ten} thắng lần này — thách lại để gỡ nhé!', hoa: 'Hoà — mở Lật Thẻ xem kết quả.', nhieu: '{n} người đã đấu lời thách của bạn', nhieuThan: 'Mở Lật Thẻ xem kết quả.' },
-  en: { mot: '{ten} played your challenge', thang: 'You won! Open Flip Match to claim +5,000 coins.', thua: '{ten} won this time — challenge them again!', hoa: "It's a draw — open Flip Match to see the result.", nhieu: '{n} players played your challenge', nhieuThan: 'Open Flip Match to see the results.' },
-  es: { mot: '{ten} jugó tu reto', thang: '¡Ganaste! Abre Flip Match y recibe +5.000 monedas.', thua: '{ten} ganó esta vez: ¡rétalo otra vez!', hoa: 'Empate: abre Flip Match para ver el resultado.', nhieu: '{n} jugadores jugaron tu reto', nhieuThan: 'Abre Flip Match para ver los resultados.' },
-  pt: { mot: '{ten} jogou seu desafio', thang: 'Você venceu! Abra o Flip Match e receba +5.000 moedas.', thua: '{ten} venceu desta vez — desafie de novo!', hoa: 'Empate — abra o Flip Match para ver o resultado.', nhieu: '{n} jogadores jogaram seu desafio', nhieuThan: 'Abra o Flip Match para ver os resultados.' },
-  fr: { mot: '{ten} a joué votre défi', thang: 'Vous avez gagné ! Ouvrez Flip Match pour recevoir +5 000 pièces.', thua: '{ten} a gagné cette fois — relancez le défi !', hoa: 'Égalité — ouvrez Flip Match pour voir le résultat.', nhieu: '{n} joueurs ont joué votre défi', nhieuThan: 'Ouvrez Flip Match pour voir les résultats.' },
-  de: { mot: '{ten} hat deine Herausforderung gespielt', thang: 'Du hast gewonnen! Öffne Flip Match und hol dir +5.000 Münzen.', thua: '{ten} hat diesmal gewonnen — fordere erneut heraus!', hoa: 'Unentschieden — öffne Flip Match für das Ergebnis.', nhieu: '{n} Spieler haben deine Herausforderung gespielt', nhieuThan: 'Öffne Flip Match für die Ergebnisse.' },
-  id: { mot: '{ten} memainkan tantanganmu', thang: 'Kamu menang! Buka Flip Match untuk ambil +5.000 koin.', thua: '{ten} menang kali ini — tantang lagi!', hoa: 'Seri — buka Flip Match untuk melihat hasilnya.', nhieu: '{n} pemain memainkan tantanganmu', nhieuThan: 'Buka Flip Match untuk melihat hasilnya.' },
-  ja: { mot: '{ten}があなたの挑戦に応じました', thang: '勝利！Flip Matchを開いて+5,000コインを受け取ろう。', thua: '今回は{ten}の勝ち。もう一度挑戦しよう！', hoa: '引き分け。Flip Matchで結果を確認。', nhieu: '{n}人があなたの挑戦に応じました', nhieuThan: 'Flip Matchを開いて結果を確認。' },
-  ko: { mot: '{ten}님이 도전에 응했어요', thang: '승리! Flip Match에서 +5,000 코인을 받으세요.', thua: '이번엔 {ten}님 승리 — 다시 도전해 보세요!', hoa: '무승부 — Flip Match에서 결과를 확인하세요.', nhieu: '{n}명이 도전에 응했어요', nhieuThan: 'Flip Match에서 결과를 확인하세요.' },
-  th: { mot: '{ten} เล่นคำท้าของคุณแล้ว', thang: 'คุณชนะ! เปิด Flip Match รับ +5,000 เหรียญ', thua: '{ten} ชนะครั้งนี้ — ท้าอีกครั้งเลย!', hoa: 'เสมอ — เปิด Flip Match เพื่อดูผล', nhieu: '{n} คนเล่นคำท้าของคุณแล้ว', nhieuThan: 'เปิด Flip Match เพื่อดูผล' },
-  zh: { mot: '{ten} 应战了你的挑战', thang: '你赢了！打开 Flip Match 领取 +5,000 金币。', thua: '这次 {ten} 赢了——再挑战一次吧！', hoa: '平局——打开 Flip Match 查看结果。', nhieu: '{n} 位玩家应战了你的挑战', nhieuThan: '打开 Flip Match 查看结果。' }
+  vi: { mot: '{ten} đã đấu lời thách của bạn', thang: 'Bạn thắng! Mở Lật Thẻ nhận thưởng.', thua: '{ten} thắng lần này — thách lại để gỡ nhé!', hoa: 'Hoà — mở Lật Thẻ xem kết quả.', nhieu: '{n} người đã đấu lời thách của bạn', nhieuThan: 'Mở Lật Thẻ xem kết quả.' },
+  en: { mot: '{ten} played your challenge', thang: 'You won! Open Flip Match to claim your coins.', thua: '{ten} won this time — challenge them again!', hoa: "It's a draw — open Flip Match to see the result.", nhieu: '{n} players played your challenge', nhieuThan: 'Open Flip Match to see the results.' },
+  es: { mot: '{ten} jugó tu reto', thang: '¡Ganaste! Abre Flip Match y recoge tus monedas.', thua: '{ten} ganó esta vez: ¡rétalo otra vez!', hoa: 'Empate: abre Flip Match para ver el resultado.', nhieu: '{n} jugadores jugaron tu reto', nhieuThan: 'Abre Flip Match para ver los resultados.' },
+  pt: { mot: '{ten} jogou seu desafio', thang: 'Você venceu! Abra o Flip Match e pegue suas moedas.', thua: '{ten} venceu desta vez — desafie de novo!', hoa: 'Empate — abra o Flip Match para ver o resultado.', nhieu: '{n} jogadores jogaram seu desafio', nhieuThan: 'Abra o Flip Match para ver os resultados.' },
+  fr: { mot: '{ten} a joué votre défi', thang: 'Vous avez gagné ! Ouvrez Flip Match pour récupérer vos pièces.', thua: '{ten} a gagné cette fois — relancez le défi !', hoa: 'Égalité — ouvrez Flip Match pour voir le résultat.', nhieu: '{n} joueurs ont joué votre défi', nhieuThan: 'Ouvrez Flip Match pour voir les résultats.' },
+  de: { mot: '{ten} hat deine Herausforderung gespielt', thang: 'Du hast gewonnen! Öffne Flip Match und hol dir deine Münzen.', thua: '{ten} hat diesmal gewonnen — fordere erneut heraus!', hoa: 'Unentschieden — öffne Flip Match für das Ergebnis.', nhieu: '{n} Spieler haben deine Herausforderung gespielt', nhieuThan: 'Öffne Flip Match für die Ergebnisse.' },
+  id: { mot: '{ten} memainkan tantanganmu', thang: 'Kamu menang! Buka Flip Match untuk ambil koinmu.', thua: '{ten} menang kali ini — tantang lagi!', hoa: 'Seri — buka Flip Match untuk melihat hasilnya.', nhieu: '{n} pemain memainkan tantanganmu', nhieuThan: 'Buka Flip Match untuk melihat hasilnya.' },
+  ja: { mot: '{ten}があなたの挑戦に応じました', thang: '勝利！Flip Matchを開いてコインを受け取ろう。', thua: '今回は{ten}の勝ち。もう一度挑戦しよう！', hoa: '引き分け。Flip Matchで結果を確認。', nhieu: '{n}人があなたの挑戦に応じました', nhieuThan: 'Flip Matchを開いて結果を確認。' },
+  ko: { mot: '{ten}님이 도전에 응했어요', thang: '승리! Flip Match에서 코인을 받으세요.', thua: '이번엔 {ten}님 승리 — 다시 도전해 보세요!', hoa: '무승부 — Flip Match에서 결과를 확인하세요.', nhieu: '{n}명이 도전에 응했어요', nhieuThan: 'Flip Match에서 결과를 확인하세요.' },
+  th: { mot: '{ten} เล่นคำท้าของคุณแล้ว', thang: 'คุณชนะ! เปิด Flip Match รับเหรียญ', thua: '{ten} ชนะครั้งนี้ — ท้าอีกครั้งเลย!', hoa: 'เสมอ — เปิด Flip Match เพื่อดูผล', nhieu: '{n} คนเล่นคำท้าของคุณแล้ว', nhieuThan: 'เปิด Flip Match เพื่อดูผล' },
+  zh: { mot: '{ten} 应战了你的挑战', thang: '你赢了！打开 Flip Match 领取金币。', thua: '这次 {ten} 赢了——再挑战一次吧！', hoa: '平局——打开 Flip Match 查看结果。', nhieu: '{n} 位玩家应战了你的挑战', nhieuThan: '打开 Flip Match 查看结果。' }
 };
 export function chuKet(lang: string, n: number, ten: string, kq: number): { tieuDe: string; than: string } {
   const c = CHU_KET[lang] ?? CHU_KET[lang.split('-')[0]!] ?? CHU_KET.en!;

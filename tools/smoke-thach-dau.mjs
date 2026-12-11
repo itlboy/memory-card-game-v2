@@ -152,6 +152,20 @@ try {
   const nB2 = hopA2?.di?.find((x) => x.ma === maT)?.nguoi?.find((n) => n.name === 'Smk9');
   ok(nB2?.trang === 'xong' && nB2.ket === 1, 'hộp người thách: thấy mình thắng Smk9');
 
+  /* ---------- CƯỢC (11.12.2026): mức ngoài danh sách bị chặn; thắng nhận xuThang(cuoc) ---------- */
+  ok((await tao(A.k, [tkTen.Smk11], vanA, { cuoc: 3000, dbg: '1412' })).data?.loi === 'cuoc', 'cược: mức lạ bị chặn');
+  const tc = await tao(A.k, [tkTen.Smk11], vanA, { cuoc: 5000, dbg: '1412' });
+  ok(tc.status === 200 && tc.data?.cuoc === 5000 && tc.data?.phi === 5000, `cược: tạo mức 5.000, phí = cược (${tc.data?.phi})`);
+  ok((await goi('/api/thach/hop', { khach: K[10].k, ngay })).data?.den?.find((x) => x.ma === tc.data?.ma)?.cuoc === 5000, 'cược: người nhận thấy mức cược');
+  const nc = await goi('/api/thach/nhan', { khach: K[10].k, ma: tc.data?.ma });
+  ok(nc.status === 200 && nc.data?.cuoc === 5000, 'cược: nhận bàn trả mức cược');
+  ok((await goi('/api/thach/ket', { khach: K[10].k, ma: tc.data?.ma, dau: vanB.dau, nuoc: vanB.nuoc })).data?.ket === -1, 'cược: người nhận thua');
+  await goi('/api/thach/da-tru', { khach: A.k, ma: tc.data?.ma });
+  const thC = (await goi('/api/thach/thuong', { khach: A.k })).data?.thuong ?? [];
+  ok(thC.some((x) => x.loai === 'thang' && x.xu === E.xuThang(5000) && x.xu === 8000), `cược: người thách thắng nhận 8.000 (${JSON.stringify(thC)})`);
+  await goi('/api/thach/thuong/xac', { khach: A.k, ma: thC.map((x) => x.ma) });
+  ok(((await goi('/api/thach/thuong', { khach: K[10].k })).data?.thuong ?? []).length === 0, 'cược: người thua không nhận gì');
+
   /* ---------- 5 người / ngày (đã mời 3) + thách người NGOÀI 10 người gần hạng (tạm mở 10.12.2026) ---------- */
   // Cửa sổ 20 người (10 trên + 10 dưới): A hạng 8 → thấy 1..21; Smk23 ngoài cửa sổ, lấy mã qua cửa sổ của Smk25
   const uvCuoi = (await goi('/api/thach/ung-vien', { khach: K[24].k })).data?.cua;

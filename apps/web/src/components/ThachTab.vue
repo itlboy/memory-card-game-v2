@@ -9,12 +9,11 @@
  */
 import { computed, onMounted } from 'vue';
 import { ChevronRight, Plus, Swords, X } from 'lucide-vue-next';
-import { THACH } from '@mm/engine';
 import { num } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
 import { suKien } from '@/lib/phan-tich';
-import { boThach, hop, moiCho, taiHop, type NguoiCong, type ThachDen } from '@/lib/thach-dau';
+import { boThach, chuXu, hop, moiCho, taiHop, xuVanDen, xuVanDi, type NguoiCong, type ThachDen } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
 import DauDebug from './DauDebug.vue';
 import DauPremium from './DauPremium.vue';
@@ -47,12 +46,18 @@ const guiDs = computed<Dong[]>(() => {
       ra.push({
         k: `g-${g.ma}-${n.vanId ?? n.name}`, ai: n, ten: ten(n), luc: g.luc, van: n.vanId, kq,
         phu: n.diem !== null ? t('thd.soVs', { n: g.soThe, a: num(g.diem), b: num(n.diem) }) : `${t('thd.nThe', { n: g.soThe })} · ${t('thd.pp.moc', { x: num(g.diem) })}`,
-        nhan: kq === 'ch' ? `${t('thd.tt.cho')} · ${conHan(g.han)}` : kq === 'th' ? `${t('thd.kp.thang')} +${num(THACH.THUONG)}` : kq === 'tu' ? t('thd.kp.thua') : kq === 'ho' ? t('thd.hoa') : n.trang === 'bo' ? t('thd.tt.boQua') : t('thd.tt.het')
+        nhan: `${t('thd.tt.cho')} · ${conHan(g.han)}`
       });
     }
   }
   return ra.sort((x, y) => Number(y.kq === 'ch') - Number(x.kq === 'ch') || y.luc - x.luc);
 });
+/** Nhãn kết quả + xu theo mức cược của từng lời thách (11.12.2026). */
+function nhanKq(kq: Kq, x: { xu: number; hoan: boolean }, trang: string): string {
+  const xu = chuXu(x, num, (n) => t('thd.hoan', { n }));
+  const chu = kq === 'th' ? t('thd.kp.thang') : kq === 'tu' ? t('thd.kp.thua') : kq === 'ho' ? t('thd.hoa') : trang === 'bo' ? t('thd.tt.boQua') : t('thd.tt.het');
+  return xu ? `${chu} ${kq === 'het' || kq === 'ho' ? '· ' : ''}${xu}` : chu;
+}
 /** Lịch sử 30 ngày: ván đã có kết quả, cả hai chiều (mình thách / người ta thách mình), mới nhất trước. */
 const lsDs = computed<Dong[]>(() => {
   const h = hop.value;
@@ -63,7 +68,7 @@ const lsDs = computed<Dong[]>(() => {
     ra.push({
       k: `n-${d.ma}`, ai: d.tu, ten: t('thd.xThachBan', { ten: ten(d.tu) }), luc: d.luc, van: d.trang === 'xong' ? d.vanId : null, kq,
       phu: d.toi ? t('thd.soVs', { n: d.soThe, a: num(d.toi.diem), b: num(d.diem) }) : t('thd.nThe', { n: d.soThe }),
-      nhan: kq === 'th' ? `${t('thd.kp.thang')} +${num(THACH.THUONG)}` : kq === 'tu' ? t('thd.kp.thua') : kq === 'ho' ? t('thd.hoa') : d.trang === 'bo' ? t('thd.tt.boQua') : t('thd.tt.het')
+      nhan: nhanKq(kq, xuVanDen(d), d.trang)
     });
   }
   for (const g of h?.di ?? []) {
@@ -73,7 +78,7 @@ const lsDs = computed<Dong[]>(() => {
       ra.push({
         k: `d-${g.ma}-${n.vanId ?? n.name}`, ai: n, ten: t('thd.banThachX', { ten: ten(n) }), luc: g.luc, van: n.vanId, kq,
         phu: n.diem !== null ? t('thd.soVs', { n: g.soThe, a: num(g.diem), b: num(n.diem) }) : t('thd.nThe', { n: g.soThe }),
-        nhan: kq === 'th' ? `${t('thd.kp.thang')} +${num(THACH.THUONG)}` : kq === 'tu' ? (g.link ? t('thd.kp.thua') : `${t('thd.kp.thua')} −${num(THACH.PHI)}`) : kq === 'ho' ? t('thd.hoa') : n.trang === 'bo' ? t('thd.tt.boQua') : t('thd.tt.het')
+        nhan: nhanKq(kq, xuVanDi(g, n.ket, n.trang), n.trang)
       });
     }
   }
@@ -105,7 +110,7 @@ async function bo(d: ThachDen): Promise<void> {
       <template v-else>
         <div v-for="d in moiCho" :key="d.ma" class="loi">
           <span class="av" :class="{ 'vong-mau': !!d.tu.mau }" :style="d.tu.mau ? { '--m': d.tu.mau } : undefined"><MatNguoi :mat="d.tu.mat" /><DauPremium :loai="d.tu.hh" /><CoNuoc :qg="d.tu.qg" goc /></span>
-          <span class="n"><b>{{ ten(d.tu) }}</b><small>{{ t('thd.nThe', { n: d.soThe }) }} · <span :class="{ gap: ganHet(d.han) }">{{ conHan(d.han) }}</span></small></span>
+          <span class="n"><b>{{ ten(d.tu) }}</b><small>{{ t('thd.nThe', { n: d.soThe }) }}<template v-if="d.cuoc"> · {{ t('thd.cuoc.cuocX', { n: num(d.cuoc) }) }}</template> · <span :class="{ gap: ganHet(d.han) }">{{ conHan(d.han) }}</span></small></span>
           <button v-if="d.trang === 'cho'" class="bo thach th-nho" type="button" :aria-label="t('thd.boQua')" :title="t('thd.boQua')" @click="bo(d)"><X :size="18" /></button>
           <button class="thach th-tim th-nho dau" type="button" @click="sfx.select(); emit('dau', d.ma)"><Swords :size="16" />{{ t('thd.dau') }}</button>
         </div>

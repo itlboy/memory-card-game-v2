@@ -12,7 +12,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import { Clock, Eye, LayoutGrid, Link2, Play, Swords, Trophy, Users } from 'lucide-vue-next';
-import { THACH } from '@mm/engine';
+import { THACH, xuThang } from '@mm/engine';
 import { bcp, t } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
@@ -40,7 +40,7 @@ const daBao = ref(new Set(doc()));
 const KHOA_KET = 'mm.thachKetBao';
 const docKet = (): string[] => { try { const v = JSON.parse(localStorage.getItem(KHOA_KET) ?? '[]') as unknown; return Array.isArray(v) ? v.map(String) : []; } catch { return []; } };
 const daKet = ref(new Set(docKet()));
-interface KetDi { k: string; n: NguoiCong; ket: 1 | 0 | -1; xuToi: number; xuDoi: number; ms: number; vanId: number | null; soThe: number }
+interface KetDi { k: string; n: NguoiCong; cuoc: number; ket: 1 | 0 | -1; xuToi: number; xuDoi: number; ms: number; vanId: number | null; soThe: number }
 /** Người đã đấu xong lời mình gửi (không tính link — link không có thưởng cho người tạo), chưa báo. `ket` đã theo phía mình. */
 const ketMoi = computed<KetDi[]>(() => {
   const ra: KetDi[] = [];
@@ -51,13 +51,13 @@ const ketMoi = computed<KetDi[]>(() => {
       // Khoá theo VÁN (vanId không đổi), không theo `tk` — máy chủ cũ trả `tk` khác nhau mỗi lần tải (11.12.2026: báo lại mãi)
       const k = `${g.ma}:${n.vanId ?? n.name}`;
       if (daKet.value.has(k)) continue;
-      ra.push({ k, n, ket: (Math.sign(n.ket) as 1 | 0 | -1), xuToi: g.diem, xuDoi: n.diem, ms: n.ms ?? 0, vanId: n.vanId, soThe: g.soThe });
+      ra.push({ k, n, cuoc: g.cuoc ?? 0, ket: (Math.sign(n.ket) as 1 | 0 | -1), xuToi: g.diem, xuDoi: n.diem, ms: n.ms ?? 0, vanId: n.vanId, soThe: g.soThe });
     }
   }
   return ra;
 });
 const motKet = computed(() => (ketMoi.value.length === 1 ? ketMoi.value[0]! : null));
-const tongThuong = computed(() => ketMoi.value.filter((x) => x.ket === 1).length * THACH.THUONG);
+const tongThuong = computed(() => ketMoi.value.filter((x) => x.ket === 1).reduce((a, x) => a + xuThang(x.cuoc), 0));
 
 const moDuoc = computed(() => THACH_CONG_KHAI || dangDebug.value);
 const moi = computed<ThachDen[]>(() => moiCho.value.filter((d) => !d.link && !daBao.value.has(d.ma)));
@@ -81,6 +81,7 @@ const conHan = (han: number): string => {
 const giay = (ms: number): string => `${(ms / 1000).toLocaleString(bcp(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}s`;
 const ganHet = (han: number): boolean => han - Date.now() < 3 * 3_600_000;
 const dauMoi = computed(() => moi.value[0] ?? null);
+const duCuoc = computed(() => !dauMoi.value?.cuoc || store.totalScore() >= dauMoi.value.cuoc);
 
 function dongMoi(hanh: 'sau' | 'dau' | 'xem'): void {
   const ds = moi.value.map((d) => d.ma);
@@ -146,12 +147,14 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
           <p class="lm-td">{{ t('thd.pp.thachBan', { ten: ten(dauMoi.tu) }) }}</p>
           <div class="lm-moc">
             <div><small>{{ t('thd.pp.mocVuot') }}</small><b><DongXu :size="24" />{{ num(dauMoi.diem) }} xu</b></div>
-            <div class="lm-thuong"><small>{{ t('thd.kp.thang') }}</small><span>+{{ num(THACH.THUONG) }}</span></div>
+            <div class="lm-thuong"><small>{{ t('thd.kp.thang') }}</small><span>+{{ num(xuThang(dauMoi.cuoc ?? 0)) }}</span></div>
           </div>
           <div class="lm-phu">
             <span><LayoutGrid :size="15" />{{ t('thd.nThe', { n: dauMoi.soThe }) }}</span>
             <span :class="{ gap: ganHet(dauMoi.han) }"><Clock :size="15" />{{ conHan(dauMoi.han) }}</span>
           </div>
+          <!-- Cược (11.12.2026): người nhận đặt đúng mức này khi bấm Đấu -->
+          <p v-if="dauMoi.cuoc" class="lm-cuoc" :class="{ thieu: !duCuoc }"><DongXu :size="16" />{{ duCuoc ? t('thd.cuoc.datKhiDau', { n: num(dauMoi.cuoc) }) : t('thd.cuoc.canXu', { n: num(dauMoi.cuoc) }) }}</p>
           <div class="nut">
             <button class="btn sau-nut" type="button" @click="sau">{{ t('thd.pp.deSau') }}</button>
             <button class="btn-primary thach th-tim chinh lm-dau" type="button" @click="dau"><Swords :size="19" :stroke-width="2.6" />{{ t('thd.pp.dauNgay') }}</button>
@@ -168,12 +171,12 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
           <div v-for="x in ketMoi.slice(0, 4)" :key="x.k">
             <span class="av nho" :class="{ 'vong-mau': !!x.n.mau }" :style="x.n.mau ? { '--m': x.n.mau } : undefined"><MatNguoi :mat="x.n.mat" /></span>
             <span class="tt"><b>{{ ten(x.n) }}<CoNuoc :qg="x.n.qg" /></b><small>{{ t('thd.kp.xuGiay', { x: num(x.xuDoi), s: giay(x.ms) }) }}</small></span>
-            <span class="nhan-kq" :class="x.ket === 1 ? 'th' : x.ket === -1 ? 'tu' : 'ho'">{{ x.ket === 1 ? `${t('thd.kp.thang')} +${num(THACH.THUONG)}` : x.ket === -1 ? t('thd.kp.thua') : t('thd.hoa') }}</span>
+            <span class="nhan-kq" :class="x.ket === 1 ? 'th' : x.ket === -1 ? 'tu' : 'ho'">{{ x.ket === 1 ? `${t('thd.kp.thang')} +${num(xuThang(x.cuoc))}` : x.ket === -1 ? (x.cuoc ? `${t('thd.kp.thua')} −${num(x.cuoc)}` : t('thd.kp.thua')) : x.cuoc ? `${t('thd.hoa')} · ${t('thd.hoan', { n: num(x.cuoc) })}` : t('thd.hoa') }}</span>
           </div>
           <small v-if="ketMoi.length > 4" class="con">+{{ ketMoi.length - 4 }}</small>
         </div>
         <div v-if="tongThuong" class="the-qua"><DongXu :size="28" /><span><b>+{{ num(tongThuong) }}</b><small>{{ motKet ? t('thd.kp.daCong') : t('thd.kp.tong') }}</small></span></div>
-        <div v-else-if="motKet" class="the-qua xam"><span><b>{{ motKet.ket === -1 ? t('thd.kp.thuaPhu', { ten: ten(motKet.n) }) : t('thd.hoaKhongAi') }}</b></span></div>
+        <div v-else-if="motKet" class="the-qua xam"><span><b>{{ motKet.ket === -1 ? t('thd.kp.thuaPhu', { ten: ten(motKet.n) }) : motKet.cuoc ? t('thd.cuoc.hoaHoan', { n: num(motKet.cuoc) }) : t('thd.hoaKhongAi') }}</b></span></div>
         <div class="nut">
           <button class="btn sau-nut" type="button" @click="sau">{{ t('dhd.dong') }}</button>
           <button v-if="motKet && motKet.vanId" class="btn-primary thach th-tim chinh" type="button" @click="xemKet"><Eye :size="18" :stroke-width="2.6" />{{ t('thd.xemVanHoNgan') }}</button>
@@ -194,7 +197,7 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
         <div class="luat">
           <div><span class="ic tim"><Users :size="16" /></span><span>{{ t('thd.pp.gt1') }}</span></div>
           <div><span class="ic xanh"><Play :size="16" /></span><span>{{ t('thd.pp.gt2', { n: 7 }) }}</span></div>
-          <div><span class="ic vang"><Trophy :size="16" /></span><span>{{ t('thd.pp.gt3', { x: num(THACH.THUONG) }) }}</span></div>
+          <div><span class="ic vang"><Trophy :size="16" /></span><span>{{ t('thd.pp.gt3', { x: num(xuThang(THACH.CUOC[0]!)) }) }}</span></div>
           <div><span class="ic lam"><Link2 :size="16" /></span><span>{{ t('thd.pp.gt4') }}</span></div>
         </div>
         <div class="nut">
@@ -304,4 +307,7 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
 .lm-dau::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent); animation: lm-loe 2.8s ease-in-out infinite; }
 @keyframes lm-loe { 0%, 55% { transform: translateX(0); } 100% { transform: translateX(475%); } }
 @media (prefers-reduced-motion: reduce) { .lac .lm-av, .lm-chu-vs, .lm-dau::after { animation: none; } }
+.lm-cuoc { margin: -4px 0 0; display: inline-flex; justify-self: center; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; font-size: 13px; font-weight: 800;
+  background: linear-gradient(#ffe58a, #fbd04a); color: #5a3a00; }
+.lm-cuoc.thieu { background: color-mix(in srgb, #e2475c 14%, transparent); color: #e2475c; }
 </style>

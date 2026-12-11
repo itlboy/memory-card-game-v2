@@ -8,7 +8,7 @@ import { MemoryGame, presetConfig, configFromOptions, isDraw, CAMPAIGN_LEVELS, L
 import ThanThoaiDialog from './components/ThanThoaiDialog.vue';
 import { datKetQuaPhat, phatVan } from './lib/xem-van';
 import { bacSoDu, baoTaiXong, batPhanTich, doiCaiDat, moChucNang, suKien, thamSoVanDau } from '@/lib/phan-tich';
-import { BOARD_SIZES, BOT_SPECS, OPTION_KEYS, Rng, THACH, campaignSpec, laManChot, xoayNguoiDau } from '@mm/engine';
+import { BOARD_SIZES, BOT_SPECS, OPTION_KEYS, Rng, THACH, campaignSpec, phiMoiNguoi, laManChot, xoayNguoiDau } from '@mm/engine';
 import type { BoardOptions, BotLevel, GameConfig, Mode, PlayerInit } from '@mm/engine';
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue';
 import KetCucFx from './components/KetCucFx.vue';
@@ -1746,8 +1746,8 @@ const ketThach = ref<KetThachHien | null>(null);
 const showLichSuVan = ref(false);
 const xemLaiVan = ref<{ id: number; nhan?: string } | null>(null);
 type ThDang =
-  | { kieu: 'tao'; nguoi: thdLib.UngVien[]; link?: boolean }
-  | { kieu: 'dau'; ma: string; tu: thdLib.NguoiCong; bg: TienDoBanGhi; vanDoi: number; link?: boolean };
+  | { kieu: 'tao'; nguoi: thdLib.UngVien[]; link?: boolean; cuoc?: number }
+  | { kieu: 'dau'; ma: string; tu: thdLib.NguoiCong; bg: TienDoBanGhi; vanDoi: number; link?: boolean; cuoc?: number };
 /** THÁCH BẰNG LINK (components/ThachLink.vue): `tao` = chọn bàn để tạo link; `ma` = trang của một link (mở từ ?t=MÃ hoặc vừa tạo). */
 const thachLink = ref<{ ma: string; moi?: boolean; ket?: 1 | 0 | -1; n?: number } | null>(null);
 const thDang = ref<ThDang | null>(null);
@@ -1792,17 +1792,20 @@ function vaoVanThach(cfg: GameConfig, d: ThDang): void {
   clearResume();
 }
 /** "Chơi ván của bạn": bàn 16/20/30/42 thẻ (THACH.SO_THE) kiểu Chơi nhanh cổ điển (không thẻ đặc biệt — luật thách chấm bằng xu). */
-function taoThachDau(soThe: number, nguoi: thdLib.UngVien[], link = false): void {
+function taoThachDau(soThe: number, nguoi: thdLib.UngVien[], link = false, cuoc = 0): void {
   const lv = (BOARD_SIZES.find((b) => b.pairs * 2 === soThe) ?? BOARD_SIZES.find((b) => b.pairs * 2 === THACH.SO_THE[0])!).level;
   try {
     const cfg = presetConfig({ mode: 'classic', level: lv, symbols: symbols.value, seed: newSeed(), players: nguoiToi() });
-    vaoVanThach(cfg, { kieu: 'tao', nguoi, link });
+    vaoVanThach(cfg, { kieu: 'tao', nguoi, link, cuoc: link ? 0 : cuoc });
   } catch { /* theme không đủ biểu tượng: ở lại màn thách */ }
 }
 /** Đang nhận bàn (/nhan) → phủ "Đang mở bàn…", chặn bấm Đấu hai lần, popup khác không nháy lên (11.12.2026 rà soát). */
 const thachDangMo = ref(false);
 async function dauThachDau(ma: string, vanLink?: number): Promise<void> {
   if (thachDangMo.value) return;
+  // CƯỢC (11.12.2026): người nhận đặt đúng mức người thách chọn — không đủ xu thì chưa cho nhận bàn
+  const cuocMoi = vanLink !== undefined ? 0 : thdLib.hop.value?.den.find((d) => d.ma === ma)?.cuoc ?? 0;
+  if (cuocMoi > 0 && store.totalScore() < cuocMoi) { sfx.miss(); baoNoi({ loai: 'can', ic: 'canhBao', chu: t('thd.cuoc.canXu', { n: num(cuocMoi) }) }); return; }
   thachDangMo.value = true;
   const r = await thdLib.nhanThach(ma).finally(() => { thachDangMo.value = false; });
   const link = vanLink !== undefined;
@@ -1813,8 +1816,9 @@ async function dauThachDau(ma: string, vanLink?: number): Promise<void> {
   }
   let bg: TienDoBanGhi;
   try { bg = phatLaiThach(r.dau, r.nuoc); } catch { ketThach.value = { loai: 'loi', loi: 'khac' }; return; }
+  if (!link && (r.cuoc ?? cuocMoi) > 0) { thdLib.truCuoc(ma, r.cuoc ?? cuocMoi); totalScore.value = store.totalScore(); }
   suKien('thach_nhan', { so_the: (r.dau.cfg.pairs ?? 0) * 2 });
-  try { vaoVanThach({ ...r.dau.cfg, players: nguoiToi() }, { kieu: 'dau', ma, tu: r.tu, bg, vanDoi, link }); } catch { ketThach.value = { loai: 'loi', loi: 'khac' }; }
+  try { vaoVanThach({ ...r.dau.cfg, players: nguoiToi() }, { kieu: 'dau', ma, tu: r.tu, bg, vanDoi, link, cuoc: link ? 0 : r.cuoc ?? cuocMoi }); } catch { ketThach.value = { loai: 'loi', loi: 'khac' }; }
 }
 /** Dải đua trên bàn (chỉ lúc đấu bản ghi): xu + số cặp của người thách ở CÙNG giây chơi. */
 const duaThach = computed(() => {
@@ -1863,11 +1867,11 @@ async function xongThach(boNgang: boolean, thang: boolean): Promise<void> {
       const batDau = Date.now();
       if (!d.link) {
         const p0 = session.game.value?.players[0];
-        thachGuiPop.value = { trang: 'gui', nguoi: d.nguoi, diem: p0 ? p0.score : null, ms: Math.round(session.elapsed.value * 1000), phi: d.nguoi.length * THACH.PHI };
+        thachGuiPop.value = { trang: 'gui', nguoi: d.nguoi, diem: p0 ? p0.score : null, ms: Math.round(session.elapsed.value * 1000), phi: d.nguoi.length * phiMoiNguoi(d.cuoc ?? 0) };
       }
       const r = d.link
         ? await thdLib.taoThach({ link: true, dau: v.dau, nuoc: v.ghi.nuoc })
-        : await thdLib.taoThach({ nguoi: d.nguoi.map((n) => n.tk), dau: v.dau, nuoc: v.ghi.nuoc });
+        : await thdLib.taoThach({ nguoi: d.nguoi.map((n) => n.tk), cuoc: d.cuoc, dau: v.dau, nuoc: v.ghi.nuoc });
       if ('loi' in r) {
         // Mất phản hồi /tao (11.12.2026 rà soát): máy chủ có thể ĐÃ tạo → xem hộp, thấy lời mới thì coi như gửi xong (trừ phí như thường)
         if (r.loi === 'mang' && !d.link) {
@@ -1875,13 +1879,13 @@ async function xongThach(boNgang: boolean, thang: boolean): Promise<void> {
           const tk = new Set(d.nguoi.map((n) => n.tk));
           const g = thdLib.hop.value?.di.find((x) => !x.link && x.luc >= batDau - 120_000 && x.nguoi.length === tk.size && x.nguoi.every((n) => !!n.tk && tk.has(n.tk)));
           if (g) {
-            await thdLib.truPhi(g.ma, g.phiNo ?? g.nguoi.length * THACH.PHI);
+            await thdLib.truPhi(g.ma, g.phiNo ?? g.nguoi.length * phiMoiNguoi(g.cuoc ?? 0));
             totalScore.value = store.totalScore();
             await choToiThieu(batDau);
-            thachGuiPop.value = { trang: 'xong', nguoi: d.nguoi, diem: g.diem, ms: g.ms, phi: g.nguoi.length * THACH.PHI };
+            thachGuiPop.value = { trang: 'xong', nguoi: d.nguoi, diem: g.diem, ms: g.ms, phi: g.nguoi.length * phiMoiNguoi(g.cuoc ?? 0) };
             return;
           }
-          thachGuiLai = { nguoi: d.nguoi, dau: v.dau, nuoc: v.ghi.nuoc };
+          thachGuiLai = { nguoi: d.nguoi, cuoc: d.cuoc ?? 0, dau: v.dau, nuoc: v.ghi.nuoc };
           await choToiThieu(batDau);
           if (thachGuiPop.value) thachGuiPop.value = { ...thachGuiPop.value, trang: 'loi' };
           return;
@@ -1915,7 +1919,7 @@ async function xongThach(boNgang: boolean, thang: boolean): Promise<void> {
       }
       suKien('thach_xong', { ket: r.ket, bo: boNgang || undefined, so_the: v.dau.cfg?.pairs ? v.dau.cfg.pairs * 2 : 0 });
       if (d.link) { thachLink.value = { ma: d.ma, ket: r.ket }; return; }   // link: về trang link (bảng có dòng của mình)
-      ketThach.value = { loai: 'dau', ten: d.tu, ket: r.ket, toi: r.toi, doi: r.doi, vanDoi: d.vanDoi, vanToi: r.vanId, soThe: v.dau.cfg?.pairs ? v.dau.cfg.pairs * 2 : 16 };
+      ketThach.value = { loai: 'dau', ten: d.tu, cuoc: d.cuoc, ket: r.ket, toi: r.toi, doi: r.doi, vanDoi: d.vanDoi, vanToi: r.vanId, soThe: v.dau.cfg?.pairs ? v.dau.cfg.pairs * 2 : 16 };
     }
   } finally {
     dangGuiThach = false;
@@ -1927,7 +1931,7 @@ async function xongThach(boNgang: boolean, thang: boolean): Promise<void> {
 }
 let moLaiThachMoi: { soThe: number; nguoi: thdLib.UngVien[] } | null = null;
 /** Ván tạo thách đã chơi xong nhưng /tao mất mạng (và hộp không thấy lời mới) → nút "Gửi lại" dùng đúng ván đó. */
-let thachGuiLai: { nguoi: thdLib.UngVien[]; dau: Parameters<typeof thdLib.taoThach>[0]['dau']; nuoc: Parameters<typeof thdLib.taoThach>[0]['nuoc'] } | null = null;
+let thachGuiLai: { nguoi: thdLib.UngVien[]; cuoc: number; dau: Parameters<typeof thdLib.taoThach>[0]['dau']; nuoc: Parameters<typeof thdLib.taoThach>[0]['nuoc'] } | null = null;
 async function guiLaiThach(): Promise<void> {
   const g = thachGuiLai;
   if (!g || thachDangGui.value) return;
@@ -1936,7 +1940,7 @@ async function guiLaiThach(): Promise<void> {
   const pop = thachGuiPop.value;
   if (pop) thachGuiPop.value = { ...pop, trang: 'gui' };
   try {
-    const r = await thdLib.taoThach({ nguoi: g.nguoi.map((n) => n.tk), dau: g.dau, nuoc: g.nuoc });
+    const r = await thdLib.taoThach({ nguoi: g.nguoi.map((n) => n.tk), cuoc: g.cuoc, dau: g.dau, nuoc: g.nuoc });
     if ('loi' in r) {
       await choToiThieu(tu);
       if (pop && r.loi === 'mang') { thachGuiPop.value = { ...pop, trang: 'loi' }; return; }
@@ -2364,7 +2368,7 @@ const hasNext = computed(() => {
   <!-- THÁCH ĐẤU + LỊCH SỬ VÁN (10.12.2026, debug trước — lib/thach-dau.ts) -->
   <ThachMoi
     v-if="thachMoi && debug" :xu="totalScore" :so-the="thachMoi.soThe" :dau-tien="thachMoi.nguoi ?? null"
-    @close="thachMoi = null" @tao="(n: number, ds: thdLib.UngVien[]) => { thachMoi = null; taoThachDau(n, ds); }" @tao-link="(n: number) => { thachMoi = null; taoThachDau(n, [], true); }"
+    @close="thachMoi = null" @tao="(n: number, ds: thdLib.UngVien[], c: number) => { thachMoi = null; taoThachDau(n, ds, false, c); }" @tao-link="(n: number) => { thachMoi = null; taoThachDau(n, [], true); }"
   />
   <ThachDau
     v-if="showThachDau && debug" :key="ketThach ? `k-${ketThach.loai}` : `hop-${thachTab}`" :xu="totalScore" :ket="ketThach" :tab="thachTab"

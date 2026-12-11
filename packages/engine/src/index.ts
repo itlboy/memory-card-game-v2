@@ -59,4 +59,4 @@ export type { TimNguoiView, TimPha, TimView } from './tim-the-phong.js';
 export { TEN_CHE, chuanHoaTen, laTenXau, tenAnToan } from './ten-xau.js';
 export { LOAI_SU_CO, dongNhatKy, type LoaiSuCo, type NhatKyMay } from './nhat-ky-may.js';
 export { GhiVan, NUOC, apNuoc, dungVan, laNuoc, type KhoiDauVan, type LoaiNuoc, type NuocVan } from './phat-lai.js';
-export { THACH, NUOC_BAT_DAU, capTaiMoc, cauHinhThachDuoc, cuaSoHang, phatLaiThach, soThach, xuTaiMoc, type KetThach, type TienDoBanGhi } from './thach-dau.js';
+export { THACH, NUOC_BAT_DAU, capTaiMoc, cauHinhThachDuoc, cuaSoHang, phatLaiThach, phiMoiNguoi, soThach, xuTaiMoc, xuThang, type KetThach, type TienDoBanGhi } from './thach-dau.js';

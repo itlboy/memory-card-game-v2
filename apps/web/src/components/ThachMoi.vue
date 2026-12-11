@@ -7,11 +7,11 @@
  */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { Check, ChevronLeft, Clock, Link2, LoaderCircle, Play, Plus, Search, Send, Trophy, X } from 'lucide-vue-next';
-import { THACH } from '@mm/engine';
-import { t, td } from '@/lib/i18n';
+import { THACH, xuThang } from '@mm/engine';
+import { bcp, t, td } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
-import { conLuot, DEBUG_NGUOI, hop, kiemThach, taiHop, timNguoi, ungVien, type CuaSo, type UngVien } from '@/lib/thach-dau';
+import { conLuot, cuocChon, datCuoc, DEBUG_NGUOI, hop, kiemThach, taiHop, timNguoi, ungVien, type CuaSo, type UngVien } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
 import MatBot from './MatBot.vue';
 import DauPremium from './DauPremium.vue';
@@ -22,7 +22,7 @@ import { dangDebug } from '@/lib/debug';
 import { baoNoi } from '@/lib/dai-bao';
 
 const props = defineProps<{ xu: number; soThe?: number; dauTien?: UngVien | UngVien[] | null }>();
-const emit = defineEmits<{ close: []; tao: [soThe: number, nguoi: UngVien[]]; 'tao-link': [soThe: number] }>();
+const emit = defineEmits<{ close: []; tao: [soThe: number, nguoi: UngVien[], cuoc: number]; 'tao-link': [soThe: number] }>();
 
 const soThe = ref<number>(props.soThe && (THACH.SO_THE as readonly number[]).includes(props.soThe) ? props.soThe : THACH.SO_THE[0]);
 // Mảng = quay lại sau khi bỏ ngang ván tạo thách (giữ đúng những người đã chọn)
@@ -40,7 +40,19 @@ const ten = (n: { name: string }): string => n.name || t('thd.anDanh');
 /** Tối đa người chọn được lượt này: còn lượt thì THACH.NGUOI_LAN, hết lượt thì 0. */
 const tran = computed(() => (dangDebug.value ? DEBUG_NGUOI : conLuot.value > 0 ? THACH.NGUOI_LAN : 0));
 const du = computed(() => chon.value.length >= tran.value);
-const phi = computed(() => chon.value.length * THACH.PHI);
+/** CHỌN MỨC CƯỢC (11.12.2026, mockup https://claude.ai/artifact/ToUxdJVhEDT1LL8NM531L1): mỗi người đặt `cuoc`, người thách trả
+ *  cuoc × số người lúc gửi; thắng mỗi người nhận xuThang(cuoc). Mức không đủ xu cho số người đã chọn thì mờ; mức đang chọn vượt ví
+ *  (thêm người) → tự lùi về mức cao nhất còn đủ. */
+const cuoc = cuocChon;
+const phi = computed(() => chon.value.length * cuoc.value);
+const mucDu = (m: number): boolean => props.xu >= m * Math.max(1, chon.value.length);
+watch(() => chon.value.length, () => {
+  if (mucDu(cuoc.value)) return;
+  const du = THACH.CUOC.filter(mucDu);
+  if (du.length) datCuoc(du[du.length - 1]!);
+});
+const kXu = (n: number): string => `${(n / 1000).toLocaleString(bcp(), { maximumFractionDigits: 1 })}k`;
+function chonCuoc(m: number): void { if (!mucDu(m)) return; sfx.select(); datCuoc(m); }
 const duXu = computed(() => props.xu >= phi.value);
 const daChon = (n: UngVien): boolean => chon.value.some((c) => c.tk === n.tk);
 
@@ -110,7 +122,7 @@ async function gui(): Promise<void> {
     baoNoi({ loai: 'can', ic: 'canhBao', chu: t('thd.loi.dayHopTen', { ten, n: THACH.CHO_TOI_DA }), ms: 5000 });
     return;
   }
-  emit('tao', soThe.value, chon.value);
+  emit('tao', soThe.value, chon.value, cuoc.value);
 }
 function lui(): void { if (moBang.value) moBang.value = false; else emit('close'); }
 </script>
@@ -158,7 +170,16 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
       </div>
 
       <div class="cuoi">
-        <p v-if="!cheLink" class="phi1">{{ t('thd.phiDong', { p: num(THACH.PHI), n: num(THACH.THUONG) }) }}</p>
+        <div v-if="!cheLink" class="cuoc">
+          <p class="cuoc-nhan"><b>{{ t('thd.cuoc.muc') }}</b><span>{{ t('thd.cuoc.vi', { n: num(xu) }) }}</span></p>
+          <div class="cuoc-chips" role="radiogroup" :aria-label="t('thd.cuoc.muc')">
+            <button
+              v-for="m in THACH.CUOC" :key="m" class="thach th-nho th-chon chip-cuoc" type="button" role="radio"
+              :aria-checked="m === cuoc" :disabled="!mucDu(m)" @click="chonCuoc(m)"
+            ><b>{{ kXu(m) }}</b><small>+{{ kXu(xuThang(m)) }}</small></button>
+          </div>
+          <p class="cuoc-tom">{{ t('thd.cuoc.tom', { n: num(xuThang(cuoc)), p: Math.round(THACH.PHI_HT * 100) }) }}</p>
+        </div>
         <button class="btn-primary thach th-tim co-dau-debug gui" type="button" :disabled="cheLink ? !tran : (!chon.length || !duXu || !tran || dangKiem)" :aria-busy="dangKiem" @click="gui">
           <component :is="cheLink ? Play : Send" :size="20" />
           {{ cheLink ? t('thd.choiLayLink') : !chon.length ? t('thd.chonTruoc') : !duXu ? t('thd.khongDuXu') : t('thd.choiGui') }}
@@ -253,7 +274,16 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 .luat > span { display: flex; gap: 8px; align-items: center; }
 .luat svg { flex: none; }
 .cuoi { margin-top: auto; display: grid; gap: 8px; }
-.phi1 { margin: 0; text-align: center; color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.cuoc { display: grid; gap: 7px; }
+.cuoc-nhan { margin: 0; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.cuoc-nhan span { color: var(--muted); font-weight: 700; font-size: 12.5px; }
+.cuoc-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.thach.chip-cuoc { min-height: 50px; margin: 0; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.05; }
+.thach.chip-cuoc b { font-family: var(--font-display); font-weight: 900; font-size: 17px; }
+.thach.chip-cuoc small { color: var(--muted); font-weight: 800; font-size: 11px; }
+.thach.chip-cuoc[aria-checked='true'] small { color: inherit; opacity: .8; }
+.thach.chip-cuoc:disabled { opacity: .42; }
+.cuoc-tom { margin: 0; text-align: center; color: var(--muted); font-size: 12.5px; font-weight: 700; }
 .gui { margin-top: 0; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; position: relative; }
 .phi { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: rgba(0, 0, 0, .18); font-variant-numeric: tabular-nums; }
 /* bảng chọn */
