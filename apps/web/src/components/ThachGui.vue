@@ -60,9 +60,9 @@ onBeforeUnmount(huyHen);
             <span class="tn">{{ ten(n) }}</span>
           </div>
         </div>
-        <div v-if="trang === 'xong'" class="phi hien"><DongXu :size="15" />{{ t('thd.gp.daTru', { n: num(phi) }) }}</div>
+        <template v-if="phi > 0 || trang === 'loi'"><div v-if="trang === 'xong'" class="phi hien"><DongXu :size="15" />{{ t('thd.gp.daTru', { n: num(phi) }) }}</div>
         <div v-else-if="trang === 'loi'" class="phi">{{ t('thd.gp.chuaTru') }}</div>
-        <div v-else class="phi mo"><DongXu :size="15" />{{ t('thd.gp.phi', { n: num(phi) }) }}</div>
+        <div v-else class="phi mo"><DongXu :size="15" />{{ t('thd.gp.phi', { n: num(phi) }) }}</div></template>
         <div class="nut">
           <template v-if="trang === 'loi'">
             <button class="btn thach" type="button" @click="sfx.select(); emit('xong')">{{ t('thd.pp.deSau') }}</button>

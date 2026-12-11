@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { soTheThachDuoc, vanGuiDuoc, type GameConfig } from '@mm/engine';
+import { KHONG_CUOC, phiMoiNguoi, soTheThachDuoc, vanGuiDuoc, xuThang, type GameConfig } from '@mm/engine';
 
 /** THÁCH TỪ PHÒNG ONLINE (11.12.2026, debug): bàn của phòng, thua giữa chừng (có giới hạn) vẫn gửi. */
 describe('thách từ phòng online', () => {
@@ -24,5 +24,18 @@ describe('thách từ phòng online', () => {
     expect(on).not.toMatch(/nut-thach-phong/);
     const mo = readFileSync(resolve(__dirname, '../src/components/MoiOnline.vue'), 'utf8');
     expect(mo).toMatch(/co-dau-debug[^]*?<DauDebug \/>/);
+  });
+  it('chơi sau không cược: không phí, không thưởng', () => {
+    expect(KHONG_CUOC).toBeLessThan(0);
+    expect(phiMoiNguoi(KHONG_CUOC)).toBe(0);
+    expect(xuThang(KHONG_CUOC)).toBe(0);
+  });
+  it('tab Chơi sau chỉ chọn người → ghế trong phòng; Bắt đầu gửi thách không cược', () => {
+    const on = readFileSync(resolve(__dirname, '../src/components/OnlineScreen.vue'), 'utf8');
+    expect(on).toMatch(/guiThach\(b\.soThe, ds, KHONG_CUOC, link\)/);
+    expect(on).toMatch(/if \(coChoiSau\.value\) \{ batDauChoiSau\(\); return; \}/);
+    expect(on).toMatch(/class="ghe-sau"/);
+    const tm = readFileSync(resolve(__dirname, '../src/components/ThachMoi.vue'), 'utf8');
+    expect(tm).toMatch(/v-if="!cheLink && !nhung" class="cuoc"/);
   });
 });

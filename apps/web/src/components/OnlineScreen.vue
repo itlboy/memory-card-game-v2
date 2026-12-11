@@ -9,7 +9,7 @@ import CoNuoc from './CoNuoc.vue';
 import {
   BOARD_SIZES, CAMPAIGN_LEVELS, DEFAULT_ROOM_CONFIG, OPTION_KEYS, OPTION_LABELS, ROOM_LIMITS, levelSpec, optionSummary
 } from '@mm/engine';
-import { Bot, Brain, Check, ChevronLeft, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings, Settings2, Swords, Target, Timer, Users, WifiOff, X } from 'lucide-vue-next';
+import { Bot, Brain, Check, ChevronLeft, Clock, Copy, Crown, Eye, Globe, Hand, Hash, Heart, LayoutGrid, Link2, Lock, Pencil, Plus, RefreshCw, Settings, Settings2, Swords, Target, Timer, Users, WifiOff, X } from 'lucide-vue-next';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useBackCloser } from '@/composables/useBackGuard';
 import { ghiUrl, urlApp } from '@/lib/appUrl';
@@ -57,6 +57,7 @@ import ChonTimThe from './ChonTimThe.vue';
 import OnlineTimThe from './OnlineTimThe.vue';
 import { dangDebug } from '@/lib/debug';
 import { moiCho, tabOnline, type BanPhongThach, type UngVien } from '@/lib/thach-dau';
+import { KHONG_CUOC } from '@mm/engine';
 import ThachTab from './ThachTab.vue';
 import ThachNutDau from './ThachNutDau.vue';
 import DauDebug from './DauDebug.vue';
@@ -782,7 +783,8 @@ const canStart = computed(() => {
  */
 const coTheBam = computed(() => {
   const r = o.room.value;
-  return !!r && r.players.filter((p) => p.connected).length >= 2 && soDoi.value >= 2;
+  // Có ghế chơi sau (debug) thì một mình vẫn bấm được — ván thách
+  return coChoiSau.value || (!!r && r.players.filter((p) => p.connected).length >= 2 && soDoi.value >= 2);
 });
 /** Người (thật, đang kết nối, không phải chủ phòng) chưa bấm Sẵn sàng. */
 const chuaSan = computed(() => {
@@ -804,6 +806,7 @@ onBeforeUnmount(() => clearInterval(nhacTimer));
 const nhayChua = ref(false);
 let nhayChuaTimer: ReturnType<typeof setTimeout> | undefined;
 function bamBatDau(): void {
+  if (coChoiSau.value) { batDauChoiSau(); return; }
   if (canStart.value) { batDauVan(); return; }
   sfx.select();
   nhayChua.value = true;
@@ -923,8 +926,49 @@ function guiThach(soThe: number, nguoi: UngVien[], cuoc: number, link: boolean):
   ghiUrl(location.pathname);
   emit('thach-gui', soThe, nguoi, cuoc, link, b);
 }
+/*
+ * GHẾ CHƠI SAU (11.12.2026, debug — chủ dự án: "tạm thời bỏ cược tiền… chơi sau chỉ thay phần người chơi thôi, sau đó vẫn ra bên ngoài
+ * để bắt đầu"). Tab Chơi sau chỉ CHỌN người; họ ngồi vào ghế trống của phòng (nhãn đồng hồ "Chơi sau"). Có ghế chơi sau thì nút Bắt đầu
+ * sáng ngay (không chờ ai sẵn sàng) → mình chơi một mình trước, xong ván gửi lời thách KHÔNG cược (KHONG_CUOC). Chỉ giữ trong máy chủ
+ * phòng; có người thật vào / sang Tìm Thẻ / tắt debug / đổi phòng là xoá.
+ */
+const choiSau = ref<UngVien[]>([]);
+const choiSauLink = ref(false);
+const soChoiSau = computed(() => choiSau.value.length + (choiSauLink.value ? 1 : 0));
+const coChoiSau = computed(() => soChoiSau.value > 0 && !!banThach.value && soNguoiThat.value === 1 && o.isHost.value);
+/** Ghế trống còn lại để vẽ (ghế chơi sau chiếm chỗ trước). */
+const conTrong = computed(() => Math.max(0, conCho.value - (coChoiSau.value ? soChoiSau.value : 0)));
+function boChoiSau(): void { choiSau.value = []; choiSauLink.value = false; }
+watch(() => [!!banThach.value, soNguoiThat.value, o.room.value?.code, o.isHost.value] as const, ([co, n, , chu], cu) => {
+  if (!co || n > 1 || !chu || (cu && cu[2] !== o.room.value?.code)) boChoiSau();
+});
+// Thêm máy lấn ghế: cắt bớt người chơi sau cho vừa
+watch(conCho, (c) => {
+  if (choiSauLink.value && soChoiSau.value > c) choiSauLink.value = false;
+  if (choiSau.value.length > c) choiSau.value = choiSau.value.slice(0, c);
+});
+function chonChoiSau(ds: UngVien[], link: boolean): void {
+  moMoiOnline.value = false;
+  choiSau.value = link ? [] : ds.slice(0, conCho.value);
+  choiSauLink.value = link;
+  if (soChoiSau.value) moChucNang('thach_ghe_sau', { n: soChoiSau.value, link: link ? 1 : 0 });
+}
+function boMotChoiSau(tk: string | null): void {
+  sfx.select();
+  if (tk === null) choiSauLink.value = false;
+  else choiSau.value = choiSau.value.filter((n) => n.tk !== tk);
+}
+function batDauChoiSau(): void {
+  const b = banThach.value;
+  if (!b || !coChoiSau.value) return;
+  sfx.select();
+  const ds = choiSau.value, link = choiSauLink.value;
+  boChoiSau();
+  guiThach(b.soThe, ds, KHONG_CUOC, link);
+}
 
 const startLabel = computed(() => {
+  if (coChoiSau.value) return t('moi.sau.batDau');
   const r = o.room.value;
   if (!r || r.players.length < 2) return t('on.canHaiNguoi');
   if (soDoi.value < 2) return t('dd.thieu');
@@ -1700,7 +1744,22 @@ function openCfgWizard(): void {
       </li>
       <!-- GHẾ TRỐNG: mỗi chỗ một ô. Ô đầu = Mời (mời người online nếu được, không thì mở bảng chia sẻ link); ô sau = Thêm máy (chủ
            phòng). Phòng chỉ còn 1 chỗ mà là chủ phòng: ô đó có cả hai. Trần phòng đọc từ ROOM_LIMITS, đừng ghi cứng. -->
-      <li v-for="k in conCho" :key="`trong-${k}`" class="empty ghe-trong">
+      <!-- GHẾ CHƠI SAU (debug): người đã chọn ở tab Chơi sau — bấm ô để sửa danh sách, ✕ để bỏ -->
+      <template v-if="coChoiSau">
+        <li v-for="n in choiSau" :key="`sau-${n.tk}`" class="ghe-sau" @click="sfx.select(); moMoiOnline = true">
+          <span class="avatar" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><DauPremium :loai="n.hh" /><CoNuoc :qg="n.qg" goc /></span>
+          <span class="ten-cot"><b>{{ n.name || t('thd.anDanh') }}</b></span>
+          <span class="nhan-sau"><Clock :size="12" :stroke-width="2.8" />{{ t('moi.sau.nhan') }}</span>
+          <button class="nut-moi-ra thach th-nho" type="button" :aria-label="t('thd.boChon', { ten: n.name || t('thd.anDanh') })" @click.stop="boMotChoiSau(n.tk)"><X :size="14" :stroke-width="2.6" /></button>
+        </li>
+        <li v-if="choiSauLink" key="sau-link" class="ghe-sau" @click="sfx.select(); moMoiOnline = true">
+          <span class="avatar link"><Link2 :size="22" :stroke-width="2.6" /></span>
+          <span class="ten-cot"><b>{{ t('moi.sau.link') }}</b></span>
+          <span class="nhan-sau"><Clock :size="12" :stroke-width="2.8" />{{ t('moi.sau.nhan') }}</span>
+          <button class="nut-moi-ra thach th-nho" type="button" :aria-label="t('thd.boLink')" @click.stop="boMotChoiSau(null)"><X :size="14" :stroke-width="2.6" /></button>
+        </li>
+      </template>
+      <li v-for="k in conTrong" :key="`trong-${k}`" class="empty ghe-trong">
         <template v-if="k === 1">
           <span v-if="dangThach" class="cho-chu dang-thach" role="status">
             <Swords :size="14" :stroke-width="2.6" aria-hidden="true" /><span class="dt-chu"><ChuTen :chu="tTen('moi.dangMoiTen', { ten: dangThach.ten })" /></span>
@@ -1715,7 +1774,7 @@ function openCfgWizard(): void {
             <span class="cong"><Link2 :size="20" :stroke-width="2.6" /></span><span class="chu">{{ t('on.moiBan') }}</span>
           </button>
           <button
-            v-if="conCho === 1 && o.isHost.value && o.room.value?.status === 'lobby'" class="them-may thach th-nho th-tim" type="button"
+            v-if="conTrong === 1 && o.isHost.value && o.room.value?.status === 'lobby'" class="them-may thach th-nho th-tim" type="button"
             @click="sfx.select(); o.themMay()"
           ><Plus :size="14" :stroke-width="2.8" /> {{ t('on.themMay') }}</button>
         </template>
@@ -1759,10 +1818,10 @@ function openCfgWizard(): void {
       <!-- Chưa đủ sẵn sàng: nút XÁM XANH vẫn bấm được (→ bảng Nhắc); đủ: XANH LÁ sáng (mockup duyệt 19.11.2026) -->
       <button
         class="btn-primary nut-bat-dau" type="button"
-        :class="{ dangMo: dangMoVan, 'cho-nguoi': coTheBam && !canStart, sang: canStart && !dangMoVan }"
+        :class="{ dangMo: dangMoVan, 'cho-nguoi': coTheBam && !canStart && !coChoiSau, sang: (canStart || coChoiSau) && !dangMoVan, 'co-dau-debug': coChoiSau }"
         :disabled="!coTheBam || dangMoVan"
         @click="bamBatDau()"
-      ><span v-if="dangMoVan" class="quay" aria-hidden="true" />{{ dangMoVan ? t('on.dangMoVan') : startLabel }}</button>
+      ><span v-if="dangMoVan" class="quay" aria-hidden="true" />{{ dangMoVan ? t('on.dangMoVan') : startLabel }}<DauDebug v-if="coChoiSau" /></button>
     </template>
     <template v-else>
       <!-- Bàn chơi ĐỌC TRƯỚC KHI BẤM: đây là thứ người ta cần biết để quyết
@@ -1846,8 +1905,8 @@ function openCfgWizard(): void {
   />
   <MoiOnline
     v-if="moMoiOnline && coTheMoi && (dsMoi !== null || banThach)" :ds="dsMoi ?? []" :ma="o.room.value?.code ?? ''" :token="o.layToken()" :dang-tai="dsMoi !== null && !daTaiDsMoi"
-    :thach="banThach" :xu="store.totalScore()" :co-may="coMay"
-    @dong="moMoiOnline = false" @tai-lai="taiDsMoi()" @thach-gui="guiThach"
+    :thach="banThach" :xu="store.totalScore()" :co-may="coMay" :sau="choiSau" :sau-link="choiSauLink" :toi-da="conCho"
+    @dong="moMoiOnline = false" @tai-lai="taiDsMoi()" @thach-chon="chonChoiSau"
   />
 
   <ChonDoi
@@ -2520,6 +2579,11 @@ input:focus { outline: none; border-color: var(--accent); }
   background: linear-gradient(#a3ec72, #46ad22); color: #fff; box-shadow: 0 0 0 2px var(--panel-solid, #fff); }
 .o-ghe .so { font-size: 11px; min-width: 18px; padding: 0 6px; border-radius: 999px; background: #3fbf4a; color: #fff; }
 .lobby-list.ghe li.ghe-trong .them-may { min-height: 28px; font-size: 12px; }
+/* Ghế chơi sau (debug): viền đứt tím, nhãn đồng hồ — khác ghế người thật đang trong phòng */
+.lobby-list.ghe li.ghe-sau { cursor: pointer; border-style: dashed; border-color: color-mix(in srgb, #7a52e0 60%, transparent); background: color-mix(in srgb, #7a52e0 9%, transparent); box-shadow: none; }
+.lobby-list.ghe li.ghe-sau .avatar.link { display: grid; place-items: center; color: #fff; background: linear-gradient(#c3a2ff, #8f55ec); border-radius: 15px; }
+.nhan-sau { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 99px; font: 800 11px var(--font-body); color: #6a3fd0; background: color-mix(in srgb, #7a52e0 16%, transparent); }
+:global([data-theme='dark'] .nhan-sau) { color: #d6c6ff; background: rgba(160, 120, 255, .22); }
 .lobby-list.ghe li.ca-hang { grid-column: 1 / -1; min-height: 0; padding: 8px; display: flex; }
 .lobby-list.ghe li.ca-hang .moi-online { width: 100%; justify-content: center; }
 .lobby-list.ghe .cho-chu.dang-thach { flex-direction: column; text-align: center; }

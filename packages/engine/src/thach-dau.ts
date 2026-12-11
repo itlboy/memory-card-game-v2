@@ -146,7 +146,9 @@ export const NUOC_BAT_DAU = NUOC.batDau;
 
 /** Xu người thắng nhận về (gồm cả phần mình đã cược) — `cuoc` 0 = lời thách luật cũ (THACH.THUONG). */
 export function xuThang(cuoc: number): number {
-  return cuoc > 0 ? Math.round(cuoc * 2 * (1 - THACH.PHI_HT)) : THACH.THUONG;
+  return cuoc > 0 ? Math.round(cuoc * 2 * (1 - THACH.PHI_HT)) : cuoc < 0 ? 0 : THACH.THUONG;
 }
+/** KHÔNG CƯỢC (11.12.2026, chủ dự án: "tạm thời bỏ cược tiền đi" — thách mời từ phòng): `cuoc` = −1 → không phí, không thưởng, không hoàn. */
+export const KHONG_CUOC = -1;
 /** Phí mỗi người nhận mà người thách trả lúc gửi — `cuoc` 0 = luật cũ (THACH.PHI). */
-export const phiMoiNguoi = (cuoc: number): number => (cuoc > 0 ? cuoc : THACH.PHI);
+export const phiMoiNguoi = (cuoc: number): number => (cuoc > 0 ? cuoc : cuoc < 0 ? 0 : THACH.PHI);

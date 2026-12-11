@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
-import { THACH, cauHinhThachDuoc, phatLaiThach, soTheThachDuoc, vanGuiDuoc, phiMoiNguoi, soThach, xuThang, type GameConfig, type KhoiDauVan, type NuocVan } from '@mm/engine';
+import { THACH, KHONG_CUOC, cauHinhThachDuoc, phatLaiThach, soTheThachDuoc, vanGuiDuoc, phiMoiNguoi, soThach, xuThang, type GameConfig, type KhoiDauVan, type NuocVan } from '@mm/engine';
 import type { CuaSoTuan, DongNguoi, HoSoNguoi } from './taikhoan.js';
 
 /**
@@ -299,7 +299,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     const t = now(), cu = t - GIAO_LAI_MS;
     const ra: { ma: string; xu: number; loai: 'thang' | 'hoan' }[] = [];
     const [a] = await pool!.query<RowDataPacket[]>(
-      `SELECT t.id, t.ma, t.cuoc, n.ket FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE n.ai = ? AND n.trang = 'xong'
+      `SELECT t.id, t.ma, t.cuoc, n.ket FROM thach_nguoi n JOIN thach t ON t.id = n.thach_id WHERE n.ai = ? AND n.trang = 'xong' AND t.cuoc >= 0
          AND (n.ket = 1 OR (n.ket = 0 AND t.cuoc > 0)) AND (n.thuong_den = 0 OR (n.thuong_den = 2 AND n.giao_den < ?))`, [ai, cu]);
     for (const r of a) {
       const [u] = await pool!.execute<ResultSetHeader>(
@@ -310,7 +310,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     }
     const [b] = await pool!.query<RowDataPacket[]>(
       `SELECT t.id, t.ma, t.cuoc, n.ai, n.trang, n.ket FROM thach t JOIN thach_nguoi n ON n.thach_id = t.id
-       WHERE t.tu_ai = ? AND t.link = 0 AND t.phi_da = 1 AND (
+       WHERE t.tu_ai = ? AND t.link = 0 AND t.phi_da = 1 AND t.cuoc >= 0 AND (
          (n.trang = 'xong' AND n.ket = -1 AND (n.thuong_tu = 0 OR (n.thuong_tu = 2 AND n.giao_tu < ?)))
          OR ((n.trang = 'bo' OR (n.trang = 'cho' AND t.han < ?) OR (n.trang = 'xong' AND n.ket = 0 AND t.cuoc > 0))
              AND (n.hoan = 0 OR (n.hoan = 2 AND n.giao_tu < ?))))`, [ai, cu, t, cu]);
@@ -351,7 +351,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       const dbg = b.dbg === MA_DEBUG;
       // Máy cũ không gửi `cuoc` → 0 = luật cũ; máy mới gửi một trong THACH.CUOC (mức khác → 400)
       const cuoc = link || b.cuoc === undefined ? 0 : Number(b.cuoc);
-      if (cuoc !== 0 && !THACH.CUOC.includes(cuoc)) { json(res, { loi: 'cuoc' }, 400); return; }
+      if (cuoc !== 0 && cuoc !== KHONG_CUOC && !THACH.CUOC.includes(cuoc)) { json(res, { loi: 'cuoc' }, 400); return; }
       if (!link && (ds.length < 1 || ds.length > (dbg ? DEBUG_NGUOI : THACH.NGUOI_LAN))) { json(res, { loi: 'nguoi' }, 400); return; }
       if (!dbg && await daDung(ai, ngay) >= THACH.LAN_NGAY) { json(res, { loi: 'hetLuot' }, 409); return; }
       let dich: string[] = [];

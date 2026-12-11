@@ -111,7 +111,7 @@ async function bo(d: ThachDen): Promise<void> {
       <template v-else>
         <div v-for="d in moiCho" :key="d.ma" class="loi">
           <span class="av" :class="{ 'vong-mau': !!d.tu.mau }" :style="d.tu.mau ? { '--m': d.tu.mau } : undefined"><MatNguoi :mat="d.tu.mat" /><DauPremium :loai="d.tu.hh" /><CoNuoc :qg="d.tu.qg" goc /></span>
-          <span class="n"><b>{{ ten(d.tu) }}</b><small>{{ t('thd.nThe', { n: d.soThe }) }}<template v-if="d.cuoc"> · {{ t('thd.cuoc.cuocX', { n: num(d.cuoc) }) }}</template> · <span :class="{ gap: ganHet(d.han) }">{{ conHan(d.han) }}</span></small></span>
+          <span class="n"><b>{{ ten(d.tu) }}</b><small>{{ t('thd.nThe', { n: d.soThe }) }} <template v-if="(d.cuoc ?? 0) > 0"> · {{ t('thd.cuoc.cuocX', { n: num(d.cuoc ?? 0) }) }}</template> · <span :class="{ gap: ganHet(d.han) }">{{ conHan(d.han) }}</span></small></span>
           <button v-if="d.trang === 'cho'" class="bo thach th-nho" type="button" :aria-label="t('thd.boQua')" :title="t('thd.boQua')" @click="bo(d)"><X :size="18" /></button>
           <button class="thach th-tim th-nho dau" type="button" @click="sfx.select(); emit('dau', d.ma)"><Swords :size="16" />{{ t('thd.dau') }}</button>
         </div>

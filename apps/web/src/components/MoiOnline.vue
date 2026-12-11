@@ -29,10 +29,11 @@ const ThachMoi = defineAsyncComponent(() => import('./ThachMoi.vue'));
  *  hiện vòng tải thay câu "chưa có ai". */
 /**
  * `thach` (11.12.2026, debug — mockup duyệt https://claude.ai/artifact/JiR5qs4oowKEV7Wp5SGFkX): bảng có HAI TAB Chơi ngay (danh sách
- * online như cũ) / Chơi sau (thách đấu: chọn người + cược, bàn theo phòng — ThachMoi nhúng). Không ai mời được ngay → mở sẵn Chơi sau.
+ * online như cũ) / Chơi sau (ThachMoi nhúng: CHỈ chọn người — họ vào ghế trống của phòng, chủ phòng bấm Bắt đầu ở ngoài; không cược).
+ * Không ai mời được ngay → mở sẵn Chơi sau.
  */
-const p = defineProps<{ ds: NguoiOnline[]; ma: string; token: string; taoPhong?: boolean; dangTai?: boolean; thach?: BanPhongThach | null; xu?: number; coMay?: boolean }>();
-const emit = defineEmits<{ dong: []; 'tai-lai': []; 'moi-tao': [NguoiOnline]; 'thach-gui': [soThe: number, nguoi: UngVien[], cuoc: number, link: boolean] }>();
+const p = defineProps<{ ds: NguoiOnline[]; ma: string; token: string; taoPhong?: boolean; dangTai?: boolean; thach?: BanPhongThach | null; xu?: number; coMay?: boolean; sau?: UngVien[]; sauLink?: boolean; toiDa?: number }>();
+const emit = defineEmits<{ dong: []; 'tai-lai': []; 'moi-tao': [NguoiOnline]; 'thach-chon': [nguoi: UngVien[], link: boolean] }>();
 const tab = ref<'ngay' | 'sau'>('ngay');
 let daChonTab = false;
 function doiTab(k: 'ngay' | 'sau'): void {
@@ -116,7 +117,8 @@ async function moi(n: NguoiOnline): Promise<void> {
         </div>
         <ThachMoi
           v-if="thach && tab === 'sau'" nhung :xu="xu ?? 0" :ban="thach" :co-may="coMay"
-          @tao="(n: number, ds: UngVien[], c: number) => emit('thach-gui', n, ds, c, false)" @tao-link="(n: number) => emit('thach-gui', n, [], 0, true)"
+          :dau-tien="sau ?? []" :dau-link="sauLink" :toi-da="toiDa"
+          @chon="(ds: UngVien[], link: boolean) => emit('thach-chon', ds, link)"
         />
         <template v-else>
         <p v-if="dangTai && !ds.length" class="mo-trong mo-tai" role="status"><LoaderCircle :size="18" :stroke-width="2.6" class="quay" aria-hidden="true" />{{ t('tk.dangTai') }}</p>
@@ -160,7 +162,11 @@ async function moi(n: NguoiOnline): Promise<void> {
   padding: 12px 12px 14px; border-radius: 22px;
   background: var(--panel-solid); color: var(--fg); box-shadow: 0 12px 36px rgba(0, 0, 0, .28);
 }
-.mo-bang.co-tab { height: min(100%, 640px); }
+/* Bảng 2 tab (Mời chơi) TO RA (11.12.2026, chủ dự án gửi ảnh iPhone: "cho to ra đi, trang này bé quá") — trước chốt 640px nên màn
+   điện thoại cao thừa cả khoảng trống dưới, danh sách đối thủ chỉ thấy ~4 người. Điện thoại: phủ hết chiều cao còn lại; máy to: trần 780px.
+   Danh sách `.danh` trong ThachMoi là flex:1 nên tự dài theo. Phải nới cả max-height (dòng .mo-bang chốt 640px). */
+.mo-bang.co-tab { height: min(100%, 780px); max-height: 100%; }
+@media (max-width: 600px) { .mo-bang.co-tab { height: 100%; } }
 .mo-tab { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .mo-tab button { position: relative; min-height: 46px; padding: 3px 6px; display: grid; align-content: center; justify-items: center; line-height: 1.1; }
 .mo-tab b { font: 800 14.5px var(--font-display); }

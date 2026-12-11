@@ -335,14 +335,14 @@ export function chuXu(x: { xu: number; hoan: boolean }, num: (n: number) => stri
 }
 export function xuVanDen(d: ThachDen): { xu: number; hoan: boolean } {
   const c = d.cuoc ?? 0, k = d.toi?.ket;
-  if (d.trang !== 'xong') return { xu: 0, hoan: false };
+  if (d.trang !== 'xong' || c < 0) return { xu: 0, hoan: false };   // c < 0 = không cược
   if (k === 1) return { xu: xuThang(c), hoan: false };
   if (k === 0) return { xu: c, hoan: c > 0 };
   return { xu: -c, hoan: false };
 }
 export function xuVanDi(g: ThachDi, ket: number | null, trang: TrangNguoi): { xu: number; hoan: boolean } {
   const c = g.cuoc ?? 0;
-  if (g.link) return { xu: 0, hoan: false };   // link không thưởng/phí cho người tạo
+  if (g.link || c < 0) return { xu: 0, hoan: false };   // link / không cược: không thưởng, không phí
   if (trang === 'het' || trang === 'bo') return { xu: phiMoiNguoi(c), hoan: true };
   if (ket === 1) return { xu: xuThang(c), hoan: false };
   if (ket === 0 && c > 0) return { xu: c, hoan: true };

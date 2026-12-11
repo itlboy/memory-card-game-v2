@@ -149,14 +149,14 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
           <p class="lm-td"><ChuTen :chu="tTen('thd.pp.thachBan', { ten: ten(dauMoi.tu) })" /></p>
           <div class="lm-moc">
             <div><small>{{ t('thd.pp.mocVuot') }}</small><b><DongXu :size="24" />{{ num(dauMoi.diem) }} xu</b></div>
-            <div class="lm-thuong"><small>{{ t('thd.kp.thang') }}</small><span>+{{ num(xuThang(dauMoi.cuoc ?? 0)) }}</span></div>
+            <div v-if="(dauMoi.cuoc ?? 0) >= 0" class="lm-thuong"><small>{{ t('thd.kp.thang') }}</small><span>+{{ num(xuThang(dauMoi.cuoc ?? 0)) }}</span></div>
           </div>
           <div class="lm-phu">
             <span><LayoutGrid :size="15" />{{ t('thd.nThe', { n: dauMoi.soThe }) }}</span>
             <span :class="{ gap: ganHet(dauMoi.han) }"><Clock :size="15" />{{ conHan(dauMoi.han) }}</span>
           </div>
           <!-- Cược (11.12.2026): người nhận đặt đúng mức này khi bấm Đấu -->
-          <p v-if="dauMoi.cuoc" class="lm-cuoc" :class="{ thieu: !duCuoc }"><DongXu :size="16" />{{ duCuoc ? t('thd.cuoc.datKhiDau', { n: num(dauMoi.cuoc) }) : t('thd.cuoc.canXu', { n: num(dauMoi.cuoc) }) }}</p>
+          <p v-if="(dauMoi.cuoc ?? 0) > 0" class="lm-cuoc" :class="{ thieu: !duCuoc }"><DongXu :size="16" />{{ duCuoc ? t('thd.cuoc.datKhiDau', { n: num(dauMoi.cuoc ?? 0) }) : t('thd.cuoc.canXu', { n: num(dauMoi.cuoc ?? 0) }) }}</p>
           <div class="nut">
             <button class="btn sau-nut" type="button" @click="sau">{{ t('thd.pp.deSau') }}</button>
             <button class="btn-primary thach th-tim chinh lm-dau" type="button" @click="dau"><Swords :size="19" :stroke-width="2.6" />{{ t('thd.pp.dauNgay') }}</button>
@@ -175,12 +175,12 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
           <div v-for="x in ketMoi.slice(0, 4)" :key="x.k">
             <span class="av nho" :class="{ 'vong-mau': !!x.n.mau }" :style="x.n.mau ? { '--m': x.n.mau } : undefined"><MatNguoi :mat="x.n.mat" /></span>
             <span class="tt"><b>{{ ten(x.n) }}<CoNuoc :qg="x.n.qg" /></b><small>{{ t('thd.kp.xuGiay', { x: num(x.xuDoi), s: giay(x.ms) }) }}</small></span>
-            <span class="nhan-kq" :class="x.ket === 1 ? 'th' : x.ket === -1 ? 'tu' : 'ho'">{{ x.ket === 1 ? `${t('thd.kp.thang')} +${num(xuThang(x.cuoc))}` : x.ket === -1 ? (x.cuoc ? `${t('thd.kp.thua')} −${num(x.cuoc)}` : t('thd.kp.thua')) : x.cuoc ? `${t('thd.hoa')} · ${t('thd.hoan', { n: num(x.cuoc) })}` : t('thd.hoa') }}</span>
+            <span class="nhan-kq" :class="x.ket === 1 ? 'th' : x.ket === -1 ? 'tu' : 'ho'">{{ x.ket === 1 ? (x.cuoc < 0 ? t('thd.kp.thang') : `${t('thd.kp.thang')} +${num(xuThang(x.cuoc))}`) : x.ket === -1 ? (x.cuoc > 0 ? `${t('thd.kp.thua')} −${num(x.cuoc)}` : t('thd.kp.thua')) : x.cuoc > 0 ? `${t('thd.hoa')} · ${t('thd.hoan', { n: num(x.cuoc) })}` : t('thd.hoa') }}</span>
           </div>
           <small v-if="ketMoi.length > 4" class="con">+{{ ketMoi.length - 4 }}</small>
         </div>
         <div v-if="tongThuong" class="the-qua"><DongXu :size="28" /><span><b>+{{ num(tongThuong) }}</b><small>{{ motKet ? t('thd.kp.daCong') : t('thd.kp.tong') }}</small></span></div>
-        <div v-else-if="motKet" class="the-qua xam"><span><b><ChuTen :chu="motKet.ket === -1 ? tTen('thd.kp.thuaPhu', { ten: ten(motKet.n) }) : motKet.cuoc ? t('thd.cuoc.hoaHoan', { n: num(motKet.cuoc) }) : t('thd.hoaKhongAi')" /></b></span></div>
+        <div v-else-if="motKet" class="the-qua xam"><span><b><ChuTen :chu="motKet.ket === -1 ? tTen('thd.kp.thuaPhu', { ten: ten(motKet.n) }) : motKet.ket === 1 ? t('thd.banThangKq') : motKet.cuoc > 0 ? t('thd.cuoc.hoaHoan', { n: num(motKet.cuoc) }) : t('thd.hoaKhongAi')" /></b></span></div>
         <div class="nut">
           <button class="btn sau-nut" type="button" @click="sau">{{ t('dhd.dong') }}</button>
           <button v-if="motKet && motKet.vanId" class="btn-primary thach th-tim chinh" type="button" @click="xemKet"><Eye :size="18" :stroke-width="2.6" />{{ t('thd.xemVanHoNgan') }}</button>
