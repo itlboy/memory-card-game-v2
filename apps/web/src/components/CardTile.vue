@@ -141,6 +141,21 @@ const laEl = ref<HTMLElement | null>(null);
  */
 let flipTimer: ReturnType<typeof setTimeout> | undefined;
 const FLIP_WOBBLE_MS = 2200;
+/**
+ * Mặt trước CHỈ có trong DOM khi lá đang ngửa / đã ghép / đang hé cả bàn (và thêm một nhịp sau khi úp lại để cú
+ * lật về không thấy mặt trắng). Trước đây ký hiệu của mọi lá úp nằm sẵn trong HTML — chỉ cần đọc DOM (tiện ích
+ * trình duyệt, Playwright) là biết hết bàn: lỗ hổng gian lận ở thách đấu có cược xu (tự chơi thử 11.12.2026).
+ */
+const coMat = computed(() => props.faceUp || props.matched || props.peeking);
+const giuMat = ref(false);
+let giuMatTimer: ReturnType<typeof setTimeout> | undefined;
+watch(coMat, (c, truoc) => {
+  clearTimeout(giuMatTimer);
+  if (c) { giuMat.value = false; return; }
+  if (truoc) { giuMat.value = true; giuMatTimer = setTimeout(() => { giuMat.value = false; }, FLIP_WOBBLE_MS + 200); }
+});
+onUnmounted(() => clearTimeout(giuMatTimer));
+const hienMat = computed(() => coMat.value || giuMat.value || an3d.value);
 /** Đúng bằng transition-duration của .inner — mốc lá bài lật xong. */
 const FLIP_MS = 340;
 /** Phần lắc tắt dần, tính từ lúc lá đã nằm ở 180 độ (xem @keyframes wob-tail). */
@@ -456,7 +471,7 @@ const label = computed(() => {
     <span class="inner">
       <i class="canh-la c1" aria-hidden="true" /><i class="canh-la c2" aria-hidden="true" /><i class="canh-la c3" aria-hidden="true" /><i class="canh-la c4" aria-hidden="true" />
       <span class="face back" :class="lopMatSau" aria-hidden="true"></span>
-      <span class="face front" :class="{ chu: laChu }" aria-hidden="true">
+      <span class="face front" :class="{ chu: laChu }" aria-hidden="true"><template v-if="hienMat">
         <template v-if="anh">
           <span v-if="!anhXong" class="emoji-tam">{{ card.symbol }}</span>
           <img class="emoji" :class="{ cho: !anhXong }" :src="anh" alt="" draggable="false" decoding="async" @load="anhXong = true">
@@ -466,7 +481,7 @@ const label = computed(() => {
           <OptionIcon v-if="POWER_ICON[card.power]" :name="POWER_ICON[card.power]!" :size="14" />
           <template v-else>💥</template>
         </span>
-      </span>
+      </template></span>
     </span>
   </button>
 </template>

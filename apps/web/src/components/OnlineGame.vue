@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChuTen from '@/components/ChuTen.vue';
 import { isDraw, laBotId } from '@mm/engine';
 import GhepFx from './GhepFx.vue';
 import ChuoiFx from './ChuoiFx.vue';
@@ -6,7 +7,7 @@ import MatNguoi from './MatNguoi.vue';
 import DauPremium from './DauPremium.vue';
 import CoNuoc from './CoNuoc.vue';
 import { taiKhoan } from '@/lib/taikhoan';
-import { t } from '@/lib/i18n';
+import { t, tTen } from '@/lib/i18n';
 import { earned, moKhoa, thongKeHienTai } from '@/lib/achievements';
 import { store } from '@/lib/storage';
 import { ghiVanTriNho, hienTriNho } from '@/lib/tri-nho';
@@ -45,7 +46,7 @@ const o = props.o;
 /** Avatar người đi đầu (đếm ngược trước ván) — thay 🎲. Online có BOT (mặt là khoá `:rong-vang:`…) nên phải vẽ qua MatNguoi, đừng in chữ trơn. */
 /** Dòng "X đi trước" dưới số đếm ngược vào ván (DemNguocPhu qua KhungOnline). */
 const diTruoc = computed(() => (o.countdownLeft.value === null ? null : {
-  mat: matDiTruoc.value, anh: anhCua(o.countdown.value?.firstId ?? ''), chu: t('game.diTruoc', { ten: o.countdown.value?.firstName ?? '' })
+  mat: matDiTruoc.value, anh: anhCua(o.countdown.value?.firstId ?? ''), chu: tTen('game.diTruoc', { ten: o.countdown.value?.firstName ?? '' })
 }));
 const matDiTruoc = computed(() => {
   const id = o.countdown.value?.firstId;
@@ -504,7 +505,7 @@ function thanhVienCua(id: string): { mat?: string; anh?: string; ten: string } |
         </div>
         <div v-else-if="o.turnBanner.value" :key="o.turnBanner.value.key" class="turn-banner" role="status" aria-live="polite">
           <small v-if="o.turnBanner.value.frozen" class="ico-line">
-            <OptionIcon name="freeze" :size="15" /> {{ t('game.dongBang', { ten: o.turnBanner.value.frozen }) }}
+            <OptionIcon name="freeze" :size="15" /> <ChuTen :chu="tTen('game.dongBang', { ten: o.turnBanner.value.frozen })" />
           </small>
           <span class="who">
             <span class="avatar" :class="{ 'vong-mau': !!mauCua(o.turnBanner.value.id ?? '') }" :style="mauCua(o.turnBanner.value.id ?? '') ? { '--m': mauCua(o.turnBanner.value.id ?? '') } : undefined"><MatNguoi :mat="o.turnBanner.value.avatar || '🎮'" /><DauPremium :loai="hhCua(o.turnBanner.value.id ?? '')" /><CoNuoc :qg="qgCua(o.turnBanner.value.id ?? '')" goc /></span>

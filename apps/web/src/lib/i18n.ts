@@ -219,3 +219,15 @@ export function td(khoa: string, p: ThamSo = {}): string {
   return khoa in vi ? t(khoa as KhoaDich, p) : khoa;
 }
 
+
+/** Đánh dấu tên người chơi trong câu: bọc bằng cặp ký tự cô lập bidi FSI…PDI (vô hình; lọt ra aria/tiêu đề cũng
+ *  vô hại, còn giúp tên Latin đứng đúng chỗ trong câu tiếng Ả Rập). `<ChuTen>` tách theo cặp này để tô xanh tên
+ *  (chủ dự án duyệt 11.12.2026: "tên người chơi nên để màu khác nổi bật"). */
+export const TEN_MO = '⁨', TEN_DONG = '⁩';
+export const danhDauTen = (ten: string | number | undefined | null): string => (ten === undefined || ten === null || ten === '' ? '' : `${TEN_MO}${ten}${TEN_DONG}`);
+/** Như `t()` nhưng tham số `ten` được đánh dấu là tên người chơi (chỉ dùng khi `ten` đúng là tên người). */
+export function tTen(khoa: KhoaDich, p: ThamSo = {}): string {
+  return t(khoa, { ...p, ten: danhDauTen(p.ten as string) });
+}
+/** Bỏ dấu tên (để vẽ lên canvas / ghép chuỗi chia sẻ). */
+export const boDauTen = (s: string): string => s.replace(/[\u2068\u2069]/g, '');

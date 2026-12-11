@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChuTen from '@/components/ChuTen.vue';
 import { dichGoiYTuyChon } from '@/lib/goi-y-tuy-chon';
 import { SITE_URL } from '@/lib/native';
 import { laCong } from '@/lib/nen-fb';
@@ -19,7 +20,7 @@ import XemVanSolo from './XemVanSolo.vue';
 import CaiDatOnline from './CaiDatOnline.vue';
 import { dsVan } from '@/lib/xem-van';
 import { tenLoaiVan } from '@/lib/ten-loai-van';
-import { t, td, ngonNgu } from '@/lib/i18n';
+import { t, td, ngonNgu, tTen } from '@/lib/i18n';
 import { tenTheme } from '@/lib/achievements';
 /** Bí danh của `t` cho chỗ đã đặt tên biến cục bộ là `t`. */
 const tr = t;
@@ -424,8 +425,8 @@ const mayDangChon = ref<string | null>(null);
 function hoiMoiRa(id: string, ten: string, dangKetNoi: boolean): void {
   sfx.select();
   confirm.value = {
-    title: t('on.moiRa.tieuDe', { ten }),
-    body: dangKetNoi ? t('on.moiRa.conNoi') : t('on.moiRa.rotMang', { ten }),
+    title: tTen('on.moiRa.tieuDe', { ten }),
+    body: dangKetNoi ? t('on.moiRa.conNoi') : tTen('on.moiRa.rotMang', { ten }),
     label: t('on.moiRa.nut'),
     action: () => o.moiRa(id)
   };
@@ -596,7 +597,7 @@ function quit(sau: () => void = exit): void {
     const khac = (o.room.value?.players ?? []).filter((p) => p.id !== o.myId.value);
     confirm.value = {
       title: t('on.thoat.tieuDe'),
-      body: khac.length === 1 ? t('on.thoat.than1', { ten: tenNguoi(khac[0]!) }) : t('on.thoat.than'),
+      body: khac.length === 1 ? tTen('on.thoat.than1', { ten: tenNguoi(khac[0]!) }) : t('on.thoat.than'),
       label: t('on.thoat.nut'),
       action: sau
     };
@@ -631,7 +632,7 @@ watch(() => [o.room.value?.code, o.room.value?.config, !!o.room.value?.chon] as 
   if (!ds.length) return;
   const ten = o.room.value?.players.find((p) => p.id === o.room.value?.hostId)?.name ?? '';
   // Chủ phòng đổi bàn → DẢI BÁO CHUNG (vàng: "để ý", vì nó đổi thứ mình vừa đồng ý chơi)
-  baoNoi({ loai: 'can', ic: 'doiBan', chu: t('on.doiBan', { ten, ds: ds.join(' · ') }), khoa: 'doiBan' });
+  baoNoi({ loai: 'can', ic: 'doiBan', chu: tTen('on.doiBan', { ten, ds: ds.join(' · ') }), khoa: 'doiBan' });
 });
 
 /** Đang dở việc (wizard tạo phòng / trong phòng / trong ván) — App hỏi confirm trước khi rời trang. */
@@ -817,7 +818,7 @@ function guiNhac(): void {
   o.nhac();
   nhacLuc.value = Date.now();
   moNhac.value = false;
-  baoNoi({ loai: 'tot', ic: 'nhac', chu: ten ? t('bao.daNhac', { ten }) : t('bao.daNhacTatCa') });
+  baoNoi({ loai: 'tot', ic: 'nhac', chu: ten ? tTen('bao.daNhac', { ten }) : t('bao.daNhacTatCa') });
 }
 /** Người chơi vừa bị nhắc: nút Sẵn sàng nhịp sáng vài giây. */
 const nutNhay = ref(false);
@@ -1675,7 +1676,7 @@ function openCfgWizard(): void {
       <li v-for="k in conCho" :key="`trong-${k}`" class="empty ghe-trong">
         <template v-if="k === 1">
           <span v-if="dangThach" class="cho-chu dang-thach" role="status">
-            <Swords :size="14" :stroke-width="2.6" aria-hidden="true" /><span class="dt-chu">{{ t('moi.dangMoiTen', { ten: dangThach.ten }) }}</span>
+            <Swords :size="14" :stroke-width="2.6" aria-hidden="true" /><span class="dt-chu"><ChuTen :chu="tTen('moi.dangMoiTen', { ten: dangThach.ten })" /></span>
             <i class="dt-vach" aria-hidden="true"><b :style="{ animationDuration: `${dangThach.han}ms` }" /></i>
           </span>
           <!-- Mời người đang online (lib/sanh.ts) — số = người đang rảnh có thể mời -->
@@ -1762,7 +1763,7 @@ function openCfgWizard(): void {
       <template v-else-if="meReady">
         <div class="the-san" role="status">
           <span class="the-tick" aria-hidden="true"><Check :size="26" :stroke-width="3.4" /></span>
-          <span><b>{{ t('on.banDaSan') }}</b><small>{{ readyCount.ok === readyCount.need ? t('on.duChoChu', { ten: tenChu }) : t('on.choChuSan', { ten: tenChu, ok: readyCount.ok, need: readyCount.need }) }}</small></span>
+          <span><b>{{ t('on.banDaSan') }}</b><small><ChuTen :chu="readyCount.ok === readyCount.need ? tTen('on.duChoChu', { ten: tenChu }) : tTen('on.choChuSan', { ten: tenChu, ok: readyCount.ok, need: readyCount.need })" /></small></span>
         </div>
         <div class="hang-nho">
           <button class="huy-san thach th-nho" type="button" @click="o.setReady(false)">{{ t('on.huySan') }}</button>
@@ -1771,7 +1772,7 @@ function openCfgWizard(): void {
       </template>
       <!-- CHƯA SẴN SÀNG: nút VÀNG CAM (việc cần làm) — nhịp sáng khi chủ phòng vừa nhắc -->
       <template v-else>
-        <p v-if="tenChu" class="cho-ban">{{ t('on.dangChoBan', { ten: tenChu }) }}</p>
+        <p v-if="tenChu" class="cho-ban"><ChuTen :chu="tTen('on.dangChoBan', { ten: tenChu })" /></p>
         <button class="btn-primary th-vang nut-san" :class="{ nhay: nutNhay }" type="button" @click="o.setReady(true)">
           <Hand :size="20" :stroke-width="2.6" aria-hidden="true" class="ic-san" /> {{ t('on.sanSangNut') }}
         </button>

@@ -446,6 +446,24 @@ function moBxh(): void {
   emit('xep-hang');
 }
 function hieuMeo(): void { meo.value = false; tatMeoXu(); }
+/**
+ * Mẹo xếp hạng chỉ hiện ở TRANG CHỦ TRỐNG: rời trang chủ (Online, ván chơi) hay có hộp thoại/popup đang mở thì ẩn — trước
+ * đây mẹo đã bật thì ở mãi, đè lên đầu màn Online và lên popup thách đấu (tự chơi thử 11.12.2026). Chỉ theo dõi DOM
+ * trong lúc mẹo còn chờ (mỗi người thấy một lần), không tốn gì về sau.
+ */
+const coHop = ref(false);
+const DS_HOP = '[aria-modal="true"], dialog[open]';
+let dongHop: MutationObserver | undefined;
+watch(meo, (m) => {
+  dongHop?.disconnect(); dongHop = undefined;
+  if (!m || typeof MutationObserver === 'undefined') { coHop.value = false; return; }
+  const soat = (): void => { coHop.value = !!document.querySelector(DS_HOP); };
+  soat();
+  dongHop = new MutationObserver(soat);
+  dongHop.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-modal', 'open'] });
+}, { immediate: true });
+onUnmounted(() => dongHop?.disconnect());
+const hienMeo = computed(() => meo.value && !doiHang.value && !props.dungYen && !props.bxhMo && !coHop.value);
 </script>
 
 <template>
@@ -488,7 +506,7 @@ function hieuMeo(): void { meo.value = false; tatMeoXu(); }
       :title="gioVang.dang ? t('gv.dang') : t('gv.sau', { t: dinhDangCon(gioVang.truocPhut ?? 0) })"
     ><component :is="gioVang.dang ? Flame : Clock" :size="11" :stroke-width="2.8" aria-hidden="true" />{{ gioVang.dang ? t('gv.x2Ngan') : '20:00' }}</span>
     <Transition name="nhac-xu">
-      <div v-if="meo && !doiHang" class="nhac-xu meo-xu" role="note">
+      <div v-if="hienMeo" class="nhac-xu meo-xu" role="note">
         {{ t('tb.meoXu') }}
         <button type="button" class="ok thach th-vang th-nho" @click="hieuMeo">{{ t('tb.daHieu') }}</button>
       </div>

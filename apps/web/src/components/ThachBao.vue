@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChuTen from '@/components/ChuTen.vue';
 /**
  * HAI POPUP THÁCH ĐẤU giữa màn (11.12.2026, mockup duyệt https://claude.ai/artifact/8BeYzi3VtuM5CWzPtYgyJQ — chủ dự án: "popup cho ở giữa"):
  *  1. LỜI THÁCH MỚI khi mở app (chỉ ở trang chủ): một lời → tên + cờ, bàn, mốc xu, còn bao lâu, Đấu ngay / Để sau; nhiều lời → gộp,
@@ -13,7 +14,7 @@
 import { computed, ref, watch } from 'vue';
 import { Clock, Eye, LayoutGrid, Link2, Play, Swords, Trophy, Users } from 'lucide-vue-next';
 import { THACH, xuThang } from '@mm/engine';
-import { bcp, t } from '@/lib/i18n';
+import { bcp, t, tTen } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
 import { suKien } from '@/lib/phan-tich';
@@ -129,7 +130,7 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
       <!-- 1 · LỜI THÁCH MỚI (11.12.2026 làm lại, mockup duyệt https://claude.ai/artifact/BBsLRudBGQJLn8QK3g4Anx — chủ dự án: "popup này hãy
            cho đẹp hơn"): dải tím đối đầu hai avatar + VS, mốc cần vượt to + ô Thắng vàng, phụ một dòng; nhiều lời → hiện lời đầu + "1/N". -->
       <div v-if="hien === 'moi' && dauMoi" class="tb khay lm" role="dialog" aria-modal="true" :aria-label="t('thd.pp.thachBan', { ten: ten(dauMoi.tu) })">
-        <div class="lm-dai">
+        <div class="lm-dai tren-mau">
           <span v-if="moi.length > 1" class="lm-so">1/{{ moi.length }}</span>
           <div class="lm-vs">
             <div class="lm-ng lac">
@@ -144,7 +145,7 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
           </div>
         </div>
         <div class="lm-than">
-          <p class="lm-td">{{ t('thd.pp.thachBan', { ten: ten(dauMoi.tu) }) }}</p>
+          <p class="lm-td"><ChuTen :chu="tTen('thd.pp.thachBan', { ten: ten(dauMoi.tu) })" /></p>
           <div class="lm-moc">
             <div><small>{{ t('thd.pp.mocVuot') }}</small><b><DongXu :size="24" />{{ num(dauMoi.diem) }} xu</b></div>
             <div class="lm-thuong"><small>{{ t('thd.kp.thang') }}</small><span>+{{ num(xuThang(dauMoi.cuoc ?? 0)) }}</span></div>
@@ -164,11 +165,11 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
 
       <!-- 3 · KẾT QUẢ CHO NGƯỜI THÁCH -->
       <div v-else-if="hien === 'ket'" class="tb khay" role="dialog" aria-modal="true" :aria-label="motKet ? t('thd.kp.mot', { ten: ten(motKet.n) }) : t('thd.kp.nhieu')">
-        <b class="gt-tieu">{{ motKet ? t('thd.kp.mot', { ten: ten(motKet.n) }) : t('thd.kp.nhieu') }}</b>
+        <b class="gt-tieu"><ChuTen :chu="motKet ? tTen('thd.kp.mot', { ten: ten(motKet.n) }) : t('thd.kp.nhieu')" /></b>
         <p class="gt-phu">{{ motKet ? t('thd.nThe', { n: motKet.soThe }) : t('thd.kp.nhieuPhu', { n: ketMoi.length }) }}</p>
         <DoiDau v-if="motKet" :ket="motKet.ket" :doi="motKet.n" nho :xu-toi="motKet.xuToi" :xu-doi="motKet.xuDoi" />
         <!-- Bằng xu thì phân thắng thua bằng thời gian — nói ra, kẻo thấy 1.370 vs 1.370 mà "Bạn thắng" (11.12.2026, tự chơi thử) -->
-        <p v-if="motKet && motKet.xuToi === motKet.xuDoi" class="gt-phu">{{ t('thd.bangXu', { ten: ten(motKet.n) }) }}</p>
+        <p v-if="motKet && motKet.xuToi === motKet.xuDoi" class="gt-phu"><ChuTen :chu="tTen('thd.bangXu', { ten: ten(motKet.n) })" /></p>
         <div v-else class="dk">
           <div v-for="x in ketMoi.slice(0, 4)" :key="x.k">
             <span class="av nho" :class="{ 'vong-mau': !!x.n.mau }" :style="x.n.mau ? { '--m': x.n.mau } : undefined"><MatNguoi :mat="x.n.mat" /></span>
@@ -178,7 +179,7 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
           <small v-if="ketMoi.length > 4" class="con">+{{ ketMoi.length - 4 }}</small>
         </div>
         <div v-if="tongThuong" class="the-qua"><DongXu :size="28" /><span><b>+{{ num(tongThuong) }}</b><small>{{ motKet ? t('thd.kp.daCong') : t('thd.kp.tong') }}</small></span></div>
-        <div v-else-if="motKet" class="the-qua xam"><span><b>{{ motKet.ket === -1 ? t('thd.kp.thuaPhu', { ten: ten(motKet.n) }) : motKet.cuoc ? t('thd.cuoc.hoaHoan', { n: num(motKet.cuoc) }) : t('thd.hoaKhongAi') }}</b></span></div>
+        <div v-else-if="motKet" class="the-qua xam"><span><b><ChuTen :chu="motKet.ket === -1 ? tTen('thd.kp.thuaPhu', { ten: ten(motKet.n) }) : motKet.cuoc ? t('thd.cuoc.hoaHoan', { n: num(motKet.cuoc) }) : t('thd.hoaKhongAi')" /></b></span></div>
         <div class="nut">
           <button class="btn sau-nut" type="button" @click="sau">{{ t('dhd.dong') }}</button>
           <button v-if="motKet && motKet.vanId" class="btn-primary thach th-tim chinh" type="button" @click="xemKet"><Eye :size="18" :stroke-width="2.6" />{{ t('thd.xemVanHoNgan') }}</button>

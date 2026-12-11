@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChuTen from '@/components/ChuTen.vue';
 /**
  * TAB THÁCH ĐẤU TRONG MÀN ONLINE (11.12.2026, mockup A duyệt https://claude.ai/artifact/3wYuXCsC7BYFetTGJGFSXi — chủ dự án: "nên suy
  * nghĩ lại chỗ đặt tính năng này"; Thách đấu rời Chơi nhanh, về cạnh Phòng chơi vì cùng là chơi với người). Chỉ khi DEBUG.
@@ -10,7 +11,7 @@
 import { computed, onMounted } from 'vue';
 import { ChevronRight, Plus, Swords, X } from 'lucide-vue-next';
 import { num } from '@/lib/format';
-import { t } from '@/lib/i18n';
+import { t, tTen } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
 import { suKien } from '@/lib/phan-tich';
 import { boThach, chuXu, hop, moiCho, taiHop, xuVanDen, xuVanDi, type NguoiCong, type ThachDen } from '@/lib/thach-dau';
@@ -66,7 +67,7 @@ const lsDs = computed<Dong[]>(() => {
     if (d.trang === 'cho' || d.trang === 'dang') continue;
     const kq = kqCua(d.trang, d.toi?.ket);
     ra.push({
-      k: `n-${d.ma}`, ai: d.tu, ten: t('thd.xThachBan', { ten: ten(d.tu) }), luc: d.luc, van: d.trang === 'xong' ? d.vanId : null, kq,
+      k: `n-${d.ma}`, ai: d.tu, ten: tTen('thd.xThachBan', { ten: ten(d.tu) }), luc: d.luc, van: d.trang === 'xong' ? d.vanId : null, kq,
       phu: d.toi ? t('thd.soVs', { n: d.soThe, a: num(d.toi.diem), b: num(d.diem) }) : t('thd.nThe', { n: d.soThe }),
       nhan: nhanKq(kq, xuVanDen(d), d.trang)
     });
@@ -76,7 +77,7 @@ const lsDs = computed<Dong[]>(() => {
       if (n.trang === 'cho' || n.trang === 'dang') continue;
       const kq = kqCua(n.trang, n.ket);
       ra.push({
-        k: `d-${g.ma}-${n.vanId ?? n.name}`, ai: n, ten: t('thd.banThachX', { ten: ten(n) }), luc: g.luc, van: n.vanId, kq,
+        k: `d-${g.ma}-${n.vanId ?? n.name}`, ai: n, ten: tTen('thd.banThachX', { ten: ten(n) }), luc: g.luc, van: n.vanId, kq,
         phu: n.diem !== null ? t('thd.soVs', { n: g.soThe, a: num(g.diem), b: num(n.diem) }) : t('thd.nThe', { n: g.soThe }),
         nhan: nhanKq(kq, xuVanDi(g, n.ket, n.trang), n.trang)
       });
@@ -120,7 +121,7 @@ async function bo(d: ThachDen): Promise<void> {
           <div class="muc"><b>{{ t('thd.tab.gui') }}</b><span>{{ t('thd.choTraLoi', { n: soCho }) }}</span></div>
           <div v-for="x in guiDs.slice(0, HIEN_TOI_DA)" :key="x.k" class="dong" :class="{ 'bam-duoc': !!x.van }" @click="bamDong(x)">
             <span class="av" :class="{ 'vong-mau': !!x.ai.mau }" :style="x.ai.mau ? { '--m': x.ai.mau } : undefined"><MatNguoi :mat="x.ai.mat" /></span>
-            <span class="n"><b>{{ x.ten }}<CoNuoc :qg="x.ai.qg" /></b><small>{{ x.phu }}</small></span>
+            <span class="n"><b><ChuTen :chu="x.ten" /><CoNuoc :qg="x.ai.qg" /></b><small>{{ x.phu }}</small></span>
             <span class="kq" :class="x.kq">{{ x.nhan }}</span>
           </div>
           <button v-if="guiDs.length > HIEN_TOI_DA" class="xem-het thach th-nho" type="button" @click="sfx.select(); emit('hop', 'gui')">{{ t('thd.xemTatCa', { n: guiDs.length }) }}<ChevronRight :size="16" /></button>
@@ -129,7 +130,7 @@ async function bo(d: ThachDen): Promise<void> {
           <div class="muc"><b>{{ t('thd.tab.ls') }}</b><span>{{ t('thd.lsTom', { n: lsDs.length, w: soThang }) }}</span></div>
           <div v-for="x in lsDs.slice(0, HIEN_TOI_DA)" :key="x.k" class="dong" :class="{ 'bam-duoc': !!x.van }" @click="bamDong(x)">
             <span class="av" :class="{ 'vong-mau': !!x.ai.mau }" :style="x.ai.mau ? { '--m': x.ai.mau } : undefined"><MatNguoi :mat="x.ai.mat" /></span>
-            <span class="n"><b>{{ x.ten }}</b><small>{{ x.phu }}</small></span>
+            <span class="n"><b><ChuTen :chu="x.ten" /></b><small>{{ x.phu }}</small></span>
             <span class="kq" :class="x.kq">{{ x.nhan }}</span>
           </div>
           <button v-if="lsDs.length > HIEN_TOI_DA" class="xem-het thach th-nho" type="button" @click="sfx.select(); emit('hop', 'ls')">{{ t('thd.xemTatCa', { n: lsDs.length }) }}<ChevronRight :size="16" /></button>

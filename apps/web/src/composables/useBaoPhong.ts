@@ -1,7 +1,7 @@
 import { onScopeDispose, watch } from 'vue';
 import type { RoomInfo } from '@mm/engine';
 import { baoNoi, boBao, donBao } from '@/lib/dai-bao';
-import { t } from '@/lib/i18n';
+import { t, tTen } from '@/lib/i18n';
 import type { useOnlineRoom } from './useOnlineRoom';
 
 /**
@@ -28,7 +28,7 @@ export function useBaoPhong(o: ReturnType<typeof useOnlineRoom>): void {
       if (p.id === toi) continue;
       const truoc = cuTheoId.get(p.id);
       if (!truoc) {
-        if (!p.may) baoNoi({ loai: 'tot', mat: p.avatar, anh: p.anh, mau: p.mau, chu: t('bao.vao', { ten: p.name }) });
+        if (!p.may) baoNoi({ loai: 'tot', mat: p.avatar, anh: p.anh, mau: p.mau, chu: tTen('bao.vao', { ten: p.name }) });
         continue;
       }
       /*
@@ -43,18 +43,18 @@ export function useBaoPhong(o: ReturnType<typeof useOnlineRoom>): void {
         henMang.set(p.id, setTimeout(() => {
           henMang.delete(p.id);
           daBaoMang.add(p.id);
-          baoNoi({ loai: 'mang', ic: 'matMang', chu: t('bao.matKetNoi', { ten }), khoa: `mang:${p.id}`, giu: true });
+          baoNoi({ loai: 'mang', ic: 'matMang', chu: tTen('bao.matKetNoi', { ten }), khoa: `mang:${p.id}`, giu: true });
         }, CHO_BAO_MANG_MS));
       } else if (!p.may && !truoc.connected && p.connected) {
         clearTimeout(henMang.get(p.id));
         henMang.delete(p.id);
         if (daBaoMang.delete(p.id)) {
           boBao(`mang:${p.id}`);
-          baoNoi({ loai: 'tot', ic: 'vaoLai', chu: t('bao.vaoLai', { ten: p.name }) });
+          baoNoi({ loai: 'tot', ic: 'vaoLai', chu: tTen('bao.vaoLai', { ten: p.name }) });
         }
       }
       if (moi.status === 'lobby' && !truoc.ready && p.ready && !p.may) {
-        baoNoi({ loai: 'tot', ic: 'sanSang', chu: t('bao.sanSang', { ten: p.name }) });
+        baoNoi({ loai: 'tot', ic: 'sanSang', chu: tTen('bao.sanSang', { ten: p.name }) });
       }
     }
 
@@ -62,11 +62,11 @@ export function useBaoPhong(o: ReturnType<typeof useOnlineRoom>): void {
       if (p.id === toi || moiIds.has(p.id)) continue;
       clearTimeout(henMang.get(p.id)); henMang.delete(p.id); daBaoMang.delete(p.id);
       boBao(`mang:${p.id}`);
-      if (!p.may) baoNoi({ loai: 'roi', ic: 'roi', chu: t('bao.roiPhong', { ten: p.name }) });
+      if (!p.may) baoNoi({ loai: 'roi', ic: 'roi', chu: tTen('bao.roiPhong', { ten: p.name }) });
     }
 
     if (moi.hostId && cu.hostId && moi.hostId !== cu.hostId && !moiIds.has(cu.hostId)) {
-      baoNoi({ loai: 'roi', ic: 'chuPhong', chu: moi.hostId === toi ? t('bao.banLamChu') : t('bao.lamChu', { ten: tenCua(moi, moi.hostId) }) });
+      baoNoi({ loai: 'roi', ic: 'chuPhong', chu: moi.hostId === toi ? t('bao.banLamChu') : tTen('bao.lamChu', { ten: tenCua(moi, moi.hostId) }) });
     }
 
     // Chủ phòng: vừa đủ người sẵn sàng
@@ -81,7 +81,7 @@ export function useBaoPhong(o: ReturnType<typeof useOnlineRoom>): void {
     for (const id of moi.againVotes ?? []) {
       if (id === toi || phieuCu.has(id)) continue;
       const ten = tenCua(moi, id);
-      if (ten) baoNoi({ loai: 'tot', ic: 'choiLai', chu: t('bao.choiLai', { ten }) });
+      if (ten) baoNoi({ loai: 'tot', ic: 'choiLai', chu: tTen('bao.choiLai', { ten }) });
     }
 
     // Người xem mới (so theo tên + mặt; người xem là CHÍNH MÌNH thì không tự báo)
@@ -89,7 +89,7 @@ export function useBaoPhong(o: ReturnType<typeof useOnlineRoom>): void {
     for (const x of moi.xem ?? []) {
       if (xemCu.has(`${x.ten}|${x.mat}`)) continue;
       if (o.spectator.value && x.ten === o.tenCuaToi()) continue;
-      baoNoi({ loai: 'xem', mat: x.mat, anh: x.anh, mau: x.mau, chu: t('bao.dangXem', { ten: x.ten }) });
+      baoNoi({ loai: 'xem', mat: x.mat, anh: x.anh, mau: x.mau, chu: tTen('bao.dangXem', { ten: x.ten }) });
     }
   });
 
@@ -97,7 +97,7 @@ export function useBaoPhong(o: ReturnType<typeof useOnlineRoom>): void {
   watch(() => o.nhacTu.value?.so, () => {
     const n = o.nhacTu.value;
     if (!n) return;
-    baoNoi({ loai: 'can', ic: 'nhac', chu: t('bao.nhac', { ten: n.ten }), khoa: 'nhac' });
+    baoNoi({ loai: 'can', ic: 'nhac', chu: tTen('bao.nhac', { ten: n.ten }), khoa: 'nhac' });
     try { navigator.vibrate?.([120, 80, 120]); } catch { /* máy không rung được */ }
   });
 

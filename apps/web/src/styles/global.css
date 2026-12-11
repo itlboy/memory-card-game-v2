@@ -533,3 +533,9 @@ button {
   clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
 }
 :root[data-lung] .la-nho-lung::before, .la-nho-lung[data-lung]::before { display: none; }
+
+/* Tên người chơi trong câu (ChuTen) — xanh lá đậm để không lẫn với lời nhắn (mockup duyệt 11.12.2026).
+   Trên nền màu (nút, dải tím, thẻ báo màu) giữ màu chữ của nền, chỉ đậm lên. */
+.ten-nguoi { color: #15803d; font-weight: 900; unicode-bidi: isolate; }
+[data-theme='dark'] .ten-nguoi { color: #4ade80; }
+button .ten-nguoi, .tren-mau .ten-nguoi { color: inherit; }

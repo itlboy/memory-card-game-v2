@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import ChuTen from '@/components/ChuTen.vue';
 import IconVong from './IconVong.vue';
 import { moChucNang } from '@/lib/phan-tich';
 import { tenNguoi } from '@/lib/ten';
 import { hoSo, tenToi } from '@/lib/ho-so';
 import { tySoLoat } from '@/lib/ty-so-loat';
 import MatNguoi from './MatNguoi.vue';
-import { t, td, bcp } from '@/lib/i18n';
+import { t, td, bcp, tTen, boDauTen } from '@/lib/i18n';
 import { MOC_CO_DIEM_VAN, isDraw, laBotId } from '@mm/engine';
 import type { PlayerInit, Summary } from '@mm/engine';
 import { computed, nextTick, onMounted, ref } from 'vue';
@@ -294,7 +295,7 @@ const choiLai = computed(() => {
  */
 const reasonText = computed(() =>
   props.nguoiXem && !props.multiplayer && !props.timThe && props.summary.reason === 'cleared'
-    ? t('kq.x.banSach', { ten: props.nguoiXem.ten })
+    ? tTen('kq.x.banSach', { ten: props.nguoiXem.ten })
     : props.timThe ? t('tt.xongVan', { n: props.timThe }) : props.multiplayer && props.summary.reason === 'cleared'
     ? t('kq.banSach')
     : td(`kq.ly.${props.summary.reason}`));
@@ -353,13 +354,13 @@ const title = computed(() => {
   const x = props.nguoiXem;
   if (x) {
     // Ngôi thứ ba: người xem muốn biết NGƯỜI KIA ra sao (minhKetCuc ở đây là kết cục của người chơi đó)
-    if (props.minhKetCuc) return t(props.minhKetCuc === 'thang' ? 'kq.x.thang' : 'kq.x.thua', { ten: x.ten });
-    if (props.multiplayer) return t('kq.thang', { ten: tenNguoi(props.summary.ranking[0]) });
-    if (props.summary.status !== 'won') return t('kq.x.chuaXong', { ten: x.ten });
-    return t(props.isRecord ? 'kq.x.kyLuc' : 'kq.x.xong', { ten: x.ten });
+    if (props.minhKetCuc) return tTen(props.minhKetCuc === 'thang' ? 'kq.x.thang' : 'kq.x.thua', { ten: x.ten });
+    if (props.multiplayer) return tTen('kq.thang', { ten: tenNguoi(props.summary.ranking[0]) });
+    if (props.summary.status !== 'won') return tTen('kq.x.chuaXong', { ten: x.ten });
+    return tTen(props.isRecord ? 'kq.x.kyLuc' : 'kq.x.xong', { ten: x.ten });
   }
   if (props.minhKetCuc) return props.minhKetCuc === 'thang' ? t('kq.banThang') : t('kq.banThua');
-  if (props.multiplayer) return t('kq.thang', { ten: tenNguoi(props.summary.ranking[0]) });
+  if (props.multiplayer) return tTen('kq.thang', { ten: tenNguoi(props.summary.ranking[0]) });
   if (props.summary.status !== 'won') return t('kq.chuaXong');
   return props.isRecord ? t('kq.kyLuc') : t('kq.hoanThanh');
 });
@@ -378,7 +379,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
   const ngay = new Date().toLocaleDateString(bcp());
   const tieuDe = props.multiplayer
     ? boEmoji(draw.value ? t('kq.hoa') : t('kq.thang', { ten: tenNguoi(s.ranking[0]) }))
-    : boEmoji(title.value);
+    : boEmoji(boDauTen(title.value));
   // site = link TẢI APP `/downloads` (`/tai` cũ vẫn chuyển tiếp) (tự chuyển tới đúng cửa hàng) — in ở chân ảnh kèm mã QR (bản ảnh mới 26.11.2026)
   const chung = { cau: t('kq.thachDau'), choiNgay: t('kq.choiNgay'), site: `${SITE_URL}/downloads`, tenApp: t('tb.thuongHieu') };
   if (props.multiplayer) {
@@ -400,7 +401,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
     };
   }
   return {
-    ...chung, tieuDe, phu: `${reasonText.value} · ${ngay}`,
+    ...chung, tieuDe, phu: `${boDauTen(reasonText.value)} · ${ngay}`,
     nguoi: { ten: tenToi.value || tenNguoi(s.ranking[0]), mat: hoSo.value.xong ? hoSo.value.mat : s.ranking[0]?.avatar, mau: hoSo.value.xong ? hoSo.value.mau : undefined },
     so: [
       { nhan: t('chung.diem'), gt: num(s.score) },
@@ -420,9 +421,9 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
         <small v-if="soVan">{{ t('kq.van', { n: soVan }) }}</small>
       </div>
       <p v-if="nguoiXem" class="x-dau"><span class="x-chip"><Eye :size="14" :stroke-width="2.8" aria-hidden="true" />{{ t('kq.x.dangXem') }}</span><span class="x-mat" :class="{ 'vong-mau': !!nguoiXem.mau }" :style="nguoiXem.mau ? { '--m': nguoiXem.mau } : undefined"><MatNguoi :mat="nguoiXem.mat" /></span><b>{{ nguoiXem.ten }}</b></p>
-      <h2 id="resTitle">{{ title }}</h2>
+      <h2 id="resTitle"><ChuTen :chu="title" /></h2>
       <!-- Nhiều người: "Bàn đã dọn sạch" là chuyện thường, bỏ cho gọn; chỉ nói khi ván dừng vì lý do khác -->
-      <p v-if="!loat || summary.reason !== 'cleared'" class="reason">{{ reasonText }}</p>
+      <p v-if="!loat || summary.reason !== 'cleared'" class="reason"><ChuTen :chu="reasonText" /></p>
 
       <!-- Tỷ số cả loạt: chơi với nhau nhiều ván thì đây mới là con số người ta thực sự quan tâm.
            `data-kq-for`: bong bóng emoji (EmojiBlast.vue) neo vào CỘT người gửi (đội: vào MẶT
@@ -614,7 +615,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
       <!-- NGƯỜI XEM: hàng phản ứng (khoá khi người chơi tắt tương tác / hết lượt) + hai lối đi -->
       <template v-if="nguoiXem">
         <div class="x-pu" :class="{ khoa: !nguoiXem.tuongTac }">
-          <p>{{ !nguoiXem.tuongTac ? t('kq.x.khoaPu', { ten: nguoiXem.ten }) : summary.status === 'won' && minhKetCuc !== 'thua' ? t('kq.x.phanUng', { ten: nguoiXem.ten }) : t('kq.x.dongVien', { ten: nguoiXem.ten }) }}</p>
+          <p><ChuTen :chu="!nguoiXem.tuongTac ? tTen('kq.x.khoaPu', { ten: nguoiXem.ten }) : summary.status === 'won' && minhKetCuc !== 'thua' ? tTen('kq.x.phanUng', { ten: nguoiXem.ten }) : tTen('kq.x.dongVien', { ten: nguoiXem.ten })" /></p>
           <div class="x-hang">
             <button
               v-for="e in (summary.status === 'won' && minhKetCuc !== 'thua' ? PU_THANG : PU_THUA)" :key="e" type="button" class="thach x-e" :class="{ da: daPhanUng === e }"

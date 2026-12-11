@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChuTen from '@/components/ChuTen.vue';
 import { t } from '@/lib/i18n';
 import { onMounted, ref } from 'vue';
 
@@ -11,8 +12,8 @@ onMounted(() => btn.value?.focus());
 <template>
   <div class="overlay" role="alertdialog" aria-modal="true" :aria-label="title" @keydown.esc="emit('cancel')">
     <div class="panel">
-      <h2>{{ title }}</h2>
-      <p>{{ body }}</p>
+      <h2><ChuTen :chu="title" /></h2>
+      <p><ChuTen :chu="body" /></p>
       <div class="row">
         <button ref="btn" class="btn danger" type="button" @click="emit('confirm')">{{ confirmLabel }}</button>
         <button class="btn" type="button" @click="emit('cancel')">{{ t('chung.oLai') }}</button>

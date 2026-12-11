@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChuTen from '@/components/ChuTen.vue';
 import { baoHien } from '@/lib/dai-bao';
 import MatNguoi from './MatNguoi.vue';
 import BongNgo from './BongNgo.vue';
@@ -23,7 +24,7 @@ import IconVong from './IconVong.vue';
         </span>
         <!-- Icon vòng màu theo nghĩa (lib/icon-vong.ts, 21.11.2026) — thay emoji hệ thống và hai vòng xanh vẽ tay -->
         <IconVong v-else-if="baoHien.ic" :ic="baoHien.ic" :size="30" />
-        <span class="db-chu">{{ baoHien.chu }}</span>
+        <span class="db-chu"><ChuTen :chu="baoHien.chu" /></span>
       </div>
     </Transition>
   </Teleport>

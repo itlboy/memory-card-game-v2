@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChuTen from '@/components/ChuTen.vue';
 /**
  * ĐẾM NGƯỢC TRÊN LỚP PHỦ TỐI — CÙNG kiểu đếm ngược vào ván ghép cặp online (OnlineGame `.countdown`, mockup duyệt
  * 09.11.2026 https://claude.ai/artifact/XLV7MArxK818WLkYLXMMKp). Tìm Thẻ dùng ở: đếm ngược vào ván online, và đếm 3-2-1
@@ -32,7 +33,7 @@ const coApp = typeof document !== 'undefined' && !!document.getElementById('app'
       <template v-else>
       <span v-if="tam" class="dat" :style="{ left: `${tam[0]}px`, top: `${tam[1]}px` }"><span :key="n" class="so">{{ n }}</span></span>
       <span v-else :key="n" class="so">{{ n }}</span>
-      <span v-if="diTruoc" class="first"><span class="mat-dau"><MatNguoi :mat="diTruoc.mat" :anh="diTruoc.anh" /></span> <b>{{ diTruoc.chu }}</b></span>
+      <span v-if="diTruoc" class="first"><span class="mat-dau"><MatNguoi :mat="diTruoc.mat" :anh="diTruoc.anh" /></span> <b><ChuTen :chu="diTruoc.chu" /></b></span>
       </template>
     </div>
   </Teleport>

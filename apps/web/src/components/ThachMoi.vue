@@ -8,7 +8,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { Check, ChevronLeft, Clock, Link2, LoaderCircle, Play, Plus, Search, Send, Trophy, X } from 'lucide-vue-next';
 import { THACH, xuThang } from '@mm/engine';
-import { bcp, t, td } from '@/lib/i18n';
+import { bcp, t, td, tTen } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
 import { conLuot, cuocChon, datCuoc, DEBUG_NGUOI, hop, kiemThach, taiHop, timNguoi, ungVien, type CuaSo, type UngVien } from '@/lib/thach-dau';
@@ -119,7 +119,7 @@ async function gui(): Promise<void> {
     const day = new Set(k.tk ?? []);
     const ten = chon.value.filter((n) => day.has(n.tk)).map((n) => n.name || t('thd.anDanh')).join(', ');
     chon.value = chon.value.filter((n) => !day.has(n.tk));
-    baoNoi({ loai: 'can', ic: 'canhBao', chu: t('thd.loi.dayHopTen', { ten, n: THACH.CHO_TOI_DA }), ms: 5000 });
+    baoNoi({ loai: 'can', ic: 'canhBao', chu: tTen('thd.loi.dayHopTen', { ten, n: THACH.CHO_TOI_DA }), ms: 5000 });
     return;
   }
   emit('tao', soThe.value, chon.value, cuoc.value);

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChuTen from '@/components/ChuTen.vue';
 /**
  * MÀN NGƯỜI XEM VÁN CHƠI MỘT MÌNH CỦA NGƯỜI KHÁC (02.12.2026, mockup duyệt https://claude.ai/artifact/LFxgEJ3vLzAfZuDUQSk2cC màn 2;
  * lib/xem-van.ts). Bàn chỉ để XEM (khoá chạm), thanh emoji đáy màn như phòng online (khoá khi người chơi tắt tương tác),
@@ -23,7 +24,7 @@ import OptionIcon from './OptionIcon.vue';
 import DongXu from './DongXu.vue';
 import { useBoardFit } from '@/composables/useBoardFit';
 import { useBackCloser } from '@/composables/useBackGuard';
-import { t } from '@/lib/i18n';
+import { t, tTen } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
 import { clock, num } from '@/lib/format';
 import { moChucNang } from '@/lib/phan-tich';
@@ -93,9 +94,9 @@ const baoTrenBan = computed(() => {
   const ten = dangXem.value?.ten ?? '';
   if (toiMatNoi.value) return t('xv.toiMat');
   // Vào nền ngay sau khi tạm dừng (nước cuối máy chủ có là tạm dừng): báo tạm dừng, không báo mất kết nối
-  if (nguoiMat.value && nguoiMatDung.value) return t('xv.tamDung', { ten });
-  if (nguoiMat.value) return t('xv.nguoiMat', { ten });
-  if (laSk.value && phien.paused.value && !phien.summary.value) return t('xv.tamDung', { ten });
+  if (nguoiMat.value && nguoiMatDung.value) return tTen('xv.tamDung', { ten });
+  if (nguoiMat.value) return tTen('xv.nguoiMat', { ten });
+  if (laSk.value && phien.paused.value && !phien.summary.value) return tTen('xv.tamDung', { ten });
   return null;
 });
 const nguoiStrip = computed(() => (guong.value?.pl ?? null) as Player[] | null);
@@ -242,7 +243,7 @@ function moi(): void {
       <template v-if="!cho">
       <span v-if="dangXem" class="xv-ai" :class="{ 'vong-mau': !!dangXem.mau }" :style="dangXem.mau ? { '--m': dangXem.mau } : undefined"><MatNguoi :mat="dangXem.mat" /></span>
       <span class="xv-chu">
-        <b>{{ dangXem ? t('xv.dangXem', { ten: dangXem.ten }) : t('xv.dangNoi') }}</b>
+        <b><ChuTen :chu="dangXem ? tTen('xv.dangXem', { ten: dangXem.ten }) : t('xv.dangNoi')" /></b>
         <small v-if="loai">{{ loai }}</small>
       </span>
       <button v-if="coMoi && dangXem" class="thach th-nho th-xanh xv-nut-moi" type="button" :aria-label="t('xv.moiCung', { ten: dangXem.ten })" @click="moi">{{ t('on.sanh.moiNgay') }}</button>
@@ -309,13 +310,13 @@ function moi(): void {
       <GhepFx v-if="guong" :gain="guong.gain" :dich="diemDich" @cap-ben="scoreBump++" />
       <ChuoiFx v-if="guong" :gain="guong.gain" />
       <!-- Mất kết nối (mình / người chơi) hay người chơi tạm dừng — KHÔNG đẩy ra, chờ trên bàn -->
-      <p v-if="baoTrenBan && !vanHet && !(kq && !anKq)" class="xv-noi" role="status"><span class="xv-lat" aria-hidden="true"><i class="la-nho-lung" /><i class="la-nho-lung" /><i class="la-nho-lung" /></span>{{ baoTrenBan }}</p>
+      <p v-if="baoTrenBan && !vanHet && !(kq && !anKq)" class="xv-noi" role="status"><span class="xv-lat" aria-hidden="true"><i class="la-nho-lung" /><i class="la-nho-lung" /><i class="la-nho-lung" /></span><ChuTen :chu="baoTrenBan" /></p>
       <!-- Đã bấm "Xem ván tiếp": chờ trên bàn -->
       <p v-if="kq && anKq && !vanHet && dangXem" class="xv-noi" role="status"><span class="xv-lat" aria-hidden="true"><i class="la-nho-lung" /><i class="la-nho-lung" /><i class="la-nho-lung" /></span>{{ t('xv.choTiep', { ten: dangXem.ten }) }}</p>
       <!-- Người chơi vào ván mới -->
       <p v-if="vanMoi > 0 && dangXem" class="xv-moi khay" role="status">
         <span class="xv-ai" :class="{ 'vong-mau': !!dangXem.mau }" :style="dangXem.mau ? { '--m': dangXem.mau } : undefined"><MatNguoi :mat="dangXem.mat" /></span>
-        <b>{{ t('xv.vanMoi', { ten: dangXem.ten }) }}</b><span class="xv-dem" aria-hidden="true">{{ vanMoi }}</span>
+        <b><ChuTen :chu="tTen('xv.vanMoi', { ten: dangXem.ten })" /></b><span class="xv-dem" aria-hidden="true">{{ vanMoi }}</span>
       </p>
     </div>
     <!-- CHỜ GÓI ĐẦU / VÁN HẾT: popup giữa màn trên lớp mờ (chủ dự án 02.12.2026: "lúc kết nối hiện background trống không như

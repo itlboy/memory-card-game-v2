@@ -92,7 +92,7 @@ import { useBackCloser } from '@/composables/useBackGuard';
 import { ghiQuery, urlApp } from '@/lib/appUrl';
 import { laApp } from '@/lib/native';
 import { giuSang } from '@/lib/giu-sang';
-import { ngonNgu, t, td } from '@/lib/i18n';
+import { ngonNgu, t, td, tTen } from '@/lib/i18n';
 import { ganTenNeuChua } from '@/lib/ten-ngau-nhien';
 import IconDefs from './components/IconDefs.vue';
 /*
@@ -1830,7 +1830,7 @@ const duaThach = computed(() => {
 const nhanTrenThach = computed(() => {
   const d = thDang.value;
   if (!d) return undefined;
-  return d.kieu === 'tao' ? t('thd.hudTao') : t('thd.hudDau', { ten: d.tu.name || t('thd.anDanh') });
+  return d.kieu === 'tao' ? t('thd.hudTao') : tTen('thd.hudDau', { ten: d.tu.name || t('thd.anDanh') });
 });
 /** Hết ván thách (thắng / thua / bỏ ngang): gửi lên máy chủ, mở màn kết quả. */
 /** Đang gửi kết quả ván thách lên máy chủ → phủ "Đang gửi…" lên trang chủ, không để trang chủ trơ trọi rồi bảng mời/kết quả

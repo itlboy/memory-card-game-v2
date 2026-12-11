@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import ChuTen from '@/components/ChuTen.vue';
 import { tenNguoi } from '@/lib/ten';
-import { t, td } from '@/lib/i18n';
+import { t, td, tTen } from '@/lib/i18n';
 import { packView, publicView, type MemoryGame } from '@mm/engine';
 import { NHIP_BAN_MS, phatVan, soNguoiXem, taoGuong, thaEmojiChoNguoiXem } from '@/lib/xem-van';
 import { tenToi } from '@/lib/ho-so';
@@ -181,7 +182,7 @@ onUnmounted(() => phatVan(null));
 
 <template>
   <section ref="gameEl" class="game" :style="fitStyle">
-    <p v-if="nhanTren" class="nhan-tren khay-nho khay-noi" :class="{ thach: nhanThach }"><Swords v-if="nhanThach" :size="16" :stroke-width="2.6" aria-hidden="true" /><CalendarCheck v-else :size="16" :stroke-width="2.6" aria-hidden="true" />{{ nhanTren }}</p>
+    <p v-if="nhanTren" class="nhan-tren khay-nho khay-noi" :class="{ thach: nhanThach }"><Swords v-if="nhanThach" :size="16" :stroke-width="2.6" aria-hidden="true" /><CalendarCheck v-else :size="16" :stroke-width="2.6" aria-hidden="true" /><ChuTen :chu="nhanTren" /></p>
     <!-- ĐUA VỚI BẢN GHI (thách đấu): hai dòng sát bàn — mình và người thách ở cùng giây chơi; ai NHIỀU XU hơn đang dẫn -->
     <div v-if="dua" class="dua khay-nho khay-noi" role="status">
       <span class="dg" :class="{ dan: soloScore > dua.xu }">
@@ -272,7 +273,7 @@ onUnmounted(() => phatVan(null));
           aria-live="polite"
         >
           <small v-if="s.turnBanner.value.frozen" class="ico-line">
-            <OptionIcon name="freeze" :size="15" /> {{ t('game.dongBang', { ten: s.turnBanner.value.frozen }) }}
+            <OptionIcon name="freeze" :size="15" /> <ChuTen :chu="tTen('game.dongBang', { ten: s.turnBanner.value.frozen })" />
           </small>
           <span class="who">
             <span class="avatar" :class="{ 'vong-mau': !!mauLuot }" :style="mauLuot ? { '--m': mauLuot } : undefined"><MatBot :mat="s.turnBanner.value.avatar || '🎮'" /></span>
@@ -310,7 +311,7 @@ onUnmounted(() => phatVan(null));
         <BaoVaoTran
           :n="s.countdownLeft.value"
           :nhan="isPeek ? boGach(t('game.sapMoBan')) : undefined"
-          :chu="isPeek ? hoaDau(t('game.chuanBiNho')) : t('game.diTruoc', { ten: tenNguoi(s.current.value) })"
+          :chu="isPeek ? hoaDau(t('game.chuanBiNho')) : tTen('game.diTruoc', { ten: tenNguoi(s.current.value) })"
         >
           <template #mat><OptionIcon v-if="isPeek" name="peek" :size="24" /><MatBot v-else :mat="s.current.value?.avatar || '🎮'" /></template>
         </BaoVaoTran>

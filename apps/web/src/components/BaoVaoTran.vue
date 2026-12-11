@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChuTen from '@/components/ChuTen.vue';
 /**
  * BÁO VÀO TRẬN KIỂU MỚI — RUY BĂNG VÀNG (05.12.2026, MỞ CHO MỌI NGƯỜI cùng ngày). Chủ dự án: "làm lại giao diện thông báo lúc vào
  * trận… nút xanh hơi xấu"; bản vòng vàng + bảng kính (hướng A mockup HSQpyKJHgZ48PBzvZDxNri) bị yêu cầu làm lại → chọn
@@ -17,7 +18,7 @@ defineProps<{ n: number; chu: string; nhan?: string }>();
       <span class="av"><slot name="mat" /></span>
       <span class="chu">
         <span v-if="nhan" class="nhan">{{ nhan }}</span>
-        <b class="ten">{{ chu }}</b>
+        <b class="ten"><ChuTen :chu="chu" /></b>
       </span>
     </div>
   </div>

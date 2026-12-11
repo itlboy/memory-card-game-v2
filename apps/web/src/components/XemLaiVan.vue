@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChuTen from '@/components/ChuTen.vue';
 /**
  * XEM LẠI VÁN (10.12.2026, mockup duyệt https://claude.ai/artifact/4RifJp5huH7JDz6kMaUsa6 màn 8 — lib/thach-dau.ts `xemVan`).
  * Dùng CHẾ ĐỘ NGƯỜI XEM của useGameSession: engine dựng từ seed + luật rồi phát lại từng nước theo "đầu đọc" `p` (ms tính từ t0)
@@ -12,7 +13,7 @@ import DongXu from './DongXu.vue';
 import { useGameSession } from '@/composables/useGameSession';
 import { useBoardFit } from '@/composables/useBoardFit';
 import { useBackCloser } from '@/composables/useBackGuard';
-import { t, bcp } from '@/lib/i18n';
+import { t, bcp, tTen } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
 import { suKien } from '@/lib/phan-tich';
@@ -85,7 +86,7 @@ const g = computed(() => phien.game.value);
 const { wrap, fitStyle, xoay } = useBoardFit(() => (g.value ? { cols: g.value.config.cols, rows: g.value.config.rows } : null));
 const xu = computed(() => phien.players.value[0]?.score ?? 0);
 const giay = (ms: number): string => `${(ms / 1000).toLocaleString(bcp(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}s`;
-const tieuDe = computed(() => props.nhan ? t('lsv.vanCua', { ten: props.nhan }) : t('lsv.vanCuaBan'));
+const tieuDe = computed(() => props.nhan ? tTen('lsv.vanCua', { ten: props.nhan }) : t('lsv.vanCuaBan'));
 const phu = computed(() => {
   const v = van.value;
   if (!v) return '';
@@ -104,7 +105,7 @@ const phu = computed(() => {
       <p v-else-if="!van" class="trong">{{ t('thd.dangTai') }}</p>
       <template v-else>
         <div class="tam info">
-          <span class="n"><b>{{ tieuDe }}</b><span class="mut">{{ phu }}</span></span>
+          <span class="n"><b><ChuTen :chu="tieuDe" /></b><span class="mut">{{ phu }}</span></span>
           <span class="tg"><DongXu :size="16" />{{ num(xu) }}</span>
           <span class="tg">{{ phien.matchedCount.value }}/{{ phien.totalPairs.value }}</span>
         </div>

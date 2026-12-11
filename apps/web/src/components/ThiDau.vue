@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import ChuTen from '@/components/ChuTen.vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { Check, Dices, Hourglass, Swords, X } from 'lucide-vue-next';
-import { t } from '@/lib/i18n';
+import { t, tTen } from '@/lib/i18n';
 import { moChucNang } from '@/lib/phan-tich';
 import { sfx } from '@/lib/audio';
 import { tenKhach, trongPhongOnline } from '@/lib/sanh';
@@ -75,7 +76,7 @@ const bocTu = computed(() => (tr.value ? tr.value.nguoi.map((p) => tr.value!.cho
           <span v-if="tdHoi.cho" class="td-mat" :class="{ 'co-mau': !!tdHoi.cho.mau }" :style="tdHoi.cho.mau ? { '--m': tdHoi.cho.mau } : undefined"><MatNguoi :mat="tdHoi.cho.mat" /><span class="td-kiem" aria-hidden="true"><Swords :size="11" :stroke-width="2.8" /></span></span>
           <span v-else class="td-vong" aria-hidden="true"><Swords :size="17" :stroke-width="2.5" /></span>
           <span class="td-chu">
-            <b>{{ tdHoi.cho ? t('td.choTen', { ten: tdHoi.cho.ten || t('td.aiDo') }) : t('td.hoi') }}</b>
+            <b><ChuTen :chu="tdHoi.cho ? tTen('td.choTen', { ten: tdHoi.cho.ten || t('td.aiDo') }) : t('td.hoi')" /></b>
             <small><i class="td-cham" aria-hidden="true" />{{ tdHoi.cho ? t('td.choNho') : t('td.hoiNho', { n: tdHoi.n }) }}</small>
           </span>
           <button class="thach th-nho td-b td-sau td-x" type="button" :aria-label="t('td.deSau')" @click="traLoiHoi(false)"><X :size="16" :stroke-width="2.8" /></button>

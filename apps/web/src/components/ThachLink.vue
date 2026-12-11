@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChuTen from '@/components/ChuTen.vue';
 /**
  * THÁCH BẰNG LINK (10.12.2026, mockup duyệt https://claude.ai/artifact/7MvcYN1vie1QrWoMfbcWJn — lib/thach-dau.ts, server
  * `/api/thach/link`). Hai việc:
@@ -9,7 +10,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { ChevronLeft, Eye, Share2, Swords } from 'lucide-vue-next';
 import { THACH } from '@mm/engine';
-import { t, bcp } from '@/lib/i18n';
+import { t, bcp, tTen } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
 import { suKien } from '@/lib/phan-tich';
@@ -68,7 +69,7 @@ async function chiaSe(): Promise<void> {
           <div class="tam dau-link">
             <span class="av" :style="tr.tu.mau ? { background: tr.tu.mau } : undefined"><MatNguoi :mat="tr.tu.mat" /></span>
             <span class="n">
-              <b>{{ tr.cuaMinh ? t('thl.cuaBan') : t('thd.xThachBan', { ten: ten(tr.tu) }) }}</b>
+              <b><ChuTen :chu="tr.cuaMinh ? t('thl.cuaBan') : tTen('thd.xThachBan', { ten: ten(tr.tu) })" /></b>
               <span class="mut">{{ t('thd.nThe', { n: tr.soThe }) }} · {{ con }}</span>
             </span>
             <span class="moc"><small>{{ t('thl.moc') }}</small><b><DongXu :size="18" />{{ num(tr.diem) }}</b><small>{{ giay(tr.ms) }}</small></span>
