@@ -802,12 +802,12 @@ export async function moTaiKhoan(
     const tu = now - KHACH_HET_HAN_MS;
     // Lấy dư 5 dòng mỗi bảng: index chỉ có total_score, hoà điểm thì xếp tiếp theo wins trong code
     const [[u], [kh], [[du]], [[dk]], [cu1], [cu2]] = await Promise.all([
-      pool!.query(`SELECT ${COT_U} FROM users WHERE matches > 0 ORDER BY total_score DESC LIMIT 25`),
-      pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE matches > 0 AND hidden = 0 AND updated_at > ? ORDER BY total_score DESC LIMIT 25`, [tu]),
-      pool!.query('SELECT COUNT(*) AS n FROM users WHERE matches > 0'),
-      pool!.query('SELECT COUNT(*) AS n FROM guest_scores WHERE matches > 0 AND hidden = 0 AND updated_at > ?', [tu]),
-      pool!.query(`SELECT ${COT_U} FROM users WHERE matches > 0 ORDER BY total_score ASC LIMIT 3`),
-      pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE matches > 0 AND hidden = 0 AND updated_at > ? ORDER BY total_score ASC LIMIT 3`, [tu]),
+      pool!.query(`SELECT ${COT_U} FROM users WHERE (matches > 0 OR total_score > 0) ORDER BY total_score DESC LIMIT 25`),
+      pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE (matches > 0 OR total_score > 0) AND hidden = 0 AND updated_at > ? ORDER BY total_score DESC LIMIT 25`, [tu]),
+      pool!.query('SELECT COUNT(*) AS n FROM users WHERE (matches > 0 OR total_score > 0)'),
+      pool!.query('SELECT COUNT(*) AS n FROM guest_scores WHERE (matches > 0 OR total_score > 0) AND hidden = 0 AND updated_at > ?', [tu]),
+      pool!.query(`SELECT ${COT_U} FROM users WHERE (matches > 0 OR total_score > 0) ORDER BY total_score ASC LIMIT 3`),
+      pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE (matches > 0 OR total_score > 0) AND hidden = 0 AND updated_at > ? ORDER BY total_score ASC LIMIT 3`, [tu]),
     ]) as unknown as [[Record<string, unknown>[]], [Record<string, unknown>[]], [[{ n: number }]], [[{ n: number }]], [Record<string, unknown>[]], [Record<string, unknown>[]]];
     bxhCache = { luc: now, top: ghepTop([...u, ...kh]), tong: Number(du.n) + Number(dk.n), cuoi: baCuoi([...cu1, ...cu2]) };
     return bxhCache;
@@ -841,8 +841,8 @@ export async function moTaiKhoan(
       chung = await topVaTong(now);
       const moc = now - KHACH_HET_HAN_MS;
       const [[u], [kh]] = await Promise.all([
-        pool!.query(`SELECT ${COT_U} FROM users WHERE matches > 0 ORDER BY total_score DESC LIMIT ?`, [can]),
-        pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE matches > 0 AND hidden = 0 AND updated_at > ? ORDER BY total_score DESC LIMIT ?`, [moc, can]),
+        pool!.query(`SELECT ${COT_U} FROM users WHERE (matches > 0 OR total_score > 0) ORDER BY total_score DESC LIMIT ?`, [can]),
+        pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE (matches > 0 OR total_score > 0) AND hidden = 0 AND updated_at > ? ORDER BY total_score DESC LIMIT ?`, [moc, can]),
       ]) as unknown as [[Record<string, unknown>[]], [Record<string, unknown>[]]];
       ds = [...u, ...kh];
     }
@@ -868,8 +868,8 @@ export async function moTaiKhoan(
       ) as unknown as [Record<string, unknown>[]];
     } else {
       const [[u], [kh]] = await Promise.all([
-        pool!.query(`SELECT ${COT_U} FROM users WHERE matches > 0 AND id IN (?)`, [u0]),
-        pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE matches > 0 AND hidden = 0 AND updated_at > ? AND guest_hash IN (?)`, [moc, k0]),
+        pool!.query(`SELECT ${COT_U} FROM users WHERE (matches > 0 OR total_score > 0) AND id IN (?)`, [u0]),
+        pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE (matches > 0 OR total_score > 0) AND hidden = 0 AND updated_at > ? AND guest_hash IN (?)`, [moc, k0]),
       ]) as unknown as [[Record<string, unknown>[]], [Record<string, unknown>[]]];
       rows = [...u, ...kh];
     }
@@ -882,8 +882,8 @@ export async function moTaiKhoan(
         tren = Number(c.n);
       } else {
         const [[[a]], [[b]]] = await Promise.all([
-          pool!.query('SELECT COUNT(*) AS n FROM users WHERE total_score > ? AND matches > 0', [diem]),
-          pool!.query('SELECT COUNT(*) AS n FROM guest_scores WHERE total_score > ? AND matches > 0 AND hidden = 0 AND updated_at > ?', [diem, moc]),
+          pool!.query('SELECT COUNT(*) AS n FROM users WHERE total_score > ? AND (matches > 0 OR total_score > 0)', [diem]),
+          pool!.query('SELECT COUNT(*) AS n FROM guest_scores WHERE total_score > ? AND (matches > 0 OR total_score > 0) AND hidden = 0 AND updated_at > ?', [diem, moc]),
         ]) as unknown as [[[{ n: number }]], [[{ n: number }]]];
         tren = Number(a.n) + Number(b.n);
       }
@@ -907,8 +907,8 @@ export async function moTaiKhoan(
     const moc = now - KHACH_HET_HAN_MS;
     const toi = khoaNguoiXem(uid, ma);
     const [[du], [dk]] = await Promise.all([
-      pool!.query(`SELECT ${COT_U} FROM users WHERE matches > 0 AND (name LIKE ? OR ten_hien LIKE ?) ORDER BY total_score DESC LIMIT ?`, [m, m, TIM_BXH]),
-      pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE matches > 0 AND hidden = 0 AND updated_at > ? AND name LIKE ? ORDER BY total_score DESC LIMIT ?`, [moc, m, TIM_BXH]),
+      pool!.query(`SELECT ${COT_U} FROM users WHERE (matches > 0 OR total_score > 0) AND (name LIKE ? OR ten_hien LIKE ?) ORDER BY total_score DESC LIMIT ?`, [m, m, TIM_BXH]),
+      pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE (matches > 0 OR total_score > 0) AND hidden = 0 AND updated_at > ? AND name LIKE ? ORDER BY total_score DESC LIMIT ?`, [moc, m, TIM_BXH]),
     ]) as unknown as [[Record<string, unknown>[]], [Record<string, unknown>[]]];
     let rows: Record<string, unknown>[] = [...du, ...dk];
     const diemTuan = new Map<string, Record<string, unknown>>();
@@ -930,8 +930,8 @@ export async function moTaiKhoan(
         tren = Number(c.n);
       } else {
         const [[[a]], [[b]]] = await Promise.all([
-          pool!.query('SELECT COUNT(*) AS n FROM users WHERE total_score > ? AND matches > 0', [diem]),
-          pool!.query('SELECT COUNT(*) AS n FROM guest_scores WHERE total_score > ? AND matches > 0 AND hidden = 0 AND updated_at > ?', [diem, moc]),
+          pool!.query('SELECT COUNT(*) AS n FROM users WHERE total_score > ? AND (matches > 0 OR total_score > 0)', [diem]),
+          pool!.query('SELECT COUNT(*) AS n FROM guest_scores WHERE total_score > ? AND (matches > 0 OR total_score > 0) AND hidden = 0 AND updated_at > ?', [diem, moc]),
         ]) as unknown as [[[{ n: number }]], [[{ n: number }]]];
         tren = Number(a.n) + Number(b.n);
       }
@@ -954,7 +954,7 @@ export async function moTaiKhoan(
       ? await pool!.query(`SELECT ${COT_U} FROM users WHERE id = ?`, [uid])
       : ma ? await pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE guest_hash = ? AND hidden = 0`, [ma]) : [[]];
     const m = (mine as Record<string, unknown>[])[0];
-    const coMat = !!m && Number(m.matches) > 0;
+    const coMat = !!m && (Number(m.matches) > 0 || Number(m.total_score) > 0);   // có xu là có hạng, như bảng tuần
     const k = m ? String(m.k) : null, laKhach = m ? Number(m.la_khach) === 1 : false;
     const top = ghepTop(chung.top, coMat ? m : undefined, k, laKhach)
       .map((r) => ({ ...dongCongKhai(r), toi: k !== null && String(r.k) === k && (Number(r.la_khach) === 1) === laKhach }));
@@ -963,12 +963,12 @@ export async function moTaiKhoan(
 
     const diem = Number(m.total_score);
     const [[[tu1]], [[tk1]], [tren1], [tren2], [duoi1], [duoi2]] = await Promise.all([
-      pool!.query('SELECT COUNT(*) AS n FROM users WHERE total_score > ? AND matches > 0', [diem]),
-      pool!.query('SELECT COUNT(*) AS n FROM guest_scores WHERE total_score > ? AND matches > 0 AND hidden = 0 AND updated_at > ?', [diem, tu]),
-      pool!.query(`SELECT ${COT_U} FROM users WHERE total_score > ? AND matches > 0 ORDER BY total_score ASC LIMIT 1`, [diem]),
-      pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE total_score > ? AND matches > 0 AND hidden = 0 AND updated_at > ? ORDER BY total_score ASC LIMIT 1`, [diem, tu]),
-      pool!.query(`SELECT ${COT_U} FROM users WHERE total_score <= ? AND matches > 0 AND NOT (id = ? AND ? = 0) ORDER BY total_score DESC LIMIT 1`, [diem, k, laKhach ? 1 : 0]),
-      pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE total_score <= ? AND matches > 0 AND hidden = 0 AND updated_at > ? AND NOT (guest_hash = ? AND ? = 1) ORDER BY total_score DESC LIMIT 1`, [diem, tu, k, laKhach ? 1 : 0]),
+      pool!.query('SELECT COUNT(*) AS n FROM users WHERE total_score > ? AND (matches > 0 OR total_score > 0)', [diem]),
+      pool!.query('SELECT COUNT(*) AS n FROM guest_scores WHERE total_score > ? AND (matches > 0 OR total_score > 0) AND hidden = 0 AND updated_at > ?', [diem, tu]),
+      pool!.query(`SELECT ${COT_U} FROM users WHERE total_score > ? AND (matches > 0 OR total_score > 0) ORDER BY total_score ASC LIMIT 1`, [diem]),
+      pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE total_score > ? AND (matches > 0 OR total_score > 0) AND hidden = 0 AND updated_at > ? ORDER BY total_score ASC LIMIT 1`, [diem, tu]),
+      pool!.query(`SELECT ${COT_U} FROM users WHERE total_score <= ? AND (matches > 0 OR total_score > 0) AND NOT (id = ? AND ? = 0) ORDER BY total_score DESC LIMIT 1`, [diem, k, laKhach ? 1 : 0]),
+      pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE total_score <= ? AND (matches > 0 OR total_score > 0) AND hidden = 0 AND updated_at > ? AND NOT (guest_hash = ? AND ? = 1) ORDER BY total_score DESC LIMIT 1`, [diem, tu, k, laKhach ? 1 : 0]),
     ]) as unknown as [[[{ n: number }]], [[{ n: number }]], [Record<string, unknown>[]], [Record<string, unknown>[]], [Record<string, unknown>[]], [Record<string, unknown>[]]];
     const hang = Number(tu1.n) + Number(tk1.n) + 1;
     // Tổng lấy từ cache (trễ ≤30s) — nhưng không bao giờ nhỏ hơn hạng của chính mình; chưa chơi ván nào
@@ -1084,9 +1084,9 @@ export async function moTaiKhoan(
       if (!g) return null;
       const diem = Number(g.total_score), tuan = dauTuan(now);
       const [[[u1]], [[k1]], [w]] = await Promise.all([
-        pool!.query('SELECT COUNT(*) AS n FROM users WHERE total_score > ? AND matches > 0', [diem]),
-        pool!.query('SELECT COUNT(*) AS n FROM guest_scores WHERE total_score > ? AND matches > 0 AND hidden = 0 AND updated_at > ?', [diem, now - KHACH_HET_HAN_MS]),
-        pool!.query('SELECT score FROM weekly_scores WHERE week_start = ? AND is_guest = ? AND player = ? AND matches > 0', [tuan, laKhach ? 1 : 0, m[2]]),
+        pool!.query('SELECT COUNT(*) AS n FROM users WHERE total_score > ? AND (matches > 0 OR total_score > 0)', [diem]),
+        pool!.query('SELECT COUNT(*) AS n FROM guest_scores WHERE total_score > ? AND (matches > 0 OR total_score > 0) AND hidden = 0 AND updated_at > ?', [diem, now - KHACH_HET_HAN_MS]),
+        pool!.query('SELECT score FROM weekly_scores WHERE week_start = ? AND is_guest = ? AND player = ? AND (matches > 0 OR score > 0)', [tuan, laKhach ? 1 : 0, m[2]]),
       ]) as unknown as [[[{ n: number }]], [[{ n: number }]], [{ score: number }[]]];
       let hangTuan: number | null = null;
       if (w[0]) {
@@ -1115,7 +1115,7 @@ export async function moTaiKhoan(
       const laKhach = m[1] === 'k' ? 1 : 0, player = m[2]!;
       const nay = dauTuan(now), truoc = dauTuan(now - 7 * 24 * 60 * 60 * 1000);
       const thu = async (tuan: string) => {
-        const [r] = await pool!.query('SELECT score FROM weekly_scores WHERE week_start = ? AND is_guest = ? AND player = ? AND matches > 0', [tuan, laKhach, player]);
+        const [r] = await pool!.query('SELECT score FROM weekly_scores WHERE week_start = ? AND is_guest = ? AND player = ? AND (matches > 0 OR score > 0)', [tuan, laKhach, player]);
         const w = (r as { score: number }[])[0];
         if (!w) return null;
         // Đếm thẳng (không lấy `tong` của topTuan — bộ đệm có thể cũ vài phút, cửa sổ sẽ lệch)
