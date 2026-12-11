@@ -188,6 +188,8 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     ['thach_nguoi', 'giao_tu', 'ALTER TABLE thach_nguoi ADD COLUMN giao_tu BIGINT NULL'],
     // Mức cược mỗi bên (11.12.2026). 0 = luật cũ (phí THACH.PHI, thắng THACH.THUONG, người nhận không mất gì).
     ['thach', 'cuoc', 'ALTER TABLE thach ADD COLUMN cuoc INT NOT NULL DEFAULT 0'],
+    // Luật bàn tóm tắt (JSON {tim,gio,xem,xao}) — người nhận xem ở tấm giới thiệu TRƯỚC khi nhận bàn (/nhan = bắt đầu tính giờ). 11.12.2026
+    ['thach', 'luat', 'ALTER TABLE thach ADD COLUMN luat VARCHAR(120) NULL'],
   ];
   for (const [bang, cot, cau] of NANG) {
     const [[co]] = await pool.query<RowDataPacket[]>(
@@ -252,6 +254,12 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     return new Set(r.map((x) => String(x.ai)));
   }
 
+  /** Luật bàn gọn cho hộp thư: chỉ những gì tấm giới thiệu cần (số tim, giây, xem trước ms, số lần xáo). */
+  const luatTom = (c: GameConfig): string => JSON.stringify({ tim: c.lives ?? 0, gio: c.timeLimit ?? 0, xem: c.peekMs ?? 0, xao: c.shuffleCount ?? 0 });
+  const docLuat = (v: unknown): { tim: number; gio: number; xem: number; xao: number } | undefined => {
+    if (typeof v !== 'string' || !v) return undefined;
+    try { const o = JSON.parse(v) as Record<string, unknown>; return { tim: Number(o.tim) || 0, gio: Number(o.gio) || 0, xem: Number(o.xem) || 0, xao: Number(o.xao) || 0 }; } catch { return undefined; }
+  };
   /** Mọi lời thách liên quan tới `ai` trong `VAN_NGAY` ngày — gửi đi (kèm từng người nhận) và nhận được. */
   async function hop(ai: string) {
     const tu = now() - VAN_NGAY * 86_400_000;
@@ -282,7 +290,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
         // `tk` của người thách: nút "Thách lại" ở màn kết quả (11.12.2026)
         ma: String(r.ma), tu: { ...(ten[String(r.tu_ai)] ?? { name: '', mat: '🙂' }), tk: tk(String(r.tu_ai)) }, soThe: Number(r.so_the), diem: Number(r.diem), ms: Number(r.ms),
         luot: Number(r.luot), vanId: Number(r.van_id), link: Number(r.link) === 1, luc: Number(r.luc), han: Number(r.han), cuoc: Number(r.cuoc ?? 0),
-        trang: trangThai(String(r.trang), Number(r.han)),
+        trang: trangThai(String(r.trang), Number(r.han)), luat: docLuat(r.luat),
         toi: r.n_diem === null ? null : { diem: Number(r.n_diem), ms: Number(r.n_ms), luot: Number(r.n_luot), ket: Number(r.n_ket), vanId: Number(r.n_van) }
       }))
     };
@@ -379,8 +387,8 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
         for (let i = 0; i < 5 && !id; i++) {
           try {
             const [r] = await c.execute<ResultSetHeader>(
-              'INSERT INTO thach (ma, tu_ai, van_id, so_the, diem, ms, luot, link, ngay, luc, han, phi_da, cuoc) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-              [ma, ai, v.id, v.so, v.t.diem, v.t.ms, v.t.luot, link ? 1 : 0, ngay, t, t + (link ? THACH.LINK_HAN_MS : THACH.HAN_MS), link ? 1 : 0, cuoc]);
+              'INSERT INTO thach (ma, tu_ai, van_id, so_the, diem, ms, luot, link, ngay, luc, han, phi_da, cuoc, luat) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+              [ma, ai, v.id, v.so, v.t.diem, v.t.ms, v.t.luot, link ? 1 : 0, ngay, t, t + (link ? THACH.LINK_HAN_MS : THACH.HAN_MS), link ? 1 : 0, cuoc, luatTom(dau.cfg!)]);
             id = r.insertId;
           } catch (e) { if ((e as { code?: string }).code !== 'ER_DUP_ENTRY') throw e; ma = maNgau(); }
         }

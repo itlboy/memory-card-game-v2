@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue';
-import { THACH, phiMoiNguoi, xuThang, type KhoiDauVan, type NuocVan } from '@mm/engine';
+import { BOARD_SIZES, DEFAULT_OPTIONS, OPTION_KEYS, THACH, phiMoiNguoi, xuThang, type BoardOptions, type KhoiDauVan, type NuocVan, type OptLevel } from '@mm/engine';
 import { SERVER_URL, SITE_URL } from './native';
 import { danhTinhSanh, ghiThuong, tieuXu } from './taikhoan';
 import { dangDebug } from './debug';
@@ -28,6 +28,8 @@ export interface CuaSo { tuan: string; nay: boolean; hang: number; tong: number;
  *  dòng Bàn ở phòng chờ; `boDacBiet` = phòng bật thẻ đặc biệt nhưng thách bỏ (báo một dòng). */
 export interface BanPhongThach {
   level: number; options: import('@mm/engine').BoardOptions; symbols: string[]; soThe: number; tom: string; hinh: string[]; boDacBiet: boolean;
+  /** Bộ thẻ đã chọn (rỗng = mọi bộ miễn phí) — để mở lại Thách mới đúng bàn. */
+  themeIds?: string[];
 }
 export type TrangNguoi = 'cho' | 'dang' | 'xong' | 'bo' | 'het';
 export interface KetSo { diem: number; ms: number; luot: number }
@@ -41,6 +43,8 @@ export interface ThachDi {
 export interface ThachDen {
   ma: string; tu: NguoiCong; soThe: number; diem: number; ms: number; luot: number; vanId: number; link: boolean; luc: number; han: number; cuoc?: number;
   trang: TrangNguoi; toi: (KetSo & { ket: number; vanId: number }) | null;
+  /** Luật bàn tóm tắt (tim, giây, xem trước ms, số lần xáo) — tấm giới thiệu trước khi nhận bàn. Lời cũ không có. */
+  luat?: { tim: number; gio: number; xem: number; xao: number };
 }
 export interface Hop { di: ThachDi[]; den: ThachDen[]; daDung: number }
 /** Thẻ người chơi trên bảng xếp hạng (`/api/thach/nguoi`). `doi`: đối đầu thách đấu 30 ngày, phía MÌNH. */
@@ -190,6 +194,28 @@ export function datCuoc(v: number): void {
   if (!THACH.CUOC.includes(v)) return;
   cuocChon.value = v;
   try { localStorage.setItem(KHOA_CUOC, String(v)); } catch { /* bỏ qua */ }
+}
+
+/**
+ * BÀN THÁCH NHỚ LẦN TRƯỚC (11.12.2026, mockup duyệt https://claude.ai/artifact/JxNXPFtTahNRpw6wSjLXnL): Thách mới đổi bàn như phòng
+ * online — cỡ (level), bộ thẻ (`themeIds` rỗng = mọi bộ miễn phí), 5 tuỳ chọn. Thẻ đặc biệt luôn tắt (thách chơi một mình, hai bên
+ * phải cùng bàn). Lần đầu: bàn 16 thẻ, chơi thường.
+ */
+export interface CauBanThach { level: number; themeIds: string[]; options: BoardOptions }
+const KHOA_BAN = 'mm.thachBan';
+const BAN_GOC = (): CauBanThach => ({ level: BOARD_SIZES.find((b) => b.pairs * 2 === 16)?.level ?? 1, themeIds: [], options: { ...DEFAULT_OPTIONS } });
+export const banChon = ref<CauBanThach>((() => {
+  try {
+    const v = JSON.parse(localStorage.getItem(KHOA_BAN) ?? 'null') as Partial<CauBanThach> | null;
+    if (!v || !BOARD_SIZES.some((b) => b.level === v.level)) return BAN_GOC();
+    const o = { ...DEFAULT_OPTIONS };
+    for (const k of OPTION_KEYS) { const m = Number(v.options?.[k]); if (m >= 0 && m <= 3) o[k] = m as OptLevel; }
+    return { level: v.level!, themeIds: Array.isArray(v.themeIds) ? v.themeIds.map(String) : [], options: { ...o, special: 0 } };
+  } catch { return BAN_GOC(); }
+})());
+export function datBan(c: CauBanThach): void {
+  banChon.value = { level: c.level, themeIds: [...c.themeIds], options: { ...c.options, special: 0 } };
+  try { localStorage.setItem(KHOA_BAN, JSON.stringify(banChon.value)); } catch { /* bỏ qua */ }
 }
 
 /** Nhận thưởng thắng / hoàn phí: cộng xu một lần theo mã, ghi sổ thưởng (ngoài bảng tuần), rồi XÁC NHẬN với máy chủ. */

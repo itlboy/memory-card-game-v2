@@ -8,11 +8,11 @@
  * Thuần (không đọc store) — App đưa vào ngữ cảnh.
  */
 import { BOT_LEVELS, type BotLevel, type GameConfig, type Level, type Power } from '@mm/engine';
-import { t, td } from './i18n';
+import { bcp, t, td } from './i18n';
 import { moTaLuat, tenLuatMan } from './luat-man';
 
-export type KieuTruocVan = 'chien_dich' | 'nhanh' | 'may' | 'nhieu' | 'ttn';
-export type IcTruocVan = 'gio' | 'tim' | 'mat' | 'xao' | 'la' | 'dacBiet';
+export type KieuTruocVan = 'chien_dich' | 'nhanh' | 'may' | 'nhieu' | 'ttn' | 'thach' | 'online';
+export type IcTruocVan = 'gio' | 'tim' | 'mat' | 'xao' | 'la' | 'dacBiet' | 'xu' | 'luot';
 /** Một dòng điều kiện: `k` tên dòng, `v` giá trị, `s` chú thích nhỏ, `vo` = không giới hạn (tô xanh). */
 export interface OTruocVan { ic: IcTruocVan; mau: string; k: string; v: string; s?: string; vo?: boolean }
 export interface DacBiet { power: Power; ten: string; mo: string }
@@ -30,16 +30,25 @@ export interface ThongTinTruocVan {
   may?: { ten: string; bac: number; tong: number };
   /** Nút phụ (Về bản đồ / Đổi bàn / Về lộ trình). */
   phu: string;
+  /** Thách đấu / online: mặt người thay cặp lá giữa dải màu (thách = hai mặt + VS, online = cả phòng). */
+  mat?: MatTruocVan[];
+  vs?: boolean;
 }
+export interface MatTruocVan { mat: string; mau?: string; anh?: string }
 export interface NguCanhTruocVan {
   cfg: GameConfig;
   kieu: KieuTruocVan;
   level?: Level;
   bot?: BotLevel | null;
   ttn?: { cua: number; luot: number; soLuot: number; heSo: number; tenLuat: string; moTaLuat: string };
+  /** THÁCH ĐẤU (11.12.2026, mockup duyệt https://claude.ai/artifact/JxNXPFtTahNRpw6wSjLXnL): `tao` = người thách đặt mốc (nút phụ Đổi bàn),
+   *  `nhan` = người nhận vượt mốc (thêm dòng Mốc cần vượt, nút phụ Để sau). */
+  thach?: { vai: 'tao' | 'nhan'; toi: MatTruocVan; doi: (MatTruocVan & { ten: string })[]; link?: boolean; moc?: { xu: number; ms: number } };
+  /** ONLINE THƯỜNG: cả phòng + người đi trước (ván ghép cặp có lượt). */
+  online?: { nguoi: MatTruocVan[]; diTruoc?: string };
 }
 
-const MAU = { gio: '#2f7bf6', tim: '#ef4b5f', mat: '#8a5cf6', xao: '#8a5cf6', la: '#ff8a1f', dacBiet: '#ef4b5f' } as const;
+const MAU = { gio: '#2f7bf6', tim: '#ef4b5f', mat: '#8a5cf6', xao: '#8a5cf6', la: '#ff8a1f', dacBiet: '#ef4b5f', xu: '#e0a10e', luot: '#2f7bf6' } as const;
 /** Loại thẻ đặc biệt có thể ra: `powers` nếu có, không thì mặc định của engine (đơn: bom · tráo · ×2; nhiều người thêm đóng băng). */
 function cacPower(cfg: GameConfig): Power[] {
   if (!(cfg.specialRate && cfg.specialRate > 0)) return [];
@@ -92,6 +101,29 @@ export function thongTinTruocVan(n: NguCanhTruocVan): ThongTinTruocVan {
     return {
       kieu: 'may', nhan: t('menu.dauMay'), ten: t('tv.dauVoi', { ten }), muc: t('tv.mucMay'), o, dacBiet,
       may: { ten, bac: BOT_LEVELS.indexOf(n.bot) + 1, tong: BOT_LEVELS.length }, phu: t('tv.doiBan')
+    };
+  }
+  if (n.kieu === 'thach' && n.thach) {
+    const x = n.thach;
+    const dau = x.doi[0];
+    if (x.vai === 'nhan' && dau) {
+      const giay = ((x.moc?.ms ?? 0) / 1000).toLocaleString(bcp(), { maximumFractionDigits: 1 });
+      if (x.moc) o.unshift({ ic: 'xu', mau: MAU.xu, k: t('tv.mocVuot'), v: t('tv.nXu', { n: x.moc.xu.toLocaleString(bcp()) }), s: t('tv.mocPhu', { ten: dau.ten, s: giay }) });
+      return { kieu: 'thach', nhan: t('tv.thach'), ten: t('tv.thachVuot', { ten: dau.ten }), muc: t('tv.thachMucNhan', { ten: dau.ten }), o, dacBiet, phu: t('tv.deSau'), mat: [dau, x.toi], vs: true };
+    }
+    const ten = x.link ? t('tv.thachBanBe') : x.doi.length > 1 ? t('tv.thachNNguoi', { n: x.doi.length }) : dau?.ten ?? '';
+    return {
+      kieu: 'thach', nhan: t('tv.thach'), ten: t('tv.thachDatMoc', { ten }), muc: t('tv.thachMucTao', { n: cap }), o, dacBiet, phu: t('tv.doiBan'),
+      mat: [x.toi, ...(x.link || !dau ? [] : [dau])], vs: !x.link && !!dau
+    };
+  }
+  if (n.kieu === 'online' && n.online) {
+    const x = n.online;
+    if (cfg.turnLimit) o.splice(3, 0, { ic: 'luot', mau: MAU.luot, k: t('tv.moiLuot'), v: t('opt.goiY.giay', { n: cfg.turnLimit }) });
+    return {
+      // Tiêu đề NGẮN (chụp thật 11.12.2026: câu luật làm tiêu đề xuống 2 dòng, lá trang trí đè chữ) — người đi trước là tin cần nhất lúc đếm
+      kieu: 'online', nhan: t('tv.online', { n: x.nguoi.length }), ten: x.diTruoc ? t('game.diTruoc', { ten: x.diTruoc }) : t('tv.nhieuTen', { n: x.nguoi.length }), muc: t('tv.mucNhieu'),
+      o, dacBiet, phu: '', mat: x.nguoi.slice(0, 6)
     };
   }
   if (n.kieu === 'nhieu') {

@@ -18,24 +18,42 @@ describe('thách từ phòng online', () => {
     expect(vanGuiDuoc({ ...goc, lives: 3 }, { xong: false, ket: false })).toBe(false);
     expect(vanGuiDuoc(goc, { xong: true, ket: true })).toBe(true);
   });
-  it('mời chơi sau: chỉ debug, nằm trong bảng Mời (không thay nút Bắt đầu), tab có DauDebug', () => {
+  it('phòng chơi thường KHÔNG có thách đấu (tách riêng, 11.12.2026)', () => {
     const on = readFileSync(resolve(__dirname, '../src/components/OnlineScreen.vue'), 'utf8');
-    expect(on).toMatch(/const banThach = computed<BanPhongThach \| null>\(\(\) => \{\n\s+const c = o\.room\.value\?\.config;\n\s+if \(!dangDebug\.value/);
-    expect(on).not.toMatch(/nut-thach-phong/);
+    expect(on).not.toMatch(/banThach|choiSau|thach-gui/);
     const mo = readFileSync(resolve(__dirname, '../src/components/MoiOnline.vue'), 'utf8');
-    expect(mo).toMatch(/co-dau-debug[^]*?<DauDebug \/>/);
+    expect(mo).not.toMatch(/ThachMoi/);
+  });
+  it('chơi xong ván link không văng ra trang chủ: mở tab Thách đấu', () => {
+    const app = readFileSync(resolve(__dirname, '../src/App.vue'), 'utf8');
+    expect(app).toMatch(/moTabThach\(\);\n\s+thachLink\.value = \{ ma: r\.ma, moi: true \}/);
   });
   it('chơi sau không cược: không phí, không thưởng', () => {
     expect(KHONG_CUOC).toBeLessThan(0);
     expect(phiMoiNguoi(KHONG_CUOC)).toBe(0);
     expect(xuThang(KHONG_CUOC)).toBe(0);
   });
-  it('tab Chơi sau chỉ chọn người → ghế trong phòng; Bắt đầu gửi thách không cược', () => {
-    const on = readFileSync(resolve(__dirname, '../src/components/OnlineScreen.vue'), 'utf8');
-    expect(on).toMatch(/guiThach\(b\.soThe, ds, KHONG_CUOC, link\)/);
-    expect(on).toMatch(/if \(coChoiSau\.value\) \{ batDauChoiSau\(\); return; \}/);
-    expect(on).toMatch(/class="ghe-sau"/);
+  it('Thách mới: đổi bàn như phòng (ChonBanThach), thẻ đặc biệt khoá, Tìm Thẻ để sau', () => {
     const tm = readFileSync(resolve(__dirname, '../src/components/ThachMoi.vue'), 'utf8');
-    expect(tm).toMatch(/v-if="!cheLink && !nhung" class="cuoc"/);
+    expect(tm).toMatch(/<ChonBanThach v-if="moBan"/);
+    expect(tm).not.toMatch(/v-for="n in THACH\.SO_THE"/);
+    expect(tm).toMatch(/special: 0/);
+    expect(tm).toMatch(/@click="bamTimThe"/);
+    const cb = readFileSync(resolve(__dirname, '../src/components/ChonBanThach.vue'), 'utf8');
+    expect(cb).toMatch(/Exclude<OptionKey, 'special'>/);
+  });
+  it('người nhận thấy tấm giới thiệu TRƯỚC khi nhận bàn (/nhan tính giờ)', () => {
+    const app = readFileSync(resolve(__dirname, '../src/App.vue'), 'utf8');
+    const i = app.indexOf('function dauThachDau(');
+    const j = app.indexOf('async function dauThachDauThat(');
+    expect(i).toBeGreaterThan(0);
+    expect(j).toBeGreaterThan(i);
+    const than = app.slice(i, j);
+    expect(than).toMatch(/hoiTruocVan\(/);
+    expect(than).not.toMatch(/nhanThach\(/);
+  });
+  it('online: tấm giới thiệu thay số đếm ngược chỉ khi debug', () => {
+    const og = readFileSync(resolve(__dirname, '../src/components/OnlineGame.vue'), 'utf8');
+    expect(og).toMatch(/if \(!dangDebug\.value \|\| o\.countdownLeft\.value === null/);
   });
 });

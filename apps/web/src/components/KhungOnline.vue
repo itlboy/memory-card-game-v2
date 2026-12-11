@@ -19,6 +19,9 @@ import { TriangleAlert } from 'lucide-vue-next';
 import type { useOnlineRoom } from '@/composables/useOnlineRoom';
 import { t } from '@/lib/i18n';
 import DemNguocPhu from './DemNguocPhu.vue';
+import TruocVan from './TruocVan.vue';
+import { ROOM_LIMITS } from '@mm/engine';
+import type { ThongTinTruocVan } from '@/lib/truoc-van';
 import EmojiBlast from './EmojiBlast.vue';
 import EmojiDock from './EmojiDock.vue';
 import { cg } from '@/lib/crazy';
@@ -28,6 +31,9 @@ defineProps<{
   o: ReturnType<typeof useOnlineRoom>;
   /** Dòng "X đi trước" dưới số đếm ngược vào ván (ván có lượt); bỏ trống = chỉ con số. */
   diTruoc?: { mat?: string; anh?: string; chu: string } | null;
+  /** TẤM GIỚI THIỆU thay số đếm ngược (11.12.2026, mockup duyệt https://claude.ai/artifact/JxNXPFtTahNRpw6wSjLXnL — debug trước):
+   *  cả phòng thấy luật bàn trong lúc đếm, thanh "Vào ván sau N giây" thay hai nút. */
+  gioiThieu?: ThongTinTruocVan | null;
 }>();
 </script>
 
@@ -53,7 +59,8 @@ defineProps<{
     <slot />
 
     <!-- Đếm ngược vào ván — lớp phủ tối kín màn (DemNguocPhu teleport ra #app) -->
-    <DemNguocPhu v-if="o.countdownLeft.value !== null" :n="o.countdownLeft.value" :di-truoc="diTruoc" />
+    <TruocVan v-if="o.countdownLeft.value !== null && gioiThieu" :tt="gioiThieu" :dem="o.countdownLeft.value" :dem-tong="ROOM_LIMITS.countdownMs / 1000" />
+    <DemNguocPhu v-else-if="o.countdownLeft.value !== null" :n="o.countdownLeft.value" :di-truoc="diTruoc" />
 
     <!-- Mất mạng hẳn thì nói to, vì lúc đó bấm gì cũng không ăn -->
     <p v-if="o.netHien.value === 'lost'" class="mynet lost" role="status">

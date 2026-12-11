@@ -2,16 +2,23 @@
 /**
  * THÁCH MỚI (11.12.2026, mockup A duyệt https://claude.ai/artifact/3wYuXCsC7BYFetTGJGFSXi — thay ThachChon trong Chơi nhanh, chủ dự án:
  * "trang cấu hình gọn gàng hơn"). Chỉ ba việc: Đối thủ (ô to → BẢNG CHỌN riêng: lọc Gần hạng · Đã đấu (online hiện ngay trên dòng) + ô tìm tên, số lượt
- * còn hôm nay ở đầu bảng), Bàn chơi (4 cấp THACH.SO_THE), Gửi thách (nút ghi tổng phí). Link là dòng chữ dưới ô Đối thủ.
+ * còn hôm nay ở đầu bảng), Bàn chơi, Gửi thách (nút ghi tổng phí). Link là dòng chữ dưới ô Đối thủ.
+ * BÀN CHƠI NHƯ PHÒNG ONLINE (11.12.2026, mockup duyệt https://claude.ai/artifact/JxNXPFtTahNRpw6wSjLXnL; thay hàng 4 cỡ THACH.SO_THE):
+ * hàng Kiểu chơi (Thường · Tìm Thẻ "sắp có" — chưa có bản ghi phát lại) + dòng "Bàn … Đổi ›" mở ChonBanThach (cỡ, bộ thẻ, luật).
  * Mở từ tab Thách đấu (màn Online), hộp ThachDau, hoặc thẻ người chơi trên bảng xếp hạng (`dauTien` điền sẵn người + bàn).
  */
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
 import { Check, ChevronLeft, Clock, Link2, LoaderCircle, Play, Plus, Search, Send, Trophy, X } from 'lucide-vue-next';
-import { THACH, xuThang } from '@mm/engine';
+import { BOARD_SIZES, levelSpec, OPTION_KEYS, THACH, xuThang } from '@mm/engine';
 import { bcp, t, td, tTen } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
-import { conLuot, cuocChon, datCuoc, DEBUG_NGUOI, hop, kiemThach, taiHop, timNguoi, ungVien, type BanPhongThach, type CuaSo, type UngVien } from '@/lib/thach-dau';
+import { banChon, conLuot, cuocChon, datBan, datCuoc, DEBUG_NGUOI, hop, kiemThach, taiHop, timNguoi, ungVien, type BanPhongThach, type CauBanThach, type CuaSo, type UngVien } from '@/lib/thach-dau';
+import { loadThemes, type CardTheme } from '@/lib/themes';
+import { anhEmoji } from '@/lib/emoji';
+import { choiDuoc } from '@/lib/premium';
+import { moChucNang } from '@/lib/phan-tich';
+const ChonBanThach = defineAsyncComponent(() => import('./ChonBanThach.vue'));
 import MatNguoi from './MatNguoi.vue';
 import MatBot from './MatBot.vue';
 import DauPremium from './DauPremium.vue';
@@ -24,22 +31,48 @@ import { hoSo, tenToi } from '@/lib/ho-so';
 import { huyHieuDangDeo } from '@/lib/premium';
 import { bxhLanTruoc } from '@/lib/taikhoan';
 
-/** `ban`: thách TỪ PHÒNG ONLINE (11.12.2026, debug) — bàn đã chọn ở phòng, chỉ hiện để đọc thay hàng 4 cấp số thẻ. */
-/** `nhung`: NHÚNG vào tab "Chơi sau" của bảng Mời trong phòng online (11.12.2026, mockup duyệt https://claude.ai/artifact/JiR5qs4oowKEV7Wp5SGFkX
- *  — debug): không lớp phủ / đầu trang, danh sách chọn người nằm ngay trong tab (không mở bảng riêng), chân = bàn theo phòng + cược + gửi.
- *  `coMay`: phòng có máy → một dòng "máy không tham gia" (ván thách luôn chơi một mình). */
-const props = defineProps<{ xu: number; soThe?: number; dauTien?: UngVien | UngVien[] | null; ban?: BanPhongThach | null; nhung?: boolean; coMay?: boolean; toiDa?: number; dauLink?: boolean }>();
-const emit = defineEmits<{ close: []; tao: [soThe: number, nguoi: UngVien[], cuoc: number]; 'tao-link': [soThe: number]; chon: [nguoi: UngVien[], link: boolean] }>();
+/** `ban`: mở lại sau khi bỏ ngang ván tạo thách (đúng bàn cũ). `soThe`: thách lại cùng cỡ (bàn còn lại theo lần chọn trước). */
+const props = defineProps<{ xu: number; soThe?: number; dauTien?: UngVien | UngVien[] | null; ban?: BanPhongThach | null }>();
+const emit = defineEmits<{ close: []; tao: [ban: BanPhongThach, nguoi: UngVien[], cuoc: number]; 'tao-link': [ban: BanPhongThach] }>();
 
-const soThe = ref<number>(props.ban ? props.ban.soThe : props.soThe && (THACH.SO_THE as readonly number[]).includes(props.soThe) ? props.soThe : THACH.SO_THE[0]);
+const cauDau = (): CauBanThach => {
+  if (props.ban) return { level: props.ban.level, themeIds: props.ban.themeIds ?? [], options: { ...props.ban.options, special: 0 } };
+  const co = props.soThe ? BOARD_SIZES.find((b) => b.pairs * 2 === props.soThe) : undefined;
+  return co ? { ...banChon.value, level: co.level } : banChon.value;
+};
+const cau = ref<CauBanThach>(cauDau());
+const moBan = ref(false);
+const themes = ref<CardTheme[]>([]);
+void loadThemes().then((ds) => { themes.value = ds; });
+const soThe = computed(() => levelSpec(cau.value.level).pairs * 2);
+/** Bộ đang dùng: rỗng = mọi bộ miễn phí (như phòng online). */
+const boDung = computed(() => (cau.value.themeIds.length ? themes.value.filter((x) => cau.value.themeIds.includes(x.id)) : themes.value.filter((x) => !x.premium)));
+const boTom = computed(() => {
+  const ids = cau.value.themeIds;
+  if (!ids.length) return t('menu.nhanh.tatCaBo', { n: themes.value.filter((x) => !x.premium).length });
+  return ids.length >= themes.value.filter(choiDuoc).length ? t('menu.nhanh.tatCaBo', { n: ids.length }) : t('menu.nhanh.soBo', { n: ids.length });
+});
+const luatTom = computed(() => {
+  const bat = OPTION_KEYS.filter((k) => k !== 'special' && cau.value.options[k] > 0).map((k) => td(`opt.${k}`));
+  return bat.length ? bat.join(', ') : t('on.luatThuong');
+});
+const hinh = computed(() => boDung.value.slice(0, 3).map((x) => anhEmoji(x.symbols[0], true, 128)).filter((x): x is string => !!x));
+/** Bàn đưa ra App: đủ biểu tượng của các bộ đang dùng; thẻ đặc biệt luôn tắt. */
+function banRa(): BanPhongThach {
+  const symbols = [...new Set(boDung.value.flatMap((x) => x.symbols))];
+  return { level: cau.value.level, options: { ...cau.value.options, special: 0 }, symbols, soThe: soThe.value, tom: `${boTom.value} · ${luatTom.value}`, hinh: hinh.value, boDacBiet: false, themeIds: [...cau.value.themeIds] };
+}
+function xongBan(c: CauBanThach): void {
+  cau.value = c; datBan(c); moBan.value = false;
+  moChucNang('thach_doi_ban', { so_the: levelSpec(c.level).pairs * 2, luat: OPTION_KEYS.filter((k) => c.options[k] > 0).join(',') || 'thuong' });
+}
+function bamTimThe(): void { sfx.select(); baoNoi({ loai: 'tot', ic: 'canhBao', chu: `${t('tt.ten')}: ${t('pm.sapCo')}` }); moChucNang('thach_tim_the_sap_co'); }
 // Mảng = quay lại sau khi bỏ ngang ván tạo thách (giữ đúng những người đã chọn)
 const chon = ref<UngVien[]>(Array.isArray(props.dauTien) ? [...props.dauTien] : props.dauTien ? [props.dauTien] : []);
 const moBang = ref(false);
 /** GỬI BẰNG LINK (11.12.2026, chủ dự án: "bấm vào gửi link cho bạn bè là start vào ván luôn là sao? ko hiểu"): bấm chỉ đổi ô Đối thủ
  *  sang "Bạn bè qua link" + giải thích "bạn chơi trước, xong ván mới có link"; vào ván bằng nút chính. */
-const cheLink = ref(!!props.dauLink);
-/** Nhúng mở lại khi phòng đã có ghế chơi sau: được bấm Xong với danh sách rỗng để gỡ hết. */
-const coSan = !!props.dauLink || chon.value.length > 0;
+const cheLink = ref(false);
 const cua = ref<CuaSo | null | 'loi' | 'tai'>('tai');
 const loc = ref<'gan' | 'da'>('gan');
 const tim = ref('');
@@ -47,7 +80,7 @@ onMounted(async () => { void taiHop(); cua.value = await ungVien(); });
 
 const ten = (n: { name: string }): string => n.name || t('thd.anDanh');
 /** Tối đa người chọn được lượt này: còn lượt thì THACH.NGUOI_LAN, hết lượt thì 0. */
-const tran = computed(() => Math.min(props.toiDa ?? Infinity, dangDebug.value ? DEBUG_NGUOI : conLuot.value > 0 ? THACH.NGUOI_LAN : 0));
+const tran = computed(() => (dangDebug.value ? DEBUG_NGUOI : conLuot.value > 0 ? THACH.NGUOI_LAN : 0));
 const du = computed(() => chon.value.length >= tran.value);
 /** CHỌN MỨC CƯỢC (11.12.2026, mockup https://claude.ai/artifact/ToUxdJVhEDT1LL8NM531L1): mỗi người đặt `cuoc`, người thách trả
  *  cuoc × số người lúc gửi; thắng mỗi người nhận xuThang(cuoc). Mức không đủ xu cho số người đã chọn thì mờ; mức đang chọn vượt ví
@@ -119,9 +152,9 @@ function bo(n: UngVien): void { sfx.select(); chon.value = chon.value.filter((c)
 function doiLink(v: boolean): void { if (v && !tran.value) return; sfx.select(); cheLink.value = v; }
 const dangKiem = ref(false);
 async function gui(): Promise<void> {
-  if (cheLink.value) { if (!tran.value) return; sfx.select(); if (props.nhung) emit('chon', [], true); else emit('tao-link', soThe.value); return; }
-  if (props.nhung && !chon.value.length) { if (coSan) { sfx.select(); emit('chon', [], false); } return; }
-  if (!chon.value.length || (!props.nhung && !duXu.value) || !tran.value || dangKiem.value) return;
+  if (!themes.value.length) return;
+  if (cheLink.value) { if (!tran.value) return; sfx.select(); emit('tao-link', banRa()); return; }
+  if (!chon.value.length || !duXu.value || !tran.value || dangKiem.value) return;
   sfx.select();
   // Kiểm trước khi chơi (11.12.2026): hết lượt / ai đó đầy hộp → báo ngay, bỏ chọn người đầy, KHÔNG vào ván
   dangKiem.value = true;
@@ -135,27 +168,25 @@ async function gui(): Promise<void> {
     baoNoi({ loai: 'can', ic: 'canhBao', chu: tTen('thd.loi.dayHopTen', { ten, n: THACH.CHO_TOI_DA }), ms: 5000 });
     return;
   }
-  if (props.nhung) emit('chon', chon.value, false);
-  else emit('tao', soThe.value, chon.value, cuoc.value);
+  emit('tao', banRa(), chon.value, cuoc.value);
 }
 function lui(): void { if (moBang.value) moBang.value = false; else emit('close'); }
 </script>
 
 <template>
-  <div :class="nhung ? 'goc-nhung' : 'overlay'" :role="nhung ? undefined : 'dialog'" :aria-modal="nhung ? undefined : 'true'" :aria-labelledby="nhung ? undefined : 'thmTitle'" @keydown.esc="nhung || lui()">
-    <div class="thm" :class="{ nhung }">
-      <header v-if="!nhung" class="dau">
+  <div class="overlay" role="dialog" aria-modal="true" aria-labelledby="thmTitle" @keydown.esc="lui">
+    <div class="thm">
+      <header class="dau">
         <button class="btn lui" type="button" :aria-label="t('menu.quayLai')" @click="lui"><ChevronLeft :size="22" /></button>
         <h2 id="thmTitle">{{ t('thd.thachMoi') }}</h2>
       </header>
 
-      <p v-if="!nhung" class="nhan">{{ t('thd.doiThu') }}</p>
+      <p class="nhan">{{ t('thd.doiThu') }}</p>
       <div v-if="cheLink" class="doithu link">
         <span class="cong"><Link2 :size="22" /></span>
         <span class="lk-chu"><b>{{ t('thd.quaLink') }}</b><small>{{ t('thd.quaLinkPhu') }}</small></span>
         <button class="xo thach th-nho" type="button" :aria-label="t('thd.boLink')" @click="doiLink(false)"><X :size="12" :stroke-width="3" /></button>
       </div>
-      <template v-if="nhung" />
       <button v-else-if="!chon.length" class="doithu rong thach" type="button" :disabled="!tran" @click="sfx.select(); moBang = true">
         <span class="cong"><Plus :size="24" /></span>{{ tran ? t('thd.chonDoiThu') : t('thd.hetLuotMoi') }}
       </button>
@@ -169,40 +200,27 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
           <span class="av"><Plus :size="22" /></span><span class="pt">{{ t('thd.them') }}</span>
         </button>
       </div>
-      <button v-if="!cheLink && !nhung" class="lk thach th-nho" type="button" :disabled="!tran" @click="doiLink(true)"><Link2 :size="16" />{{ t('thd.hoacLink') }}</button>
+      <button v-if="!cheLink" class="lk thach th-nho" type="button" :disabled="!tran" @click="doiLink(true)"><Link2 :size="16" />{{ t('thd.hoacLink') }}</button>
 
-      <p v-if="!nhung" class="nhan">{{ t('thd.banChoi') }}</p>
-      <div v-if="ban && !nhung" class="ban-phong">
-        <span class="bp-hinh" aria-hidden="true"><img v-for="h in ban.hinh" :key="h" :src="h" alt=""></span>
-        <span class="bp-chu"><b>{{ t('on.ban', { n: ban.soThe }) }}</b><small>{{ ban.tom }}</small></span>
-        <span class="bp-theo">{{ t('thd.phong.theoPhong') }}</span>
-      </div>
-      <p v-if="ban?.boDacBiet && !nhung" class="bp-bo">{{ t('thd.phong.boDacBiet') }}</p>
-      <div v-else-if="!ban" class="cap" role="radiogroup" :aria-label="t('thd.banChoi')">
-        <button v-for="n in THACH.SO_THE" :key="n" class="thach th-nho th-chon" type="button" role="radio" :aria-checked="soThe === n" :aria-label="t('thd.nThe', { n })" @click="sfx.select(); soThe = n">
-          <b>{{ n }}</b><span>{{ td(`thd.cap.${n}`) }}</span>
-        </button>
-      </div>
+      <p class="nhan">{{ t('thd.banChoi') }}</p>
+      <span class="kieu-seg" role="radiogroup" :aria-label="t('menu.kieuChoi')">
+        <button class="nut-kieu thach th-nho th-chon" type="button" role="radio" aria-checked="true">{{ t('menu.kieu.thuong') }}</button>
+        <button class="nut-kieu thach th-nho th-chon sap" type="button" role="radio" aria-checked="false" @click="bamTimThe">{{ t('tt.ten') }}<small>{{ t('pm.sapCo') }}</small></button>
+      </span>
+      <button class="nh-dong ban-dong thach" type="button" :disabled="!themes.length" @click="sfx.select(); moBan = true">
+        <span class="nh-hinh" aria-hidden="true"><img v-for="h in hinh" :key="h" :src="h" alt=""></span>
+        <span class="nh-chu"><strong>{{ t('on.ban', { n: soThe }) }}</strong><small>{{ boTom }} · {{ luatTom }}</small></span>
+        <span class="nh-sua">{{ t('menu.nhanh.doi') }} ›</span>
+      </button>
 
-      <div v-if="!nhung" class="luat">
+      <div class="luat">
         <span><Trophy :size="15" /><span>{{ t('thd.luatThang') }}</span></span>
         <span><Play :size="15" /><span>{{ cheLink ? t('thd.luatLink') : t('thd.luatTruoc') }}</span></span>
         <span><Clock :size="15" /><span>{{ cheLink ? t('thl.luat1') : t('thd.luatHan') }}</span></span>
       </div>
 
       <div class="cuoi">
-        <!-- Nhúng: bàn theo phòng một dòng gọn ngay trên cược -->
-        <!-- Nhúng (11.12.2026, chủ dự án: "tạm thời bỏ cược tiền… chơi sau chỉ thay phần người chơi thôi, sau đó vẫn ra bên ngoài để
-             bắt đầu"): chân chỉ còn MỘT nút đưa người đã chọn vào ghế trống của phòng — không cược, không dòng bàn; danh sách dài ra. -->
-        <button
-          v-if="nhung" class="btn-primary thach th-tim co-dau-debug gui" type="button"
-          :disabled="cheLink ? !tran : (!chon.length && !coSan) || dangKiem" :aria-busy="dangKiem" @click="gui"
-        >
-          <component :is="cheLink ? Link2 : Check" :size="20" />
-          {{ cheLink ? t('moi.sau.themLink') : chon.length ? t('moi.sau.them', { n: chon.length }) : coSan ? t('moi.sau.xong') : t('thd.chonTruoc') }}
-          <DauDebug />
-        </button>
-        <div v-if="!cheLink && !nhung" class="cuoc">
+        <div v-if="!cheLink" class="cuoc">
           <p class="cuoc-nhan"><b>{{ t('thd.cuoc.muc') }}</b><span>{{ t('thd.cuoc.vi', { n: num(xu) }) }}</span></p>
           <div class="cuoc-chips" role="radiogroup" :aria-label="t('thd.cuoc.muc')">
             <button
@@ -212,7 +230,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
           </div>
           <p class="cuoc-tom">{{ t('thd.cuoc.tom', { n: num(xuThang(cuoc)), p: Math.round(THACH.PHI_HT * 100) }) }}</p>
         </div>
-        <button v-if="!nhung" class="btn-primary thach th-tim co-dau-debug gui" type="button" :disabled="cheLink ? !tran : (!chon.length || !duXu || !tran || dangKiem)" :aria-busy="dangKiem" @click="gui">
+        <button class="btn-primary thach th-tim co-dau-debug gui" type="button" :disabled="cheLink ? !tran : (!chon.length || !duXu || !tran || dangKiem)" :aria-busy="dangKiem" @click="gui">
           <component :is="cheLink ? Play : Send" :size="20" />
           {{ cheLink ? t('thd.choiLayLink') : !chon.length ? t('thd.chonTruoc') : !duXu ? t('thd.khongDuXu') : t('thd.choiGui') }}
           <small v-if="!cheLink && chon.length" class="phi"><DongXu :size="15" />{{ num(phi) }}</small>
@@ -220,11 +238,11 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
         </button>
       </div>
 
-      <!-- BẢNG CHỌN ĐỐI THỦ — nhúng thì nằm ngay trong tab (order đặt nó trên chân), không lớp phủ -->
-      <div v-if="moBang || (nhung && !cheLink)" :class="nhung ? 'ds-nhung' : 'sheet-nen'" @click.self="nhung || (moBang = false)">
-        <div class="sheet" :class="{ 'sheet-nhung': nhung }" :role="nhung ? undefined : 'dialog'" :aria-label="t('thd.chonDoiThu')">
-          <span v-if="!nhung" class="keo" aria-hidden="true" />
-          <div v-if="!nhung" class="sh-dau">
+      <!-- BẢNG CHỌN ĐỐI THỦ -->
+      <div v-if="moBang" class="sheet-nen" @click.self="moBang = false">
+        <div class="sheet" role="dialog" :aria-label="t('thd.chonDoiThu')">
+          <span class="keo" aria-hidden="true" />
+          <div class="sh-dau">
             <h3>{{ t('thd.chonDoiThu') }}</h3>
             <span v-if="!dangDebug" class="cn">{{ t('thd.conHomNay', { n: conLuot, m: THACH.LAN_NGAY }) }}</span>
           </div>
@@ -256,11 +274,11 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
               <li v-if="viTriToi === dsHien.length" class="toi"><span class="hang">{{ num(hangToi) }}</span><span class="mat" :class="{ 'vong-mau': !!toiMau }" :style="toiMau ? { '--m': toiMau } : undefined"><MatBot :mat="hoSo.mat || '🙂'" /><DauPremium :loai="huyHieuDangDeo || undefined" /></span><span class="ten"><span class="tt">{{ tenToi || t('thd.ban') }}</span><CoNuoc :qg="toiQg" /><i class="nhan-ban">{{ t('bxh.ban') }}</i></span><span class="so">{{ diemToi == null ? '–' : num(diemToi) }}</span><span class="cho-chon" /></li>
             </ol>
           </div>
-          <button v-if="nhung" class="lk thach th-nho" type="button" :disabled="!tran" @click="doiLink(true)"><Link2 :size="16" />{{ t('thd.hoacLink') }}</button>
-          <button v-else class="btn-primary xong" type="button" @click="sfx.select(); moBang = false">{{ chon.length ? t('thd.xongN', { n: chon.length }) : t('thd.xong') }}</button>
+          <button class="btn-primary xong" type="button" @click="sfx.select(); moBang = false">{{ chon.length ? t('thd.xongN', { n: chon.length }) : t('thd.xong') }}</button>
         </div>
       </div>
     </div>
+    <ChonBanThach v-if="moBan" :cau="cau" :themes="themes" @xong="xongBan" @dong="moBan = false" />
   </div>
 </template>
 
@@ -300,18 +318,12 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 .xo { position: absolute; top: -8px; right: -2px; width: 24px; height: 24px; min-height: 24px; border-radius: 50%; display: grid; place-items: center; padding: 0; }
 .lk { align-self: center; min-height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; }
 .lk:disabled { opacity: .5; cursor: default; }
-.ban-phong { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 6px 12px; border-radius: 16px; background: var(--panel-soft); }
-.bp-hinh { display: flex; flex: none; }
-.bp-hinh img { width: 26px; height: 26px; margin-inline-end: -8px; }
-.bp-chu { flex: 1; display: grid; line-height: 1.2; padding-inline-start: 8px; min-width: 0; }
-.bp-chu b { font-family: var(--font-display); font-weight: 800; font-size: 16px; }
-.bp-chu small { font-size: 12px; font-weight: 700; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bp-theo { flex: none; font-size: 11px; font-weight: 800; opacity: .7; }
-.bp-bo { margin: -2px 2px 0; font-size: 12px; font-weight: 700; opacity: .75; }
-.cap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.cap button { min-height: 54px; padding: 4px 2px; display: grid; align-content: center; line-height: 1.1; }
-.cap b { font-family: var(--font-display); font-weight: 900; font-size: 19px; }
-.cap span { font-size: 11px; font-weight: 700; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kieu-seg { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 999px; background: var(--panel-soft); border: 2px solid var(--line); box-shadow: inset 0 2px 4px rgba(29, 42, 90, .14); }
+.nut-kieu { min-height: 40px; margin: 0; border-radius: 999px; font: 800 15px var(--font-display); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.nut-kieu.sap { opacity: .6; }
+.nut-kieu small { font: 800 10.5px var(--font-body); padding: 1px 6px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 10%, transparent); }
+.ban-dong { margin: 0; height: auto; min-height: 52px; padding: 6px 12px; border-radius: 16px; }
+.ban-dong:disabled { opacity: .6; }
 .luat { display: grid; gap: 5px; padding: 10px 12px; border-radius: 16px; background: var(--panel-soft); color: var(--muted); font-size: 12.5px; font-weight: 600; line-height: 1.4; margin-top: 4px; }
 .luat > span { display: flex; gap: 8px; align-items: center; }
 .luat svg { flex: none; }
@@ -374,18 +386,4 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 .av.vong-mau { background: var(--m); }
 .av .dot { right: -3px; bottom: -3px; width: 11px; height: 11px; box-shadow: 0 0 0 2px var(--panel-solid, #fff); }
 .xong { margin-top: 0; min-height: 50px; }
-/* NHÚNG trong bảng Mời (tab Chơi sau) */
-.goc-nhung { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.thm.nhung { width: 100%; height: auto; flex: 1; min-height: 0; padding: 0; border-radius: 0; background: none; overflow: visible; gap: 6px; }
-.thm.nhung .cuoi { order: 3; margin-top: 0; padding-top: 8px; border-top: 1.5px solid var(--line, rgba(128, 128, 170, .3)); gap: 6px; }
-.thm.nhung .thach.chip-cuoc { min-height: 42px; }
-.thm.nhung .cuoc-tom { font-size: 12px; }
-.ds-nhung { order: 1; flex: 1; min-height: 0; display: flex; }
-.sheet.sheet-nhung { height: auto; flex: 1; min-height: 0; padding: 0; border-radius: 0; background: none; gap: 6px; }
-.sheet.sheet-nhung .lk { margin-top: 2px; }
-.bro { margin: 0; display: flex; align-items: baseline; gap: 8px; font-family: var(--font-display); font-size: 14px; }
-.bro b { font-weight: 800; flex: none; }
-.bro small { flex: 1; min-width: 0; font: 700 12px var(--font-body, inherit); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bro em { flex: none; font: 800 11px var(--font-body, inherit); font-style: normal; color: var(--muted); }
-.thm.nhung .bp-bo { margin: -3px 0 0; }
 </style>

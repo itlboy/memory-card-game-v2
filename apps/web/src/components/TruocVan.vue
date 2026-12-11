@@ -4,25 +4,28 @@
  * lib/truoc-van.ts từ cấu hình ván. Trượt lên từ đáy; "Bắt đầu" mới thật sự vào ván (App giữ việc cần làm cho tới lúc đó).
  */
 import { onMounted, reactive } from 'vue';
-import { ArrowLeftRight, Bomb, Bot, CalendarCheck, Eye, Flag, Heart, Layers, Play, Shuffle, Snowflake, Sparkles, Timer, Users, Zap } from 'lucide-vue-next';
+import { ArrowLeftRight, Bomb, Bot, CalendarCheck, Coins, Eye, Flag, Globe, Heart, Hourglass, Layers, Play, Shuffle, Snowflake, Sparkles, Swords, Timer, Users, Zap } from 'lucide-vue-next';
+import MatNguoi from './MatNguoi.vue';
 import { t } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
 import { anhEmoji } from '@/lib/emoji';
 import type { IcTruocVan, KieuTruocVan, ThongTinTruocVan } from '@/lib/truoc-van';
 
-const props = defineProps<{ tt: ThongTinTruocVan }>();
+/** `dem` (online): số giây còn lại tới lúc vào ván — thay hai nút bằng thanh chạy (cả phòng vào cùng lúc, không ai bấm). */
+const props = defineProps<{ tt: ThongTinTruocVan; dem?: number | null; demTong?: number }>();
 const emit = defineEmits<{ 'bat-dau': []; phu: [] }>();
 
-const IC_KIEU: Record<KieuTruocVan, unknown> = { chien_dich: Flag, nhanh: Zap, may: Bot, nhieu: Users, ttn: CalendarCheck };
+const IC_KIEU: Record<KieuTruocVan, unknown> = { chien_dich: Flag, nhanh: Zap, may: Bot, nhieu: Users, ttn: CalendarCheck, thach: Swords, online: Globe };
 const MAU_KIEU: Record<KieuTruocVan, [string, string]> = {
   /* ĐỦ TƯƠNG PHẢN CHO CHỮ TRẮNG (02.12.2026, chủ dự án: "xanh chữ trắng hơi khó nhìn", "màu cam chữ trắng khó nhìn quá") — mọi dải
      đậm hơn; nền tối còn dịu thêm ở CSS (`:root[data-theme='dark'] .tv-dau`), không chói giữa màn tối */
-  chien_dich: ['#34a043', '#1f7d2d'], nhanh: ['#3f86f0', '#2456c4'], may: ['#e5507a', '#b8324f'], nhieu: ['#9461f0', '#6a3bc9'], ttn: ['#e0701c', '#b84a14']
+  chien_dich: ['#34a043', '#1f7d2d'], nhanh: ['#3f86f0', '#2456c4'], may: ['#e5507a', '#b8324f'], nhieu: ['#9461f0', '#6a3bc9'], ttn: ['#e0701c', '#b84a14'],
+  thach: ['#9461f0', '#6a3bc9'], online: ['#1f9e95', '#137a72']
 };
-const IC_O: Record<IcTruocVan, unknown> = { gio: Timer, tim: Heart, mat: Eye, xao: Shuffle, la: Layers, dacBiet: Sparkles };
+const IC_O: Record<IcTruocVan, unknown> = { gio: Timer, tim: Heart, mat: Eye, xao: Shuffle, la: Layers, dacBiet: Sparkles, xu: Coins, luot: Hourglass };
 const IC_POWER: Record<string, unknown> = { bomb: Bomb, swap: ArrowLeftRight, freeze: Snowflake, x2: Sparkles };
 
-onMounted(() => sfx.select());
+onMounted(() => { if (props.dem == null) sfx.select(); });
 /* LÁ ÚP MỞ TRONG DẢI MÀU (bản 2, chủ dự án: "chỗ xanh da trời cho thêm các hiệu ứng lá bài úp mở cho vui mắt"): cặp lá giữa lật ra
    cùng hình rồi sáng viền xanh (ghép đúng), 4 lá nhỏ hai bên trôi + lật chậm. Chỉ CSS transform, không filter; giảm chuyển động thì đứng. */
 /* Mỗi vòng lật ra HÌNH KHÁC (chủ dự án: "các thẻ popup mở ra thì đổi nội dung"): đổi lúc hết một vòng (`animationiteration`) — đúng lúc
@@ -54,14 +57,21 @@ const saoTrong = (n: number): string => '★'.repeat(3 - Math.min(3, n === 4 ? 3
             <i @animationiteration="doiNho(i)"><b class="lung" /><em class="mat"><img v-if="anhEmoji(hinh(l.k))" :src="anhEmoji(hinh(l.k))!" alt=""><template v-else>{{ hinh(l.k) }}</template></em></i>
           </span>
         </span>
-        <span class="tv-cap" aria-hidden="true">
+        <!-- Thách / online: MẶT NGƯỜI thay cặp lá giữa (mockup duyệt JxNXPFtTahNRpw6wSjLXnL) -->
+        <span v-if="tt.mat?.length" class="tv-mat" :class="{ vs: tt.vs }" aria-hidden="true">
+          <template v-for="(m, i) in tt.mat" :key="i">
+            <b v-if="tt.vs && i === 1" class="chu-vs">VS</b>
+            <span class="av" :class="{ 'vong-mau': !!m.mau }" :style="m.mau ? { '--m': m.mau } : undefined"><MatNguoi :mat="m.mat" :anh="m.anh" /></span>
+          </template>
+        </span>
+        <span v-else class="tv-cap" aria-hidden="true">
           <span v-for="k in 2" :key="k" class="lm ghep" :style="{ '--w': '46px', '--h': sac(cap.k), '--tre': k === 2 ? '.25s' : '0s' }">
             <i @animationiteration="k === 2 && doiCap()"><b class="lung" /><em class="mat"><img v-if="anhEmoji(hinh(cap.k))" :src="anhEmoji(hinh(cap.k))!" alt=""><template v-else>{{ hinh(cap.k) }}</template></em></i>
           </span>
           <span class="tv-ic"><component :is="IC_KIEU[tt.kieu]" :size="18" :stroke-width="2.8" /></span>
         </span>
         <b id="tvTen" class="tv-ten">{{ tt.ten }}</b>
-        <span class="tv-muc">{{ tt.muc }}</span>
+        <span v-if="tt.muc" class="tv-muc">{{ tt.muc }}</span>
       </div>
       <div class="tv-than">
         <div class="tv-dk">
@@ -90,8 +100,13 @@ const saoTrong = (n: number): string => '★'.repeat(3 - Math.min(3, n === 4 ? 3
           <span class="vach" :aria-label="`${tt.may.bac}/${tt.may.tong}`"><i v-for="k in tt.may.tong" :key="k" :class="{ d: k <= tt.may.bac }" /></span>
         </div>
       </div>
-      <div class="tv-nut">
-        <button class="thach th-nho phu" type="button" @click="emit('phu')">{{ tt.phu }}</button>
+      <div v-if="dem != null" class="tv-nut">
+        <span class="tv-dem" role="status" aria-live="polite">
+          <i :style="{ animationDuration: `${(demTong ?? 3) * 1000}ms` }" aria-hidden="true" /><span>{{ t('tv.vaoSau', { n: dem }) }}</span>
+        </span>
+      </div>
+      <div v-else class="tv-nut">
+        <button v-if="tt.phu" class="thach th-nho phu" type="button" @click="emit('phu')">{{ tt.phu }}</button>
         <button class="thach th-xanh chinh" type="button" @click="emit('bat-dau')"><Play :size="18" fill="currentColor" aria-hidden="true" />{{ t('tv.batDau') }}</button>
       </div>
     </div>
@@ -170,9 +185,24 @@ const saoTrong = (n: number): string => '★'.repeat(3 - Math.min(3, n === 4 ? 3
 .tv-may .vach i { width: 7px; height: 18px; border-radius: 3px; background: var(--line); }
 .tv-may .vach i.d { background: #ef4b5f; }
 .tv-nut { display: flex; gap: 8px; padding: 14px 14px 0; }
+/* Mặt người (thách / online) */
+.tv-mat { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 8px; }
+.tv-mat .av { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; font-size: 22px; background: rgba(255, 255, 255, .92); box-shadow: 0 0 0 2.5px rgba(255, 255, 255, .6), 0 3px 0 rgba(0, 0, 0, .18); }
+.tv-mat .av.vong-mau { background: var(--m); }
+.tv-mat.vs { gap: 12px; }
+.tv-mat.vs .av { width: 56px; height: 56px; border-radius: 17px; font-size: 30px; }
+.chu-vs { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 900 14px var(--font-display); color: #6a3b00;
+  background: linear-gradient(#ffe07a, #f2b51c); box-shadow: 0 3px 0 #b9800b; }
+/* Online: thanh chạy tới lúc vào ván (transform — không đụng layout) */
+.tv-dem { position: relative; flex: 1; height: 50px; border-radius: 16px; overflow: hidden; display: grid; place-items: center; background: var(--surface-2, color-mix(in srgb, var(--fg) 7%, transparent));
+  font: 900 17px var(--font-display); }
+.tv-dem i { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, #8fe35f, #4caf2a); opacity: .45; animation: tv-chay linear both; }
+.tv-dem span { position: relative; }
+@keyframes tv-chay { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+:dir(rtl) .tv-dem i { transform-origin: right; }
 .tv-nut .chinh { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px; font: 900 19px var(--font-display); }
 .tv-nut .phu { padding: 13px 14px; font: 800 14px var(--font-body); }
 @keyframes tv-mo { from { opacity: 0; } }
 @keyframes tv-len { from { transform: translateY(110%); } }
-@media (prefers-reduced-motion: reduce) { .tv, .tv-nen, .lm, .lm > i, .lm .mat { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .tv, .tv-nen, .lm, .lm > i, .lm .mat { animation: none !important; } .tv-dem i { animation-duration: 0s !important; transform: scaleX(1); opacity: .25; } }
 </style>

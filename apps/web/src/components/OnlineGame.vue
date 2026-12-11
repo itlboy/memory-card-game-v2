@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import ChuTen from '@/components/ChuTen.vue';
-import { isDraw, laBotId } from '@mm/engine';
+import { configFromOptions, isDraw, laBotId } from '@mm/engine';
+import { thongTinTruocVan, type ThongTinTruocVan } from '@/lib/truoc-van';
+import { dangDebug } from '@/lib/debug';
 import GhepFx from './GhepFx.vue';
 import ChuoiFx from './ChuoiFx.vue';
 import MatNguoi from './MatNguoi.vue';
@@ -44,6 +46,14 @@ const props = defineProps<{ o: ReturnType<typeof useOnlineRoom> }>();
 const emit = defineEmits<{ quit: []; chinh: [] }>();
 const o = props.o;
 /** Avatar người đi đầu (đếm ngược trước ván) — thay 🎲. Online có BOT (mặt là khoá `:rong-vang:`…) nên phải vẽ qua MatNguoi, đừng in chữ trơn. */
+/** Tấm giới thiệu trong lúc đếm ngược vào ván (debug trước — 11.12.2026): luật bàn của phòng + cả phòng + người đi trước. */
+const gioiThieu = computed<ThongTinTruocVan | null>(() => {
+  const r = o.room.value;
+  if (!dangDebug.value || o.countdownLeft.value === null || !r) return null;
+  const ps = r.players;
+  const cfg = configFromOptions({ options: r.config.options, level: r.config.level, symbols: [], seed: 0, players: ps.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar })) });
+  return thongTinTruocVan({ cfg, kieu: 'online', online: { nguoi: ps.map((p) => ({ mat: p.avatar || '🙂', mau: p.mau, anh: anhCua(p.id) })), diTruoc: o.countdown.value?.firstName || undefined } });
+});
 /** Dòng "X đi trước" dưới số đếm ngược vào ván (DemNguocPhu qua KhungOnline). */
 const diTruoc = computed(() => (o.countdownLeft.value === null ? null : {
   mat: matDiTruoc.value, anh: anhCua(o.countdown.value?.firstId ?? ''), chu: tTen('game.diTruoc', { ten: o.countdown.value?.firstName ?? '' })
@@ -454,7 +464,7 @@ function thanhVienCua(id: string): { mat?: string; anh?: string; ten: string } |
 </script>
 
 <template>
-  <KhungOnline :o="o" class="game" :style="fitStyle" :di-truoc="diTruoc">
+  <KhungOnline :o="o" class="game" :style="fitStyle" :di-truoc="diTruoc" :gioi-thieu="gioiThieu">
     <template #hud>
       <HudBar
         :score="0" :moves="o.view.value?.moves ?? 0"
