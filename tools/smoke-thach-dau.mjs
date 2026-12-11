@@ -82,6 +82,8 @@ try {
   ok(cua?.ds?.every((d) => typeof d.tk === 'string' && !('ai' in d)), 'ung-vien: chỉ trả tk, không lộ danh tính');
   const tkTen = Object.fromEntries((cua?.ds ?? []).map((d) => [d.name, d.tk]));
   ok(!!tkTen.Smk9 && !!tkTen.Smk10 && !tkTen.Smk8, 'ung-vien: có người kề trên/dưới, không có chính mình');
+  const uvDbg = (await goi('/api/thach/ung-vien', { khach: A.k, dbg: '1412' })).data?.cua;
+  ok((uvDbg?.ds?.length ?? 0) >= 24 && !uvDbg.ds.some((d) => d.name === 'Smk8'), `ung-vien debug: cả bảng tuần (${uvDbg?.ds?.length})`);
   const uvD = (await goi('/api/thach/ung-vien', { khach: D.k })).data?.cua;
   ok(uvD?.ds?.length === 20 && uvD.ds.every((d) => d.hang > uvD.hang), 'ung-vien hạng đầu (trong nhóm smoke): 20 người dưới');
   const uvG = (await goi('/api/thach/ung-vien', { khach: G.k })).data?.cua;

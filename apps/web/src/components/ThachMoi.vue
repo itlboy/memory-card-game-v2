@@ -152,7 +152,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
           <span class="keo" aria-hidden="true" />
           <div class="sh-dau">
             <h3>{{ t('thd.chonDoiThu') }}</h3>
-            <span class="cn">{{ t('thd.conHomNay', { n: conLuot, m: THACH.LAN_NGAY }) }}</span>
+            <span v-if="!dangDebug" class="cn">{{ t('thd.conHomNay', { n: conLuot, m: THACH.LAN_NGAY }) }}</span>
           </div>
           <label class="tim"><Search :size="16" /><input v-model="tim" type="search" :placeholder="t('thd.timTen')" :aria-label="t('thd.timTen')"></label>
           <div class="loc" role="radiogroup">

@@ -189,7 +189,7 @@ async function nhanThuong(): Promise<void> {
 }
 
 export async function ungVien(): Promise<CuaSo | null | 'loi'> {
-  try { const r = await goi<{ cua?: CuaSo | null }>('/api/thach/ung-vien'); return r.ok ? r.data.cua ?? null : 'loi'; } catch { return 'loi'; }
+  try { const r = await goi<{ cua?: CuaSo | null }>('/api/thach/ung-vien', dangDebug.value ? { dbg: '1412' } : {}); return r.ok ? r.data.cua ?? null : 'loi'; } catch { return 'loi'; }
 }
 /** Tìm tên trên TOÀN BỘ người chơi (debug, 11.12.2026 — thách tài khoản khác của mình). Lỗi → []. */
 export async function timNguoi(q: string): Promise<UngVien[]> {

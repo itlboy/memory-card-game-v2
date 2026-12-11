@@ -989,7 +989,7 @@ hopQua = await moHopQua(kho?.pool ?? null, (k, t) => taiKhoan?.aiTu(k, t) ?? nul
 thachDau = taiKhoan ? await moThachDau({
   pool: kho?.pool ?? null,
   aiTu: (k, t) => taiKhoan?.aiTu(k, t) ?? null,
-  cuaSoTuan: (ai, now) => taiKhoan!.cuaSoTuan(ai, now),
+  cuaSoTuan: (ai, now, n) => taiKhoan!.cuaSoTuan(ai, now, n),
   timTen: (q) => taiKhoan!.timTen(q),
   thongTin: (ai) => taiKhoan!.thongTin(ai),
   hoSo: (ai, now) => taiKhoan!.hoSo(ai, now),

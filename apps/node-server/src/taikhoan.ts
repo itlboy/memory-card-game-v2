@@ -567,7 +567,8 @@ export interface TaiKhoan {
    * THÁCH ĐẤU (10.12.2026): 10 người gần `ai` nhất trên bảng TUẦN (5 trên + 5 dưới, mép bảng dồn sang phía kia). Bảng tuần
    * này chưa có mình hoặc chưa đủ `THACH.BANG_TOI_THIEU` người → bảng tuần trước. Không có hạng ở cả hai → null.
    */
-  cuaSoTuan(ai: string, now: number): Promise<CuaSoTuan | null>;
+  /** `n`: số người lấy quanh mình (mặc định THACH.CUA_SO; debug lấy cả bảng tuần). */
+  cuaSoTuan(ai: string, now: number, n?: number): Promise<CuaSoTuan | null>;
   /** TÌM THEO TÊN trên toàn bộ người chơi (11.12.2026, chủ dự án: "cho tài khoản debug được mời tất cả mọi người") — tối đa 30, xu cao trước. */
   timTen(q: string): Promise<(DongNguoi & { ai: string; hang: number; totalScore: number })[]>;
   /** Tên / mặt / màu công khai theo danh tính (như một dòng bảng xếp hạng) — hiện người thách / người nhận. */
@@ -1052,7 +1053,7 @@ export async function moTaiKhoan(
       for (const r of rows as { player: string; is_guest: number; score: number }[]) ra[`${Number(r.is_guest) === 1 ? 'k' : 'u'}:${r.player}`] = Number(r.score);
       return ra;
     },
-    async cuaSoTuan(ai, now) {
+    async cuaSoTuan(ai, now, n = THACH.CUA_SO) {
       const m = /^(u|k):(.+)$/.exec(ai);
       if (!m) return null;
       const laKhach = m[1] === 'k' ? 1 : 0, player = m[2]!;
@@ -1069,12 +1070,12 @@ export async function moTaiKhoan(
       const a = await thu(nay);
       const chon = a && a.tong >= THACH.BANG_TOI_THIEU ? a : (await thu(truoc)) ?? a;
       if (!chon) return null;
-      const { tu, den } = cuaSoHang(chon.hang, chon.tong);
+      const { tu, den } = cuaSoHang(chon.hang, chon.tong, n);
       const [rows] = await pool!.query(
         `SELECT ${COT_TUAN} ${TU_TUAN} ORDER BY w.score DESC, w.player ASC LIMIT ? OFFSET ?`, [chon.tuan, den - tu + 2, Math.max(0, tu - 1)]
       ) as unknown as [Record<string, unknown>[]];
       const ds = rows.map((r, i) => ({ ...dongCongKhai(r), ai: khoaDong(r), hang: tu + i }))
-        .filter((d) => d.ai !== ai).slice(0, THACH.CUA_SO);
+        .filter((d) => d.ai !== ai).slice(0, n);
       return { tuan: chon.tuan, nay: chon.tuan === nay, hang: chon.hang, tong: chon.tong, diem: chon.diem, ds };
     },
     async thongTin(ai) {

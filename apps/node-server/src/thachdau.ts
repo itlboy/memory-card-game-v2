@@ -26,6 +26,8 @@ export const VAN_GIU = 200;
 /** Mã debug (trùng MatKhauDebug.vue — cửa mềm) và số người tối đa một lần khi debug. */
 const MA_DEBUG = '1412';
 export const DEBUG_NGUOI = 20;
+/** Debug: danh sách gợi ý lấy cả bảng tuần, tối đa ngần này người. */
+export const DEBUG_BANG = 300;
 export const VAN_NGAY = 30;
 const THAN_TOI_DA = 400 * 1024;
 const KIEU_VAN = ['nhanh', 'cd', 'may', 'ttn', 'thach', 'khac'] as const;
@@ -34,7 +36,7 @@ type KieuVan = typeof KIEU_VAN[number];
 export interface ThachDauDeps {
   pool: Pool | null;
   aiTu: (khach: unknown, token: unknown) => string | null;
-  cuaSoTuan: (ai: string, now: number) => Promise<CuaSoTuan | null>;
+  cuaSoTuan: (ai: string, now: number, n?: number) => Promise<CuaSoTuan | null>;
   timTen?: (q: string) => Promise<CuaSoTuan['ds']>;
   thongTin: (ai: string[]) => Promise<Record<string, DongNguoi>>;
   /** Thẻ người chơi trên bảng xếp hạng (taikhoan.ts `hoSo`). */
@@ -414,9 +416,10 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     },
 
     /* ---------- thách đấu ---------- */
-    async '/api/thach/ung-vien'(_b, ai, res, json) {
+    async '/api/thach/ung-vien'(b, ai, res, json) {
       if (!ai) { json(res, { cua: null }); return; }
-      const c = await d.cuaSoTuan(ai, now());
+      // DEBUG (11.12.2026, chủ dự án: "giới hạn mà tôi nói là số người trong bảng xếp hạng"): cả bảng tuần (≤ DEBUG_BANG người)
+      const c = await d.cuaSoTuan(ai, now(), b.dbg === MA_DEBUG ? DEBUG_BANG : undefined);
       const day = c ? await dayHop(c.ds.map((x) => x.ai)) : new Set<string>();
       json(res, { cua: c && { ...c, ds: c.ds.map(({ ai: x, ...r }) => ({ ...r, tk: tk(x), ...(day.has(x) ? { day: true } : {}) })) } });
     },
