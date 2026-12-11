@@ -167,6 +167,8 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
         <b class="gt-tieu">{{ motKet ? t('thd.kp.mot', { ten: ten(motKet.n) }) : t('thd.kp.nhieu') }}</b>
         <p class="gt-phu">{{ motKet ? t('thd.nThe', { n: motKet.soThe }) : t('thd.kp.nhieuPhu', { n: ketMoi.length }) }}</p>
         <DoiDau v-if="motKet" :ket="motKet.ket" :doi="motKet.n" nho :xu-toi="motKet.xuToi" :xu-doi="motKet.xuDoi" />
+        <!-- Bằng xu thì phân thắng thua bằng thời gian — nói ra, kẻo thấy 1.370 vs 1.370 mà "Bạn thắng" (11.12.2026, tự chơi thử) -->
+        <p v-if="motKet && motKet.xuToi === motKet.xuDoi" class="gt-phu">{{ t('thd.bangXu', { ten: ten(motKet.n) }) }}</p>
         <div v-else class="dk">
           <div v-for="x in ketMoi.slice(0, 4)" :key="x.k">
             <span class="av nho" :class="{ 'vong-mau': !!x.n.mau }" :style="x.n.mau ? { '--m': x.n.mau } : undefined"><MatNguoi :mat="x.n.mat" /></span>

@@ -1866,6 +1866,8 @@ async function xongThach(boNgang: boolean, thang: boolean): Promise<void> {
       if (!v || !thang) { ketThach.value = { loai: 'loi', loi: 'chuaXong', lai: d.link ? undefined : { soThe, nguoi: d.nguoi } }; return; }
       const batDau = Date.now();
       if (!d.link) {
+        // Popup gửi nằm trên TAB THÁCH ĐẤU, không phải trang chủ (11.12.2026, chủ dự án: "đang gửi lời thách hãy để ở trang thách đấu")
+        moTabThach();
         const p0 = session.game.value?.players[0];
         thachGuiPop.value = { trang: 'gui', nguoi: d.nguoi, diem: p0 ? p0.score : null, ms: Math.round(session.elapsed.value * 1000), phi: d.nguoi.length * phiMoiNguoi(d.cuoc ?? 0) };
       }
@@ -2378,7 +2380,7 @@ const hasNext = computed(() => {
   />
  <ThachGui
     v-if="thachGuiPop" :trang="thachGuiPop.trang" :nguoi="thachGuiPop.nguoi" :diem="thachGuiPop.diem" :ms="thachGuiPop.ms" :phi="thachGuiPop.phi"
-    @xong="thachGuiPop = null" @xem="thachGuiPop = null; moTabThach()" @gui-lai="guiLaiThach"
+    @xong="thachGuiPop = null" @xem="thachGuiPop = null" @gui-lai="guiLaiThach"
   />
   <div v-if="(thachDangGui && !thachGuiPop) || thachDangMo" class="thach-gui-phu" role="status" aria-live="polite">
     <div class="thach-gui-hop"><LoaderCircle :size="22" :stroke-width="2.6" class="thach-gui-quay" aria-hidden="true" />{{ thachDangMo ? t('thd.dangMoBan') : t('bl.dangGui') }}</div>
