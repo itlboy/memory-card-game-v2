@@ -2,6 +2,7 @@ import { computed, ref } from 'vue';
 import { THACH, type KhoiDauVan, type NuocVan } from '@mm/engine';
 import { SERVER_URL, SITE_URL } from './native';
 import { danhTinhSanh, ghiThuong, tieuXu } from './taikhoan';
+import { dangDebug } from './debug';
 import { store } from './storage';
 import { suKien } from './phan-tich';
 
@@ -108,6 +109,10 @@ export const hop = ref<Hop | null>(null);
 export const moiCho = computed(() => (hop.value?.den ?? []).filter((d) => d.trang === 'cho'));
 /** Số LƯỢT thách còn hôm nay (THACH.LAN_NGAY lượt/ngày, mỗi lượt ≤ THACH.NGUOI_LAN người; một link = 1 lượt). */
 export const conLuot = computed(() => Math.max(0, THACH.LAN_NGAY - (hop.value?.daDung ?? 0)));
+/** Thách đấu MỞ CHO MỌI NGƯỜI chưa — đổi thành true lúc phát hành công khai (popup giới thiệu ThachBao tự bật theo cờ này). */
+export const THACH_CONG_KHAI = false;
+/** Debug: số người tối đa một lần (máy chủ DEBUG_NGUOI), không hạn lượt/ngày. */
+export const DEBUG_NGUOI = 20;
 /** Tab đang mở ở sảnh Online (11.12.2026: Thách đấu là tab cạnh Phòng chơi) — nhớ qua lúc chơi ván thách. */
 export const tabOnline = ref<'phong' | 'thach'>('phong');
 
@@ -202,7 +207,9 @@ export async function taoThach(o: { nguoi?: string[]; link?: boolean; dau: KhoiD
   try {
     ghiDaDung();
     const r = await goi<KetTao & { loi?: string }>('/api/thach/tao', {
-      nguoi: o.nguoi, link: o.link || undefined, dau: o.dau, nuoc: o.nuoc, tz: muiGio()
+      nguoi: o.nguoi, link: o.link || undefined, dau: o.dau, nuoc: o.nuoc, tz: muiGio(),
+      // debug: bỏ hạn lượt, ≤ 20 người một lần (máy chủ DEBUG_NGUOI; mã = mật khẩu debug, cửa mềm)
+      ...(dangDebug.value ? { dbg: '1412' } : {})
     });
     return r.ok ? r.data : { loi: r.data.loi ?? 'mang' };
   } catch { return { loi: 'mang' }; }

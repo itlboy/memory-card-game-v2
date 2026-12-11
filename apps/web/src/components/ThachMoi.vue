@@ -11,7 +11,7 @@ import { THACH } from '@mm/engine';
 import { t, td } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
-import { conLuot, hop, taiHop, timNguoi, ungVien, type CuaSo, type UngVien } from '@/lib/thach-dau';
+import { conLuot, DEBUG_NGUOI, hop, taiHop, timNguoi, ungVien, type CuaSo, type UngVien } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
 import MatBot from './MatBot.vue';
 import DauPremium from './DauPremium.vue';
@@ -36,7 +36,7 @@ onMounted(async () => { void taiHop(); cua.value = await ungVien(); });
 
 const ten = (n: { name: string }): string => n.name || t('thd.anDanh');
 /** Tối đa người chọn được lượt này: còn lượt thì THACH.NGUOI_LAN, hết lượt thì 0. */
-const tran = computed(() => (conLuot.value > 0 ? THACH.NGUOI_LAN : 0));
+const tran = computed(() => (dangDebug.value ? DEBUG_NGUOI : conLuot.value > 0 ? THACH.NGUOI_LAN : 0));
 const du = computed(() => chon.value.length >= tran.value);
 const phi = computed(() => chon.value.length * THACH.PHI);
 const duXu = computed(() => props.xu >= phi.value);

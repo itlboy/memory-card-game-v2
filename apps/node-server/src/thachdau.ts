@@ -23,6 +23,9 @@ import type { CuaSoTuan, DongNguoi, HoSoNguoi } from './taikhoan.js';
  * AES-GCM bằng khoá server (không lộ guest_hash, máy không giả được); lúc tạo, server giải `tk` ra danh tính.
  */
 export const VAN_GIU = 200;
+/** Mã debug (trùng MatKhauDebug.vue — cửa mềm) và số người tối đa một lần khi debug. */
+const MA_DEBUG = '1412';
+export const DEBUG_NGUOI = 20;
 export const VAN_NGAY = 30;
 const THAN_TOI_DA = 400 * 1024;
 const KIEU_VAN = ['nhanh', 'cd', 'may', 'ttn', 'thach', 'khac'] as const;
@@ -331,8 +334,11 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       const ngay = ngayTheoTz(b.tz, now());
       const link = b.link === true;
       const ds = Array.isArray(b.nguoi) ? [...new Set(b.nguoi.filter((x): x is string => typeof x === 'string'))] : [];
-      if (!link && (ds.length < 1 || ds.length > THACH.NGUOI_LAN)) { json(res, { loi: 'nguoi' }, 400); return; }
-      if (await daDung(ai, ngay) >= THACH.LAN_NGAY) { json(res, { loi: 'hetLuot' }, 409); return; }
+      // DEBUG (11.12.2026, chủ dự án: "chế độ debug chưa được phép mời toàn bộ à"): bỏ hạn lượt/ngày, ≤ DEBUG_NGUOI người một lần.
+      // CỬA MỀM như mật khẩu debug của app (MatKhauDebug.vue, mã nằm trong gói web) — hộp chờ 10 lời của người nhận vẫn chặn spam.
+      const dbg = b.dbg === MA_DEBUG;
+      if (!link && (ds.length < 1 || ds.length > (dbg ? DEBUG_NGUOI : THACH.NGUOI_LAN))) { json(res, { loi: 'nguoi' }, 400); return; }
+      if (!dbg && await daDung(ai, ngay) >= THACH.LAN_NGAY) { json(res, { loi: 'hetLuot' }, 409); return; }
       let dich: string[] = [];
       if (!link) {
         // TẠM THỜI thách được mọi người (10.12.2026): giải `tk`, chỉ cần là người có thật và không phải mình

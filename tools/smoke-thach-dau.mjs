@@ -165,6 +165,8 @@ try {
   ok(((await goi('/api/thach/hop', { khach: K[22].k })).data?.den ?? []).some((x) => x.ma === ngoaiCua.data?.ma), 'Smk23 thấy lời thách');
   const het = await tao(A.k, [tkTen.Smk9]);
   ok(het.status === 409 && het.data?.loi === 'hetLuot', 'lượt thứ 4 bị chặn (3 lượt/ngày)');
+  const dbg = await tao(A.k, [tkTen.Smk9], vanA, { dbg: '1412' });
+  ok(dbg.status === 200, `debug: bỏ hạn lượt (${dbg.status} ${dbg.data?.loi ?? ''})`);
 
   /* ---------- bỏ dở quá DANG_TOI_DA_MS (F5 / tắt app giữa ván) → thua ---------- */
   const tkSmk22 = Object.fromEntries((uvCuoi?.ds ?? []).map((d) => [d.name, d.tk])).Smk22;

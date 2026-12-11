@@ -30,6 +30,7 @@ const SoTriNho = defineAsyncComponent(() => import('./components/SoTriNho.vue'))
 const ThuThachNgay = defineAsyncComponent(() => import('./components/ThuThachNgay.vue'));
 const ThachDau = defineAsyncComponent(() => import('./components/ThachDau.vue'));
 const ThachMoi = defineAsyncComponent(() => import('./components/ThachMoi.vue'));
+const ThachBao = defineAsyncComponent(() => import('./components/ThachBao.vue'));
 const LichSuVan = defineAsyncComponent(() => import('./components/LichSuVan.vue'));
 const XemLaiVan = defineAsyncComponent(() => import('./components/XemLaiVan.vue'));
 const ThachLink = defineAsyncComponent(() => import('./components/ThachLink.vue'));
@@ -55,7 +56,7 @@ import { tenBaiNhac } from './lib/ten-bai-nhac';
 import { boVuaThang, ghiKhoanhKhac, ghiVuaThang, hopDanhGia, thuXinDanhGia } from './lib/xin-danh-gia';
 import HopDanhGia from './components/HopDanhGia.vue';
 import HopQua from './components/HopQua.vue';
-import { kiemQua } from './lib/qua';
+import { kiemQua, quaCho } from './lib/qua';
 import TruocVan from './components/TruocVan.vue';
 import { thongTinTruocVan, type NguCanhTruocVan, type ThongTinTruocVan } from './lib/truoc-van';
 import { lanX2, nenHoiNhac, vuaThang as vuaThangGv } from './lib/gio-vang';
@@ -1753,6 +1754,12 @@ function moThachDau(tab: 'moi' | 'gui' | 'ls' = 'moi'): void {
   showThachDau.value = true;
   moChucNang('thach_dau');
 }
+/** POPUP THÁCH (ThachBao.vue): chỉ khi đang ở trang chủ và không có lớp phủ nào khác (quà, đánh giá, hộp thoại…). */
+const thachBaoRanh = computed(() => screen.value === 'menu' && !thachMoi.value && !showThachDau.value && !thachLink.value && !showBxh.value
+  && !showAccount.value && !showDanhHieu.value && !showHoSo.value && !showPremium.value && !showDebug.value && !showThuThach.value
+  && !showSoTriNho.value && !showHinhNen.value && !showNhac.value && !showHuyHieu.value && !showRules.value && !showBaoLoi.value
+  && !showLichSuVan.value && !hopDanhGia.value && !quaCho.value.length);
+function moTabThach(): void { thdLib.tabOnline.value = 'thach'; screen.value = 'online'; }
 /** THÁCH MỚI (11.12.2026, components/ThachMoi.vue): mở từ tab Thách đấu, hộp thách, hoặc thẻ người chơi ở bảng xếp hạng (điền sẵn). */
 const thachMoi = ref<{ soThe?: number; nguoi?: thdLib.UngVien } | null>(null);
 useBackCloser(34, () => !!thachMoi.value, () => { thachMoi.value = null; });
@@ -2233,6 +2240,7 @@ const hasNext = computed(() => {
   <!-- Hộp lời nhắn xin đánh giá (lib/xin-danh-gia, 02.12.2026) -->
   <!-- Quà từ Lật Thẻ (lib/qua.ts) — vd cảm ơn góp ý -->
   <HopQua />
+  <ThachBao v-if="dangDebug || thdLib.THACH_CONG_KHAI" :ranh="thachBaoRanh" @dau="(ma: string) => dauThachDau(ma)" @mo="moTabThach" />
   <HopDanhGia v-if="hopDanhGia" :ly="hopDanhGia.ly" :lan="hopDanhGia.lan" :thu="hopDanhGia.thu" @dong="hopDanhGia = null" />
   <ThuThachNgay
     v-if="showThuThach" :key="`ttn-${ttTrangThai.ngay}-${ttLai}`" :trang-thai="ttTrangThai" :vua-xong="ttVuaXong" :xu-vua="ttXuVua"
