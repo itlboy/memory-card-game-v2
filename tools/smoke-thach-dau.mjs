@@ -143,6 +143,9 @@ try {
   const uvCuoi = (await goi('/api/thach/ung-vien', { khach: K[24].k })).data?.cua;
   const tkSmk2 = Object.fromEntries((uvCuoi?.ds ?? []).map((d) => [d.name, d.tk])).Smk23;
   ok(!tkTen.Smk23 && !!tkSmk2, 'Smk23 nằm ngoài cửa sổ của A');
+  // Tìm tên toàn bộ người chơi (debug): thấy cả người ngoài cửa sổ, không có chính mình
+  const tim = (await goi('/api/thach/tim', { khach: K[24].k, q: 'Smk2' })).data?.ds ?? [];
+  ok(tim.some((d) => d.name === 'Smk23') && !tim.some((d) => d.name === 'Smk25') && tim.every((d) => typeof d.tk === 'string'), 'tìm tên thấy Smk23, không thấy chính mình');
   const quaHan = await tao(A.k, [tkTen.Smk9, tkSmk2, tkTen.Smk10]);
   ok(quaHan.status === 409 && quaHan.data?.loi === 'hetLuot', `mời 3 người khi còn 2 bị chặn (${quaHan.status})`);
   const ngoaiCua = await tao(A.k, [tkSmk2, tkTen.Smk9]);

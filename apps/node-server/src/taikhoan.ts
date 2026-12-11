@@ -568,6 +568,8 @@ export interface TaiKhoan {
    * này chưa có mình hoặc chưa đủ `THACH.BANG_TOI_THIEU` người → bảng tuần trước. Không có hạng ở cả hai → null.
    */
   cuaSoTuan(ai: string, now: number): Promise<CuaSoTuan | null>;
+  /** TÌM THEO TÊN trên toàn bộ người chơi (11.12.2026, chủ dự án: "cho tài khoản debug được mời tất cả mọi người") — tối đa 30, xu cao trước. */
+  timTen(q: string): Promise<(DongNguoi & { ai: string; hang: number; totalScore: number })[]>;
   /** Tên / mặt / màu công khai theo danh tính (như một dòng bảng xếp hạng) — hiện người thách / người nhận. */
   thongTin(ai: string[]): Promise<Record<string, DongNguoi>>;
   /** Gắn bộ mã hoá danh tính của thách đấu: mỗi dòng bảng xếp hạng mang `tk` (mã mờ, chỉ server giải được) để thách đúng người. */
@@ -576,7 +578,7 @@ export interface TaiKhoan {
   hoSo(ai: string, now: number): Promise<HoSoNguoi | null>;
 }
 export interface HoSoNguoi { hangTuan: number | null; hangTat: number | null; totalScore: number; wins: number; matches: number }
-export interface DongNguoi { name: string; mat: string; mau?: string; khach?: number; ol?: { sid?: string; ban: boolean; km?: true } }
+export interface DongNguoi { name: string; mat: string; mau?: string; hh?: string; qg?: string; khach?: number; ol?: { sid?: string; ban: boolean; km?: true } }
 export interface CuaSoTuan { tuan: string; nay: boolean; hang: number; tong: number; diem?: number; ds: (DongNguoi & { ai: string; hang: number; totalScore: number })[] }
 
 export interface EnvTaiKhoan {
@@ -1086,9 +1088,18 @@ export async function moTaiKhoan(
       ]) as unknown as [[Record<string, unknown>[]], [Record<string, unknown>[]]];
       for (const r of [...du, ...dk]) {
         const d = dongCongKhai(r);
-        ra[khoaDong(r)] = { name: d.name, mat: d.mat, ...(d.mau ? { mau: d.mau } : {}), ...(d.khach ? { khach: d.khach } : {}), ...(d.ol ? { ol: d.ol } : {}) };
+        ra[khoaDong(r)] = { name: d.name, mat: d.mat, ...(d.mau ? { mau: d.mau } : {}), ...(d.hh ? { hh: d.hh } : {}), ...(d.qg ? { qg: d.qg } : {}), ...(d.khach ? { khach: d.khach } : {}), ...(d.ol ? { ol: d.ol } : {}) };
       }
       return ra;
+    },
+    async timTen(q) {
+      const m = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+      const [[du], [dk]] = await Promise.all([
+        pool!.query(`SELECT ${COT_U} FROM users WHERE name LIKE ? OR ten_hien LIKE ? ORDER BY total_score DESC LIMIT 30`, [m, m]),
+        pool!.query(`SELECT ${COT_K} FROM guest_scores WHERE name LIKE ? ORDER BY total_score DESC LIMIT 30`, [m]),
+      ]) as unknown as [[Record<string, unknown>[]], [Record<string, unknown>[]]];
+      return [...du, ...dk].map((r) => ({ ...dongCongKhai(r), ai: khoaDong(r), hang: 0 }))
+        .sort((a, b) => b.totalScore - a.totalScore).slice(0, 30);
     },
     async xuLy(req, res, url, json) {
       const p = url.pathname;

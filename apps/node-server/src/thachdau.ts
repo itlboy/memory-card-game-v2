@@ -32,6 +32,7 @@ export interface ThachDauDeps {
   pool: Pool | null;
   aiTu: (khach: unknown, token: unknown) => string | null;
   cuaSoTuan: (ai: string, now: number) => Promise<CuaSoTuan | null>;
+  timTen?: (q: string) => Promise<CuaSoTuan['ds']>;
   thongTin: (ai: string[]) => Promise<Record<string, DongNguoi>>;
   /** Thẻ người chơi trên bảng xếp hạng (taikhoan.ts `hoSo`). */
   hoSo?: (ai: string, now: number) => Promise<HoSoNguoi | null>;
@@ -313,6 +314,14 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       const c = await d.cuaSoTuan(ai, now());
       const day = c ? await dayHop(c.ds.map((x) => x.ai)) : new Set<string>();
       json(res, { cua: c && { ...c, ds: c.ds.map(({ ai: x, ...r }) => ({ ...r, tk: tk(x), ...(day.has(x) ? { day: true } : {}) })) } });
+    },
+    /** TÌM TÊN mọi người chơi (debug, 11.12.2026): để chủ dự án thách tài khoản khác của mình — máy chủ vốn đã cho thách mọi người. */
+    async '/api/thach/tim'(b, ai, res, json) {
+      const q = typeof b.q === 'string' ? b.q.trim().slice(0, 30) : '';
+      if (!ai || q.length < 2 || !d.timTen) { json(res, { ds: [] }); return; }
+      const ds = (await d.timTen(q)).filter((x) => x.ai !== ai);
+      const day = await dayHop(ds.map((x) => x.ai));
+      json(res, { ds: ds.map(({ ai: x, ...r }) => ({ ...r, tk: tk(x), ...(day.has(x) ? { day: true } : {}) })) });
     },
     /** THẺ NGƯỜI CHƠI (bấm dòng bảng xếp hạng, 10.12.2026 mockup https://claude.ai/artifact/TGJ5WN8tKtpGwDodP9Q2y5): hạng tuần + mọi
      *  lúc, xu, thắng/ván, đối đầu 30 ngày (thách đấu đã xong giữa hai người, phía mình), họ có đầy hộp không. */

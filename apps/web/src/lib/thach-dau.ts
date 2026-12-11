@@ -163,6 +163,10 @@ async function nhanThuong(): Promise<void> {
 export async function ungVien(): Promise<CuaSo | null | 'loi'> {
   try { const r = await goi<{ cua?: CuaSo | null }>('/api/thach/ung-vien'); return r.ok ? r.data.cua ?? null : 'loi'; } catch { return 'loi'; }
 }
+/** Tìm tên trên TOÀN BỘ người chơi (debug, 11.12.2026 — thách tài khoản khác của mình). Lỗi → []. */
+export async function timNguoi(q: string): Promise<UngVien[]> {
+  try { const r = await goi<{ ds?: UngVien[] }>('/api/thach/tim', { q }); return r.ok ? r.data.ds ?? [] : []; } catch { return []; }
+}
 /** Thẻ người chơi (bấm dòng bảng xếp hạng). Lỗi mạng / server cũ → null (thẻ vẫn hiện số có sẵn trên dòng). */
 export async function theNguoi(tk: string): Promise<TheNguoi | null> {
   try { const r = await goi<TheNguoi>('/api/thach/nguoi', { tk }); return r.ok ? r.data : null; } catch { return null; }

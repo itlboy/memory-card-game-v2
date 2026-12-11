@@ -5,19 +5,20 @@
  * còn hôm nay ở đầu bảng), Bàn chơi (4 cấp THACH.SO_THE), Gửi thách (nút ghi tổng phí). Link là dòng chữ dưới ô Đối thủ.
  * Mở từ tab Thách đấu (màn Online), hộp ThachDau, hoặc thẻ người chơi trên bảng xếp hạng (`dauTien` điền sẵn người + bàn).
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { Check, ChevronLeft, Clock, Link2, Play, Plus, Search, Send, Trophy, X } from 'lucide-vue-next';
 import { THACH } from '@mm/engine';
 import { t, td } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
-import { conMoi, hop, taiHop, ungVien, type CuaSo, type UngVien } from '@/lib/thach-dau';
+import { conMoi, hop, taiHop, timNguoi, ungVien, type CuaSo, type UngVien } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
 import MatBot from './MatBot.vue';
 import DauPremium from './DauPremium.vue';
 import CoNuoc from './CoNuoc.vue';
 import DongXu from './DongXu.vue';
 import DauDebug from './DauDebug.vue';
+import { dangDebug } from '@/lib/debug';
 
 const props = defineProps<{ xu: number; soThe?: number; dauTien?: UngVien | null }>();
 const emit = defineEmits<{ close: []; tao: [soThe: number, nguoi: UngVien[]]; 'tao-link': [soThe: number] }>();
@@ -47,7 +48,18 @@ const daDau = computed(() => {
   for (const g of hop.value?.di ?? []) for (const n of g.nguoi) s.add(n.name);
   return s;
 });
+/** DEBUG: gõ từ 2 chữ → tìm trên toàn bộ người chơi (máy chủ), không chỉ 20 người quanh hạng. */
+const timXa = ref<UngVien[] | null>(null);
+let timHen: ReturnType<typeof setTimeout> | undefined;
+watch(tim, (q) => {
+  clearTimeout(timHen);
+  const s = q.trim();
+  if (!dangDebug.value || s.length < 2) { timXa.value = null; return; }
+  timHen = setTimeout(async () => { const r = await timNguoi(s); if (tim.value.trim() === s) timXa.value = r; }, 350);
+});
+onUnmounted(() => clearTimeout(timHen));
 const dsHien = computed(() => {
+  if (timXa.value) return timXa.value;
   const c = cua.value;
   if (!c || typeof c !== 'object') return [];
   const q = tim.value.trim().toLocaleLowerCase();
@@ -100,7 +112,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
       </button>
       <div v-else class="doithu">
         <span v-for="n in chon" :key="n.tk" class="pc">
-          <span class="av" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /></span>
+          <span class="av" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><DauPremium :loai="n.hh" /><CoNuoc :qg="n.qg" goc /></span>
           <span class="pt">{{ ten(n) }}</span>
           <button class="xo thach th-nho" type="button" :aria-label="t('thd.boChon', { ten: ten(n) })" @click="bo(n)"><X :size="12" :stroke-width="3" /></button>
         </span>
@@ -157,7 +169,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
               <template v-for="(n, i) in dsHien" :key="n.tk">
                 <li v-if="i === viTriToi" class="toi"><span class="hang">{{ num(hangToi) }}</span><span class="ten"><span class="tt">{{ t('thd.ban') }}</span></span><span class="so">{{ diemToi == null ? '–' : num(diemToi) }}</span><span class="cho-chon" /></li>
                 <li :class="{ chon: daChon(n), khoa: !daChon(n) && (du || n.day) }" @click="doiChon(n)">
-                  <span class="hang">{{ num(n.hang) }}</span>
+                  <span class="hang">{{ n.hang ? num(n.hang) : '–' }}</span>
                   <span class="mat" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatBot :mat="n.mat ?? '🙂'" /><DauPremium :loai="n.hh" /><i v-if="n.ol" class="dot" :class="{ ban: n.ol.ban }" /></span>
                   <span class="ten"><span class="tt">{{ ten(n) }}</span><CoNuoc :qg="n.qg" /><small v-if="n.day" class="day-chu">{{ t('thd.dayHop', { n: THACH.CHO_TOI_DA }) }}</small><small v-else-if="n.ol?.ban" class="dang-choi">{{ t('bxh.dangChoi') }}</small><span v-else-if="n.ol" class="sr-only">{{ t('bxh.online') }}</span></span>
                   <span class="so">{{ num(n.totalScore) }}</span>
