@@ -8,7 +8,7 @@ import ChuTen from '@/components/ChuTen.vue';
  * Luật như thách online: nhiều xu hơn thắng, bỏ ngang là thua; link 7 ngày, không phí, KHÔNG thưởng xu (12.12.2026 — chặn cày xu bằng link).
  */
 import { computed, onMounted, ref } from 'vue';
-import { ChevronLeft, Eye, Share2, Swords } from 'lucide-vue-next';
+import { ChevronLeft, Eye, Share2, Swords, Check, Copy } from 'lucide-vue-next';
 import { THACH } from '@mm/engine';
 import { t, bcp, tTen } from '@/lib/i18n';
 import { num } from '@/lib/format';
@@ -41,6 +41,19 @@ const con = computed(() => {
 });
 const ten = (n: { name: string }): string => n.name || t('thd.anDanh');
 const dauDuoc = computed(() => !!tr.value && !tr.value.cuaMinh && !tr.value.toi && !tr.value.het && !tr.value.day);
+/** HIỆN SẴN link + nội dung mời, mỗi thứ một nút Chép (11.12.2026, chủ dự án: "phải hiện cả link và nội dung ra cho người dùng
+ *  copy") — không phải ai cũng muốn bảng chia sẻ của máy. */
+const linkMoi = computed(() => (tr.value ? urlThach(tr.value.ma) : ''));
+const noiDung = computed(() => (tr.value ? t('thl.loiMoi', { x: num(tr.value.diem), n: tr.value.soThe, url: linkMoi.value }) : ''));
+const daChepO = ref<'link' | 'nd' | null>(null);
+let henChep: ReturnType<typeof setTimeout> | undefined;
+async function chep(loai: 'link' | 'nd'): Promise<void> {
+  sfx.select();
+  try { await navigator.clipboard.writeText(loai === 'link' ? linkMoi.value : noiDung.value); } catch { return; }
+  daChepO.value = loai;
+  clearTimeout(henChep); henChep = setTimeout(() => { daChepO.value = null; }, 2000);
+  suKien('thach_link_chep', { loai });
+}
 async function chiaSe(): Promise<void> {
   const x = tr.value;
   if (!x) return;
@@ -75,6 +88,16 @@ async function chiaSe(): Promise<void> {
             <span class="moc"><small>{{ t('thl.moc') }}</small><b><DongXu :size="18" />{{ num(tr.diem) }}</b><small>{{ giay(tr.ms) }}</small></span>
           </div>
 
+          <div v-if="tr.cuaMinh" class="o-chep">
+            <div class="dong-chep">
+              <span class="cc"><small>{{ t('thl.link') }}</small><span class="gt link-gt">{{ linkMoi }}</span></span>
+              <button class="thach th-nho nut-chep" :class="{ 'th-xanh': daChepO === 'link' }" type="button" @click="chep('link')"><Check v-if="daChepO === 'link'" :size="15" :stroke-width="3" /><Copy v-else :size="15" />{{ daChepO === 'link' ? t('cai.daChep') : t('thl.chep') }}</button>
+            </div>
+            <div class="dong-chep">
+              <span class="cc"><small>{{ t('thl.noiDung') }}</small><span class="gt nd-gt">{{ noiDung }}</span></span>
+              <button class="thach th-nho nut-chep" :class="{ 'th-xanh': daChepO === 'nd' }" type="button" @click="chep('nd')"><Check v-if="daChepO === 'nd'" :size="15" :stroke-width="3" /><Copy v-else :size="15" />{{ daChepO === 'nd' ? t('cai.daChep') : t('thl.chep') }}</button>
+            </div>
+          </div>
           <div class="bang-dau"><b>{{ t('thl.bang') }}</b><span class="mut">{{ t('thl.soNguoi', { n: tr.bang.length, m: THACH.LINK_TOI_DA }) }}</span></div>
           <div class="danh">
             <div v-for="(r, i) in tr.bang" :key="i" class="dong" :class="{ toi: r.toi, thang: r.diem > tr.diem || (r.diem === tr.diem && r.ms < tr.ms) }">
@@ -116,6 +139,16 @@ async function chiaSe(): Promise<void> {
 .mut { color: var(--muted); font-size: 12.5px; }
 .trong { text-align: center; padding: 24px 12px; margin: 0; font-size: 14px; }
 .tam { padding: 12px; border-radius: 18px; background: var(--o); box-shadow: 0 3px 0 var(--ov); }
+.o-chep { display: grid; gap: 6px; padding: 10px 12px; border-radius: 16px; background: var(--o, var(--panel-soft)); }
+.dong-chep { display: flex; align-items: center; gap: 10px; }
+.dong-chep + .dong-chep { padding-top: 6px; border-top: 1px solid var(--line, rgba(128, 128, 170, .25)); }
+.cc { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.cc small { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.gt { font-size: 13.5px; font-weight: 700; user-select: text; -webkit-user-select: text; }
+.link-gt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #7a52e0; }
+:global([data-theme='dark']) .link-gt { color: #b9a2ff; }
+.nd-gt { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.nut-chep { flex: none; min-height: 34px; padding: 0 11px; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; }
 .day { margin-top: auto; display: grid; gap: 8px; }
 .day .btn-primary { margin-top: 0; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .day .btn { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }

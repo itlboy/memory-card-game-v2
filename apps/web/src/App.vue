@@ -2030,8 +2030,9 @@ function boThachDau(): void {
   session.stop();
   session.summary.value = null;
   // Hết ván thách: kết quả / popup gửi nằm trên TAB THÁCH ĐẤU, không phải trang chủ (11.12.2026, chủ dự án: "nó phải trên nền
-  // của thách đấu"). Thách qua link vẫn về trang chủ — trang link tự mở.
-  if (thDang.value && !thDang.value.link) moTabThach(); else screen.value = 'menu';
+  // của thách đấu"). Ván LINK cũng vậy (11.12.2026, chủ dự án: "chơi ván link vẫn ra ngoài trang chủ" — trước đây về trang chủ
+  // ~1 giây lúc gửi rồi trang link mới bật lên, cả người tạo lẫn người nhận). Chỉ bản cổng (chưa mở thách) mới về trang chủ.
+  if (thDang.value && (!thDang.value.link || thdLib.thachMo.value)) moTabThach(); else screen.value = 'menu';
   clearResume();
   void xongThach(dangDo, thang);
 }

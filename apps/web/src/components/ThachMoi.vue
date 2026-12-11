@@ -96,6 +96,10 @@ watch(() => chon.value.length, () => {
 const kXu = (n: number): string => `${(n / 1000).toLocaleString(bcp(), { maximumFractionDigits: 1 })}k`;
 function chonCuoc(m: number): void { if (!mucDu(m)) return; sfx.select(); datCuoc(m); }
 const duXu = computed(() => props.xu >= phi.value);
+/** Ô Đối thủ chỉ chứa 2 hàng (máy hẹp 4 ô/hàng) (11.12.2026: debug chọn 20 người làm vỡ giao diện) — quá thì hiện 9 người + ô "+N" mở bảng chọn. */
+const O_TOI_DA = 8;
+const traO = computed(() => chon.value.length + (du.value ? 0 : 1) > O_TOI_DA);
+const chonHien = computed(() => (traO.value ? chon.value.slice(0, O_TOI_DA - 1) : chon.value));
 const daChon = (n: UngVien): boolean => chon.value.some((c) => c.tk === n.tk);
 
 /** Tên những người đã từng thách / bị thách (hộp 30 ngày) — lọc "Đã đấu". */
@@ -196,12 +200,15 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
         <span class="cong"><Plus :size="24" /></span>{{ tran ? t('thd.chonDoiThu') : t('thd.hetLuotMoi') }}
       </button>
       <div v-else class="doithu">
-        <span v-for="n in chon" :key="n.tk" class="pc">
+        <span v-for="n in chonHien" :key="n.tk" class="pc">
           <span class="av" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><DauPremium :loai="n.hh" /><CoNuoc :qg="n.qg" goc /></span>
           <span class="pt">{{ ten(n) }}</span>
           <button class="xo thach th-nho" type="button" :aria-label="t('thd.boChon', { ten: ten(n) })" @click="bo(n)"><X :size="12" :stroke-width="3" /></button>
         </span>
-        <button v-if="!du" class="pc them thach" type="button" @click="sfx.select(); moBang = true">
+        <button v-if="traO" class="pc them con thach" type="button" :aria-label="t('thd.demNguoi', { n: chon.length, m: tran })" @click="sfx.select(); moBang = true">
+          <span class="av">+{{ chon.length - chonHien.length }}</span><span class="pt">&nbsp;</span>
+        </button>
+        <button v-else-if="!du" class="pc them thach" type="button" @click="sfx.select(); moBang = true">
           <span class="av"><Plus :size="22" /></span><span class="pt">{{ t('thd.them') }}</span>
         </button>
       </div>
@@ -303,7 +310,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 .lui { width: 38px; height: 38px; min-height: 38px; padding: 0; display: grid; place-items: center; flex: none; }
 .nhan { margin: 4px 2px 0; font-family: var(--font-display); font-weight: 900; font-size: 15px; }
 .doithu {
-  width: 100%; min-height: 96px; border: 0; border-radius: 20px; background: var(--panel-soft); color: inherit; padding: 12px;
+  flex: none; width: 100%; min-height: 96px; border: 0; border-radius: 20px; background: var(--panel-soft); color: inherit; padding: 12px;
   display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; box-shadow: inset 0 0 0 2px var(--line, rgba(128, 128, 170, .3));
   font-family: var(--font-display); font-weight: 900; font-size: 17px;
 }
@@ -321,6 +328,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 .pc .pt { max-width: 60px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pc.them { cursor: pointer; color: var(--muted); width: 60px; min-height: 0; padding: 4px 0; border-radius: 15px; }
 .pc.them .av { background: transparent; }
+.pc.con .av { background: color-mix(in srgb, #7a52e0 18%, transparent); color: var(--fg); font: 900 17px var(--font-display); }
 .xo { position: absolute; top: -8px; right: -2px; width: 24px; height: 24px; min-height: 24px; border-radius: 50%; display: grid; place-items: center; padding: 0; }
 .lk { align-self: center; min-height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; }
 .lk:disabled { opacity: .5; cursor: default; }

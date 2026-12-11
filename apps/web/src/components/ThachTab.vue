@@ -158,7 +158,7 @@ async function bo(d: ThachDen): Promise<void> {
           <div ref="lsMuc" class="muc"><b>{{ t('thd.tab.ls') }}</b><span>{{ t('thd.lsTom', { n: lsDs.length, w: soThang }) }}</span></div>
           <div v-for="x in lsDs.slice(0, soLs)" :key="x.k" class="dong ls" :class="{ 'bam-duoc': !!x.van }" @click="bamDong(x)">
             <span class="av" :class="{ 'vong-mau': !!x.ai.mau }" :style="x.ai.mau ? { '--m': x.ai.mau } : undefined"><MatNguoi :mat="x.ai.mat" /></span>
-            <span class="n"><b><ChuTen :chu="x.ten" /></b><small>{{ x.phu }}</small></span>
+            <span class="n"><b><ChuTen :chu="x.ten" /><CoNuoc :qg="x.ai.qg" /></b><small>{{ x.phu }}</small></span>
             <span class="kq" :class="x.kq">{{ x.nhan }}</span>
             <button v-if="x.van" class="xem-lai thach th-tim th-nho" type="button" :aria-label="t('thd.xemLai')" :title="t('thd.xemLai')" @click.stop="bamDong(x)"><Play :size="16" fill="currentColor" /></button>
           </div>

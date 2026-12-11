@@ -18,6 +18,7 @@ import {
   type NguoiCong, type ThachDi, type UngVien
 } from '@/lib/thach-dau';
 import MatNguoi from './MatNguoi.vue';
+import CoNuoc from './CoNuoc.vue';
 import DongXu from './DongXu.vue';
 import DauDebug from './DauDebug.vue';
 import DoiDau from './DoiDau.vue';
@@ -36,6 +37,9 @@ const emit = defineEmits<{
 type Buoc = 'hop' | 'ket';
 const buoc = ref<Buoc>(props.ket ? 'ket' : 'hop');
 /** Hộp chỉ còn Đã gửi + Lịch sử (11.12.2026): lời mời nhận được xem ở tab Thách đấu của sảnh Online (ThachTab.vue). */
+/** Đã gửi: lời thách nhiều người (debug mời 20+) chỉ hiện CS_TOI_DA người, "+N" mở hết (11.12.2026: "lịch sử cũng quá to"). */
+const CS_TOI_DA = 6;
+const moRong = ref<Record<string, boolean>>({});
 const tab = ref<'gui' | 'ls'>(props.tab === 'ls' ? 'ls' : 'gui');
 onMounted(() => { void taiHop(); });
 /** NHẠC KẾT QUẢ (12.12.2026, chủ dự án duyệt mockup: "có cả nhạc nhé"): thắng = kèn + mưa xu + rung vui; thua = kèn buồn + mưa; hoà
@@ -146,9 +150,10 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
                 <button v-if="g.link" class="btn mxem" type="button" :aria-label="t('thd.moLink')" :title="t('thd.moLink')" @click="emit('mo-link', g.ma)"><Link2 :size="16" /></button>
               </div>
               <div class="cs">
-                <span v-for="(n, i) in g.nguoi" :key="i" :class="{ xanh: n.trang === 'xong' && n.ket === 1, do: n.trang === 'xong' && n.ket === -1 }">
-                  <span class="mat-nho"><MatNguoi :mat="n.mat" /></span> {{ ten(n) }} · {{ trangNguoi(g, n) }}
+                <span v-for="(n, i) in (moRong[g.ma] ? g.nguoi : g.nguoi.slice(0, CS_TOI_DA))" :key="i" :class="{ xanh: n.trang === 'xong' && n.ket === 1, do: n.trang === 'xong' && n.ket === -1 }">
+                  <span class="mat-nho"><MatNguoi :mat="n.mat" /></span> {{ ten(n) }}<CoNuoc :qg="n.qg" /> · {{ trangNguoi(g, n) }}
                 </span>
+                <button v-if="!moRong[g.ma] && g.nguoi.length > CS_TOI_DA" class="thach th-nho them-cs" type="button" @click="sfx.select(); moRong[g.ma] = true">+{{ g.nguoi.length - CS_TOI_DA }}</button>
               </div>
             </div>
             <p v-if="!hop.di.length" class="trong mut">{{ t('thd.chuaGui') }}</p>
@@ -158,7 +163,7 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
               <div v-if="coNgay(lichSu, i)" class="ngay">{{ coNgay(lichSu, i) }}</div>
               <div class="ls">
                 <span class="av nho" :class="{ 'vong-mau': !!r.ai.mau }" :style="r.ai.mau ? { '--m': r.ai.mau } : undefined"><MatNguoi :mat="r.ai.mat" /></span>
-                <span class="n"><b><ChuTen :chu="r.tieuDe" /></b><span class="mut">{{ r.phu }}</span></span>
+                <span class="n"><b><ChuTen :chu="r.tieuDe" /><CoNuoc :qg="r.ai.qg" /></b><span class="mut">{{ r.phu }}</span></span>
                 <span class="kqn" :class="r.kq">{{ td(`thd.kq.${r.kq}`) }}<small>{{ r.xu }}</small></span>
                 <button v-if="r.van" class="btn mxem" type="button" :aria-label="t('thd.xemLai')" @click="emit('xem', r.van, r.nhanXem)"><Play :size="16" /></button>
               </div>
@@ -262,6 +267,8 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
 .cs .do { color: var(--do); }
 .cs.giua { justify-content: center; }
 .mat-nho { font-size: 15px; }
+.them-cs { min-height: 26px; padding: 0 10px; font-size: 12.5px; font-weight: 800; border-radius: 99px; }
+.n b :deep(.co-nuoc), .cs :deep(.co-nuoc) { margin-inline-start: 4px; }
 .hai { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
 .hai .btn-primary, .day .btn-primary { margin-top: 0; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .hai .btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
