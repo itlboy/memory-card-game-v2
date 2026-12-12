@@ -584,9 +584,9 @@ export function useGameSession(o: { xem?: CheDoXem } = {}) {
     // động; Chớp nhoáng cần vì cả bàn bật lên rồi úp lại chỉ trong 4 giây —
     // không báo trước thì người chơi chưa kịp nhìn đã hết.
     if (g.isMultiplayer || (g.config.peekMs ?? 0) > 0) {
-      countdownUntil = now.value + ROOM_LIMITS.countdownMs;
+      countdownUntil = now.value + ROOM_LIMITS.countdownLocalMs;
       lastCdSec = -1;
-      countdownLeft.value = Math.ceil(ROOM_LIMITS.countdownMs / 1000);
+      countdownLeft.value = Math.ceil(ROOM_LIMITS.countdownLocalMs / 1000);
       dauVan.cd = countdownUntil - t0;
     } else {
       countdownUntil = 0;

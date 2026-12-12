@@ -33,7 +33,7 @@ export const THEMES = {
  * vào đồng hồ lượt / đồng hồ hé mở (đã đỏ đúng như thế, 3 test).
  */
 export async function passCountdown(): Promise<void> {
-  await vi.advanceTimersByTimeAsync(ROOM_LIMITS.countdownMs + 100);
+  await vi.advanceTimersByTimeAsync(ROOM_LIMITS.countdownLocalMs + 100);
   await flush();
 }
 

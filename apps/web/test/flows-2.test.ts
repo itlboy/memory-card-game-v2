@@ -331,17 +331,17 @@ describe('nhịp lắc không được nháy', () => {
 });
 
 describe('đếm ngược vào ván', () => {
-  it('dài đúng ROOM_LIMITS.countdownMs (5 giây), và client-server đọc CHUNG con số', async () => {
+  it('dài đúng ROOM_LIMITS.countdownLocalMs (3 giây; online countdownMs 5 giây), và client-server đọc CHUNG con số', async () => {
     await mountApp();
     await pickMode('Chớp nhoáng');
     await start();
     const s = (wrapper.vm as unknown as {
       session: { countdownLeft: { value: number | null } }
     }).session;
-    expect(s.countdownLeft.value).toBe(Math.ceil(ROOM_LIMITS.countdownMs / 1000));
+    expect(s.countdownLeft.value).toBe(Math.ceil(ROOM_LIMITS.countdownLocalMs / 1000));
 
     // Chưa hết hạn thì vẫn còn đếm
-    await vi.advanceTimersByTimeAsync(ROOM_LIMITS.countdownMs - 400);
+    await vi.advanceTimersByTimeAsync(ROOM_LIMITS.countdownLocalMs - 400);
     await flush();
     expect(s.countdownLeft.value).not.toBeNull();
 
