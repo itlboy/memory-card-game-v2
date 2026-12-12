@@ -1227,7 +1227,7 @@ export async function moTaiKhoan(
          * GET (bản app cũ): chỉ top. POST `{ khach }`: thêm `toi` = hạng của người đang xem
          * (tài khoản qua phiên, hoặc khách qua mã) — mã khách đi trong THÂN, không lên URL/log.
          */
-        const than = req.method === 'POST' ? await docThan(req) as { khach?: unknown; loai?: unknown; tuan?: unknown; tu?: unknown; online?: unknown; tim?: unknown } | null : null;
+        const than = req.method === 'POST' ? await docThan(req) as { khach?: unknown; loai?: unknown; tuan?: unknown; tu?: unknown; so?: unknown; online?: unknown; tim?: unknown } | null : null;
         if (than && typeof than.tim === 'string') {
           const loai = than.loai === 'tuan' ? 'tuan' as const : 'tat' as const;
           json(res, await timBxh(loai, tuanHopLe(than.tuan, now), than.tim, uidTu(req, now, true), maKhach(than.khach), now));
