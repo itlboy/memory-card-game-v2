@@ -149,6 +149,12 @@ export function useBoardFit(size: () => { cols: number; rows: number } | null): 
     if (wrap.value) ro.observe(wrap.value);
   });
   onBeforeUnmount(() => ro?.disconnect());
+  // Khung bàn hiện SAU khi mount (vd. XemLaiVan chờ tải ván xong mới vẽ bàn — 12.12.2026: bàn lệch trái vì chưa từng được
+  // theo dõi): khung mới xuất hiện / đổi thì gắn lại ResizeObserver và đo ngay.
+  watch(wrap, (el, cu) => {
+    if (cu) ro?.unobserve(cu);
+    if (el) { ro?.observe(el); measure(); }
+  });
   // Đổi cấp là đổi cỡ bàn: phải đo lại, ResizeObserver không nổ nếu khung bao
   // giữ nguyên kích thước
   watch(() => { const s = size(); return s ? [s.cols, s.rows] : null; }, measure);

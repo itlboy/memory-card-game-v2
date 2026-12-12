@@ -1929,6 +1929,15 @@ const vi = {
   'lsv.dung': "Dừng",
   'lsv.phat': "Phát",
   'lsv.tua': "Tua",
+  'lsv.xu': "xu",
+  'lsv.cap': "cặp",
+  'lsv.tg': "thời gian",
+  'lsv.mocBan': "mốc của bạn",
+  'lsv.honXu': "Bạn hơn {n} xu",
+  'lsv.kemXu': "Bạn kém {n} xu",
+  'lsv.bangXu': "Bằng xu nhau",
+  'lsv.dungO': "{ten} dừng ở {a} · bạn {b}",
+  'lsv.xemLaiDau': "Xem lại từ đầu",
 };
 
 export default vi;

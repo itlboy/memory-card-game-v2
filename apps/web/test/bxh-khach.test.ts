@@ -216,7 +216,7 @@ describe('đồng xu có hạng + bảng gọn + ảnh tỷ số (19.11.2026)', 
   it('bảng: bục không vương miện, nằm NGOÀI vùng cuộn; mở là kéo tới dòng mình; ghi hạng từ bảng Tuần', () => {
     const src = goc('src/components/BangXepHang.vue');
     expect(src).not.toMatch(/👑/);
-    expect(src.indexOf('class="buc"')).toBeLessThan(src.indexOf('ref="vungCuon" class="body"'));
+    expect(src).not.toMatch(/class="buc"/);   // 12.12.2026: bỏ bục, top 3 nằm trong vùng cuộn có huy chương
     expect(src).toMatch(/if \(l === 'tuan' && !w\) ghiHang\(b\)/);
     expect(src).toMatch(/void keoToiMinh\(\)/);
     expect(src).not.toMatch(/class="xu"/);

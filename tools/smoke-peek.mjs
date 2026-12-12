@@ -40,8 +40,8 @@ b.send({ t: 'ready', ready: true });
 await sleep(300);
 a.send({ t: 'start' });
 
-// Qua đếm ngược 3 giây rồi ván chạy → cả bàn phải đang hé mở
-await sleep(4200);
+// Qua đếm ngược online 5 giây (12.12.2026) rồi ván chạy → cả bàn phải đang hé mở
+await sleep(6200);
 const v1 = view(a);
 if (!v1) fail('không nhận được view nào sau khi bắt đầu');
 const moTruoc = v1.cards.filter((c) => c.state === 'up').length;

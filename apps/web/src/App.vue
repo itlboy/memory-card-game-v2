@@ -1752,7 +1752,7 @@ const ketThach = ref<KetThachHien | null>(null);
 /** Thống kê LỖI thách đấu (12.12.2026, rà soát): mọi màn lỗi đi qua ketThach → một chỗ đếm (hetLuot, dayHop, chuaXong, daDau, het…). */
 watch(ketThach, (k) => { if (k?.loai === 'loi') suKien('thach_loi', { loi: k.loi, ben: k.ben ?? 'tao' }); });
 const showLichSuVan = ref(false);
-const xemLaiVan = ref<{ id: number; nhan?: string } | null>(null);
+const xemLaiVan = ref<{ id: number; nhan?: string; moc?: number } | null>(null);
 type ThDang =
   | { kieu: 'tao'; nguoi: thdLib.UngVien[]; link?: boolean; cuoc?: number; ban?: thdLib.BanPhongThach }
   | { kieu: 'dau'; ma: string; tu: thdLib.NguoiCong; bg: TienDoBanGhi; vanDoi: number; link?: boolean; cuoc?: number };
@@ -2310,7 +2310,7 @@ const hasNext = computed(() => {
       :join-code="joinCode"
       :tao-ngay="taoPhongKhiVao"
       @back="screen = 'menu'; joinCode = ''; taoPhongKhiVao = false"
-      @thach-dau="(k: 'gui' | 'ls') => moThachDau(k)" @thach-vao="(ma: string) => dauThachDau(ma)" @thach-moi="moThachMoi()" @thach-xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }"
+      @thach-dau="(k: 'gui' | 'ls') => moThachDau(k)" @thach-vao="(ma: string) => dauThachDau(ma)" @thach-moi="moThachMoi()" @thach-xem="(id: number, nhan: string, moc?: number) => { xemLaiVan = { id, nhan, moc } }"
     />
 
     <MuaThe
@@ -2422,7 +2422,7 @@ const hasNext = computed(() => {
   <!-- Hộp lời nhắn xin đánh giá (lib/xin-danh-gia, 02.12.2026) -->
   <!-- Quà từ Lật Thẻ (lib/qua.ts) — vd cảm ơn góp ý -->
   <HopQua />
-  <ThachBao v-if="dangDebug || thdLib.THACH_CONG_KHAI" :ranh="thachBaoRanh" @hien="(h: string) => { if (h !== 'gt' && screen === 'menu') moTabThach(); }" @dau="(ma: string) => dauThachDau(ma)" @mo="moTabThach" @xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }" @da-gui="moThachDau('gui')" />
+  <ThachBao v-if="dangDebug || thdLib.THACH_CONG_KHAI" :ranh="thachBaoRanh" @hien="(h: string) => { if (h !== 'gt' && screen === 'menu') moTabThach(); }" @dau="(ma: string) => dauThachDau(ma)" @mo="moTabThach" @xem="(id: number, nhan: string, moc?: number) => { xemLaiVan = { id, nhan, moc } }" @da-gui="moThachDau('gui')" />
   <HopDanhGia v-if="hopDanhGia" :ly="hopDanhGia.ly" :lan="hopDanhGia.lan" :thu="hopDanhGia.thu" @dong="hopDanhGia = null" />
   <ThuThachNgay
     v-if="showThuThach" :key="`ttn-${ttTrangThai.ngay}-${ttLai}`" :trang-thai="ttTrangThai" :vua-xong="ttVuaXong" :xu-vua="ttXuVua"
@@ -2439,7 +2439,7 @@ const hasNext = computed(() => {
   <ThachDau
     v-if="showThachDau && thachMo" :key="ketThach ? `k-${ketThach.loai}` : `hop-${thachTab}`" :xu="totalScore" :ket="ketThach" :tab="thachTab"
     @close="showThachDau = false; ketThach = null" @tao-moi="showThachDau = false; ketThach = null; moThachMoi()" @tao-link="(n: number) => taoThachDau(n, [], true)" @mo-link="(ma: string) => { thachLink = { ma } }" @dau="dauThachDau"
-    @xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }" @lich-su="showLichSuVan = true" @xong-ket="ketThach = null; showThachDau = false; thdLib.tabOnline.value = 'thach'; screen = 'online'"
+    @xem="(id: number, nhan: string, moc?: number) => { xemLaiVan = { id, nhan, moc } }" @lich-su="showLichSuVan = true" @xong-ket="ketThach = null; showThachDau = false; thdLib.tabOnline.value = 'thach'; screen = 'online'"
     @thach-lai="thachLai" @gui-lai="guiLaiThach" @choi-lai="choiLaiThach"
   />
  <ThachGui
@@ -2452,10 +2452,10 @@ const hasNext = computed(() => {
   <ThachLink
     v-if="thachLink" :key="`${thachLink.ma ?? 'tao'}-${thachLink.ket ?? ''}-${thachLink.n ?? ''}`" :ma="thachLink.ma" :moi="thachLink.moi" :ket="thachLink.ket"
     @close="thachLink = null" @dau="(ma: string, v: number) => dauThachDau(ma, v)"
-    @xem="(id: number, nhan: string) => { xemLaiVan = { id, nhan } }"
+    @xem="(id: number, nhan: string, moc?: number) => { xemLaiVan = { id, nhan, moc } }"
   />
   <LichSuVan v-if="showLichSuVan && thachMo" @dong="showLichSuVan = false" @xem="(id: number) => { xemLaiVan = { id } }" />
-  <XemLaiVan v-if="xemLaiVan" :key="xemLaiVan.id" :id="xemLaiVan.id" :nhan="xemLaiVan.nhan" @dong="xemLaiVan = null" />
+  <XemLaiVan v-if="xemLaiVan" :key="xemLaiVan.id" :id="xemLaiVan.id" :nhan="xemLaiVan.nhan" :moc="xemLaiVan.moc" @dong="xemLaiVan = null" />
   <MatKhauDebug v-if="hoiMkDebug" @dung="hoiMkDebug = false; debug = true" @dong="hoiMkDebug = false" />
   <BangPremium v-if="showPremium && (debug || hienVienPremium)" :tu="premiumTu" :nhac-hien="nhacHien" :nhac-dang="nhacBat && soundLevel !== 'off' ? baiThat : null" @close="if (premiumTu === 'qua') batChiNutPremium(); showPremium = false" @mo="moTuPremium" />
   <ChonHinhNen v-if="showHinhNen && (debug || hienPremium)" @close="showHinhNen = false" />

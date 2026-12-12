@@ -30,7 +30,7 @@ import DauPremium from './DauPremium.vue';
 import CoNuoc from './CoNuoc.vue';
 
 const props = defineProps<{ ranh: boolean }>();
-const emit = defineEmits<{ dau: [ma: string]; mo: []; xem: [vanId: number, nhan: string]; 'da-gui': []; hien: [loai: 'moi' | 'ket' | 'gt'] }>();
+const emit = defineEmits<{ dau: [ma: string]; mo: []; xem: [vanId: number, nhan: string, moc?: number]; 'da-gui': []; hien: [loai: 'moi' | 'ket' | 'gt'] }>();
 
 const KHOA_BAO = 'mm.thachPopup';
 const KHOA_GT = 'mm.thachGioiThieu';
@@ -112,7 +112,7 @@ function sau(): void {
 function xemKet(): void {
   const x = motKet.value;
   sfx.select();
-  if (x?.vanId) { const nhan = ten(x.n); dongKet('xem'); emit('xem', x.vanId, nhan); return; }
+  if (x?.vanId) { const nhan = ten(x.n); dongKet('xem'); emit('xem', x.vanId, nhan, x.xuToi); return; }
   dongKet('chi_tiet'); emit('da-gui');
 }
 function chiTiet(): void { sfx.select(); dongKet('chi_tiet'); emit('da-gui'); }

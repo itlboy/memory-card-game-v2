@@ -84,7 +84,7 @@ import ThemePicker from './ThemePicker.vue';
 
 /** `taoNgay`: CrazyGames "Instant multiplayer" — vào màn này là tạo phòng mới luôn (lib/crazy.ts). */
 const props = defineProps<{ joinCode?: string; taoNgay?: boolean }>();
-const emit = defineEmits<{ back: []; 'thach-dau': [tab: 'gui' | 'ls']; 'thach-vao': [ma: string]; 'thach-moi': []; 'thach-xem': [vanId: number, nhan: string] }>();
+const emit = defineEmits<{ back: []; 'thach-dau': [tab: 'gui' | 'ls']; 'thach-vao': [ma: string]; 'thach-moi': []; 'thach-xem': [vanId: number, nhan: string, moc?: number] }>();
 /* THÁCH ĐẤU (11.12.2026, mockup A duyệt https://claude.ai/artifact/3wYuXCsC7BYFetTGJGFSXi — debug): TAB thứ hai của sảnh, cạnh
    Phòng chơi (components/ThachTab.vue). Tab nhớ trong lib/thach-dau `tabOnline` — chơi xong ván thách quay về vẫn đúng tab. */
 const soMoiThach = computed(() => moiCho.value.length);
@@ -1313,7 +1313,7 @@ function openCfgWizard(): void {
           <Swords :size="16" />{{ t('thd.ten') }}<span v-if="soMoiThach" class="so-tab">{{ soMoiThach }}</span><span v-else-if="!thachDaXem" class="moi-tab">{{ t('mt.moi') }}</span><DauDebug v-if="DAU_THACH" />
         </button>
       </div>
-      <ThachTab v-if="tabThach" @dau="(ma: string) => emit('thach-vao', ma)" @hop="(k: 'gui' | 'ls') => emit('thach-dau', k)" @moi="emit('thach-moi')" @xem="(id: number, nhan: string) => emit('thach-xem', id, nhan)" />
+      <ThachTab v-if="tabThach" @dau="(ma: string) => emit('thach-vao', ma)" @hop="(k: 'gui' | 'ls') => emit('thach-dau', k)" @moi="emit('thach-moi')" @xem="(id: number, nhan: string, moc?: number) => emit('thach-xem', id, nhan, moc)" />
       <template v-else>
       <!--
         SẢNH MỚI (02.12.2026, mockup duyệt https://claude.ai/artifact/EsdTH59uAmwMYHubQAMW4i): dòng "đang online" + số phòng, dòng

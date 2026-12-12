@@ -22,7 +22,7 @@ import CoNuoc from './CoNuoc.vue';
 import HoiThongBao from './HoiThongBao.vue';
 import { nenHoi } from '@/lib/thong-bao';
 
-const emit = defineEmits<{ dau: [ma: string]; hop: [tab: 'gui' | 'ls']; moi: []; xem: [vanId: number, nhan: string] }>();
+const emit = defineEmits<{ dau: [ma: string]; hop: [tab: 'gui' | 'ls']; moi: []; xem: [vanId: number, nhan: string, moc?: number] }>();
 const HIEN_TOI_DA = 3;
 onMounted(() => { void taiHop(); });
 
@@ -64,7 +64,7 @@ const conHan = (han: number): string => {
 const ganHet = (han: number): boolean => han - Date.now() < 3 * 3_600_000;
 
 type Kq = 'th' | 'tu' | 'ho' | 'ch' | 'het';
-interface Dong { k: string; ai: NguoiCong; ten: string; phu: string; kq: Kq; nhan: string; van: number | null; luc: number }
+interface Dong { k: string; ai: NguoiCong; ten: string; phu: string; kq: Kq; nhan: string; van: number | null; luc: number; moc?: number }
 const kqCua = (trang: string, ket: number | null | undefined): Kq =>
   trang === 'cho' || trang === 'dang' ? 'ch' : trang === 'het' || trang === 'bo' ? 'het' : ket === 1 ? 'th' : ket === 0 ? 'ho' : 'tu';
 
@@ -76,7 +76,7 @@ const guiDs = computed<Dong[]>(() => {
       const kq = kqCua(n.trang, n.ket);
       if (kq !== 'ch') continue;
       ra.push({
-        k: `g-${g.ma}-${n.vanId ?? n.name}`, ai: n, ten: ten(n), luc: g.luc, van: n.vanId, kq,
+        k: `g-${g.ma}-${n.vanId ?? n.name}`, ai: n, ten: ten(n), luc: g.luc, van: n.vanId, kq, moc: g.diem,
         phu: n.diem !== null ? t('thd.soVs', { n: g.soThe, a: num(g.diem), b: num(n.diem) }) : `${t('thd.nThe', { n: g.soThe })} · ${t('thd.pp.moc', { x: num(g.diem) })}`,
         nhan: `${t('thd.tt.cho')} · ${conHan(g.han)}`
       });
@@ -98,7 +98,7 @@ const lsDs = computed<Dong[]>(() => {
     if (d.trang === 'cho' || d.trang === 'dang') continue;
     const kq = kqCua(d.trang, d.toi?.ket);
     ra.push({
-      k: `n-${d.ma}`, ai: d.tu, ten: tTen('thd.xThachBan', { ten: ten(d.tu) }), luc: d.luc, van: d.trang === 'xong' ? d.vanId : null, kq,
+      k: `n-${d.ma}`, ai: d.tu, ten: tTen('thd.xThachBan', { ten: ten(d.tu) }), luc: d.luc, van: d.trang === 'xong' ? d.vanId : null, kq, moc: d.toi?.diem,
       phu: d.toi ? t('thd.soVs', { n: d.soThe, a: num(d.toi.diem), b: num(d.diem) }) : t('thd.nThe', { n: d.soThe }),
       nhan: nhanKq(kq, xuVanDen(d), d.trang)
     });
@@ -108,7 +108,7 @@ const lsDs = computed<Dong[]>(() => {
       if (n.trang === 'cho' || n.trang === 'dang') continue;
       const kq = kqCua(n.trang, n.ket);
       ra.push({
-        k: `d-${g.ma}-${n.vanId ?? n.name}`, ai: n, ten: tTen('thd.banThachX', { ten: ten(n) }), luc: g.luc, van: n.vanId, kq,
+        k: `d-${g.ma}-${n.vanId ?? n.name}`, ai: n, ten: tTen('thd.banThachX', { ten: ten(n) }), luc: g.luc, van: n.vanId, kq, moc: g.diem,
         phu: n.diem !== null ? t('thd.soVs', { n: g.soThe, a: num(g.diem), b: num(n.diem) }) : t('thd.nThe', { n: g.soThe }),
         nhan: nhanKq(kq, xuVanDi(g, n.ket, n.trang), n.trang)
       });
@@ -122,7 +122,7 @@ const soThang = computed(() => lsDs.value.filter((x) => x.kq === 'th').length);
 function bamDong(x: Dong): void {
   if (!x.van) return;
   sfx.select();
-  emit('xem', x.van, x.ai.name || t('thd.anDanh'));
+  emit('xem', x.van, x.ai.name || t('thd.anDanh'), x.moc);
 }
 
 async function bo(d: ThachDen): Promise<void> {

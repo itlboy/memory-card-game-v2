@@ -162,18 +162,6 @@ async function keoToiMinh(): Promise<void> {
 }
 onMounted(() => { closeBtn.value?.focus(); void tai(); });
 
-/** Hạt vàng bốc lên từ bục: cố định (không random mỗi lần vẽ), dày ở giữa chỗ hạng 1. */
-const HAT = Array.from({ length: 22 }, (_, k) => {
-  const r = (n: number): number => { const x = Math.sin(k * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
-  const sao = k % 4 === 0;
-  const c = sao ? 9 + r(1) * 6 : 3 + r(1) * 4;
-  const trai = 50 + (r(2) - 0.5) * (k % 3 ? 60 : 96);
-  return {
-    sao,
-    st: `left:${trai.toFixed(1)}%;width:${c.toFixed(1)}px;height:${c.toFixed(1)}px;--c:${c.toFixed(1)}px;--x:${((r(3) - 0.5) * 30).toFixed(0)}px;animation-duration:${(2.4 + r(4) * 2.2).toFixed(2)}s;animation-delay:-${(r(5) * 4).toFixed(2)}s`
-  };
-});
-
 const ten = (d: DongBxh): string => d.name || (d.khach ? t('bxh.khach', { so: d.khach }) : '?');
 
 /*
@@ -288,7 +276,7 @@ let dangThem = false;
 /** Phần dưới top của từng bảng (`loai|tuan`) trong phiên — đổi tab qua lại hiện ngay, không tải lại từ đầu. */
 const boNho = new Map<string, DongHang[]>();
 const dongGiua = computed(() => [
-  ...(bang.value?.top ?? []).slice(3).map((d, i) => ({ d, hang: i + 4 })),
+  ...(bang.value?.top ?? []).map((d, i) => ({ d, hang: i + 1 })),
   ...them.value.map((d) => ({ d, hang: d.hang }))
 ]);
 const hangCuoiDaCo = computed(() => (bang.value?.top.length ?? 0) + them.value.length);
@@ -412,24 +400,7 @@ async function luuTen(): Promise<void> {
         <button class="thach th-nho" type="button" :aria-label="t('bxh.tuanSau')" :disabled="!tuan || (tuan.nay && !tuanXem)" @click="doiTuan(1)">›</button>
       </div>
 
-      <!-- BỤC TOP 3 GỌN, ĐỨNG YÊN (20.11.2026 tối, mockup duyệt https://claude.ai/artifact/4GKeTS7QbeoLB2XV3phdne — bỏ vương miện,
-           nhỏ ~1/3, NẰM NGOÀI vùng cuộn nên cuộn chỉ kéo hạng 4 trở đi). Thứ tự 2·1·3; thiếu người thì ô trống giữ chỗ. -->
-      <div v-if="bang && !tuanTrong && bang.top.length && !chiOnline && !dangTimBang" class="buc" :class="{ mo: dangTai }">
-      <div class="bui" aria-hidden="true"><i v-for="(h, k) in HAT" :key="k" :class="{ sao: h.sao }" :style="h.st" /></div>
-      <div v-for="i in [1, 0, 2]" :key="i" class="bn" :class="[`n${i + 1}`, { 'bam-duoc': thachMo && !!bang.top[i] }]" @click="bamDong(bang.top[i], i + 1)" :data-k="bang.top[i] ? khoa(bang.top[i]!) : undefined">
-        <template v-if="bang.top[i]">
-          <span class="av" :class="{ 'vong-mau': !!bang.top[i].mau }" :style="bang.top[i].mau ? { '--m': bang.top[i].mau } : undefined"><MatBot :mat="bang.top[i].mat ?? '🙂'" /><DauPremium :loai="bang.top[i].hh" /><i v-if="bang.top[i].ol && !bang.top[i].toi" class="dot" :class="{ ban: bang.top[i].ol!.ban }" /><span v-if="bang.top[i].ol && !bang.top[i].toi" class="sr-only">{{ bang.top[i].ol!.ban ? t('bxh.dangChoi') : t('bxh.online') }}</span></span>
-          <span class="tn">{{ ten(bang.top[i]) }}<CoNuoc :qg="bang.top[i].qg" /></span>
-          <i v-if="bang.top[i].toi" class="nhan-ban">{{ t('bxh.ban') }}</i>
-          <span class="so">{{ num(bang.top[i].totalScore) }}</span>
-          <template v-if="thachNho(bang.top[i])">
-            <VachCho v-if="choThach(bang.top[i])" nho :het="choThach(bang.top[i])" :tong="CACH_MOI_LAI_MS" @xong="nhip++" />
-            <button v-else class="td thach th-nho th-tim" type="button" :aria-label="t('bxh.thachAria', { ten: ten(bang.top[i]) })" @click="thach(bang.top[i])"><Swords :size="11" :stroke-width="2.6" aria-hidden="true" />{{ t('bxh.thach') }}</button>
-          </template>
-        </template>
-        <div class="bac" aria-hidden="true">{{ i + 1 }}</div>
-      </div>
-          </div>
+      <!-- 12.12.2026 (mockup duyệt https://claude.ai/artifact/7XoY6afXYAACe47fumTscC): BỎ BỤC — hạng 1/2/3 vào chung bảng, có huy chương -->
       <div v-if="dangTimBang" class="body tim-body">
         <p v-if="timDang" class="trong tim-tai" role="status"><LoaderCircle :size="18" :stroke-width="2.6" class="quay-tim" aria-hidden="true" />{{ t('thd.dangTim') }}</p>
         <p v-else-if="timLoi" class="trong">{{ t('thd.loiMang') }}</p>
@@ -455,8 +426,9 @@ async function luuTen(): Promise<void> {
         </div>
         <!-- Đang lọc: chỉ người online, hạng thật, nút Thách như mọi dòng -->
         <ol v-else-if="bang && chiOnline" class="bxh" :class="{ mo: dangTai }" :aria-busy="dangTai">
-          <li v-for="x in dsOnline" :key="`o${x.hang}`" :class="{ toi: x.d.toi, 'bam-duoc': thachMo }" @click="bamDong(x.d, x.hang)">
-            <span class="hang">{{ num(x.hang) }}</span>
+          <li v-for="x in dsOnline" :key="`o${x.hang}`" :class="[{ toi: x.d.toi, 'bam-duoc': thachMo }, x.hang <= 3 ? `top t${x.hang}` : '']" @click="bamDong(x.d, x.hang)">
+            <span v-if="x.hang <= 3" class="hang huy"><i aria-hidden="true" /><b>{{ x.hang }}</b></span>
+            <span v-else class="hang">{{ num(x.hang) }}</span>
             <span class="mat" :class="{ 'vong-mau': !!x.d.mau }" :style="x.d.mau ? { '--m': x.d.mau } : undefined"><MatBot :mat="x.d.mat ?? '🙂'" /><DauPremium :loai="x.d.hh" /><i v-if="!x.d.toi" class="dot" :class="{ ban: x.d.ol?.ban }" /></span>
             <span class="ten"><span class="tt">{{ ten(x.d) }}</span><CoNuoc :qg="x.d.qg" /><i v-if="x.d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-else-if="x.d.ol?.ban" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="x.d.ol?.km" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small></span>
             <template v-if="thachNho(x.d)">
@@ -468,9 +440,10 @@ async function luuTen(): Promise<void> {
           <li v-if="soOnlineNgoai > 0" class="ngoai-bang">{{ t('bxh.ngoaiBang', { n: soOnlineNgoai }) }}</li>
         </ol>
         <template v-else-if="bang">
-          <ol class="bxh" :class="{ mo: dangTai }" :aria-busy="dangTai" :start="4">
-            <li v-for="{ d, hang } in dongGiua" :key="hang" :class="{ toi: d.toi, 'bam-duoc': thachMo }" :data-k="khoa(d)" @click="bamDong(d, hang)">
-              <span class="hang">{{ num(hang) }}</span>
+          <ol class="bxh" :class="{ mo: dangTai }" :aria-busy="dangTai">
+            <li v-for="{ d, hang } in dongGiua" :key="hang" :class="[{ toi: d.toi, 'bam-duoc': thachMo }, hang <= 3 ? `top t${hang}` : '']" :data-k="khoa(d)" @click="bamDong(d, hang)">
+              <span v-if="hang <= 3" class="hang huy"><i aria-hidden="true" /><b>{{ hang }}</b></span>
+              <span v-else class="hang">{{ num(hang) }}</span>
               <span class="mat" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /><DauPremium :loai="d.hh" /><i v-if="d.ol && !d.toi" class="dot" :class="{ ban: d.ol.ban }" /></span>
               <span class="ten"><span class="tt">{{ ten(d) }}</span><CoNuoc :qg="d.qg" /><i v-if="d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-if="d.ol?.ban && !d.toi" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="d.ol?.km && !d.toi" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small><span v-else-if="d.ol && !d.toi" class="sr-only">{{ t('bxh.online') }}</span></span>
               <span v-if="d.matches >= d.wins && d.matches" class="sr-only">{{ t('tk.thangTren', { thang: d.wins, van: d.matches }) }}</span>
@@ -564,6 +537,19 @@ async function luuTen(): Promise<void> {
    mockup duyệt https://claude.ai/artifact/GGvThzwyg8EtsVTE6p7YpU mục 2): vàng nâu sẫm, viền mảnh, tên màu kem */
 .panel { --toi-nen: #ffe7b3; --toi-vien: #f0c64a; --toi-day: 2px; --toi-chu: #3d2f08; --toi-phu: #5b4510; --toi-so: #8a5a00; --ban-nen: #c2621a; --ban-chu: #fff; }
 :global([data-theme='dark'] .panel) { --toi-nen: #2e2817; --toi-vien: #8f7124; --toi-day: 1.5px; --toi-chu: #f0dfae; --toi-phu: #c9b27a; --toi-so: #ffcf4d; --ban-nen: #6b5214; --ban-chu: #ffe39a; }
+/* Huy chương hạng 1/2/3 (mockup 7XoY6afXYAACe47fumTscC) */
+.bxh li.top { min-height: 40px; }
+.bxh li.top:not(.toi).t1 { background: linear-gradient(90deg, color-mix(in srgb, #ffd54a 30%, transparent), color-mix(in srgb, var(--fg) 5%, transparent) 70%); box-shadow: inset 0 0 0 2px color-mix(in srgb, #f2b705 55%, transparent); }
+.bxh li.top:not(.toi).t2 { background: linear-gradient(90deg, color-mix(in srgb, #b9c3d8 34%, transparent), color-mix(in srgb, var(--fg) 5%, transparent) 70%); box-shadow: inset 0 0 0 2px color-mix(in srgb, #9aa5bd 50%, transparent); }
+.bxh li.top:not(.toi).t3 { background: linear-gradient(90deg, color-mix(in srgb, #f0b07a 32%, transparent), color-mix(in srgb, var(--fg) 5%, transparent) 70%); box-shadow: inset 0 0 0 2px color-mix(in srgb, #c47a3a 50%, transparent); }
+.bxh .hang.huy { position: relative; flex: none; width: 24px; height: 28px; display: grid; place-items: end center; }
+.bxh .hang.huy i { position: absolute; top: 0; inset-inline: 0; width: 13px; height: 10px; margin-inline: auto; background: linear-gradient(90deg, #ef4b5f 0 50%, #3b82f6 50%); clip-path: polygon(0 0, 100% 0, 75% 100%, 25% 100%); }
+.bxh .hang.huy b { position: relative; width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; font: 900 12px var(--font-display); color: var(--c); background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .55), transparent 45%), var(--a); box-shadow: 0 2px 0 var(--b), inset 0 0 0 1.5px var(--b); }
+.bxh li.t1 .hang.huy { --a: #ffd54a; --b: #c98f0a; --c: #7a5200; }
+.bxh li.t2 .hang.huy { --a: #e3e8f2; --b: #9aa5bd; --c: #4a5470; }
+.bxh li.t3 .hang.huy { --a: #f0b07a; --b: #b5682a; --c: #5a2e08; }
+.bxh li.top .mat { font-size: 20px; }
+.bxh li.top .so { font-size: 15.5px; }
 .bxh li.toi, .toi-dong { background: var(--toi-nen); color: var(--toi-chu); box-shadow: inset 0 0 0 var(--toi-day) var(--toi-vien); }
 .bxh li.toi small { color: var(--toi-phu); }
 .hang { min-width: 30px; flex: none; text-align: center; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -594,16 +580,14 @@ async function luuTen(): Promise<void> {
 /* Dòng cuối khi lọc online: người đang online mà chưa có dòng trên bảng */
 .bxh li.ngoai-bang { display: block; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); background: none; box-shadow: none; padding: 8px 6px; }
 /* Chấm online NHỎ (6px — chủ dự án: "biểu tượng online nên nhỏ hơn") ở góc dưới phải mặt thú */
-.mat, .bn .av { position: relative; }
+.mat { position: relative; }
 .dot { position: absolute; right: -1px; bottom: 1px; width: 6px; height: 6px; border-radius: 50%; background: var(--ol); box-shadow: 0 0 0 1.5px var(--panel-solid); }
 .dot.ban { background: var(--ol-ban); }
-.bn .dot { width: 7px; height: 7px; right: -2px; }
 /* DEBUG: dòng bấm được (mở thẻ người chơi) */
 .bam-duoc { cursor: pointer; }
 /* Nút Thách: viên thạch tím nhỏ (cùng màu lời mời) */
 .td { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 26px; height: 26px; padding: 0 9px 0 7px; border-radius: 999px; font: 800 11.5px var(--font-body); white-space: nowrap; position: relative; }
 .td::after { content: ''; position: absolute; inset: -6px -2px; }
-.bn .td, .bn .vach-cho { margin-top: 3px; height: 22px; min-height: 22px; padding: 0 7px 0 5px; font-size: 10.5px; }
 /* Nút lọc người online: thạch nhỏ, canh trái; bật thì nền xanh (qua biến thạch — ghi background thẳng bị luật thạch đè) */
 .loc { flex: none; display: inline-flex; align-items: center; gap: 6px; margin: 0; min-height: 36px; padding: 0 11px 2px; border-radius: 999px; font: 800 12.5px var(--font-body); color: var(--fg); }
 .loc.bat { --b1: #5fd27f; --b2: #2f9e57; --b3: #227a41; --bc: #fff; color: #fff; }
@@ -626,34 +610,6 @@ async function luuTen(): Promise<void> {
   background: radial-gradient(circle at 35% 30%, #ffe58a, #f2b400 60%, #c98a00); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .2);
 }
 
-/* Bục */
-.buc { position: relative; isolation: isolate; flex: none; display: grid; grid-template-columns: 1fr 1.12fr 1fr; align-items: end; gap: 6px; margin: 2px 0 0; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
-.bn { display: grid; justify-items: center; gap: 2px; text-align: center; min-width: 0; }
-.bn .av { position: relative; display: grid; place-items: center; font-size: 26px; line-height: 1.1; }
-.bn.n1 .av { font-size: 31px; }
-/* Ô màu (1,7em) thò ra ngoài khung mặt ~.3em mỗi phía → đè lên tên bên dưới (chủ dự án gửi ảnh 25.11.2026): chừa lề đúng phần thò + khoảng thở. */
-.bn .av.vong-mau { margin: .32em 0 .5em; }
-.bn .tn { font-weight: 800; font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bn .nhan-ban { margin: 0; }
-.bn .so { font-size: 14px; }
-.bn.n1 .so { font-size: 16px; }
-.bn .bac { width: 100%; margin-top: 2px; border-radius: 8px 8px 3px 3px; display: grid; place-items: center; font: 800 13px var(--font-display); color: #fff; }
-.n1 .bac { height: 26px; background: linear-gradient(#ffd34d, #f2b400); }
-.n2 .bac { height: 20px; background: linear-gradient(#c5cee2, #9aa6c4); }
-.n3 .bac { height: 16px; background: linear-gradient(#e2a06a, #c27a3e); }
-/* Hạt vàng bốc lên + quầng sáng thở sau hạng 1 */
-.bui { position: absolute; inset: -10px 0 0; overflow: hidden; pointer-events: none; z-index: -1; border-radius: 14px; }
-.bui::before {
-  content: ""; position: absolute; left: 50%; bottom: 10px; width: 110px; height: 110px; transform: translateX(-50%); border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 206, 64, .45), rgba(255, 206, 64, 0) 68%); animation: tho 2.6s ease-in-out infinite alternate;
-}
-.bui i { position: absolute; bottom: -8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6c8, #ffd23f 55%, rgba(242, 180, 0, 0) 72%); opacity: 0; animation: bay linear infinite; }
-.bui i.sao { border-radius: 0; background: none; color: #ffcf33; font-size: var(--c); line-height: 1; text-shadow: 0 0 6px rgba(255, 200, 40, .8); }
-.bui i.sao::before { content: "✦"; }
-@keyframes bay { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 12% { opacity: 1; } 70% { opacity: .85; } 100% { transform: translate(var(--x), -90px) scale(1); opacity: 0; } }
-@keyframes tho { from { opacity: .55; transform: translateX(-50%) scale(.92); } to { opacity: 1; transform: translateX(-50%) scale(1.06); } }
-@media (prefers-reduced-motion: reduce) { .bui i { display: none; } .bui::before { animation: none; } }
-.buc { transition: opacity .2s ease; }
 .nhan-ban {
   font-style: normal; font-size: 11px; font-weight: 800; color: var(--ban-chu); background: var(--ban-nen);
   border-radius: 8px; padding: 1px 6px; margin-inline-start: 6px; vertical-align: 1px;
@@ -677,7 +633,7 @@ async function luuTen(): Promise<void> {
 .tuan .giua small { font-size: 13px; font-weight: 700; color: var(--muted); }
 .tuan .giua small.dem { color: #c2621a; }
 .trong { text-align: center; padding: 22px 8px 14px; display: grid; gap: 6px; justify-items: center; }
-.o-tim { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 6px 0 10px; border-radius: 11px; background: var(--panel-soft); color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line, rgba(128, 128, 170, .3)); flex: none; }
+.o-tim { display: flex; align-items: center; gap: 6px; min-height: 32px; margin-bottom: 6px; padding: 0 6px 0 10px; border-radius: 11px; background: var(--panel-soft); color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line, rgba(128, 128, 170, .3)); flex: none; }
 .o-tim.dang { box-shadow: inset 0 0 0 2px #7a52e0; color: var(--fg); }
 .o-tim input { flex: 1; min-width: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 13.5px; outline: none; }
 .o-tim input::-webkit-search-cancel-button { display: none; }

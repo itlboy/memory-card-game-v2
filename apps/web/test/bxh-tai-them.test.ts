@@ -91,7 +91,7 @@ describe('app: bảng xếp hạng', () => {
     expect(goi, 'không cần cuộn: một lần xin 100 dòng + nạp sẵn tab kia').toEqual([20, 20]);
     expect(w.html()).not.toMatch(/Tải thêm|Load more/);     // KHÔNG có nút bấm
     const h = hangHien(w).map(Number);
-    expect(h).toEqual(Array.from({ length: 57 }, (_, i) => i + 4));          // 4…60 liền nhau, không lặp với 3 người chót
+    expect(h).toEqual(Array.from({ length: 60 }, (_, i) => i + 1));          // 1…60 liền nhau (top 3 vào chung bảng 12.12.2026), không lặp với 3 người chót
     expect(w.find('li.cho-them').exists(), 'giáp 3 người chót: hết vùng tải').toBe(false);
     w.unmount();
   });

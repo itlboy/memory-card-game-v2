@@ -67,17 +67,18 @@ describe('bảng xếp hạng: chữ gọn, online, thách đấu (cấu trúc)'
     expect(b).toContain('const thachDuoc = (d: DongBxh): boolean => !!d.ol?.sid && !d.toi && !trongPhongOnline.value;');
     // bục, top, 3 người chót, danh sách lọc người online (22.11.2026). 10.12.2026: khi Thách đấu mở (thachMo: debug hoặc công khai) ẩn nút nhỏ (thachNho) — bấm dòng mở thẻ người chơi
     expect(b).toContain('const thachNho = (d: DongBxh): boolean => thachDuoc(d) && !thachMo.value;');
-    expect(b.match(/v-if="thachNho\(/g)?.length).toBe(4);
+    expect(b.match(/v-if="thachNho\(/g)?.length).toBe(3);
     // Lọc người online: dòng "N người đang online" là nút bật/tắt, bật thì chỉ còn người online kèm hạng thật
     expect(b).toContain(':aria-pressed="chiOnline"');
     // 23.11.2026: danh sách online lấy thẳng từ server (test/bxh-tai-them.test.ts dựng bảng thật)
     // 23.11.2026 (sau): TÍNH CẢ MÌNH — chủ dự án: "bảng xếp hạng đang bỏ tôi, cho thêm vào đi"; dòng mình có nhãn Bạn, không nút Thách
     expect(b).toContain('const dsOnline = computed(() => dsOl.value.filter((d) => d.ol || d.toi)');
-    expect(b).toContain('<li v-for="x in dsOnline" :key="`o${x.hang}`" :class="{ toi: x.d.toi, \'bam-duoc\': thachMo }" @click="bamDong(x.d, x.hang)">');
+    expect(b).toContain('<li v-for="x in dsOnline" :key="`o${x.hang}`" :class="[{ toi: x.d.toi, \'bam-duoc\': thachMo }, x.hang <= 3 ? `top t${x.hang}` : \'\']" @click="bamDong(x.d, x.hang)">');
   });
   it('chữ dòng bằng cỡ tên trên bục; chấm online nhỏ 6px; "Đang chơi" nằm trong ô tên (bên phải tên)', () => {
     expect(b).toMatch(/\.bxh \.ten, \.toi-dong \.ten \{ font-size: 12\.5px; font-weight: 800; \}/);
-    expect(b).toMatch(/\.bn \.tn \{ font-weight: 800; font-size: 12px;/);
+    expect(b).not.toMatch(/class="buc"/);   // 12.12.2026: bỏ bục, top 3 vào chung bảng có huy chương
+    expect(b).toContain('<span v-if="hang <= 3" class="hang huy">');
     expect(b).toMatch(/\.dot \{[^}]*width: 6px; height: 6px;/);
     expect(b).toMatch(/<span class="ten"><span class="tt">\{\{ ten\(d\) \}\}<\/span>[^\n]*class="dang-choi"/);
   });

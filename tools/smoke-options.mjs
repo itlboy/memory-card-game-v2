@@ -38,7 +38,7 @@ async function chay(options, level = 6) {
   b.send({ t: 'ready', ready: true });
   await sleep(300);
   a.send({ t: 'start' });
-  await sleep(4200);                    // qua đếm ngược 3 giây
+  await sleep(6200);                    // qua đếm ngược online 5 giây (ROOM_LIMITS.countdownMs, 12.12.2026)
   return { v: view(a), r: room(a), a, b };
 }
 

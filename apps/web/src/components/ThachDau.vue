@@ -32,7 +32,7 @@ export type KetThachHien =
 
 const props = defineProps<{ xu: number; ket: KetThachHien | null; tab?: 'moi' | 'gui' | 'ls' }>();
 const emit = defineEmits<{
-  close: []; 'tao-moi': []; 'mo-link': [ma: string]; dau: [ma: string]; xem: [vanId: number, nhan: string]; 'lich-su': []; 'xong-ket': []; 'thach-lai': [nguoi: NguoiCong, soThe: number]; 'gui-lai': []; 'choi-lai': [soThe: number, nguoi: UngVien[]]
+  close: []; 'tao-moi': []; 'mo-link': [ma: string]; dau: [ma: string]; xem: [vanId: number, nhan: string, moc?: number]; 'lich-su': []; 'xong-ket': []; 'thach-lai': [nguoi: NguoiCong, soThe: number]; 'gui-lai': []; 'choi-lai': [soThe: number, nguoi: UngVien[]]
 }>();
 
 /** Bước TẠO là trang Thách mới (ThachMoi.vue, 11.12.2026) — "Tạo thách đấu" ở đây mở trang đó (`tao-moi`). */
@@ -96,7 +96,7 @@ async function chepLink(ma: string): Promise<void> {
 /* ---------- HỘP ---------- */
 
 /** Lịch sử thách: lời mời đã xong / bỏ / hết hạn + từng người mình đã thách — mới nhất trước, nhóm theo ngày. */
-interface DongLs { k: string; luc: number; ai: NguoiCong; tieuDe: string; phu: string; kq: 'thang' | 'thua' | 'hoa' | 'het' | 'bo' | 'cho'; xu: string; van: number | null; nhanXem: string }
+interface DongLs { k: string; luc: number; ai: NguoiCong; tieuDe: string; phu: string; kq: 'thang' | 'thua' | 'hoa' | 'het' | 'bo' | 'cho'; xu: string; van: number | null; nhanXem: string; moc?: number }
 const lichSu = computed<DongLs[]>(() => {
   const h = hop.value;
   if (!h) return [];
@@ -108,7 +108,7 @@ const lichSu = computed<DongLs[]>(() => {
       k: `n-${d.ma}`, luc: d.luc, ai: d.tu, tieuDe: tTen('thd.xThachBan', { ten: ten(d.tu) }),
       phu: d.toi ? t('thd.soVs', { n: d.soThe, a: num(d.toi.diem), b: num(d.diem) }) : t('thd.nThe', { n: d.soThe }),
       kq: d.trang === 'het' ? 'het' : d.trang === 'bo' ? 'bo' : k === 1 ? 'thang' : k === 0 ? 'hoa' : 'thua',
-      xu: chuXu(xuVanDen(d), num, (n) => t('thd.hoan', { n })) || '0', van: d.trang === 'xong' ? d.vanId : null, nhanXem: ten(d.tu)
+      xu: chuXu(xuVanDen(d), num, (n) => t('thd.hoan', { n })) || '0', van: d.trang === 'xong' ? d.vanId : null, nhanXem: ten(d.tu), moc: d.toi?.diem
     });
   }
   for (const g of h.di) {
@@ -119,7 +119,7 @@ const lichSu = computed<DongLs[]>(() => {
         phu: n.diem !== null ? t('thd.soVs', { n: g.soThe, a: num(g.diem), b: num(n.diem) }) : t('thd.nThe', { n: g.soThe }),
         kq: n.trang === 'het' ? 'het' : n.trang === 'bo' ? 'bo' : n.ket === 1 ? 'thang' : n.ket === 0 ? 'hoa' : 'thua',
         xu: chuXu(xuVanDi(g, n.ket, n.trang), num, (n2) => t('thd.hoan', { n: n2 })) || '0',
-        van: n.vanId, nhanXem: ten(n)
+        van: n.vanId, nhanXem: ten(n), moc: g.diem
       });
     }
   }
@@ -190,7 +190,7 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
                   <div class="lk-so">{{ t('thd.daDauLink', { n: g.nguoi.length, m: THACH.LINK_TOI_DA }) }}<template v-if="vuot(g)"> · <span class="xanh">{{ t('thd.vuotMoc', { n: vuot(g) }) }}</span></template></div>
                 </template>
                 <div v-else class="luoi">
-                  <component :is="n.vanId ? 'button' : 'div'" v-for="(n, i) in (moRong[g.ma] ? g.nguoi : g.nguoi.slice(0, CS_TOI_DA))" :key="i" class="ngn" :class="{ 'co-xem': !!n.vanId }" :type="n.vanId ? 'button' : undefined" :title="`${ten(n)} · ${trangNguoi(g, n)}`" @click="n.vanId && emit('xem', n.vanId, ten(n))">
+                  <component :is="n.vanId ? 'button' : 'div'" v-for="(n, i) in (moRong[g.ma] ? g.nguoi : g.nguoi.slice(0, CS_TOI_DA))" :key="i" class="ngn" :class="{ 'co-xem': !!n.vanId }" :type="n.vanId ? 'button' : undefined" :title="`${ten(n)} · ${trangNguoi(g, n)}`" @click="n.vanId && emit('xem', n.vanId, ten(n), g.diem)">
                     <span class="av" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><DauPremium :loai="n.hh" /><CoNuoc :qg="n.qg" goc /><i class="ttd" :class="dauTrang(n)"><Check v-if="dauTrang(n) === 'th'" :stroke-width="4" /><X v-else-if="dauTrang(n) === 'tu'" :stroke-width="4" /><Minus v-else-if="dauTrang(n) === 'hoa'" :stroke-width="4" /><Clock v-else :stroke-width="3.2" /></i></span>
                     <span class="tn">{{ ten(n) }}</span>
                   </component>
@@ -207,7 +207,7 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
                 <span class="av nho" :class="{ 'vong-mau': !!r.ai.mau }" :style="r.ai.mau ? { '--m': r.ai.mau } : undefined"><MatNguoi :mat="r.ai.mat" /></span>
                 <span class="n"><b><ChuTen :chu="r.tieuDe" /><CoNuoc :qg="r.ai.qg" /></b><span class="mut">{{ r.phu }}</span></span>
                 <span class="kqn" :class="r.kq">{{ td(`thd.kq.${r.kq}`) }}<small>{{ r.xu }}</small></span>
-                <button v-if="r.van" class="btn mxem" type="button" :aria-label="t('thd.xemLai')" @click="emit('xem', r.van, r.nhanXem)"><Play :size="16" /></button>
+                <button v-if="r.van" class="btn mxem" type="button" :aria-label="t('thd.xemLai')" @click="emit('xem', r.van, r.nhanXem, r.moc)"><Play :size="16" /></button>
               </div>
             </template>
             <p v-if="!lichSu.length" class="trong mut">{{ t('thd.chuaCoLs') }}</p>
@@ -234,7 +234,7 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
             <div class="day">
               <button v-if="ket.ten.tk" class="btn-primary thach" :class="ket.ket === 1 ? 'th-cam' : 'th-tim'" type="button" @click="emit('thach-lai', ket.ten, ket.soThe)"><Swords :size="18" :stroke-width="2.6" /> {{ tTen(ket.ket === 1 ? 'thd.thachTiep' : ket.ket === -1 ? 'thd.goLai' : 'thd.thachLai', { ten: ten(ket.ten) }) }}</button>
               <div class="hai">
-                <button v-if="ket.vanDoi" class="btn thach" type="button" @click="emit('xem', ket.vanDoi, ten(ket.ten))"><Eye :size="16" /> {{ t('thd.xemVanHoNgan') }}</button>
+                <button v-if="ket.vanDoi" class="btn thach" type="button" @click="emit('xem', ket.vanDoi, ten(ket.ten), ket.toi.diem)"><Eye :size="16" /> {{ t('thd.xemVanHoNgan') }}</button>
                 <button class="btn thach" type="button" @click="veHop">{{ t('thd.loiMoiKhac') }}</button>
               </div>
             </div>

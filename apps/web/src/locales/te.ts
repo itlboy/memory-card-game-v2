@@ -1915,6 +1915,15 @@ const te: TuDien = {
   'lsv.dung': "Pause",
   'lsv.phat': "Play",
   'lsv.tua': "Seek",
+  'lsv.xu': "coins",
+  'lsv.cap': "pairs",
+  'lsv.tg': "time",
+  'lsv.mocBan': "your score",
+  'lsv.honXu': "You beat them by {n} coins",
+  'lsv.kemXu': "You were {n} coins short",
+  'lsv.bangXu': "Same coins",
+  'lsv.dungO': "{ten} ended at {a} · you {b}",
+  'lsv.xemLaiDau': "Replay from start",
 };
 
 export default te;
