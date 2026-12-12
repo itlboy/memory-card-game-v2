@@ -6,6 +6,7 @@
  * mình trước, họ có 7 ngày), và "Mời chơi ngay" nếu họ đang rảnh online (lời mời vào phòng như nút Thách cũ).
  */
 import { computed, nextTick, onMounted, ref } from 'vue';
+import { useBackCloser } from '@/composables/useBackGuard';
 import { Swords, UserPlus, X } from 'lucide-vue-next';
 import { THACH } from '@mm/engine';
 import { t, td } from '@/lib/i18n';
@@ -21,13 +22,15 @@ import DauDebug from './DauDebug.vue';
 
 const props = defineProps<{ d: DongBxh; ten: string; xu: number; moiDuoc: boolean; daMoi: boolean; hangBiet?: { hang: number; loai: 'tat' | 'tuan' } | null }>();
 const emit = defineEmits<{ close: []; thach: [soThe: number]; moi: [] }>();
+/** Back (Android / vuốt lùi / nút lùi trình duyệt) đóng THẺ, không đóng cả bảng xếp hạng về trang chủ (13.12.2026, chủ dự án). */
+useBackCloser(36, () => true, () => emit('close'));
 
 // Có sẵn trong bộ nhớ (vừa mở / vừa nạp trước) → hiện ngay, không qua trạng thái tải
 const the = ref<TheNguoi | null | 'tai'>(props.d.tk ? theNguoiCo(props.d.tk) ?? 'tai' : null);
 const soThe = ref<number>(THACH.SO_THE[0]);
 const dongBtn = ref<HTMLButtonElement | null>(null);
 onMounted(async () => {
-  void nextTick(() => dongBtn.value?.focus());
+  void nextTick(() => dongBtn.value?.focus({ preventScroll: true }));
   void taiHop();
   if (props.d.tk) { const r = await theNguoi(props.d.tk); if (r || the.value === 'tai') the.value = r; }
 });
@@ -140,8 +143,9 @@ function thach(): void {
 @keyframes vach-chay { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .vach::after { animation: none; } }
 /* Hiện tức thì + nảy nhẹ — bấm là thấy thẻ, không có khoảng lặng */
-.tnc { animation: tnc-vao .12s ease-out both; }
-@keyframes tnc-vao { from { transform: scale(.96); opacity: .4; } }
+/* 13.12.2026 ("delay khi bấm và popup hiện lên"): hiện ĐỦ ngay khung đầu — không mờ dần (opacity .4 → 1 trông như trễ), chỉ nảy nhẹ 80ms */
+.tnc { animation: tnc-vao .08s ease-out both; }
+@keyframes tnc-vao { from { transform: scale(.97); } }
 .o { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 58px; padding: 6px 2px; text-align: center; line-height: 1.15; }
 .o b { font-family: var(--font-display); font-weight: 900; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .o small { font-size: 11px; font-weight: 700; color: var(--muted); }

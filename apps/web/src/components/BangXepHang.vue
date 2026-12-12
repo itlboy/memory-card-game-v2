@@ -259,10 +259,10 @@ function henNap(): void { clearTimeout(napHen); napHen = setTimeout(napHienTai, 
 onBeforeUnmount(() => clearTimeout(napHen));
 function bamDong(d: DongBxh | undefined, hang?: number): void {
   if (!d || !thachMo.value) return;
-  sfx.select();
-  moChucNang('xep_hang_the');
   hangThe.value = hang && !tuanXem.value ? { hang, loai: loai.value } : null;
-  moThe.value = d;
+  moThe.value = d;   // vẽ thẻ TRƯỚC; tiếng + thống kê để sau khung hình (13.12.2026: "delay khi bấm và popup hiện lên")
+  sfx.select();
+  setTimeout(() => moChucNang('xep_hang_the'), 0);
 }
 const daMoiThe = (d: DongBxh): boolean => !!choThach(d);
 function thachThe(soThe: number): void {
@@ -618,6 +618,7 @@ async function luuTen(): Promise<void> {
 /* DEBUG: dòng bấm được (mở thẻ người chơi) */
 .bam-duoc { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Nhấn là thấy ngay (12.12.2026): dòng lún nhẹ trong lúc chạm */
+.bxh li.bam-duoc { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .bxh li.bam-duoc:active { transform: scale(.985); filter: brightness(.96); }
 /* Nút Thách: viên thạch tím nhỏ (cùng màu lời mời) */
 .td { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 26px; height: 26px; padding: 0 9px 0 7px; border-radius: 999px; font: 800 11.5px var(--font-body); white-space: nowrap; position: relative; }
