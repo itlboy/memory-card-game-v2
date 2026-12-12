@@ -32,7 +32,7 @@ const loi = ref(false);
 /** Đầu đọc: ms tính từ t0 của ván. */
 const p = ref(0);
 const chay = ref(false);
-const tocDo = ref(1);
+const tocDo = ref(2);   // 13.12.2026 chủ dự án: "phần xem lại mặc định cho lên 2x"
 let dau: KhoiDauVan | null = null;
 let nuoc: NuocVan[] = [];
 let ke = 0;          // nước kế tiếp chưa áp

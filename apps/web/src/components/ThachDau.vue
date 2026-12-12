@@ -6,7 +6,7 @@ import ChuTen from '@/components/ChuTen.vue';
  * hạng mình trên bảng Tuần, chơi ván của mình trước) → KẾT QUẢ (App đưa vào qua prop `ket` sau ván). Ván chạy ở App.vue (thDang).
  * Luật thắng: NHIỀU XU HƠN thắng (hoà xu → nhanh hơn → ít lượt hơn).
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { Check, ChevronLeft, Clock, Copy, Eye, History, Link2, Minus, Play, Send, Swords, X } from 'lucide-vue-next';
 import { THACH, xuThang } from '@mm/engine';
 import { t, td, bcp, tTen } from '@/lib/i18n';
@@ -39,8 +39,20 @@ const emit = defineEmits<{
 type Buoc = 'hop' | 'ket';
 const buoc = ref<Buoc>(props.ket ? 'ket' : 'hop');
 /** Hộp chỉ còn Đã gửi + Lịch sử (11.12.2026): lời mời nhận được xem ở tab Thách đấu của sảnh Online (ThachTab.vue). */
-/** Đã gửi: lời thách nhiều người (debug mời 20+) chỉ hiện CS_TOI_DA ô (≈ 2 hàng lưới), "+N" mở hết (11.12.2026: "lịch sử cũng quá to"). */
-const CS_TOI_DA = 11;
+/** Đã gửi: lời thách nhiều người (debug mời 20+) chỉ hiện 2 hàng lưới (`toiDa`), "+N" mở hết (11.12.2026: "lịch sử cũng quá to"). */
+/** 13.12.2026 (chủ dự án: "nhiều người chơi tối đa 2 dòng nhưng vẫn có khoảng trống"): số ô theo SỐ CỘT thật của lưới, để 2 hàng
+ *  luôn kín — 2×cột − 1 avatar + ô "+N". Cột = bề rộng .danh chia ô 48px + khe 2px (khớp `.luoi`). */
+const soCot = ref(7);
+const danhEl = ref<HTMLElement | null>(null);
+let roDanh: ResizeObserver | null = null;
+watch(danhEl, (el) => {
+  roDanh?.disconnect();
+  if (!el || typeof ResizeObserver === 'undefined') return;
+  roDanh = new ResizeObserver(() => { const w = el.clientWidth - 24; if (w > 0) soCot.value = Math.max(3, Math.floor((w - 4 + 2) / 50)); });
+  roDanh.observe(el);
+});
+onUnmounted(() => roDanh?.disconnect());
+const toiDa = (g: { nguoi: unknown[] }): number => g.nguoi.length <= 2 * soCot.value ? g.nguoi.length : 2 * soCot.value - 1;
 const moRong = ref<Record<string, boolean>>({});
 const tab = ref<'gui' | 'ls'>(props.tab === 'ls' ? 'ls' : 'gui');
 onMounted(() => { void taiHop(); });
@@ -129,6 +141,7 @@ const coNgay = (ds: { luc: number }[], i: number): string | null => {
   const n = ngayChu(ds[i]!.luc);
   return i === 0 || ngayChu(ds[i - 1]!.luc) !== n ? n : null;
 };
+const kqMot = (n: NguoiDi): string => (n.trang === 'xong' ? (n.ket === 1 ? 'thang' : n.ket === -1 ? 'thua' : 'het') : 'het');
 const trangNguoi = (g: ThachDi, n: NguoiDi): string => {
   if (n.trang === 'xong') return n.ket === 1 ? t('thd.banThang') : n.ket === 0 ? t('thd.hoa') : t('thd.banThua');
   return td(`thd.trang.${n.trang}`) + (n.trang === 'cho' ? ` · ${conGio(g.han)}` : '');
@@ -167,14 +180,25 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
           <button class="thach th-nho" :class="{ 'th-tim': tab === 'ls' }" role="tab" type="button" :aria-selected="tab === 'ls'" @click="tab = 'ls'">{{ t('thd.tab.ls') }}</button>
         </div>
 
-        <div class="danh">
+        <div ref="danhEl" class="danh">
           <p v-if="!hop" class="trong mut">{{ t('thd.dangTai') }}</p>
           <template v-else-if="tab === 'gui'">
             <!-- Đã gửi gọn (11.12.2026, mockup duyệt https://claude.ai/artifact/KTZ7ZYWYZBdh8r324suM62): nhãn ngày, thẻ không icon gửi,
                  chip ✓/✗/đồng hồ bên phải, người nhận là lưới avatar màu + vương miện + cờ + dấu trạng thái; thẻ link có Chép. -->
             <template v-for="(g, gi) in hop.di" :key="g.ma">
               <div v-if="coNgay(hop.di, gi)" class="ngay">{{ coNgay(hop.di, gi) }}</div>
-              <div class="tam moi gon">
+              <!-- MỘT người nhận → một dòng như Lịch sử (13.12.2026, chủ dự án: "nếu chỉ có 1 người chơi thì cho thành 1 dòng như bên ngoài… cho gọn") -->
+              <div v-if="!g.link && g.nguoi.length === 1" class="tam moi gon mot">
+                <div class="tr">
+                  <component :is="g.nguoi[0].vanId ? 'button' : 'span'" class="ngn mot-av" :class="{ 'co-xem': !!g.nguoi[0].vanId }" :type="g.nguoi[0].vanId ? 'button' : undefined" :aria-label="ten(g.nguoi[0])" @click="g.nguoi[0].vanId && emit('xem', g.nguoi[0].vanId, ten(g.nguoi[0]), g.diem)">
+                    <span class="av" :class="{ 'vong-mau': !!g.nguoi[0].mau }" :style="g.nguoi[0].mau ? { '--m': g.nguoi[0].mau } : undefined"><MatNguoi :mat="g.nguoi[0].mat" /><DauPremium :loai="g.nguoi[0].hh" /><CoNuoc :qg="g.nguoi[0].qg" goc /><i class="ttd" :class="dauTrang(g.nguoi[0])"><Check v-if="dauTrang(g.nguoi[0]) === 'th'" :stroke-width="4" /><X v-else-if="dauTrang(g.nguoi[0]) === 'tu'" :stroke-width="4" /><Minus v-else-if="dauTrang(g.nguoi[0]) === 'hoa'" :stroke-width="4" /><Clock v-else :stroke-width="3.2" /></i></span>
+                  </component>
+                  <span class="n"><b>{{ ten(g.nguoi[0]) }}</b><span class="mut">{{ t('thd.nThe', { n: g.soThe }) }}<template v-if="(g.cuoc ?? 0) > 0"> · {{ t('thd.cuoc.cuocX', { n: num(g.cuoc ?? 0) }) }}</template> · {{ lucTruoc(g.luc) }}</span><span class="mut">{{ t('thd.mocCuaBan', { x: num(g.diem), t: giay(g.ms) }) }}</span></span>
+                  <span class="kqn" :class="kqMot(g.nguoi[0])">{{ g.nguoi[0].trang === 'xong' ? trangNguoi(g, g.nguoi[0]) : td(`thd.trang.${g.nguoi[0].trang}`) }}<small v-if="g.nguoi[0].trang === 'cho'">{{ conGio(g.han) }}</small></span>
+                  <button v-if="g.nguoi[0].vanId" class="btn mxem" type="button" :aria-label="t('thd.xemLai')" @click="emit('xem', g.nguoi[0].vanId!, ten(g.nguoi[0]), g.diem)"><Play :size="16" /></button>
+                </div>
+              </div>
+              <div v-else class="tam moi gon">
                 <div class="tr">
                   <span v-if="g.link" class="ic lk-ic"><Link2 :size="18" :stroke-width="2.5" /></span>
                   <span class="n"><b>{{ t('thd.nThe', { n: g.soThe }) }}<template v-if="g.link"> · {{ t('thd.cachLink') }}</template><template v-else-if="(g.cuoc ?? 0) > 0"> · {{ t('thd.cuoc.cuocX', { n: num(g.cuoc ?? 0) }) }}</template></b><span class="mut">{{ t('thd.mocCuaBan', { x: num(g.diem), t: giay(g.ms) }) }} · {{ lucTruoc(g.luc) }}</span></span>
@@ -190,11 +214,11 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
                   <div class="lk-so">{{ t('thd.daDauLink', { n: g.nguoi.length, m: THACH.LINK_TOI_DA }) }}<template v-if="vuot(g)"> · <span class="xanh">{{ t('thd.vuotMoc', { n: vuot(g) }) }}</span></template></div>
                 </template>
                 <div v-else class="luoi">
-                  <component :is="n.vanId ? 'button' : 'div'" v-for="(n, i) in (moRong[g.ma] ? g.nguoi : g.nguoi.slice(0, CS_TOI_DA))" :key="i" class="ngn" :class="{ 'co-xem': !!n.vanId }" :type="n.vanId ? 'button' : undefined" :title="`${ten(n)} · ${trangNguoi(g, n)}`" @click="n.vanId && emit('xem', n.vanId, ten(n), g.diem)">
+                  <component :is="n.vanId ? 'button' : 'div'" v-for="(n, i) in (moRong[g.ma] ? g.nguoi : g.nguoi.slice(0, toiDa(g)))" :key="i" class="ngn" :class="{ 'co-xem': !!n.vanId }" :type="n.vanId ? 'button' : undefined" :title="`${ten(n)} · ${trangNguoi(g, n)}`" @click="n.vanId && emit('xem', n.vanId, ten(n), g.diem)">
                     <span class="av" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><DauPremium :loai="n.hh" /><CoNuoc :qg="n.qg" goc /><i class="ttd" :class="dauTrang(n)"><Check v-if="dauTrang(n) === 'th'" :stroke-width="4" /><X v-else-if="dauTrang(n) === 'tu'" :stroke-width="4" /><Minus v-else-if="dauTrang(n) === 'hoa'" :stroke-width="4" /><Clock v-else :stroke-width="3.2" /></i></span>
                     <span class="tn">{{ ten(n) }}</span>
                   </component>
-                  <div v-if="!moRong[g.ma] && g.nguoi.length > CS_TOI_DA" class="ngn"><button class="them-o thach th-nho" type="button" :aria-label="`+${g.nguoi.length - CS_TOI_DA}`" @click="sfx.select(); moRong[g.ma] = true">+{{ g.nguoi.length - CS_TOI_DA }}</button></div>
+                  <div v-if="!moRong[g.ma] && g.nguoi.length > toiDa(g)" class="ngn"><button class="them-o thach th-nho" type="button" :aria-label="`+${g.nguoi.length - toiDa(g)}`" @click="sfx.select(); moRong[g.ma] = true">+{{ g.nguoi.length - toiDa(g) }}</button></div>
                 </div>
               </div>
             </template>
@@ -408,6 +432,10 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
 .tam.gon .n .mut { font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ic.lk-ic { width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(#6fb6ff, #3f7fe0); box-shadow: 0 2px 0 #2a5bb0; }
 .tom { display: flex; gap: 3px; flex: none; }
+.tam.mot .n { display: grid; min-width: 0; flex: 1; }
+.tam.mot .n b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mot-av { flex: none; }
+.tam.mot .tr { gap: 13px; }
 .p { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px 2px 5px; border-radius: 99px; font-size: 11px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .p.th { background: #22b35e; color: #fff; }
 .p.tu { background: #e5484d; color: #fff; }
