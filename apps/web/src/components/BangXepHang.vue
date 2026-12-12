@@ -403,7 +403,7 @@ async function luuTen(): Promise<void> {
         <button class="tab thach th-nho th-chon" role="tab" type="button" :aria-selected="loai === 'tuan'" @click="doiLoai('tuan')">{{ t('bxh.tabTuan') }}</button>
         <button class="tab thach th-nho th-chon" role="tab" type="button" :aria-selected="loai === 'tat'" @click="doiLoai('tat')">{{ t('bxh.tabMoiLuc') }}</button>
       </div>
-      <label class="o-tim" :class="{ dang: !!tim }"><Search :size="16" aria-hidden="true" /><input :value="tim" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" :placeholder="t('bxh.timTen')" :aria-label="t('bxh.timTen')" @input="tim = ($event.target as HTMLInputElement).value"><button v-if="tim" class="xoa-tim thach th-nho" type="button" :aria-label="t('dhd.dong')" @click="tim = ''"><X :size="13" :stroke-width="3" /></button></label>
+      <label class="o-tim" :class="{ dang: !!tim }"><Search :size="14" aria-hidden="true" /><input :value="tim" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" :placeholder="t('bxh.timTen')" :aria-label="t('bxh.timTen')" @input="tim = ($event.target as HTMLInputElement).value"><button v-if="tim" class="xoa-tim thach th-nho" type="button" :aria-label="t('dhd.dong')" @click="tim = ''"><X :size="11" :stroke-width="3" /></button></label>
       <!-- Luôn giữ chỗ khi ở tab Tuần (chưa có dữ liệu thì ghi "Tuần này") — hàng hiện muộn là nội dung giật xuống -->
       <div v-if="loai === 'tuan' && !dangTimBang" class="tuan">
         <button class="thach th-nho" type="button" :aria-label="t('bxh.tuanTruoc')" :disabled="!tuan?.coTruoc" @click="doiTuan(-1)">‹</button>
@@ -677,11 +677,11 @@ async function luuTen(): Promise<void> {
 .tuan .giua small { font-size: 13px; font-weight: 700; color: var(--muted); }
 .tuan .giua small.dem { color: #c2621a; }
 .trong { text-align: center; padding: 22px 8px 14px; display: grid; gap: 6px; justify-items: center; }
-.o-tim { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px 0 12px; border-radius: 14px; background: var(--panel-soft); color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line, rgba(128, 128, 170, .3)); flex: none; }
+.o-tim { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 6px 0 10px; border-radius: 11px; background: var(--panel-soft); color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line, rgba(128, 128, 170, .3)); flex: none; }
 .o-tim.dang { box-shadow: inset 0 0 0 2px #7a52e0; color: var(--fg); }
-.o-tim input { flex: 1; min-width: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 15px; outline: none; }
+.o-tim input { flex: 1; min-width: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 13.5px; outline: none; }
 .o-tim input::-webkit-search-cancel-button { display: none; }
-.o-tim .xoa-tim { flex: none; width: 24px; height: 24px; min-height: 24px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 14%, transparent); color: var(--fg); cursor: pointer; }
+.o-tim .xoa-tim { flex: none; width: 20px; height: 20px; min-height: 20px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 14%, transparent); color: var(--fg); cursor: pointer; }
 .tim-dem { margin: 2px 0 8px; text-align: center; color: var(--muted); font-size: 12px; font-weight: 700; }
 .tim-tai { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); }
 .quay-tim { animation: bxh-quay 1s linear infinite; }

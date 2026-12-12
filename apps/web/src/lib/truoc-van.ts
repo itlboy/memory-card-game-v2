@@ -107,13 +107,12 @@ export function thongTinTruocVan(n: NguCanhTruocVan): ThongTinTruocVan {
     const x = n.thach;
     const dau = x.doi[0];
     if (x.vai === 'nhan' && dau) {
-      const giay = ((x.moc?.ms ?? 0) / 1000).toLocaleString(bcp(), { maximumFractionDigits: 1 });
-      if (x.moc) o.unshift({ ic: 'xu', mau: MAU.xu, k: t('tv.mocVuot'), v: t('tv.nXu', { n: x.moc.xu.toLocaleString(bcp()) }), s: t('tv.mocPhu', { ten: dau.ten, s: giay }) });
-      return { kieu: 'thach', nhan: t('tv.thach'), ten: t('tv.thachVuot', { ten: dau.ten }), muc: t('tv.thachMucNhan', { ten: dau.ten }), o, dacBiet, phu: t('tv.deSau'), mat: [dau, x.toi], vs: true };
+      // 12.12.2026 chủ dự án: "ko nên hiện trước kết quả của người thách" — không hiện xu/giây của họ trước khi chơi
+      return { kieu: 'thach', nhan: t('tv.thach'), ten: t('tv.thachDatMoc'), muc: t('tv.thachMucNhan', { ten: dau.ten }), o, dacBiet, phu: t('tv.deSau'), mat: [dau, x.toi], vs: true };
     }
     const ten = x.link ? t('tv.thachBanBe') : x.doi.length > 1 ? t('tv.thachNNguoi', { n: x.doi.length }) : dau?.ten ?? '';
     return {
-      kieu: 'thach', nhan: t('tv.thach'), ten: t('tv.thachDatMoc', { ten }), muc: t('tv.thachMucTao', { n: cap }), o, dacBiet, phu: t('tv.doiBan'),
+      kieu: 'thach', nhan: t('tv.thach'), ten: t('tv.thachDatMoc'), muc: t('tv.thachMucTao', { n: cap }), o, dacBiet, phu: t('tv.doiBan'),
       mat: [x.toi, ...(x.link || !dau ? [] : [dau])], vs: !x.link && !!dau
     };
   }

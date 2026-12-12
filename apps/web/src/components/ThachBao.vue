@@ -12,11 +12,12 @@ import ChuTen from '@/components/ChuTen.vue';
  * `rảnh` do App quyết (đang ở trang chủ, không lớp phủ khác). Đo: `thach_popup {loai, hanh}`.
  */
 import { computed, ref, watch } from 'vue';
-import { Clock, Eye, LayoutGrid, Link2, Play, Swords, Trophy, Users } from 'lucide-vue-next';
+import { Clock, Eye, LayoutGrid, Link2, Lock, Play, Swords, Trophy, Users } from 'lucide-vue-next';
 import { THACH, xuThang } from '@mm/engine';
 import { bcp, t, tTen } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
+import { rung } from '@/lib/rung';
 import { suKien } from '@/lib/phan-tich';
 import { dangDebug } from '@/lib/debug';
 import { store } from '@/lib/storage';
@@ -70,6 +71,11 @@ const hien = computed<'moi' | 'ket' | 'gt' | null>(() => {
   return null;
 });
 watch(hien, (h) => {
+  // Nhạc kết quả cho NGƯỜI THÁCH (12.12.2026: "cho cả nhạc nữa nhé") — cùng nhạc màn kết quả người nhận (mockup QyHV3vkgFDY52MbZMFwqgb)
+  if (h === 'ket') {
+    const k = ketMoi.value;
+    if (k.some((x) => x.ket === 1)) { sfx.thachThang(); rung.ghep(4); } else if (k.every((x) => x.ket === -1)) { sfx.thachThua(); rung.sai(); } else sfx.win();
+  }
   if (h) emit('hien', h);   // App chuyển sang tab Thách đấu để popup nằm trên nền thách (11.12.2026)
   if (h) suKien('thach_popup', { loai: h === 'moi' ? 'moi' : h === 'ket' ? 'ket' : 'gioi_thieu', hanh: 'hien', so: (h === 'ket' ? ketMoi.value.length : moi.value.length) || undefined });
 });
@@ -148,7 +154,8 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
         <div class="lm-than">
           <p class="lm-td"><ChuTen :chu="tTen('thd.pp.thachBan', { ten: ten(dauMoi.tu) })" /></p>
           <div class="lm-moc">
-            <div><small>{{ t('thd.pp.mocVuot') }}</small><b><DongXu :size="24" />{{ num(dauMoi.diem) }} xu</b></div>
+            <!-- 12.12.2026: không lộ xu của người thách trước khi chơi -->
+            <div class="lm-an"><Lock :size="18" :stroke-width="2.6" aria-hidden="true" /><span>{{ t('thd.pp.anXu') }}</span></div>
             <div v-if="(dauMoi.cuoc ?? 0) >= 0" class="lm-thuong"><small>{{ t('thd.kp.thang') }}</small><span>+{{ num(xuThang(dauMoi.cuoc ?? 0)) }}</span></div>
           </div>
           <div class="lm-phu">
@@ -168,7 +175,7 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
       <div v-else-if="hien === 'ket'" class="tb khay" role="dialog" aria-modal="true" :aria-label="motKet ? t('thd.kp.mot', { ten: ten(motKet.n) }) : t('thd.kp.nhieu')">
         <b class="gt-tieu"><ChuTen :chu="motKet ? tTen('thd.kp.mot', { ten: ten(motKet.n) }) : t('thd.kp.nhieu')" /></b>
         <p class="gt-phu">{{ motKet ? t('thd.nThe', { n: motKet.soThe }) : t('thd.kp.nhieuPhu', { n: ketMoi.length }) }}</p>
-        <DoiDau v-if="motKet" :ket="motKet.ket" :doi="motKet.n" nho :xu-toi="motKet.xuToi" :xu-doi="motKet.xuDoi" />
+        <DoiDau v-if="motKet" :ket="motKet.ket" :doi="motKet.n" nho cam-xuc :xu-toi="motKet.xuToi" :xu-doi="motKet.xuDoi" />
         <!-- Bằng xu thì phân thắng thua bằng thời gian — nói ra, kẻo thấy 1.370 vs 1.370 mà "Bạn thắng" (11.12.2026, tự chơi thử) -->
         <p v-if="motKet && motKet.xuToi === motKet.xuDoi" class="gt-phu"><ChuTen :chu="tTen('thd.bangXu', { ten: ten(motKet.n) })" /></p>
         <div v-else class="dk">
@@ -302,6 +309,8 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
 .lm-moc small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
 .lm-moc b { display: flex; align-items: center; gap: 7px; font-family: var(--font-display); font-weight: 900; font-size: 28px; line-height: 1; color: #b97800; }
 :global([data-theme='dark'] .tb .lm-moc b) { color: #ffcf4d; }
+.lm-an { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+.lm-an svg { flex: none; color: #8a5cf6; }
 .lm-thuong { display: grid; justify-items: center; padding: 6px 12px; border-radius: 14px; background: linear-gradient(#ffd54a, #fbbf24); color: #5a3a00; box-shadow: 0 4px 0 #c98f0a; }
 .lm-thuong small { color: #7a5200; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .lm-thuong span { font-family: var(--font-display); font-weight: 900; font-size: 19px; line-height: 1.1; }

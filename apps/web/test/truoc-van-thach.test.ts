@@ -10,12 +10,12 @@ describe('tấm giới thiệu thách đấu + online', () => {
     expect(tt.kieu).toBe('thach');
     expect(tt.vs).toBe(true);
     expect(tt.mat).toHaveLength(2);
-    expect(tt.ten).toContain('Minh');
+    expect(tt.ten).toBe('Chơi phần của bạn');   // 12.12.2026: thay "Đặt mốc cho …"
   });
-  it('người nhận: dòng Mốc cần vượt đứng đầu', () => {
+  it('người nhận: KHÔNG lộ xu của người thách trước khi chơi (12.12.2026)', () => {
     const tt = thongTinTruocVan({ cfg, kieu: 'thach', thach: { vai: 'nhan', toi: { mat: '🦊' }, doi: [{ ten: 'Kiên', mat: '🐧' }], moc: { xu: 870, ms: 15900 } } });
-    expect(tt.o[0]!.ic).toBe('xu');
-    expect(tt.ten).toContain('Kiên');
+    expect(tt.o.some((x) => x.ic === 'xu')).toBe(false);
+    expect(tt.ten).toBe('Chơi phần của bạn');
   });
   it('link: không VS, chỉ mặt mình', () => {
     const tt = thongTinTruocVan({ cfg, kieu: 'thach', thach: { vai: 'tao', toi: { mat: '🐧' }, doi: [], link: true } });

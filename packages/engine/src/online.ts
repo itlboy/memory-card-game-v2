@@ -96,7 +96,7 @@ export const ROOM_LIMITS = {
   xemEmojiWindowMs: 6_000,
   /** Đếm ngược trước khi ván chạy. Client và server PHẢI đọc cùng con số này,
    *  lệch nhau là một bên đã cho lật khi bên kia còn đang đếm. */
-  countdownMs: 3_000,
+  countdownMs: 5_000,   // 12.12.2026 chủ dự án: 3 → 5 giây
   /** Phòng thi đấu: chờ đủ người vào tối đa bấy lâu rồi bắt đầu với ai đã có mặt (≥ 2), không thì giải tán. */
   thiDauChoMs: 12_000
 } as const;

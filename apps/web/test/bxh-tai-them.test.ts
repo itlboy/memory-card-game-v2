@@ -69,10 +69,10 @@ describe('app: bảng xếp hạng', () => {
       bxhLanTruoc: () => null,
       bangXepHang: async () => ({ top, cuoi, toi: opts.toiHang ? { hang: opts.toiHang, tong: 60, ...dong(opts.toiHang), tren: null, duoi: null } : undefined }),
       bxhOnline: async () => [{ ...dong(33, { ol: { sid: 's33', ban: false } }), hang: 33 }, { ...dong(2, { ol: { ban: true } }), hang: 2 }],
-      trangBxh: async (_l: string, _w: unknown, tu: number) => {
+      trangBxh: async (_l: string, _w: unknown, tu: number, so = 20) => {
         goi.push(tu);
-        const ds = Array.from({ length: 20 }, (_, i) => tu + i + 1).filter((h) => h < 58).map((h) => ({ ...dong(h, h === opts.toiHang ? { toi: true } : {}), hang: h }));
-        return { ds, het: tu + 20 >= 57 };
+        const ds = Array.from({ length: so }, (_, i) => tu + i + 1).filter((h) => h < 58).map((h) => ({ ...dong(h, h === opts.toiHang ? { toi: true } : {}), hang: h }));
+        return { ds, het: tu + so >= 57 };
       }
     }));
     const { default: BangXepHang } = await import('@/components/BangXepHang.vue');
@@ -87,7 +87,8 @@ describe('app: bảng xếp hạng', () => {
   it('NẠP SẴN tới hạng 100 ngay khi mở (11.12.2026: "cuộn xuống cứ hiện loading"): nối 20 dòng một, giáp người chót thì vùng xương mất', async () => {
     const { w, goi } = await dung();
     await new Promise((r) => setTimeout(r, 100)); await w.vm.$nextTick();
-    expect(goi, 'không cần cuộn: tự xin các trang tới hạng 100 (ở đây bảng chỉ 60)').toEqual([20, 40]);
+    // 12.12.2026 (1.14.5): một lần xin 100 dòng; lần thứ hai là nạp sẵn tab kia (Tuần ↔ Mọi lúc)
+    expect(goi, 'không cần cuộn: một lần xin 100 dòng + nạp sẵn tab kia').toEqual([20, 20]);
     expect(w.html()).not.toMatch(/Tải thêm|Load more/);     // KHÔNG có nút bấm
     const h = hangHien(w).map(Number);
     expect(h).toEqual(Array.from({ length: 57 }, (_, i) => i + 4));          // 4…60 liền nhau, không lặp với 3 người chót

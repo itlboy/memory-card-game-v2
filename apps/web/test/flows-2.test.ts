@@ -331,7 +331,7 @@ describe('nhịp lắc không được nháy', () => {
 });
 
 describe('đếm ngược vào ván', () => {
-  it('dài đúng ROOM_LIMITS.countdownMs (3 giây), và client-server đọc CHUNG con số', async () => {
+  it('dài đúng ROOM_LIMITS.countdownMs (5 giây), và client-server đọc CHUNG con số', async () => {
     await mountApp();
     await pickMode('Chớp nhoáng');
     await start();
