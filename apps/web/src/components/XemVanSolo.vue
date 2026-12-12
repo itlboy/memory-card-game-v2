@@ -11,6 +11,7 @@ import ChipXem from './ChipXem.vue';
 import { tenToi } from '@/lib/ho-so';
 import { BOARD_SIZES, type Card, type Player, type QuickEmoji } from '@mm/engine';
 import EmojiBlast from './EmojiBlast.vue';
+import BaoGhiNho from './BaoGhiNho.vue';
 import BoardGrid from './BoardGrid.vue';
 import HudBar from './HudBar.vue';
 import PlayerStrip from './PlayerStrip.vue';
@@ -269,6 +270,13 @@ function moi(): void {
       <span v-if="nguoi" class="vien"><b>{{ num(nguoi.score) }}</b></span>
     </div>
 
+    <!-- XEM TRƯỚC (12.12.2026, chủ dự án: "màn của họ có xem trước thì tôi ko thấy hiện thông báo và đếm ngược… cho cả tôi thấy"):
+         cùng ô "Ghi nhớ!" + thanh giờ của người chơi (BaoGhiNho). Xem bằng sự kiện có đủ giờ; xem bằng ảnh chụp chỉ có cờ `rev`. -->
+    <div class="notice-bar">
+      <Transition name="toast">
+        <BaoGhiNho v-if="gSk ? phien.revealingAll.value : !!guong?.rev" key="ghi-nho" :con="gSk ? phien.peekLeft.value : null" />
+      </Transition>
+    </div>
     <div ref="wrap" class="board-wrap">
       <!-- Chờ gói đầu: bàn úp dựng sẵn + nhãn nhỏ -->
       <template v-if="cho && !vanHet">
