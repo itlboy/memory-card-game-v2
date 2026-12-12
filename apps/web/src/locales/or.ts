@@ -1505,7 +1505,7 @@ const or_: TuDien = {
   'ttn.gtTimGhi': "ତୁମେ ଦେଖିସାରିଥିବା କାର୍ଡ ମିସ୍ କଲେ ହିଁ ହୃଦୟ ହରାଅ। ନୂଆ କାର୍ଡରେ ମିସ୍ ଠିକ୍।",
   'ttn.va': "ଓ",
   'ttn.quenRoi': "ଭୁଲିଗଲ! {n} ହୃଦୟ ବାକି",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "ସେଇ କାର୍ଡ ପୁଣି ଖୋଲିଲ! {n} ହୃଦୟ ବାକି",
   'ttn.hetTim': "ଭୁଲିଗଲ! ହୃଦୟ ନାହିଁ",
   'ttn.xaoBai': "ଫେଣ୍ଟ!",
   'game.xaoLanDau': "ଏହି ସ୍ତରରେ ଫେଣ୍ଟ ହୁଏ: ବେଳେବେଳେ ମେଳ ନ ହୋଇଥିବା ୨ କାର୍ଡ ଜାଗା ବଦଳାନ୍ତି।",

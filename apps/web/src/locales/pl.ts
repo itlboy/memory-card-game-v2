@@ -1529,7 +1529,7 @@ const pl: TuDien = {
   'ttn.gtTimGhi': "Serce tracisz tylko przy pomyłce na już widzianej karcie. Pomyłki na nowych kartach się nie liczą.",
   'ttn.va': "i",
   'ttn.quenRoi': "Zapomniane! Zostały serca: {n}",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Znowu ta sama karta! Zostały serca: {n}",
   'ttn.hetTim': "Zapomniane! Brak serc",
   'ttn.xaoBai': "Tasowanie!",
   'game.xaoLanDau': "Ten poziom tasuje: co jakiś czas 2 niedopasowane karty zamieniają się miejscami.",

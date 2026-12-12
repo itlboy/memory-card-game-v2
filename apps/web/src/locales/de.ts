@@ -1508,7 +1508,7 @@ const de: TuDien = {
   'ttn.gtTimGhi': "Ein Herz verlierst du nur, wenn du eine schon gesehene Karte verfehlst. Bei neuen Karten ist ein Fehlgriff egal.",
   'ttn.va': "und",
   'ttn.quenRoi': "Vergessen! Noch {n} Herzen",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Wieder dieselbe Karte! Noch {n} Herzen",
   'ttn.hetTim': "Vergessen! Keine Herzen mehr",
   'ttn.xaoBai': "Gemischt!",
   'game.xaoLanDau': "Dieses Level mischt: ab und zu tauschen 2 noch nicht gefundene Karten die Plätze.",

@@ -1519,7 +1519,7 @@ const he: TuDien = {
   'ttn.gtTimGhi': "מאבדים לב רק כשמפספסים קלף שכבר ראית. פספוס בקלף חדש — לא נורא.",
   'ttn.va': "ו",
   'ttn.quenRoi': "שכחת! נשארו {n} לבבות",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "שוב אותו קלף! נשארו {n} לבבות",
   'ttn.hetTim': "שכחת! נגמרו הלבבות",
   'ttn.xaoBai': "ערבוב!",
   'game.xaoLanDau': "בשלב הזה הקלפים מתערבבים: מדי פעם 2 קלפים שלא הותאמו מחליפים מקום.",

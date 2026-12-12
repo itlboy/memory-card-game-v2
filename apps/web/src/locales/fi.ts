@@ -1505,7 +1505,7 @@ const fi: TuDien = {
   'ttn.gtTimGhi': "Menetät sydämen vain, kun ohitat kortin, jonka olet jo nähnyt. Uusien korttien ohitus ei haittaa.",
   'ttn.va': "ja",
   'ttn.quenRoi': "Unohdit! {n} sydäntä jäljellä",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Sama kortti uudelleen! {n} sydäntä jäljellä",
   'ttn.hetTim': "Unohdit! Sydämet loppuivat",
   'ttn.xaoBai': "Sekoitus!",
   'game.xaoLanDau': "Tällä tasolla on sekoitus: silloin tällöin 2 parittomaksi jäänyttä korttia vaihtaa paikkaa.",

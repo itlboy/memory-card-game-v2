@@ -1507,7 +1507,7 @@ const sv: TuDien = {
   'ttn.gtTimGhi': "Du förlorar bara ett hjärta när du missar ett kort du redan sett. Att missa nya kort gör inget.",
   'ttn.va': "och",
   'ttn.quenRoi': "Glömt! {n} hjärtan kvar",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Samma kort igen! {n} hjärtan kvar",
   'ttn.hetTim': "Glömt! Inga hjärtan kvar",
   'ttn.xaoBai': "Blanda!",
   'game.xaoLanDau': "Den här nivån blandar: ibland byter 2 omatchade kort plats.",

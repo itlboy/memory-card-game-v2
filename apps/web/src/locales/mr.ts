@@ -1505,7 +1505,7 @@ const mr: TuDien = {
   'ttn.gtTimGhi': "आधी पाहिलेले कार्ड चुकलात तेव्हाच जीव जातो. नवीन कार्डांवर चुकणे चालते.",
   'ttn.va': "आणि",
   'ttn.quenRoi': "विसरलात! {n} जीव उरले",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "तेच कार्ड पुन्हा उघडले! {n} जीव उरले",
   'ttn.hetTim': "विसरलात! जीव संपले",
   'ttn.xaoBai': "पिसणे!",
   'game.xaoLanDau': "ही लेव्हल पिसते: मधूनमधून न जुळलेली 2 कार्डे जागा बदलतात.",

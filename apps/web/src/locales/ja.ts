@@ -1505,7 +1505,7 @@ const ja: TuDien = {
   'ttn.gtTimGhi': "ハートが減るのは、一度見たカードを外したときだけ。新しいカードで外してもOK。",
   'ttn.va': "と",
   'ttn.quenRoi': "忘れた！残りハート{n}",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "同じカードをまた開いた！残りハート{n}",
   'ttn.hetTim': "忘れた！ハートなし",
   'ttn.xaoBai': "シャッフル！",
   'game.xaoLanDau': "このステージはシャッフルあり：ときどき未そろいのカード2枚が入れ替わります。",

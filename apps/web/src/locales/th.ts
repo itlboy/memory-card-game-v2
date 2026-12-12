@@ -1506,7 +1506,7 @@ const th: TuDien = {
   'ttn.gtTimGhi': "ชีวิตลดเฉพาะตอนพลาดไพ่ที่เคยเห็นแล้ว พลาดไพ่ใหม่ไม่เป็นไร",
   'ttn.va': "และ",
   'ttn.quenRoi': "ลืม! เหลือ {n} ชีวิต",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "เปิดใบเดิมซ้ำ! เหลือ {n} ชีวิต",
   'ttn.hetTim': "ลืม! หมดชีวิตแล้ว",
   'ttn.xaoBai': "สับไพ่!",
   'game.xaoLanDau': "ด่านนี้มีการสลับไพ่: บางครั้งไพ่ 2 ใบที่ยังไม่จับคู่จะสลับที่กัน",

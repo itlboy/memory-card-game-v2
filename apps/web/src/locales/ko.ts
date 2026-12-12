@@ -1505,7 +1505,7 @@ const ko: TuDien = {
   'ttn.gtTimGhi': "이미 본 카드를 틀렸을 때만 하트가 줄어요. 처음 보는 카드는 틀려도 괜찮아요.",
   'ttn.va': "그리고",
   'ttn.quenRoi': "잊었어요! 하트 {n}개 남음",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "같은 카드를 또 열었어요! 하트 {n}개 남음",
   'ttn.hetTim': "잊었어요! 하트 없음",
   'ttn.xaoBai': "섞기!",
   'game.xaoLanDau': "이 단계는 섞기가 있어요: 가끔 짝을 못 찾은 카드 2장이 자리를 바꿔요.",

@@ -1511,7 +1511,7 @@ const fr: TuDien = {
   'ttn.gtTimGhi': "Tu ne perds un cœur que si tu rates une carte déjà vue. Rater une nouvelle carte, ce n’est rien.",
   'ttn.va': "et",
   'ttn.quenRoi': "Oublié ! Encore {n} cœurs",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Encore la même carte ! Encore {n} cœurs",
   'ttn.hetTim': "Oublié ! Plus de cœurs",
   'ttn.xaoBai': "Mélange !",
   'game.xaoLanDau': "Ce niveau mélange : de temps en temps, 2 cartes non trouvées échangent leur place.",

@@ -1505,7 +1505,7 @@ const sk: TuDien = {
   'ttn.gtTimGhi': "Srdce stratíš, len keď netrafíš kartu, ktorú si už videl(a). Chyby pri nových kartách nevadia.",
   'ttn.va': "a",
   'ttn.quenRoi': "Zabudnuté! Zostáva {n} sŕdc",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Znova tá istá karta! Zostáva {n} sŕdc",
   'ttn.hetTim': "Zabudnuté! Žiadne srdcia",
   'ttn.xaoBai': "Miešanie!",
   'game.xaoLanDau': "Táto úroveň sa mieša: z času na čas si 2 nespárované karty vymenia miesta.",

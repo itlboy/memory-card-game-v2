@@ -1506,7 +1506,7 @@ const ms: TuDien = {
   'ttn.gtTimGhi': "Anda hilang nyawa hanya apabila tersilap pada kad yang sudah pernah dilihat. Tersilap pada kad baharu tidak mengapa.",
   'ttn.va': "dan",
   'ttn.quenRoi': "Lupa! Tinggal {n} nyawa",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Kad yang sama lagi! Sisa {n} nyawa",
   'ttn.hetTim': "Lupa! Nyawa sudah habis",
   'ttn.xaoBai': "Kocok!",
   'game.xaoLanDau': "Tahap ini mengocok: sekali-sekala 2 kad yang belum padan bertukar tempat.",

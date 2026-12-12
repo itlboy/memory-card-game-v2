@@ -1505,7 +1505,7 @@ const fil: TuDien = {
   'ttn.gtTimGhi': "Mawawalan ka lang ng puso kapag namintis ka sa card na nakita mo na. Ayos lang mamintis sa mga bagong card.",
   'ttn.va': "at",
   'ttn.quenRoi': "Nakalimutan! {n} puso na lang",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Parehong card ulit! {n} puso na lang",
   'ttn.hetTim': "Nakalimutan! Wala nang puso",
   'ttn.xaoBai': "Halo!",
   'game.xaoLanDau': "May halo ang level na ito: paminsan-minsan, 2 hindi pa tugmang card ang nagpapalit ng pwesto.",

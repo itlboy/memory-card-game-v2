@@ -1507,7 +1507,7 @@ const es: TuDien = {
   'ttn.gtTimGhi': "Solo pierdes un corazón si fallas una carta que ya viste. Fallar con cartas nuevas no cuenta.",
   'ttn.va': "y",
   'ttn.quenRoi': "¡Olvidada! Quedan {n} corazones",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "¡Otra vez la misma carta! Quedan {n} corazones",
   'ttn.hetTim': "¡Olvidada! Sin corazones",
   'ttn.xaoBai': "¡Barajando!",
   'game.xaoLanDau': "Este nivel baraja: de vez en cuando 2 cartas sin pareja cambian de sitio.",

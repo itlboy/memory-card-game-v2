@@ -1517,7 +1517,7 @@ const cs: TuDien = {
   'ttn.gtTimGhi': "Srdce ztratíš jen při chybě na už viděné kartě. Chyby na nových kartách nevadí.",
   'ttn.va': "a",
   'ttn.quenRoi': "Zapomenuto! Zbývající srdce: {n}",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Znovu stejná karta! Zbývající srdce: {n}",
   'ttn.hetTim': "Zapomenuto! Žádná srdce",
   'ttn.xaoBai': "Míchání!",
   'game.xaoLanDau': "Tato úroveň míchá: občas si 2 nespárované karty vymění místa.",

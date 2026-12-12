@@ -1508,7 +1508,7 @@ const tr: TuDien = {
   'ttn.gtTimGhi': "Can yalnızca daha önce gördüğün bir kartı ıskalayınca gider. Yeni kartlarda ıskalamak sorun değil.",
   'ttn.va': "ve",
   'ttn.quenRoi': "Unuttun! {n} can kaldı",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Yine aynı kart! {n} can kaldı",
   'ttn.hetTim': "Unuttun! Can kalmadı",
   'ttn.xaoBai': "Kartlar karışıyor!",
   'game.xaoLanDau': "Bu bölümde kartlar karışır: arada bir eşleşmemiş 2 kart yer değiştirir.",

@@ -1507,7 +1507,7 @@ const ur: TuDien = {
   'ttn.gtTimGhi': "دل صرف تب جاتا ہے جب پہلے دیکھا ہوا کارڈ غلط پلٹو۔ نئے کارڈ پر غلطی سے کچھ نہیں ہوتا۔",
   'ttn.va': "اور",
   'ttn.quenRoi': "بھول گئے! {n} دل باقی",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "وہی کارڈ پھر کھولا! {n} دل باقی",
   'ttn.hetTim': "بھول گئے! دل ختم",
   'ttn.xaoBai': "ردوبدل!",
   'game.xaoLanDau': "اس لیول میں پتے ملتے ہیں: کبھی کبھی 2 بغیر جوڑی کے پتے جگہ بدل لیتے ہیں۔",

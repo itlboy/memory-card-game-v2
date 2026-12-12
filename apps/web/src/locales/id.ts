@@ -1508,7 +1508,7 @@ const id: TuDien = {
   'ttn.gtTimGhi': "Nyawa hanya berkurang jika kamu meleset di kartu yang sudah pernah terlihat. Meleset di kartu baru tidak apa-apa.",
   'ttn.va': "dan",
   'ttn.quenRoi': "Lupa! Sisa {n} nyawa",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Kartu yang sama lagi! Tinggal {n} nyawa",
   'ttn.hetTim': "Lupa! Nyawa habis",
   'ttn.xaoBai': "Kocok!",
   'game.xaoLanDau': "Level ini mengocok: sesekali 2 kartu yang belum cocok bertukar tempat.",

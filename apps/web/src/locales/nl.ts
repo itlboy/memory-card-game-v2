@@ -1507,7 +1507,7 @@ const nl: TuDien = {
   'ttn.gtTimGhi': "Je verliest pas een hart als je een kaart mist die je al gezien hebt. Missen bij nieuwe kaarten is prima.",
   'ttn.va': "en",
   'ttn.quenRoi': "Vergeten! Nog {n} harten",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Weer dezelfde kaart! Nog {n} harten",
   'ttn.hetTim': "Vergeten! Geen harten meer",
   'ttn.xaoBai': "Schudden!",
   'game.xaoLanDau': "Dit level schudt: af en toe wisselen 2 niet-gevonden kaarten van plek.",

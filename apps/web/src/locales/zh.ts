@@ -1505,7 +1505,7 @@ const zh: TuDien = {
   'ttn.gtTimGhi': "只有翻错见过的牌才会扣心。翻新牌没配上不要紧。",
   'ttn.va': "和",
   'ttn.quenRoi': "忘了！还剩 {n} 颗心",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "又开了同一张牌！还剩 {n} 颗心",
   'ttn.hetTim': "忘了！心用完了",
   'ttn.xaoBai': "洗牌！",
   'game.xaoLanDau': "本关有洗牌规则：未配对的两张牌会不时互换位置。",

@@ -1512,7 +1512,7 @@ const hu: TuDien = {
   'ttn.gtTimGhi': "Szívet csak akkor veszítesz, ha már látott kártyát hibázol el. Új kártyáknál a tévedés nem számít.",
   'ttn.va': "és",
   'ttn.quenRoi': "Elfelejtetted! Még {n} szív",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Megint ugyanaz a kártya! Még {n} szív",
   'ttn.hetTim': "Elfelejtetted! Nincs több szív",
   'ttn.xaoBai': "Keverés!",
   'game.xaoLanDau': "Ez a pálya kever: időnként 2 párosítatlan kártya helyet cserél.",

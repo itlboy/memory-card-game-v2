@@ -1506,7 +1506,7 @@ const da: TuDien = {
   'ttn.gtTimGhi': "Du mister kun et hjerte, når du misser et kort, du allerede har set. At misse nye kort er helt i orden.",
   'ttn.va': "og",
   'ttn.quenRoi': "Glemt! {n} hjerter tilbage",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Samme kort igen! {n} hjerter tilbage",
   'ttn.hetTim': "Glemt! Ikke flere hjerter",
   'ttn.xaoBai': "Bland!",
   'game.xaoLanDau': "Dette niveau blander: en gang imellem bytter 2 uparrede kort plads.",

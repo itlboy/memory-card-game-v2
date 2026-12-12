@@ -1509,7 +1509,7 @@ const it: TuDien = {
   'ttn.gtTimGhi': "Perdi un cuore solo se sbagli una carta già vista. Sbagliare con carte nuove non conta.",
   'ttn.va': "e",
   'ttn.quenRoi': "Dimenticata! Restano {n} cuori",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Di nuovo la stessa carta! Restano {n} cuori",
   'ttn.hetTim': "Dimenticata! Cuori finiti",
   'ttn.xaoBai': "Mescolata!",
   'game.xaoLanDau': "Questo livello mescola: ogni tanto 2 carte non abbinate si scambiano di posto.",

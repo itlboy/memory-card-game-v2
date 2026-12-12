@@ -1520,7 +1520,7 @@ const ro: TuDien = {
   'ttn.gtTimGhi': "Pierzi o viață doar când greșești o carte deja văzută. Greșelile pe cărți noi nu contează.",
   'ttn.va': "și",
   'ttn.quenRoi': "Ai uitat! Mai ai {n} vieți",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Din nou aceeași carte! Mai ai {n} vieți",
   'ttn.hetTim': "Ai uitat! Nu mai ai vieți",
   'ttn.xaoBai': "Amestecare!",
   'game.xaoLanDau': "Acest nivel amestecă: din când în când 2 cărți nepereche își schimbă locul.",

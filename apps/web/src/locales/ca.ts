@@ -1506,7 +1506,7 @@ const ca: TuDien = {
   'ttn.gtTimGhi': "Només perds un cor quan falles una carta que ja has vist. Fallar cartes noves no passa res.",
   'ttn.va': "i",
   'ttn.quenRoi': "T'has despistat! Et queden {n} cors",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Has tornat a obrir la mateixa carta! Et queden {n} cors",
   'ttn.hetTim': "T'has despistat! Sense cors",
   'ttn.xaoBai': "Barreja!",
   'game.xaoLanDau': "Aquest nivell barreja: de tant en tant 2 cartes sense aparellar canvien de lloc.",

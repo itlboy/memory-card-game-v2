@@ -1507,7 +1507,7 @@ const pt: TuDien = {
   'ttn.gtTimGhi': "Você só perde um coração ao errar uma carta que já viu. Errar cartas novas não conta.",
   'ttn.va': "e",
   'ttn.quenRoi': "Esqueceu! Restam {n} corações",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "De novo a mesma carta! Restam {n} corações",
   'ttn.hetTim': "Esqueceu! Sem corações",
   'ttn.xaoBai': "Embaralhando!",
   'game.xaoLanDau': "Este nível embaralha: de vez em quando 2 cartas sem par trocam de lugar.",

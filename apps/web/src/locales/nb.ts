@@ -1507,7 +1507,7 @@ const nb: TuDien = {
   'ttn.gtTimGhi': "Du mister bare et hjerte når du bommer på et kort du allerede har sett. Å bomme på nye kort gjør ingenting.",
   'ttn.va': "og",
   'ttn.quenRoi': "Glemt! {n} hjerter igjen",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Samme kort igjen! {n} hjerter igjen",
   'ttn.hetTim': "Glemt! Ingen hjerter igjen",
   'ttn.xaoBai': "Stokking!",
   'game.xaoLanDau': "Dette nivået stokker: av og til bytter 2 kort uten par plass.",

@@ -1505,7 +1505,7 @@ const hi: TuDien = {
   'ttn.gtTimGhi': "दिल तभी जाता है जब पहले देखा कार्ड ग़लत पलटो। नए कार्ड पर चूकना ठीक है।",
   'ttn.va': "और",
   'ttn.quenRoi': "भूल गए! {n} दिल बाकी",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "वही कार्ड फिर खोला! {n} दिल बाकी",
   'ttn.hetTim': "भूल गए! दिल ख़त्म",
   'ttn.xaoBai': "फेंटो!",
   'game.xaoLanDau': "इस लेवल में पत्ते फेंटे जाते हैं: बीच-बीच में 2 बिना जोड़ी वाले पत्ते जगह बदल लेते हैं।",

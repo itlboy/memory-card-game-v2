@@ -1520,7 +1520,7 @@ const hr: TuDien = {
   'ttn.gtTimGhi': "Srce gubiš samo kad promašiš kartu koju si već vidio. Promašaj na novim kartama nije problem.",
   'ttn.va': "i",
   'ttn.quenRoi': "Zaboravljeno! Preostalo srca: {n}",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Opet ista karta! Preostalo srca: {n}",
   'ttn.hetTim': "Zaboravljeno! Nema više srca",
   'ttn.xaoBai': "Miješanje!",
   'game.xaoLanDau': "Ova razina se miješa: s vremena na vrijeme 2 nespojene karte zamijene mjesta.",

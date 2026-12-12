@@ -1514,7 +1514,7 @@ const sl: TuDien = {
   'ttn.gtTimGhi': "Življenje izgubiš samo, ko zgrešiš karto, ki si jo že videl. Zgrešitve pri novih kartah so v redu.",
   'ttn.va': "in",
   'ttn.quenRoi': "Pozabljeno! Življenj: še {n}",
-  'ttn.moLaiMat': "Reopened a card! {n} lives left",
+  'ttn.moLaiMat': "Spet ista karta! Življenj: še {n}",
   'ttn.hetTim': "Pozabljeno! Ni več življenj",
   'ttn.xaoBai': "Mešanje!",
   'game.xaoLanDau': "Ta raven meša: vsake toliko dve neujeti karti zamenjata mesti.",
