@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Check, Flag, ListFilter, LoaderCircle, Search, Swords, X } from 'lucide-vue-next';
 import { sfx } from '@/lib/audio';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { moChucNang } from '@/lib/phan-tich';
 import { t } from '@/lib/i18n';
 import { num } from '@/lib/format';
@@ -15,8 +15,8 @@ import VachCho from './VachCho.vue';
 import { CACH_MOI_LAI_MS, daThach, soNguoiOnline, trongPhongOnline, type ThachDau } from '@/lib/sanh';
 import { ghiHang } from '@/lib/hang-xu';
 import { dangDebug } from '@/lib/debug';
-import { DAU_THACH, thachMo, theNguoi, type UngVien } from '@/lib/thach-dau';
-import TheNguoiChoi from './TheNguoiChoi.vue';
+import { DAU_THACH, thachMo, theNguoi, theNguoiCo, type UngVien } from '@/lib/thach-dau';
+import TheNguoiHop from './TheNguoiHop.vue';
 
 /**
  * BẢNG XẾP HẠNG (19.11.2026, mockup duyệt https://claude.ai/artifact/CYPTEG9edvmDEgEGFuEnzy):
@@ -101,7 +101,7 @@ async function tai(): Promise<void> {
     void truotDong(truoc);
     void napSan(so).then(() => { if (so === luot) void napBangKia(l, w); });
     if (l === 'tuan' && !w) ghiHang(b);
-    void keoToiMinh();
+    void keoToiMinh().then(henNap);   // nạp sẵn thẻ người đang thấy (dừng cuộn cũng gọi)
   } catch { if (so === luot && !bang.value) loi.value = true; } finally { if (so === luot) dangTai.value = false; }
 }
 function doiLoai(l: LoaiBxh): void {
@@ -220,14 +220,43 @@ function catKhop(ten: string): { s: string; k: boolean }[] {
 }
 const tenBangTim = computed(() => (loai.value === 'tat' ? t('bxh.tabMoiLuc') : tenTuan.value || t('bxh.tuanNay')));
 
-const moThe = ref<DongBxh | null>(null);
+/** Thẻ đang mở — CHỈ TheNguoiHop đọc trong template (bảng không vẽ lại khi mở/đóng thẻ, 13.12.2026). */
+const khoThe = { the: shallowRef<DongBxh | null>(null), hang: shallowRef<{ hang: number; loai: LoaiBxh } | null>(null) };
+const moThe = khoThe.the;
 /** Hạng của dòng vừa bấm ở bảng ĐANG XEM — thẻ hiện ngay ô hạng đó, không chờ máy chủ. */
-const hangThe = ref<{ hang: number; loai: LoaiBxh } | null>(null);
+const hangThe = khoThe.hang;
 /** Chạm xuống là xin thẻ người chơi luôn (12.12.2026, chủ dự án: "bấm vào tên vẫn có độ delay") — tới lúc nhả tay (click)
  *  dữ liệu thường đã về; theNguoi tự gộp yêu cầu trùng + nhớ 2 phút. */
 function napThe(d: DongBxh | undefined): void {
   if (d?.tk && thachMo.value && !d.toi) void theNguoi(d.tk);
 }
+/*
+ * NẠP SẴN THẺ người đang hiện trên màn (13.12.2026, chủ dự án: "vẫn còn delay khi bấm tên"): máy chủ xử lý ~1 ms nhưng đường
+ * VN → Cloudflare → máy Mỹ mất 0,4–0,9 giây mỗi lần — chờ tới lúc bấm thì lúc nào cũng thấy trễ. Dừng cuộn 350 ms thì xin
+ * thẻ ≤ 8 người đang thấy chưa có trong bộ nhớ; ngân sách ≤ 40 lần/phút (máy chủ chặn 120/phút/IP chung mọi /api/thach/*).
+ */
+const NAP_LUOT = 8, NAP_PHUT = 40;
+let napHen: ReturnType<typeof setTimeout> | undefined;
+let napCua = { tu: 0, n: 0 };
+function napHienTai(): void {
+  const v = vungCuon.value;
+  if (!v || !thachMo.value || chiOnline.value) return;
+  const bay = Date.now();
+  if (bay - napCua.tu > 60_000) napCua = { tu: bay, n: 0 };
+  const theoKhoa = new Map(dongGiua.value.map((x) => [khoa(x.d), x.d] as const));
+  const r = v.getBoundingClientRect();
+  let lan = 0;
+  for (const li of v.querySelectorAll<HTMLElement>('li[data-k]')) {
+    if (lan >= NAP_LUOT || napCua.n >= NAP_PHUT) break;
+    const b = li.getBoundingClientRect();
+    if (b.bottom < r.top || b.top > r.bottom) continue;
+    const d = theoKhoa.get(li.dataset.k ?? '');
+    if (!d?.tk || d.toi || theNguoiCo(d.tk)) continue;
+    void theNguoi(d.tk); lan++; napCua.n++;
+  }
+}
+function henNap(): void { clearTimeout(napHen); napHen = setTimeout(napHienTai, 350); }
+onBeforeUnmount(() => clearTimeout(napHen));
 function bamDong(d: DongBxh | undefined, hang?: number): void {
   if (!d || !thachMo.value) return;
   sfx.select();
@@ -235,6 +264,7 @@ function bamDong(d: DongBxh | undefined, hang?: number): void {
   hangThe.value = hang && !tuanXem.value ? { hang, loai: loai.value } : null;
   moThe.value = d;
 }
+const daMoiThe = (d: DongBxh): boolean => !!choThach(d);
 function thachThe(soThe: number): void {
   const d = moThe.value;
   if (!d?.tk) return;
@@ -422,7 +452,7 @@ async function luuTen(): Promise<void> {
           </ol>
         </template>
       </div>
-      <div v-show="!dangTimBang" ref="vungCuon" class="body">
+      <div v-show="!dangTimBang" ref="vungCuon" class="body" @scroll.passive="henNap">
         <div v-if="bang && tuanTrong" class="trong">
           <span class="to" aria-hidden="true"><Flag :size="40" :stroke-width="2.2" /></span>
           <b>{{ t('bxh.tuanMoi') }}</b>
@@ -502,10 +532,7 @@ async function luuTen(): Promise<void> {
            đã có ở Hồ sơ, ẩn/hiện mình chuyển sang công tắc trong Cài đặt (TopBar). Đang ẩn thì chỉ còn một dòng báo. -->
       <p v-if="laKhach && khachAn" class="khach">{{ t('bxh.daAn') }}</p>
     </div>
-    <TheNguoiChoi
-      v-if="moThe" :d="moThe" :ten="ten(moThe)" :xu="props.xu ?? 0" :moi-duoc="thachDuoc(moThe)" :da-moi="!!choThach(moThe)" :hang-biet="hangThe"
-      @close="moThe = null" @thach="thachThe" @moi="moiThe"
-    />
+    <TheNguoiHop :kho="khoThe" :ten="ten" :xu="props.xu ?? 0" :moi-duoc="thachDuoc" :da-moi="daMoiThe" @thach="thachThe" @moi="moiThe" />
   </div>
 </template>
 
