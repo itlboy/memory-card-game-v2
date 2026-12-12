@@ -107,8 +107,10 @@ export interface GameConfig {
   /**
    * Xáo ĐỀU theo số cặp đã ghép + chỉ xáo lá đã từng lộ (11.12.2026, game.ts `xaoTheoTienDo`). Mọi cấu hình MỚI đều bật; thiếu
    * cờ = cách cũ theo nước đi — để ván đã lưu / xem lại / phát lại thách đấu tạo từ cấu hình cũ vẫn ra đúng như lúc chơi.
+   * `2` (12.12.2026, chủ dự án: "chỉ cần 1 trong 2 thẻ xáo từng mở là đủ"): một lá đã lộ đổi với BẤT KỲ lá chưa ghép nào khác
+   * (đã lộ hay chưa). `true` = luật 11.12 (có ≥ 2 lá đã lộ thì đổi hai lá đã lộ) — giữ cho ván đã lưu phát lại không lệch.
    */
-  xaoDeu?: boolean;
+  xaoDeu?: boolean | 2;
   /** Độ trễ úp lại 2 thẻ khác nhau, ms. */
   flipBackMs?: number;
   /** Giới hạn mỗi lượt (giây) — multiplayer. null = không giới hạn. */

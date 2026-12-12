@@ -323,8 +323,8 @@ describe('xáo đều (xaoDeu)', () => {
     return { cfg, mocGhep, laChuaLo, cap: cfg.pairs ?? 0 };
   };
 
-  it('cấu hình mới đều bật xaoDeu', () => {
-    expect(configFromOptions({ options: { ...DEFAULT_OPTIONS, shuffle: 2 }, level: 21, symbols: SYMBOLS, seed: 1 }).xaoDeu).toBe(true);
+  it('cấu hình mới đều bật xaoDeu = 2 (chỉ cần một lá đã lộ)', () => {
+    expect(configFromOptions({ options: { ...DEFAULT_OPTIONS, shuffle: 2 }, level: 21, symbols: SYMBOLS, seed: 1 }).xaoDeu).toBe(2);
   });
 
   it('các lần xáo rải đều theo số cặp đã ghép — nửa sau ván vẫn có xáo, không lần nào xáo hai lá chưa lộ', () => {

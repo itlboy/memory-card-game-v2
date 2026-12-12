@@ -582,7 +582,8 @@ export class MemoryGame {
    * chưa ai thấy thì chẳng phá trí nhớ của ai.
    *  - Mốc lần thứ k (1..lan): đã ghép đủ ⌊cặp × k / (lan + 1)⌋ cặp → các lần xáo rải đều từ đầu tới gần cuối bàn.
    *    Nhiều lần xáo hơn số cặp thì vài mốc trùng nhau: mỗi nước đi tối đa MỘT lần, mốc dồn được bù ở nước kế.
-   *  - Chỉ xáo lá ĐÃ TỪNG LỘ: hai lá đã lộ đổi chỗ; chỉ còn một lá đã lộ thì đổi với một lá chưa lộ; chưa lá nào lộ thì CHỜ.
+   *  - `xaoDeu: 2` (12.12.2026): một lá đã lộ đổi với một lá chưa ghép bất kỳ — chỉ cần MỘT trong hai lá từng mở là đủ phá trí nhớ.
+   *  - `xaoDeu: true` (luật 11.12): hai lá đã lộ đổi chỗ; chỉ còn một lá đã lộ thì đổi với một lá chưa lộ; chưa lá nào lộ thì CHỜ.
    * Chỉ khi `config.xaoDeu` — cấu hình cũ (ván đã lưu, xem lại, phát lại thách đấu) vẫn chạy cách cũ để phát lại không lệch.
    */
   private xaoTheoTienDo(lan: number): GameEvent[] {
@@ -595,7 +596,11 @@ export class MemoryGame {
     const daLo = con.filter((i) => this.seen.has(i));
     const chuaLo = con.filter((i) => !this.seen.has(i));
     let cap: [number, number];
-    if (daLo.length >= 2) cap = this.rng.sample(daLo, 2) as [number, number];
+    if (this.config.xaoDeu === 2) {
+      if (!daLo.length || con.length < 2) return [];
+      const a = this.rng.sample(daLo, 1)[0]!;
+      cap = [a, this.rng.sample(con.filter((i) => i !== a), 1)[0]!];
+    } else if (daLo.length >= 2) cap = this.rng.sample(daLo, 2) as [number, number];
     else if (daLo.length === 1 && chuaLo.length) cap = [daLo[0]!, this.rng.sample(chuaLo, 1)[0]!];
     else return [];
     this.swapCards(cap[0], cap[1]);
