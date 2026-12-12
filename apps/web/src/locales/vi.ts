@@ -1855,6 +1855,7 @@ const vi = {
   'tnc.tongXu': "Tổng xu",
   'tnc.thang': "Thắng {w}/{m}",
   'tnc.doiDau': "Đối đầu 30 ngày",
+  'tnc.chuaDau': "Chưa đấu với nhau",
   'tnc.ban': "Bạn",
   'tnc.thachDau': "Thách đấu",
   'tnc.moiNgay': "Mời chơi ngay",

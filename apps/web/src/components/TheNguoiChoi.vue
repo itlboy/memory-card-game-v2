@@ -83,10 +83,12 @@ function thach(): void {
 
       <template v-if="!toi">
         <div v-if="dangTai" class="doi cho" aria-hidden="true"><i class="vach dai" /></div>
+        <!-- Dòng đối đầu LUÔN giữ chỗ (12.12.2026, chủ dự án: "popup bị thay đổi chiều cao sau khi load xong") -->
         <div v-else-if="doi && doi.thang + doi.thua > 0" class="doi">
           <Swords :size="16" /><span>{{ t('tnc.doiDau') }}</span>
           <span class="ty">{{ t('tnc.ban') }} <b class="xanh">{{ doi.thang }}</b> – <b class="do">{{ doi.thua }}</b></span>
         </div>
+        <div v-else class="doi trong"><Swords :size="16" /><span>{{ t('tnc.chuaDau') }}</span></div>
 
         <div class="cap" role="radiogroup" :aria-label="t('menu.soThe')">
           <button v-for="n in THACH.SO_THE" :key="n" class="thach th-nho th-chon" type="button" role="radio" :aria-checked="soThe === n" @click="sfx.select(); soThe = n">
@@ -133,12 +135,13 @@ function thach(): void {
 .vach { position: relative; display: block; width: 46px; height: 17px; margin: 1px 0 2px; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--muted) 22%, transparent); }
 .vach::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); animation: vach-chay 1.1s ease-in-out infinite; }
 .vach.dai { width: 70%; height: 14px; }
-.doi.cho { min-height: 36px; }
+.doi { min-height: 38px; box-sizing: border-box; }
+.doi.trong { color: var(--muted); }
 @keyframes vach-chay { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .vach::after { animation: none; } }
 /* Hiện tức thì + nảy nhẹ — bấm là thấy thẻ, không có khoảng lặng */
-.tnc { animation: tnc-vao .16s cubic-bezier(.2, 1.3, .4, 1) both; }
-@keyframes tnc-vao { from { transform: scale(.92); opacity: 0; } }
+.tnc { animation: tnc-vao .12s ease-out both; }
+@keyframes tnc-vao { from { transform: scale(.96); opacity: .4; } }
 .o { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 58px; padding: 6px 2px; text-align: center; line-height: 1.15; }
 .o b { font-family: var(--font-display); font-weight: 900; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .o small { font-size: 11px; font-weight: 700; color: var(--muted); }

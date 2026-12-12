@@ -15,7 +15,7 @@ import VachCho from './VachCho.vue';
 import { CACH_MOI_LAI_MS, daThach, soNguoiOnline, trongPhongOnline, type ThachDau } from '@/lib/sanh';
 import { ghiHang } from '@/lib/hang-xu';
 import { dangDebug } from '@/lib/debug';
-import { DAU_THACH, thachMo, type UngVien } from '@/lib/thach-dau';
+import { DAU_THACH, thachMo, theNguoi, type UngVien } from '@/lib/thach-dau';
 import TheNguoiChoi from './TheNguoiChoi.vue';
 
 /**
@@ -223,6 +223,11 @@ const tenBangTim = computed(() => (loai.value === 'tat' ? t('bxh.tabMoiLuc') : t
 const moThe = ref<DongBxh | null>(null);
 /** Hạng của dòng vừa bấm ở bảng ĐANG XEM — thẻ hiện ngay ô hạng đó, không chờ máy chủ. */
 const hangThe = ref<{ hang: number; loai: LoaiBxh } | null>(null);
+/** Chạm xuống là xin thẻ người chơi luôn (12.12.2026, chủ dự án: "bấm vào tên vẫn có độ delay") — tới lúc nhả tay (click)
+ *  dữ liệu thường đã về; theNguoi tự gộp yêu cầu trùng + nhớ 2 phút. */
+function napThe(d: DongBxh | undefined): void {
+  if (d?.tk && thachMo.value && !d.toi) void theNguoi(d.tk);
+}
 function bamDong(d: DongBxh | undefined, hang?: number): void {
   if (!d || !thachMo.value) return;
   sfx.select();
@@ -408,7 +413,7 @@ async function luuTen(): Promise<void> {
         <template v-else-if="timKq">
           <p class="tim-dem">{{ t('bxh.timDem', { n: timKq.length, bang: tenBangTim }) }}</p>
           <ol class="bxh">
-            <li v-for="(x, i) in timKq" :key="`t${i}-${x.tk ?? x.name}`" :class="{ toi: x.toi, 'bam-duoc': thachMo }" @click="bamDong(x, x.hang ?? undefined)">
+            <li v-for="(x, i) in timKq" :key="`t${i}-${x.tk ?? x.name}`" :class="{ toi: x.toi, 'bam-duoc': thachMo }" @pointerdown="napThe(x)" @click="bamDong(x, x.hang ?? undefined)">
               <span class="hang">{{ x.hang == null ? '—' : num(x.hang) }}</span>
               <span class="mat" :class="{ 'vong-mau': !!x.mau }" :style="x.mau ? { '--m': x.mau } : undefined"><MatBot :mat="x.mat ?? '🙂'" /><DauPremium :loai="x.hh" /><i v-if="x.ol && !x.toi" class="dot" :class="{ ban: x.ol.ban }" /></span>
               <span class="ten"><span class="tt"><template v-for="(p, j) in catKhop(ten(x))" :key="j"><mark v-if="p.k" class="khop">{{ p.s }}</mark><template v-else>{{ p.s }}</template></template></span><CoNuoc :qg="x.qg" /><i v-if="x.toi" class="nhan-ban">{{ t('bxh.ban') }}</i></span>
@@ -426,7 +431,7 @@ async function luuTen(): Promise<void> {
         </div>
         <!-- Đang lọc: chỉ người online, hạng thật, nút Thách như mọi dòng -->
         <ol v-else-if="bang && chiOnline" class="bxh" :class="{ mo: dangTai }" :aria-busy="dangTai">
-          <li v-for="x in dsOnline" :key="`o${x.hang}`" :class="[{ toi: x.d.toi, 'bam-duoc': thachMo }, x.hang <= 3 ? `top t${x.hang}` : '']" @click="bamDong(x.d, x.hang)">
+          <li v-for="x in dsOnline" :key="`o${x.hang}`" :class="[{ toi: x.d.toi, 'bam-duoc': thachMo }, x.hang <= 3 ? `top t${x.hang}` : '']" @pointerdown="napThe(x.d)" @click="bamDong(x.d, x.hang)">
             <span v-if="x.hang <= 3" class="hang huy"><i aria-hidden="true" /><b>{{ x.hang }}</b></span>
             <span v-else class="hang">{{ num(x.hang) }}</span>
             <span class="mat" :class="{ 'vong-mau': !!x.d.mau }" :style="x.d.mau ? { '--m': x.d.mau } : undefined"><MatBot :mat="x.d.mat ?? '🙂'" /><DauPremium :loai="x.d.hh" /><i v-if="!x.d.toi" class="dot" :class="{ ban: x.d.ol?.ban }" /></span>
@@ -441,7 +446,7 @@ async function luuTen(): Promise<void> {
         </ol>
         <template v-else-if="bang">
           <ol class="bxh" :class="{ mo: dangTai }" :aria-busy="dangTai">
-            <li v-for="{ d, hang } in dongGiua" :key="hang" :class="[{ toi: d.toi, 'bam-duoc': thachMo }, hang <= 3 ? `top t${hang}` : '']" :data-k="khoa(d)" @click="bamDong(d, hang)">
+            <li v-for="{ d, hang } in dongGiua" :key="hang" :class="[{ toi: d.toi, 'bam-duoc': thachMo }, hang <= 3 ? `top t${hang}` : '']" :data-k="khoa(d)" @pointerdown="napThe(d)" @click="bamDong(d, hang)">
               <span v-if="hang <= 3" class="hang huy"><i aria-hidden="true" /><b>{{ hang }}</b></span>
               <span v-else class="hang">{{ num(hang) }}</span>
               <span class="mat" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /><DauPremium :loai="d.hh" /><i v-if="d.ol && !d.toi" class="dot" :class="{ ban: d.ol.ban }" /></span>
@@ -460,7 +465,7 @@ async function luuTen(): Promise<void> {
                 <div v-for="i in 3" :key="i" class="xd"><i class="o mat-o" /><i class="o ten-o" :style="{ width: `${40 + (i * 19) % 30}%` }" /><i class="o so-o" /></div>
               </li>
               <li v-else-if="conKhoang" class="cham" aria-hidden="true">···</li>
-              <li v-for="d in bang.cuoi" :key="`c${d.hang}`" :class="{ toi: d.toi, 'bam-duoc': thachMo }" @click="bamDong(d, d.hang)">
+              <li v-for="d in bang.cuoi" :key="`c${d.hang}`" :class="{ toi: d.toi, 'bam-duoc': thachMo }" @pointerdown="napThe(d)" @click="bamDong(d, d.hang)">
                 <span class="hang">{{ num(d.hang) }}</span>
                 <span class="mat" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /><DauPremium :loai="d.hh" /><i v-if="d.ol && !d.toi" class="dot" :class="{ ban: d.ol.ban }" /></span>
                 <span class="ten"><span class="tt">{{ ten(d) }}</span><CoNuoc :qg="d.qg" /><i v-if="d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-if="d.ol?.ban && !d.toi" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="d.ol?.km && !d.toi" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small></span>
@@ -584,7 +589,9 @@ async function luuTen(): Promise<void> {
 .dot { position: absolute; right: -1px; bottom: 1px; width: 6px; height: 6px; border-radius: 50%; background: var(--ol); box-shadow: 0 0 0 1.5px var(--panel-solid); }
 .dot.ban { background: var(--ol-ban); }
 /* DEBUG: dòng bấm được (mở thẻ người chơi) */
-.bam-duoc { cursor: pointer; }
+.bam-duoc { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* Nhấn là thấy ngay (12.12.2026): dòng lún nhẹ trong lúc chạm */
+.bxh li.bam-duoc:active { transform: scale(.985); filter: brightness(.96); }
 /* Nút Thách: viên thạch tím nhỏ (cùng màu lời mời) */
 .td { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 26px; height: 26px; padding: 0 9px 0 7px; border-radius: 999px; font: 800 11.5px var(--font-body); white-space: nowrap; position: relative; }
 .td::after { content: ''; position: absolute; inset: -6px -2px; }

@@ -1875,6 +1875,7 @@ const ar: TuDien = {
   'tnc.tongXu': "Total coins",
   'tnc.thang': "Won {w}/{m}",
   'tnc.doiDau': "Head-to-head, 30 days",
+  'tnc.chuaDau': "No matches yet",
   'tnc.ban': "You",
   'tnc.thachDau': "Challenge",
   'tnc.moiNgay': "Invite to play now",
