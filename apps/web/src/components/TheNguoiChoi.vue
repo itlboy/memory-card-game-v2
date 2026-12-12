@@ -12,23 +12,24 @@ import { t, td } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
 import { dangDebug } from '@/lib/debug';
-import { conLuot, DAU_THACH, taiHop, theNguoi, type TheNguoi } from '@/lib/thach-dau';
+import { conLuot, DAU_THACH, taiHop, theNguoi, theNguoiCo, type TheNguoi } from '@/lib/thach-dau';
 import type { DongBxh } from '@/lib/taikhoan';
 import MatBot from './MatBot.vue';
 import CoNuoc from './CoNuoc.vue';
 import DongXu from './DongXu.vue';
 import DauDebug from './DauDebug.vue';
 
-const props = defineProps<{ d: DongBxh; ten: string; xu: number; moiDuoc: boolean; daMoi: boolean }>();
+const props = defineProps<{ d: DongBxh; ten: string; xu: number; moiDuoc: boolean; daMoi: boolean; hangBiet?: { hang: number; loai: 'tat' | 'tuan' } | null }>();
 const emit = defineEmits<{ close: []; thach: [soThe: number]; moi: [] }>();
 
-const the = ref<TheNguoi | null | 'tai'>('tai');
+// Có sẵn trong bộ nhớ (vừa mở / vừa nạp trước) → hiện ngay, không qua trạng thái tải
+const the = ref<TheNguoi | null | 'tai'>(props.d.tk ? theNguoiCo(props.d.tk) ?? 'tai' : null);
 const soThe = ref<number>(THACH.SO_THE[0]);
 const dongBtn = ref<HTMLButtonElement | null>(null);
 onMounted(async () => {
   void nextTick(() => dongBtn.value?.focus());
   void taiHop();
-  the.value = props.d.tk ? await theNguoi(props.d.tk) : null;
+  if (props.d.tk) { const r = await theNguoi(props.d.tk); if (r || the.value === 'tai') the.value = r; }
 });
 
 const hs = computed(() => (the.value && the.value !== 'tai' ? the.value.hoSo : null));
@@ -40,6 +41,10 @@ const ty = computed(() => {
   return m > 0 ? Math.round((w / m) * 100) : null;
 });
 const ra = (h: number | null | undefined): string => (h ? `#${num(h)}` : '–');
+const dangTai = computed(() => the.value === 'tai');
+/** Hạng tuần / mọi lúc: số máy chủ, chưa về thì lấy hạng của dòng vừa bấm ở bảng đang xem (nếu đúng bảng đó). */
+const hangTuan = computed(() => hs.value?.hangTuan ?? (props.hangBiet?.loai === 'tuan' ? props.hangBiet.hang : undefined));
+const hangTat = computed(() => hs.value?.hangTat ?? (props.hangBiet?.loai === 'tat' ? props.hangBiet.hang : undefined));
 
 /** Lý do không thách được (null = được). */
 const chan = computed<string | null>(() => {
@@ -68,15 +73,17 @@ function thach(): void {
         <button ref="dongBtn" class="btn thach th-nho dong" type="button" :aria-label="t('dhd.dong')" @click="emit('close')"><X :size="20" /></button>
       </div>
 
-      <div class="so4" :class="{ mo: the === 'tai' }">
-        <span class="o thach th-nho"><b>{{ ra(hs?.hangTuan) }}</b><small>{{ t('tnc.hangTuan') }}</small></span>
-        <span class="o thach th-nho"><b>{{ ra(hs?.hangTat) }}</b><small>{{ t('tnc.moiLuc') }}</small></span>
+      <!-- Đang tải (12.12.2026, chủ dự án: "nên hiện biểu hiện gì đó thể hiện đang load"): ô chưa có số → vạch sáng chạy -->
+      <div class="so4" :aria-busy="dangTai">
+        <span class="o thach th-nho"><b v-if="hangTuan || !dangTai">{{ ra(hangTuan) }}</b><i v-else class="vach" aria-hidden="true" /><small>{{ t('tnc.hangTuan') }}</small></span>
+        <span class="o thach th-nho"><b v-if="hangTat || !dangTai">{{ ra(hangTat) }}</b><i v-else class="vach" aria-hidden="true" /><small>{{ t('tnc.moiLuc') }}</small></span>
         <span class="o thach th-nho"><b>{{ num(hs?.totalScore ?? d.totalScore) }}</b><small>{{ t('tnc.tongXu') }}</small></span>
         <span class="o thach th-nho"><b>{{ ty === null ? '–' : `${ty}%` }}</b><small>{{ t('tnc.thang', { w: hs?.wins ?? d.wins, m: hs?.matches ?? d.matches }) }}</small></span>
       </div>
 
       <template v-if="!toi">
-        <div v-if="doi && doi.thang + doi.thua > 0" class="doi">
+        <div v-if="dangTai" class="doi cho" aria-hidden="true"><i class="vach dai" /></div>
+        <div v-else-if="doi && doi.thang + doi.thua > 0" class="doi">
           <Swords :size="16" /><span>{{ t('tnc.doiDau') }}</span>
           <span class="ty">{{ t('tnc.ban') }} <b class="xanh">{{ doi.thang }}</b> – <b class="do">{{ doi.thua }}</b></span>
         </div>
@@ -121,8 +128,17 @@ function thach(): void {
 .dot.on { background: #3ad27a; }
 .dot.ban { background: #f5a623; }
 .dong { width: 44px; min-width: 44px; height: 44px; padding: 0; display: grid; place-items: center; align-self: flex-start; }
-.so4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; transition: opacity .2s; }
-.so4.mo { opacity: .55; }
+.so4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+/* Vạch đang tải: chỉ transform (luật hiệu năng) — dải sáng lướt qua nền xám */
+.vach { position: relative; display: block; width: 46px; height: 17px; margin: 1px 0 2px; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--muted) 22%, transparent); }
+.vach::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); animation: vach-chay 1.1s ease-in-out infinite; }
+.vach.dai { width: 70%; height: 14px; }
+.doi.cho { min-height: 36px; }
+@keyframes vach-chay { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .vach::after { animation: none; } }
+/* Hiện tức thì + nảy nhẹ — bấm là thấy thẻ, không có khoảng lặng */
+.tnc { animation: tnc-vao .16s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes tnc-vao { from { transform: scale(.92); opacity: 0; } }
 .o { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 58px; padding: 6px 2px; text-align: center; line-height: 1.15; }
 .o b { font-family: var(--font-display); font-weight: 900; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .o small { font-size: 11px; font-weight: 700; color: var(--muted); }

@@ -638,8 +638,8 @@ const thanBxh = (loai: LoaiBxh, tuan?: string): Record<string, unknown> => {
   return { khach: k && !k.an && !k.daGop ? k.id : undefined, ...(loai === 'tuan' ? { loai, tuan } : {}) };
 };
 /** 20 dòng kế tiếp từ hạng `tu + 1` (tải thêm khi cuộn). `het` = đã giáp 3 người chót. Server cũ không hiểu → coi như hết. */
-export async function trangBxh(loai: LoaiBxh, tuan: string | undefined, tu: number): Promise<{ ds: DongHang[]; het: boolean }> {
-  const r = await goi<{ ds?: DongHang[]; het?: boolean }>('/api/bxh', { method: 'POST', body: JSON.stringify({ ...thanBxh(loai, tuan), tu }) });
+export async function trangBxh(loai: LoaiBxh, tuan: string | undefined, tu: number, so = 100): Promise<{ ds: DongHang[]; het: boolean }> {
+  const r = await goi<{ ds?: DongHang[]; het?: boolean }>('/api/bxh', { method: 'POST', body: JSON.stringify({ ...thanBxh(loai, tuan), tu, so }) });
   return Array.isArray(r.ds) ? { ds: r.ds, het: r.het !== false } : { ds: [], het: true };
 }
 /** TÌM trong bảng (11.12.2026): tên chứa `q`, ≤ 100 người, kèm hạng thật ở bảng đang xem (`hang: null` = chưa chơi tuần đó).
@@ -681,6 +681,19 @@ export function bxhLanTruoc(loai: LoaiBxh = 'tat'): BangXh | null {
     if (v?.b?.tuan && v.b.tuan.het <= Date.now()) return null;
     return v && v.ai === aiDangXem() && Array.isArray(v.b?.top) ? v.b : null;
   } catch { return null; }
+}
+
+/** HẠNG 21+ LẦN TRƯỚC (12.12.2026, chủ dự án: "đã load 100 mà đến người thứ 20 vẫn hiện loading"): lưu 100 dòng kế top của bảng
+ *  "tuần này" / "mọi lúc" — mở bảng là hiện ngay cả phần dưới, số mới về thì thay lặng lẽ. Gắn người xem + tuần như bảng lần trước. */
+const khoaThem = (loai: LoaiBxh): string => `${khoaBxh(loai)}Them`;
+export function luuThemLanTruoc(loai: LoaiBxh, tuan: string | undefined, ds: DongHang[]): void {
+  try { localStorage.setItem(khoaThem(loai), JSON.stringify({ ai: aiDangXem(), tuan: tuan ?? '', ds: ds.slice(0, 100) })); } catch { /* đầy */ }
+}
+export function themLanTruoc(loai: LoaiBxh, tuan: string | undefined): DongHang[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(khoaThem(loai)) ?? 'null') as { ai: string; tuan: string; ds: DongHang[] } | null;
+    return v && v.ai === aiDangXem() && v.tuan === (tuan ?? '') && Array.isArray(v.ds) ? v.ds : [];
+  } catch { return []; }
 }
 
 /* ---------- Google Identity Services ---------- */

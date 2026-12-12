@@ -824,14 +824,16 @@ export async function moTaiKhoan(
    *
    * `bangOnline`: mọi danh tính đang nối sảnh (kể cả ngoài top 20) kèm hạng thật, xếp theo hạng.
    */
-  const TRANG_BXH = 20, TU_TOI_DA = 500, ONLINE_TOI_DA = 60;
+  // `so` (12.12.2026, chủ dự án: "kéo đến 50 là load thêm 100 nữa"): máy mới xin 100 dòng một lần; máy cũ không gửi → 20.
+  const TRANG_BXH = 20, TRANG_BXH_TOI_DA = 100, TU_TOI_DA = 1000, ONLINE_TOI_DA = 60;
   let dsOnline: (() => string[]) | null = null;
   const khoaDong = (r: Record<string, unknown>): string => `${Number(r.la_khach) === 1 ? 'k' : 'u'}:${String(r.k)}`;
   const khoaNguoiXem = (uid: number | null, ma: string | null): string | null => (uid !== null ? `u:${uid}` : ma ? `k:${ma}` : null);
 
-  async function trangBxh(loai: 'tat' | 'tuan', tuan: string, tuTho: unknown, uid: number | null, ma: string | null, now: number) {
+  async function trangBxh(loai: 'tat' | 'tuan', tuan: string, tuTho: unknown, uid: number | null, ma: string | null, now: number, soTho?: unknown) {
     const tu = Math.min(TU_TOI_DA, Math.max(TRANG_BXH, Math.floor(Number(tuTho) || 0)));
-    const can = tu + TRANG_BXH + 5;
+    const co = Math.min(TRANG_BXH_TOI_DA, Math.max(TRANG_BXH, Math.floor(Number(soTho) || TRANG_BXH)));
+    const can = tu + co + 5;
     let chung: { top: Record<string, unknown>[]; tong: number; cuoi: Record<string, unknown>[] };
     let ds: Record<string, unknown>[];
     if (loai === 'tuan') {
@@ -847,7 +849,7 @@ export async function moTaiKhoan(
       ds = [...u, ...kh];
     }
     const toi = khoaNguoiXem(uid, ma);
-    const { dong, het } = catTrangBxh(ds, chung.top, chung.cuoi, chung.tong, tu, TRANG_BXH);
+    const { dong, het } = catTrangBxh(ds, chung.top, chung.cuoi, chung.tong, tu, co);
     return {
       ds: dong.map(({ r, hang }) => ({ ...dongCongKhai(r), hang, toi: toi !== null && khoaDong(r) === toi })),
       het: het || tu >= TU_TOI_DA
@@ -1235,7 +1237,7 @@ export async function moTaiKhoan(
         if (than && (than.online === true || than.tu !== undefined)) {
           const loai = than.loai === 'tuan' ? 'tuan' as const : 'tat' as const;
           const tuan = tuanHopLe(than.tuan, now), uid = uidTu(req, now, true), ma = maKhach(than.khach);
-          json(res, than.online === true ? await bangOnline(loai, tuan, uid, ma, now) : await trangBxh(loai, tuan, than.tu, uid, ma, now));
+          json(res, than.online === true ? await bangOnline(loai, tuan, uid, ma, now) : await trangBxh(loai, tuan, than.tu, uid, ma, now, than.so));
           return true;
         }
         json(res, than?.loai === 'tuan'

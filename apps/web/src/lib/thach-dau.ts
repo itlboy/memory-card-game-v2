@@ -265,8 +265,25 @@ export async function timNguoi(q: string): Promise<UngVien[]> {
   try { const r = await goi<{ ds?: UngVien[] }>('/api/thach/tim', { q }); return r.ok ? r.data.ds ?? [] : []; } catch { return []; }
 }
 /** Thẻ người chơi (bấm dòng bảng xếp hạng). Lỗi mạng / server cũ → null (thẻ vẫn hiện số có sẵn trên dòng). */
+/** Bộ nhớ thẻ người chơi 2 phút (12.12.2026, chủ dự án: "bấm vào người chơi một lúc mới hiện thông tin"): mở lại hiện ngay. */
+const boNhoThe = new Map<string, { luc: number; the: TheNguoi }>();
+export function theNguoiCo(tk: string): TheNguoi | null {
+  const c = boNhoThe.get(tk);
+  return c && Date.now() - c.luc < 120_000 ? c.the : null;
+}
+const dangHoiThe = new Map<string, Promise<TheNguoi | null>>();
 export async function theNguoi(tk: string): Promise<TheNguoi | null> {
-  try { const r = await goi<TheNguoi>('/api/thach/nguoi', { tk }); return r.ok ? r.data : null; } catch { return null; }
+  const dang = dangHoiThe.get(tk);
+  if (dang) return dang;
+  const p = (async () => {
+    try {
+      const r = await goi<TheNguoi>('/api/thach/nguoi', { tk });
+      if (r.ok) boNhoThe.set(tk, { luc: Date.now(), the: r.data });
+      return r.ok ? r.data : null;
+    } catch { return null; } finally { dangHoiThe.delete(tk); }
+  })();
+  dangHoiThe.set(tk, p);
+  return p;
 }
 
 export interface KetTao { ma: string; vanId: number; diem: number; ms: number; luot: number; han: number; phi: number; cuoc?: number }

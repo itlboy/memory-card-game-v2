@@ -6,7 +6,7 @@ import { moChucNang } from '@/lib/phan-tich';
 import { t } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { store } from '@/lib/storage';
-import { bangXepHang, bxhLanTruoc, bxhOnline, conTheMay, datTenKhach, khachDangAn, me, timBxh, trangBxh, type BangXh, type DongBxh, type DongHang, type LoaiBxh } from '@/lib/taikhoan';
+import { bangXepHang, bxhLanTruoc, bxhOnline, conTheMay, datTenKhach, khachDangAn, luuThemLanTruoc, me, themLanTruoc, timBxh, trangBxh, type BangXh, type DongBxh, type DongHang, type LoaiBxh } from '@/lib/taikhoan';
 import MatBot from './MatBot.vue';
 import DauPremium from './DauPremium.vue';
 import CoNuoc from './CoNuoc.vue';
@@ -89,7 +89,8 @@ async function tai(): Promise<void> {
   // Đang có bảng cũ mà mất mạng: giữ bảng cũ, không báo lỗi đè lên
   dangTai.value = true;
   const l = loai.value, w = tuanXem.value, so = ++luot;
-  them.value = []; hetThem.value = false;
+  // Giữ phần dưới top đã có (bộ nhớ phiên → bản lưu lần trước) thay vì xoá trắng rồi hiện xương xám lại
+  them.value = boNho.get(`${l}|${w ?? ''}`) ?? (w ? [] : themLanTruoc(l, undefined)); hetThem.value = false;
   void bxhOnline(l, w).then((ds) => { if (so === luot) dsOl.value = ds; }).catch(() => { if (so === luot) dsOl.value = []; });
   try {
     const b = await bangXepHang(l, w);
@@ -98,7 +99,7 @@ async function tai(): Promise<void> {
     cungBang = `${l}|${w ?? ''}`;
     bang.value = b;
     void truotDong(truoc);
-    void napSan(so);
+    void napSan(so).then(() => { if (so === luot) void napBangKia(l, w); });
     if (l === 'tuan' && !w) ghiHang(b);
     void keoToiMinh();
   } catch { if (so === luot && !bang.value) loi.value = true; } finally { if (so === luot) dangTai.value = false; }
@@ -232,10 +233,13 @@ function catKhop(ten: string): { s: string; k: boolean }[] {
 const tenBangTim = computed(() => (loai.value === 'tat' ? t('bxh.tabMoiLuc') : tenTuan.value || t('bxh.tuanNay')));
 
 const moThe = ref<DongBxh | null>(null);
-function bamDong(d: DongBxh | undefined): void {
+/** Hạng của dòng vừa bấm ở bảng ĐANG XEM — thẻ hiện ngay ô hạng đó, không chờ máy chủ. */
+const hangThe = ref<{ hang: number; loai: LoaiBxh } | null>(null);
+function bamDong(d: DongBxh | undefined, hang?: number): void {
   if (!d || !thachMo.value) return;
   sfx.select();
   moChucNang('xep_hang_the');
+  hangThe.value = hang && !tuanXem.value ? { hang, loai: loai.value } : null;
   moThe.value = d;
 }
 function thachThe(soThe: number): void {
@@ -281,6 +285,8 @@ watch(soOnline, (n) => { if (!n) chiOnline.value = false; });
 const them = ref<DongHang[]>([]);
 const hetThem = ref(false);
 let dangThem = false;
+/** Phần dưới top của từng bảng (`loai|tuan`) trong phiên — đổi tab qua lại hiện ngay, không tải lại từ đầu. */
+const boNho = new Map<string, DongHang[]>();
 const dongGiua = computed(() => [
   ...(bang.value?.top ?? []).slice(3).map((d, i) => ({ d, hang: i + 4 })),
   ...them.value.map((d) => ({ d, hang: d.hang }))
@@ -289,38 +295,66 @@ const hangCuoiDaCo = computed(() => (bang.value?.top.length ?? 0) + them.value.l
 /** Còn khoảng trống giữa dòng cuối đã có và 3 người chót. */
 const conKhoang = computed(() => { const c = bang.value?.cuoi?.[0]; return !!c && c.hang > hangCuoiDaCo.value + 1; });
 const conGiua = computed(() => conKhoang.value && !hetThem.value);
-async function taiThem(): Promise<void> {
-  if (dangThem || !conGiua.value || !bang.value) return;
+/** Mỗi lần xin 100 dòng (12.12.2026, chủ dự án: "kéo đến 50 là load thêm 100 nữa") — máy chủ cũ chỉ trả 20, vẫn nối được. */
+const TRANG = 100;
+/**
+ * Nối trang kế. `lamMoi`: xin lại từ ngay dưới top (số mới) và THAY phần đầu đã có — phần cũ sâu hơn trang mới vẫn giữ để người đang
+ * cuộn sâu không bị giật về.
+ */
+async function taiThem(lamMoi = false): Promise<void> {
+  if (dangThem || !bang.value || (!lamMoi && !conGiua.value)) return;
   dangThem = true;
   const l = loai.value, w = tuanXem.value, so = luot, mocCuoi = bang.value.cuoi?.[0]?.hang ?? Infinity;
+  const soTop = bang.value.top.length;
+  const tu = lamMoi ? soTop : hangCuoiDaCo.value;
   try {
-    const r = await trangBxh(l, w, hangCuoiDaCo.value);
+    const r = await trangBxh(l, w, tu, TRANG);
     if (so !== luot) return;
-    const moi = r.ds.filter((d) => d.hang > hangCuoiDaCo.value && d.hang < mocCuoi);
-    them.value = [...them.value, ...moi];
-    if (r.het || !moi.length) hetThem.value = true;
-  } catch { hetThem.value = true; } finally {
+    const moi = r.ds.filter((d) => d.hang > tu && d.hang < mocCuoi);
+    if (lamMoi) {
+      const den = moi.length ? moi[moi.length - 1]!.hang : tu;
+      them.value = [...moi, ...them.value.filter((d) => d.hang > den)];
+      if (r.het && !them.value.some((d) => d.hang > den)) hetThem.value = true;
+    } else {
+      them.value = [...them.value, ...moi];
+      if (r.het || !moi.length) hetThem.value = true;
+    }
+    boNho.set(`${l}|${w ?? ''}`, them.value);
+    if (!w) luuThemLanTruoc(l, undefined, them.value);
+  } catch { if (!lamMoi) hetThem.value = true; } finally {
     dangThem = false;
-    // Trang vừa nối chưa đẩy vùng xương ra khỏi khung nhìn → xin tiếp
+    // Trang vừa nối chưa đẩy điểm mốc ra xa → xin tiếp
     await nextTick();
     if (so === luot && mocEl.value && conGiua.value) quanSat();
   }
 }
-/** NẠP SẴN tới hạng 100 ngay khi mở bảng (11.12.2026, chủ dự án: "cuộn xuống cứ hiện loading"): trước đây mỗi lần
- *  chạm đáy mới xin 20 dòng. Quá 100 thì vẫn xin dần, nhưng xin sớm hơn (rootMargin lớn) nên thường không kịp thấy. */
-const NAP_SAN = 100;
+/** Mở bảng: xin ngay 100 dòng dưới top (thay bản lưu cũ bằng số mới). */
 async function napSan(so: number): Promise<void> {
-  for (let i = 0; i < 6 && so === luot && conGiua.value && hangCuoiDaCo.value < NAP_SAN; i++) {
-    if (dangThem) { await new Promise((r) => setTimeout(r, 150)); continue; }
-    await taiThem();
-  }
+  for (let i = 0; i < 20 && dangThem && so === luot; i++) await new Promise((r) => setTimeout(r, 100));
+  if (so === luot) await taiThem(true);
+}
+/** Nạp sẵn BẢNG KIA (tuần ↔ mọi lúc, chủ dự án: "fix cả xếp hạng tuần và mọi lúc") để bấm sang tab là có đủ, không chờ. */
+const daNapKia = new Set<string>();
+async function napBangKia(l: LoaiBxh, w: string | undefined): Promise<void> {
+  if (w) return;
+  const kia: LoaiBxh = l === 'tuan' ? 'tat' : 'tuan';
+  if (daNapKia.has(kia)) return;
+  daNapKia.add(kia);
+  try {
+    const b = await bangXepHang(kia);   // tự lưu làm "bảng lần trước" của tab kia
+    const r = await trangBxh(kia, undefined, b.top.length, TRANG);
+    const moc = b.cuoi?.[0]?.hang ?? Infinity;
+    const ds = r.ds.filter((d) => d.hang > b.top.length && d.hang < moc);
+    boNho.set(`${kia}|`, ds);
+    luuThemLanTruoc(kia, undefined, ds);
+  } catch { daNapKia.delete(kia); }
 }
 const mocEl = ref<HTMLElement | null>(null);
 let io: IntersectionObserver | null = null;
 function quanSat(): void {
   io?.disconnect(); io = null;
   if (!mocEl.value || typeof IntersectionObserver === 'undefined') return;
-  io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) void taiThem(); }, { root: vungCuon.value, rootMargin: '900px 0px' });
+  io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) void taiThem(); }, { root: vungCuon.value, rootMargin: '2600px 0px' }  /* ≈ 50 dòng trước khi hết: kéo tới đó là xin 100 dòng kế */);
   io.observe(mocEl.value);
 }
 watch(mocEl, quanSat, { flush: 'post' });
@@ -382,7 +416,7 @@ async function luuTen(): Promise<void> {
            nhỏ ~1/3, NẰM NGOÀI vùng cuộn nên cuộn chỉ kéo hạng 4 trở đi). Thứ tự 2·1·3; thiếu người thì ô trống giữ chỗ. -->
       <div v-if="bang && !tuanTrong && bang.top.length && !chiOnline && !dangTimBang" class="buc" :class="{ mo: dangTai }">
       <div class="bui" aria-hidden="true"><i v-for="(h, k) in HAT" :key="k" :class="{ sao: h.sao }" :style="h.st" /></div>
-      <div v-for="i in [1, 0, 2]" :key="i" class="bn" :class="[`n${i + 1}`, { 'bam-duoc': thachMo && !!bang.top[i] }]" @click="bamDong(bang.top[i])" :data-k="bang.top[i] ? khoa(bang.top[i]!) : undefined">
+      <div v-for="i in [1, 0, 2]" :key="i" class="bn" :class="[`n${i + 1}`, { 'bam-duoc': thachMo && !!bang.top[i] }]" @click="bamDong(bang.top[i], i + 1)" :data-k="bang.top[i] ? khoa(bang.top[i]!) : undefined">
         <template v-if="bang.top[i]">
           <span class="av" :class="{ 'vong-mau': !!bang.top[i].mau }" :style="bang.top[i].mau ? { '--m': bang.top[i].mau } : undefined"><MatBot :mat="bang.top[i].mat ?? '🙂'" /><DauPremium :loai="bang.top[i].hh" /><i v-if="bang.top[i].ol && !bang.top[i].toi" class="dot" :class="{ ban: bang.top[i].ol!.ban }" /><span v-if="bang.top[i].ol && !bang.top[i].toi" class="sr-only">{{ bang.top[i].ol!.ban ? t('bxh.dangChoi') : t('bxh.online') }}</span></span>
           <span class="tn">{{ ten(bang.top[i]) }}<CoNuoc :qg="bang.top[i].qg" /></span>
@@ -403,7 +437,7 @@ async function luuTen(): Promise<void> {
         <template v-else-if="timKq">
           <p class="tim-dem">{{ t('bxh.timDem', { n: timKq.length, bang: tenBangTim }) }}</p>
           <ol class="bxh">
-            <li v-for="(x, i) in timKq" :key="`t${i}-${x.tk ?? x.name}`" :class="{ toi: x.toi, 'bam-duoc': thachMo }" @click="bamDong(x)">
+            <li v-for="(x, i) in timKq" :key="`t${i}-${x.tk ?? x.name}`" :class="{ toi: x.toi, 'bam-duoc': thachMo }" @click="bamDong(x, x.hang ?? undefined)">
               <span class="hang">{{ x.hang == null ? '—' : num(x.hang) }}</span>
               <span class="mat" :class="{ 'vong-mau': !!x.mau }" :style="x.mau ? { '--m': x.mau } : undefined"><MatBot :mat="x.mat ?? '🙂'" /><DauPremium :loai="x.hh" /><i v-if="x.ol && !x.toi" class="dot" :class="{ ban: x.ol.ban }" /></span>
               <span class="ten"><span class="tt"><template v-for="(p, j) in catKhop(ten(x))" :key="j"><mark v-if="p.k" class="khop">{{ p.s }}</mark><template v-else>{{ p.s }}</template></template></span><CoNuoc :qg="x.qg" /><i v-if="x.toi" class="nhan-ban">{{ t('bxh.ban') }}</i></span>
@@ -421,7 +455,7 @@ async function luuTen(): Promise<void> {
         </div>
         <!-- Đang lọc: chỉ người online, hạng thật, nút Thách như mọi dòng -->
         <ol v-else-if="bang && chiOnline" class="bxh" :class="{ mo: dangTai }" :aria-busy="dangTai">
-          <li v-for="x in dsOnline" :key="`o${x.hang}`" :class="{ toi: x.d.toi, 'bam-duoc': thachMo }" @click="bamDong(x.d)">
+          <li v-for="x in dsOnline" :key="`o${x.hang}`" :class="{ toi: x.d.toi, 'bam-duoc': thachMo }" @click="bamDong(x.d, x.hang)">
             <span class="hang">{{ num(x.hang) }}</span>
             <span class="mat" :class="{ 'vong-mau': !!x.d.mau }" :style="x.d.mau ? { '--m': x.d.mau } : undefined"><MatBot :mat="x.d.mat ?? '🙂'" /><DauPremium :loai="x.d.hh" /><i v-if="!x.d.toi" class="dot" :class="{ ban: x.d.ol?.ban }" /></span>
             <span class="ten"><span class="tt">{{ ten(x.d) }}</span><CoNuoc :qg="x.d.qg" /><i v-if="x.d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-else-if="x.d.ol?.ban" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="x.d.ol?.km" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small></span>
@@ -435,7 +469,7 @@ async function luuTen(): Promise<void> {
         </ol>
         <template v-else-if="bang">
           <ol class="bxh" :class="{ mo: dangTai }" :aria-busy="dangTai" :start="4">
-            <li v-for="{ d, hang } in dongGiua" :key="hang" :class="{ toi: d.toi, 'bam-duoc': thachMo }" :data-k="khoa(d)" @click="bamDong(d)">
+            <li v-for="{ d, hang } in dongGiua" :key="hang" :class="{ toi: d.toi, 'bam-duoc': thachMo }" :data-k="khoa(d)" @click="bamDong(d, hang)">
               <span class="hang">{{ num(hang) }}</span>
               <span class="mat" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /><DauPremium :loai="d.hh" /><i v-if="d.ol && !d.toi" class="dot" :class="{ ban: d.ol.ban }" /></span>
               <span class="ten"><span class="tt">{{ ten(d) }}</span><CoNuoc :qg="d.qg" /><i v-if="d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-if="d.ol?.ban && !d.toi" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="d.ol?.km && !d.toi" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small><span v-else-if="d.ol && !d.toi" class="sr-only">{{ t('bxh.online') }}</span></span>
@@ -453,7 +487,7 @@ async function luuTen(): Promise<void> {
                 <div v-for="i in 3" :key="i" class="xd"><i class="o mat-o" /><i class="o ten-o" :style="{ width: `${40 + (i * 19) % 30}%` }" /><i class="o so-o" /></div>
               </li>
               <li v-else-if="conKhoang" class="cham" aria-hidden="true">···</li>
-              <li v-for="d in bang.cuoi" :key="`c${d.hang}`" :class="{ toi: d.toi, 'bam-duoc': thachMo }" @click="bamDong(d)">
+              <li v-for="d in bang.cuoi" :key="`c${d.hang}`" :class="{ toi: d.toi, 'bam-duoc': thachMo }" @click="bamDong(d, d.hang)">
                 <span class="hang">{{ num(d.hang) }}</span>
                 <span class="mat" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /><DauPremium :loai="d.hh" /><i v-if="d.ol && !d.toi" class="dot" :class="{ ban: d.ol.ban }" /></span>
                 <span class="ten"><span class="tt">{{ ten(d) }}</span><CoNuoc :qg="d.qg" /><i v-if="d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-if="d.ol?.ban && !d.toi" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="d.ol?.km && !d.toi" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small></span>
@@ -491,7 +525,7 @@ async function luuTen(): Promise<void> {
       <p v-if="laKhach && khachAn" class="khach">{{ t('bxh.daAn') }}</p>
     </div>
     <TheNguoiChoi
-      v-if="moThe" :d="moThe" :ten="ten(moThe)" :xu="props.xu ?? 0" :moi-duoc="thachDuoc(moThe)" :da-moi="!!choThach(moThe)"
+      v-if="moThe" :d="moThe" :ten="ten(moThe)" :xu="props.xu ?? 0" :moi-duoc="thachDuoc(moThe)" :da-moi="!!choThach(moThe)" :hang-biet="hangThe"
       @close="moThe = null" @thach="thachThe" @moi="moiThe"
     />
   </div>
