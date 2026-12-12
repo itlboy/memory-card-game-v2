@@ -114,6 +114,8 @@ export class MemoryGame {
   /** Nước đi (`moves`) lúc mỗi ô lộ mặt LẦN CUỐI — tính "độ lâu" của một lần nhớ/quên
    *  cho điểm trí nhớ (`scoring.chiSoTriNho`). Luôn đi cùng `seen`: ghi qua `daThay()`. */
   private seenAt: Record<number, number> = {};
+  /** Số lần lá ở ô này (theo LÁ, đi theo khi xáo) đã được mở lại làm lá đầu mà sai — `config.phatMoLai`. */
+  private moLai: Record<number, number> = {};
 
   constructor(config: GameConfig) {
     this.config = { flipBackMs: FLIP_BACK_MS, ...config };
@@ -448,9 +450,17 @@ export class MemoryGame {
       // `soUp - 1`: hai lá đang mở chưa ghép vẫn bị đếm, bỏ lá ĐẦU (lá thứ hai lúc chọn còn úp)
       this.ghiTriNho(player, tuoiQuen, false, this.soLaUp() - 1);
     }
-    if (this.config.lives != null && avoidable) {
+    // PHẠT MỞ LẠI (config.phatMoLai): lá đầu đã từng lộ mà đôi CHƯA lộ — mở lại để dò. Mỗi 2 lần của cùng một lá = 1 tim.
+    let matTimMoLai = false;
+    if (this.config.phatMoLai && this.config.lives != null && !avoidable && this.seen.has(a)) {
+      const lan = (this.moLai[a] ?? 0) + 1;
+      this.moLai[a] = lan;
+      if (lan % 2 === 0) matTimMoLai = true;
+      else out.push({ type: 'mo-lai', playerId: player.id, index: a, lan });
+    }
+    if (this.config.lives != null && (avoidable || matTimMoLai)) {
       player.lives--;
-      out.push({ type: 'life-lost', playerId: player.id, livesLeft: player.lives });
+      out.push({ type: 'life-lost', playerId: player.id, livesLeft: player.lives, lyDo: avoidable ? 'quen' : 'moLai' });
     }
     this.daThay(a);
     this.daThay(b);
@@ -458,7 +468,7 @@ export class MemoryGame {
     this.pendingUntil = now + (this.config.flipBackMs ?? FLIP_BACK_MS);
     out.push({ type: 'miss', indices: [a, b], penalty, hideAfterMs: this.config.flipBackMs ?? FLIP_BACK_MS });
 
-    if (this.config.lives != null && avoidable && player.lives <= 0) {
+    if (this.config.lives != null && (avoidable || matTimMoLai) && player.lives <= 0) {
       out.push(...this.end('lost', 'no-lives', now));
     } else if (this.movesLeft() === 0) {
       out.push(...this.end('lost', 'no-moves', now));
@@ -652,6 +662,11 @@ export class MemoryGame {
     delete this.seenAt[a]; delete this.seenAt[b];
     if (tb !== undefined) this.seenAt[a] = tb;
     if (ta !== undefined) this.seenAt[b] = ta;
+    // Đếm mở lại cũng theo LÁ BÀI
+    const ma = this.moLai[a], mb = this.moLai[b];
+    delete this.moLai[a]; delete this.moLai[b];
+    if (mb !== undefined) this.moLai[a] = mb;
+    if (ma !== undefined) this.moLai[b] = ma;
   }
 
   /** Kích hoạt thẻ đặc biệt (mục 3.4). */
@@ -857,6 +872,7 @@ export class MemoryGame {
       vanDungLuc: this.vanDungLuc,
       extraTimeMs: this.extraTimeMs,
       seenAt: this.seenAt,
+      moLai: this.moLai,
       seen: [...this.seen],        // thiếu cái này thì sau F5 hoặc hibernation
       rngState: this.rng.state,    // engine "quên" thẻ nào đã lộ và phán xử sai
       summaryCache: this.summaryCache && {
@@ -893,6 +909,7 @@ export class MemoryGame {
       extraTimeMs: (s.extraTimeMs as number | undefined) ?? 0,
       seen: new Set((s.seen as number[] | undefined) ?? []),
       seenAt: (s.seenAt as Record<number, number> | undefined) ?? {},
+      moLai: (s.moLai as Record<number, number> | undefined) ?? {},
       rng: Rng.fromState(s.rngState as number),
       summaryCache: s.summaryCache
         ? {

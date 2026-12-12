@@ -363,3 +363,65 @@ describe('xáo đều (xaoDeu)', () => {
     expect(g.players[0]!.lives).toBe(tim - 1);
   });
 });
+
+/*
+ * PHẠT MỞ LẠI (12.12.2026, config.phatMoLai). Chủ dự án: "người chơi sẽ dò tim" — mở trước một lá đã biết mà đôi chưa lộ thì dò
+ * cả bàn không mất tim. Lần mở đầu của lá không tính; mở lại làm lá đầu mà sai: lần lẻ → nhắc (`mo-lai`), lần chẵn → mất 1 tim.
+ */
+describe('phạt mở lại (phatMoLai)', () => {
+  const tao = (phatMoLai: boolean) => {
+    const g = new MemoryGame({ mode: 'survival', cols: 4, rows: 4, symbols: SYMBOLS, seed: 9, lives: 5, players: [{ id: 'p', name: 'P' }], flipBackMs: 1, phatMoLai });
+    g.start(0);
+    return g;
+  };
+  /** Lật a rồi b (khác cặp), chờ úp lại — trả mọi sự kiện. */
+  const sai = (g: MemoryGame, a: number, b: number, t: number) => [...g.flip(a, t), ...g.flip(b, t), ...g.tick(t + 5)];
+
+  it('mở lại cùng một lá làm lá đầu: lần 1 nhắc, lần 2 mất tim, lần 3 nhắc, lần 4 mất tim', () => {
+    const g = tao(true);
+    const s = pairSlots(g);
+    const A = s[0]![0];
+    // các lá thứ hai: lá MỚI mỗi lần, khác cặp với A, không có đôi đã lộ ảnh hưởng (luật cũ không trừ vì đôi của A chưa lộ)
+    const lot = [s[1]![0], s[2]![0], s[3]![0], s[4]![0], s[5]![0]];
+    let t = 10;
+    const kq: string[] = [];
+    sai(g, A, lot[0]!, t); // lần mở đầu của A — không tính
+    for (let k = 1; k <= 4; k++) {
+      t += 20;
+      const evs = sai(g, A, lot[k]!, t);
+      const mat = evs.find((e) => e.type === 'life-lost') as { lyDo?: string } | undefined;
+      const nhac = evs.find((e) => e.type === 'mo-lai') as { lan: number } | undefined;
+      kq.push(mat ? `mat:${mat.lyDo}` : nhac ? `nhac:${nhac.lan}` : 'khong');
+    }
+    expect(kq).toEqual(['nhac:1', 'mat:moLai', 'nhac:3', 'mat:moLai']);
+    expect(g.players[0]!.lives).toBe(3);
+  });
+
+  it('lá mở làm lá THỨ HAI thì không đếm; thiếu cờ thì không phạt', () => {
+    const g = tao(true);
+    const s = pairSlots(g);
+    const B = s[0]![0];
+    let t = 10;
+    for (const [k, a] of [s[1]![0], s[2]![0], s[3]![0], s[4]![0]].entries()) {
+      t += 20;
+      const evs = sai(g, a!, B, t + k);
+      expect(evs.some((e) => e.type === 'life-lost' || e.type === 'mo-lai')).toBe(false);
+    }
+    const g2 = tao(false);
+    const s2 = pairSlots(g2);
+    t = 10;
+    for (let k = 0; k < 5; k++) { t += 20; sai(g2, s2[0]![0], s2[k + 1]![0], t); }
+    expect(g2.players[0]!.lives).toBe(5);
+  });
+
+  it('đếm mở lại còn nguyên sau snapshot/restore', () => {
+    const g = tao(true);
+    const s = pairSlots(g);
+    const A = s[0]![0];
+    sai(g, A, s[1]![0], 10);
+    sai(g, A, s[2]![0], 30);       // lần 1 — nhắc
+    const g2 = MemoryGame.restore(g.snapshot());
+    const evs = sai(g2, A, s[3]![0], 50);
+    expect(evs.some((e) => e.type === 'life-lost')).toBe(true);
+  });
+});

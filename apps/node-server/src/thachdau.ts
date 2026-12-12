@@ -88,7 +88,7 @@ export function locDau(x: unknown): KhoiDauVan | null {
 /** Hai luật có cùng bàn và cùng điều kiện (người nhận phải chơi đúng ván của người thách). */
 export function cungBan(a: GameConfig, b: GameConfig): boolean {
   const k = (c: GameConfig) => JSON.stringify([c.mode, c.cols, c.rows, c.seed, c.pairs ?? null, c.symbols, c.timeLimit ?? null, c.moveLimit ?? null,
-    c.lives ?? null, c.peekMs ?? 0, c.shuffleCount ?? 0, c.flipBackMs ?? null, c.specialRate ?? 0, c.powers ?? null, c.xaoDeu ?? false]);
+    c.lives ?? null, c.peekMs ?? 0, c.shuffleCount ?? 0, c.flipBackMs ?? null, c.specialRate ?? 0, c.powers ?? null, c.xaoDeu ?? false, c.phatMoLai ?? false]);
   return k(a) === k(b);
 }
 

@@ -194,7 +194,7 @@ export function configFromOptions({ options, level, symbols, seed, players }: Bu
     // Tròn lên bội số 5 giây: 1:05 dễ đọc hơn 1:02, mà chênh lệch không đáng kể
     cfg.timeLimit = ceilTo(goc * heSo, 5);
   }
-  if (options.lives > 0) cfg.lives = livesFor(the, options.lives as 1 | 2 | 3);
+  if (options.lives > 0) { cfg.lives = livesFor(the, options.lives as 1 | 2 | 3); cfg.phatMoLai = true; }
   if (options.peek > 0) cfg.peekMs = peekSecondsFor(the, options.peek as 1 | 2 | 3) * 1000;
   if (options.shuffle > 0) { cfg.shuffleCount = shuffleCountFor(the, options.shuffle as 1 | 2 | 3); cfg.xaoDeu = 2; }
   if (options.special > 0) {

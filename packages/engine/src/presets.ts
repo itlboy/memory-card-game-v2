@@ -52,7 +52,7 @@ export function presetConfig({ mode, level, symbols, seed, players }: PresetInpu
   switch (mode) {
     case 'classic':  return base;
     case 'time':     return { ...base, timeLimit: spec.timeLimit };
-    case 'survival': return { ...base, lives: 5, specialRate: 0.12 };
+    case 'survival': return { ...base, lives: 5, specialRate: 0.12, phatMoLai: true };
     case 'peek':     return { ...base, peekMs: peekMsFor(spec.pairs * 2), timeLimit: spec.timeLimit };
     // Chiến dịch: luật của từng màn (campaignSpec) và mốc sao để xếp 1–3 sao
     case 'campaign': return {
@@ -64,6 +64,7 @@ export function presetConfig({ mode, level, symbols, seed, players }: PresetInpu
       lives: spec.lives,
       shuffleCount: spec.shuffleCount,
       xaoDeu: 2,
+      phatMoLai: true,
       peekMs: spec.peekMs
     };
   }

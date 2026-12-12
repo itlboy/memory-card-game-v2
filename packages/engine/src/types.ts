@@ -111,6 +111,14 @@ export interface GameConfig {
    * (đã lộ hay chưa). `true` = luật 11.12 (có ≥ 2 lá đã lộ thì đổi hai lá đã lộ) — giữ cho ván đã lưu phát lại không lệch.
    */
   xaoDeu?: boolean | 2;
+  /**
+   * PHẠT MỞ LẠI (12.12.2026, chủ dự án: "người chơi sẽ dò tim"): luật "biết đôi mà bấm sai" chỉ xét lá đầu có đôi ĐÃ lộ — người
+   * chơi cứ mở trước một lá đã biết mà đôi chưa lộ là dò cả bàn không bao giờ mất tim. Bật cờ này: lá ĐÃ TỪNG LỘ được mở lại làm
+   * LÁ ĐẦU mà không ghép được thì đếm một lần (lần mở đầu tiên của lá không tính); cứ 2 lần đếm của cùng một lá → mất 1 tim
+   * (`life-lost` lyDo 'moLai'), lần đếm lẻ → sự kiện `mo-lai` để UI nhắc trước. Mỗi lượt mất tối đa 1 tim. Thiếu cờ = luật cũ
+   * (ván đã lưu / xem lại / phát lại không lệch).
+   */
+  phatMoLai?: boolean;
   /** Độ trễ úp lại 2 thẻ khác nhau, ms. */
   flipBackMs?: number;
   /** Giới hạn mỗi lượt (giây) — multiplayer. null = không giới hạn. */
@@ -167,6 +175,9 @@ export type GameEvent =
   | { type: 'turn'; playerId: string; skipped: boolean }
   | { type: 'turn-timeout'; playerId: string }
   | { type: 'time-bonus'; playerId: string; ms: number }
-  | { type: 'life-lost'; playerId: string; livesLeft: number }
+  /** `lyDo`: 'quen' = biết đôi mà bấm sai; 'moLai' = mở lại cùng một lá nhiều lần (config.phatMoLai). Thiếu = 'quen'. */
+  | { type: 'life-lost'; playerId: string; livesLeft: number; lyDo?: 'quen' | 'moLai' }
+  /** Lá đã lộ vừa được mở lại làm lá đầu mà sai, lần đếm thứ `lan` (lẻ) — lần sau còn sai sẽ mất tim (config.phatMoLai). */
+  | { type: 'mo-lai'; playerId: string; index: number; lan: number }
   | { type: 'life-gain'; playerId: string; livesLeft: number }
   | { type: 'end'; summary: Summary };

@@ -5,6 +5,7 @@ import { TheoDoiBotChat, botPick, botRng, botThinkMs, createBotMemory, gopLoiKet
 import type { BotChatViec } from '@mm/engine';
 import type { BotLevel, BotMemory } from '@mm/engine';
 import { sfx } from '@/lib/audio';
+import { suKien } from '@/lib/phan-tich';
 import { tenNguoi } from '@/lib/ten';
 import { rung } from '@/lib/rung';
 import { daMuaPremium } from '@/lib/premium';
@@ -75,7 +76,9 @@ export function useGameSession(o: { xem?: CheDoXem } = {}) {
    *  thêm một cái và người chơi không hiểu vì sao. */
   const lifeGain = ref<{ key: number } | null>(null);
   /** Vừa MẤT một mạng, kèm số mạng còn lại — để HUD giật và nói ra. */
-  const lifeLost = ref<{ left: number; key: number } | null>(null);
+  const lifeLost = ref<{ left: number; key: number; moLai?: boolean } | null>(null);
+  /** Nhắc "mở lại lá này lần nữa mà vẫn sai sẽ mất tim" (config.phatMoLai, 12.12.2026) — chỉ vài lần đầu mỗi máy. */
+  const nhacMoLai = ref<{ key: number } | null>(null);
   /** Vừa XÁO BÀI (tuỳ chọn Xáo thẻ) — Thử thách ngày Xáo nhẹ báo "Xáo bài!" (01.12.2026). */
   const xaoBai = ref<{ key: number } | null>(null);
   /** Điểm vừa ghi + vị trí thẻ, cho hiệu ứng "+120" bay lên. `key` để ép re-render. */
@@ -217,9 +220,22 @@ export function useGameSession(o: { xem?: CheDoXem } = {}) {
          * ánh). Ba lớp báo cùng lúc: tiếng trầm rơi, chỉ số mạng trên HUD giật
          * đỏ, và một dòng nổi giữa bàn nói còn mấy mạng.
          */
+        case 'mo-lai': {
+          if (laBot(e.playerId)) break; // lượt của máy thì không nhắc người chơi
+          // Nhắc trước khi phạt (chủ dự án: "có thông báo cho người dùng hiểu kẻo họ lại phàn nàn") — 3 lần đầu mỗi máy
+          let da = 0;
+          try { da = Number(localStorage.getItem('mm.meo.moLai')) || 0; if (da < 3) localStorage.setItem('mm.meo.moLai', String(da + 1)); } catch { /* bộ nhớ khoá */ }
+          if (da < 3) {
+            nhacMoLai.value = { key: (nhacMoLai.value?.key ?? 0) + 1 };
+            setTimeout(() => { nhacMoLai.value = null; }, 3600);
+          }
+          break;
+        }
         case 'life-lost':
           sfx.lifeLost();
-          lifeLost.value = { left: e.livesLeft, key: (lifeLost.value?.key ?? 0) + 1 };
+          lifeLost.value = { left: e.livesLeft, key: (lifeLost.value?.key ?? 0) + 1, ...(e.lyDo === 'moLai' ? { moLai: true } : {}) };
+          nhacMoLai.value = null; // dòng mất tim thay chỗ dòng nhắc (nhắc đứng trước trong chuỗi v-else-if)
+          if (e.lyDo === 'moLai') suKien('tim_mo_lai', { con: e.livesLeft });
           setTimeout(() => { lifeLost.value = null; }, 2600);
           break;
         case 'time-bonus':
@@ -662,7 +678,7 @@ export function useGameSession(o: { xem?: CheDoXem } = {}) {
     paused.value = g.dangTamDung;
     summary.value = g.summary();
     wrongPair.value = []; lastPower.value = null; swapPair.value = null; lastGain.value = null; turnBanner.value = null;
-    lifeLost.value = null; lifeGain.value = null; xaoBai.value = null; timeBonusFor.value = null; vuaMo.value = null;
+    lifeLost.value = null; nhacMoLai.value = null; lifeGain.value = null; xaoBai.value = null; timeBonusFor.value = null; vuaMo.value = null;
     countdownUntil = d.cd && g.status === 'idle' ? d.t0 + d.cd : 0;
     lastCdSec = -1;
     countdownLeft.value = null;
@@ -781,7 +797,7 @@ export function useGameSession(o: { xem?: CheDoXem } = {}) {
 
   return {
     game, start, flip, stop, chat, adopt, vanGhi, napVan, apNuocXem, paused, pause, resume, setBot, setBots, bots, botLevel, botThinking, botTurnNow, thang, loaiKetCuc, minhKetCuc,
-    cards, players, current, faceUp, matchedSet, wrongPair, vuaMo, lastPower, swapPair, lastGain, lifeGain, lifeLost, xaoBai, turnBanner, timeBonusFor,
+    cards, players, current, faceUp, matchedSet, wrongPair, vuaMo, lastPower, swapPair, lastGain, lifeGain, lifeLost, nhacMoLai, xaoBai, turnBanner, timeBonusFor,
     matchedCount, totalPairs, combo, revealingAll, peekLeft, status, locked,
     elapsed, timeLeft, movesLeft, moves, summary, turnTimeLeft, countdownLeft, backStyle
   };

@@ -152,12 +152,12 @@ watch(() => s.xaoBai.value?.key, (k) => {
 });
 onUnmounted(() => clearTimeout(henMeoXao));
 watch(
-  () => [s.lastPower.value?.index, s.lifeGain.value?.key, s.revealingAll.value, s.xaoBai.value?.key] as const,
+  () => [s.lastPower.value?.index, s.lifeGain.value?.key, s.revealingAll.value, s.xaoBai.value?.key, s.nhacMoLai.value?.key] as const,
   () => { newest.value = 'toast'; }
 );
 watch(() => s.turnBanner.value?.key, (k) => { if (k !== undefined) newest.value = 'banner'; });
 const bothShown = computed(() => {
-  const toast = s.revealingAll.value || !!s.lifeGain.value || !!s.lastPower.value || !!s.xaoBai.value || meoXao.value;
+  const toast = s.revealingAll.value || !!s.lifeGain.value || !!s.lastPower.value || !!s.xaoBai.value || meoXao.value || !!s.nhacMoLai.value;
   return toast && !!s.turnBanner.value;
 });
 /** Nâng cái tới TRƯỚC lên tầng trên; cái tới SAU ở lại tầng dưới sát bàn thẻ,
@@ -240,7 +240,11 @@ onUnmounted(() => phatVan(null));
         <BaoGhiNho v-if="s.revealingAll.value" :con="s.peekLeft.value" :class="{ raised: raised('toast') }" />
         <p v-else-if="s.lifeLost.value && thuThach" :key="`hpq-${s.lifeLost.value.key}`" class="toast hurt" :class="{ raised: raised('toast') }" role="status">
           <OptionIcon name="lives" :size="20" />
-          <b>{{ s.lifeLost.value.left > 0 ? t('ttn.quenRoi', { n: s.lifeLost.value.left }) : t('ttn.hetTim') }}</b>
+          <b>{{ s.lifeLost.value.left > 0 ? t(s.lifeLost.value.moLai ? 'ttn.moLaiMat' : 'ttn.quenRoi', { n: s.lifeLost.value.left }) : t('ttn.hetTim') }}</b>
+        </p>
+        <!-- Phạt mở lại (12.12.2026): nhắc trước lần mở lại đầu, để mất tim lần sau không bất ngờ -->
+        <p v-else-if="s.nhacMoLai.value" :key="`ml-${s.nhacMoLai.value.key}`" class="toast dai" :class="{ raised: raised('toast') }" role="status">
+          <OptionIcon name="lives" :size="20" /> <span>{{ t('game.nhacMoLai') }}</span>
         </p>
         <p v-else-if="meoXao" key="xao-meo" class="toast dai" :class="{ raised: raised('toast') }" role="status">
           <OptionIcon name="shuffle" :size="20" /> <span><b>{{ t('ttn.xaoBai') }}</b> {{ t('game.xaoLanDau') }}</span>
@@ -250,7 +254,7 @@ onUnmounted(() => phatVan(null));
         </p>
         <p v-else-if="s.lifeLost.value" :key="`hp-${s.lifeLost.value.key}`" class="toast hurt" :class="{ raised: raised('toast') }" role="status">
           <OptionIcon name="lives" :size="20" />
-          {{ t('game.matMang') }}
+          {{ t(s.lifeLost.value.moLai ? 'game.matMangMoLai' : 'game.matMang') }}
           <b v-if="s.lifeLost.value.left > 0">{{ t('game.conMang', { n: s.lifeLost.value.left }) }}</b>
           <b v-else>{{ t('game.hetMang') }}</b>
         </p>
