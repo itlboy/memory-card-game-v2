@@ -22,6 +22,10 @@ Anh — và icon 512×512 (`apps/web/public/icon-512.png`).
 **Ảnh Play hiện dùng bộ v2** (`KICHBAN=tools/chup-store-v2.mjs`, CI `play-store.yml`): màn thật trong
 khung máy + chữ quảng cáo (`tools/anh-store-chu.mjs`). 10 cảnh, Play lấy 8 đầu. Từ 1.14 (mockup C + D duyệt 11.12.2026):
 **1v1 online · thắng 1v1** · chơi · Tìm Thẻ · chiến dịch · đấu máy · trí nhớ · giao diện · danh hiệu · ngôn ngữ.
+**Từ 1.15 (mockup duyệt 14.12.2026, https://claude.ai/artifact/3mmxMsngu47vseJZuV7mnR):** 1v1 online · thắng 1v1 · **chơi chung một máy** ·
+chơi · **Thách đấu** · Tìm Thẻ · **Thử thách hàng ngày** · chiến dịch · đấu máy · trí nhớ (bỏ giao diện, danh hiệu, ngôn ngữ). Cảnh Thách đấu
+dùng hộp thư DỰNG SẴN (ghi đè fetch `/api/thach/*`) vì server thử là Worker, không có Thách đấu. Bộ chụp phải đặt `mm.thachGioiThieu`
+— không thì tấm giới thiệu Thách đấu (công khai 12.12) chắn mọi cảnh trang chủ.
 Hai ảnh đầu là ván online THẬT giữa máy chụp (Sam, sáng) và một trình duyệt phụ (Mia, tối) qua máy chủ test, **phủ kín ảnh**
 (học từ game ghép cặp top: bàn kín khung, gần như không chữ) — chỉ một dải chữ trên cùng che thanh đầu app; iPad vẫn dùng khung máy.
 Kịch bản ghép cặp bằng trí nhớ (1.13.29 bỏ ký hiệu lá úp khỏi DOM), chỉ bấm lá thứ hai khi lá đầu thật sự lật (đúng lượt),

@@ -23,14 +23,16 @@ const CANH = [
   // Thay cảnh phòng chờ 4 người (onlineDau) + bộ hình (boHinh) để giữ đủ 10 ảnh.
   { id: 'online1v1', mau: ['#1677d4', '#1677d4'], nen: 'sang', canh: 'goc', phuKin: true },
   { id: 'thang1v1', mau: ['#1a0f33', '#1a0f33'], nen: 'toi', canh: 'goc', phuKin: true, chipVang: true },
+  // 1.15 (14.12.2026, chủ dự án duyệt mockup https://claude.ai/artifact/3mmxMsngu47vseJZuV7mnR): thêm Chơi chung một máy (cụm tìm
+  // "2 player games on one device"), Thách đấu, Thử thách hàng ngày; bỏ Giao diện (3 máy), Danh hiệu, Ngôn ngữ ("28" đã cũ).
+  { id: 'cungMay', mau: ['#ffa36b', '#e8553a'], nen: 'sang', canh: 'goc' },
   { id: 'choi', mau: ['#ff9ec7', '#d6427f'], nen: 'toi', canh: 'anh-dao' },
+  { id: 'thachDau', mau: ['#b388ff', '#4b2bb0'], nen: 'sang', canh: 'goc' },
   { id: 'timThe', mau: ['#5ee0c0', '#13917a'], nen: 'sang', canh: 'goc' },
+  { id: 'thuThach', mau: ['#ffcf5a', '#f29b00'], dam: true, nen: 'toi', canh: 'goc' },
   { id: 'chienDich', mau: ['#b388ff', '#4b2bb0'], nen: 'toi', canh: 'thien-ha' },
   { id: 'may', mau: ['#ff8fb8', '#e0457e'], nen: 'sang', canh: 'anh-dao' },
   { id: 'triNho', mau: ['#ffcf5a', '#f29b00'], dam: true, nen: 'toi', canh: 'goc' },
-  { id: 'giaoDien', mau: ['#7aa8ff', '#2b3f9e'] },          // 3 máy: sáng · tối · chủ đề khác
-  { id: 'danhHieu', mau: ['#ffe066', '#ffb300'], dam: true, nen: 'toi', canh: 'thien-ha' },
-  { id: 'ngonNgu', mau: ['#ffa36b', '#e8553a'] },           // 3 máy: ar · ja · hi
 ];
 
 function nhan(lang) {
@@ -42,7 +44,7 @@ function nhan(lang) {
     // Màn Chơi nhanh MỘT MÀN (16.11.2026): Bộ thẻ / Luật bàn / Tên là bước phụ, thoát bằng "Xong"
     luat: g('menu.nhanh.luat'), boThe: g('menu.nhanh.boThe'), xong: g('menu.nhanh.xong'), sua: g('menu.nhanh.sua'), thongTha: g('opt.time.1'),
     // Nút bắt đầu Tìm Thẻ là khoá RIÊNG (`tt.batDau`: "Empezar — {n} cartas"), khác `menu.batDau` ("Jugar") — tiếng Việt trùng chữ nên trước không thấy
-    tt: g('tt.ten'), tn: g('tn.ten'), thuong: g('menu.kieu.thuong') };
+    tt: g('tt.ten'), tn: g('tn.ten'), thuong: g('menu.kieu.thuong'), thd: g('thd.ten') };
 }
 const bamThe = (js, i) => js(`document.querySelectorAll('button.card')[${i}].click(); true`);
 /**
@@ -163,7 +165,7 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
   const trangChu = async () => { await js(`localStorage.removeItem('mm.online'); location.href = location.origin + '/?lang=${lang}'; true`); await cho(2200); await choMoKhoa(); };
   // Người chơi ĐÃ CÓ hồ sơ (bỏ màn chào đặt tên) + đã nhận quà Premium (không bật bảng Premium, không đổi nền ngẫu nhiên)
   // + đã xem mẹo lần đầu Tìm Thẻ (không để bong bóng mẹo lọt vào ảnh store)
-  await js(`(() => { localStorage.setItem('mm.anCai', '1'); localStorage.setItem('mm.premium.tang', String(Date.now())); localStorage.setItem('mm.premium.goi', JSON.stringify({ goi: 'thang', tu: Date.now(), het: Date.now() + 30 * 864e5, tang: true })); localStorage.setItem('mm.premium.chiNut', '1'); localStorage.setItem('mm.canh.nn', '0'); localStorage.setItem('mm.meo.timThe', '1'); const s = JSON.parse(localStorage.getItem('mm.v2') || '{}');
+  await js(`(() => { localStorage.setItem('mm.anCai', '1'); localStorage.setItem('mm.premium.tang', String(Date.now())); localStorage.setItem('mm.premium.goi', JSON.stringify({ goi: 'thang', tu: Date.now(), het: Date.now() + 30 * 864e5, tang: true })); localStorage.setItem('mm.premium.chiNut', '1'); localStorage.setItem('mm.canh.nn', '0'); localStorage.setItem('mm.meo.timThe', '1'); localStorage.setItem('mm.thachGioiThieu', '1'); localStorage.setItem('mm.thachDaXem', '1'); const s = JSON.parse(localStorage.getItem('mm.v2') || '{}');
     s.prefs = { ...(s.prefs || {}), themes: ['animals'] }; s.names = [${JSON.stringify(chu.ten[0])}]; s.totalScore = 12480; s.hoSo = { mat: '🦊', mau: '#ff9a1f', xong: true };
     localStorage.setItem('mm.v2', JSON.stringify(s)); location.reload(); return true; })()`);
   await cho(2200);
@@ -320,25 +322,49 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
     s.triNho = tn; localStorage.setItem('mm.v2', JSON.stringify(s)); return true; })()`);
   await trangChu(); await bam(L.tn); await cho(1800); await chupTho('triNho');
 
-  // 7. GIAO DIỆN: cùng trang chủ ở ba kiểu — sáng nền gốc · tối Thiên hà · sáng Hoa anh đào
-  for (const [nen, canh] of [['sang', 'goc'], ['toi', 'thien-ha'], ['sang', 'anh-dao']]) {
-    await giaoDien(nen, canh); await trangChu(); await cho(600); await chupTho('giaoDien');
-  }
+  // 7. CHƠI CHUNG MỘT MÁY (sáng): Chơi nhanh · 3 người · bàn 20 — chọn theo VỊ TRÍ ô (.nut-o: Một mình/2/3/4 rồi các cỡ bàn
+  //    4/6/12/16/20…), chữ số khác nhau từng ngôn ngữ. Ghép 5 cặp — trượt là đổi lượt nên ba thanh điểm đều có số.
+  await theo('cungMay');
+  await trangChu(); await bam(L.nhanh); await cho(700);
+  await bam(L.thuong); await cho(400);
+  await js(`document.querySelectorAll('.nut-o')[2].click(); true`); await cho(400);
+  await js(`document.querySelectorAll('.nut-o')[8].click(); true`); await cho(400);
+  await js(`document.querySelector('.btn-primary')?.click(); true`); await cho(1500);
+  await js(`document.querySelector('.tv-nut .chinh')?.click(); true`); await cho(3200);
+  await ghepCap(js, cho, 5, false);
+  await cho(2600); await chupTho('cungMay');
 
-  // 9. DANH HIỆU (Thiên hà, tối): dựng sẵn ~30 danh hiệu đã đạt (id viết tay trong achievements.ts) — trang có huy chương, không "0/213"
-  await theo('danhHieu');
-  { const ids = [...readFileSync(new URL('../apps/web/src/lib/achievements.ts', import.meta.url), 'utf8').matchAll(/id: '([a-z0-9-]+)'/g)].map((m) => m[1]).slice(0, 30);
-    await js(`(() => { const s = JSON.parse(localStorage.getItem('mm.v2') || '{}'); s.achievements = ${JSON.stringify(ids)}; localStorage.setItem('mm.v2', JSON.stringify(s)); return true; })()`); }
-  await trangChu();
-  await js(`[...document.querySelectorAll('button')].find(e => e.offsetParent && /^\\s*\\d+\\s*\\/\\s*\\d+\\s*$/.test(e.textContent)).click(); true`);
-  await cho(1500); await chupTho('danhHieu');
+  // 8. THỬ THÁCH HÀNG NGÀY (tối): tấm bốn cửa — luật trong ảnh là luật của ngày chụp
+  await theo('thuThach');
+  await trangChu(); await js(`document.querySelector('.o-tt')?.click(); true`); await cho(2200); await chupTho('thuThach');
 
-  // 10. 28 NGÔN NGỮ: trang chủ tiếng Ả Rập (phải-sang-trái) · Nhật · Hindi — cùng một ảnh cho mọi bản store
-  await giaoDien('sang', 'goc');
-  for (const l of ['ar', 'ja', 'hi']) {
-    await js(`location.href = location.origin + '/?lang=${l}'; true`); await cho(2600); await chupTho('ngonNgu');
-  }
-  await js(`localStorage.setItem('mm.lang', '${lang}'); true`);
+  // 9. THÁCH ĐẤU (sáng): máy chủ thử (Worker) KHÔNG có /api/thach/* (chỉ bản Node) → hộp thư DỰNG SẴN: ghi đè fetch trên mọi
+  //    trang nạp sau đây (cảnh cuối, không ảnh hưởng cảnh khác). Cần danh tính khách để taiHop chịu gọi.
+  await theo('thachDau');
+  await goi('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+    const now = Date.now(), H = 36e5, n = (name, mat, mau, qg) => ({ name, mat, mau, qg }), L0 = { tim: 0, gio: 0, xem: 0, xao: 0 };
+    const den = [
+      { ma: 'a1', tu: n('Mia', '🐼', '#3fbf4a', 'US'), soThe: 20, diem: 1840, ms: 52000, luot: 14, vanId: 1, link: false, luc: now - 2 * H, han: now + 20 * H, cuoc: 10000, trang: 'cho', toi: null, luat: L0 },
+      { ma: 'a2', tu: n('Leo', '🦁', '#ff9a1f', 'GB'), soThe: 16, diem: 1520, ms: 41000, luot: 11, vanId: 2, link: false, luc: now - 5 * H, han: now + 15 * H, cuoc: 5000, trang: 'cho', toi: null, luat: L0 },
+      { ma: 'a3', tu: n('Yuki', '🐰', '#e0457e', 'JP'), soThe: 24, diem: 2210, ms: 66000, luot: 18, vanId: 3, link: false, luc: now - 8 * H, han: now + 10 * H, cuoc: 20000, trang: 'cho', toi: null, luat: L0 },
+      { ma: 'a4', tu: n('Noah', '🐨', '#2b7bd6', 'CA'), soThe: 16, diem: 1300, ms: 45000, luot: 12, vanId: 4, link: false, luc: now - 26 * H, han: now - 2 * H, cuoc: 5000, trang: 'xong', toi: { diem: 1610, ms: 39000, luot: 10, ket: 1, vanId: 5 } },
+      { ma: 'a5', tu: n('Ana', '🐱', '#9b5de5', 'BR'), soThe: 20, diem: 1700, ms: 50000, luot: 13, vanId: 6, link: false, luc: now - 50 * H, han: now - 20 * H, cuoc: 10000, trang: 'xong', toi: { diem: 1950, ms: 47000, luot: 12, ket: 1, vanId: 7 } },
+      { ma: 'a6', tu: n('Kai', '🐯', '#f15bb5', 'DE'), soThe: 12, diem: 1210, ms: 30000, luot: 8, vanId: 8, link: false, luc: now - 80 * H, han: now - 40 * H, cuoc: 2000, trang: 'xong', toi: { diem: 1100, ms: 33000, luot: 9, ket: -1, vanId: 9 } },
+    ];
+    const f0 = window.fetch.bind(window);
+    window.fetch = (u, o) => { const s = String((u && u.url) || u);
+      if (!s.includes('/api/thach/')) return f0(u, o);
+      return Promise.resolve(new Response(JSON.stringify(s.includes('/hop') ? { di: [], den, daDung: 0 } : {}), { status: 200, headers: { 'Content-Type': 'application/json' } })); };
+  })()` });
+  await js(`(() => { const s = JSON.parse(localStorage.getItem('mm.v2') || '{}'); s.khach = s.khach || { id: 'anhstorekhach0000000000x' }; localStorage.setItem('mm.v2', JSON.stringify(s));
+    localStorage.setItem('mm.thachPopup', JSON.stringify(['a1', 'a2', 'a3'])); return true; })()`);   // không bật tấm "X thách bạn" (ThachBao) che hộp thư
+  await trangChu(); await bam(L.online); await cho(1500);
+  // Có lời mời đang chờ thì app tự mở tab Thách đấu (MenuScreen moOnline); bấm tab theo CHỮ cho chắc — `.thach` là lớp nút
+  // kiểu thạch dùng khắp app (nút Danh hiệu trên thanh đầu cũng có), đừng chọn theo lớp.
+  await bam(L.thd); await cho(2500);
+  await chupTho('thachDau');
+  await js(`location.href = location.origin + '/privacy.html'; true`); await cho(1200);
+  await js(`(() => { localStorage.removeItem('mm.online'); return true; })()`);
 
   // Ghép: thay cả tài liệu bằng khuôn rồi chụp đúng khung — đổi sang cỡ KHUNG ẢNH RA (màn app đã chụp ở cỡ iPhone 15 Pro Max)
   await doiKhung();
