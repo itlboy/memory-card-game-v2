@@ -46,12 +46,13 @@ chụp VICTORY khi `.ketcuc-fx` hiện + 0,8 s (bảng kết quả che ở 2,3 s
 (Guideline 5.2.1, nhãn hiệu Ravensburger) khi CHƯA có tên tiếng Đức riêng. Tiếng Đức (và mọi ngôn ngữ khác) vẫn KHÔNG "Memory".
 Bị từ chối lần nữa → chỉ sửa chữ, nộp lại, không cần build mới; quay về "Flip Match: Matching Card Game".
 ```
-Flip Match: Memory Card Game
+Flip Match: Memory Games
 ```
 
-**Play title** (30) — Google Play. Khớp App Store (14.12.2026 thêm "Memory"; 02.11.2026 từng bỏ chỉ để khớp, Play không từ chối)
+**Play title** (30) — Google Play. Khớp App Store (14.12.2026 thêm "Memory"; 02.11.2026 từng bỏ chỉ để khớp, Play không từ chối).
+KHÔNG "Flip Match: Memory Card Game": app khác (LeiYang, com.studio.tiles.flipandmatch) đã dùng trên Play. Play cấm "free"/"no ads" trong tên.
 ```
-Flip Match: Memory Card Game
+Flip Match: Memory Games
 ```
 
 **Subtitle** (30) — App Store
@@ -66,12 +67,12 @@ Play online with up to 4 friends. Or try Find the Card: remember a ring of cards
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
 ```
-matching,2 player,one,device,picture,concentration,kids,seniors,adults,brain,offline,family,classic
+matching,2 player,one,device,picture,concentration,kids,seniors,adults,card,offline,family,classic
 ```
 
 **Short description** (80) — Google Play
 ```
-Classic memory game: flip cards, find pairs. Solo, vs bot or online with friends
+Memory card game: match pairs solo, vs bot, 2 player on one device or online
 ```
 
 **Description** (4000) — cả hai store
@@ -1255,12 +1256,13 @@ Chép từ English (U.S.), chính tả Anh-Anh (centre). Chỉ App Store (`en-GB
 (Guideline 5.2.1, nhãn hiệu Ravensburger) khi CHƯA có tên tiếng Đức riêng. Tiếng Đức (và mọi ngôn ngữ khác) vẫn KHÔNG "Memory".
 Bị từ chối lần nữa → chỉ sửa chữ, nộp lại, không cần build mới; quay về "Flip Match: Matching Card Game".
 ```
-Flip Match: Memory Card Game
+Flip Match: Memory Games
 ```
 
-**Play title** (30) — Google Play. Khớp App Store (14.12.2026 thêm "Memory"; 02.11.2026 từng bỏ chỉ để khớp, Play không từ chối)
+**Play title** (30) — Google Play. Khớp App Store (14.12.2026 thêm "Memory"; 02.11.2026 từng bỏ chỉ để khớp, Play không từ chối).
+KHÔNG "Flip Match: Memory Card Game": app khác (LeiYang, com.studio.tiles.flipandmatch) đã dùng trên Play. Play cấm "free"/"no ads" trong tên.
 ```
-Flip Match: Memory Card Game
+Flip Match: Memory Games
 ```
 
 **Subtitle** (30) — App Store
@@ -1275,12 +1277,12 @@ Play online with up to 4 friends. Or try Find the Card: remember a ring of cards
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
 ```
-matching,2 player,one,device,picture,concentration,kids,seniors,adults,brain,offline,family,classic
+matching,2 player,one,device,picture,concentration,kids,seniors,adults,card,offline,family,classic
 ```
 
 **Short description** (80) — Google Play
 ```
-Classic memory game: flip cards, find pairs. Solo, vs bot or online with friends
+Memory card game: match pairs solo, vs bot, 2 player on one device or online
 ```
 
 **Description** (4000) — cả hai store
