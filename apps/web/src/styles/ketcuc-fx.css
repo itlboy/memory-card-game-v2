@@ -41,8 +41,8 @@
 @keyframes fx-vat { from { transform: translateX(-110%) rotate(-8deg); } to { transform: translateX(0) rotate(-8deg); } }
 
 .k-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-/* Lớp PHỦ trong suốt 72% (duyệt 14.12.2026) — vẫn nhìn xuyên thấy bàn chơi phía sau */
-.k-mo-nen { position: absolute; inset: 0; opacity: .72; animation: kc-hien .3s .05s both; }
+/* Lớp phủ ĐEN 50% chung cho mọi cảnh (chủ dự án 14.12.2026: "hình nền mờ màu đen là đủ rồi, 50%") — thấy bàn chơi phía sau */
+.k-mo-nen { position: absolute; inset: 0; background: rgba(0,0,0,.5); animation: kc-hien .3s .05s both; }
 @keyframes kc-hien { from { opacity: 0; } }
 /* CĂN GIỮA màn hình lúc diễn; bảng kết quả vào (--hien-bang) thì trượt lên chừa chỗ (15.12.2026) */
 .k-cum { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); animation: kc-cum-len .5s calc(var(--hien-bang, 3500ms) - 50ms) cubic-bezier(.3,1.2,.5,1) both; display: flex; flex-direction: column; align-items: center; }
@@ -101,8 +101,6 @@
 
 /* ---------- THẮNG ---------- */
 .k-s-thang { --vt: #4a1a00; }
-.k-s-thang .k-mo-nen { background: radial-gradient(circle at 50% 36%, #8a6bff 0, #5634e0 38%, #3518a6 70%, #220c6e); }
-[data-theme='dark'] .k-s-thang .k-mo-nen { background: radial-gradient(circle at 50% 36%, #6447e6 0, #3a20b0 38%, #220f76 70%, #12073f); }
 .k-tia { position: absolute; left: 50%; top: 32%; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%;
   background: repeating-conic-gradient(rgba(255,226,120,.42) 0deg, rgba(255,226,120,.42) 6deg, rgba(255,226,120,0) 11deg, rgba(255,226,120,0) 19deg, rgba(255,226,120,.42) 24deg);
   -webkit-mask: radial-gradient(circle, #000 10%, transparent 58%); mask: radial-gradient(circle, #000 10%, transparent 58%);
@@ -129,8 +127,6 @@
 
 /* ---------- THUA: dịu, pastel, có chút hài ---------- */
 .k-s-thua { --vt: #5a1530; --vc: #e8435a; --vs: #9aa6e8; }
-.k-s-thua .k-mo-nen { background: linear-gradient(180deg, #b9c4ff 0%, #8f9cf2 55%, #7b84e2 100%); }
-[data-theme='dark'] .k-s-thua .k-mo-nen { background: linear-gradient(180deg, #3c4590 0%, #262c66 55%, #171a44 100%); }
 [data-theme='dark'] .k-s-thua { --vs: #0e1030; }
 .k-may { position: absolute; left: calc(50% - 66px); top: -76px; width: 132px; animation: kc-may-vao .6s .45s cubic-bezier(.3,1.4,.5,1) both; z-index: 2; }
 .k-may-giat > svg { display: block; width: 100%; animation: kc-troi 2.6s 1.2s ease-in-out infinite; }
@@ -175,8 +171,6 @@
 
 /* ---------- HOÀ: vui, pháo hoa, KHÔNG quầng sáng ---------- */
 .k-s-hoa { --vt: #3e0f5e; --vc: #8b3dff; --vs: #8a2cc0; }
-.k-s-hoa .k-mo-nen { background: linear-gradient(160deg, #7f64ff 0%, #b452ff 50%, #ff5ea5 100%); }
-[data-theme='dark'] .k-s-hoa .k-mo-nen { background: linear-gradient(160deg, #3a22a8 0%, #631ca0 50%, #9c1b5e 100%); }
 [data-theme='dark'] .k-s-hoa { --vs: #2a0a40; }
 .k-doi { position: relative; width: 290px; height: 136px; }
 .k-doi .k-thu { position: absolute; top: 0; width: 128px; height: 128px; }
