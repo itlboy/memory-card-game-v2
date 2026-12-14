@@ -1402,7 +1402,7 @@ function xongTimThe(kq: TimTheKetVan): void {
   const tim = { dung: kq.dung };
   if (may) {
     const thang = kq.ketQua === 'thang';
-    store.ghiVanBoDem({ thang, may: thang && kq.doiThu !== 'easy',   // bộ đếm thắng máy (danh hiệu) vẫn không tính Gà mờ tim });
+    store.ghiVanBoDem({ thang, may: thang && kq.doiThu !== 'easy', tim });   // bộ đếm thắng máy (danh hiệu) vẫn không tính Gà mờ
     if (thang) ghiVuaThang();
     void taiKhoan.ghiVan({ ketQua: kq.ketQua === 'xong' ? 'hoa' : kq.ketQua, score: kq.diem });
   } else {
@@ -2121,6 +2121,9 @@ watch(session.summary, (s) => {
       && store.saveResult(game.config.mode, id, {
         score: s.score, moves: s.moves, seconds: s.seconds
       });
+    // THUA VẪN CÓ XU (15.12.2026, chủ dự án: "cứ chơi là có xu"): saveResult (cộng tổng) chỉ chạy khi thắng nên khách thua
+    // một mình / Chiến dịch được 0 xu — trong khi tài khoản thì máy chủ cộng `s.score` qua ghiVan (lệch nhau), đấu máy thua vẫn có.
+    if (s.status !== 'won' && s.score > 0) store.addScore(s.score);
     store.ghiVanBoDem({ thang: s.status === 'won', hoanHao: s.status === 'won' && player.misses === 0 });
     if (s.status === 'won') ghiVuaThang();   // xin đánh giá lúc về trang chủ (lib/xin-danh-gia.ts)
     // Khoảnh khắc vui hơn thắng thường (xin đánh giá bản 2): phá kỷ lục · qua màn CHỐT (vương miện) chiến dịch
