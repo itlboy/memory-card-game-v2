@@ -10,6 +10,16 @@ import KetCucFx from '@/components/KetCucFx.vue';
 import { byId } from '@/lib/achievements';
 import { NGON_NGU, ngonNgu, t, type NgonNgu } from '@/lib/i18n';
 
+/*
+ * CẢNH KẾT VÁN CHỈ GIỮ CHỮ (14.12.2026): hình mới là ~25 KB SVG mỗi cảnh, mà happy-dom giữ lại ~3 MB mỗi lần Vue gắn nó
+ * (đo được: rò cả khi đã unmount) → 45 ngôn ngữ × 5 cảnh tràn heap 4 GB, CI chết "Worker exited unexpectedly". Test này
+ * soát CHỮ CHƯA DỊCH, mọi chữ của cảnh đều đi qua `dungCanh(…, { tieuDe, vien })` → thay hình bằng đúng mấy chữ đó.
+ */
+vi.mock('@/lib/ketcuc-hinh', async (goc) => ({
+  ...(await goc<typeof import('@/lib/ketcuc-hinh')>()),
+  dungCanh: (_c: string, _t: unknown, c: { tieuDe: string; vien?: string }) => `<b>${c.tieuDe}</b><i>${c.vien ?? ''}</i>`
+}));
+
 /**
  * LỚP KIỂM THỨ TƯ — TRÊN MÀN HÌNH THẬT, KHÔNG PHẢI TRÊN MÃ NGUỒN.
  *
