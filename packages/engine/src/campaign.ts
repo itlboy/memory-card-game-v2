@@ -383,22 +383,24 @@ const DO_MAN: readonly (readonly [number, number | null, number, number, number?
   [260, null, 33, 8],   // 73 · 88 thẻ · dacBiet+nhanh
   [245, null, 29, 7],   // 74 · 88 thẻ · xemTruoc+xao+dacBiet+nhanh
   [255, null, 32, 9],   // 75 · 88 thẻ · xao+dacBiet+nhanh
-  // — Chặng 6 · Thần thoại (đích người khá qua ~25–40%: giờ p25, có tim p30, tim p55+1; màn 90 giờ p20 tim p50) —
+  // — Chặng 6 · Thần thoại (đích người khá qua ~25–40%: giờ p25, có tim p30). TIM GIẢM ~35% (14.12.2026, chủ dự án: "phá đảo vì
+  //   cho quá dễ, nhiều tim lắm ở màn cuối" — người chơi thật quên ít hơn mô phỏng, tim p55+1 thành trang trí;
+  //   2★ hạ còn ~60% số tim, không thì cứ thắng là đủ 2★) —
   [185, null, 22, 7],   // 76 · 72 thẻ · xao+dacBiet+nhanh
-  [155, 19, 18, 4],   // 77 · 72 thẻ · xemTruoc+xao+mang
-  [180, 23, 22, 6],   // 78 · 72 thẻ · dacBiet+nhanh+mang
+  [155, 12, 7, 4],   // 77 · 72 thẻ · xemTruoc+xao+mang
+  [180, 15, 9, 6],   // 78 · 72 thẻ · dacBiet+nhanh+mang
   [170, null, 19, 5],   // 79 · 72 thẻ · xemTruoc+xao+dacBiet+nhanh
-  [185, 24, 23, 6],   // 80 · 72 thẻ · xao+dacBiet+nhanh+mang
+  [185, 16, 10, 6],   // 80 · 72 thẻ · xao+dacBiet+nhanh+mang
   [235, null, 32, 9],   // 81 · 88 thẻ · xao+dacBiet+nhanh
-  [220, 31, 29, 6],   // 82 · 88 thẻ · xemTruoc+dacBiet+mang
-  [220, 32, 30, 8],   // 83 · 88 thẻ · xao+nhanh+mang
+  [220, 20, 12, 6],   // 82 · 88 thẻ · xemTruoc+dacBiet+mang
+  [220, 21, 13, 8],   // 83 · 88 thẻ · xao+nhanh+mang
   [220, null, 29, 7],   // 84 · 88 thẻ · xemTruoc+xao+dacBiet+nhanh
-  [240, 34, 32, 9],   // 85 · 88 thẻ · xao+dacBiet+nhanh+mang
-  [225, 31, 29, 7],   // 86 · 88 thẻ · xemTruoc+xao+dacBiet+mang
-  [235, 33, 32, 9],   // 87 · 88 thẻ · xao+dacBiet+nhanh+mang
-  [205, 28, 26, 6],   // 88 · 88 thẻ · xemTruoc+xao+nhanh+mang
-  [225, 31, 29, 7],   // 89 · 88 thẻ · xemTruoc+xao+dacBiet+nhanh+mang
-  [215, 29, 28, 7],   // 90 · 88 thẻ · xemTruoc+xao+dacBiet+nhanh+mang
+  [240, 22, 13, 9],   // 85 · 88 thẻ · xao+dacBiet+nhanh+mang
+  [225, 20, 12, 7],   // 86 · 88 thẻ · xemTruoc+xao+dacBiet+mang
+  [235, 21, 13, 9],   // 87 · 88 thẻ · xao+dacBiet+nhanh+mang
+  [205, 18, 11, 6],   // 88 · 88 thẻ · xemTruoc+xao+nhanh+mang
+  [225, 20, 12, 7],   // 89 · 88 thẻ · xemTruoc+xao+dacBiet+nhanh+mang
+  [215, 18, 11, 7],   // 90 · 88 thẻ · xemTruoc+xao+dacBiet+nhanh+mang
 ];
 
 /**

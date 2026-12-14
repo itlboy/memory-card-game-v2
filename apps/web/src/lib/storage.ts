@@ -327,6 +327,15 @@ export const store = {
     ].filter((n) => Number.isFinite(n));
     return ids.length ? Math.min(CAMPAIGN_LEVELS, Math.max(...ids) + 1) : 1;
   },
+  /** Màn Chiến dịch CAO NHẤT đã qua (0 = chưa qua màn nào, CAMPAIGN_LEVELS = phá đảo) — thẻ người chơi trên bảng xếp hạng. */
+  manCdDaQua(): number {
+    const s = read();
+    const ids = [
+      ...Object.entries(s.campaign ?? {}).filter(([, v]) => v.stars > 0).map(([k]) => Number(k)),
+      ...daQua(s, (mode) => mode === 'campaign')
+    ].filter((n) => Number.isFinite(n) && n >= 1 && n <= CAMPAIGN_LEVELS);
+    return ids.length ? Math.max(...ids) : 0;
+  },
 
   /** Tiến độ Chiến dịch Tìm Thẻ (số màn → sao, điểm). */
   timCD(): Record<string, LevelProgress> { return { ...(read().timCD ?? {}) }; },

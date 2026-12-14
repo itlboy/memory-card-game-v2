@@ -49,7 +49,7 @@ export interface ThachDen {
 export interface Hop { di: ThachDi[]; den: ThachDen[]; daDung: number }
 /** Thẻ người chơi trên bảng xếp hạng (`/api/thach/nguoi`). `doi`: đối đầu thách đấu 30 ngày, phía MÌNH. */
 export interface TheNguoi {
-  hoSo: { hangTuan: number | null; hangTat: number | null; totalScore: number; wins: number; matches: number } | null;
+  hoSo: { hangTuan: number | null; hangTat: number | null; totalScore: number; wins: number; matches: number; manCd?: number | null } | null;
   doi: { thang: number; thua: number }; day: boolean; toi: boolean;
 }
 export interface DongVan { id: number; kieu: string; soThe: number; diem: number; ms: number; luot: number; xong: boolean; ket: string; nhan: string; luc: number }

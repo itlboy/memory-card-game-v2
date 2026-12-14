@@ -7,8 +7,9 @@
  */
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useBackCloser } from '@/composables/useBackGuard';
-import { Swords, UserPlus, X } from 'lucide-vue-next';
-import { THACH } from '@mm/engine';
+import { Map as BanDo, Swords, UserPlus, X } from 'lucide-vue-next';
+import { CAMPAIGN_LEVELS, CHAPTERS, THACH } from '@mm/engine';
+import { store } from '@/lib/storage';
 import { t, td } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
@@ -49,6 +50,20 @@ const dangTai = computed(() => the.value === 'tai');
 const hangTuan = computed(() => hs.value?.hangTuan ?? (props.hangBiet?.loai === 'tuan' ? props.hangBiet.hang : undefined));
 const hangTat = computed(() => hs.value?.hangTat ?? (props.hangBiet?.loai === 'tat' ? props.hangBiet.hang : undefined));
 
+/**
+ * DẢI CHIẾN DỊCH (14.12.2026, mockup B duyệt https://claude.ai/artifact/YHUERk5DuNGwcvbvR2sVKx): màn cao nhất đã qua do máy
+ * tự báo. Thẻ của mình đọc thẳng máy này; người khác chờ máy chủ (app cũ / chưa báo = "–"). Dải luôn giữ chỗ (không giật cao).
+ */
+const manCd = computed<number | null | undefined>(() => (toi.value ? store.manCdDaQua() : dangTai.value ? undefined : hs.value?.manCd ?? null));
+const phaDao = computed(() => (manCd.value ?? 0) >= CAMPAIGN_LEVELS);
+const chang = computed(() => {
+  const m = manCd.value;
+  if (!m || m >= CAMPAIGN_LEVELS) return null;   // phá đảo: chữ "Phá đảo 90/90" dài, bỏ tên chặng cho khỏi cắt
+  const id = Math.min(CAMPAIGN_LEVELS, m + 1);
+  return CHAPTERS.find((c) => id >= c.from && id <= c.to)?.id ?? null;
+});
+const phanTram = computed(() => Math.round(((manCd.value ?? 0) / CAMPAIGN_LEVELS) * 100));
+
 /** Lý do không thách được (null = được). */
 const chan = computed<string | null>(() => {
   if (!props.d.tk) return t('tnc.chuaCoMa');
@@ -82,6 +97,20 @@ function thach(): void {
         <span class="o thach th-nho"><b v-if="hangTat || !dangTai">{{ ra(hangTat) }}</b><i v-else class="vach" aria-hidden="true" /><small>{{ t('tnc.moiLuc') }}</small></span>
         <span class="o thach th-nho"><b>{{ num(hs?.totalScore ?? d.totalScore) }}</b><small>{{ t('tnc.tongXu') }}</small></span>
         <span class="o thach th-nho"><b>{{ ty === null ? '–' : `${ty}%` }}</b><small>{{ t('tnc.thang', { w: hs?.wins ?? d.wins, m: hs?.matches ?? d.matches }) }}</small></span>
+      </div>
+
+      <div class="cdh thach th-nho" :aria-busy="manCd === undefined">
+        <span class="vg" aria-hidden="true"><BanDo :size="17" :stroke-width="2.4" /></span>
+        <span class="nd">
+          <span class="tr">
+            <span class="cl">{{ t('tnc.chienDich') }}<template v-if="chang"> · {{ td(`cd.chang.${chang}`) }}</template></span>
+            <i v-if="manCd === undefined" class="vach" aria-hidden="true" />
+            <b v-else-if="phaDao">{{ t('tnc.phaDao') }} {{ CAMPAIGN_LEVELS }}/{{ CAMPAIGN_LEVELS }}</b>
+            <b v-else-if="manCd">{{ t('tnc.manCd', { n: manCd + 1, t: CAMPAIGN_LEVELS }) }}</b>
+            <b v-else>–</b>
+          </span>
+          <span class="bar"><i :style="{ width: `${phanTram}%` }" /></span>
+        </span>
       </div>
 
       <template v-if="!toi">
@@ -161,5 +190,15 @@ function thach(): void {
 .nut { position: relative; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin: 0; }
 .nut.phu { min-height: 46px; font-weight: 800; }
 .phi { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800; opacity: .92; }
+.cdh { display: flex; align-items: center; gap: 10px; padding: 9px 12px; min-height: 52px; box-sizing: border-box; }
+.cdh .vg { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, #2f9e5a 14%, transparent); color: #2f9e5a; }
+:global([data-theme='dark']) .cdh .vg { background: color-mix(in srgb, #3ad27a 17%, transparent); color: #5fe39a; }
+.cdh .nd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.cdh .tr { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; }
+.cdh .cl { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cdh .tr b { font-family: var(--font-display); font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cdh .vach { width: 54px; height: 15px; margin: 0; }
+.cdh .bar { height: 7px; border-radius: 9px; overflow: hidden; background: color-mix(in srgb, var(--muted) 25%, transparent); }
+.cdh .bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #46d483, #2f9e5a); }
 .ghi { margin: 0; text-align: center; color: var(--muted); font-size: 12.5px; font-weight: 600; line-height: 1.4; }
 </style>
