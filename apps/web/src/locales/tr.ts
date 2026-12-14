@@ -334,6 +334,8 @@ const tr: TuDien = {
   'fx.hoa': 'BERABERE!',
   'fx.conCap': (p) => `Sadece ${p.n} çift kalmıştı. Bir daha dene?`,
   'fx.suytNua': 'Kıl payı kaçtı. Bir daha dene?',
+  'fx.vanSau': 'Sonraki turda rövanşı al!',
+  'fx.ngangTai': 'Denk güçler!',
   'fx.moKhoa': 'Başarım açıldı',
   'fx.bac.dong': 'Bronz',
   'fx.bac.bac': 'Gümüş',

@@ -338,6 +338,8 @@ const hu: TuDien = {
   'fx.hoa': 'DÖNTETLEN!',
   'fx.conCap': (p) => `Már csak ${p.n} pár volt hátra. Még egyszer?`,
   'fx.suytNua': 'Majdnem! Még egyszer?',
+  'fx.vanSau': 'Legközelebb visszavágsz!',
+  'fx.ngangTai': 'Egyenlő erők!',
   'fx.moKhoa': 'Új eredmény',
   'fx.bac.dong': 'Bronz',
   'fx.bac.bac': 'Ezüst',

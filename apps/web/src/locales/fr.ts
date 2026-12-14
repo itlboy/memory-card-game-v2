@@ -337,6 +337,8 @@ const fr: TuDien = {
   'fx.hoa': 'ÉGALITÉ !',
   'fx.conCap': (p) => `Plus que ${p.n} ${Number(p.n) <= 1 ? 'paire' : 'paires'}. On réessaie ?`,
   'fx.suytNua': 'Presque ! On réessaie ?',
+  'fx.vanSau': 'Tu prendras ta revanche !',
+  'fx.ngangTai': 'À égalité parfaite !',
   'fx.moKhoa': 'Succès débloqué',
   'fx.bac.dong': 'Bronze',
   'fx.bac.bac': 'Argent',

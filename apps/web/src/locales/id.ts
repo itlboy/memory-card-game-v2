@@ -334,6 +334,8 @@ const id: TuDien = {
   'fx.hoa': 'SERI!',
   'fx.conCap': 'Tinggal {n} pasang lagi. Coba lagi?',
   'fx.suytNua': 'Dikit lagi! Coba lagi?',
+  'fx.vanSau': 'Balas di ronde berikutnya!',
+  'fx.ngangTai': 'Sama kuat!',
   'fx.moKhoa': 'Pencapaian terbuka',
   'fx.bac.dong': 'Perunggu',
   'fx.bac.bac': 'Perak',

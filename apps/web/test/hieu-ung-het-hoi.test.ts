@@ -15,8 +15,15 @@ const css = readFileSync(resolve(__dirname, '../src/styles/ketcuc-fx.css'), 'utf
 const so = readFileSync(resolve(__dirname, '../src/lib/ketcuc-fx.ts'), 'utf8');
 
 describe('hiệu ứng kết ván có hạn', () => {
-  it('không animation CSS nào chạy vô hạn', () => {
-    expect(css).not.toMatch(/infinite/);
+  /*
+   * 14.12.2026 chủ dự án duyệt "pháo hoa bắn mãi / sấm chớp mãi": cảnh con vật được phép lặp vô hạn, NHƯNG chỉ là vài chục phần
+   * tử DOM cố định (không sinh thêm hạt), chỉ transform/opacity hoặc steps() (hieu-nang-css.test.ts chặn) và chỉ trong lớp `k-`
+   * của cảnh — gỡ cảnh là hết. Số luật vô hạn có trần để không trượt dần về bộ cũ hàng trăm hạt.
+   */
+  it('vô hạn chỉ ở cảnh con vật (lớp k-) và có trần', () => {
+    const luat = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /infinite/.test(m[2]!));
+    for (const m of luat) expect(m[1]!.trim(), 'animation vô hạn ngoài cảnh con vật').toMatch(/^\.k-/);
+    expect(luat.length).toBeLessThanOrEqual(30);
   });
   it('canvas hạt có trần và tự dừng khi hết hạt', () => {
     expect(so).toMatch(/TRAN_HAT = \d+/);

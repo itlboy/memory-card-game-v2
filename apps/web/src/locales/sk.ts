@@ -331,6 +331,8 @@ const sk: TuDien = {
   'fx.hoa': "REMÍZA!",
   'fx.conCap': (p) => { const n = Number(p.n); return `Ešte ${n} ${n === 1 ? 'pár' : n >= 2 && n <= 4 ? 'páry' : 'párov'}. Skúsiš znova?`; },
   'fx.suytNua': "Tesne to nevyšlo. Skúsiš znova?",
+  'fx.vanSau': 'Nabudúce to vrátiš!',
+  'fx.ngangTai': 'Vyrovnaný súboj!',
   'fx.moKhoa': "Úspech odomknutý",
   'fx.bac.dong': "Bronz",
   'fx.bac.bac': "Striebro",

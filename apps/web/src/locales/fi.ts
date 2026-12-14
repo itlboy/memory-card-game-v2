@@ -331,6 +331,8 @@ const fi: TuDien = {
   'fx.hoa': "TASAPELI!",
   'fx.conCap': (p) => `Vielä ${p.n} ${Number(p.n) === 1 ? 'pari' : 'paria'} puuttuu. Yritetäänkö uudelleen?`,
   'fx.suytNua': "Niin lähellä. Yritetäänkö uudelleen?",
+  'fx.vanSau': 'Seuraavassa erässä revanssi!',
+  'fx.ngangTai': 'Tasaväkiset!',
   'fx.moKhoa': "Saavutus avattu",
   'fx.bac.dong': "Pronssi",
   'fx.bac.bac': "Hopea",

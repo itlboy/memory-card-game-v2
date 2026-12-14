@@ -333,6 +333,8 @@ const en: TuDien = {
   'fx.hoa': 'DRAW!',
   'fx.conCap': (p) => `Only ${p.n} more ${Number(p.n) === 1 ? 'pair' : 'pairs'} to go. Try again?`,
   'fx.suytNua': 'So close. Try again?',
+  'fx.vanSau': 'Get \'em next round!',
+  'fx.ngangTai': 'Evenly matched!',
   'fx.moKhoa': 'Achievement Unlocked',
   'fx.bac.dong': 'Bronze',
   'fx.bac.bac': 'Silver',

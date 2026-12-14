@@ -346,6 +346,8 @@ const ro: TuDien = {
   'fx.hoa': 'EGALITATE!',
   'fx.conCap': (p) => `Mai ${Number(p.n) === 1 ? 'era' : 'erau'} doar ${nr(p.n, 'pereche', 'perechi')}. Mai încerci?`,
   'fx.suytNua': 'Aproape! Mai încerci?',
+  'fx.vanSau': 'Data viitoare îți iei revanșa!',
+  'fx.ngangTai': 'Forțe egale!',
   'fx.moKhoa': 'Realizare deblocată',
   'fx.bac.dong': 'Bronz',
   'fx.bac.bac': 'Argint',

@@ -332,6 +332,8 @@ const ms: TuDien = {
   'fx.hoa': 'SERI!',
   'fx.conCap': (p) => `Tinggal ${p.n} pasangan lagi. Cuba lagi?`,
   'fx.suytNua': 'Hampir berjaya. Cuba lagi?',
+  'fx.vanSau': 'Balas pusingan seterusnya!',
+  'fx.ngangTai': 'Sama hebat!',
   'fx.moKhoa': 'Pencapaian Dibuka',
   'fx.bac.dong': 'Gangsa',
   'fx.bac.bac': 'Perak',

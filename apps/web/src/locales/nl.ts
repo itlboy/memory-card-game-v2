@@ -333,6 +333,8 @@ const nl: TuDien = {
   'fx.hoa': 'GELIJKSPEL!',
   'fx.conCap': (p) => `Nog maar ${p.n} ${Number(p.n) === 1 ? 'paar' : 'paren'} te gaan. Nog een keer?`,
   'fx.suytNua': 'Zo dichtbij. Nog een keer?',
+  'fx.vanSau': 'Volgende ronde neem je revanche!',
+  'fx.ngangTai': 'Gelijk opgewassen!',
   'fx.moKhoa': 'Prestatie ontgrendeld',
   'fx.bac.dong': 'Brons',
   'fx.bac.bac': 'Zilver',

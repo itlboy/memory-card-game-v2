@@ -331,6 +331,8 @@ const ja: TuDien = {
   'fx.hoa': '引き分け！',
   'fx.conCap': 'あと{n}ペアだったのに！もう一回？',
   'fx.suytNua': 'おしい！もう一回？',
+  'fx.vanSau': '次でリベンジしよう！',
+  'fx.ngangTai': '互角の勝負！',
   'fx.moKhoa': '実績解除',
   'fx.bac.dong': 'ブロンズ',
   'fx.bac.bac': 'シルバー',

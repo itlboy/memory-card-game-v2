@@ -346,6 +346,8 @@ const pl: TuDien = {
   'fx.hoa': 'REMIS!',
   'fx.conCap': (p) => `${odm(p.n, 'Została', 'Zostały', 'Zostało')} tylko ${p.n} ${odm(p.n, 'para', 'pary', 'par')}. Spróbujesz jeszcze raz?`,
   'fx.suytNua': 'Było blisko. Spróbujesz jeszcze raz?',
+  'fx.vanSau': 'W następnej rundzie się odegrasz!',
+  'fx.ngangTai': 'Równi sobie!',
   'fx.moKhoa': 'Osiągnięcie odblokowane',
   'fx.bac.dong': 'Brąz',
   'fx.bac.bac': 'Srebro',

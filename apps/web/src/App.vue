@@ -949,12 +949,12 @@ watchEffect(() => {
 const goiYVan = ref<Achievement | null>(null);
 
 /* ---------- xem thử hiệu ứng (chế độ debug) ---------- */
-const xemFx = ref<(XemFx & { key: number }) | null>(null);
+const xemFx = ref<(XemFx & { key: number; seed: number }) | null>(null);
 let xemFxHen: ReturnType<typeof setTimeout> | undefined;
 function xemThuFx(fx: XemFx): void {
   showRules.value = false;
   clearTimeout(xemFxHen);
-  xemFx.value = { ...fx, key: (xemFx.value?.key ?? 0) + 1 };
+  xemFx.value = { ...fx, key: (xemFx.value?.key ?? 0) + 1, seed: Math.floor(Math.random() * 1e9) };   // mỗi lần một con vật khác
   xemFxHen = setTimeout(() => { xemFx.value = null; }, 4500);
 }
 
@@ -1681,15 +1681,28 @@ function boVanDo(cach: string): void {
     const d = timTheRef.value?.boDo();
     // CÙNG sự kiện `van_bo_do` với ghép cặp (che_do = tim_the…): so được tỉ lệ bỏ ngang hai kiểu trong một báo cáo
     if (d) suKien('van_bo_do', { che_do: cheDoGa(d.doiThu), cach, so_the: d.soThe, tuy_chon: d.doKho, tien_do: Math.round((d.luot / d.soLuot) * 100), giay: d.giay });
+    if (d && d.doiThu !== 'mot' && d.luot > 0 && cach !== 'dong_trang') ghiThuaBoNgang({ dung: 0 });
     return;
   }
   if (!g || g.finished || screen.value !== 'game') return;
+  if (botLevel.value && g.isMultiplayer && g.moves > 0 && !thDang.value && !ttDang.value && cach !== 'dong_trang') ghiThuaBoNgang();
   suKien('van_bo_do', {
     che_do: kieuVan(), cach, so_the: g.cards.length,
     man: g.config.mode === 'campaign' ? (levelId.value ?? undefined) : undefined,
     tien_do: Math.round((session.matchedCount.value / Math.max(1, session.totalPairs.value)) * 100),
     giay: Math.round(session.elapsed.value)
   });
+}
+/*
+ * BỎ NGANG VÁN ĐẤU MÁY = THUA (14.12.2026, chủ dự án: "rà soát lại toàn bộ chỗ bàn chơi để đếm cho chính xác"): trước đây thoát /
+ * chơi lại giữa ván không đếm gì → thấy sắp thua máy là bấm thoát, tỉ lệ thắng mãi 100%. Nay đã đi ít nhất một nước thì tính MỘT
+ * VÁN THUA (0 xu) vào bộ đếm + sổ tài khoản/bảng khách. Đóng trang KHÔNG tính (ván được khôi phục khi mở lại). Ván một mình,
+ * chung máy, Thử thách ngày, Thách đấu (máy chủ tự chốt) không qua đây.
+ */
+function ghiThuaBoNgang(tim?: { dung: number }): void {
+  store.ghiVanBoDem({ thang: false, tim });
+  void taiKhoan.ghiVan({ ketQua: 'thua', score: 0, achievements: [] });
+  moChucNang('bo_ngang_may');
 }
 const khiRoiTrang = (): void => { boVanDo('dong_trang'); };
 onMounted(() => window.addEventListener('pagehide', khiRoiTrang));
@@ -2407,7 +2420,7 @@ const hasNext = computed(() => {
   <!-- Xem thử hiệu ứng (chế độ debug): dựng cảnh 4,5 giây rồi tự gỡ -->
   <KetCucFx
     v-if="xemFx" :key="xemFx.key" xem-thu
-    :loai="xemFx.loai" :bien-the="xemFx.bienThe ?? null" :ky-luc="xemFx.kyLuc" mot-minh
+    :loai="xemFx.loai" :seed="xemFx.seed" :ky-luc="xemFx.kyLuc" mot-minh
   />
 
   <DebugDialog

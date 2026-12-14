@@ -334,6 +334,8 @@ const de: TuDien = {
   'fx.hoa': 'REMIS!',
   'fx.conCap': (p) => `Nur noch ${p.n} ${Number(p.n) === 1 ? 'Paar' : 'Paare'}. Nochmal?`,
   'fx.suytNua': 'Ganz knapp. Nochmal?',
+  'fx.vanSau': 'Nächste Runde holst du\'s dir!',
+  'fx.ngangTai': 'Gleich stark!',
   'fx.moKhoa': 'Erfolg freigeschaltet',
   'fx.bac.dong': 'Bronze',
   'fx.bac.bac': 'Silber',

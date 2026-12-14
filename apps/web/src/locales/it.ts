@@ -335,6 +335,8 @@ const it: TuDien = {
   'fx.hoa': 'PAREGGIO!',
   'fx.conCap': (p) => `${Number(p.n) === 1 ? 'Manca solo 1 coppia' : `Mancano solo ${p.n} coppie`}. Riprovi?`,
   'fx.suytNua': 'C\'eri quasi. Riprovi?',
+  'fx.vanSau': 'Alla prossima ti rifai!',
+  'fx.ngangTai': 'Pari merito!',
   'fx.moKhoa': 'Obiettivo sbloccato',
   'fx.bac.dong': 'Bronzo',
   'fx.bac.bac': 'Argento',

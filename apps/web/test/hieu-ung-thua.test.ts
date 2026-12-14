@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MemoryGame, isDraw } from '@mm/engine';
-import { BIEN_THE, HIEN_BANG_MS, TEN_BIEN_THE, TEN_CANH, bocBienThe, chonCanh } from '@/lib/ketcuc-fx';
+import { HIEN_BANG_MS, TEN_CANH, chonCanh } from '@/lib/ketcuc-fx';
+import { DS_THU, chonThu, dungCanh, veThu } from '@/lib/ketcuc-hinh';
 import type { Summary } from '@mm/engine';
 
 /**
@@ -123,7 +124,7 @@ describe('sổ cảnh kết ván (bộ mới 11.10.2026)', () => {
 
   it('mọi lớp mà component dựng đều có CSS (thiếu = cảnh vô hình)', () => {
     const lop = [...vue.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1]!.split(/\s+/)).filter((c) => c.startsWith('fx-'));
-    expect(lop.length).toBeGreaterThan(5);
+    expect(lop.length).toBeGreaterThanOrEqual(2);
     for (const c of lop) expect(css, c).toContain(`.${c}`);
   });
 
@@ -142,43 +143,45 @@ describe('sổ cảnh kết ván (bộ mới 11.10.2026)', () => {
   });
 });
 
-describe('biến thể thắng / thua', () => {
-  it('thắng ≥3, thua ≥1 biến thể, đều có tên', () => {
-    // Thắng ≥3; thua chỉ còn MÈO KHÓC (18.10.2026, chủ dự án duyệt thay hẳn đập vỡ + tan tro)
-    for (const [ds, toiThieu] of [[BIEN_THE.thang, 3], [BIEN_THE.thua, 1]] as const) {
-      expect(ds.length).toBeGreaterThanOrEqual(toiThieu);
-      for (const b of ds) expect(TEN_BIEN_THE[b]).toBeTruthy();
-    }
+describe('bộ con vật + cảnh (14.12.2026)', () => {
+  const css = readFileSync(resolve(process.cwd(), 'src/styles/ketcuc-fx.css'), 'utf8');
+  const so = readFileSync(resolve(process.cwd(), 'src/lib/ketcuc-hinh.ts'), 'utf8');
+  it('đủ 10 loài, loài nào cũng vẽ được 3 nét mặt', () => {
+    expect(DS_THU.length).toBeGreaterThanOrEqual(10);
+    for (const k of DS_THU) for (const m of ['cuoi', 'khoc', 'vui'] as const) expect(veThu(k, m), `${k}/${m}`).toMatch(/^<svg[\s\S]+<\/svg>$/);
   });
-  it('bốc theo SEED: cùng seed ra cùng biến thể, và mọi biến thể đều bốc ra được', () => {
-    expect(bocBienThe('thang', 123)).toBe(bocBienThe('thang', 123));
-    expect(bocBienThe('ky-luc', 99)).toBe(bocBienThe('thang', 99));   // kỷ lục dùng bộ thắng
-    for (const [canh, ds] of [['thang', BIEN_THE.thang], ['thua', BIEN_THE.thua]] as const) {
-      const ra = new Set(Array.from({ length: 300 }, (_, i) => bocBienThe(canh, i * 7919 + 1)));
-      for (const b of ds) expect(ra, `${canh}: ${b} không bao giờ ra`).toContain(b);
-    }
-    expect(bocBienThe('hoa', 1)).toBeNull();
+  it('bốc theo SEED: cùng seed cùng con; hoà là hai con khác nhau; mọi loài đều bốc ra được', () => {
+    expect(chonThu(123)).toEqual(chonThu(123));
+    const ra = new Set<string>();
+    for (let i = 0; i < 400; i++) { const [a, b] = chonThu(i * 7919 + 1); expect(a).not.toBe(b); ra.add(a); }
+    for (const k of DS_THU) expect(ra, `${k} không bao giờ ra`).toContain(k);
   });
-  it('mỗi biến thể có nhánh template, nhánh chuyển động và tiếng', () => {
-    const vue = readFileSync(resolve(process.cwd(), 'src/components/KetCucFx.vue'), 'utf8');
-    const so = readFileSync(resolve(process.cwd(), 'src/lib/ketcuc-fx.ts'), 'utf8');
-    for (const b of [...BIEN_THE.thang, ...BIEN_THE.thua]) {
-      expect(vue, `${b}: thiếu tiếng`).toMatch(new RegExp(`'${b}': \\(\\) =>`));
-      if (b !== 'phao-giay') {   // pháo giấy là nhánh else của cảnh thắng
-        expect(vue, `${b}: thiếu template`).toContain(`'${b}'`);
-        expect(so, `${b}: thiếu chuyển động`).toContain(`bienThe === '${b}'`);
-      }
-    }
+  it('mọi lớp k-… mà cảnh dựng đều có CSS (thiếu = cảnh vô hình)', () => {
+    const html = [dungCanh('thang', ['meo', 'sutu'], { tieuDe: 'A' }), dungCanh('thua', ['ho', 'ga'], { tieuDe: 'B', vien: 'c' }), dungCanh('hoa', ['heo', 'tho'], { tieuDe: 'C', vien: 'd' })].join('');
+    const lop = new Set([...html.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1]!.split(/\s+/)).filter((c) => c.startsWith('k-')));
+    expect(lop.size).toBeGreaterThan(20);
+    for (const c of lop) expect(css, c).toContain(`.${c}`);
+  });
+  it('chữ đưa vào được thoát ký tự (không chèn được HTML)', () => {
+    expect(dungCanh('thua', ['meo', 'gau'], { tieuDe: '<u>', vien: '<img src=x>' })).not.toMatch(/<u>|<img/);
+  });
+  it('keyframe cảnh kết ván mang tiền tố kc- (CSS toàn cục, tránh đụng tên)', () => {
+    const tu = css.slice(0, css.indexOf('HUY HIỆU DANH HIỆU'));
+    for (const m of tu.matchAll(/@keyframes\s+([\w-]+)/g)) expect(m[1], m[1]).toMatch(/^(kc-|fx-)/);
+    expect(so).not.toMatch(/Math\.random\(\)[^;]*k-con/);
+  });
+  it('pháo hoa thắng/hoà + sấm chớp, nước mắt thua lặp mãi', () => {
+    for (const k of ['kc-trong-luc', 'kc-tia', 'kc-set', 'kc-chop', 'kc-phun']) expect(css, k).toMatch(new RegExp(`animation: ${k} [^;]*infinite`));
   });
 });
 
-
-describe('nền tối dịu xuống khi bảng kết quả hiện (14.10.2026)', () => {
+describe('cỡ chữ tiêu đề chung ba cảnh', () => {
   const css = readFileSync(resolve(process.cwd(), 'src/styles/ketcuc-fx.css'), 'utf8');
   const vue = readFileSync(resolve(process.cwd(), 'src/components/KetCucFx.vue'), 'utf8');
-  it('pháo hoa đêm có nhịp dịu theo mốc hiện bảng, không chép tay số', () => {
-    expect(css).toMatch(/\.fx-toi\.fx-dem \{[^}]*fx-diu[^}]*var\(--hien-bang/);
-    expect(css, 'game over đã bỏ').not.toMatch(/fx-crt-man/);
+  it('ba cảnh cùng biến cỡ chữ + một màu chữ', () => {
+    expect(css.match(/\.k-s-(thang|thua|hoa) \.k-chu \{ font-size: var\(--kc-co/g)?.length).toBe(3);
+    const mau = [...css.matchAll(/\.k-s-(?:thang|thua|hoa) \.k-chu \{[^}]*--c: (#[0-9a-f]+)/g)].map((m) => m[1]);
+    expect(new Set(mau).size).toBe(1);
     expect(vue).toMatch(/'--hien-bang': `\$\{HIEN_BANG_MS\[canh\]\}ms`/);
   });
 });

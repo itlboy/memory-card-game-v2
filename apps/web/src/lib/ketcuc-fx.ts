@@ -18,9 +18,8 @@ import { t, type KhoaDich } from './i18n';
  *  - TIẾNG vẫn ở chỗ gọi (`sfx.victory/lose/defeat/win`, `sfx.kyLuc`), mốc khớp
  *    với mốc hình dưới đây.
  *
- * Không có animation nào chạy vô hạn: bảng kết quả nằm đè lên rất lâu, mà hạt
- * quay mãi là cú chạm "Chơi lại" phải xếp hàng sau nó (đã bị báo). Canvas tự
- * dừng khi hết hạt.
+ * Hạt canvas (BoHat) nay chỉ còn MoKhoaFx dùng; cảnh kết ván vẽ pháo bằng CSS
+ * transform/opacity (lặp mãi được mà không chặn cú chạm — xem styles/ketcuc-fx.css).
  */
 
 /** Kết cục dưới góc nhìn CỦA NGƯỜI ĐANG NGỒI TRƯỚC MÁY — không phải của bàn. */
@@ -34,37 +33,8 @@ export const TEN_CANH: Record<CanhKetCuc, string> = {
   thang: 'Chiến thắng', 'ky-luc': 'Kỷ lục mới', thua: 'Thua rồi', hoa: 'Hoà'
 };
 
-/**
- * BIẾN THỂ (11.10.2026, chủ dự án: "nhiều hiệu ứng thắng và thua, cái nào cũng
- * nổi bật"). Cảnh thắng/kỷ lục và cảnh thua mỗi cảnh có nhiều biến thể, bốc
- * THEO SEED của ván — F5 hay view online dựng lại vẫn ra đúng một biến thể.
- * Kỷ lục = biến thể thắng + băng vàng KỶ LỤC MỚI phủ lên.
- * Thêm biến thể: một id ở đây + nhánh trong `chayCanh` + khối CSS + template
- * trong KetCucFx + tiếng trong `TIENG_BIEN_THE` của KetCucFx (test canh).
- */
-export const BIEN_THE = {
-  thang: ['phao-giay', 'phao-hoa-dem', 'vuong-mien'],
-  // 'game-over' (màn TV đen + chữ 8-bit) BỎ 14.10.2026: lệch hẳn nét Kẹo, đen sì che bàn.
-  // 'dap-vo' + 'tan-tro' BỎ 18.10.2026: chủ dự án duyệt cảnh thua có thú khóc (nay SƯ TỬ) thay hẳn (mockup
-  // https://claude.ai/artifact/GB9pZQcPh43548oRPi83up) — chữ rơi từng ký tự "hơi chậm".
-  thua: ['su-tu-khoc']
-} as const;
-export type BienThe = (typeof BIEN_THE)[keyof typeof BIEN_THE][number];
-export const TEN_BIEN_THE: Record<BienThe, string> = {
-  'phao-giay': 'Pháo giấy', 'phao-hoa-dem': 'Pháo hoa đêm', 'vuong-mien': 'Vương miện',
-  'su-tu-khoc': 'Sư tử khóc'
-};
-
-/** Băm seed thành số 32-bit — bốc biến thể tất định theo ván. */
-function bam(seed: number): number {
-  return Math.imul((seed >>> 0) ^ 0x5bd1e995, 2654435761) >>> 0;
-}
-
-/** Biến thể của cảnh theo seed ván; cảnh không có biến thể thì null. */
-export function bocBienThe(canh: CanhKetCuc, seed: number): BienThe | null {
-  const ds: readonly BienThe[] | null = canh === 'thang' || canh === 'ky-luc' ? BIEN_THE.thang : canh === 'thua' ? BIEN_THE.thua : null;
-  return ds ? ds[bam(seed) % ds.length]! : null;
-}
+/* BIẾN THỂ (pháo giấy / pháo hoa đêm / vương miện / sư tử khóc) BỎ 14.12.2026: thay bằng MỘT cảnh mỗi
+   kết cục + 10 con vật bốc theo seed (`lib/ketcuc-hinh.ts`, mockup chủ dự án duyệt). */
 
 export function chonCanh(loai: LoaiKetCuc, o: { kyLuc?: boolean } = {}): CanhKetCuc {
   if (loai === 'hoa') return 'hoa';
@@ -220,7 +190,6 @@ export class BoHat {
 /* ---------- chạy một cảnh ---------- */
 
 export interface SanKhau {
-  hat: BoHat;
   /** Lá bài trên bàn đang chơi (`.board button.card`). */
   la(): HTMLElement[];
   ban(): HTMLElement | null;
@@ -238,7 +207,7 @@ export interface SanKhau {
  * lá bài đang dùng `transform` cho cú lật, ghi đè nó là lá lật ngược lại và lộ
  * mặt (luật "không lộ bài, kể cả trong một khung hình").
  */
-export function chayCanh(canh: CanhKetCuc, s: SanKhau, bienThe: BienThe | null = null): () => void {
+export function chayCanh(canh: CanhKetCuc, s: SanKhau): () => void {
   const hen: ReturnType<typeof setTimeout>[] = [];
   const anim: Animation[] = [];
   const sau = (ms: number, f: () => void) => hen.push(setTimeout(f, s.giamChuyenDong ? Math.min(ms, 60) : ms));
@@ -246,20 +215,15 @@ export function chayCanh(canh: CanhKetCuc, s: SanKhau, bienThe: BienThe | null =
     if (!el || typeof (el as HTMLElement).animate !== 'function') return;
     anim.push((el as HTMLElement).animate(kf, s.giamChuyenDong ? { ...o, duration: 1 } : o));
   };
-  const W = s.hat.w, H = s.hat.h;
   const giam = s.giamChuyenDong;
-
   const rungMan = () => { if (!giam) gan(s.man(), [
     { translate: '0 0' }, { translate: '-4px 2px' }, { translate: '6px -3px' }, { translate: '-6px 3px' },
     { translate: '6px -3px' }, { translate: '-3px 1px' }, { translate: '0 0' }], { duration: 500 }); };
 
-  const xam = (muc: number) => gan(s.ban(), [{ filter: 'none' }, { filter: `grayscale(${muc}) brightness(${1 - muc * 0.35})` }],
-    { duration: 900, fill: 'forwards' });
-
   switch (canh) {
     case 'thang':
     case 'ky-luc': {
-      // CHUNG mọi biến thể thắng: gợn sóng toả từ tâm bàn, mỗi lá nảy 1,1
+      // Gợn sóng toả từ tâm bàn, mỗi lá nảy 1,1 (bàn còn lộ một nhịp trước khi nền màu phủ kín)
       const ban = s.ban()?.getBoundingClientRect();
       if (ban && !giam) {
         const cx = ban.left + ban.width / 2, cy = ban.top + ban.height / 2;
@@ -269,61 +233,28 @@ export function chayCanh(canh: CanhKetCuc, s: SanKhau, bienThe: BienThe | null =
           gan(el, [{ scale: '1' }, { scale: '1.1' }, { scale: '1' }], { duration: 360, delay: d * 0.9, easing: 'ease-out' });
         }
       }
-      if (bienThe === 'phao-hoa-dem') {
-        // Sáu quả pháo hoa nổ khắp trời, mỗi quả một bảng màu, rải trong ~2 giây
-        const BANG = [['#ff5fa8', '#ffd1ea'], ['#7ad7ff', '#e0f7ff'], ['#ffd76a', '#fff3c4'], ['#8b7dff', '#e3deff'], ['#3ddc97', '#d6ffee'], ['#ff7b4a', '#ffe0d1']];
-        ([[0.25, 0.22], [0.72, 0.16], [0.5, 0.3], [0.18, 0.42], [0.82, 0.38], [0.5, 0.12]] as const).forEach(([fx, fy], i) =>
-          sau(300 + i * 300, () => {
-            // Một quả = vòng ngoài to + vòng trong nhỏ + loé trắng ở tâm: một vòng đơn đọc ra thành "lấp lánh", không phải pháo hoa
-            const x = W * fx, y = H * fy, mau = BANG[i]!;
-            s.hat.long(x, y, giam ? 15 : 80, mau, 10);
-            s.hat.long(x, y, giam ? 6 : 34, [mau[1]!, '#ffffff'], 4.5);
-            s.hat.long(x, y, giam ? 2 : 8, ['#ffffff'], 1.5);
-            if (i % 2 === 0) s.rung(2);
-          }));
-        sau(450, () => { rungMan(); s.rung(6); });
-      } else if (bienThe === 'vuong-mien') {
-        // Vương miện (CSS) cắm xuống đầu gấu trúc ở ~1,0s: rung + bùng sao; rồi mưa đồng xu
-        sau(1000, () => {
-          rungMan(); s.rung(6);
-          // Bùng sao ở chỗ vương miện cắm (đầu gấu trúc — cụm giữa màn, đo thật chứ không đoán)
-          const m = document.querySelector('.ketcuc-fx .fx-thu')?.getBoundingClientRect();
-          const [x, y] = m && m.width ? s.hat.diem(m.left + m.width / 2, m.top) : [W / 2, H * 0.36];
-          s.hat.long(x, y, giam ? 15 : 50, ['#ffd76a', '#ffffff', '#f0a500'], 7);
-        });
-        for (let t = 1100; t < 2600; t += 120) sau(t, () => s.hat.xu(giam ? 1 : 4));
-      } else {
-        // Pháo giấy: hai ống bắn chéo từ hai góc dưới
-        sau(350, () => {
-          rungMan(); s.rung(6);
-          s.hat.phao(0, H, -Math.PI / 3, giam ? 20 : 70, 15);
-          s.hat.phao(W, H, -Math.PI * 2 / 3, giam ? 20 : 70, 15);
-        });
-      }
-      if (canh === 'ky-luc') sau(1500, () => {
-        s.rung(6);
-        ([[0.25, 0.3], [0.75, 0.26], [0.5, 0.18]] as const).forEach(([fx, fy], i) =>
-          sau(i * 160, () => s.hat.long(W * fx, H * fy, 40, MAU_GIAY, 7)));
-      });
+      // Con vật đáp đất (~0,45s) + vương miện cắm xuống (~1,0s); pháo hoa nổ (0,6s + 0,25s/quả) mỗi quả một chạm nhẹ
+      sau(450, () => { rungMan(); s.rung(6); });
+      for (const t of [600, 850, 1100, 1350]) sau(t, () => s.rung(1));
+      if (canh === 'ky-luc') sau(1500, () => s.rung(6));
       break;
     }
     case 'thua':
-      // Sư tử khóc (CSS + SVG): bàn xám đi, máy rung nhẹ đúng lúc chữ đập, mỗi cú nấc một chạm nhẹ
-      xam(0.85); s.rung(1);
-      sau(350, () => s.rung(2));
-      if (bienThe === 'su-tu-khoc') for (let t = 900; t < 2400; t += 500) sau(t, () => s.rung(1));
+      // Con vật rơi phịch (0,45s); sấm chớp mỗi 2,2s từ 0,7s (khớp `kc-chop`) — rung theo hai lần sét đầu
+      s.rung(1);
+      sau(450, () => s.rung(2));
+      for (const t of [700, 2900]) sau(t, () => { rungMan(); s.rung(3); });
       break;
     case 'hoa':
-      // Hai chú chuột cụng đầu ba lần (CSS, 0,9s + 0,5s/lần): mỗi lần cụng một chạm
-      sau(350, () => s.rung(2));
-      for (let t = 1150; t < 2500; t += 500) sau(t, () => s.rung(1));
+      // Hai con lao vào đập "bốp" (0,55s), rồi pháo hoa
+      sau(550, () => { rungMan(); s.rung(4); });
+      for (const t of [600, 850, 1100]) sau(t, () => s.rung(1));
       break;
   }
 
   return () => {
     hen.forEach(clearTimeout);
     for (const a of anim) { try { a.cancel(); } catch { /* đã gỡ */ } }
-    s.hat.dung();
   };
 }
 

@@ -332,6 +332,8 @@ const pt: TuDien = {
   'fx.hoa': 'EMPATE!',
   'fx.conCap': (p) => `${Number(p.n) === 1 ? 'Faltou só 1 par' : `Faltaram só ${p.n} pares`}. Tentar de novo?`,
   'fx.suytNua': 'Foi por pouco. Tentar de novo?',
+  'fx.vanSau': 'Na próxima você se vinga!',
+  'fx.ngangTai': 'Empate técnico!',
   'fx.moKhoa': 'Conquista desbloqueada',
   'fx.bac.dong': 'Bronze',
   'fx.bac.bac': 'Prata',

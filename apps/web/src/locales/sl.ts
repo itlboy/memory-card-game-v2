@@ -337,6 +337,8 @@ const sl: TuDien = {
   'fx.hoa': "NEODLOČENO!",
   'fx.conCap': (p) => `Samo še ${p.n} ${slSt(p.n, 'par', 'para', 'pari', 'parov')}. Poskusiš znova?`,
   'fx.suytNua': "Skoraj. Poskusiš znova?",
+  'fx.vanSau': 'Naslednjič vrneš!',
+  'fx.ngangTai': 'Enakovredna!',
   'fx.moKhoa': "Dosežek odklenjen",
   'fx.bac.dong': "Bron",
   'fx.bac.bac': "Srebro",

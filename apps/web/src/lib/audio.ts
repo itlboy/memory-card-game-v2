@@ -579,6 +579,16 @@ class Sfx {
     [0.95, 1.45, 1.95, 2.45].forEach((t) => this.voice(1500, { dur: 0.08, type: 'sine', gain: 0.026, delay: t, slideTo: 700 }));
   }
 
+  /** THUA · SẤM CHỚP (14.12.2026): tiếng "đoàng" + ì ùng trầm khớp hai lần sét đầu (`kc-chop`: 0,7s rồi mỗi 2,2s).
+   *  Chỉ hai lần — sét vẫn chớp mãi nhưng tiếng lặp mãi thì mệt tai. */
+  sam(): void {
+    for (const t of [0.7, 2.9]) {
+      this.noise(0.12, { freq: 2400, type: 'highpass', gain: 0.07, delay: t });
+      this.noise(0.9, { freq: 180, type: 'lowpass', gain: 0.16, delay: t + 0.05 });
+      this.noise(0.6, { freq: 90, type: 'lowpass', gain: 0.12, delay: t + 0.45 });
+    }
+  }
+
   /** THẮNG: gấu trúc cười "hí hí" — bốn cặp tiếng ríu khớp bốn nhịp `fx-thu-cuoi` + nốt nhạc bay (0,8s + 0,42s). */
   gauCuoi(): void {
     for (let k = 0; k < 4; k++) {
@@ -606,9 +616,10 @@ class Sfx {
     }
   }
 
-  /** THẮNG · PHÁO HOA ĐÊM: sáu quả nổ khớp sáu chùm sáng trên trời (0,3s + 0,3s/quả). */
+  /** THẮNG / HOÀ · PHÁO HOA: bảy quả nổ khớp vòng đầu của pháo CSS (0,6s + ~0,26s/quả). Pháo hình bắn mãi,
+   *  tiếng chỉ vòng đầu. */
   phaoHoaDem(): void {
-    for (let i = 0; i < 6; i++) this.firework(0.3 + i * 0.3, 0.75);
+    [0.6, 0.85, 1.1, 1.35, 1.65, 1.95, 2.2].forEach((t) => this.firework(t, 0.7));
   }
 
   /** THẮNG · VƯƠNG MIỆN: tiếng chuông vàng lúc vương miện cắm xuống (1,0s), rồi mưa xu leng keng. */

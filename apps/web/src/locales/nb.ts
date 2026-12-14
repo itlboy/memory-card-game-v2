@@ -333,6 +333,8 @@ const nb: TuDien = {
   'fx.hoa': 'UAVGJORT!',
   'fx.conCap': (p) => `Bare ${p.n} par igjen. Prøve på nytt?`,
   'fx.suytNua': 'Så nære. Prøve på nytt?',
+  'fx.vanSau': 'Neste runde tar du revansj!',
+  'fx.ngangTai': 'Helt jevnt!',
   'fx.moKhoa': 'Prestasjon låst opp',
   'fx.bac.dong': 'Bronse',
   'fx.bac.bac': 'Sølv',

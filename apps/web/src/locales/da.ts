@@ -332,6 +332,8 @@ const da: TuDien = {
   'fx.hoa': "UAFGJORT!",
   'fx.conCap': (p) => `Kun ${p.n} par mere. Prøv igen?`,
   'fx.suytNua': "Så tæt på. Prøv igen?",
+  'fx.vanSau': 'Næste gang tager du revanche!',
+  'fx.ngangTai': 'Helt lige!',
   'fx.moKhoa': "Præstation låst op",
   'fx.bac.dong': "Bronze",
   'fx.bac.bac': "Sølv",

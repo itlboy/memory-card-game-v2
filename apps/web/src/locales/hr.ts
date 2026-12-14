@@ -346,6 +346,8 @@ const hr: TuDien = {
   'fx.hoa': 'NERIJEŠENO!',
   'fx.conCap': (p) => `Još samo ${p.n} ${mn(p.n, 'par', 'para', 'parova')}. Pokušaj ponovno?`,
   'fx.suytNua': 'Tako blizu. Pokušaj ponovno?',
+  'fx.vanSau': 'Sljedeći put vraćaš!',
+  'fx.ngangTai': 'Izjednačeno!',
   'fx.moKhoa': 'Postignuće otključano',
   'fx.bac.dong': 'Bronca',
   'fx.bac.bac': 'Srebro',

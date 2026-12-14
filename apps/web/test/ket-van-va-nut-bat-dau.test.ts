@@ -55,9 +55,12 @@ describe('kết ván: thắng và thua phải khác nhau, và bảng hiện sớ
     const vue = doc('components/KetCucFx.vue');
     const css = doc('styles/ketcuc-fx.css');
     // Thắng: chữ vàng đập + pháo giấy. Thua: bàn rút màu + lá rơi + chữ xám.
-    expect(vue).toMatch(/fx-thang/);
-    expect(vue).toMatch(/fx-thua/);
-    expect(doc('lib/ketcuc-fx.ts'), 'lớp rút màu là thứ làm hình thua đọc ra ngay').toMatch(/grayscale/);
+    expect(vue).toMatch(/fx-hinh/);
+    const hinh = doc('lib/ketcuc-hinh.ts');   // cảnh dựng thành HTML ở đây (14.12.2026)
+    expect(hinh).toMatch(/fx-thang/);
+    expect(hinh).toMatch(/fx-thua/);
+    // 14.12.2026: thua đọc ra nhờ mây giông + mưa + sét (thay lớp rút màu bàn)
+    for (const lop of ['k-may', 'k-mua', 'k-set']) expect(hinh, `cảnh thua thiếu ${lop}`).toContain(lop);
     expect(css).toMatch(/pointer-events: none/);
     expect(css).toMatch(/prefers-reduced-motion/);
   });

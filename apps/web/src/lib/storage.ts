@@ -399,7 +399,10 @@ export const store = {
   ghiVanBoDem(v: { thang: boolean; may?: boolean; online?: boolean; hoanHao?: boolean; tim?: { dung: number } }, homNay = ngayMay()): BoDem {
     const s = read();
     const b: BoDem = { ...BO_DEM_RONG, ...(s.boDem ?? {}) };
-    b.van = (b.van ?? 0) + 1;
+    // SÀN = SỐ THẮNG (14.12.2026, chủ dự án: khách "Sneha" thua máy nhiều mà vẫn 52/52 = 100%): bộ đếm ván mới có từ 19.11,
+    // máy cũ bắt đầu từ 0 trong khi số thắng đã tích từ trước → máy gửi max(ván, thắng) = thắng, ván thua cứ thế mất hút tới
+    // khi số ván vượt số thắng. Nâng sàn trước khi cộng: số ván không bao giờ dưới số thắng, mỗi ván thua từ nay đều hiện ra.
+    b.van = Math.max(b.van ?? 0, b.wins) + 1;
     // Ván TÌM THẺ: thêm bộ đếm riêng (vẫn tính chung số ván / ván thắng / chuỗi ngày như ván ghép cặp)
     if (v.tim) {
       b.timVan = (b.timVan ?? 0) + 1;

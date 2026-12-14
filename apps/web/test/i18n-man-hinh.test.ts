@@ -160,9 +160,9 @@ async function duyetThanhPhan(lang: NgonNgu): Promise<Record<string, string[]>> 
   });
   await dung('màn danh hiệu', DanhHieuDialog, { daCo: new Set(['first-win', 'giay-cuoi']), tk: { wins: 3, botWins: 0, onlineWins: 0, totalScore: 600, chuoiNgay: 2, campaignMax: 3, stars3: 1 }, themeKhoa: new Set(['flags']) });
   for (const [ten, p] of [
-    ['cảnh thắng', { loai: 'thang', bienThe: 'phao-giay' }], ['cảnh kỷ lục', { loai: 'thang', kyLuc: true, bienThe: 'vuong-mien' }],
-    ['cảnh thua', { loai: 'thua', bienThe: 'su-tu-khoc' }],
-    ['cảnh thua một mình', { loai: 'thua', bienThe: 'su-tu-khoc', motMinh: true }], ['cảnh hoà', { loai: 'hoa' }]
+    ['cảnh thắng', { loai: 'thang' }], ['cảnh kỷ lục', { loai: 'thang', kyLuc: true }],
+    ['cảnh thua', { loai: 'thua' }],
+    ['cảnh thua một mình', { loai: 'thua', motMinh: true }], ['cảnh hoà', { loai: 'hoa' }]
   ] as const) await dung(ten, KetCucFx, p as unknown as Record<string, unknown>);
   await dung('mưa thẻ mở đầu', MuaThe, { themes: [] });
   return man;

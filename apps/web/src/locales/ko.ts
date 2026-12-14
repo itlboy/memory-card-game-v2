@@ -331,6 +331,8 @@ const ko: TuDien = {
   'fx.hoa': '무승부!',
   'fx.conCap': '{n}쌍만 더 맞추면 됐는데! 다시 할까요?',
   'fx.suytNua': '아깝다! 다시 할까요?',
+  'fx.vanSau': '다음 판에 설욕하자!',
+  'fx.ngangTai': '막상막하!',
   'fx.moKhoa': '업적 달성!',
   'fx.bac.dong': '브론즈',
   'fx.bac.bac': '실버',

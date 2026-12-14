@@ -343,6 +343,8 @@ const cs: TuDien = {
   'fx.hoa': 'REMÍZA!',
   'fx.conCap': (p) => `${pl(p.n, 'Chyběl', 'Chyběly', 'Chybělo')} už jen ${p.n} ${pl(p.n, 'pár', 'páry', 'párů')}. Zkusíš to znovu?`,
   'fx.suytNua': 'Tak blízko! Zkusíš to znovu?',
+  'fx.vanSau': 'Příště to vrátíš!',
+  'fx.ngangTai': 'Vyrovnaný souboj!',
   'fx.moKhoa': 'Úspěch odemčen',
   'fx.bac.dong': 'Bronz',
   'fx.bac.bac': 'Stříbro',

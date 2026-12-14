@@ -331,6 +331,8 @@ const zh: TuDien = {
   'fx.hoa': '平局！',
   'fx.conCap': '只差 {n} 对了，再试一次？',
   'fx.suytNua': '就差一点，再试一次？',
+  'fx.vanSau': '下一局扳回来！',
+  'fx.ngangTai': '势均力敌！',
   'fx.moKhoa': '成就解锁',
   'fx.bac.dong': '铜牌',
   'fx.bac.bac': '银牌',

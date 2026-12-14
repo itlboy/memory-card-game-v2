@@ -332,6 +332,8 @@ const ca: TuDien = {
   'fx.hoa': "EMPAT!",
   'fx.conCap': (p) => `Només ${Number(p.n) === 1 ? 'et falta' : 'et falten'} ${p.n} ${Number(p.n) === 1 ? 'parella' : 'parelles'}. Ho tornes a provar?`,
   'fx.suytNua': "Per ben poc. Ho tornes a provar?",
+  'fx.vanSau': 'A la propera la guanyes!',
+  'fx.ngangTai': 'Igualats del tot!',
   'fx.moKhoa': "Assoliment desbloquejat",
   'fx.bac.dong': "Bronze",
   'fx.bac.bac': "Plata",

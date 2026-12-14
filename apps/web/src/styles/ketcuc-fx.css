@@ -1,10 +1,11 @@
 /*
- * HÌNH CỦA CẢNH KẾT VÁN — đi cặp với `lib/ketcuc-fx.ts` (bộ mới 11.10.2026).
+ * HÌNH CỦA CẢNH KẾT VÁN — đi cặp với `lib/ketcuc-hinh.ts` (bộ 14.12.2026: 10 con vật, pháo hoa bắn mãi,
+ * sấm chớp + nước mắt phun khi thua; mockup https://claude.ai/artifact/3qy53JXDCxWS1yUDx9L4ZJ).
  *
- * Phần chữ và các khối lớn ở đây là CSS có `animation-delay` khớp mốc tiếng
- * trong `lib/audio.ts`. Mọi animation đều KẾT THÚC (`both`/`forwards`), không có
- * `infinite`: bảng kết quả nằm đè rất lâu và hạt quay mãi làm chậm cú chạm
- * "Chơi lại" (đã bị báo). Để ở CSS toàn cục cho đồng bộ với các lớp do JS dựng.
+ * Lớp `k-…` + keyframe `kc-…`: tiền tố riêng vì đây là CSS TOÀN CỤC (hình dựng bằng v-html).
+ * Chuyển động LẶP MÃI chỉ transform/opacity (hoặc steps): GPU ghép lớp, không vẽ lại, không chặn
+ * cú chạm "Chơi lại" — bản cũ từng bị chậm vì HẠT CANVAS chạy JS mãi, không phải vì CSS.
+ * Nền tối của app: `[data-theme='dark']`.
  */
 
 .ketcuc-fx {
@@ -22,79 +23,16 @@
   z-index: 16;
   overflow: hidden;
   pointer-events: none;
+  /* cỡ chữ tiêu đề co theo bề ngang khung (cqw) */
+  container-type: inline-size;
 }
-/*
- * THỨ TỰ LỚP: nền tối/viền/màn TV (0) < canvas hạt (2) < chữ và khối chữ (3).
- * Canvas đứng đầu trong DOM nên trước đây nằm DƯỚI lớp nền tối — pháo giấy,
- * pháo hoa, tro đều bị lớp tối che bớt (ảnh chụp: pháo hoa đêm gần như không thấy).
- */
-.fx-hat { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
-.fx-cum, .fx-bang { z-index: 3; }
-/* Mốc chung của chữ tiêu đề mọi biến thể — harness đo vị trí qua lớp này */
+.fx-hinh { position: absolute; inset: 0; }
+/* Mốc chung của chữ tiêu đề mọi cảnh — harness đo vị trí qua lớp này */
 .fx-tieu-de { will-change: auto; }
 
-/* Nền tối một nấc cho chữ nổi lên */
-.fx-toi { position: absolute; inset: 0; background: rgba(6, 8, 20, .45); animation: fx-hien .35s .3s both; }
-@keyframes fx-hien { from { opacity: 0; } }
-
-/*
- * CỤM GIỮA MÀN (18.10.2026): con thú ĐỨNG TRÊN chữ, cả cụm canh giữa cả hai chiều — chủ
- * dự án: "chữ phải hiện giữa màn hình". Mọi cảnh cùng một nhịp: thú nảy 0,15s, chữ đập
- * 0,35s, thú cử động từ 0,8s (cười rung / khóc nấc / hai con cụng đầu).
- */
-.fx-cum {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px; text-align: center; padding-inline: 20px;
-}
-.fx-thu { position: relative; display: block; width: clamp(104px, 32vw, 136px); height: clamp(104px, 32vw, 136px); font-size: clamp(88px, 27vw, 116px); line-height: 1; }
-.fx-thu img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .35)); }
-
-/* ---------- chữ lớn ---------- */
-.fx-chu {
-  /*
-   * DẤU TIẾNG VIỆT NHÔ LÊN TRÊN KHUNG CHỮ. Chữ tô bằng `background-clip: text`
-   * nên chỉ phần nằm TRONG hộp mới có màu; dòng .95 cắt mất dấu sắc của "Ế"
-   * — "CHIẾN" hiện ra thành "CHIỄN" (chủ dự án báo, ảnh chụp xác nhận). Dòng
-   * 1,2 + đệm trên dưới 0,18em chừa chỗ cho hai tầng dấu (Ế, Ắ, Ầ…).
-   */
-  text-align: center; line-height: 1.2; padding-block: .18em; letter-spacing: .02em;
-  font-family: var(--font-display); font-weight: 800;
-}
-.fx-thang {
-  font-size: clamp(44px, 14vw, 64px);
-  background: linear-gradient(180deg, #fff 10%, #ffd76a 45%, #f0a500);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 6px 0 #7a4b00) drop-shadow(0 18px 30px rgba(240, 165, 0, .5));
-  animation: fx-dap .55s .35s cubic-bezier(.2, 1.6, .4, 1) both;
-}
-@keyframes fx-dap {
-  0% { transform: scale(3.2) rotate(-8deg); opacity: 0; }
-  55% { transform: scale(.92) rotate(2deg); opacity: 1; }
-  100% { transform: scale(1) rotate(0); opacity: 1; }
-}
-/* Thú nảy vào (chung ba cảnh) */
-@keyframes fx-thu-vao { from { transform: scale(0) rotate(-20deg); opacity: 0; } }
-/* THẮNG: gấu trúc cười rung + nảy bốn nhịp; nốt nhạc ♪♫ bật ra bay lên hai bên đầu theo từng nhịp, kèm lấp lánh */
-.fx-thu-cuoi { animation: fx-thu-vao .55s .15s cubic-bezier(.2, 1.6, .4, 1) both, fx-thu-cuoi .42s .8s ease-in-out 4; }
-@keyframes fx-thu-cuoi { 0%, 100% { transform: none; } 25% { transform: rotate(-10deg) scale(1.08, .94) translateY(2px); } 50% { transform: translateY(-6px) scale(.97, 1.05); } 75% { transform: rotate(10deg) scale(1.08, .94) translateY(2px); } }
-.fx-not { position: absolute; font-size: 30px; line-height: 1; color: #ff5fa8; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); opacity: 0; }
-/* ♪ ♫ ✦ là SVG (KetCucFx.vue — chữ dự phòng gây khung treo lần đầu); 1em theo font-size từng nốt như chữ cũ */
-.fx-not svg, .fx-lap svg { display: block; width: 1em; height: 1em; overflow: visible; }
-.fx-not svg path { fill: currentColor; stroke: #fff; stroke-width: 1.6px; stroke-linejoin: round; paint-order: stroke fill; }
-.fx-lap svg path { fill: currentColor; }
-.fx-not-1 { left: -18%; top: 8%; animation: fx-not-bay .9s .9s ease-out both; }
-.fx-not-2 { right: -18%; top: 2%; color: #ffc21a; animation: fx-not-bay .9s 1.32s ease-out both; }
-.fx-not-3 { left: -10%; top: -12%; color: #8b7dff; font-size: 34px; animation: fx-not-bay .9s 1.74s ease-out both; }
-.fx-not-4 { right: -10%; top: -16%; color: #3ddc97; font-size: 36px; animation: fx-not-bay .9s 2.16s ease-out both; }
-@keyframes fx-not-bay { 0% { opacity: 0; transform: scale(.3) translateY(6px) rotate(-12deg); } 25% { opacity: 1; transform: scale(1.15) rotate(-6deg); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px) rotate(8deg); } }
-.fx-lap { position: absolute; font-style: normal; font-size: 18px; line-height: 1; color: #ffd76a; filter: drop-shadow(0 0 4px #fff3b0); opacity: 0; }
-.fx-lap-1 { left: 4%; top: 10%; animation: fx-lap 1.2s 1s both; }
-.fx-lap-2 { right: 2%; top: 30%; animation: fx-lap 1.2s 1.5s both; }
-.fx-lap-3 { left: 48%; top: -14%; animation: fx-lap 1.2s 2s both; }
-@keyframes fx-lap { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 40% { opacity: 1; transform: scale(1.2) rotate(90deg); } }
-
+/* Băng KỶ LỤC MỚI vắt ngang phía trên (cảnh thắng + băng) */
 .fx-bang {
-  position: absolute; left: -20%; right: -20%; top: 14%; height: 42px;
+  position: absolute; left: -20%; right: -20%; top: 7%; height: 42px; z-index: 3;
   display: grid; place-items: center; transform: rotate(-8deg);
   background: linear-gradient(90deg, transparent, #f0a500 20%, #ffd76a 50%, #f0a500 80%, transparent);
   font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: .12em; color: #4a2f00;
@@ -102,91 +40,164 @@
 }
 @keyframes fx-vat { from { transform: translateX(-110%) rotate(-8deg); } to { transform: translateX(0) rotate(-8deg); } }
 
-/* THUA: sư tử khóc to "oa oa" (mắt nhắm tịt, nước mắt phun — vẽ trong SVG), nấc mạnh, giọt rơi ở mép; chữ ĐẶC đỏ san hô viền trắng, đập xuống như thắng
-   (chữ rơi từng ký tự bị chê "hơi chậm"; tô gradient từng chữ thì nhoè mất nét) */
-.fx-thua {
-  font-size: clamp(42px, 13vw, 58px); white-space: nowrap; color: #ff5a6a;
-  -webkit-text-stroke: 3px #fff; paint-order: stroke fill;
-  text-shadow: 0 5px 0 #7a1f2b, 0 10px 22px rgba(0, 0, 0, .45);
-  animation: fx-dap .55s .35s cubic-bezier(.2, 1.6, .4, 1) both;
-}
-.fx-thu-khoc { transform-origin: 50% 90%; animation: fx-thu-vao .55s .15s cubic-bezier(.3, 1.3, .5, 1) both, fx-thu-nac .5s .8s ease-in-out 4; }
-@keyframes fx-thu-nac { 0%, 100% { transform: none; } 25% { transform: translateY(5px) scale(1.06, .9) rotate(-4deg); } 55% { transform: translateY(-4px) scale(.97, 1.05) rotate(4deg); } }
-.fx-giot {
-  position: absolute; top: 72%; width: 7%; height: 10%; opacity: 0;
-  background: #5ab8ff; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .12);
-}
-.fx-giot-a { left: 16%; animation: fx-giot 1s .9s ease-in 3; }
-.fx-giot-b { left: 79%; animation: fx-giot 1s 1.4s ease-in 2; }
-@keyframes fx-giot { 0% { opacity: 0; transform: scale(.5); } 15% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(60px) scale(.8); } }
-.fx-an-ui { margin: 8px 0 0; font-size: 15px; font-weight: 700; color: #eef0fc; text-shadow: 0 2px 8px rgba(0, 0, 0, .6); animation: fx-hien .4s 1s both; }
+.k-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.k-mo-nen { position: absolute; inset: 0; animation: kc-hien .3s .05s both; }
+@keyframes kc-hien { from { opacity: 0; } }
+.k-cum { position: absolute; left: 0; right: 0; top: 37%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; }
 
-/* HOÀ: hai chú chuột hiện giữa màn rồi cụng đầu ba lần (con phải lật gương); chữ một màu tím */
-.fx-doi { display: flex; justify-content: center; }
-.fx-doi .fx-thu { width: clamp(88px, 26vw, 112px); height: clamp(88px, 26vw, 112px); font-size: clamp(74px, 22vw, 96px); }
-.fx-thu-t { animation: fx-thu-vao .55s .15s cubic-bezier(.2, 1.6, .4, 1) both, fx-cung-t .5s .9s ease-in-out 3; }
-.fx-thu-p { animation: fx-thu-vao .55s .15s cubic-bezier(.2, 1.6, .4, 1) both, fx-cung-p .5s .9s ease-in-out 3; }
-.fx-thu-p img { transform: scaleX(-1); }
-@keyframes fx-cung-t { 50% { transform: translateX(10px) rotate(8deg); } }
-@keyframes fx-cung-p { 50% { transform: translateX(-10px) rotate(-8deg); } }
-.fx-hoa {
-  font-size: clamp(48px, 15vw, 64px); color: #8b7dff;
-  -webkit-text-stroke: 3px #fff; paint-order: stroke fill;
-  text-shadow: 0 5px 0 #2a1d55, 0 10px 22px rgba(0, 0, 0, .45);
-  animation: fx-dap .55s .35s cubic-bezier(.2, 1.6, .4, 1) both;
-}
+/* Chữ: ruột màu + viền trắng + viền tối ngoài + đáy 3D. Dòng cao đủ cho dấu chồng (Ế, Ắ, Ồ) */
+.k-chu { font-family: var(--font-display); position: relative; display: flex; justify-content: center; white-space: nowrap; font-weight: 800; line-height: 1.3; padding: .16em 0 .1em; letter-spacing: .03em; isolation: isolate; -webkit-font-smoothing: antialiased; }
+.k-chu .k-l.k-cuoi { transform-origin: 30% 100%; }
+.k-chu .k-l { position: relative; display: inline-block; color: var(--c); -webkit-text-stroke: .13em #fff; paint-order: stroke fill; transform-origin: 50% 85%; }
+.k-chu .k-l::before { content: attr(data-c); position: absolute; left: 0; top: 0; z-index: -1; color: var(--vt); -webkit-text-stroke: .28em var(--vt); paint-order: stroke fill; transform: translateY(.07em); }
+.k-chu .k-l.k-sp { width: .24em; }
+.k-thu { position: relative; width: 150px; height: 150px; }
+.k-thu svg.k-con { width: 100%; height: 100%; display: block; overflow: visible; }
+.k-thu .k-than { position: relative; transform-origin: 50% 100%; z-index: 1; }
+.k-bong { position: absolute; left: calc(50% - 52px); bottom: -6px; width: 104px; height: 16px; border-radius: 50%; background: rgba(20,10,60,.28); }
+.k-vien { font-family: var(--font-display); font-weight: 800; max-width: calc(100% - 32px); white-space: nowrap; margin-top: 10px; font-size: 18px; padding: 6px 18px 5px; border-radius: 999px; background: #fff; color: var(--vc); display: inline-flex; gap: 7px; align-items: center;
+  box-shadow: 0 4px 0 var(--vs, rgba(0,0,0,.2)); animation: kc-bat .5s .8s cubic-bezier(.3,1.7,.5,1) both; }
+.k-vien svg { width: 18px; height: 18px; }
+@keyframes kc-bat { 0% { transform: translateY(40px) scale(0); } 60% { transform: translateY(-8px) scale(1.2,.85); } 80% { transform: scale(.94,1.08); } 100% { transform: none; } }
+@keyframes kc-song { 0%,100% { transform: none; } 50% { transform: translateY(-5px); } }
 
-/* ===================== BIẾN THỂ THẮNG ===================== */
-/* Pháo hoa đêm: trời tối hẳn để pháo hoa nổi, chữ neon chớp như bảng hiệu bật đèn */
-.fx-toi.fx-dem {
-  background: radial-gradient(ellipse at 50% 30%, rgba(16, 20, 64, .88), rgba(3, 4, 18, .96));
-  animation: fx-hien .35s .3s both, fx-diu .6s var(--hien-bang, 2300ms) forwards;
-}
-/*
- * NỀN TỐI DỊU XUỐNG ĐÚNG LÚC BẢNG KẾT QUẢ HIỆN (14.10.2026). "Pháo hoa đêm" và "game
- * over" cố ý tối gần đen để cảnh nổi — nhưng nằm nguyên sau bảng thì che kín bàn và
- * chip người chơi: online mất dấu đối thủ (avatar, emoji, bong bóng câu nói neo theo
- * chip). Mốc = HIEN_BANG_MS của cảnh, KetCucFx truyền qua `--hien-bang` (không chép số).
- */
-@keyframes fx-diu { to { opacity: .5; } }
-.fx-thang.fx-neon {
-  background: none; -webkit-background-clip: border-box; background-clip: border-box;
-  color: #fff; -webkit-text-fill-color: #fff; filter: none;
-  text-shadow: 0 0 6px #fff, 0 0 14px #ff5fa8, 0 0 28px #ff5fa8, 0 0 48px #8b7dff;
-  animation: fx-dap .55s .35s cubic-bezier(.2, 1.6, .4, 1) both, fx-nhap 1.1s .95s both;
-}
-@keyframes fx-nhap { 0%, 100% { opacity: 1; } 12% { opacity: .35; } 22% { opacity: 1; } 34% { opacity: .55; } 46% { opacity: 1; } }
+/* Pháo giấy: lật 3D khi rơi */
+.k-giay { position: absolute; left: 50%; top: 34%; width: 0; height: 0; }
+.k-giay i { position: absolute; width: 8px; height: 13px; border-radius: 2px; background: var(--m); opacity: 0; animation: kc-no 2.4s calc(.3s + var(--t)) cubic-bezier(.12,.7,.35,1) both; }
+.k-giay i.k-tron { width: 9px; height: 9px; border-radius: 50%; }
+.k-giay i.k-dai { width: 5px; height: 16px; border-radius: 3px; }
+@keyframes kc-no { 0% { transform: translate(0,0) rotate(0) rotateX(0) scale(.3); opacity: 1; }
+  30% { transform: translate(var(--x), var(--y)) rotate(calc(var(--r) * .4)) rotateX(360deg) scale(1); opacity: 1; }
+  100% { transform: translate(calc(var(--x) * 1.2), calc(var(--y) + 360px)) rotate(var(--r)) rotateX(1440deg); opacity: 0; } }
 
-/* Vương miện: tia vàng xoay chậm sau chữ, vương miện rơi cắm lên chữ ở ~1,0s */
-.fx-tia-vang {
-  position: absolute; left: 50%; top: 40%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax;
-  background: repeating-conic-gradient(from 0deg, rgba(255, 215, 106, .32) 0 7deg, transparent 7deg 18deg);
-  -webkit-mask: radial-gradient(circle, #000 8%, transparent 42%); mask: radial-gradient(circle, #000 8%, transparent 42%);
-  animation: fx-hien .5s .3s both, fx-tia-xoay 3.2s .3s linear both;
-}
-@keyframes fx-tia-xoay { to { transform: rotate(.28turn); } }
-.fx-thang.fx-vang-khoi { filter: drop-shadow(0 6px 0 #7a4b00) drop-shadow(0 0 40px rgba(255, 215, 106, .85)); }
-.fx-vuong-mien {
-  /* Vương miện cắm lên ĐẦU GẤU TRÚC (thú nay đứng trên chữ) */
-  position: absolute; left: 50%; top: -38%; width: 80px; margin-inline-start: -40px; text-align: center;
-  font-size: 56px; line-height: 1; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .45));
-  animation: fx-mien-roi .7s .45s cubic-bezier(.5, 0, .7, 1) both;
-}
-.fx-vuong-mien img { display: block; width: 1em; height: 1em; margin-inline: auto; }
-@keyframes fx-mien-roi {
-  0% { transform: translateY(-50vh) rotate(-30deg); opacity: 0; }
-  20% { opacity: 1; }
-  78% { transform: translateY(6px) rotate(-12deg); }
-  88% { transform: translateY(-10px) rotate(-12deg); }
-  100% { transform: translateY(0) rotate(-12deg); opacity: 1; }
-}
+/* Pháo hoa: tên lửa bay lên -> chớp sáng -> tia sao kéo vệt, rơi theo trọng lực, lấp lánh rồi tắt */
+.k-phao { position: absolute; width: 0; height: 0; }
+.k-phao .k-ten { position: absolute; left: -2px; top: 0; width: 4px; height: 30px; border-radius: 2px; background: linear-gradient(#fff, var(--m) 40%, transparent); opacity: 0;
+  animation: kc-bay-len 2.8s calc(var(--t) - .5s) cubic-bezier(.2,.6,.4,1) infinite both; }
+/* Pháo bắn MÃI: mọi phần cùng chu kỳ 2,8 s, keyframe dồn vào đầu chu kỳ, phần còn lại tắt */
+@keyframes kc-bay-len { 0% { transform: translateY(240px); opacity: 0; } 2.7% { opacity: 1; } 16% { opacity: 1; } 17.9% { transform: translateY(0); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
+.k-phao .k-no { position: absolute; left: 0; top: 0; animation: kc-trong-luc 2.8s var(--t) linear infinite both; }
+@keyframes kc-trong-luc { 0% { transform: translateY(0); animation-timing-function: cubic-bezier(.4,0,.8,.6); } 53.6%, 100% { transform: translateY(34px); } }
+.k-phao .k-loe { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(#fff, var(--m) 40%, transparent 70%); opacity: 0;
+  animation: kc-loe 2.8s var(--t) ease-out infinite both; }
+@keyframes kc-loe { 0% { transform: scale(.2); opacity: 0; } 1.3% { opacity: 1; } 16%, 100% { transform: scale(1.6); opacity: 0; } }
+.k-phao i { position: absolute; left: 0; top: -1.5px; width: 18px; height: 3px; border-radius: 2px; transform-origin: 0 50%;
+  background: linear-gradient(90deg, transparent, var(--m) 60%, #fff); opacity: 0; animation: kc-tia 2.8s var(--t) linear infinite both; }
+.k-phao i.k-c { width: 7px; height: 7px; top: -3.5px; border-radius: 50%; background: var(--m); box-shadow: 0 0 0 1.5px rgba(255,255,255,.7); animation-name: kc-tia-c; }
+@keyframes kc-tia { 0% { transform: rotate(var(--a)) translateX(4px) scaleX(.3); opacity: 0; animation-timing-function: cubic-bezier(.1,.8,.3,1); } 2% { opacity: 1; }
+  15% { transform: rotate(var(--a)) translateX(calc(var(--r) * .78)) scaleX(1.25); opacity: 1; }
+  32.5% { transform: rotate(var(--a)) translateX(var(--r)) scaleX(.45); opacity: .95; }
+  37.5% { opacity: .35; } 41% { opacity: .9; } 45% { opacity: .2; }
+  50%, 100% { transform: rotate(var(--a)) translateX(calc(var(--r) * 1.05)) scaleX(.25); opacity: 0; } }
+@keyframes kc-tia-c { 0% { transform: rotate(var(--a)) translateX(2px) scale(.4); opacity: 0; animation-timing-function: cubic-bezier(.1,.8,.3,1); } 2.5% { opacity: 1; }
+  20% { transform: rotate(var(--a)) translateX(var(--r)) scale(1); opacity: 1; }
+  35% { opacity: .3; } 40% { opacity: 1; }
+  50%, 100% { transform: rotate(var(--a)) translateX(calc(var(--r) * 1.06)) scale(.5); opacity: 0; } }
 
+/* ---------- THẮNG ---------- */
+.k-s-thang { --vt: #4a1a00; }
+.k-s-thang .k-mo-nen { background: radial-gradient(circle at 50% 36%, #8a6bff 0, #5634e0 38%, #3518a6 70%, #220c6e); }
+[data-theme='dark'] .k-s-thang .k-mo-nen { background: radial-gradient(circle at 50% 36%, #6447e6 0, #3a20b0 38%, #220f76 70%, #12073f); }
+.k-tia { position: absolute; left: 50%; top: 32%; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255,226,120,.42) 0deg, rgba(255,226,120,.42) 6deg, rgba(255,226,120,0) 11deg, rgba(255,226,120,0) 19deg, rgba(255,226,120,.42) 24deg);
+  -webkit-mask: radial-gradient(circle, #000 10%, transparent 58%); mask: radial-gradient(circle, #000 10%, transparent 58%);
+  animation: kc-tia-vao .6s .1s cubic-bezier(.2,1.4,.4,1) both, kc-xoay 18s linear infinite; }
+.k-hao { position: absolute; left: 50%; top: 32%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,240,180,.75), rgba(255,210,90,.25) 45%, transparent 70%); animation: kc-tia-vao .5s .15s ease-out both, kc-tho 2s 1.2s ease-in-out infinite; }
+@keyframes kc-tia-vao { from { opacity: 0; transform: scale(.2); } }
+@keyframes kc-xoay { to { rotate: 360deg; } }
+@keyframes kc-tho { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: .8; } }
+.k-s-thang .k-thu { animation: kc-nhay-vao .7s .1s cubic-bezier(.3,1.5,.5,1) both; }
+.k-s-thang .k-thu .k-than { animation: kc-nhun .66s 1.1s ease-in-out infinite; }
+.k-s-thang .k-bong { animation: kc-hien .3s .55s both, kc-bong .66s 1.1s ease-in-out infinite; }
+@keyframes kc-nhay-vao { 0% { transform: translateY(330px) scale(.6,1.3); } 55% { transform: translateY(-26px) scale(.9,1.12); } 75% { transform: translateY(0) scale(1.16,.86); } 100% { transform: none; } }
+@keyframes kc-nhun { 0%,100% { transform: translateY(0) scale(1,1); } 25% { transform: translateY(0) scale(1.08,.92); } 60% { transform: translateY(-16px) scale(.96,1.05); } }
+@keyframes kc-bong { 0%,100%,25% { transform: scale(1); opacity: 1; } 60% { transform: scale(.7); opacity: .6; } }
+.k-mien { position: absolute; left: calc(50% - 39px); top: -36px; width: 78px; animation: kc-mien-roi .55s .6s cubic-bezier(.5,0,.6,1.6) both; transform-origin: 50% 100%; z-index: 2; }
+.k-mien svg { display: block; width: 100%; transform: rotate(-8deg); }
+@keyframes kc-mien-roi { 0% { transform: translateY(-260px) rotate(-30deg); opacity: 0; } 10% { opacity: 1; } 75% { transform: translateY(4px) rotate(6deg) scale(1.15,.85); } 100% { transform: none; } }
+.k-bang { position: relative; margin-top: -4px; width: 320px; height: 92px; display: flex; align-items: center; justify-content: center; }
+.k-bang svg.k-dai { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: kc-dai-mo .5s .3s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes kc-dai-mo { from { transform: scaleX(0) scaleY(.4); } }
+.k-s-thang .k-chu { font-size: var(--kc-co, 40px); margin-top: -10px; --c: #ffd84a; --vt: #4a1a00; }
+.k-s-thang .k-chu .k-l { animation: kc-bat .45s calc(.4s + var(--i) * 36ms) cubic-bezier(.3,1.7,.5,1) both, kc-song 1.4s calc(1.3s + var(--i) * 80ms) ease-in-out infinite; }
+
+/* ---------- THUA: dịu, pastel, có chút hài ---------- */
+.k-s-thua { --vt: #5a1530; --vc: #e8435a; --vs: #9aa6e8; }
+.k-s-thua .k-mo-nen { background: linear-gradient(180deg, #b9c4ff 0%, #8f9cf2 55%, #7b84e2 100%); }
+[data-theme='dark'] .k-s-thua .k-mo-nen { background: linear-gradient(180deg, #3c4590 0%, #262c66 55%, #171a44 100%); }
+[data-theme='dark'] .k-s-thua { --vs: #0e1030; }
+.k-may { position: absolute; left: calc(50% - 66px); top: -76px; width: 132px; animation: kc-may-vao .6s .45s cubic-bezier(.3,1.4,.5,1) both; z-index: 2; }
+.k-may-giat > svg { display: block; width: 100%; animation: kc-troi 2.6s 1.2s ease-in-out infinite; }
+/* Sấm chớp: tia sét vàng hoạt hình phóng xuống hai bên mây + màn loé trắng — mỗi 2,2 s, chỉ opacity/transform */
+.k-set { position: absolute; top: 30px; width: 48px; height: 84px; opacity: 0; transform-origin: 50% 0; animation: kc-set 2.2s .7s steps(1, end) infinite; z-index: 3; filter: drop-shadow(0 0 6px rgba(255,240,150,.9)); }
+.k-set.k-t { left: -22px; transform: rotate(16deg); }
+.k-set.k-p { right: -22px; transform: rotate(-14deg) scaleX(-1); animation-delay: .82s; }
+@keyframes kc-set { 0% { opacity: 1; } 6% { opacity: 0; } 9% { opacity: 1; } 24%, 100% { opacity: 0; } }
+.k-chop { position: absolute; inset: 0; background: #fff; opacity: 0; animation: kc-chop 2.2s .7s infinite; pointer-events: none; }
+@keyframes kc-chop { 0% { opacity: .6; } 6% { opacity: 0; } 9% { opacity: .4; } 16%, 100% { opacity: 0; } }
+[data-theme='dark'] .k-chop { background: #e6ecff; }
+.k-may-giat { animation: kc-giat 2.2s .7s infinite; }
+@keyframes kc-giat { 0%, 14%, 100% { transform: none; } 2% { transform: translate(-3px, 1px) scale(1.04); } 6% { transform: translate(3px, -1px); } 10% { transform: translate(-2px, 0); } }
+@keyframes kc-may-vao { from { transform: translateY(-140px); opacity: 0; } }
+@keyframes kc-troi { 0%,100% { transform: translateX(-4px); } 50% { transform: translateX(5px); } }
+.k-mua { position: absolute; left: 30px; right: 30px; top: 56px; height: 70px; }
+.k-mua i { position: absolute; top: 0; width: 6px; height: 9px; border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%; background: #6cc0ff; box-shadow: 0 0 0 1.5px #fff; opacity: 0; animation: kc-roi .75s calc(1s + var(--t)) linear infinite; }
+@keyframes kc-roi { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(58px); opacity: 0; } }
+.k-s-thua .k-thu { animation: kc-sup .6s .1s cubic-bezier(.4,1.4,.5,1) both; }
+.k-s-thua .k-thu .k-than { animation: kc-nac .5s 1s ease-in-out infinite; }
+.k-s-thua .k-bong { background: rgba(30,40,120,.22); animation: kc-hien .3s .5s both; }
+@keyframes kc-sup { 0% { transform: translateY(-360px); } 60% { transform: translateY(0) scale(1.18,.8); } 80% { transform: scale(.95,1.05); } 100% { transform: none; } }
+@keyframes kc-nac { 0%,100% { transform: rotate(0) scale(1,1); } 25% { transform: rotate(-3deg) scale(1.03,.97); } 75% { transform: rotate(3deg) scale(1.03,.97); } }
+.k-giot { position: absolute; top: 80px; left: 0; width: 12px; height: 16px; margin: -8px 0 0 -6px; border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%; background: #6cc0ff; box-shadow: 0 0 0 2px #fff; opacity: 0; z-index: 2;
+  animation: kc-phun .75s calc(.95s + var(--t)) cubic-bezier(.2,.6,.6,1) infinite; }
+/* KHÓC TO: nước mắt phun thành vòi từ khoé mắt ra hai bên, rơi xuống — 7 giọt mỗi bên nối đuôi */
+@keyframes kc-phun { 0% { transform: translate(0,0) scale(.5); opacity: 0; } 6%, 82% { opacity: 1; } 40% { transform: translate(var(--x), var(--y)) scale(1) rotate(var(--g)); }
+  100% { transform: translate(calc(var(--x) * 1.7), calc(var(--y) + 95px)) scale(.75) rotate(var(--g)); opacity: 0; } }
+.k-vung { position: absolute; left: calc(50% - 65px); bottom: -10px; width: 130px; height: 22px; z-index: 0; }
+.k-vung b, .k-vung s { position: absolute; inset: 0; border-radius: 50%; }
+.k-vung b { background: radial-gradient(#d8efff, #8cccff 70%); opacity: .9; animation: kc-vung-vao .8s .9s ease-out both; }
+.k-vung s { border: 2px solid rgba(255,255,255,.8); opacity: 0; animation: kc-gon 1.2s 1.2s ease-out infinite; }
+@keyframes kc-vung-vao { from { transform: scaleX(0); } }
+@keyframes kc-gon { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(1.1); opacity: 0; } }
+.k-s-thua .k-chu { font-size: var(--kc-co, 40px); margin-top: 10px; --c: #ffd84a; --vt: #4a1a00; }
+.k-s-thua .k-chu .k-l { animation: kc-bat .45s calc(.4s + var(--i) * 36ms) cubic-bezier(.3,1.7,.5,1) both, kc-song 1.4s calc(1.3s + var(--i) * 80ms) ease-in-out infinite; }
+@keyframes kc-rot { 0% { transform: translateY(-300px); } 60% { transform: translateY(0) scale(1.18,.78); } 80% { transform: scale(.94,1.06); } 100% { transform: none; } }
+@keyframes kc-guc { to { transform: rotate(9deg) translateY(3px); } }
+
+/* ---------- HOÀ: vui, pháo hoa, KHÔNG quầng sáng ---------- */
+.k-s-hoa { --vt: #3e0f5e; --vc: #8b3dff; --vs: #8a2cc0; }
+.k-s-hoa .k-mo-nen { background: linear-gradient(160deg, #7f64ff 0%, #b452ff 50%, #ff5ea5 100%); }
+[data-theme='dark'] .k-s-hoa .k-mo-nen { background: linear-gradient(160deg, #3a22a8 0%, #631ca0 50%, #9c1b5e 100%); }
+[data-theme='dark'] .k-s-hoa { --vs: #2a0a40; }
+.k-doi { position: relative; width: 290px; height: 136px; }
+.k-doi .k-thu { position: absolute; top: 0; width: 128px; height: 128px; }
+.k-doi .k-bong { width: 88px; left: calc(50% - 44px); bottom: -8px; animation: kc-hien .3s .55s both; }
+.k-doi .k-t { left: 6px; animation: kc-vao-t .45s .1s cubic-bezier(.5,0,.7,1) both, kc-lui-t .5s .55s cubic-bezier(.3,1.6,.5,1) both; }
+.k-doi .k-p { right: 6px; animation: kc-vao-p .45s .1s cubic-bezier(.5,0,.7,1) both, kc-lui-p .5s .55s cubic-bezier(.3,1.6,.5,1) both; }
+.k-doi .k-p svg.k-con { transform: scaleX(-1); }
+.k-doi .k-t .k-than { animation: kc-nhay-doi .7s 1.1s ease-in-out infinite; }
+.k-doi .k-p .k-than { animation: kc-nhay-doi .7s 1.45s ease-in-out infinite; }
+@keyframes kc-vao-t { 0% { transform: translateX(-280px) rotate(-20deg); } 100% { transform: translateX(28px) scale(.86,1.1) rotate(8deg); } }
+@keyframes kc-vao-p { 0% { transform: translateX(280px) rotate(20deg); } 100% { transform: translateX(-28px) scale(.86,1.1) rotate(-8deg); } }
+@keyframes kc-lui-t { from { transform: translateX(28px) scale(.86,1.1) rotate(8deg); } to { transform: none; } }
+@keyframes kc-lui-p { from { transform: translateX(-28px) scale(.86,1.1) rotate(-8deg); } to { transform: none; } }
+@keyframes kc-nhay-doi { 0%,100% { transform: translateY(0) rotate(0) scale(1,1); } 25% { transform: scale(1.08,.92); } 55% { transform: translateY(-18px) rotate(-6deg) scale(.95,1.06); } }
+.k-bop { position: absolute; left: calc(50% - 46px); top: 18px; width: 92px; height: 92px; animation: kc-bop .55s .53s cubic-bezier(.2,1.8,.4,1) both; z-index: 2; }
+@keyframes kc-bop { 0% { transform: scale(0) rotate(-40deg); opacity: 1; } 55% { transform: scale(1.2) rotate(8deg); opacity: 1; } 100% { transform: scale(.9) rotate(0); opacity: 0; } }
+.k-s-hoa .k-chu { font-size: var(--kc-co, 40px); margin-top: 4px; --c: #ffd84a; --vt: #4a1a00; }
+.k-s-hoa .k-chu .k-tron { display: flex; animation: kc-lung 1.3s 1.3s ease-in-out infinite; }
+.k-s-hoa .k-chu .k-l.k-a { animation: kc-tu-trai .5s calc(.5s + var(--i) * 50ms) cubic-bezier(.3,1.6,.5,1) both; }
+.k-s-hoa .k-chu .k-l.k-b { animation: kc-tu-phai .5s calc(.5s + var(--i) * 50ms) cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes kc-tu-trai { from { transform: translateX(-230px) rotate(-30deg); } }
+@keyframes kc-tu-phai { from { transform: translateX(230px) rotate(30deg); } }
+@keyframes kc-lung { 0%,100% { transform: rotate(-4deg) scale(1); } 50% { transform: rotate(4deg) scale(1.05); } }
+
+
+/* Giảm chuyển động: hiện thẳng, bỏ pháo / mưa / nước mắt / sét lặp */
 @media (prefers-reduced-motion: reduce) {
-  .fx-tia-vang, .fx-vuong-mien { animation-name: fx-hien !important; animation-duration: .2s !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fx-thang, .fx-thua, .fx-hoa, .fx-bang, .fx-thu { animation-name: fx-hien !important; animation-duration: .2s !important; animation-iteration-count: 1 !important; }
-  .fx-giot, .fx-not, .fx-lap { display: none; }
+  .ketcuc-fx * { animation-duration: .01s !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
+  .k-phao, .k-giay, .k-mua, .k-giot, .k-set, .k-chop, .k-tia { display: none; }
 }
 
 /* ===================== HUY HIỆU DANH HIỆU (MoKhoaFx) ===================== */

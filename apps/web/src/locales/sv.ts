@@ -333,6 +333,8 @@ const sv: TuDien = {
   'fx.hoa': 'OAVGJORT!',
   'fx.conCap': (p) => `Bara ${p.n} par kvar. Försök igen?`,
   'fx.suytNua': 'Så nära. Försök igen?',
+  'fx.vanSau': 'Nästa runda tar du revansch!',
+  'fx.ngangTai': 'Jämnt skägg!',
   'fx.moKhoa': 'Prestation upplåst',
   'fx.bac.dong': 'Brons',
   'fx.bac.bac': 'Silver',

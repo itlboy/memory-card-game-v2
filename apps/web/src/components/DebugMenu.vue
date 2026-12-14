@@ -30,22 +30,22 @@ import { CANH_TAT_CA as CANH, canh, datCanh } from '@/lib/canh';
 import { datPingSo, pingSo } from '@/lib/ping-so';
 import { chanDoanGa } from '@/lib/phan-tich';
 import { BO_EMOJI, boEmojiHien, boEmojiThu, boEmojiVeMacDinh, datBoEmojiThu, type BoEmoji } from '@/lib/emoji';
-import { BIEN_THE, TEN_BIEN_THE, type BienThe, type LoaiKetCuc } from '@/lib/ketcuc-fx';
+import type { LoaiKetCuc } from '@/lib/ketcuc-fx';
 import { moHopDanhGiaThu, thuHopDanhGia } from '@/lib/xin-danh-gia';
 
 /** Khu "Xem thử cảnh kết ván": duyệt từng cảnh mà không phải chơi tới cuối. */
-export interface XemFx { loai: LoaiKetCuc; bienThe?: BienThe; kyLuc?: boolean }
+export interface XemFx { loai: LoaiKetCuc; kyLuc?: boolean }
 
 const props = defineProps<{ doNhip: boolean }>();
 const emit = defineEmits<{ 'update:doNhip': [boolean]; 'xem-fx': [XemFx]; tat: []; 'mua-the': []; 'so-tri-nho': []; premium: []; 'lai-thu-thach': [] }>();
 
-/** Cảnh kết ván theo HÀNG Thắng / Thua / Hoà (tên biến thể là tên riêng của cảnh, như trước). */
+/** Cảnh kết ván theo HÀNG Thắng / Thua / Hoà. Mỗi lần bấm bốc một con vật khác (seed mới — App.vue). */
 const HANG_FX = computed((): { nhan: string; loai: LoaiKetCuc; ds: { ten: string; fx: XemFx }[] }[] => [
   { nhan: t('dbg.hangThang'), loai: 'thang', ds: [
-    ...BIEN_THE.thang.map((b) => ({ ten: TEN_BIEN_THE[b], fx: { loai: 'thang' as const, bienThe: b } })),
-    { ten: t('fx.canh.ky-luc'), fx: { loai: 'thang', bienThe: 'phao-giay', kyLuc: true } }
+    { ten: t('fx.canh.thang'), fx: { loai: 'thang' } },
+    { ten: t('fx.canh.ky-luc'), fx: { loai: 'thang', kyLuc: true } }
   ] },
-  { nhan: t('dbg.hangThua'), loai: 'thua', ds: BIEN_THE.thua.map((b) => ({ ten: TEN_BIEN_THE[b], fx: { loai: 'thua' as const, bienThe: b } })) },
+  { nhan: t('dbg.hangThua'), loai: 'thua', ds: [{ ten: t('fx.canh.thua'), fx: { loai: 'thua' } }] },
   { nhan: t('fx.canh.hoa'), loai: 'hoa', ds: [{ ten: t('fx.canh.hoa'), fx: { loai: 'hoa' } }] }
 ]);
 const soCanh = computed(() => HANG_FX.value.reduce((n, h) => n + h.ds.length, 0));

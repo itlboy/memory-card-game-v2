@@ -338,6 +338,8 @@ const vi = {
   'fx.hoa': 'HOÀ!',
   'fx.conCap': 'Chỉ còn {n} cặp nữa thôi. Làm lại nhé?',
   'fx.suytNua': 'Suýt nữa thôi. Làm lại nhé?',
+  'fx.vanSau': 'Ván sau gỡ lại nhé!',
+  'fx.ngangTai': 'Ngang tài ngang sức!',
   'fx.moKhoa': 'Mở khoá danh hiệu',
   'fx.bac.dong': 'Đồng',
   'fx.bac.bac': 'Bạc',

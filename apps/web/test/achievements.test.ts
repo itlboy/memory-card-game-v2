@@ -230,6 +230,14 @@ describe('bộ đếm và chuỗi ngày', () => {
     expect(b).toMatchObject({ chuoi: 1, chuoiMax: 3, wins: 3, botWins: 1, onlineWins: 1 });
   });
 
+  it('số ván không bao giờ dưới số thắng — máy cũ (chưa có bộ đếm ván) thua là hiện ra ngay (14.12.2026)', () => {
+    localStorage.clear();
+    localStorage.setItem('mm.v2', JSON.stringify({ boDem: { wins: 52, botWins: 40, onlineWins: 0, van: 30, ngayCuoi: '', chuoi: 0, chuoiMax: 0 } }));
+    const b = store.ghiVanBoDem({ thang: false }, '2026-12-14');
+    expect(b.van).toBe(53);
+    expect(store.ghiVanBoDem({ thang: true }, '2026-12-14').van!).toBeGreaterThanOrEqual(store.boDem().wins);
+  });
+
   it('moKhoa chỉ nhận id có trong sổ, và đưa danh hiệu mới vào hàng đợi khoe (trừ khi im)', () => {
     localStorage.clear();
     vuaMo.value = [];

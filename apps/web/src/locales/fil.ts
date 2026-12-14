@@ -331,6 +331,8 @@ const fil: TuDien = {
   'fx.hoa': "TABLA!",
   'fx.conCap': (p) => `${p.n} pares na lang. Subukan ulit?`,
   'fx.suytNua': "Muntik na. Subukan ulit?",
+  'fx.vanSau': 'Bawi sa susunod na round!',
+  'fx.ngangTai': 'Patas na patas!',
   'fx.moKhoa': "Na-unlock ang Tagumpay",
   'fx.bac.dong': "Tanso",
   'fx.bac.bac': "Pilak",
