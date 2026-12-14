@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BOT_SPECS, OPTION_KEYS } from '@mm/engine';
@@ -114,4 +114,31 @@ describe('chặn chữ tiếng Việt viết cứng trong file đã chuyển', (
       expect(con.map(([i, l]) => `${i}: ${l.trim()}`), `${f}: chữ tiếng Việt chưa qua t() — thêm khoá vào locales/vi.ts`).toEqual([]);
     });
   }
+});
+
+/**
+ * CHỐNG SÓT CHỮ TIẾNG ANH Ở BẢN DỊCH (chủ dự án yêu cầu 15.12.2026): màn Thách đấu + Lịch sử ván + mời chơi…
+ * (~350 chuỗi) nằm nguyên tiếng Anh ở 43 ngôn ngữ suốt nhiều bản mà không test nào đỏ — lớp 2 chỉ soát rỗng và
+ * tham số, còn chép y bản English sang thì vẫn "đủ khoá". Ở đây: chuỗi của ngôn ngữ khác (trừ vi/en, trừ `dbg.*`
+ * chỉ dev thấy) GIỐNG HỆT bản English là đỏ, trừ khi đã ghi vào `i18n-giong-en.json` — danh sách cố ý giữ
+ * (từ mượn: Premium, Online, Solo, Avatar; tiếng Filipino quen nói lẫn tiếng Anh). Thêm chữ mới thì DỊCH
+ * cho đủ 43 ngôn ngữ; thật sự nên giữ nguyên thì thêm "ngôn_ngữ:khoá" vào file đó.
+ * Ghi lại danh sách (sau khi đã soát): GHI_GIONG_EN=1 npx vitest run test/i18n.test.ts
+ */
+describe('không sót chữ tiếng Anh ở bản dịch', () => {
+  const FILE = resolve(__dirname, 'i18n-giong-en.json');
+  const en = TU_DIEN.en as Record<string, unknown>;
+  const giong: string[] = [];
+  for (const [ten, tu] of Object.entries(TU_DIEN)) {
+    if (ten === 'vi' || ten === 'en') continue;
+    for (const [k, v] of Object.entries(tu as Record<string, unknown>)) {
+      if (k.startsWith('dbg.') || typeof v !== 'string' || v !== en[k] || !/\p{L}{2,}/u.test(v)) continue;
+      giong.push(`${ten}:${k}`);
+    }
+  }
+  if (process.env.GHI_GIONG_EN) writeFileSync(FILE, JSON.stringify(giong.sort(), null, 1) + '\n');
+  const choPhep = new Set<string>(JSON.parse(readFileSync(FILE, 'utf8')));
+  it('mọi chuỗi giống hệt tiếng Anh đều nằm trong danh sách cố ý giữ', () => {
+    expect(giong.filter((x) => !choPhep.has(x)), 'chưa dịch — dịch đi, hoặc thêm vào test/i18n-giong-en.json nếu cố ý').toEqual([]);
+  });
 });
