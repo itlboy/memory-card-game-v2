@@ -1734,7 +1734,7 @@ const ta: TuDien = {
   'thd.luatThangNgan': "most coins wins",
   'thd.cuaBan': "Yours",
   'thd.choTraLoi': "{n} waiting for a reply",
-  'thd.lsTom': "{n} games · {w} won · 30 days",
+  'thd.lsTom': "ஆட்டங்கள்: {n} · வெற்றி: {w} · 30 நாட்கள்",
   'thd.thachMoi': "New challenge",
   'thd.doiThu': "Opponents",
   'thd.chonDoiThu': "Pick opponents",

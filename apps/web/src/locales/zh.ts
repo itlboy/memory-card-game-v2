@@ -1734,7 +1734,7 @@ const zh: TuDien = {
   'thd.luatThangNgan': "most coins wins",
   'thd.cuaBan': "Yours",
   'thd.choTraLoi': "{n} waiting for a reply",
-  'thd.lsTom': "{n} games · {w} won · 30 days",
+  'thd.lsTom': "对战 {n} 场 · 胜 {w} 场 · 30 天",
   'thd.thachMoi': "New challenge",
   'thd.doiThu': "Opponents",
   'thd.chonDoiThu': "Pick opponents",

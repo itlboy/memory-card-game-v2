@@ -1736,7 +1736,7 @@ const pt: TuDien = {
   'thd.luatThangNgan': "most coins wins",
   'thd.cuaBan': "Yours",
   'thd.choTraLoi': "{n} waiting for a reply",
-  'thd.lsTom': "{n} games · {w} won · 30 days",
+  'thd.lsTom': "Partidas: {n} · Vitórias: {w} · 30 dias",
   'thd.thachMoi': "New challenge",
   'thd.doiThu': "Opponents",
   'thd.chonDoiThu': "Pick opponents",
