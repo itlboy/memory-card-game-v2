@@ -2641,9 +2641,12 @@ KHÁC "Thách đấu ở bảng xếp hạng" ở trên (mời vào phòng chơi
   thẻ đầu "Chơi đủ mọi chế độ: Có → Có" (bản thường không bị cắt xén) và thẻ cuối "Ủng hộ tác giả" trải hết bề ngang với câu chủ
   dự án đặt. Khối mời nhận quà KHÔNG ghi "Hết hạn …" dưới nút.
 - **XIN ĐÁNH GIÁ APP** (26.11.2026, chủ dự án duyệt; `lib/xin-danh-gia.ts`, plugin `@capacitor-community/in-app-review` 8.0.0 —
-  hộp đánh giá CỦA HỆ ĐIỀU HÀNH, không tự vẽ hộp). Chỉ sau ván THẮNG, xin lúc VỀ TRANG CHỦ (không giữa ván); dùng app ≥ 3 ngày
-  (`mm.daMo`), ≥ 5 ván, cách lần trước ≥ 120 ngày, tối đa 3 lần (`mm.danhGia`). KHÔNG đổi quà lấy đánh giá (luật cả hai store).
-  Cần bản app NATIVE có plugin; bản cũ nhận OTA dò `isPluginAvailable('InAppReview')` nên im lặng (không nâng `minNative`).
+  hộp đánh giá CỦA HỆ ĐIỀU HÀNH). Chỉ sau khoảnh khắc vui (thắng, kỷ lục, màn chốt, lên bậc), xin lúc VỀ TRANG CHỦ; luật bản 2 ở
+  đầu file lib (≥ 2 ngày + ≥ 5 ván hoặc ≥ 15 ván, cách ≥ 45 ngày, tối đa 3 lần/365 ngày). KHÔNG đổi quà lấy đánh giá.
+  02.12 từng thay bằng tấm tự vẽ `HopDanhGia.vue` ("Viết đánh giá" mở store) để đếm được bấm — **14.12.2026 quay lại hộp hệ điều
+  hành** (chủ dự án duyệt): Apple 5.6.1 cấm hộp xin đánh giá tự làm, và chấm sao một chạm trong app hơn hẳn rời app viết bài (US 0
+  đánh giá). Có plugin → `requestReview()` + GA `xin_danh_gia {cach: he_thong}` (chỉ biết ĐÃ XIN, không biết có hiện/chấm).
+  Tấm tự vẽ chỉ còn cho bản app cũ chưa có plugin (dò `isPluginAvailable('InAppReview')`) và hộp thử ở Debug.
 - **Danh sách phòng ở màn Chơi online cao VỪA NỘI DUNG** (`.rooms { flex: 0 1 auto }`, chủ dự án 26.11.2026: "bỏ khoảng trống giữa
   phòng đang chờ và phòng đang chơi") — hai danh sách cùng `flex: 1` thì chia đôi chỗ trống, hở một khoảng lớn ở giữa. Chỗ thừa dồn
   lên trên nút "Có mã phòng" (`.panel > .link-row { margin-top: auto }`). Vẫn tự cuộn bên trong khi nhiều phòng.

@@ -70,6 +70,16 @@ export async function thuXinDanhGia(bayGio = Date.now()): Promise<boolean> {
   const cu = da.ds ?? (da.lan > 0 ? Array<number>(da.lan).fill(da.luc) : []);
   const moi: DaXin = { lan: da.lan + 1, luc: bayGio, ds: [...cu.filter((t) => bayGio - t < DK.cuaSoNgay * NGAY), bayGio] };
   try { localStorage.setItem(KHOA, JSON.stringify(moi)); } catch { /* chế độ riêng tư */ }
+  // HỘP CỦA HỆ ĐIỀU HÀNH (14.12.2026, chủ dự án duyệt): Apple 5.6.1 cấm hộp xin đánh giá tự vẽ, và chấm sao một chạm ngay trong
+  // app ăn đứt "rời app sang store viết bài" (0 đánh giá US). Có plugin → gọi thẳng; bản app cũ chưa có plugin → tấm cũ.
+  if (coPlugin()) {
+    suKien('xin_danh_gia', { lan: moi.lan, ly_do: ly, cach: 'he_thong' });
+    try {
+      const { InAppReview } = await import('@capacitor-community/in-app-review');
+      await InAppReview.requestReview();
+      return true;
+    } catch { /* plugin lỗi → rơi xuống tấm */ }
+  }
   hopDanhGia.value = { ly, lan: moi.lan, thu: false };
   return true;
 }

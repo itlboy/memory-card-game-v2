@@ -64,7 +64,7 @@ Play online with up to 4 friends. Or try Find the Card: remember a ring of cards
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
 ```
-memory,brain,test,multiplayer,2 player,party,family,kids,adults,concentration,offline,puzzle
+memory,picture,concentration,kids,seniors,adults,brain,training,2 player,offline,family,classic
 ```
 
 **Short description** (80) — Google Play
@@ -1271,7 +1271,7 @@ Play online with up to 4 friends. Or try Find the Card: remember a ring of cards
 
 **Keywords** (100) — App Store, phẩy không cách, KHÔNG lặp từ đã có trong Name
 ```
-memory,brain,test,multiplayer,2 player,party,family,kids,adults,concentration,offline,puzzle
+memory,picture,concentration,kids,seniors,adults,brain,training,2 player,offline,family,classic
 ```
 
 **Short description** (80) — Google Play

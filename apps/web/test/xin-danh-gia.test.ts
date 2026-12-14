@@ -42,6 +42,8 @@ describe('xin đánh giá', () => {
     expect(doc('src/components/OnlineGame.vue').match(/if \(loaiKetCuc\.value === 'thang'\) ghiVuaThang\(\);/g)).toHaveLength(2);
     const lib = doc('src/lib/xin-danh-gia.ts');
     expect(lib).toContain("cap?.isPluginAvailable?.('InAppReview') === true");
+    // 14.12.2026: có plugin → hộp hệ điều hành (Apple 5.6.1), tấm tự vẽ chỉ còn cho bản app cũ chưa có plugin
+    expect(lib).toMatch(/if \(coPlugin\(\)\) \{\s*suKien\('xin_danh_gia'[^]*?InAppReview\.requestReview\(\);\s*return true;/);
     expect(lib, 'không đổi quà lấy đánh giá (xu / Premium)').not.toMatch(/congXu|nhanQuaTang|from '\.\/premium'/);
   });
 
