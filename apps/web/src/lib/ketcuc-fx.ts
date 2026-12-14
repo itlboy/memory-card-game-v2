@@ -49,7 +49,8 @@ export function chonCanh(loai: LoaiKetCuc, o: { kyLuc?: boolean } = {}): CanhKet
 export const HIEN_BANG_MS: Record<CanhKetCuc, number> = {
   // Ba cảnh THÚ (18.10.2026) cùng một nhịp: thú nảy 0,15s, chữ đập 0,35s, thú cử động
   // từ 0,8s — thua/hoà không còn chữ rơi từng ký tự nên ngang mốc thắng.
-  thang: 2300, 'ky-luc': 2600, thua: 2300, hoa: 2300
+  // 14.12.2026 chủ dự án: "thời gian chạy hiệu ứng dài hơn chút" → +1,2 s (cảnh vẫn chạy tiếp sau bảng)
+  thang: 3500, 'ky-luc': 3800, thua: 3500, hoa: 3500
 };
 
 

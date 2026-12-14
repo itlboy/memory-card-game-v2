@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted } from 'vue';
 import { sfx } from '@/lib/audio';
-import { HIEN_BANG_MS, chayCanh, chonCanh, dongAnUi } from '@/lib/ketcuc-fx';
+import { HIEN_BANG_MS, chayCanh, chonCanh } from '@/lib/ketcuc-fx';
 import type { LoaiKetCuc } from '@/lib/ketcuc-fx';
 import { chonThu, dungCanh } from '@/lib/ketcuc-hinh';
 import { rung } from '@/lib/rung';
@@ -29,8 +29,6 @@ const props = defineProps<{
 }>();
 
 const canh = computed(() => chonCanh(props.loai, { kyLuc: props.kyLuc }));
-/** Số cặp còn úp lúc thua — đếm từ DOM bàn thẻ, đúng cho cả offline lẫn online. */
-const capConLai = typeof document === 'undefined' ? 0 : Math.floor(document.querySelectorAll('.board button.card:not(.done)').length / 2);
 
 /** Tiêu đề ba cảnh — cỡ chữ CHUNG theo câu dài nhất của ngôn ngữ đang dùng (chủ dự án: "một màu, một size chữ chung"). */
 const TIEU_DE = computed(() => ({ thang: t('fx.chienThang'), thua: t('fx.thuaRoi'), hoa: t('fx.hoa') }));
@@ -41,9 +39,8 @@ const coChu = computed(() => {
 const hinh = computed(() => {
   const c = canh.value, td0 = TIEU_DE.value;
   const thu = chonThu(props.seed ?? 7);
-  if (c === 'thua') return dungCanh(c, thu, { tieuDe: td0.thua, vien: props.motMinh ? dongAnUi(capConLai) : t('fx.vanSau'), anUi: props.motMinh });
-  if (c === 'hoa') return dungCanh(c, thu, { tieuDe: td0.hoa, vien: t('fx.ngangTai') });
-  return dungCanh(c, thu, { tieuDe: td0.thang });
+  // Không còn dòng chữ phụ dưới tiêu đề (chủ dự án 14.12.2026: "bỏ dòng chữ phụ đi") — cả dòng an ủi "còn N cặp"
+  return dungCanh(c, thu, { tieuDe: c === 'thua' ? td0.thua : c === 'hoa' ? td0.hoa : td0.thang });
 });
 
 let don: (() => void) | undefined;

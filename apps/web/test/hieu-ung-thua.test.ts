@@ -118,7 +118,7 @@ describe('sổ cảnh kết ván (bộ mới 11.10.2026)', () => {
   it('mọi cảnh có tên và mốc hiện bảng kết quả trong khoảng 2–3 giây', () => {
     for (const c of Object.keys(TEN_CANH) as (keyof typeof TEN_CANH)[]) {
       expect(HIEN_BANG_MS[c], c).toBeGreaterThanOrEqual(1800);
-      expect(HIEN_BANG_MS[c], `${c}: người chơi chờ bảng tỉ số quá lâu`).toBeLessThanOrEqual(3000);
+      expect(HIEN_BANG_MS[c], `${c}: người chơi chờ bảng tỉ số quá lâu`).toBeLessThanOrEqual(4000);   // 14.12.2026: chủ dự án muốn xem cảnh lâu hơn (3,5 s)
     }
   });
 

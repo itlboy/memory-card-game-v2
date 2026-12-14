@@ -94,14 +94,14 @@ describe('kết ván online trên DOM thật', () => {
   });
 });
 
-describe('dòng an ủi chỉ ở ván một mình', () => {
-  it('motMinh → có "còn N cặp / suýt nữa"; đấu máy/người → không', async () => {
+describe('không còn dòng chữ phụ dưới tiêu đề (14.12.2026)', () => {
+  it('thua (cả một mình) và hoà chỉ có tiêu đề', async () => {
     const { default: KetCucFx } = await import('@/components/KetCucFx.vue');
-    const mot = mount(KetCucFx, { props: { loai: 'thua', motMinh: true } });
-    expect(mot.find('.fx-an-ui').exists(), 'một mình phải có dòng an ủi').toBe(true);
-    mot.unmount();
-    const dau = mount(KetCucFx, { props: { loai: 'thua' } });
-    expect(dau.find('.fx-an-ui').exists(), 'đấu máy/người không được có dòng an ủi').toBe(false);
-    dau.unmount();
+    for (const props of [{ loai: 'thua', motMinh: true }, { loai: 'thua' }, { loai: 'hoa' }] as const) {
+      const w = mount(KetCucFx, { props });
+      expect(w.find('.k-vien').exists(), JSON.stringify(props)).toBe(false);
+      expect(w.find('.fx-tieu-de').exists()).toBe(true);
+      w.unmount();
+    }
   });
 });
