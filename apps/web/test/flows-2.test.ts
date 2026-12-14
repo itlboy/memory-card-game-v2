@@ -106,7 +106,7 @@ describe('đấu với máy', () => {
     expect(s.moves.value, 'máy phải tự đi được ít nhất một nước').toBeGreaterThan(before);
   });
 
-  it('mức Ngu KHÔNG cộng điểm tích luỹ — cày máy dễ không mở được theme', async () => {
+  it('mức Gà mờ CŨNG cộng điểm (15.12.2026, chủ dự án: "cứ chơi là có xu" — trước 0 xu)', async () => {
     await mountApp();
     await startVsBot(BOT_SPECS.easy.name);
     await passCountdown();
@@ -116,7 +116,9 @@ describe('đấu với máy', () => {
     const after = Number(JSON.parse(localStorage.getItem('mm.v2') ?? '{}').totalScore ?? 0);
     expect(wrapper.text(), 'ván phải thật sự kết thúc, nếu không phép so điểm vô nghĩa')
       .toContain('Chơi lại');
-    expect(after).toBe(before);
+    // Ai đi trước ngẫu nhiên theo seed → điểm người có thể 0; phần cộng vào phải ĐÚNG điểm người (như mức Pro)
+    const s = (wrapper.vm as unknown as { session: { summary: { value: { ranking: { id: string; score: number }[] } | null } } }).session.summary.value!;
+    expect(after - before).toBe(s.ranking.find((r) => r.id !== 'bot')!.score);
   });
 
   it('mức Pro cộng ĐÚNG điểm của người, không cộng điểm của bot', async () => {
