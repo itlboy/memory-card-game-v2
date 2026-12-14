@@ -69,3 +69,20 @@ export function nhanNv(): number {
   suKien('nv_online_nhan', { xu });
   return xu;
 }
+
+/*
+ * TỰ NHẬN + POPUP BÁO XONG (14.12.2026, mockup duyệt https://claude.ai/artifact/24bcV3xXFscpm6hrmYF9RZ; chủ dự án: "hiện tại ko tự
+ * động cộng mà người dùng phải bấm vào"): đủ 3 ván là xu tự vào ví và NvXongPopup bật lên báo. `nvBao` = số xu vừa cộng (null = ẩn).
+ * Gọi ở: hết ván online (trễ tới khi bảng kết quả hiện) + mở app / vào sảnh (ai đủ 3 ván từ trước mà chưa bấm nhận).
+ */
+export const nvBao = ref<number | null>(null);
+let henBao: ReturnType<typeof setTimeout> | undefined;
+export function tuNhanNv(treMs = 0): void {
+  if (!nhanDuocNv.value || henBao) return;
+  const lam = (): void => {
+    henBao = undefined;
+    const xu = nhanNv();
+    if (xu > 0) { nvBao.value = xu; suKien('nv_online_tu_nhan', { xu }); }
+  };
+  if (treMs > 0) henBao = setTimeout(lam, treMs); else lam();
+}

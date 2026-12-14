@@ -51,7 +51,7 @@ import NhacSanSang from './NhacSanSang.vue';
 import BongNgo from './BongNgo.vue';
 import DongXu from './DongXu.vue';
 import { num } from '@/lib/format';
-import { lamMoiNv, nhanDuocNv, nhanNv, nvOnline, SO_VAN_NV, thuongNv } from '@/lib/nhiem-vu-online';
+import { lamMoiNv, nhanDuocNv, nhanNv, nvOnline, SO_VAN_NV, thuongNv, tuNhanNv } from '@/lib/nhiem-vu-online';
 import ChonSoThe from './ChonSoThe.vue';
 import ChonTimThe from './ChonTimThe.vue';
 import OnlineTimThe from './OnlineTimThe.vue';
@@ -347,6 +347,7 @@ const moCaiDat = ref(false);
 /* NHIỆM VỤ ONLINE: số xu thưởng theo số xu đang có; mở sảnh là đọc lại (qua 0h sang ngày mới) */
 const xuNv = computed(() => { void diemVuaCong.value; return thuongNv(store.totalScore()); });   // diemVuaCong: xu đổi thì tính lại
 lamMoiNv();
+tuNhanNv(600);   // đủ 3 ván từ trước mà chưa nhận → tự cộng + popup (14.12.2026)
 function nhanThuongNv(): void {
   const xu = nhanNv();
   if (xu > 0) { sfx.muaXu(4); baoNoi({ loai: 'tot', ic: 'goiY', chu: t('nv.daNhan', { n: num(xu) }) }); }

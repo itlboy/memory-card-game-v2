@@ -21,7 +21,7 @@ import { sfx } from '@/lib/audio';
 import { rung } from '@/lib/rung';
 import { bcp, t } from '@/lib/i18n';
 import { num } from '@/lib/format';
-import { ghiVanNv } from '@/lib/nhiem-vu-online';
+import { ghiVanNv, tuNhanNv } from '@/lib/nhiem-vu-online';
 import { store } from '@/lib/storage';
 import { taiKhoan } from '@/lib/taikhoan';
 import { tenNguoi } from '@/lib/ten';
@@ -333,6 +333,8 @@ function ketThuc(moi: TimView): void {
   suKien('van_ket_thuc', { che_do: 'tim_the_online' + hauToMay(moi.nguoi), ket_qua: ketQua, so_the: moi.soThe, tuy_chon: moi.doKho, so_nguoi: moi.nguoi.length, diem: minh.diem });
   // NHIỆM VỤ ONLINE 3 VÁN (lib/nhiem-vu-online): tính khi có ít nhất 1 người thật khác (máy không tính)
   if (!xem.value) ghiVanNv(moi.nguoi.some((n) => n.id !== toiId.value && !n.may));
+  // Đủ 3 ván → tự cộng xu + popup báo, bật sau khi bảng kết quả hiện (14.12.2026)
+  tuNhanNv(HIEN_BANG_MS.thang + 800);
   // Phòng có MÁY: không xu, không lên sổ (cùng luật ván ghép cặp online — chống cày bằng máy dễ)
   if (coMay.value) return;
   store.addScore(minh.diem);   // giờ vàng ×2: nhân ở store.addScore

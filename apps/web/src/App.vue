@@ -59,6 +59,8 @@ import { tenBaiNhac } from './lib/ten-bai-nhac';
 import { boVuaThang, ghiKhoanhKhac, ghiVuaThang, hopDanhGia, thuXinDanhGia } from './lib/xin-danh-gia';
 import HopDanhGia from './components/HopDanhGia.vue';
 import HopQua from './components/HopQua.vue';
+import NvXongPopup from './components/NvXongPopup.vue';
+import { lamMoiNv, tuNhanNv } from './lib/nhiem-vu-online';
 import { kiemQua, quaCho } from './lib/qua';
 import TruocVan from './components/TruocVan.vue';
 import { thongTinTruocVan, type NguCanhTruocVan, type ThongTinTruocVan } from './lib/truoc-van';
@@ -921,6 +923,8 @@ watch(tenToi, opTen, { immediate: true });   // tên công khai → hồ sơ Ope
 let henHoSo: ReturnType<typeof setTimeout> | undefined;
 const hoSoSau = (ms: number): void => { clearTimeout(henHoSo); henHoSo = setTimeout(() => guiHoSoOp(nen.value), ms); };
 onMounted(() => hoSoSau(3000));
+// Nhiệm vụ 3 ván online: đủ từ trước mà chưa nhận (bản cũ phải bấm) → mở app là tự cộng + popup (14.12.2026)
+onMounted(() => { lamMoiNv(); tuNhanNv(2500); });
 watch(totalScore, () => hoSoSau(4000));
 watch(screen, (sc) => { if (sc === 'menu') hoSoSau(1500); });
 /* BÁO LỖI: nhớ màn chơi gần nhất để hộp báo lỗi chọn sẵn "Ở đâu" (người chơi thường báo SAU khi rời màn gặp lỗi). Trang
@@ -2440,6 +2444,7 @@ const hasNext = computed(() => {
   <!-- Hộp lời nhắn xin đánh giá (lib/xin-danh-gia, 02.12.2026) -->
   <!-- Quà từ Lật Thẻ (lib/qua.ts) — vd cảm ơn góp ý -->
   <HopQua />
+  <NvXongPopup />
   <ThachBao v-if="dangDebug || thdLib.THACH_CONG_KHAI" :ranh="thachBaoRanh" @hien="(h: string) => { if (h !== 'gt' && screen === 'menu') moTabThach(); }" @dau="(ma: string) => dauThachDau(ma)" @mo="moTabThach" @xem="(id: number, nhan: string, moc?: number) => { xemLaiVan = { id, nhan, moc } }" @da-gui="moThachDau('gui')" />
   <HopDanhGia v-if="hopDanhGia" :ly="hopDanhGia.ly" :lan="hopDanhGia.lan" :thu="hopDanhGia.thu" @dong="hopDanhGia = null" />
   <ThuThachNgay
