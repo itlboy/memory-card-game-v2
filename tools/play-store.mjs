@@ -90,6 +90,8 @@ async function tai(lang, loai, file) {
 
 for (const [lang, tieuDe, anh] of NGON_NGU) {
   const n = phan(tieuDe);
+  // Thiếu trường (vd. chèn dòng giữa tiêu đề và khối ``` — 14.12.2026) → dừng TRƯỚC khi gửi, đừng để Google báo 403 lúc commit
+  for (const [k, v] of [['Play title/Name', n['Play title'] ?? n.Name], ['Short description', n['Short description']], ['Description', n.Description]]) if (!v) throw new Error(`${tieuDe}: thiếu ${k} trong docs/store-listing.md`);
   await api('PUT', `${E}/listings/${lang}`, { language: lang, title: n['Play title'] ?? n.Name, shortDescription: n['Short description'], fullDescription: n.Description });
   let soAnh = 0;
   const dir = thuMucAnh ? join(thuMucAnh, anh) : '';

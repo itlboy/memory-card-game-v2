@@ -46,18 +46,20 @@ chụp VICTORY khi `.ketcuc-fx` hiện + 0,8 s (bảng kết quả che ở 2,3 s
 
 ## English (U.S.)
 
-**Name** (30) — App Store. CÓ "Memory" từ 1.15 (14.12.2026, chủ dự án chọn, học Memory • Classic Game): 1.3.0 từng bị từ chối
-(Guideline 5.2.1, nhãn hiệu Ravensburger) khi CHƯA có tên tiếng Đức riêng. Tiếng Đức (và mọi ngôn ngữ khác) vẫn KHÔNG "Memory".
-Bị từ chối lần nữa → chỉ sửa chữ, nộp lại, không cần build mới; quay về "Flip Match: Matching Card Game".
+**Name** (30) — App Store. CÓ "Memory" từ 1.15 (14.12.2026, chủ dự án chọn, học Memory • Classic Game) — ghi chú dưới khối
 ```
 Flip Match: Memory Games
 ```
+1.3.0 từng bị từ chối (Guideline 5.2.1, nhãn hiệu Ravensburger) khi CHƯA có tên tiếng Đức riêng. Tiếng Đức (và mọi ngôn ngữ khác)
+vẫn KHÔNG "Memory". Bị từ chối lần nữa → chỉ sửa chữ, nộp lại, không cần build mới; quay về "Flip Match: Matching Card Game".
+ĐỪNG chèn dòng giữa tiêu đề `**Trường** (n)` và khối ``` — asc-store / play-store đọc bằng regex, chèn là mất trường (14.12.2026: Play báo 403
+"no title for the default language").
 
-**Play title** (30) — Google Play. Khớp App Store (14.12.2026 thêm "Memory"; 02.11.2026 từng bỏ chỉ để khớp, Play không từ chối).
-KHÔNG "Flip Match: Memory Card Game": app khác (LeiYang, com.studio.tiles.flipandmatch) đã dùng trên Play. Play cấm "free"/"no ads" trong tên.
+**Play title** (30) — Google Play. Khớp App Store (14.12.2026 thêm "Memory"; 02.11.2026 từng bỏ chỉ để khớp, Play không từ chối)
 ```
 Flip Match: Memory Games
 ```
+KHÔNG "Flip Match: Memory Card Game": app khác (LeiYang, com.studio.tiles.flipandmatch) đã dùng trên Play. Play cấm "free"/"no ads" trong tên.
 
 **Subtitle** (30) — App Store
 ```
@@ -1256,18 +1258,20 @@ Flip Match 是經典的記憶翻牌遊戲，全新打造，一個人玩或和朋
 
 Chép từ English (U.S.), chính tả Anh-Anh (centre). Chỉ App Store (`en-GB`); Google Play không dùng mục này.
 
-**Name** (30) — App Store. CÓ "Memory" từ 1.15 (14.12.2026, chủ dự án chọn, học Memory • Classic Game): 1.3.0 từng bị từ chối
-(Guideline 5.2.1, nhãn hiệu Ravensburger) khi CHƯA có tên tiếng Đức riêng. Tiếng Đức (và mọi ngôn ngữ khác) vẫn KHÔNG "Memory".
-Bị từ chối lần nữa → chỉ sửa chữ, nộp lại, không cần build mới; quay về "Flip Match: Matching Card Game".
+**Name** (30) — App Store. CÓ "Memory" từ 1.15 (14.12.2026, chủ dự án chọn, học Memory • Classic Game) — ghi chú dưới khối
 ```
 Flip Match: Memory Games
 ```
+1.3.0 từng bị từ chối (Guideline 5.2.1, nhãn hiệu Ravensburger) khi CHƯA có tên tiếng Đức riêng. Tiếng Đức (và mọi ngôn ngữ khác)
+vẫn KHÔNG "Memory". Bị từ chối lần nữa → chỉ sửa chữ, nộp lại, không cần build mới; quay về "Flip Match: Matching Card Game".
+ĐỪNG chèn dòng giữa tiêu đề `**Trường** (n)` và khối ``` — asc-store / play-store đọc bằng regex, chèn là mất trường (14.12.2026: Play báo 403
+"no title for the default language").
 
-**Play title** (30) — Google Play. Khớp App Store (14.12.2026 thêm "Memory"; 02.11.2026 từng bỏ chỉ để khớp, Play không từ chối).
-KHÔNG "Flip Match: Memory Card Game": app khác (LeiYang, com.studio.tiles.flipandmatch) đã dùng trên Play. Play cấm "free"/"no ads" trong tên.
+**Play title** (30) — Google Play. Khớp App Store (14.12.2026 thêm "Memory"; 02.11.2026 từng bỏ chỉ để khớp, Play không từ chối)
 ```
 Flip Match: Memory Games
 ```
+KHÔNG "Flip Match: Memory Card Game": app khác (LeiYang, com.studio.tiles.flipandmatch) đã dùng trên Play. Play cấm "free"/"no ads" trong tên.
 
 **Subtitle** (30) — App Store
 ```
