@@ -41,7 +41,8 @@
 @keyframes fx-vat { from { transform: translateX(-110%) rotate(-8deg); } to { transform: translateX(0) rotate(-8deg); } }
 
 .k-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.k-mo-nen { position: absolute; inset: 0; animation: kc-hien .3s .05s both; }
+/* Lớp PHỦ trong suốt 72% (duyệt 14.12.2026) — vẫn nhìn xuyên thấy bàn chơi phía sau */
+.k-mo-nen { position: absolute; inset: 0; opacity: .72; animation: kc-hien .3s .05s both; }
 @keyframes kc-hien { from { opacity: 0; } }
 /* CĂN GIỮA màn hình lúc diễn; bảng kết quả vào (--hien-bang) thì trượt lên chừa chỗ (15.12.2026) */
 .k-cum { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); animation: kc-cum-len .5s calc(var(--hien-bang, 3500ms) - 50ms) cubic-bezier(.3,1.2,.5,1) both; display: flex; flex-direction: column; align-items: center; }
