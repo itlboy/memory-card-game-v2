@@ -310,9 +310,9 @@ export function congXuCapNhat(truoc: string | null, id = __OTA_ID__): number {
   try { localStorage.setItem(XU_CN_KEY, JSON.stringify([...so, id].slice(-50))); } catch { return 0; }   // không ghi được sổ → không phát
   store.addScore(XU_CAP_NHAT, false);
   // 14.12.2026 (chủ dự án: "vừa update được 1000 xu mà ko thấy lên bảng xếp hạng"): trước đây chỉ cộng TRÊN MÁY — tài khoản đăng
-  // nhập không bao giờ có trên máy chủ (bảng Mọi lúc thiếu), còn khách thì lọt vào phần chênh tính BẢNG TUẦN. Gửi như quà: vào
-  // tổng xu (Mọi lúc), KHÔNG vào bảng tuần (tuan = 0) — bảng tuần chỉ đo chơi, ai cập nhật cũng được 1.000 như nhau.
-  void import('./taikhoan').then((m) => m.ghiThuong(XU_CAP_NHAT, 0)).catch(() => undefined);
+  // nhập không bao giờ có trên máy chủ. Chủ dự án chốt: "tính cả vào tuần chứ, tính tất như điểm bình thường" → vào tổng xu
+  // (Mọi lúc) VÀ bảng tuần (tuan = cả 1.000; máy chủ cho tối đa THUONG_TUAN_TOI_DA = 5.000).
+  void import('./taikhoan').then((m) => m.ghiThuong(XU_CAP_NHAT, XU_CAP_NHAT)).catch(() => undefined);
   sfx.muaXu(4);                          // viên xu trên cùng diễn "+1.000"
   suKien('xu_cap_nhat', { xu: XU_CAP_NHAT, tu: truoc ?? undefined, den: id });
   return XU_CAP_NHAT;
