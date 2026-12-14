@@ -43,16 +43,17 @@
 .k-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .k-mo-nen { position: absolute; inset: 0; animation: kc-hien .3s .05s both; }
 @keyframes kc-hien { from { opacity: 0; } }
-.k-cum { position: absolute; left: 0; right: 0; top: 37%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; }
+/* CĂN GIỮA màn hình lúc diễn; bảng kết quả vào (--hien-bang) thì trượt lên chừa chỗ (15.12.2026) */
+.k-cum { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); animation: kc-cum-len .5s calc(var(--hien-bang, 3500ms) - 50ms) cubic-bezier(.3,1.2,.5,1) both; display: flex; flex-direction: column; align-items: center; }
 
 /* Chữ: ruột màu + viền trắng + viền tối ngoài + đáy 3D. Dòng cao đủ cho dấu chồng (Ế, Ắ, Ồ) */
 .k-chu { font-family: var(--font-display); position: relative; display: flex; justify-content: center; white-space: nowrap; font-weight: 800; line-height: 1.3; padding: .16em 0 .1em; letter-spacing: .03em; isolation: isolate; -webkit-font-smoothing: antialiased; }
 .k-chu .k-l.k-cuoi { transform-origin: 30% 100%; }
-/* Chữ kiểu B "vàng kẹo" (duyệt 14.12.2026): chữ chính là VIỀN nâu dày + đáy khối + bóng; ruột chuyển màu nằm ở ::before
+/* Chữ kiểu B (duyệt 14.12.2026): chữ chính là VIỀN nâu dày + đáy khối + bóng; ruột vàng TÔ ĐẶC ở ::before (15.12: bỏ
+   background-clip:text — Safari iOS vẽ dấu Ê/Ă thành mảng nâu, ruột đục). Ruột nằm
    phía TRÊN (z 1). Đặt ruột ở lớp dưới thì lúc chữ nhún (transform tạo stacking context) viền đè mất ruột → chữ thành mảng nâu. */
 .k-chu .k-l { position: relative; display: inline-block; color: #3a1200; -webkit-text-stroke: .2em #3a1200; paint-order: stroke fill; text-shadow: 0 .1em 0 #3a1200, 0 .18em .24em rgba(0,0,0,.5); transform-origin: 50% 85%; }
-.k-chu .k-l::before { content: attr(data-c); position: absolute; left: 0; top: 0; z-index: 1; color: transparent; -webkit-text-stroke: 0; text-shadow: none;
-  background-image: linear-gradient(180deg, #fffbd6 0%, #ffe85e 36%, #ffb81f 68%, #ff8a00 100%); -webkit-background-clip: text; background-clip: text; }
+.k-chu .k-l::before { content: attr(data-c); position: absolute; left: 0; top: 0; z-index: 1; color: #ffd93b; -webkit-text-fill-color: #ffd93b; -webkit-text-stroke: 0; text-shadow: none; }
 .k-chu .k-l.k-sp { width: .24em; }
 .k-thu { position: relative; width: 150px; height: 150px; }
 .k-thu svg.k-con { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -65,7 +66,7 @@
 @keyframes kc-song { 0%,100% { transform: none; } 50% { transform: translateY(-5px); } }
 
 /* Pháo giấy: lật 3D khi rơi */
-.k-giay { position: absolute; left: 50%; top: 34%; width: 0; height: 0; }
+.k-giay { position: absolute; left: 50%; top: 48%; width: 0; height: 0; }
 .k-giay i { position: absolute; width: 8px; height: 13px; border-radius: 2px; background: var(--m); opacity: 0; animation: kc-no 2.4s calc(.3s + var(--t)) cubic-bezier(.12,.7,.35,1) both; }
 .k-giay i.k-tron { width: 9px; height: 9px; border-radius: 50%; }
 .k-giay i.k-dai { width: 5px; height: 16px; border-radius: 3px; }
@@ -207,7 +208,7 @@
 /* Giảm chuyển động: hiện thẳng, bỏ pháo / mưa / nước mắt / sét lặp */
 @media (prefers-reduced-motion: reduce) {
   .ketcuc-fx * { animation-duration: .01s !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
-  .k-phao, .k-giay, .k-mua, .k-giot, .k-set, .k-chop, .k-tia { display: none; }
+  .k-phao, .k-giay, .k-mua, .k-mua-nen, .k-giot, .k-set, .k-chop, .k-tia { display: none; }
 }
 
 /* ===================== HUY HIỆU DANH HIỆU (MoKhoaFx) ===================== */
@@ -282,3 +283,11 @@
 /* Viên 🏅 nảy khi huy hiệu bay vào */
 .dh.nay { animation: dh-nay .5s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes dh-nay { 40% { transform: scale(1.35); } }
+
+@keyframes kc-cum-len { to { top: 31%; } }
+/* Thua: mưa xiên toàn màn hình (vệt mảnh, sau con vật) */
+.k-mua-nen { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.k-mua-nen i { position: absolute; top: -14%; width: 2.5px; height: 14%; border-radius: 2px; background: linear-gradient(180deg, transparent, rgba(200,225,255,.85)); opacity: 0; transform-origin: 50% 0;
+  animation: kc-mua-xien var(--d) calc(.9s + var(--t)) linear infinite; }
+[data-theme='dark'] .k-mua-nen i { background: linear-gradient(180deg, transparent, rgba(150,190,255,.7)); }
+@keyframes kc-mua-xien { 0% { opacity: 0; transform: rotate(14deg) translateY(0); } 8% { opacity: 1; } 100% { opacity: 1; transform: rotate(14deg) translateY(860%); } }

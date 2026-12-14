@@ -155,7 +155,13 @@ function phao(x: number, y: number, t: number, m: string, m2: string, R = 58): s
   return h + '</div></div>';
 }
 // pháo ở hai mép trên + hai bên dưới chữ; tránh vùng chữ ở giữa
-const PHAO: [number, number, number, string, string, number?][] = [[62, 92, .6, '#ffd23f', '#ff5fa8'], [238, 120, .85, '#7ad7ff', '#ffffff'], [50, 330, 1.1, '#ff7ab8', '#ffd23f'], [250, 300, 1.35, '#3ddc97', '#ffffff'], [150, 60, 1.65, '#ffffff', '#ffd23f', 50], [70, 170, 1.95, '#ffd23f', '#7ad7ff'], [232, 200, 2.2, '#ff7ab8', '#ffd23f']];
+// 15.12.2026 (chủ dự án: "bên dưới trống trải quá, bắn pháo hoa toàn màn hình"): 11 quả phủ cả nửa dưới, tránh dải giữa có con vật + chữ
+const PHAO: [number, number, number, string, string, number?][] = [[62, 70, .6, '#ffd23f', '#ff5fa8'], [238, 96, .85, '#7ad7ff', '#ffffff'], [150, 34, 1.65, '#ffffff', '#ffd23f', 50],
+  [38, 290, 1.1, '#ff7ab8', '#ffd23f', 48], [264, 250, 1.35, '#3ddc97', '#ffffff', 48],
+  [72, 455, .75, '#7ad7ff', '#ffd23f'], [232, 425, 1.0, '#ffd23f', '#ff5fa8'], [150, 530, 1.5, '#ff7ab8', '#ffffff'],
+  [48, 560, 2.2, '#3ddc97', '#ffd23f', 50], [254, 555, 1.95, '#ffffff', '#7ad7ff', 50], [150, 400, 2.45, '#ffd23f', '#ffffff', 46]];
+/** Thua: mưa xiên phủ toàn màn hình, sau con vật (15.12.2026) — dưới không còn trống. */
+const MUA_NEN = `<div class="k-mua-nen">${Array.from({ length: 30 }, (_, k) => `<i style="left:${(k * 37) % 100 + 2}%;--d:${(0.7 + ((k * 13) % 5) * 0.08).toFixed(2)}s;--t:${((k * 271) % 900) / 1000}s"></i>`).join('')}</div>`;
 const GIOT = [-1, 1].map((d) => Array.from({ length: 10 }, (_, k) => `<i class="k-giot" style="left:${d < 0 ? 36 : 104}px;--x:${d * (26 + (k * 7) % 22)}px;--y:${-(16 + (k * 11) % 20)}px;--g:${d * -35}deg;--t:${(k * 0.075 + (d > 0 ? .04 : 0)).toFixed(3)}s"></i>`).join('')).join('');
 const MAU = ['#ffd23f', '#ff5fa8', '#7ad7ff', '#3ddc97', '#ffffff', '#ff8a3d', '#c4b5ff'];
 const SET = '<svg class="k-set k-{c}" viewBox="0 0 34 58"><path d="M20 2 L4 30 L15 30 L9 56 L30 22 L18 22 L26 2Z" fill="#ffe14d" stroke="#5a3a00" stroke-width="3" stroke-linejoin="round"/><path d="M19 7 L9 27" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/></svg>';
@@ -195,7 +201,7 @@ export function dungCanh(canh: 'thang' | 'ky-luc' | 'thua' | 'hoa', thu: [string
   }
   if (canh === 'thua') {
     const mua = Array.from({ length: 8 }, (_, k) => `<i style="left:${4 + k * 12}%;--t:${(k * 233) % 750}ms"></i>`).join('');
-    return `<div class="k-fx k-s-thua"><div class="k-mo-nen"></div><div class="k-chop"></div>`
+    return `<div class="k-fx k-s-thua"><div class="k-mo-nen"></div>${MUA_NEN}<div class="k-chop"></div>`
       + `<div class="k-cum"><div class="k-thu"><div class="k-may"><div class="k-may-giat">${MAY}</div>${SET.replace('{c}', 't')}${SET.replace('{c}', 'p')}<div class="k-mua">${mua}</div></div>`
       + `<div class="k-vung"><b></b><s></s></div><div class="k-than">${veThu(thu[0], 'khoc')}${GIOT}</div></div>`
       + `<div class="k-chu fx-tieu-de fx-thua">${td}</div>${vien}</div></div>`;
