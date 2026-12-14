@@ -6,6 +6,8 @@ import { danhTinhSanh } from './taikhoan';
 
 /** Lần bấm thông báo "có người thách bạn" (tăng mỗi lần) — App.vue theo dõi để mở tab Thách đấu. */
 export const moThachTuTb = ref(0);
+/** Thông báo thách tới lúc app ĐANG MỞ (không bấm) — App tải lại hộp để popup kết quả / lời mời hiện ngay (14.12.2026). */
+export const thachTbDen = ref(0);
 
 /**
  * CHUÔNG "BÁO TÔI KHI CÓ PHÒNG MỚI" (18.11.2026) — server: apps/node-server/src/thongbao.ts.
@@ -171,6 +173,9 @@ export async function khoiDongThongBao(): Promise<void> {
 
   const { PushNotifications } = await import('@capacitor/push-notifications');
   // Bấm vào thông báo → vào thẳng phòng, đi CÙNG lối với link mời (App.vue đọc ?room=). Tin giờ vàng → màn Chơi online.
+  void PushNotifications.addListener('pushNotificationReceived', (n) => {
+    if ((n.data as { thach?: unknown } | undefined)?.thach) thachTbDen.value++;
+  });
   void PushNotifications.addListener('pushNotificationActionPerformed', (a) => {
     const d = a.notification.data as { room?: unknown; gv?: unknown; thach?: unknown } | undefined;
     const code = String(d?.room ?? '');

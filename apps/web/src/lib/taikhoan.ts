@@ -686,12 +686,15 @@ export function bxhLanTruoc(loai: LoaiBxh = 'tat'): BangXh | null {
 /** HẠNG 21+ LẦN TRƯỚC (12.12.2026, chủ dự án: "đã load 100 mà đến người thứ 20 vẫn hiện loading"): lưu 100 dòng kế top của bảng
  *  "tuần này" / "mọi lúc" — mở bảng là hiện ngay cả phần dưới, số mới về thì thay lặng lẽ. Gắn người xem + tuần như bảng lần trước. */
 const khoaThem = (loai: LoaiBxh): string => `${khoaBxh(loai)}Them`;
-export function luuThemLanTruoc(loai: LoaiBxh, tuan: string | undefined, ds: DongHang[]): void {
-  try { localStorage.setItem(khoaThem(loai), JSON.stringify({ ai: aiDangXem(), tuan: tuan ?? '', ds: ds.slice(0, 100) })); } catch { /* đầy */ }
+export function luuThemLanTruoc(loai: LoaiBxh, tuan: string | undefined, ds: DongHang[], het?: number): void {
+  try { localStorage.setItem(khoaThem(loai), JSON.stringify({ ai: aiDangXem(), tuan: tuan ?? '', het, ds: ds.slice(0, 100) })); } catch { /* đầy */ }
 }
 export function themLanTruoc(loai: LoaiBxh, tuan: string | undefined): DongHang[] {
   try {
-    const v = JSON.parse(localStorage.getItem(khoaThem(loai)) ?? 'null') as { ai: string; tuan: string; ds: DongHang[] } | null;
+    const v = JSON.parse(localStorage.getItem(khoaThem(loai)) ?? 'null') as { ai: string; tuan: string; het?: number; ds: DongHang[] } | null;
+    // 14.12.2026 (chủ dự án: "bảng xếp hạng lẫn cả tuần trước"): hạng 21+ của "tuần này" lưu từ tuần đã chốt thì bỏ — trước đây
+    // không gắn mốc hết tuần nên sang tuần mới vẫn đem 100 dòng tuần cũ ra nối dưới top mới. Bản lưu cũ không có `het` cũng bỏ.
+    if (loai === 'tuan' && !tuan && !(v?.het && v.het > Date.now())) return [];
     return v && v.ai === aiDangXem() && v.tuan === (tuan ?? '') && Array.isArray(v.ds) ? v.ds : [];
   } catch { return []; }
 }

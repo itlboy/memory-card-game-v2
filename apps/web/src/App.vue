@@ -63,7 +63,7 @@ import { kiemQua, quaCho } from './lib/qua';
 import TruocVan from './components/TruocVan.vue';
 import { thongTinTruocVan, type NguCanhTruocVan, type ThongTinTruocVan } from './lib/truoc-van';
 import { lanX2, nenHoiNhac, vuaThang as vuaThangGv } from './lib/gio-vang';
-import { coChuong, gioVangBat, khaiLaiDanhTinh, moThachTuTb } from './lib/thong-bao';
+import { coChuong, gioVangBat, khaiLaiDanhTinh, moThachTuTb, thachTbDen } from './lib/thong-bao';
 const HoiNhacGioVang = defineAsyncComponent(() => import('./components/HoiNhacGioVang.vue'));
 const MatKhauDebug = defineAsyncComponent(() => import('./components/MatKhauDebug.vue'));
 import SaoBang from './components/SaoBang.vue';
@@ -364,6 +364,11 @@ if (import.meta.env.MODE !== 'test') {
   onMounted(() => { if (canHop()) void thdLib.taiHop(); setTimeout(() => { void thdLib.guiVanCho(); }, 5000); });
   watch(taiKhoanMe, () => { khaiLaiDanhTinh(); if (canHop()) void thdLib.taiHop(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && canHop()) void thdLib.taiHop(); });
+  // 14.12.2026 (chủ dự án: "có thông báo Josie chơi mà vào app thì ko thấy popup báo kết quả"): iOS không phải lúc nào cũng bắn
+  // visibilitychange khi app trở lại từ nền (xem `wake` bên dưới) → hộp không tải lại, popup kết quả không có gì để hiện. Nghe thêm
+  // `resume` của Capacitor, và tải lại khi thông báo thách tới (app đang mở) hoặc được bấm.
+  if (laApp) void import('@capacitor/app').then(({ App }) => { void App.addListener('resume', () => { if (canHop()) void thdLib.taiHop(); }); }).catch(() => undefined);
+  watch([thachTbDen, moThachTuTb], () => { if (canHop()) void thdLib.taiHop(); });
 }
 const hoiBoVanMoi = ref(false);
 let maMoiCho = '';

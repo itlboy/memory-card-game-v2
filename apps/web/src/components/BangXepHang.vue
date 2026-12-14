@@ -257,8 +257,27 @@ function napHienTai(): void {
 }
 function henNap(): void { clearTimeout(napHen); napHen = setTimeout(napHienTai, 350); }
 onBeforeUnmount(() => clearTimeout(napHen));
+/*
+ * MỞ THẺ NGAY KHI CHẠM (14.12.2026, chủ dự án: "khi bấm xuống là hiện popup luôn chứ ko phải chờ bỏ tay ra"): chạm giữ yên 70 ms là
+ * mở — chưa nhả tay. Không mở đúng lúc chạm vì bảng là danh sách cuộn: mỗi lần đặt ngón để cuộn sẽ bật thẻ rồi tắt (nháy). Ngón
+ * trượt > 8 px / trình duyệt nhận cuộn (pointercancel) trước 70 ms là huỷ; nhả sớm hơn thì `click` mở như cũ.
+ */
+const GIU_MS = 70;
+let henNhan: ReturnType<typeof setTimeout> | undefined;
+let nhanX = 0, nhanY = 0;
+function nhan(e: PointerEvent, d: DongBxh, hang?: number): void {
+  napThe(d);
+  clearTimeout(henNhan);
+  if (!thachMo.value || e.button > 0 || (e.target as Element | null)?.closest('button')) return;
+  nhanX = e.clientX; nhanY = e.clientY;
+  henNhan = setTimeout(() => bamDong(d, hang), GIU_MS);
+}
+function keoNhan(e: PointerEvent): void { if (henNhan && Math.hypot(e.clientX - nhanX, e.clientY - nhanY) > 8) huyNhan(); }
+function huyNhan(): void { clearTimeout(henNhan); henNhan = undefined; }
+onBeforeUnmount(huyNhan);
 function bamDong(d: DongBxh | undefined, hang?: number): void {
-  if (!d || !thachMo.value) return;
+  huyNhan();
+  if (!d || !thachMo.value || moThe.value === d) return;   // đã mở lúc chạm giữ → `click` khi nhả tay bỏ qua
   hangThe.value = hang && !tuanXem.value ? { hang, loai: loai.value } : null;
   moThe.value = d;   // vẽ thẻ TRƯỚC; tiếng + thống kê để sau khung hình (13.12.2026: "delay khi bấm và popup hiện lên")
   sfx.select();
@@ -336,14 +355,15 @@ async function taiThem(lamMoi = false): Promise<void> {
     const moi = r.ds.filter((d) => d.hang > tu && d.hang < mocCuoi);
     if (lamMoi) {
       const den = moi.length ? moi[moi.length - 1]!.hang : tu;
-      them.value = [...moi, ...them.value.filter((d) => d.hang > den)];
-      if (r.het && !them.value.some((d) => d.hang > den)) hetThem.value = true;
+      // Máy chủ báo HẾT → phần cũ sâu hơn là rác (bảng tuần mới ít người hơn tuần cũ) — chỉ giữ số mới (14.12.2026)
+      them.value = r.het ? moi : [...moi, ...them.value.filter((d) => d.hang > den)];
+      if (r.het) hetThem.value = true;
     } else {
       them.value = [...them.value, ...moi];
       if (r.het || !moi.length) hetThem.value = true;
     }
     boNho.set(`${l}|${w ?? ''}`, them.value);
-    if (!w) luuThemLanTruoc(l, undefined, them.value);
+    if (!w) luuThemLanTruoc(l, undefined, them.value, bang.value?.tuan?.het);
   } catch { if (!lamMoi) hetThem.value = true; } finally {
     dangThem = false;
     // Trang vừa nối chưa đẩy điểm mốc ra xa → xin tiếp
@@ -369,7 +389,7 @@ async function napBangKia(l: LoaiBxh, w: string | undefined): Promise<void> {
     const moc = b.cuoi?.[0]?.hang ?? Infinity;
     const ds = r.ds.filter((d) => d.hang > b.top.length && d.hang < moc);
     boNho.set(`${kia}|`, ds);
-    luuThemLanTruoc(kia, undefined, ds);
+    luuThemLanTruoc(kia, undefined, ds, b.tuan?.het);
   } catch { daNapKia.delete(kia); }
 }
 const mocEl = ref<HTMLElement | null>(null);
@@ -443,7 +463,7 @@ async function luuTen(): Promise<void> {
         <template v-else-if="timKq">
           <p class="tim-dem">{{ t('bxh.timDem', { n: timKq.length, bang: tenBangTim }) }}</p>
           <ol class="bxh">
-            <li v-for="(x, i) in timKq" :key="`t${i}-${x.tk ?? x.name}`" :class="{ toi: x.toi, 'bam-duoc': thachMo }" @pointerdown="napThe(x)" @click="bamDong(x, x.hang ?? undefined)">
+            <li v-for="(x, i) in timKq" :key="`t${i}-${x.tk ?? x.name}`" :class="{ toi: x.toi, 'bam-duoc': thachMo }" @pointerdown="nhan($event, x, x.hang ?? undefined)" @pointermove="keoNhan" @pointercancel="huyNhan" @click="bamDong(x, x.hang ?? undefined)">
               <span class="hang">{{ x.hang == null ? '—' : num(x.hang) }}</span>
               <span class="mat" :class="{ 'vong-mau': !!x.mau }" :style="x.mau ? { '--m': x.mau } : undefined"><MatBot :mat="x.mat ?? '🙂'" /><DauPremium :loai="x.hh" /><i v-if="x.ol && !x.toi" class="dot" :class="{ ban: x.ol.ban }" /></span>
               <span class="ten"><span class="tt"><template v-for="(p, j) in catKhop(ten(x))" :key="j"><mark v-if="p.k" class="khop">{{ p.s }}</mark><template v-else>{{ p.s }}</template></template></span><CoNuoc :qg="x.qg" /><i v-if="x.toi" class="nhan-ban">{{ t('bxh.ban') }}</i></span>
@@ -461,7 +481,7 @@ async function luuTen(): Promise<void> {
         </div>
         <!-- Đang lọc: chỉ người online, hạng thật, nút Thách như mọi dòng -->
         <ol v-else-if="bang && chiOnline" class="bxh" :class="{ mo: dangTai }" :aria-busy="dangTai">
-          <li v-for="x in dsOnline" :key="`o${x.hang}`" :class="[{ toi: x.d.toi, 'bam-duoc': thachMo }, x.hang <= 3 ? `top t${x.hang}` : '']" @pointerdown="napThe(x.d)" @click="bamDong(x.d, x.hang)">
+          <li v-for="x in dsOnline" :key="`o${x.hang}`" :class="[{ toi: x.d.toi, 'bam-duoc': thachMo }, x.hang <= 3 ? `top t${x.hang}` : '']" @pointerdown="nhan($event, x.d, x.hang)" @pointermove="keoNhan" @pointercancel="huyNhan" @click="bamDong(x.d, x.hang)">
             <span v-if="x.hang <= 3" class="hang huy"><i aria-hidden="true" /><b>{{ x.hang }}</b></span>
             <span v-else class="hang">{{ num(x.hang) }}</span>
             <span class="mat" :class="{ 'vong-mau': !!x.d.mau }" :style="x.d.mau ? { '--m': x.d.mau } : undefined"><MatBot :mat="x.d.mat ?? '🙂'" /><DauPremium :loai="x.d.hh" /><i v-if="!x.d.toi" class="dot" :class="{ ban: x.d.ol?.ban }" /></span>
@@ -476,7 +496,7 @@ async function luuTen(): Promise<void> {
         </ol>
         <template v-else-if="bang">
           <ol class="bxh" :class="{ mo: dangTai }" :aria-busy="dangTai">
-            <li v-for="{ d, hang } in dongGiua" :key="hang" :class="[{ toi: d.toi, 'bam-duoc': thachMo }, hang <= 3 ? `top t${hang}` : '']" :data-k="khoa(d)" @pointerdown="napThe(d)" @click="bamDong(d, hang)">
+            <li v-for="{ d, hang } in dongGiua" :key="hang" :class="[{ toi: d.toi, 'bam-duoc': thachMo }, hang <= 3 ? `top t${hang}` : '']" :data-k="khoa(d)" @pointerdown="nhan($event, d, hang)" @pointermove="keoNhan" @pointercancel="huyNhan" @click="bamDong(d, hang)">
               <span v-if="hang <= 3" class="hang huy"><i aria-hidden="true" /><b>{{ hang }}</b></span>
               <span v-else class="hang">{{ num(hang) }}</span>
               <span class="mat" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /><DauPremium :loai="d.hh" /><i v-if="d.ol && !d.toi" class="dot" :class="{ ban: d.ol.ban }" /></span>
@@ -495,7 +515,7 @@ async function luuTen(): Promise<void> {
                 <div v-for="i in 3" :key="i" class="xd"><i class="o mat-o" /><i class="o ten-o" :style="{ width: `${40 + (i * 19) % 30}%` }" /><i class="o so-o" /></div>
               </li>
               <li v-else-if="conKhoang" class="cham" aria-hidden="true">···</li>
-              <li v-for="d in bang.cuoi" :key="`c${d.hang}`" :class="{ toi: d.toi, 'bam-duoc': thachMo }" @pointerdown="napThe(d)" @click="bamDong(d, d.hang)">
+              <li v-for="d in bang.cuoi" :key="`c${d.hang}`" :class="{ toi: d.toi, 'bam-duoc': thachMo }" @pointerdown="nhan($event, d, d.hang)" @pointermove="keoNhan" @pointercancel="huyNhan" @click="bamDong(d, d.hang)">
                 <span class="hang">{{ num(d.hang) }}</span>
                 <span class="mat" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /><DauPremium :loai="d.hh" /><i v-if="d.ol && !d.toi" class="dot" :class="{ ban: d.ol.ban }" /></span>
                 <span class="ten"><span class="tt">{{ ten(d) }}</span><CoNuoc :qg="d.qg" /><i v-if="d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-if="d.ol?.ban && !d.toi" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="d.ol?.km && !d.toi" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small></span>
