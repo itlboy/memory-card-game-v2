@@ -1396,16 +1396,15 @@ function batDauTimThe(c: TimTheChon): void {
  */
 function xongTimThe(kq: TimTheKetVan): void {
   const may = kq.doiThu !== 'mot';
-  const coXu = kq.doiThu !== 'easy';
-  if (coXu) store.addScore(kq.diem);
+  store.addScore(kq.diem);   // mọi mức máy đều có xu (15.12.2026, chủ dự án: "cứ chơi là có xu" — trước Gà mờ 0 xu)
   totalScore.value = store.totalScore();
   if (kq.kyLucMoi) ghiKhoanhKhac('ky_luc');   // Tìm Thẻ một mình phá kỷ lục cũng là lúc vui (xin đánh giá bản 2)
   const tim = { dung: kq.dung };
   if (may) {
     const thang = kq.ketQua === 'thang';
-    store.ghiVanBoDem({ thang, may: thang && coXu, tim });
+    store.ghiVanBoDem({ thang, may: thang && kq.doiThu !== 'easy',   // bộ đếm thắng máy (danh hiệu) vẫn không tính Gà mờ tim });
     if (thang) ghiVuaThang();
-    void taiKhoan.ghiVan({ ketQua: kq.ketQua === 'xong' ? 'hoa' : kq.ketQua, score: coXu ? kq.diem : 0 });
+    void taiKhoan.ghiVan({ ketQua: kq.ketQua === 'xong' ? 'hoa' : kq.ketQua, score: kq.diem });
   } else {
     store.ghiVanBoDem({ thang: false, tim });
     void taiKhoan.dongBo();
@@ -2162,11 +2161,11 @@ watch(session.summary, (s) => {
     if (botLevel.value && session.thang.value) {   // `thang` xét cả trường hợp bot dẫn đầu
       store.saveLevel(game.config.mode, levelId.value ?? level.value, 1, 0);
     }
-    // Đấu máy: chỉ cộng điểm CỦA NGƯỜI, và mức Dễ thì không tính — nếu tính,
-    // cày máy dễ là cách nhanh nhất để mở hết theme, mọi mốc điểm mất nghĩa.
+    // Đấu máy: chỉ cộng điểm CỦA NGƯỜI. Mọi mức kể cả Gà mờ đều có xu (15.12.2026, chủ dự án: "cứ chơi là có xu";
+    // trước mức Dễ 0 xu để khỏi cày — người chơi thắng Gà mờ cả chục ván mà bảng xếp hạng đứng im, tưởng lỗi).
     if (botLevel.value) {
       const diemNguoi = s.ranking.find((r) => r.id !== 'bot')?.score ?? 0;
-      if (botLevel.value !== 'easy') store.addScore(diemNguoi);
+      store.addScore(diemNguoi);
       // Đấu máy là ván CỦA MỘT NGƯỜI nên lên sổ tài khoản được; kết cục đọc
       // `loaiKetCuc` (hoà là kết cục thứ ba). Nhiều người chung máy thì KHÔNG:
       // không biết ai đang cầm máy.
@@ -2187,7 +2186,7 @@ watch(session.summary, (s) => {
       });
       freshAchievements.value = moKhoa(dat, { treMs: HIEN_BANG_MS[canhVan()] + 400 });
       void taiKhoan.ghiVan({
-        ketQua: session.loaiKetCuc.value, score: botLevel.value === 'easy' ? 0 : diemNguoi, achievements: dat
+        ketQua: session.loaiKetCuc.value, score: diemNguoi, achievements: dat
       });
     } else {
       const diemChung = s.ranking.find((r) => !laBot(r.id))?.score ?? 0;

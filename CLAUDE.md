@@ -632,7 +632,7 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
   Nhiều người: chờ cả phòng chọn mới chấm; đúng nhanh nhất +5 × số thẻ (không nhân); trùng điểm = đồng hạng.
 - Máy: 5 mức sẵn có, mỗi mức "nhớ chắc" 2·3·5·8·11 thẻ (× 1 · 0,85 · 0,7 theo độ khó), còn lại đoán mò → đúng
   (k+1)/n, trần 97%; chọn sau 60–95% … 20–45% giờ chọn. Đối thủ chọn NGAY trong màn cấu hình (một mình / 5 máy).
-- Thưởng: xu = điểm của mình, thua vẫn được, đấu Gà mờ 0 xu. Đấu máy lên sổ tài khoản + bộ đếm thắng máy như ghép
+- Thưởng: xu = điểm của mình, thua vẫn được, mọi mức máy kể cả Gà mờ đều có xu (15.12.2026 "cứ chơi là có xu"; trước Gà mờ 0 xu). Đấu máy lên sổ tài khoản + bộ đếm thắng máy như ghép
   cặp; một mình chỉ đếm ván/chuỗi ngày + `dongBo`. CHƯA tính Chỉ số trí nhớ, danh hiệu (công thức dựa trên ghép cặp).
   Bàn vòng màn dọc NHÍCH LÊN 40% khoảng trống trên (`TIM_BAN_NHICH_LEN`, chủ dự án 28.11.2026 "chưa ở trung tâm mắt"); số đếm
   3-2-1 đặt ĐÚNG tâm thẻ giữa (`BanVongTim.tamGiua()` → `DemNguocPhu` prop `tam`). Mockup duyệt https://claude.ai/artifact/Y318uAKvc9s2m34DG2g3RS
