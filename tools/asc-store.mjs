@@ -15,6 +15,7 @@
  * giá (Free), trader status EU, và nút Submit for Review — script in nhắc cuối.
  */
 import { MOI } from './asc-moi.mjs';
+import { soatChuStore } from './soat-chu-store.mjs';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { homedir } from 'node:os';
@@ -49,6 +50,12 @@ async function api(method, path, body, lan = 0) {
   }
   if (!r.ok) throw new Error(`${method} ${path} → ${r.status}\n${text}`);
   return text ? JSON.parse(text) : null;
+}
+
+// ── Soát chữ trước khi đụng ASC: Apple từ chối 1.11.3 + 1.14.0 vì chữ store nhắc Android / "Free" ──
+{
+  const loi = soatChuStore();
+  if (loi.length) throw new Error(`Chữ App Store sẽ bị từ chối (xem tools/soat-chu-store.mjs):\n  ${loi.join('\n  ')}`);
 }
 
 // ── Đọc nội dung từ docs/store-listing.md (một nguồn duy nhất) ──

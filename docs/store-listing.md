@@ -10,6 +10,10 @@ sửa nội dung thì chạy `python3 tools/dem-ky-tu-store.py` để soát lạ
 
 ## Ảnh chụp màn hình
 
+> **CẤM trong mọi chữ App Store** (chữ trên ảnh, Name, Subtitle, Keywords, Promotional text, Có gì mới): nhắc **Android /
+> nền tảng khác** (2.3.10) và nhắc **giá — kể cả "Free / Miễn phí / Gratis"** (2.3.7). Apple đã từ chối 1.11.3 (01.12.2026) và
+> 1.14.0 (15.12.2026, phụ đề ảnh 1v1 "Free · No ads · iPhone + Android"). `node tools/soat-chu-store.mjs` soát; asc-store tự dừng nếu dính.
+
 `node tools/chup-store.mjs <url server> <thư mục ra> <en|vi>` chụp 7 cảnh ở khung
 iPhone 1290×2796 (màn app chụp ở cỡ iPhone 15 Pro Max 430×932 — 28.11.2026, chủ dự án: ảnh cũ 1320×2868 "hơi dài quá"; App Store nhận ở mục 6,7"/6,9"). Android 1080×1920, máy bên trong vẫn là màn iPhone 15 Pro Max. Server
 phải chạy bản build mới (`pnpm node:dev`) vì cảnh phòng online cần API thật.

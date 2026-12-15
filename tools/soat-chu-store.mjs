@@ -1,0 +1,71 @@
+/**
+ * SOÁT CHỮ APP STORE TRƯỚC KHI NỘP — Apple đã từ chối HAI lần vì chữ store:
+ *  - 1.11.3 (01.12.2026) — 2.3.10: ảnh + Promotional text nhắc "iPhone và Android".
+ *  - 1.14.0 (15.12.2026) — 2.3.7 + 2.3.10: phụ đề hai ảnh 1v1 "Free · No ads · iPhone + Android".
+ *    Apple: nhắc "miễn phí"/giảm giá cũng là nhắc GIÁ, không được có trong ảnh/tên/phụ đề/từ khoá.
+ *
+ * Luật:
+ *  - NỀN TẢNG KHÁC (Android, Google Play, …): cấm ở MỌI chữ App Store thấy — chữ ảnh, Name, Subtitle,
+ *    Promotional text, Keywords, Description, "Có gì mới".
+ *  - GIÁ ("free"/"miễn phí"/"gratis"…, ký hiệu tiền): cấm ở chữ ảnh, Name, Subtitle, Promotional text,
+ *    Keywords, "Có gì mới". Description được phép (Apple tự gợi ý ghi giá ở đó) — vẫn nên tránh.
+ *  - "Không quảng cáo"/"No ads" KHÔNG phải giá, được phép.
+ *
+ * Chạy tay: `node tools/soat-chu-store.mjs`. asc-store.mjs gọi hàm này TRƯỚC khi đụng ASC và dừng nếu có lỗi;
+ * apps/web/test/chu-store.test.ts chặn ở CI.
+ */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { CHU } from './anh-store-chu.mjs';
+import { MOI } from './asc-moi.mjs';
+
+const NEN_TANG = /android|google\s*play|play\s*store|huawei|app\s*gallery|samsung\s*galaxy\s*store|steam\b|windows|xbox|playstation|nintendo/i;
+
+// "free"/"miễn phí" ở các ngôn ngữ của app (45). Chữ Latinh soát theo ranh giới từ để không bắt nhầm (freeze, carefree…).
+const GIA_LATINH = /(^|[^\p{L}])(free|gratis|grátis|gratuit|gratuito|gratuita|gratuïta|gratuït|kostenlos|umsonst|za darmo|darmow\p{L}*|zdarma|zadarmo|ingyen\p{L}*|ücretsiz|bedava|percuma|miễn phí|mien phi|ilmai\p{L}*|brezplač\p{L}*|besplat\p{L}*|gratuitement|sale|discount|giảm giá|khuyến mãi)(?![\p{L}-])/iu;
+const GIA_KHAC = /無料|무료|免费|免費|бесплатн|безкоштовн|δωρεάν|חינם|مجان|مفت|मुफ़्त|मुफ्त|मोफत|বিনামূল্যে|ਮੁਫ਼ਤ|ਮੁਫ਼ਤ|મફત|ମାଗଣା|இலவச|ఉచిత|ಉಚಿತ|സൗജന്യ|ฟรี|[$€£¥₫₹]\s?\d|\d\s?[$€£¥₫₹]/u;
+
+const coGia = (s) => GIA_LATINH.test(s) || GIA_KHAC.test(s);
+
+/** Đọc các trường App Store của từng mục ngôn ngữ trong docs/store-listing.md. */
+function truongStoreListing() {
+  const md = readFileSync(fileURLToPath(new URL('../docs/store-listing.md', import.meta.url)), 'utf8');
+  const ra = [];
+  for (const muc of md.split(/\n(?=## )/)) {
+    const ten = muc.match(/^## (.+)/)?.[1] ?? '?';
+    for (const m of muc.matchAll(/\*\*([^*]+)\*\* \((\d+)\)([^\n]*)\n```\n(.*?)\n```/gs)) {
+      const truong = m[1].trim();
+      if (!['Name', 'Subtitle', 'Promotional text', 'Keywords', 'Description'].includes(truong)) continue;
+      ra.push({ noi: `store-listing / ${ten} / ${truong}`, chu: m[4], gia: truong !== 'Description' });
+    }
+  }
+  return ra;
+}
+
+/** Trả về danh sách lỗi (rỗng = sạch). */
+export function soatChuStore() {
+  const cac = [...truongStoreListing()];
+  for (const [ng, canh] of Object.entries(CHU)) {
+    for (const [k, v] of Object.entries(canh)) {
+      for (const s of [v].flat()) if (typeof s === 'string') cac.push({ noi: `ảnh store / ${ng} / ${k}`, chu: s, gia: true });
+    }
+  }
+  for (const [ng, v] of Object.entries(MOI)) cac.push({ noi: `Có gì mới / ${ng}`, chu: String(v), gia: true });
+
+  const loi = [];
+  for (const { noi, chu, gia } of cac) {
+    const nt = chu.match(NEN_TANG);
+    if (nt) loi.push(`${noi}: nhắc nền tảng khác "${nt[0]}" (Apple 2.3.10)`);
+    if (gia && coGia(chu)) loi.push(`${noi}: nhắc giá/"miễn phí" (Apple 2.3.7) — "${chu.slice(0, 80)}"`);
+  }
+  return loi;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const loi = soatChuStore();
+  if (loi.length) {
+    console.error(`✗ ${loi.length} chỗ chữ App Store sẽ bị từ chối:\n  ` + loi.join('\n  '));
+    process.exit(1);
+  }
+  console.log('✓ chữ App Store sạch: không nhắc nền tảng khác, không nhắc giá');
+}
