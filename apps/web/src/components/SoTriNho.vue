@@ -19,7 +19,6 @@ import KhungBong from './KhungBong.vue';
  * MÀU: phần chính lấy màu của BẬC; ngọc chỉ còn ở các cột — hai tông (đậm nền sáng, sáng nền tối) vì một tông chỉ đạt 2,7–3,0.
  */
 import { Check, ChartColumn, Crown, Info, Play, Share2, X } from 'lucide-vue-next';
-import { LAN_MO_CHANG } from '@mm/engine';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { moChucNang } from '@/lib/phan-tich';
 import { bcp, t, td } from '@/lib/i18n';
@@ -159,7 +158,7 @@ const veAnh = (): Promise<Blob> => {
   return veAnhTriNho({
     tenApp: t('tb.thuongHieu'), tieuDe: hoSo.value.xong && tenToi.value ? t('tn.cs.cua', { ten: tenToi.value }) : t('tn.ten'), diem: k.diem ?? 0, bac: k.bac ?? 0, tenBac: tenBac(k.bac ?? 0),
     cacBac: Array.from({ length: SO_BAC }, (_, i) => tenBac(i)),
-    chang: k.chang.map((c, i) => ({ nhan: td(`tn.chang.${i}`), tiLe: c.mo ? c.tiLe : null })),
+    chang: k.chang.map((c, i) => ({ nhan: td(`tn.chang.${i}`), tiLe: c.tiLe })),
     cau: t('tn.cs.cau'), taiApp: t('tn.cs.taiApp'), link: LINK_TAI,
     nguoi: hoSo.value.xong ? { ten: tenToi.value, mat: hoSo.value.mat, mau: hoSo.value.mau } : undefined,
     ngay14: cot.map((c) => c.diem), nhan14: [ngayThang(cot[0]!.k), ngayThang(cot[cot.length - 1]!.k)],
@@ -242,10 +241,12 @@ const coNhan = (k: string, i: number): boolean =>
         </div>
         <!-- ĐIỀU KIỆN THỨ HAI (02.12.2026, mockup duyệt https://claude.ai/artifact/BKqw1dTzfwv8mhkts2Gp9M; chủ dự án: "chơi đủ rồi sao
              vẫn xám?"): ngoài 3 cỡ bàn còn cần MOC_CO_DIEM lần nhớ trong ngày — trước đây không hiện ở đâu. -->
-        <div v-if="laHomNay" class="lan-nho" :class="{ du: ky.coHoi >= MOC_CO_DIEM }">
+        <!-- Hiện ở MỌI ngày (số của ngày đó) — bảng không đổi chiều cao khi bấm qua lại các ngày (15.12.2026, chủ dự án);
+             câu "còn N lần" chỉ có nghĩa với hôm nay, ngày cũ thì giữ chỗ ẩn -->
+        <div class="lan-nho" :class="{ du: ky.coHoi >= MOC_CO_DIEM }">
           <span class="t1"><Check v-if="ky.coHoi >= MOC_CO_DIEM" :size="14" :stroke-width="3.5" aria-hidden="true" />{{ t('tn.lanNho', { n: Math.min(ky.coHoi, MOC_CO_DIEM), m: MOC_CO_DIEM }) }}</span>
           <span class="thanh" aria-hidden="true"><i :style="{ width: `${Math.min(100, ky.coHoi / MOC_CO_DIEM * 100)}%` }" /></span>
-          <small v-if="ky.coHoi < MOC_CO_DIEM">{{ t('tn.conLanNho', { n: MOC_CO_DIEM - ky.coHoi }) }}</small>
+          <small :style="laHomNay && ky.coHoi < MOC_CO_DIEM ? undefined : { visibility: 'hidden' }">{{ t('tn.conLanNho', { n: Math.max(1, MOC_CO_DIEM - ky.coHoi) }) }}</small>
         </div>
         <!-- GHI CHÚ "CÒN THAY ĐỔI" (02.12.2026, mockup duyệt https://claude.ai/artifact/PFWCc3Ybd75tU4bsotf4Jf; chủ dự án: "note để người chơi
              hiểu chỉ số này vẫn có thể thay đổi dựa vào kết quả tới đây") -->
@@ -257,10 +258,10 @@ const coNhan = (k: string, i: number): boolean =>
       <section class="khoi" :aria-label="t('tn.tab5')">
         <h3 class="dau-khoi">{{ t('tn.tab5') }}</h3>
         <div class="hinh tru">
-          <div v-for="(c, i) in ky.chang" :key="i" class="c" :class="{ khoa: !c.mo }">
+          <div v-for="(c, i) in ky.chang" :key="i" class="c" :class="{ khoa: c.tiLe === null }">
             <span class="than">
-              <b>{{ c.mo ? `${Math.round(c.tiLe! * 100)}%` : `${c.n}/${LAN_MO_CHANG}` }}</b>
-              <i :style="c.mo ? { height: caoThan(Math.max(0.04, c.tiLe!)) } : undefined" />
+              <b>{{ c.tiLe !== null ? `${Math.round(c.tiLe * 100)}%` : '–' }}</b>
+              <i :style="c.tiLe !== null ? { height: caoThan(Math.max(0.04, c.tiLe)) } : undefined" />
             </span>
             <small>{{ td(`tn.chang.${i}`) }}</small>
           </div>

@@ -124,6 +124,11 @@ Trước: người chơi gửi CẢ BÀN (tới 15 KB) 4 lần/giây cho ngườ
 - Test: engine `phat-lai.test.ts` · máy chủ `apps/web/test/xem-van-su-kien.test.ts` (kho giả: mất dữ liệu, hỏng, app cũ hai
   chiều, chờ 15 s) · hai đầu app `apps/web/test/xem-van-phat-lai.test.ts` (người chơi thật ↔ người xem thật, vào giữa ván,
   mất kết nối gửi bù — so `snapshot()`). CHƯA thử hai máy thật.
+- **Người xem = trải nghiệm như người chơi, KHÔNG lên sổ (15.12.2026, 1.15.5)**: hết ván có KetCucFx rồi mới tới bảng kết quả
+  (`HIEN_BANG_MS`) — XemVanSolo theo kết cục NGƯỜI CHƠI (`kq.kc`, một mình xong ván = thắng), phòng online (OnlineGame /
+  OnlineTimThe) là cảnh mừng người thắng. Người xem KHÔNG `ghiVanBoDem` / `earned` / `moKhoa` / `ghiVan` / `addScore` — mọi
+  nhánh kết ván phải chặn `spectator` / `xem` TRƯỚC các lệnh đó (lỗi cũ: ván thường online người xem được mở danh hiệu).
+  Xem Tìm Thẻ dùng đúng khuôn HUD của TimThe (viên xu + lượt + dải người khi đấu máy), nút trái = thoát xem.
 
 ## GIAO DIỆN MÁY TÍNH (03.12.2026, mockup duyệt https://claude.ai/artifact/FdJnCjf5nyntasvApHJjdE — 1.11.88; MỞ CHO MỌI NGƯỜI 1.11.108, 04.12.2026)
 
@@ -2475,7 +2480,7 @@ KHÁC "Thách đấu ở bảng xếp hạng" ở trên (mời vào phòng chơi
 
 ## Chỉ số trí nhớ bản 3 (1.9.57, 25.11.2026 — MỞ CHO MỌI NGƯỜI từ 1.9.66, `hienTriNho = ref(true)` ở lib/tri-nho.ts; trang nghiên cứu https://claude.ai/artifact/D1HPHCCMsVXdgzoFwRjjsu)
 - CÔNG THỨC (engine `chiSoTriNho`, scoring.ts): cộng 5 CHẶNG NHỚ theo độ lâu (vừa thấy · 2–3 · 4–7 · 8–15 · 16+ lượt),
-  điểm chặng 50·150·200·275·325 = 1000; điểm chặng = tỉ lệ nhớ ĐÃ TRỪ ĂN MAY × điểm chặng; chặng cần 5 lần gặp trong kỳ mới mở.
+  điểm chặng 50·150·200·275·325 = 1000; điểm chặng = tỉ lệ nhớ ĐÃ TRỪ ĂN MAY × điểm chặng; chặng cần 5 lần gặp trong kỳ mới mở (mới CỘNG ĐIỂM); tỉ lệ % thì hiện từ lần gặp đầu (15.12.2026, chủ dự án).
   Thay "tỉ lệ × trần của bàn" (bàn 16 thẻ trần 425, chọn bàn to là lên điểm).
 - TRỪ ĂN MAY: engine cộng `mayTheo[chặng] += 1/số lá còn úp` cho mỗi cơ hội (game.ts `ghiTriNho`); tỉ lệ = (nhớ − may)/(lần − may).
   KHÔNG BỎ: mô phỏng (`packages/engine/test/mo-phong-tri-nho.test.ts`) cho thấy không trừ thì người không nhớ gì vẫn ~400

@@ -93,7 +93,8 @@ describe('điểm trí nhớ', () => {
     const k = chiSoTriNho([LAN_MO_CHANG, 4, 0, 0, 0], [0, 0, 0, 0, 0]);
     expect(k.chang.map((c) => c.mo)).toEqual([true, false, false, false, false]);
     expect(k.diem).toBe(50);
-    expect(k.chang[1]).toMatchObject({ n: 4, tiLe: null, diem: 0, toiDa: 150 });
+    expect(k.chang[1]).toMatchObject({ n: 4, tiLe: 1, diem: 0, toiDa: 150 });   // chưa mở vẫn có tỉ lệ để hiện, không cộng điểm
+    expect(k.chang[2]).toMatchObject({ n: 0, tiLe: null });
   });
 
   it('điểm chặng = tỉ lệ nhớ × điểm của chặng; nhớ hết cả 5 chặng = 1000', () => {

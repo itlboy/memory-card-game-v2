@@ -131,7 +131,7 @@ export interface ChangNho {
   n: number;
   /** Đủ `LAN_MO_CHANG` lần → có điểm. */
   mo: boolean;
-  /** Tỉ lệ nhớ 0..1 ĐÃ TRỪ ĂN MAY; `null` khi chặng chưa mở. */
+  /** Tỉ lệ nhớ 0..1 ĐÃ TRỪ ĂN MAY; `null` khi chưa gặp lần nào (chưa mở vẫn có — chỉ để hiện). */
   tiLe: number | null;
   diem: number;
   toiDa: number;
@@ -147,11 +147,13 @@ export function chiSoTriNho(
   const chang: ChangNho[] = DIEM_CHANG.map((toiDa, i) => {
     const dung = nho?.[i] ?? 0;
     const n = dung + (quen?.[i] ?? 0);
-    if (n < LAN_MO_CHANG) return { n, mo: false, tiLe: null, diem: 0, toiDa };
+    if (n === 0) return { n, mo: false, tiLe: null, diem: 0, toiDa };
     // Kẹp phần may dưới số lần: bàn 2 lá cuối thì may = 1 mỗi lần, mẫu số về 0
     const m = Math.min(Math.max(0, may?.[i] ?? 0), n - 0.5);
     const tiLe = Math.min(1, Math.max(0, (dung - m) / (n - m)));
-    return { n, mo: true, tiLe, diem: Math.round(tiLe * toiDa), toiDa };
+    // Tỉ lệ HIỆN từ lần gặp đầu (15.12.2026, chủ dự án: "cứ cho tính mọi lúc"); ĐIỂM vẫn chỉ cộng khi chặng đủ `LAN_MO_CHANG` lần
+    const mo = n >= LAN_MO_CHANG;
+    return { n, mo, tiLe, diem: mo ? Math.round(tiLe * toiDa) : 0, toiDa };
   });
   const mo = chang.filter((c) => c.mo);
   return { diem: mo.length ? mo.reduce((s, c) => s + c.diem, 0) : null, chang };
