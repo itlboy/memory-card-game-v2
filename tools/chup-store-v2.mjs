@@ -231,11 +231,16 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
     const chupDang = async () => { if (!daChup && may[1].an >= 1 && (may[0].an >= 1 || may[1].an >= 2)) { await cho(900); await chupTho('online1v1'); daChup = true; } };
     const chupThang = async () => {
       if (tho.thang1v1 || !(await pg.evaluate(DOC)).every(([, xong]) => xong)) return;
+      // Đúng cảnh = khung hiệu ứng còn VÀ bảng kết quả (ResultDialog `.kq-online`) chưa hiện. Khung có thể còn sau khi
+      // bảng đã lên (sv 16.12 chụp nhầm bảng 0–0) nên phải xét cả hai — lỡ thì không chụp bừa.
+      const dungCanh = () => pg.evaluate(() => !!document.querySelector('.ketcuc-fx') && !document.querySelector('.kq-online'));
       let co = false;
-      for (let k = 0; k < 60 && !(co = await pg.evaluate(() => !!document.querySelector('.ketcuc-fx'))); k++) await pg.waitForTimeout(50);
-      if (!co) return;   // lỡ khung hiệu ứng (zh 15.12 chụp nhầm bảng điểm) — không chụp bừa
+      for (let k = 0; k < 60 && !(co = await dungCanh()); k++) await pg.waitForTimeout(50);
+      if (!co) return;
       await pg.waitForTimeout(800);
-      if (await pg.evaluate(() => !!document.querySelector('.ketcuc-fx'))) tho.thang1v1 = [(await pg.screenshot({ type: 'png' })).toString('base64')];
+      if (!(await dungCanh())) return;
+      const anh = (await pg.screenshot({ type: 'png' })).toString('base64');
+      if (await dungCanh()) tho.thang1v1 = [anh];
     };
     for (let vong = 0; vong < 40; vong++) {
       for (const m of may) {
