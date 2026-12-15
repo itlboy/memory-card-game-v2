@@ -1863,6 +1863,7 @@ const ro: TuDien = {
   'tnc.chienDich': "Campanie",
   'tnc.manCd': "Nivelul {n}/{t}",
   'tnc.phaDao': "Terminată",
+  'tnc.saoCd': "{n}/{t} stele",
   'tnc.thang': "A câștigat {w}/{m}",
   'tnc.doiDau': "Față în față, 30 de zile",
   'tnc.chuaDau': "Niciun meci încă",

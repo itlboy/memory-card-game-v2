@@ -1848,6 +1848,7 @@ const fi: TuDien = {
   'tnc.chienDich': "Kampanja",
   'tnc.manCd': "Taso {n}/{t}",
   'tnc.phaDao': "Läpäisty",
+  'tnc.saoCd': "{n}/{t} tähteä",
   'tnc.thang': "Voitti {w}/{m}",
   'tnc.doiDau': "Keskinäiset, 30 päivää",
   'tnc.chuaDau': "Ei vielä otteluita",

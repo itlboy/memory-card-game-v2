@@ -1850,6 +1850,7 @@ const ur: TuDien = {
   'tnc.chienDich': "مہم",
   'tnc.manCd': "لیول {n}/{t}",
   'tnc.phaDao': "مکمل",
+  'tnc.saoCd': "{n}/{t} ستارے",
   'tnc.thang': "جیت {w}/{m}",
   'tnc.doiDau': "آمنے سامنے، 30 دن",
   'tnc.chuaDau': "ابھی کوئی میچ نہیں",

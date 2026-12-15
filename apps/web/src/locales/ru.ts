@@ -1868,6 +1868,7 @@ const ru: TuDien = {
   'tnc.chienDich': "Кампания",
   'tnc.manCd': "Уровень {n}/{t}",
   'tnc.phaDao': "Пройдено",
+  'tnc.saoCd': "{n}/{t} звёзд",
   'tnc.thang': "Побед {w}/{m}",
   'tnc.doiDau': "Личные встречи, 30 дней",
   'tnc.chuaDau': "Партий между вами пока нет",

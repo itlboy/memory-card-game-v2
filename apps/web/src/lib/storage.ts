@@ -2,6 +2,10 @@ import { CAMPAIGN_LEVELS, DEFAULT_OPTIONS, LEVEL_KEYS, coHoiNho, doiDanhHieu, do
 import type { BoardOptions, Mode, RoomConfig } from '@mm/engine';
 import { ref } from 'vue';
 import { heSoXu } from './gio-vang-gio';
+import { SO_MAN_TIM } from './chien-dich-tim';
+
+/** Tổng sao chiến dịch tối đa: Lật cặp + Tìm Thẻ, mỗi màn 3 sao (thẻ người chơi "★ N/360"). */
+export const SAO_CD_TOI_DA = 3 * (CAMPAIGN_LEVELS + SO_MAN_TIM);
 
 /**
  * Nhịp "tổng xu vừa được CỘNG" (23.11.2026, chủ dự án: "phải sang trang chủ mới cập nhật điểm và thứ hạng… làm luôn lúc đó,
@@ -326,6 +330,14 @@ export const store = {
       ...daQua(s, (mode) => mode === 'campaign')
     ].filter((n) => Number.isFinite(n));
     return ids.length ? Math.min(CAMPAIGN_LEVELS, Math.max(...ids) + 1) : 1;
+  },
+  /** TỔNG SAO chiến dịch (15.12.2026): Lật cặp (≤ 3 mỗi màn) + Tìm Thẻ — bảng xếp hạng hiện dưới tên. */
+  saoCd(): number {
+    const s = read();
+    const cd = this.progress('campaign');
+    const lat = Object.entries(cd).reduce((n, [k, v]) => n + (Number(k) >= 1 && Number(k) <= CAMPAIGN_LEVELS ? Math.min(3, v.stars) : 0), 0);
+    const tim = Object.entries(s.timCD ?? {}).reduce((n, [k, v]) => n + (Number(k) >= 1 && Number(k) <= SO_MAN_TIM ? Math.min(3, v.stars) : 0), 0);
+    return lat + tim;
   },
   /** Màn Chiến dịch CAO NHẤT đã qua (0 = chưa qua màn nào, CAMPAIGN_LEVELS = phá đảo) — thẻ người chơi trên bảng xếp hạng. */
   manCdDaQua(): number {

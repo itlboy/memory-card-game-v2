@@ -1872,6 +1872,7 @@ const pl: TuDien = {
   'tnc.chienDich': "Kampania",
   'tnc.manCd': "Poziom {n}/{t}",
   'tnc.phaDao': "Ukończono",
+  'tnc.saoCd': "{n}/{t} gwiazdek",
   'tnc.thang': "Wygrane {w}/{m}",
   'tnc.doiDau': "Pojedynki bezpośrednie, 30 dni",
   'tnc.chuaDau': "Jeszcze nie graliście",

@@ -1848,6 +1848,7 @@ const gu: TuDien = {
   'tnc.chienDich': "અભિયાન",
   'tnc.manCd': "લેવલ {n}/{t}",
   'tnc.phaDao': "પૂર્ણ",
+  'tnc.saoCd': "{n}/{t} તારા",
   'tnc.thang': "જીત {w}/{m}",
   'tnc.doiDau': "સામસામે, 30 દિવસ",
   'tnc.chuaDau': "હજી કોઈ મુકાબલો નથી",

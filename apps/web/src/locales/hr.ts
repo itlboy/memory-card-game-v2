@@ -1863,6 +1863,7 @@ const hr: TuDien = {
   'tnc.chienDich': "Kampanja",
   'tnc.manCd': "Razina {n}/{t}",
   'tnc.phaDao': "Završeno",
+  'tnc.saoCd': "{n}/{t} zvjezdica",
   'tnc.thang': "Pobjeda {w}/{m}",
   'tnc.doiDau': "Međusobno, 30 dana",
   'tnc.chuaDau': "Još nema mečeva",

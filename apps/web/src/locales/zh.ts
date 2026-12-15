@@ -1848,6 +1848,7 @@ const zh: TuDien = {
   'tnc.chienDich': "闯关",
   'tnc.manCd': "第 {n}/{t} 关",
   'tnc.phaDao': "通关",
+  'tnc.saoCd': "{n}/{t} 颗星",
   'tnc.thang': "胜 {w}/{m}",
   'tnc.doiDau': "交手记录，30 天",
   'tnc.chuaDau': "暂无对局",

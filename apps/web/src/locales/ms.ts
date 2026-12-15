@@ -1849,6 +1849,7 @@ const ms: TuDien = {
   'tnc.chienDich': "Kempen",
   'tnc.manCd': "Tahap {n}/{t}",
   'tnc.phaDao': "Tamat",
+  'tnc.saoCd': "{n}/{t} bintang",
   'tnc.thang': "Menang {w}/{m}",
   'tnc.doiDau': "Satu lawan satu, 30 hari",
   'tnc.chuaDau': "Belum ada perlawanan",

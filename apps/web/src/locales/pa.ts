@@ -1848,6 +1848,7 @@ const pa: TuDien = {
   'tnc.chienDich': "ਕੈਂਪੇਨ",
   'tnc.manCd': "ਲੈਵਲ {n}/{t}",
   'tnc.phaDao': "ਪੂਰਾ",
+  'tnc.saoCd': "{n}/{t} ਤਾਰੇ",
   'tnc.thang': "ਜਿੱਤ {w}/{m}",
   'tnc.doiDau': "ਆਹਮੋ-ਸਾਹਮਣੇ, 30 ਦਿਨ",
   'tnc.chuaDau': "ਹਾਲੇ ਕੋਈ ਮੁਕਾਬਲਾ ਨਹੀਂ",

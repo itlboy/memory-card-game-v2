@@ -1848,6 +1848,7 @@ const fil: TuDien = {
   'tnc.chienDich': "Kampanya",
   'tnc.manCd': "Level {n}/{t}",
   'tnc.phaDao': "Tapos na",
+  'tnc.saoCd': "{n}/{t} bituin",
   'tnc.thang': "Panalo {w}/{m}",
   'tnc.doiDau': "Head-to-head, 30 araw",
   'tnc.chuaDau': "Wala pang laban",

@@ -1849,6 +1849,7 @@ const th: TuDien = {
   'tnc.chienDich': "แคมเปญ",
   'tnc.manCd': "ด่าน {n}/{t}",
   'tnc.phaDao': "ผ่านครบ",
+  'tnc.saoCd': "ดาว {n}/{t}",
   'tnc.thang': "ชนะ {w}/{m}",
   'tnc.doiDau': "ผลเจอกันตรง ๆ 30 วัน",
   'tnc.chuaDau': "ยังไม่เคยแข่ง",

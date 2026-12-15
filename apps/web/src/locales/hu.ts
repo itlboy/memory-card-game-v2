@@ -1855,6 +1855,7 @@ const hu: TuDien = {
   'tnc.chienDich': "Kampány",
   'tnc.manCd': "{n}/{t}. pálya",
   'tnc.phaDao': "Teljesítve",
+  'tnc.saoCd': "{n}/{t} csillag",
   'tnc.thang': "Nyert: {w}/{m}",
   'tnc.doiDau': "Egymás ellen, 30 nap",
   'tnc.chuaDau': "Még nincs meccs",

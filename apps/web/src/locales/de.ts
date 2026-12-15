@@ -1851,6 +1851,7 @@ const de: TuDien = {
   'tnc.chienDich': "Kampagne",
   'tnc.manCd': "Level {n}/{t}",
   'tnc.phaDao': "Durchgespielt",
+  'tnc.saoCd': "{n}/{t} Sterne",
   'tnc.thang': "{w}/{m} gewonnen",
   'tnc.doiDau': "Direktvergleich, 30 Tage",
   'tnc.chuaDau': "Noch keine Spiele",

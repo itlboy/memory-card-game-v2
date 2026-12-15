@@ -1850,6 +1850,7 @@ const nb: TuDien = {
   'tnc.chienDich': "Kampanje",
   'tnc.manCd': "Nivå {n}/{t}",
   'tnc.phaDao': "Fullført",
+  'tnc.saoCd': "{n}/{t} stjerner",
   'tnc.thang': "Vant {w}/{m}",
   'tnc.doiDau': "Head-to-head, 30 dager",
   'tnc.chuaDau': "Ingen kamper ennå",

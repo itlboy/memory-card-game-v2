@@ -1854,6 +1854,7 @@ const fr: TuDien = {
   'tnc.chienDich': "Campagne",
   'tnc.manCd': "Niveau {n}/{t}",
   'tnc.phaDao': "Terminée",
+  'tnc.saoCd': "{n}/{t} étoiles",
   'tnc.thang': "Gagné {w}/{m}",
   'tnc.doiDau': "Face à face, 30 jours",
   'tnc.chuaDau': "Aucune partie pour l’instant",

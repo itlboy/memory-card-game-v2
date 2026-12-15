@@ -1882,6 +1882,7 @@ const ar: TuDien = {
   'tnc.chienDich': "المغامرة",
   'tnc.manCd': "المرحلة {n}/{t}",
   'tnc.phaDao': "أُنجزت",
+  'tnc.saoCd': "{n}/{t} نجمة",
   'tnc.thang': "فوز {w}/{m}",
   'tnc.doiDau': "وجهًا لوجه، 30 يومًا",
   'tnc.chuaDau': "لا مباريات بعد",

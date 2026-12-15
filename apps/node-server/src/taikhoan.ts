@@ -17,6 +17,11 @@ export const manCdGui = (than: Record<string, unknown> | null | undefined): numb
   const n = than?.manCd;
   return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= CAMPAIGN_LEVELS ? n : null;
 };
+/** TỔNG SAO chiến dịch (Lật cặp + Tìm Thẻ, 15.12.2026) — dòng nhỏ dưới tên trên bảng xếp hạng. Cùng luật như `manCdGui` (chỉ khoe). */
+export const saoCdGui = (than: Record<string, unknown> | null | undefined): number | null => {
+  const n = than?.saoCd;
+  return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 999 ? n : null;
+};
 /**
  * CỜ QUỐC GIA trên bảng xếp hạng (09.12.2026): nước đọc từ header Cloudflare lúc gửi điểm / hồ sơ — KHÔNG nhận nước máy khai.
  * `anCo: true` (người chơi tắt "Hiện cờ nước tôi") → '' = ẩn, giữ ẩn qua các lần gửi điểm sau cho tới khi họ tắt.
@@ -586,7 +591,7 @@ export interface TaiKhoan {
   /** Thẻ người chơi (bấm một dòng bảng xếp hạng, 10.12.2026): hạng tuần này, hạng mọi lúc, tổng xu, thắng / số ván. */
   hoSo(ai: string, now: number): Promise<HoSoNguoi | null>;
 }
-export interface HoSoNguoi { hangTuan: number | null; hangTat: number | null; totalScore: number; wins: number; matches: number; manCd: number | null }
+export interface HoSoNguoi { hangTuan: number | null; hangTat: number | null; totalScore: number; wins: number; matches: number; manCd: number | null; saoCd: number | null }
 export interface DongNguoi { name: string; mat: string; mau?: string; hh?: string; qg?: string; khach?: number; ol?: { sid?: string; ban: boolean; km?: true } }
 export interface CuaSoTuan { tuan: string; nay: boolean; hang: number; tong: number; diem?: number; ds: (DongNguoi & { ai: string; hang: number; totalScore: number })[] }
 
@@ -670,7 +675,7 @@ export async function moTaiKhoan(
    */
   for (const bang of ['users', 'guest_scores']) {
     // `ten_hien` (chỉ users): TÊN HỒ SƠ người chơi tự đặt — bảng xếp hạng hiện tên này thay tên Google (chủ dự án 25.11.2026)
-    for (const [cot, kieu] of [['mat', 'VARCHAR(16) NULL'], ['mau', 'CHAR(7) NULL'], ['hh', 'VARCHAR(8) NULL'], ['qg', 'CHAR(2) NULL'], ['man_cd', 'SMALLINT NULL'], ...(bang === 'users' ? [['ten_hien', 'VARCHAR(32) NULL'] as const] : [])] as const) {
+    for (const [cot, kieu] of [['mat', 'VARCHAR(16) NULL'], ['mau', 'CHAR(7) NULL'], ['hh', 'VARCHAR(8) NULL'], ['qg', 'CHAR(2) NULL'], ['man_cd', 'SMALLINT NULL'], ['sao_cd', 'SMALLINT NULL'], ...(bang === 'users' ? [['ten_hien', 'VARCHAR(32) NULL'] as const] : [])] as const) {
       const [co] = await pool.query(
         `SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?`, [bang, cot]
       );
@@ -769,8 +774,8 @@ export async function moTaiKhoan(
    *    ghép lại theo điểm mới nhất (`ghepTop`) — vừa chơi xong là thấy mình đúng chỗ, chỉ người khác trễ ≤30s.
    * Một pod (Deployment replicas 1) nên RAM là đủ; nhiều pod thì mỗi pod một bản, vẫn đúng tới 30 giây.
    */
-  const COT_U = "CAST(id AS CHAR) AS k, 0 AS la_khach, name, ten_hien, mat, mau, hh, qg, total_score, wins, matches";
-  const COT_K = "guest_hash AS k, 1 AS la_khach, name, mat, mau, hh, qg, total_score, wins, matches";
+  const COT_U = "CAST(id AS CHAR) AS k, 0 AS la_khach, name, ten_hien, mat, mau, hh, qg, sao_cd, total_score, wins, matches";
+  const COT_K = "guest_hash AS k, 1 AS la_khach, name, mat, mau, hh, qg, sao_cd, total_score, wins, matches";
   let bxhCache: { luc: number; top: Record<string, unknown>[]; tong: number; cuoi: Record<string, unknown>[] } | null = null;
   /** 3 người CHÓT (hạng tong-2..tong), xếp giảm dần — chủ dự án 20.11.2026: nhìn là biết bảng có bao nhiêu người. */
   const baCuoi = (ds: Record<string, unknown>[]) =>
@@ -799,6 +804,7 @@ export async function moTaiKhoan(
       ...(mauHoSo(r.mau) ? { mau: mauHoSo(r.mau) } : {}),
       ...(huyHieuHoSo(r.hh) ? { hh: huyHieuHoSo(r.hh) } : {}),
       ...(maNuoc(r.qg) ? { qg: maNuoc(r.qg) } : {}),
+      ...(Number(r.sao_cd) > 0 ? { sao: Number(r.sao_cd) } : {}),
       khach: khach && !ten ? soKhach(k) : undefined,
       totalScore: Number(r.total_score), wins: Number(r.wins), matches: Number(r.matches),
       ...(ol ? { ol } : {}),
@@ -1004,7 +1010,7 @@ export async function moTaiKhoan(
      LEFT JOIN users u ON w.is_guest = 0 AND u.id = CAST(w.player AS UNSIGNED)
      LEFT JOIN guest_scores g ON w.is_guest = 1 AND g.guest_hash = w.player
      WHERE w.week_start = ? AND (w.matches > 0 OR w.score > 0) AND ((w.is_guest = 0 AND u.id IS NOT NULL) OR (w.is_guest = 1 AND g.hidden = 0))`;
-  const COT_TUAN = "w.player AS k, w.is_guest AS la_khach, COALESCE(u.name, g.name, '') AS name, u.ten_hien AS ten_hien, COALESCE(u.mat, g.mat) AS mat, COALESCE(u.mau, g.mau) AS mau, COALESCE(u.hh, g.hh) AS hh, COALESCE(u.qg, g.qg) AS qg, w.score AS total_score, w.wins, w.matches";
+  const COT_TUAN = "w.player AS k, w.is_guest AS la_khach, COALESCE(u.name, g.name, '') AS name, u.ten_hien AS ten_hien, COALESCE(u.mat, g.mat) AS mat, COALESCE(u.mau, g.mau) AS mau, COALESCE(u.hh, g.hh) AS hh, COALESCE(u.qg, g.qg) AS qg, COALESCE(u.sao_cd, g.sao_cd) AS sao_cd, w.score AS total_score, w.wins, w.matches";
   const tuanCache = new Map<string, { luc: number; top: Record<string, unknown>[]; tong: number; cuoi: Record<string, unknown>[]; coTruoc: boolean }>();
   async function topTuan(tuan: string, now: number) {
     const c = tuanCache.get(tuan);
@@ -1105,7 +1111,7 @@ export async function moTaiKhoan(
       }
       return {
         hangTuan, hangTat: Number(g.matches) > 0 ? Number(u1.n) + Number(k1.n) + 1 : null,
-        totalScore: diem, wins: Number(g.wins), matches: Number(g.matches), manCd: g.man_cd == null ? null : Number(g.man_cd)
+        totalScore: diem, wins: Number(g.wins), matches: Number(g.matches), manCd: g.man_cd == null ? null : Number(g.man_cd), saoCd: g.sao_cd == null ? null : Number(g.sao_cd)
       };
     },
     datDsOnline(f) { dsOnline = f; },
@@ -1283,14 +1289,15 @@ export async function moTaiKhoan(
         const cu: DongKhach | null = r ? { total: Number(r.total_score), wins: Number(r.wins), matches: Number(r.matches), updatedAt: Number(r.updated_at), daTieu: Number(r.xu_da_tieu ?? 0) } : null;
         const d = locDiemKhach(than, cu, now);
         await pool!.execute(
-          `INSERT INTO guest_scores (guest_hash, name, total_score, wins, matches, created_at, updated_at, hidden, mat, mau, hh, xu_da_tieu, qg, man_cd) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO guest_scores (guest_hash, name, total_score, wins, matches, created_at, updated_at, hidden, mat, mau, hh, xu_da_tieu, qg, man_cd, sao_cd) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON DUPLICATE KEY UPDATE name = VALUES(name), total_score = VALUES(total_score), wins = VALUES(wins), xu_da_tieu = VALUES(xu_da_tieu),
              matches = VALUES(matches), updated_at = VALUES(updated_at), hidden = VALUES(hidden),
              mat = COALESCE(VALUES(mat), mat), mau = COALESCE(VALUES(mau), mau), hh = COALESCE(VALUES(hh), hh),
              man_cd = IF(VALUES(man_cd) IS NULL, man_cd, GREATEST(COALESCE(man_cd, 0), VALUES(man_cd))),
+             sao_cd = IF(VALUES(sao_cd) IS NULL, sao_cd, GREATEST(COALESCE(sao_cd, 0), VALUES(sao_cd))),
              qg = IF(${'anCo' in than ? 'FALSE' : "qg = ''"}, qg, COALESCE(VALUES(qg), qg))`,
           // `mat`/`mau` (app ≥ 1.9.50): hồ sơ người chơi; app cũ không gửi → giữ giá trị cũ
-          [ma, locTen(than.name), d.total, d.wins, d.matches, now, now, than.an === true ? 1 : 0, matHoSo(than.mat) ?? null, mauHoSo(than.mau) ?? null, hhGui(than), d.daTieu, qgGui(req, than), manCdGui(than)]
+          [ma, locTen(than.name), d.total, d.wins, d.matches, now, now, than.an === true ? 1 : 0, matHoSo(than.mat) ?? null, mauHoSo(than.mau) ?? null, hhGui(than), d.daTieu, qgGui(req, than), manCdGui(than), saoCdGui(than)]
         );
         /*
          * Điểm tuần của khách = phần CHÊNH so với lần gửi trước (máy gửi tổng). Lần gửi đầu tiên: máy có thể đã tích
@@ -1357,7 +1364,7 @@ export async function moTaiKhoan(
         const thanVan = await docThan(req) as Record<string, unknown> | null;
         const van = locVan(thanVan);
         if (!van) { json(res, { error: 'Kết quả ván không hợp lệ' }, 400); return true; }
-        const manVan = manCdGui(thanVan);
+        const manVan = manCdGui(thanVan), saoVan = saoCdGui(thanVan);
         const cot = van.ketQua === 'thang' ? 'wins' : van.ketQua === 'thua' ? 'losses' : 'draws';
         const [kq] = await pool!.execute(
           `UPDATE users SET total_score = total_score + ?, matches = matches + 1, \`${cot}\` = \`${cot}\` + 1, qg = IF(qg = '', qg, COALESCE(?, qg)) WHERE id = ?`,
@@ -1366,7 +1373,10 @@ export async function moTaiKhoan(
         // Thẻ máy của tài khoản đã xoá: không còn dòng nào để cộng → 401 cho máy bỏ thẻ
         if ((kq as { affectedRows?: number }).affectedRows === 0) { json(res, { error: 'Tài khoản không còn' }, 401); return true; }
         await congTuan(false, String(uid), van.score, van.ketQua === 'thang' ? 1 : 0, 1, now);
-        if (manVan !== null) await pool!.execute('UPDATE users SET man_cd = GREATEST(COALESCE(man_cd, 0), ?) WHERE id = ?', [manVan, uid]);
+        if (manVan !== null || saoVan !== null) {
+          await pool!.execute('UPDATE users SET man_cd = IF(? IS NULL, man_cd, GREATEST(COALESCE(man_cd, 0), ?)), sao_cd = IF(? IS NULL, sao_cd, GREATEST(COALESCE(sao_cd, 0), ?)) WHERE id = ?',
+            [manVan, manVan, saoVan, saoVan, uid]);
+        }
         const best = van.boardKey && van.ketQua === 'thang'
           ? { [van.boardKey]: { score: van.score, moves: van.moves ?? 0, seconds: van.seconds ?? 0 } }
           : {};
@@ -1448,9 +1458,9 @@ export async function moTaiKhoan(
         const daThay = Math.max(0, Math.round(Number(than.xuDaThay) || 0));
         const [dongU] = await pool!.query('SELECT xu_da_tieu FROM users WHERE id = ?', [uid]);
         const daTieu = Number((dongU as { xu_da_tieu?: number }[])[0]?.xu_da_tieu ?? 0);
-        const manDb = manCdGui(than);
-        await pool!.execute('UPDATE users SET total_score = GREATEST(total_score, ?), man_cd = IF(? IS NULL, man_cd, GREATEST(COALESCE(man_cd, 0), ?)) WHERE id = ?',
-          [ungVienDongBo(tong, daThay, daTieu), manDb, manDb, uid]);
+        const manDb = manCdGui(than), saoDb = saoCdGui(than);
+        await pool!.execute('UPDATE users SET total_score = GREATEST(total_score, ?), man_cd = IF(? IS NULL, man_cd, GREATEST(COALESCE(man_cd, 0), ?)), sao_cd = IF(? IS NULL, sao_cd, GREATEST(COALESCE(sao_cd, 0), ?)) WHERE id = ?',
+          [ungVienDongBo(tong, daThay, daTieu), manDb, manDb, saoDb, saoDb, uid]);
         const best = (than.best && typeof than.best === 'object' ? than.best : {}) as HoSo['best'];
         const achs = Array.isArray(than.achievements) ? than.achievements.filter((a): a is string => typeof a === 'string') : [];
         await ghiKyLucVaDanhHieu(uid, best, achs, now);

@@ -7,9 +7,9 @@
  */
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useBackCloser } from '@/composables/useBackGuard';
-import { Map as BanDo, Swords, UserPlus, X } from 'lucide-vue-next';
+import { Map as BanDo, Star, Swords, UserPlus, X } from 'lucide-vue-next';
 import { CAMPAIGN_LEVELS, CHAPTERS, THACH } from '@mm/engine';
-import { store } from '@/lib/storage';
+import { SAO_CD_TOI_DA, store } from '@/lib/storage';
 import { t, td } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
@@ -62,6 +62,8 @@ const chang = computed(() => {
   const id = Math.min(CAMPAIGN_LEVELS, m + 1);
   return CHAPTERS.find((c) => id >= c.from && id <= c.to)?.id ?? null;
 });
+/** Tổng sao chiến dịch (15.12.2026, chủ dự án: "trong popup cũng cho thêm số sao để người dùng hiểu"): dòng bảng có sẵn → hiện ngay. */
+const saoCd = computed<number>(() => (toi.value ? store.saoCd() : hs.value?.saoCd ?? props.d.sao ?? 0));
 const phanTram = computed(() => Math.round(((manCd.value ?? 0) / CAMPAIGN_LEVELS) * 100));
 
 /** Lý do không thách được (null = được). */
@@ -110,6 +112,7 @@ function thach(): void {
             <b v-else>–</b>
           </span>
           <span class="bar"><i :style="{ width: `${phanTram}%` }" /></span>
+          <span class="sao-l"><Star :size="12" :stroke-width="2.2" aria-hidden="true" />{{ t('tnc.saoCd', { n: num(saoCd), t: SAO_CD_TOI_DA }) }}</span>
         </span>
       </div>
 
@@ -200,5 +203,7 @@ function thach(): void {
 .cdh .vach { width: 54px; height: 15px; margin: 0; }
 .cdh .bar { height: 7px; border-radius: 9px; overflow: hidden; background: color-mix(in srgb, var(--muted) 25%, transparent); }
 .cdh .bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #46d483, #2f9e5a); }
+.cdh .sao-l { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cdh .sao-l svg { fill: #ffc83d; color: #d99a00; flex: none; }
 .ghi { margin: 0; text-align: center; color: var(--muted); font-size: 12.5px; font-weight: 600; line-height: 1.4; }
 </style>

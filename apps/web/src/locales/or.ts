@@ -1848,6 +1848,7 @@ const or_: TuDien = {
   'tnc.chienDich': "ଅଭିଯାନ",
   'tnc.manCd': "ସ୍ତର {n}/{t}",
   'tnc.phaDao': "ସମ୍ପୂର୍ଣ୍ଣ",
+  'tnc.saoCd': "{n}/{t} ତାରା",
   'tnc.thang': "ଜିତ {w}/{m}",
   'tnc.doiDau': "ମୁହାଁମୁହିଁ, 30 ଦିନ",
   'tnc.chuaDau': "ଏପର୍ଯ୍ୟନ୍ତ ମୁକାବିଲା ହୋଇନାହିଁ",

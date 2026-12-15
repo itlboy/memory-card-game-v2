@@ -1848,6 +1848,7 @@ const te: TuDien = {
   'tnc.chienDich': "క్యాంపెయిన్",
   'tnc.manCd': "లెవల్ {n}/{t}",
   'tnc.phaDao': "పూర్తి",
+  'tnc.saoCd': "{n}/{t} నక్షత్రాలు",
   'tnc.thang': "గెలుపు {w}/{m}",
   'tnc.doiDau': "ముఖాముఖి, 30 రోజులు",
   'tnc.chuaDau': "ఇంకా పోటీ పడలేదు",

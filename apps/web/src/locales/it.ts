@@ -1852,6 +1852,7 @@ const it: TuDien = {
   'tnc.chienDich': "Campagna",
   'tnc.manCd': "Livello {n}/{t}",
   'tnc.phaDao': "Completata",
+  'tnc.saoCd': "{n}/{t} stelle",
   'tnc.thang': "Vinte {w}/{m}",
   'tnc.doiDau': "Testa a testa, 30 giorni",
   'tnc.chuaDau': "Ancora nessuna partita",

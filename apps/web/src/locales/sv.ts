@@ -1850,6 +1850,7 @@ const sv: TuDien = {
   'tnc.chienDich': "Kampanj",
   'tnc.manCd': "Nivå {n}/{t}",
   'tnc.phaDao': "Klarad",
+  'tnc.saoCd': "{n}/{t} stjärnor",
   'tnc.thang': "Vann {w}/{m}",
   'tnc.doiDau': "Head-to-head, 30 dagar",
   'tnc.chuaDau': "Inga matcher än",

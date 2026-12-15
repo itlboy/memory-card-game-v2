@@ -1848,6 +1848,7 @@ const ko: TuDien = {
   'tnc.chienDich': "캠페인",
   'tnc.manCd': "레벨 {n}/{t}",
   'tnc.phaDao': "클리어",
+  'tnc.saoCd': "별 {n}/{t}",
   'tnc.thang': "{w}/{m} 승",
   'tnc.doiDau': "상대 전적, 30일",
   'tnc.chuaDau': "아직 대결 없음",

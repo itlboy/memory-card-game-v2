@@ -1850,6 +1850,7 @@ const nl: TuDien = {
   'tnc.chienDich': "Campagne",
   'tnc.manCd': "Level {n}/{t}",
   'tnc.phaDao': "Uitgespeeld",
+  'tnc.saoCd': "{n}/{t} sterren",
   'tnc.thang': "{w}/{m} gewonnen",
   'tnc.doiDau': "Onderlinge duels, 30 dagen",
   'tnc.chuaDau': "Nog geen potjes",

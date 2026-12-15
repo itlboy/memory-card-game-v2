@@ -1852,6 +1852,7 @@ const el: TuDien = {
   'tnc.chienDich': "Καμπάνια",
   'tnc.manCd': "Πίστα {n}/{t}",
   'tnc.phaDao': "Ολοκληρώθηκε",
+  'tnc.saoCd': "{n}/{t} αστέρια",
   'tnc.thang': "Νίκες {w}/{m}",
   'tnc.doiDau': "Μονομαχίες, 30 ημέρες",
   'tnc.chuaDau': "Κανένας αγώνας ακόμα",

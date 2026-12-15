@@ -1848,6 +1848,7 @@ const mr: TuDien = {
   'tnc.chienDich': "मोहीम",
   'tnc.manCd': "लेव्हल {n}/{t}",
   'tnc.phaDao': "पूर्ण",
+  'tnc.saoCd': "{n}/{t} तारे",
   'tnc.thang': "विजय {w}/{m}",
   'tnc.doiDau': "आमनेसामने, 30 दिवस",
   'tnc.chuaDau': "अजून सामना नाही",

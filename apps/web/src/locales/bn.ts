@@ -1848,6 +1848,7 @@ const bn: TuDien = {
   'tnc.chienDich': "ক্যাম্পেইন",
   'tnc.manCd': "লেভেল {n}/{t}",
   'tnc.phaDao': "সম্পূর্ণ",
+  'tnc.saoCd': "{n}/{t} তারা",
   'tnc.thang': "জয় {w}/{m}",
   'tnc.doiDau': "মুখোমুখি, ৩০ দিন",
   'tnc.chuaDau': "এখনও কোনো ম্যাচ নেই",

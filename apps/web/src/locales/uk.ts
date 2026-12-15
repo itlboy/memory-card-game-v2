@@ -1873,6 +1873,7 @@ const uk: TuDien = {
   'tnc.chienDich': "Кампанія",
   'tnc.manCd': "Рівень {n}/{t}",
   'tnc.phaDao': "Пройдено",
+  'tnc.saoCd': "{n}/{t} зірок",
   'tnc.thang': "Перемог {w}/{m}",
   'tnc.doiDau': "Особисті зустрічі, 30 днів",
   'tnc.chuaDau': "Партій між вами поки немає",

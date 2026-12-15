@@ -1857,6 +1857,7 @@ const sl: TuDien = {
   'tnc.chienDich': "Kampanja",
   'tnc.manCd': "Raven {n}/{t}",
   'tnc.phaDao': "Končano",
+  'tnc.saoCd': "{n}/{t} zvezdic",
   'tnc.thang': "Zmag {w}/{m}",
   'tnc.doiDau': "Medsebojno, 30 dni",
   'tnc.chuaDau': "Še ni tekem",

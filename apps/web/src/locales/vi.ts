@@ -1862,6 +1862,7 @@ const vi = {
   'tnc.chienDich': "Chiến dịch",
   'tnc.manCd': "Màn {n}/{t}",
   'tnc.phaDao': "Phá đảo",
+  'tnc.saoCd': "{n}/{t} sao",
   'tnc.thang': "Thắng {w}/{m}",
   'tnc.doiDau': "Đối đầu 30 ngày",
   'tnc.chuaDau': "Chưa đấu với nhau",

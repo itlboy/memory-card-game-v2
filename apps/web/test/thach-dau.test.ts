@@ -80,7 +80,8 @@ describe('bảng xếp hạng: chữ gọn, online, thách đấu (cấu trúc)'
     expect(b).not.toMatch(/class="buc"/);   // 12.12.2026: bỏ bục, top 3 vào chung bảng có huy chương
     expect(b).toContain('<span v-if="hang <= 3" class="hang huy">');
     expect(b).toMatch(/\.dot \{[^}]*width: 6px; height: 6px;/);
-    expect(b).toMatch(/<span class="ten"><span class="tt">\{\{ ten\(d\) \}\}<\/span>[^\n]*class="dang-choi"/);
+    // 15.12.2026: tên + cờ + "Đang chơi" gói trong .ten-h (hàng trên), tổng sao chiến dịch .sao-d hàng dưới
+    expect(b).toMatch(/<span class="ten"><span class="ten-h"><span class="tt">\{\{ ten\(d\) \}\}<\/span>[^\n]*class="dang-choi"[^\n]*class="sao-d"/);
   });
   it('server gắn trạng thái online SAU cache (mỗi lần đọc) và không lộ định danh bền', () => {
     const tk = readFileSync(resolve(__dirname, '../../node-server/src/taikhoan.ts'), 'utf8');

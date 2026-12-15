@@ -1851,6 +1851,7 @@ const tr: TuDien = {
   'tnc.chienDich': "Kampanya",
   'tnc.manCd': "Seviye {n}/{t}",
   'tnc.phaDao': "Tamamlandı",
+  'tnc.saoCd': "{n}/{t} yıldız",
   'tnc.thang': "Kazanılan {w}/{m}",
   'tnc.doiDau': "Karşılıklı, 30 gün",
   'tnc.chuaDau': "Henüz maç yok",

@@ -1860,6 +1860,7 @@ const cs: TuDien = {
   'tnc.chienDich': "Kampaň",
   'tnc.manCd': "Úroveň {n}/{t}",
   'tnc.phaDao': "Dokončeno",
+  'tnc.saoCd': "{n}/{t} hvězd",
   'tnc.thang': "Výher {w}/{m}",
   'tnc.doiDau': "Vzájemné zápasy, 30 dní",
   'tnc.chuaDau': "Zatím jste nehráli",

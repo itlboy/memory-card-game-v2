@@ -1848,6 +1848,7 @@ const ja: TuDien = {
   'tnc.chienDich': "キャンペーン",
   'tnc.manCd': "ステージ{n}/{t}",
   'tnc.phaDao': "クリア",
+  'tnc.saoCd': "星 {n}/{t}",
   'tnc.thang': "{w}/{m}勝",
   'tnc.doiDau': "直接対決・30日間",
   'tnc.chuaDau': "対戦はまだありません",

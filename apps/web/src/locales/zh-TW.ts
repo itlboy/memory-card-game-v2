@@ -1851,6 +1851,7 @@ const zhTW: TuDien = {
   'tnc.chienDich': "闖關模式",
   'tnc.manCd': "第 {n}/{t} 關",
   'tnc.phaDao': "全破",
+  'tnc.saoCd': "{n}/{t} 顆星",
   'tnc.thang': "勝 {w}/{m}",
   'tnc.doiDau': "交手紀錄，30 天",
   'tnc.chuaDau': "尚無對局",

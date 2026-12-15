@@ -55,6 +55,8 @@ export interface DongBxh {
   hh?: string;
   /** Nước (09.12.2026) — cờ sau tên. Ẩn cờ / server cũ: không có. */
   qg?: string;
+  /** Tổng sao chiến dịch (15.12.2026) — dòng nhỏ dưới tên. 0 / server cũ: không có. */
+  sao?: number;
   /** Khách chưa đặt tên: số để hiện "Khách 4821". */
   khach?: number;
   /** Mã mờ danh tính (thách đấu, 10.12.2026) — bấm dòng mở thẻ người chơi + thách đúng người. Server cũ: không có. */
@@ -313,7 +315,7 @@ export async function dongBo(): Promise<void> {
       body: JSON.stringify({
         totalScore: store.totalScore(), best: store.allBest(), achievements: store.achievements(),
         // số tiêu của tài khoản mà xu máy này đã phản ánh — server trừ phần máy khác tiêu sau đó, không HOÀN xu (ungVienDongBo)
-        xuDaThay: store.xuThay(me.value.id) ?? 0, manCd: store.manCdDaQua(),
+        xuDaThay: store.xuThay(me.value.id) ?? 0, manCd: store.manCdDaQua(), saoCd: store.saoCd(),
         khach: store.khach(false)?.id   // từng lên bảng dạng khách → server gộp và bỏ dòng khách
       })
     });
@@ -514,7 +516,7 @@ export async function ghiVan(van: VanBao): Promise<void> {
   const daRa = !me.value;
   try {
     // Giờ vàng: điểm ván ×2 ở server cùng như tổng trên máy (store.addScore) — giữ hai tổng khớp nhau
-    const r = await goi<{ me: HoSo }>('/api/me/van', { method: 'POST', body: JSON.stringify({ ...van, score: van.score * heSoXu(), manCd: store.manCdDaQua() }) });
+    const r = await goi<{ me: HoSo }>('/api/me/van', { method: 'POST', body: JSON.stringify({ ...van, score: van.score * heSoXu(), manCd: store.manCdDaQua(), saoCd: store.saoCd() }) });
     if (daRa) { if (!me.value) moChucNang('van_the_may'); return; }
     me.value = r.me;
     keoVeMay(r.me);   // máy kia vừa chơi thì tổng ở server cao hơn máy này
@@ -541,7 +543,7 @@ export async function guiKhach(): Promise<void> {
   // `daTieu` (05.12.2026): tổng xu đã tiêu trên máy — server trừ khỏi bảng tổng (tiêu là tụt hạng, như tài khoản)
   const body = JSON.stringify({ id: k.id, name: store.playerNames()[0] ?? '', totalScore: store.totalScore(), daTieu: store.xuDaTieu(), wins: d.wins, matches: Math.max(d.van ?? 0, d.wins), an: !!k.an,
     // Hồ sơ người chơi (25.11.2026): avatar + màu tự chọn lên bảng xếp hạng
-    ...(hs?.xong ? { mat: hs.mat, mau: hs.mau } : {}), hh: huyHieuDangDeo.value, anCo: anCo.value, manCd: store.manCdDaQua(), ...(docNgoaiTuan() ? { ngoaiTuan: docNgoaiTuan() } : {}) });
+    ...(hs?.xong ? { mat: hs.mat, mau: hs.mau } : {}), hh: huyHieuDangDeo.value, anCo: anCo.value, manCd: store.manCdDaQua(), saoCd: store.saoCd(), ...(docNgoaiTuan() ? { ngoaiTuan: docNgoaiTuan() } : {}) });
   // Y hệt lần vừa gửi xong → bỏ: mở bảng xếp hạng ngay sau ván khỏi chờ thêm một vòng mạng
   if (body === khachDaGui) return;
   try {

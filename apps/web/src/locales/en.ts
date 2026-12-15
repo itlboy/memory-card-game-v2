@@ -1850,6 +1850,7 @@ const en: TuDien = {
   'tnc.chienDich': "Campaign",
   'tnc.manCd': "Level {n}/{t}",
   'tnc.phaDao': "Cleared",
+  'tnc.saoCd': "{n}/{t} stars",
   'tnc.thang': "Won {w}/{m}",
   'tnc.doiDau': "Head-to-head, 30 days",
   'tnc.chuaDau': "No matches yet",

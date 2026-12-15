@@ -1848,6 +1848,7 @@ const hi: TuDien = {
   'tnc.chienDich': "कैंपेन",
   'tnc.manCd': "लेवल {n}/{t}",
   'tnc.phaDao': "पूरा",
+  'tnc.saoCd': "{n}/{t} सितारे",
   'tnc.thang': "जीते {w}/{m}",
   'tnc.doiDau': "आमने-सामने, 30 दिन",
   'tnc.chuaDau': "अभी कोई मुकाबला नहीं",

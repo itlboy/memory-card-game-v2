@@ -1851,6 +1851,7 @@ const id: TuDien = {
   'tnc.chienDich': "Kampanye",
   'tnc.manCd': "Level {n}/{t}",
   'tnc.phaDao': "Tamat",
+  'tnc.saoCd': "{n}/{t} bintang",
   'tnc.thang': "Menang {w}/{m}",
   'tnc.doiDau': "Head-to-head, 30 hari",
   'tnc.chuaDau': "Belum ada pertandingan",

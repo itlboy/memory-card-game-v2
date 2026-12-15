@@ -1849,6 +1849,7 @@ const da: TuDien = {
   'tnc.chienDich': "Kampagne",
   'tnc.manCd': "Niveau {n}/{t}",
   'tnc.phaDao': "Gennemført",
+  'tnc.saoCd': "{n}/{t} stjerner",
   'tnc.thang': "Vandt {w}/{m}",
   'tnc.doiDau': "Head-to-head, 30 dage",
   'tnc.chuaDau': "Ingen kampe endnu",

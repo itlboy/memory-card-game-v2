@@ -1849,6 +1849,7 @@ const ca: TuDien = {
   'tnc.chienDich': "Campanya",
   'tnc.manCd': "Nivell {n}/{t}",
   'tnc.phaDao': "Completada",
+  'tnc.saoCd': "{n}/{t} estrelles",
   'tnc.thang': "Ha guanyat {w}/{m}",
   'tnc.doiDau': "Cara a cara, 30 dies",
   'tnc.chuaDau': "Encara no hi ha partides",

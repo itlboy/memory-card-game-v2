@@ -1848,6 +1848,7 @@ const ta: TuDien = {
   'tnc.chienDich': "பயணம்",
   'tnc.manCd': "நிலை {n}/{t}",
   'tnc.phaDao': "முடிந்தது",
+  'tnc.saoCd': "{n}/{t} நட்சத்திரங்கள்",
   'tnc.thang': "வெற்றி {w}/{m}",
   'tnc.doiDau': "நேருக்கு நேர், 30 நாட்கள்",
   'tnc.chuaDau': "இன்னும் ஆட்டங்கள் இல்லை",

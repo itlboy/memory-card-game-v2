@@ -1848,6 +1848,7 @@ const ml: TuDien = {
   'tnc.chienDich': "ക്യാംപെയ്ൻ",
   'tnc.manCd': "ലെവൽ {n}/{t}",
   'tnc.phaDao': "പൂർത്തിയായി",
+  'tnc.saoCd': "{n}/{t} നക്ഷത്രങ്ങൾ",
   'tnc.thang': "ജയം {w}/{m}",
   'tnc.doiDau': "നേർക്കുനേർ, 30 ദിവസം",
   'tnc.chuaDau': "ഇതുവരെ ഏറ്റുമുട്ടിയിട്ടില്ല",

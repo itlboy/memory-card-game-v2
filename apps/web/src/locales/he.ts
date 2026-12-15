@@ -1862,6 +1862,7 @@ const he: TuDien = {
   'tnc.chienDich': "מסע",
   'tnc.manCd': "שלב {n}/{t}",
   'tnc.phaDao': "הושלם",
+  'tnc.saoCd': "{n}/{t} כוכבים",
   'tnc.thang': "ניצחונות {w}/{m}",
   'tnc.doiDau': "ראש בראש, 30 יום",
   'tnc.chuaDau': "עדיין אין משחקים",

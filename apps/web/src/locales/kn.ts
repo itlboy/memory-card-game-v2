@@ -1848,6 +1848,7 @@ const kn: TuDien = {
   'tnc.chienDich': "ಅಭಿಯಾನ",
   'tnc.manCd': "ಹಂತ {n}/{t}",
   'tnc.phaDao': "ಪೂರ್ಣ",
+  'tnc.saoCd': "{n}/{t} ನಕ್ಷತ್ರಗಳು",
   'tnc.thang': "ಗೆಲುವು {w}/{m}",
   'tnc.doiDau': "ಮುಖಾಮುಖಿ, 30 ದಿನ",
   'tnc.chuaDau': "ಇನ್ನೂ ಎದುರಾಗಿಲ್ಲ",
