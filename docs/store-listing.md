@@ -3934,6 +3934,10 @@ ONLINE MULTIPLAYER
 - Every player has a team tag ("Team 1"…"Team 4"). Tap it to pick a team; players with the same number play as one team and take turns.
 - To join from a second device, open "Play online" and enter the code, or open https://flipmatch.cozypi.com in Safari on any device.
 
+CHALLENGES AND COINS
+- Coins are earned only by playing (finishing games, daily quests). They cannot be bought (there are no in-app purchases) and cannot be exchanged for money or anything outside the game.
+- In "Challenges" both players put in the same number of coins as an entry; whoever finds more pairs in the memory match wins the coins. The result depends on memory skill, and no real money is involved at any point.
+
 SIGN IN (OPTIONAL)
 - Menu > "Sign in" offers Sign in with Apple or Google. Signing in only syncs scores and achievements across devices.
 - Account deletion is available in the app: Menu > Account > "Delete account". It permanently deletes the account and its server data.
