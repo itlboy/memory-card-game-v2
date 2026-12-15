@@ -43,7 +43,8 @@ async function api(method, path, body, lan = 0) {
   const text = await r.text();
   // Apple hay trả 500/503 THOÁNG QUA giữa lúc đẩy 300 ảnh (dính 09.11.2026 ở ảnh tiếng Nga) — thử lại,
   // không thì cả lượt 25 phút chụp ảnh đổ sông.
-  if (r.status >= 500 && lan < 4) {
+  // 401 cũng thoáng qua: token ký mới mỗi lần gọi mà Apple vẫn trả 401 giữa lúc đẩy ảnh es-MX (15.12.2026).
+  if ((r.status >= 500 || r.status === 401) && lan < 4) {
     console.log(`  (Apple ${r.status} ở ${method} ${path} — thử lại sau ${5 * (lan + 1)}s)`);
     await new Promise((ok) => setTimeout(ok, 5000 * (lan + 1)));
     return api(method, path, body, lan + 1);
