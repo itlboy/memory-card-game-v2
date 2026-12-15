@@ -2299,7 +2299,7 @@ const hasNext = computed(() => {
   <SidebarPhai
     v-if="coSidebarPhai" :phong="screen !== 'online'"
     @vao="(ma: string) => { sfx.select(); if (dangDoVan()) goHome(); else vaoPhongThiDau(ma); }"
-    @online="sfx.select(); if (dangDoVan()) goHome(); else screen = 'online'" @bxh="tamDungVan(); showBxh = true"
+    @online="sfx.select(); if (dangDoVan()) goHome(); else { thdLib.tabOnline.value = 'phong'; screen = 'online'; }" @bxh="tamDungVan(); showBxh = true"
   />
   <main :class="{ 'co-trai': coThanhTrai, 'co-phai': coSidebarPhai }">
     <MenuScreen

@@ -122,7 +122,8 @@ const emit = defineEmits<{
   'doi-nen': [];
 }>();
 /** Ô Online: có lời thách đang chờ (debug) thì mở thẳng tab Thách đấu. */
-function moOnline(): void { sfx.select(); if (thachMo.value && moiCho.value.length) tabOnline.value = 'thach'; emit('online'); }
+// Nút Online LUÔN mở tab Phòng chơi (15.12.2026, chủ dự án: "vẫn ghi nhớ thách đấu nếu vào trước đó") — Thách đấu có lối riêng (thông báo, chuông)
+function moOnline(): void { sfx.select(); tabOnline.value = 'phong'; emit('online'); }
 /** Số phòng công khai đang chờ — chấm trên ô Online (lib/so-phong-cho.ts). */
 const soPhongCho = useSoPhongCho();
 
