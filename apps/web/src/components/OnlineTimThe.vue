@@ -318,9 +318,19 @@ const rematchState = computed<Record<string, 'in' | 'out'>>(() => {
 });
 function ketThuc(moi: TimView): void {
   diemHien.value = moi.nguoi.find((n) => n.id === toiId.value)?.diem ?? diemHien.value;
-  if (xem.value || daGhiVan === moi.van) return;
+  if (daGhiVan === moi.van) return;
   daGhiVan = moi.van;
   const ds = [...moi.nguoi].sort((a, b) => b.diem - a.diem);
+  // NGƯỜI XEM (15.12.2026): cảnh mừng người thắng như ván ghép cặp — không ghi ván, không xu, không danh hiệu
+  if (xem.value) {
+    const hoaXem = ds.length > 1 && ds[0]!.diem === ds[1]!.diem;
+    const loai: LoaiKetCuc = hoaXem ? 'hoa' : 'thang';
+    sfx.win();
+    fx.value = { loai, seed: moi.van * 7919 + moi.soThe };
+    hienKq.value = false; clearTimeout(henKq);
+    henKq = setTimeout(() => { hienKq.value = true; }, HIEN_BANG_MS[chonCanh(loai)]);
+    return;
+  }
   const minh = moi.nguoi.find((n) => n.id === toiId.value);
   if (!minh) return;
   const caoNhat = ds[0]?.diem ?? 0;
@@ -419,7 +429,7 @@ onBeforeUnmount(() => { clearTimeout(henKq); henLo.forEach(clearTimeout); dangTi
       <!-- `nguoiChoi.name` = TÊN THẬT trong phòng: tỷ số loạt (`seriesWins`) tra theo tên đó. Đưa "Bạn" thì tra hụt → số thắng
            của mình thành 0, người thắng cuộn "-1 → 0" (chủ dự án báo 28.11.2026). -->
       <ResultDialog
-        v-if="pha === 'xong' && tomTat && (hienKq || xem || !fx)"
+        v-if="pha === 'xong' && tomTat && (hienKq || !fx)"
         :summary="tomTat" :is-record="false" :show-stars="false" :multiplayer="true" :multiplayer-online="true"
         :la-chu-phong="o.isHost.value && !xem" :minh-ket-cuc="toiId && !xem ? fx?.loai : undefined"
         :fresh-achievements="[]" :has-next="false" :tim-the="v?.soLuot"

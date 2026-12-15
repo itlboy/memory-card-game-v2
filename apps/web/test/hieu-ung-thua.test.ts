@@ -98,7 +98,7 @@ describe('mã nguồn giữ đúng luật', () => {
   it('online: ba kết cục đi qua MỘT chỗ quyết định', () => {
     const src = doc('src/components/OnlineGame.vue');
     expect(src, 'hoà mà tro rơi thì nhìn như vừa bị hạ')
-      .toMatch(/hoa\.value \? 'hoa' : iWon\.value \? 'thang' : 'thua'/);
+      .toMatch(/hoa\.value \? 'hoa' : iWon\.value \|\| o\.spectator\.value \? 'thang' : 'thua'/);
   });
 });
 

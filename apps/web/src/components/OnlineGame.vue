@@ -346,7 +346,8 @@ const hoa = computed(() => {
   return !!s && isDraw(s.ranking);
 });
 /** Kết cục dưới góc nhìn CỦA TÔI — thứ quyết định hình nào chạy. */
-const loaiKetCuc = computed<LoaiKetCuc>(() => (hoa.value ? 'hoa' : iWon.value ? 'thang' : 'thua'));
+// Người XEM (15.12.2026, chủ dự án: "xem người khác chơi không có hiệu ứng thắng thua"): xem cảnh MỪNG người thắng
+const loaiKetCuc = computed<LoaiKetCuc>(() => (hoa.value ? 'hoa' : iWon.value || o.spectator.value ? 'thang' : 'thua'));
 /** Seed để bốc hình. View online không mang seed nên lấy mã phòng — cùng phòng,
  *  cùng ván thì mọi lần dựng lại view vẫn ra đúng một hình. */
 const seedVan = computed(() => Number(o.roomCode()) || 7);
@@ -415,7 +416,8 @@ watch(() => o.view.value?.summary, (s) => {
     if (loaiKetCuc.value === 'thang') ghiVuaThang();   // xin đánh giá lúc về trang chủ (lib/xin-danh-gia.ts)
     void taiKhoan.ghiVan({ ketQua: loaiKetCuc.value, score: 0, achievements: [] });
   }
-  if (coMay || laDoi.value) {
+  // NGƯỜI XEM (15.12.2026, lỗi: ván thường người xem được ghi ván + mở danh hiệu): chỉ xem cảnh kết, không lên sổ gì
+  if (coMay || laDoi.value || o.spectator.value) {
     resultTimer = setTimeout(() => { showResult.value = true; }, HIEN_BANG_MS[chonCanh(loaiKetCuc.value)]);
     return;
   }

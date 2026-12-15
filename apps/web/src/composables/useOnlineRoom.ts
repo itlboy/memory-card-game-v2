@@ -1513,7 +1513,7 @@ export function useOnlineRoom() {
           }
           const iLead = laToi(e.summary.ranking[0]?.id);
           if (draw) sfx.win();                     // hoà: mừng nhẹ, không fanfare
-          else if (iLead) sfx.victory();
+          else if (iLead || spectator.value) sfx.victory();   // người xem: mừng người thắng (15.12.2026)
           // Thua: tiếng do KetCucFx phát theo biến thể (TIENG_BIEN_THE), không phát ở đây
           // Điểm của CHÍNH mình được cộng vào tổng tích luỹ — chơi online cả
           // buổi mà tổng không nhích thì không mở được theme nào

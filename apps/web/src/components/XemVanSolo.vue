@@ -8,7 +8,7 @@ import ChuTen from '@/components/ChuTen.vue';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { ChevronLeft } from 'lucide-vue-next';
 import ChipXem from './ChipXem.vue';
-import { tenToi } from '@/lib/ho-so';
+import { mauKhac, tenToi } from '@/lib/ho-so';
 import { BOARD_SIZES, type Card, type Player, type QuickEmoji } from '@mm/engine';
 import EmojiBlast from './EmojiBlast.vue';
 import BaoGhiNho from './BaoGhiNho.vue';
@@ -35,7 +35,10 @@ import {
 } from '@/lib/xem-van';
 import { useGameSession } from '@/composables/useGameSession';
 import ResultDialog from './ResultDialog.vue';
-import { laBotId } from '@mm/engine';
+import KetCucFx from './KetCucFx.vue';
+import MatBot from './MatBot.vue';
+import { HIEN_BANG_MS, chonCanh, type LoaiKetCuc } from '@/lib/ketcuc-fx';
+import { BOT_SPECS, laBotId, type BotLevel } from '@mm/engine';
 import { tenLoaiVan } from '@/lib/ten-loai-van';
 
 /** `hd`: hoạt động của ván lấy từ dòng sảnh (số thẻ, loại) — dựng sẵn bàn úp lúc chờ gói đầu. */
@@ -163,8 +166,31 @@ const anKq = ref(false);
 const soPu = ref(0);
 const vanMoi = ref(0);
 let henMoi: ReturnType<typeof setInterval> | undefined;
+/*
+ * CẢNH KẾT VÁN CHO NGƯỜI XEM (15.12.2026, chủ dự án: "xem người khác chơi… ko có hiệu ứng thắng thua"): CÙNG KetCucFx của người
+ * chơi, dưới góc nhìn NGƯỜI CHƠI (thắng/thua/hoà; một mình xong ván = thắng; kỷ lục), bảng kết quả hiện sau nhịp `HIEN_BANG_MS`.
+ */
+const fxXem = ref<{ loai: LoaiKetCuc; kyLuc: boolean; seed: number } | null>(null);
+const kqTre = ref(false);
+let henKqTre: ReturnType<typeof setTimeout> | undefined;
+onUnmounted(() => clearTimeout(henKqTre));
+const coApp = typeof document !== 'undefined' && !!document.getElementById('app');
+function chayFxXem(): void {
+  const k = kq.value;
+  if (!k) return;
+  const loai: LoaiKetCuc = k.kc ?? (k.tt || k.s.status === 'won' ? 'thang' : 'thua');
+  const kyLuc = !!k.rec && loai === 'thang';
+  let seed = 7;
+  for (const c of kqKhoa.value) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+  fxXem.value = { loai, kyLuc, seed: gSk.value?.config.seed ?? seed };
+  // Xem bằng sự kiện: phiên phát lại đã phát tiếng thắng ở nước cuối; ảnh chụp / Tìm Thẻ thì phát ở đây
+  if (!laSk.value) { if (loai === 'hoa') sfx.win(); else if (loai === 'thang') sfx.victory(); }
+  kqTre.value = false; clearTimeout(henKqTre);
+  henKqTre = setTimeout(() => { kqTre.value = true; }, HIEN_BANG_MS[chonCanh(loai, { kyLuc })]);
+}
 watch(kqKhoa, (k, cu) => {
-  if (k) { anKq.value = false; soPu.value = 0; moChucNang('xv_ket_qua', { thang: kq.value?.kc ? kq.value.kc === 'thang' : kq.value?.s.status === 'won' }); return; }
+  if (!k) { fxXem.value = null; kqTre.value = false; clearTimeout(henKqTre); }
+  if (k) { chayFxXem(); anKq.value = false; soPu.value = 0; moChucNang('xv_ket_qua', { thang: kq.value?.kc ? kq.value.kc === 'thang' : kq.value?.s.status === 'won' }); return; }
   if (cu && !vanHet.value) {
     // Người chơi vào ván mới (bảng kết quả bên họ đóng) — đếm 3-2-1 trên bàn
     clearInterval(henMoi);
@@ -205,7 +231,7 @@ watch(goiXem, () => {
   const t0 = truoc;
   truoc = nay;
   if (!t0) return;
-  if (nay.xong && !t0.xong) { sfx.win(); return; }
+  if (nay.xong && !t0.xong) return;   // tiếng kết ván: chayFxXem
   if (nay.cap > t0.cap) sfx.match(g?.gain?.chuoi ?? 1);
   else if (nay.sai && nay.sai !== t0.sai) sfx.miss();
   else if ([...up].some((i) => !t0.up.has(i))) sfx.flip();
@@ -239,6 +265,27 @@ function moi(): void {
       </HudBar>
       <PlayerStrip v-if="nguoiStrip" :players="nguoiStrip" :series-wins="vanXem?.ui?.sw ?? guong.sw" :current-id="guong.cur" :turn-left="guong.turnLeft" :bonus-for="guong.bonusFor" />
     </template>
+    <!-- TÌM THẺ (15.12.2026, chủ dự án: "tìm thẻ giao diện chưa được giống"): CÙNG khuôn HUD của TimThe — viên xu + lượt, dải
+         người chơi khi đấu máy; nút trái = thoát xem (chỗ nút tạm dừng của người chơi) -->
+    <template v-else-if="tim">
+      <div class="xt-hud">
+        <button class="tron thach xt-nut" type="button" :aria-label="t('menu.quayLai')" @click="thoat"><ChevronLeft :size="22" /></button>
+        <div class="vien"><DongXu :size="22" /><b>{{ num(tim.nguoi[0]?.diem ?? 0) }}</b></div>
+        <span class="gian" />
+        <button v-if="coMoi && dangXem" class="thach th-nho th-xanh xv-nut-moi" type="button" :aria-label="t('xv.moiCung', { ten: dangXem.ten })" @click="moi">{{ t('on.sanh.moiNgay') }}</button>
+        <ChipXem v-if="dangXem?.ds?.length" :xem="dangXem.ds" :toi="tenToi" />
+        <div class="vien luot">{{ t('tt.luot', { n: Math.min(tim.luot + 1, tim.soLuot), tong: tim.soLuot }) }}</div>
+      </div>
+      <div v-if="tim.nguoi.length > 1" class="xt-nguoi">
+        <div v-for="(n, i) in tim.nguoi" :key="i" class="khay-nho ng" :class="{ toi: i === 0 }">
+          <span class="av" :style="{ background: n.may ? mauKhac(0) : dangXem?.mau }">
+            <MatBot v-if="n.may" :mat="BOT_SPECS[n.may as BotLevel]?.avatar ?? ''" /><MatNguoi v-else :mat="dangXem?.mat ?? ''" />
+          </span>
+          <span class="ten">{{ i === 0 ? (dangXem?.ten ?? n.ten) : n.ten }}</span>
+          <b class="d">{{ num(n.diem) }}</b>
+        </div>
+      </div>
+    </template>
     <div v-else class="xv-dau">
       <button class="btn back thach" type="button" :aria-label="t('menu.quayLai')" @click="thoat"><ChevronLeft :size="22" /></button>
       <template v-if="!cho">
@@ -253,12 +300,7 @@ function moi(): void {
     </div>
 
     <!-- Tìm Thẻ: cùng các viên như HUD của người chơi (xu + lượt); đấu máy thì thêm điểm của máy -->
-    <div v-if="tim" class="xv-hud" role="status">
-      <span class="vien"><DongXu :size="18" /><b>{{ num(tim.nguoi[0]?.diem ?? 0) }}</b></span>
-      <span v-for="(n, i) in tim.nguoi.slice(1)" :key="i" class="vien">{{ n.ten }} <b>{{ num(n.diem) }}</b></span>
-      <span class="vien"><b>{{ t('tt.luot', { n: Math.min(tim.luot + 1, tim.soLuot), tong: tim.soLuot }) }}</b></span>
-    </div>
-    <div v-else-if="mua" class="xv-hud" role="status">
+    <div v-if="mua" class="xv-hud" role="status">
       <span class="vien"><b>{{ num(mua.diem) }}</b></span>
       <span class="vien"><b>{{ t('mt.cap', { n: mua.cap }) }}</b></span>
       <span v-if="mua.chuoi > 1" class="vien"><b>×{{ mua.chuoi }}</b></span>
@@ -338,8 +380,11 @@ function moi(): void {
       </div>
     </div>
     <!-- BẢNG KẾT QUẢ của người đang được xem — đúng ResultDialog của người chơi -->
+    <Teleport to="#app" :disabled="!coApp">
+      <KetCucFx v-if="kq && fxXem && !anKq && !vanHet" :loai="fxXem.loai" :ky-luc="fxXem.kyLuc" :seed="fxXem.seed" />
+    </Teleport>
     <ResultDialog
-      v-if="kq && !anKq && !vanHet && dangXem"
+      v-if="kq && kqTre && !anKq && !vanHet && dangXem"
       :summary="kq.s" :is-record="kq.rec" :show-stars="kq.sao" :multiplayer="kq.mp" :fresh-achievements="kq.dh"
       :star-misses="kq.sm" :minh-ket-cuc="kq.kc" :tim-the="kq.tt" :ghi-chu-sao="kq.gcs" :nguoi-choi="kq.nc" :series-wins="kq.sw"
       :has-next="false" :level-id="kq.lv" :mau-cua="mauCuaKq"
@@ -368,6 +413,23 @@ function moi(): void {
   display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 12px; background: var(--panel-soft);
   font-family: var(--font-display); font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums;
 }
+/* Tìm Thẻ: y khuôn TimThe.vue (.tt-hud / .vien / .tt-nguoi) */
+.xt-hud { display: flex; align-items: center; gap: 6px; flex: none; }
+.xt-hud .vien {
+  display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 999px;
+  font-family: var(--font-display); font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums;
+  background: linear-gradient(#fff 20%, #e9effc); color: #1d2a5a;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), 0 3px 0 #b9c6e6, 0 6px 10px rgba(20, 30, 70, .15);
+}
+.xt-hud .vien.luot { font-size: 15px; padding: 0 12px; }
+.xt-hud .gian { flex: 1; }
+.xt-nut { flex: none; width: 44px; height: 44px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: 50%; }
+.xt-nguoi { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.xt-nguoi .ng { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 10px; min-width: 0; }
+.xt-nguoi .ng.toi { border-color: #ffc21a; }
+.xt-nguoi .av { position: relative; flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 19px; }
+.xt-nguoi .ten { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 14px; }
+.xt-nguoi .d { font-family: var(--font-display); font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; }
 .board-wrap { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .board-wrap :deep(.board) { width: var(--fit, 100%); }
 /* Lớp ĐEN phủ cả màn (chủ dự án: "nhìn riêng background trông xấu") — như lớp đếm ngược trước ván */
