@@ -2,7 +2,7 @@
 
 Bản chép-dán cho App Store Connect và Google Play Console — 45 ngôn ngữ, ngôn ngữ chính
 English (U.S.); App Store có thêm 2 bản địa phương `en-GB` (English (U.K.)) và `es-MX` (Español (México)), Google Play không dùng (30.11.2026). `tools/asc-store.mjs` và `tools/play-store.mjs` đọc thẳng file này. Con số
-trong mô tả (105 màn chiến dịch = 75 Lật cặp + 30 Tìm Thẻ, 45 ngôn ngữ, …; bộ hình KHÔNG ghi số — "rất nhiều theme, icon 3D đẹp", chủ dự án 04.11.2026) theo [`ban-do.md`](ban-do.md). Số ký tự đã đếm (giới hạn ghi trong ngoặc);
+trong mô tả (120 màn chiến dịch = 90 Lật cặp + 30 Tìm Thẻ, 45 ngôn ngữ, …; bộ hình KHÔNG ghi số — "rất nhiều theme, icon 3D đẹp", chủ dự án 04.11.2026) theo [`ban-do.md`](ban-do.md). Số ký tự đã đếm (giới hạn ghi trong ngoặc);
 sửa nội dung thì chạy `python3 tools/dem-ky-tu-store.py` để soát lại.
 
 Đổi luật chơi hay thêm tính năng thì sửa cả file này — cùng lý do với
@@ -97,7 +97,7 @@ PLAY YOUR WAY
 • Same device — pass the phone around, up to 4 players
 • Online rooms — create a room, share the 6-digit code or link, up to 4 players
 • Teams and bots — pick the same team number to play together, or fill empty seats with bots
-• Campaign — a 105-level journey where every stage has its own twist
+• Campaign — a 120-level journey where every stage has its own twist
 
 NEW: FIND THE CARD
 • A ring of cards flips face-up for a few seconds — remember them before they turn over
@@ -174,7 +174,7 @@ CHƠI THEO CÁCH CỦA BẠN
 • Chung một máy — chuyền điện thoại, tối đa 4 người
 • Phòng online — tạo phòng, gửi mã 6 số hoặc link, tối đa 4 người
 • Đội và máy — chọn cùng số đội để chơi chung, hoặc thêm máy vào chỗ trống
-• Chiến dịch — hành trình 105 màn, màn nào cũng có luật riêng
+• Chiến dịch — hành trình 120 màn, màn nào cũng có luật riêng
 
 MỚI: TÌM THẺ
 • Các thẻ quanh vòng tròn lật ngửa vài giây — nhớ thật nhanh trước khi chúng úp lại
@@ -256,7 +256,7 @@ JUEGA A TU MANERA
 • Mismo dispositivo: pasa el móvil, hasta 4 jugadores
 • Salas online: crea una sala, comparte el código de 6 dígitos o el enlace, hasta 4 jugadores
 • Equipos y bots: elegid el mismo número de equipo para jugar juntos o llenad los huecos con bots
-• Campaña: un viaje de 105 niveles, cada uno con su propio giro
+• Campaña: un viaje de 120 niveles, cada uno con su propio giro
 
 NUEVO: ENCUENTRA LA CARTA
 • Las cartas de un círculo se muestran boca arriba unos segundos: memorízalas antes de que se volteen
@@ -333,7 +333,7 @@ JOGUE DO SEU JEITO
 • Mesmo aparelho — passe o celular, até 4 jogadores
 • Salas online — crie uma sala, compartilhe o código de 6 dígitos ou o link, até 4 jogadores
 • Equipes e bots — escolham o mesmo número de equipe para jogar juntos ou completem as vagas com bots
-• Campanha — uma jornada de 105 fases, cada uma com uma regra diferente
+• Campanha — uma jornada de 120 fases, cada uma com uma regra diferente
 
 NOVO: ACHE A CARTA
 • As cartas em círculo ficam viradas para cima por alguns segundos — memorize antes que se escondam
@@ -410,7 +410,7 @@ JOUEZ COMME VOUS VOULEZ
 • Sur le même appareil — passez-vous le téléphone, jusqu'à 4 joueurs
 • Salons en ligne — créez un salon, partagez le code à 6 chiffres ou le lien, jusqu'à 4 joueurs
 • Équipes et bots — choisissez le même numéro d'équipe pour jouer ensemble, ou complétez avec des bots
-• Campagne — un parcours de 105 niveaux, chacune avec sa propre surprise
+• Campagne — un parcours de 120 niveaux, chacune avec sa propre surprise
 
 NOUVEAU : TROUVE LA CARTE
 • Les cartes disposées en cercle se dévoilent quelques secondes — mémorisez-les avant qu'elles se retournent
@@ -492,7 +492,7 @@ SPIEL, WIE DU WILLST
 • Am selben Gerät – reich das Handy weiter, bis zu 4 Spieler
 • Online-Räume – Raum erstellen, 6-stelligen Code oder Link teilen, bis zu 4 Spieler
 • Teams und Bots – gleiche Teamnummer wählen und zusammen spielen oder freie Plätze mit Bots füllen
-• Kampagne – eine Reise über 105 Level, jede mit eigenem Kniff
+• Kampagne – eine Reise über 120 Level, jede mit eigenem Kniff
 
 NEU: KARTE FINDEN
 • Die Karten im Kreis liegen ein paar Sekunden offen – merk sie dir, bevor sie sich umdrehen
@@ -574,7 +574,7 @@ Flip Match は、おなじみの神経衰弱をひとりでも友達とでもサ
 • 1台でみんなで ― スマホを回して最大4人
 • オンラインルーム ― ルームを作って6桁のコードやリンクを送るだけ、最大4人
 • チームとボット ― 同じチーム番号を選べば一緒にプレイ、空いた席はボットで埋められます
-• キャンペーン ― ステージごとに違うルールが待つ全105ステージの冒険
+• キャンペーン ― ステージごとに違うルールが待つ全120ステージの冒険
 
 新モード「カードさがし」
 • 円に並んだカードが数秒だけ表に ― 裏返る前に覚えよう
@@ -656,7 +656,7 @@ Flip Match는 클래식 카드 짝맞추기 게임을 혼자서도, 친구와도
 • 한 기기로 함께 — 폰을 돌려 가며 최대 4명
 • 온라인 방 — 방을 만들고 6자리 코드나 링크만 보내면 끝, 최대 4명
 • 팀과 봇 — 같은 팀 번호를 고르면 함께 플레이, 빈자리는 봇으로 채우기
-• 캠페인 — 스테이지마다 새로운 규칙이 기다리는 105스테이지 여정
+• 캠페인 — 스테이지마다 새로운 규칙이 기다리는 120스테이지 여정
 
 새 모드: 카드 찾기
 • 원 모양으로 놓인 카드가 몇 초 동안 앞면을 보여 줘요 — 뒤집히기 전에 기억하세요
@@ -738,7 +738,7 @@ Flip Match 是经典的翻牌记忆游戏，全新打造，一个人玩或和朋
 • 同屏多人 — 一台手机轮流玩，最多 4 人
 • 在线房间 — 创建房间，分享 6 位房间号或链接，最多 4 人
 • 组队与机器人 — 选同一队号即可同队，空位可加机器人
-• 战役 — 105 关的冒险旅程，每一关都有独特玩法
+• 战役 — 120 关的冒险旅程，每一关都有独特玩法
 
 新模式：找卡片
 • 围成一圈的卡牌翻开几秒钟 — 在它们盖上之前记住
@@ -820,7 +820,7 @@ Flip Match — классическая игра на память с карто
 • На одном устройстве — передавай телефон по кругу, до 4 игроков
 • Онлайн-комнаты — создай комнату, поделись 6-значным кодом или ссылкой, до 4 игроков
 • Команды и боты — выберите одинаковый номер команды, чтобы играть вместе, или добавьте ботов на свободные места
-• Кампания — путешествие из 105 уровней, и в каждом своя особенность
+• Кампания — путешествие из 120 уровней, и в каждом своя особенность
 
 НОВОЕ: НАЙДИ КАРТУ
 • Карточки по кругу открываются на несколько секунд — запомни их, пока они не перевернулись
@@ -897,7 +897,7 @@ MAIN SESUKAMU
 • Satu perangkat — gantian pegang HP, sampai 4 pemain
 • Room online — buat room, bagikan kode 6 digit atau link, sampai 4 pemain
 • Tim dan bot — pilih nomor tim yang sama untuk main bersama, atau isi kursi kosong dengan bot
-• Kampanye — petualangan 105 level, tiap tahap punya aturan unik
+• Kampanye — petualangan 120 level, tiap tahap punya aturan unik
 
 BARU: CARI KARTU
 • Kartu yang tersusun melingkar terbuka beberapa detik — hafalkan sebelum tertutup lagi
@@ -979,7 +979,7 @@ Flip Match คือเกมเปิดไพ่จับคู่ฝึกค
 • เครื่องเดียวกัน — ส่งโทรศัพท์ต่อกัน สูงสุด 4 คน
 • ห้องออนไลน์ — สร้างห้อง แชร์รหัส 6 หลักหรือลิงก์ สูงสุด 4 คน
 • ทีมและบอท — เลือกเลขทีมเดียวกันเพื่อเล่นด้วยกัน หรือเติมที่ว่างด้วยบอท
-• แคมเปญ — การผจญภัย 105 ด่าน แต่ละด่านมีกติกาเฉพาะ
+• แคมเปญ — การผจญภัย 120 ด่าน แต่ละด่านมีกติกาเฉพาะ
 
 ใหม่! โหมดหาการ์ด
 • การ์ดที่วางเป็นวงกลมจะเปิดหน้าให้ดูไม่กี่วินาที — จำให้ได้ก่อนจะคว่ำลง
@@ -1061,7 +1061,7 @@ GIOCA COME VUOI
 • Stesso dispositivo: passa il telefono, fino a 4 giocatori
 • Stanze online: crea una stanza, condividi il codice di 6 cifre o il link, fino a 4 giocatori
 • Squadre e bot: scegliete lo stesso numero di squadra per giocare insieme o riempite i posti con i bot
-• Campagna: un viaggio di 105 livelli, ognuna con la sua sorpresa
+• Campagna: un viaggio di 120 livelli, ognuna con la sua sorpresa
 
 NOVITÀ: TROVA LA CARTA
 • Le carte disposte in cerchio restano scoperte per qualche secondo: memorizzale prima che si girino
@@ -1138,7 +1138,7 @@ Flip Match, klasik hafıza kartı oyununun tek başına ya da arkadaşlarla hız
 • Aynı cihazda — telefonu elden ele dolaştır, en fazla 4 oyuncu
 • Çevrim içi odalar — oda kur, 6 haneli kodu ya da bağlantıyı paylaş, en fazla 4 oyuncu
 • Takımlar ve botlar — birlikte oynamak için aynı takım numarasını seçin ya da boş yerleri botlarla doldurun
-• Kampanya — her aşamanın kendine özgü bir sürprizi olduğu 105 seviyelik bir yolculuk
+• Kampanya — her aşamanın kendine özgü bir sürprizi olduğu 120 seviyelik bir yolculuk
 
 YENİ: KARTI BUL
 • Çember şeklinde dizilen kartlar birkaç saniye açık kalır — kapanmadan önce aklında tut
@@ -1220,7 +1220,7 @@ Flip Match 是經典的記憶翻牌遊戲，全新打造，一個人玩或和朋
 • 同一支手機 — 輪流傳手機，最多 4 人
 • 線上房間 — 建立房間，分享 6 位數房號或連結，最多 4 人
 • 組隊與機器人 — 選同一隊號即可同隊，空位可加機器人
-• 闖關模式 — 105 關的冒險旅程，每一關都有獨特玩法
+• 闖關模式 — 120 關的冒險旅程，每一關都有獨特玩法
 
 新模式：找卡片
 • 圍成一圈的卡牌翻開幾秒鐘 — 在蓋上之前記住它們
@@ -1309,7 +1309,7 @@ PLAY YOUR WAY
 • Same device — pass the phone around, up to 4 players
 • Online rooms — create a room, share the 6-digit code or link, up to 4 players
 • Teams and bots — pick the same team number to play together, or fill empty seats with bots
-• Campaign — a 105-level journey where every stage has its own twist
+• Campaign — a 120-level journey where every stage has its own twist
 
 NEW: FIND THE CARD
 • A ring of cards flips face-up for a few seconds — remember them before they turn over
@@ -1477,7 +1477,7 @@ SPEEL ZOALS JIJ WILT
 • Op één toestel — geef de telefoon door, tot 4 spelers
 • Online kamers — maak een kamer, deel de 6-cijferige code of link, tot 4 spelers
 • Teams en bots — kies hetzelfde teamnummer om samen te spelen, of vul lege plekken met bots
-• Campagne — een tocht van 105 levels waarin elke etappe een eigen twist heeft
+• Campagne — een tocht van 120 levels waarin elke etappe een eigen twist heeft
 
 NIEUW: ZOEK DE KAART
 • Een kring kaarten ligt een paar seconden open — onthoud ze voordat ze omdraaien
@@ -1559,7 +1559,7 @@ SPELA SOM DU VILL
 • På samma enhet — skicka runt telefonen, upp till 4 spelare
 • Onlinerum — skapa ett rum, dela den 6-siffriga koden eller länken, upp till 4 spelare
 • Lag och botar — välj samma lagnummer för att spela ihop, eller fyll tomma platser med botar
-• Kampanj — en resa genom 105 nivåer där varje etapp har sin egen twist
+• Kampanj — en resa genom 120 nivåer där varje etapp har sin egen twist
 
 NYTT: HITTA KORTET
 • En ring av kort visas i några sekunder — minns dem innan de vänds
@@ -1641,7 +1641,7 @@ GRAJ PO SWOJEMU
 • Jedno urządzenie — podawajcie sobie telefon, do 4 graczy
 • Pokoje online — załóż pokój, udostępnij 6-cyfrowy kod lub link, do 4 graczy
 • Drużyny i boty — wybierzcie ten sam numer drużyny, by grać razem, albo zapełnijcie wolne miejsca botami
-• Kampania — wyprawa przez 105 poziomów, w której każdy etap ma własny haczyk
+• Kampania — wyprawa przez 120 poziomów, w której każdy etap ma własny haczyk
 
 NOWOŚĆ: ZNAJDŹ KARTĘ
 • Krąg kart odsłania się na kilka sekund — zapamiętaj je, zanim się odwrócą
@@ -1723,7 +1723,7 @@ HRAJ PO SVÉM
 • Na jednom zařízení – předávejte si telefon, až 4 hráči
 • Online místnosti – založ místnost, pošli šestimístný kód nebo odkaz, až 4 hráči
 • Týmy a roboti – stejné číslo týmu znamená hrát spolu, prázdná místa obsadí roboti
-• Kampaň – cesta 105 úrovněmi, kde má každá etapa svůj háček
+• Kampaň – cesta 120 úrovněmi, kde má každá etapa svůj háček
 
 NOVINKA: NAJDI KARTU
 • Kruh karet se na pár sekund otočí lícem nahoru – zapamatuj si je, než se otočí zpět
@@ -1805,7 +1805,7 @@ JOACĂ CUM ÎȚI PLACE
 • Pe același dispozitiv — dați telefonul din mână în mână, până la 4 jucători
 • Camere online — creează o cameră, trimite codul din 6 cifre sau linkul, până la 4 jucători
 • Echipe și boți — alegeți același număr de echipă ca să jucați împreună sau umpleți locurile libere cu boți
-• Campanie — o călătorie de 105 de niveluri, fiecare etapă cu surpriza ei
+• Campanie — o călătorie de 120 de niveluri, fiecare etapă cu surpriza ei
 
 NOU: GĂSEȘTE CARTEA
 • Un cerc de cărți stă cu fața în sus câteva secunde — reține-le înainte să se întoarcă
@@ -1887,7 +1887,7 @@ JÁTSSZ, AHOGY SZERETSZ
 • Egy eszközön — adjátok körbe a telefont, legfeljebb 4 játékos
 • Online szobák — hozz létre szobát, oszd meg a 6 jegyű kódot vagy a linket, legfeljebb 4 játékos
 • Csapatok és gépek — azonos csapatszámmal együtt játszotok, az üres helyekre gépet tehetsz
-• Kampány — 105 pályás kaland, minden szakasznak saját csavarja van
+• Kampány — 120 pályás kaland, minden szakasznak saját csavarja van
 
 ÚJ: KÁRTYAKERESŐ
 • Egy kártyakör néhány másodpercre felfordul — jegyezd meg, mielőtt lefordulnak
@@ -1969,7 +1969,7 @@ Flip Match: Βρες τα ζευγάρια
 • Ίδια συσκευή — δώσε το κινητό στον επόμενο, έως 4 παίκτες
 • Online δωμάτια — φτιάξε δωμάτιο, μοιράσου τον εξαψήφιο κωδικό ή τον σύνδεσμο, έως 4 παίκτες
 • Ομάδες και μποτ — διαλέξτε τον ίδιο αριθμό ομάδας για να παίξετε μαζί, ή γέμισε τις άδειες θέσεις με μποτ
-• Καμπάνια — ένα ταξίδι 105 πιστών όπου κάθε στάδιο έχει τη δική του έκπληξη
+• Καμπάνια — ένα ταξίδι 120 πιστών όπου κάθε στάδιο έχει τη δική του έκπληξη
 
 ΝΕΟ: ΒΡΕΣ ΤΗΝ ΚΑΡΤΑ
 • Ένας κύκλος από κάρτες ανοίγει για λίγα δευτερόλεπτα — θυμήσου τες πριν γυρίσουν
@@ -2051,7 +2051,7 @@ Flip Match — класична карткова гра на пам’ять, с
 • Один пристрій — передавайте телефон по колу, до 4 гравців
 • Онлайн-кімнати — створи кімнату, поділися 6-значним кодом або посиланням, до 4 гравців
 • Команди й боти — виберіть однаковий номер команди, щоб грати разом, або заповніть вільні місця ботами
-• Кампанія — подорож на 105 рівнів, де кожен етап має свою родзинку
+• Кампанія — подорож на 120 рівнів, де кожен етап має свою родзинку
 
 НОВЕ: ЗНАЙДИ КАРТКУ
 • Коло карток відкривається на кілька секунд — запам’ятай їх, поки вони не перевернулися
@@ -2133,7 +2133,7 @@ Flip Match یادداشت کا کلاسک کارڈ گیم ہے، جو اکیلے
 • ایک ہی ڈیوائس — فون ایک دوسرے کو دیں، زیادہ سے زیادہ 4 کھلاڑی
 • آن لائن کمرے — کمرہ بنائیں، 6 ہندسوں کا کوڈ یا لنک شیئر کریں، زیادہ سے زیادہ 4 کھلاڑی
 • ٹیمیں اور بوٹس — ساتھ کھیلنے کے لیے ایک ہی ٹیم نمبر چنیں، یا خالی جگہیں بوٹس سے بھریں
-• مہم — 105 لیولز کا سفر جس کے ہر مرحلے کا اپنا انداز ہے
+• مہم — 120 لیولز کا سفر جس کے ہر مرحلے کا اپنا انداز ہے
 
 نیا: کارڈ ڈھونڈیں
 • کارڈز کا ایک دائرہ چند سیکنڈ کے لیے سیدھا ہوتا ہے — الٹنے سے پہلے انہیں یاد کر لیں
@@ -2215,7 +2215,7 @@ Flip Match क्लासिक याददाश्त कार्ड गे
 • एक ही डिवाइस — फ़ोन घुमाते रहें, 4 खिलाड़ी तक
 • ऑनलाइन रूम — रूम बनाएँ, 6 अंकों का कोड या लिंक शेयर करें, 4 खिलाड़ी तक
 • टीम और बॉट — साथ खेलने के लिए एक ही टीम नंबर चुनें, या खाली जगहें बॉट से भरें
-• कैंपेन — 105 लेवल का सफ़र, जहाँ हर चरण में नया मोड़ है
+• कैंपेन — 120 लेवल का सफ़र, जहाँ हर चरण में नया मोड़ है
 
 नया: कार्ड ढूँढो
 • कार्डों का एक घेरा कुछ सेकंड के लिए खुलता है — उलटने से पहले उन्हें याद कर लें
@@ -2297,7 +2297,7 @@ MAIN IKUT CARA ANDA
 • Satu peranti — bergilir guna telefon, sehingga 4 pemain
 • Bilik online — cipta bilik, kongsi kod 6 digit atau pautan, sehingga 4 pemain
 • Pasukan dan bot — pilih nombor pasukan yang sama untuk main bersama, atau isi tempat kosong dengan bot
-• Kempen — perjalanan 105 tahap, setiap peringkat ada kejutan tersendiri
+• Kempen — perjalanan 120 tahap, setiap peringkat ada kejutan tersendiri
 
 BAHARU: CARI KAD
 • Sebulatan kad terbuka selama beberapa saat — ingat semuanya sebelum ia tertutup
@@ -2379,7 +2379,7 @@ Flip Match هي لعبة بطاقات الذاكرة الكلاسيكية، بح
 • جهاز واحد — مرّروا الهاتف بينكم، حتى 4 لاعبين
 • غرف أونلاين — أنشئ غرفة وشارك الرمز المكوّن من 6 أرقام أو الرابط، حتى 4 لاعبين
 • فرق وروبوتات — اختاروا رقم الفريق نفسه لتلعبوا معًا، أو املأ المقاعد الفارغة بالروبوتات
-• المغامرة — رحلة من 105 مراحل، لكل فصل فيها مفاجأته الخاصة
+• المغامرة — رحلة من 120 مرحلة، لكل فصل فيها مفاجأته الخاصة
 
 جديد: ابحث عن البطاقة
 • تنكشف حلقة من البطاقات لبضع ثوانٍ — احفظها قبل أن تنقلب
@@ -2461,7 +2461,7 @@ Flip Match הוא משחק הזיכרון הקלאסי בקלפים, בגרסה 
 • מכשיר אחד — מעבירים את הטלפון, עד 4 שחקנים
 • חדרי אונליין — פותחים חדר, משתפים את הקוד בן 6 הספרות או קישור, עד 4 שחקנים
 • קבוצות ובוטים — בוחרים אותו מספר קבוצה כדי לשחק יחד, או ממלאים מקומות פנויים בבוטים
-• מסע — מסע של 105 שלבים, ולכל שלב טוויסט משלו
+• מסע — מסע של 120 שלבים, ולכל שלב טוויסט משלו
 
 חדש: מצאו את הקלף
 • טבעת קלפים נחשפת לכמה שניות — זוכרים אותם לפני שהם מתהפכים
@@ -2545,7 +2545,7 @@ JUGA A LA TEVA MANERA
 • Mateix dispositiu — passa el mòbil de mà en mà, fins a 4 jugadors
 • Sales en línia — crea una sala, comparteix el codi de 6 xifres o l'enllaç, fins a 4 jugadors
 • Equips i bots — tria el mateix número d'equip per jugar junts, o omple els llocs buits amb bots
-• Campanya — un viatge de 105 nivells on cada etapa té el seu gir
+• Campanya — un viatge de 120 nivells on cada etapa té el seu gir
 
 NOVETAT: TROBA LA CARTA
 • Un cercle de cartes es destapa uns segons — memoritza-les abans que es tornin a girar
@@ -2627,7 +2627,7 @@ SPIL, SOM DU VIL
 • På samme enhed — send telefonen rundt, op til 4 spillere
 • Onlinerum — opret et rum, del den 6-cifrede kode eller linket, op til 4 spillere
 • Hold og bots — vælg samme holdnummer for at spille sammen, eller fyld tomme pladser med bots
-• Kampagne — en rejse gennem 105 niveauer, hvor hver etape har sin egen twist
+• Kampagne — en rejse gennem 120 niveauer, hvor hver etape har sin egen twist
 
 NYT: FIND KORTET
 • En ring af kort vender med forsiden opad i et par sekunder — husk dem, før de vender om
@@ -2709,7 +2709,7 @@ SPILL SOM DU VIL
 • På samme enhet — send telefonen rundt, opptil 4 spillere
 • Onlinerom — lag et rom, del koden på 6 sifre eller lenken, opptil 4 spillere
 • Lag og boter — velg samme lagnummer for å spille sammen, eller fyll tomme plasser med boter
-• Kampanje — en reise gjennom 105 nivåer der hver etappe har sin egen vri
+• Kampanje — en reise gjennom 120 nivåer der hver etappe har sin egen vri
 
 NYTT: FINN KORTET
 • En ring av kort vises i noen sekunder — husk dem før de snus
@@ -2791,7 +2791,7 @@ PELAA OMALLA TAVALLASI
 • Samalla laitteella — kierrätä puhelinta, jopa 4 pelaajaa
 • Verkkohuoneet — luo huone, jaa 6-numeroinen koodi tai linkki, jopa 4 pelaajaa
 • Joukkueet ja botit — valitse sama joukkuenumero pelataksesi yhdessä tai täytä tyhjät paikat boteilla
-• Kampanja — 105 tason matka, jossa jokaisella vaiheella on oma käänteensä
+• Kampanja — 120 tason matka, jossa jokaisella vaiheella on oma käänteensä
 
 UUTTA: ETSI KORTTI
 • Korttirengas käännetään näkyviin muutamaksi sekunniksi — paina kortit mieleen, ennen kuin ne kääntyvät
@@ -2873,7 +2873,7 @@ HRAJ PO SVOJOM
 • Na jednom zariadení – podávajte si telefón, až 4 hráči
 • Online miestnosti – vytvor miestnosť, pošli 6-miestny kód alebo odkaz, až 4 hráči
 • Tímy a boti – rovnaké číslo tímu znamená hrať spolu, prázdne miesta obsadia boti
-• Kampaň – cesta 105 úrovňami, kde má každá etapa svoj zvrat
+• Kampaň – cesta 120 úrovňami, kde má každá etapa svoj zvrat
 
 NOVINKA: NÁJDI KARTU
 • Kruh kariet sa na pár sekúnd otočí lícom nahor – zapamätaj si ich skôr, než sa otočia späť
@@ -2955,7 +2955,7 @@ IGRAJ PO SVOJE
 • Ista naprava — podajaj telefon naprej, do 4 igralci
 • Spletne sobe — ustvari sobo, deli 6-mestno kodo ali povezavo, do 4 igralci
 • Ekipe in boti — izberite isto številko ekipe in igrajte skupaj ali zapolnite prosta mesta z boti
-• Kampanja — pot s 105 ravnmi, na kateri ima vsaka stopnja svoj preobrat
+• Kampanja — pot s 120 ravnmi, na kateri ima vsaka stopnja svoj preobrat
 
 NOVO: NAJDI KARTO
 • Krog kart se za nekaj sekund obrne z licem navzgor — zapomni si jih, preden se obrnejo nazaj
@@ -3037,7 +3037,7 @@ IGRAJ NA SVOJ NAČIN
 • Isti uređaj — dodavaj telefon dalje, do 4 igrača
 • Online sobe — napravi sobu, podijeli 6-znamenkasti kod ili poveznicu, do 4 igrača
 • Timovi i botovi — odaberi isti broj tima da igrate zajedno ili prazna mjesta popuni botovima
-• Kampanja — putovanje od 105 razina u kojem svaka etapa ima vlastiti obrat
+• Kampanja — putovanje od 120 razina u kojem svaka etapa ima vlastiti obrat
 
 NOVO: PRONAĐI KARTU
 • Krug karata na nekoliko sekundi okrene se licem prema gore — zapamti ih prije nego se okrenu
@@ -3119,7 +3119,7 @@ LARO MO, PARAAN MO
 • Iisang device — ipasa ang phone, hanggang 4 na manlalaro
 • Mga online room — gumawa ng room, ibahagi ang 6-digit na code o link, hanggang 4 na manlalaro
 • Mga team at bot — pumili ng parehong numero ng team para maglaro nang magkakampi, o punuin ng bot ang mga bakanteng upuan
-• Kampanya — 105 level na paglalakbay kung saan may sariling twist ang bawat yugto
+• Kampanya — 120 level na paglalakbay kung saan may sariling twist ang bawat yugto
 
 BAGO: HANAPIN ANG CARD
 • Bubukas ang hilera ng card nang ilang segundo — tandaan sila bago ito tumaob
@@ -3201,7 +3201,7 @@ Flip Match हा क्लासिक स्मरणशक्तीचा क
 • एकाच डिव्हाइसवर — फोन फिरवत खेळा, 4 खेळाडूंपर्यंत
 • ऑनलाइन रूम — रूम बनवा, 6 अंकी कोड किंवा लिंक शेअर करा, 4 खेळाडूंपर्यंत
 • संघ आणि बॉट — एकत्र खेळण्यासाठी सारखा संघ क्रमांक निवडा, किंवा रिकाम्या जागा बॉटने भरा
-• मोहीम — 105 लेव्हलचा प्रवास, जिथे प्रत्येक टप्प्यात एक नवा ट्विस्ट आहे
+• मोहीम — 120 लेव्हलचा प्रवास, जिथे प्रत्येक टप्प्यात एक नवा ट्विस्ट आहे
 
 नवे: कार्ड शोधा
 • कार्डांचे एक वर्तुळ काही सेकंद उघडे होते — ते उलटे होण्याआधी लक्षात ठेवा
@@ -3283,7 +3283,7 @@ Flip Match ক্লাসিক মেমোরি কার্ড গেম, �
 • একই ডিভাইসে — ফোন হাতে হাতে ঘোরান, 4 জন পর্যন্ত
 • অনলাইন রুম — রুম বানান, 6 সংখ্যার কোড বা লিংক শেয়ার করুন, 4 জন পর্যন্ত
 • দল ও বট — একসঙ্গে খেলতে একই দলের নম্বর বাছুন, বা খালি আসনে বট বসান
-• ক্যাম্পেইন — 105 লেভেলের যাত্রা, যেখানে প্রতিটি ধাপে নতুন মোড়
+• ক্যাম্পেইন — 120 লেভেলের যাত্রা, যেখানে প্রতিটি ধাপে নতুন মোড়
 
 নতুন: কার্ড খুঁজুন
 • কার্ডের একটি বলয় কয়েক সেকেন্ডের জন্য খুলে যায় — উল্টে যাওয়ার আগে মনে রাখুন
@@ -3365,7 +3365,7 @@ Flip Match એ ક્લાસિક યાદશક્તિની કાર્
 • એક જ ડિવાઇસ પર — ફોન હાથોહાથ ફેરવો, 4 ખેલાડી સુધી
 • ઓનલાઇન રૂમ — રૂમ બનાવો, 6 અંકનો કોડ અથવા લિંક શેર કરો, 4 ખેલાડી સુધી
 • ટીમ અને બોટ — સાથે રમવા સરખો ટીમ નંબર પસંદ કરો, અથવા ખાલી જગ્યાઓ બોટથી ભરો
-• અભિયાન — 105 લેવલની સફર, જ્યાં દરેક તબક્કાનો પોતાનો નવો વળાંક છે
+• અભિયાન — 120 લેવલની સફર, જ્યાં દરેક તબક્કાનો પોતાનો નવો વળાંક છે
 
 નવું: કાર્ડ શોધો
 • કાર્ડનું એક વર્તુળ થોડી સેકન્ડ માટે ખુલ્લું દેખાય છે — ઊંધાં થાય તે પહેલાં તેમને યાદ રાખો
@@ -3529,7 +3529,7 @@ Flip Match கிளாசிக் நினைவாற்றல் அட்�
 • ஒரே சாதனம் — போனைக் கைமாற்றி 4 வீரர்கள் வரை ஆடலாம்
 • ஆன்லைன் அறைகள் — அறை உருவாக்கி, 6 இலக்கக் குறியீடு அல்லது இணைப்பைப் பகிருங்கள், 4 வீரர்கள் வரை
 • அணிகளும் பாட்டுகளும் — சேர்ந்து ஆட ஒரே அணி எண்ணைத் தேர்க, அல்லது காலி இடங்களைப் பாட்டுகளால் நிரப்புங்கள்
-• பயணம் — 105 நிலைகளின் பயணம், ஒவ்வொரு கட்டத்திலும் புதிய திருப்பம்
+• பயணம் — 120 நிலைகளின் பயணம், ஒவ்வொரு கட்டத்திலும் புதிய திருப்பம்
 
 புதியது: அட்டையைக் கண்டுபிடி
 • அட்டை வளையம் சில விநாடி திறந்திருக்கும் — மூடும் முன் நினைவில் வையுங்கள்
@@ -3611,7 +3611,7 @@ Flip Match క్లాసిక్ మెమరీ కార్డ్ గేమ
 • ఒకే పరికరం — ఫోన్‌ను చేతులు మార్చుకుంటూ ఆడండి, 4 ఆటగాళ్ల వరకు
 • ఆన్‌లైన్ గదులు — గది సృష్టించి, 6 అంకెల కోడ్ లేదా లింక్ పంచుకోండి, 4 ఆటగాళ్ల వరకు
 • జట్లు, బాట్‌లు — కలిసి ఆడటానికి ఒకే జట్టు నంబర్ ఎంచుకోండి, లేదా ఖాళీ సీట్లను బాట్‌లతో నింపండి
-• క్యాంపెయిన్ — 105 లెవల్స్ ప్రయాణం, ప్రతి దశకూ సొంత మలుపు
+• క్యాంపెయిన్ — 120 లెవల్స్ ప్రయాణం, ప్రతి దశకూ సొంత మలుపు
 
 కొత్త: కార్డ్ కనుగొను
 • కార్డుల వలయం కొన్ని సెకన్లు పైకి తిరుగుతుంది — అవి బోర్లా పడేలోగా గుర్తుపెట్టుకోండి
@@ -3693,7 +3693,7 @@ Flip Match ಕ್ಲಾಸಿಕ್ ನೆನಪಿನ ಕಾರ್ಡ್ ಆಟ
 • ಒಂದೇ ಸಾಧನ — ಫೋನ್ ಕೈಯಿಂದ ಕೈಗೆ ಕೊಡಿ, 4 ಆಟಗಾರರವರೆಗೆ
 • ಆನ್‌ಲೈನ್ ಕೋಣೆ — ಕೋಣೆ ರಚಿಸಿ, 6 ಅಂಕಿಯ ಕೋಡ್ ಅಥವಾ ಲಿಂಕ್ ಹಂಚಿ, 4 ಆಟಗಾರರವರೆಗೆ
 • ತಂಡ ಮತ್ತು ಬಾಟ್ — ಒಟ್ಟಿಗೆ ಆಡಲು ಒಂದೇ ತಂಡ ಸಂಖ್ಯೆ ಆರಿಸಿ, ಅಥವಾ ಖಾಲಿ ಸ್ಥಾನಗಳನ್ನು ಬಾಟ್‌ಗಳಿಂದ ತುಂಬಿಸಿ
-• ಅಭಿಯಾನ — 105 ಹಂತದ ಪಯಣ, ಪ್ರತಿ ಹಂತಕ್ಕೂ ತನ್ನದೇ ತಿರುವು
+• ಅಭಿಯಾನ — 120 ಹಂತದ ಪಯಣ, ಪ್ರತಿ ಹಂತಕ್ಕೂ ತನ್ನದೇ ತಿರುವು
 
 ಹೊಸದು: ಕಾರ್ಡ್ ಹುಡುಕಿ
 • ಕಾರ್ಡ್‌ಗಳ ವೃತ್ತ ಕೆಲವು ಸೆಕೆಂಡ್ ತೆರೆದಿರುತ್ತದೆ — ಅವು ತಿರುಗುವ ಮೊದಲು ನೆನಪಿಡಿ
@@ -3775,7 +3775,7 @@ Flip Match ഒറ്റയ്ക്കോ കൂട്ടുകാരോടൊ�
 • ഒരേ ഉപകരണം — ഫോൺ കൈമാറി കളിക്കൂ, 4 കളിക്കാർ വരെ
 • ഓൺലൈൻ മുറികൾ — മുറി ഉണ്ടാക്കി 6 അക്ക കോഡോ ലിങ്കോ പങ്കിടൂ, 4 കളിക്കാർ വരെ
 • ടീമുകളും ബോട്ടുകളും — ഒന്നിച്ച് കളിക്കാൻ ഒരേ ടീം നമ്പർ തിരഞ്ഞെടുക്കൂ, അല്ലെങ്കിൽ ഒഴിഞ്ഞ സീറ്റുകളിൽ ബോട്ടുകളെ ഇരുത്തൂ
-• ക്യാംപെയ്ൻ — 105 ലെവലുള്ള യാത്ര, ഓരോ ഘട്ടത്തിനും സ്വന്തം വഴിത്തിരിവ്
+• ക്യാംപെയ്ൻ — 120 ലെവലുള്ള യാത്ര, ഓരോ ഘട്ടത്തിനും സ്വന്തം വഴിത്തിരിവ്
 
 പുതിയത്: കാർഡ് കണ്ടെത്തൂ
 • കാർഡുകളുടെ ഒരു വലയം കുറച്ച് സെക്കൻഡ് മുഖം മുകളിലാകും — മറിയും മുമ്പ് ഓർത്തുവയ്ക്കൂ
@@ -3857,7 +3857,7 @@ Flip Match ਕਲਾਸਿਕ ਯਾਦਦਾਸ਼ਤ ਕਾਰਡ ਗੇਮ �
 • ਇੱਕੋ ਡਿਵਾਈਸ — ਫ਼ੋਨ ਘੁਮਾਉਂਦੇ ਰਹੋ, 4 ਖਿਡਾਰੀਆਂ ਤੱਕ
 • ਆਨਲਾਈਨ ਰੂਮ — ਰੂਮ ਬਣਾਓ, 6 ਅੰਕਾਂ ਦਾ ਕੋਡ ਜਾਂ ਲਿੰਕ ਸਾਂਝਾ ਕਰੋ, 4 ਖਿਡਾਰੀਆਂ ਤੱਕ
 • ਟੀਮਾਂ ਅਤੇ ਬੋਟ — ਇਕੱਠੇ ਖੇਡਣ ਲਈ ਇੱਕੋ ਟੀਮ ਨੰਬਰ ਚੁਣੋ, ਜਾਂ ਖਾਲੀ ਸੀਟਾਂ ਬੋਟਾਂ ਨਾਲ ਭਰੋ
-• ਕੈਂਪੇਨ — 105 ਲੈਵਲ ਦਾ ਸਫ਼ਰ, ਜਿੱਥੇ ਹਰ ਪੜਾਅ ਦਾ ਆਪਣਾ ਨਵਾਂ ਮੋੜ ਹੈ
+• ਕੈਂਪੇਨ — 120 ਲੈਵਲ ਦਾ ਸਫ਼ਰ, ਜਿੱਥੇ ਹਰ ਪੜਾਅ ਦਾ ਆਪਣਾ ਨਵਾਂ ਮੋੜ ਹੈ
 
 ਨਵਾਂ: ਕਾਰਡ ਲੱਭੋ
 • ਕਾਰਡਾਂ ਦਾ ਇੱਕ ਘੇਰਾ ਕੁਝ ਸਕਿੰਟਾਂ ਲਈ ਖੁੱਲ੍ਹਦਾ ਹੈ — ਉਲਟਣ ਤੋਂ ਪਹਿਲਾਂ ਉਨ੍ਹਾਂ ਨੂੰ ਯਾਦ ਕਰ ਲਓ

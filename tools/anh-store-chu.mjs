@@ -1,7 +1,7 @@
 /**
  * Chữ quảng cáo trên ảnh store (bộ v2, chủ dự án duyệt 02.11.2026, mockup
  * https://claude.ai/artifact/5F1wQPr3pkLuy8zDkKma9c). Mỗi cảnh: [dòng to, dòng phụ].
- * Con số phải khớp docs/ban-do.md (105 màn chiến dịch = 75 + 30 Tìm Thẻ, 12 theme, 1.300+ icon, 200+ danh hiệu, online 4 người,
+ * Con số phải khớp docs/ban-do.md (120 màn chiến dịch = 90 + 30 Tìm Thẻ, 12 theme, 1.300+ icon, 200+ danh hiệu, online 4 người,
  * 4–88 thẻ). Cảnh bộ hình ghi "12 theme · 1.300+ icon" (chủ dự án 04.11.2026).
  * KHÔNG chữ "Memory" hay phiên âm của nó ở bất kỳ ngôn ngữ nào (Apple 5.2.1).
  * KHÔNG nhắc Android/nền tảng khác (Apple 2.3.10) và KHÔNG "Free/Miễn phí"/giá (Apple 2.3.7) — đã bị từ chối
@@ -15,7 +15,7 @@ export const CHU = {
     thang: ['Every win is a party!', 'The panda celebrates with you'],
     haiNguoi: ['Fun for the whole family', 'Up to 4 players on one phone'],
     ten: ['Dad', 'Mia'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 levels', 'A new twist every level, plus boss stages'],
+    chienDich: ['120 levels', 'A new twist every level, plus boss stages'],
     boHinh: ['12 big themes', '1,300+ 3D icons'],
     may: ['Play vs computer', '5 levels, from chick to dragon'],
     online: ['Play online with friends', 'Up to 4 players per room'],
@@ -38,7 +38,7 @@ export const CHU = {
     thang: ['Thắng là có tiệc!', 'Gấu trúc cười vang ăn mừng cùng bạn'],
     haiNguoi: ['Thi tài cả nhà', 'Tới 4 người thay lượt trên một máy'],
     ten: ['Bố', 'Na'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 màn chơi', 'Mỗi màn một luật mới, có cả màn trùm'],
+    chienDich: ['120 màn chơi', 'Mỗi màn một luật mới, có cả màn trùm'],
     boHinh: ['12 theme lớn', 'Hơn 1.300 icon 3D'],
     may: ['Đấu với máy', '5 mức, từ gà mờ tới rồng thần'],
     online: ['Chơi online với bạn bè', 'Tối đa 4 người một phòng'],
@@ -61,7 +61,7 @@ export const CHU = {
     thang: ['¡Cada victoria es una fiesta!', 'El panda lo celebra contigo'],
     haiNguoi: ['Diversión en familia', 'Hasta 4 jugadores en un teléfono'],
     ten: ['Papá', 'Lía'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 niveles', 'Una regla nueva en cada nivel, con jefes finales'],
+    chienDich: ['120 niveles', 'Una regla nueva en cada nivel, con jefes finales'],
     boHinh: ['12 grandes temas', 'Más de 1.300 iconos 3D'],
     may: ['Contra la máquina', '5 niveles, del pollito al dragón'],
     online: ['Juega en línea con amigos', 'Hasta 4 jugadores por sala'],
@@ -84,7 +84,7 @@ export const CHU = {
     thang: ['Cada vitória é uma festa!', 'O panda comemora com você'],
     haiNguoi: ['Diversão em família', 'Até 4 jogadores em um celular'],
     ten: ['Pai', 'Bia'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 fases', 'Uma regra nova a cada fase, com chefões'],
+    chienDich: ['120 fases', 'Uma regra nova a cada fase, com chefões'],
     boHinh: ['12 grandes temas', 'Mais de 1.300 ícones 3D'],
     may: ['Contra o computador', '5 níveis, do pintinho ao dragão'],
     online: ['Jogue online com amigos', 'Até 4 jogadores por sala'],
@@ -107,7 +107,7 @@ export const CHU = {
     thang: ['Chaque victoire, c’est la fête !', 'Le panda fait la fête avec toi'],
     haiNguoi: ['Défie toute la famille', 'Jusqu’à 4 joueurs sur un téléphone'],
     ten: ['Papa', 'Léa'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 niveaux', 'Une règle nouvelle à chaque niveau, et des boss'],
+    chienDich: ['120 niveaux', 'Une règle nouvelle à chaque niveau, et des boss'],
     boHinh: ['12 grands thèmes', 'Plus de 1 300 icônes 3D'],
     may: ['Contre l’ordi', '5 niveaux, du poussin au dragon'],
     online: ['Joue en ligne entre amis', 'Jusqu’à 4 joueurs par salle'],
@@ -130,7 +130,7 @@ export const CHU = {
     thang: ['Jeder Sieg ist eine Party!', 'Der Panda feiert mit dir'],
     haiNguoi: ['Spaß für die ganze Familie', 'Bis zu 4 Spieler an einem Handy'],
     ten: ['Papa', 'Mia'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 Level', 'Jedes Level eine neue Regel, dazu Bosslevel'],
+    chienDich: ['120 Level', 'Jedes Level eine neue Regel, dazu Bosslevel'],
     boHinh: ['12 große Themen', 'Über 1.300 3D-Icons'],
     may: ['Gegen den Computer', '5 Stufen, vom Küken bis zum Drachen'],
     online: ['Online mit Freunden spielen', 'Bis zu 4 Spieler pro Raum'],
@@ -153,7 +153,7 @@ export const CHU = {
     thang: ['勝ったらパーティー！', 'パンダも一緒に大よろこび'],
     haiNguoi: ['家族みんなで対戦', '1台で最大4人まで交代プレイ'],
     ten: ['パパ', 'ユイ'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105ステージ', 'ステージごとに新ルール、ボス戦も'],
+    chienDich: ['120ステージ', 'ステージごとに新ルール、ボス戦も'],
     boHinh: ['12の大きなテーマ', '3Dアイコン1,300個以上'],
     may: ['コンピューター対戦', 'ひよこからドラゴンまで5段階'],
     online: ['友だちとオンライン対戦', '1部屋最大4人'],
@@ -176,7 +176,7 @@ export const CHU = {
     thang: ['이기면 파티!', '판다가 함께 축하해요'],
     haiNguoi: ['온 가족이 함께 대결', '한 폰으로 최대 4명이 번갈아'],
     ten: ['아빠', '지우'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105개 스테이지', '스테이지마다 새로운 규칙, 보스전까지'],
+    chienDich: ['120개 스테이지', '스테이지마다 새로운 규칙, 보스전까지'],
     boHinh: ['12가지 큰 테마', '3D 아이콘 1,300개 이상'],
     may: ['컴퓨터 대전', '병아리부터 드래곤까지 5단계'],
     online: ['친구와 온라인 대전', '방 하나에 최대 4명'],
@@ -199,7 +199,7 @@ export const CHU = {
     thang: ['赢了就开派对！', '熊猫和你一起庆祝'],
     haiNguoi: ['全家一起比拼', '一部手机最多 4 人轮流玩'],
     ten: ['爸爸', '小美'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 个关卡', '每关一条新规则，还有首领关'],
+    chienDich: ['120 个关卡', '每关一条新规则，还有首领关'],
     boHinh: ['12 大主题', '1300+ 个 3D 图标'],
     may: ['人机对战', '从小鸡到神龙，5 个难度'],
     online: ['和朋友在线对战', '每个房间最多 4 人'],
@@ -222,7 +222,7 @@ export const CHU = {
     thang: ['Каждая победа — праздник!', 'Панда радуется вместе с тобой'],
     haiNguoi: ['Играйте всей семьёй', 'До 4 игроков на одном телефоне'],
     ten: ['Папа', 'Ия'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 уровней', 'Новое правило на каждом уровне и боссы'],
+    chienDich: ['120 уровней', 'Новое правило на каждом уровне и боссы'],
     boHinh: ['12 больших тем', 'Более 1300 3D-иконок'],
     may: ['Против компьютера', '5 уровней: от цыплёнка до дракона'],
     online: ['Играй онлайн с друзьями', 'До 4 игроков в комнате'],
@@ -245,7 +245,7 @@ export const CHU = {
     thang: ['Setiap menang itu pesta!', 'Si panda ikut merayakan'],
     haiNguoi: ['Seru bareng keluarga', 'Hingga 4 pemain di satu ponsel'],
     ten: ['Ayah', 'Nia'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 level', 'Aturan baru di tiap level, ada level bos'],
+    chienDich: ['120 level', 'Aturan baru di tiap level, ada level bos'],
     boHinh: ['12 tema besar', '1.300+ ikon 3D'],
     may: ['Lawan komputer', '5 tingkat, dari anak ayam sampai naga'],
     online: ['Main online bareng teman', 'Hingga 4 pemain per ruang'],
@@ -268,7 +268,7 @@ export const CHU = {
     thang: ['ชนะทีไร ปาร์ตี้ทุกที!', 'แพนด้าฉลองไปกับคุณ'],
     haiNguoi: ['แข่งกันทั้งครอบครัว', 'เล่นสลับกันได้ถึง 4 คนในเครื่องเดียว'],
     ten: ['พ่อ', 'น้ำ'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 ด่าน', 'ทุกด่านมีกติกาใหม่ มีด่านบอสด้วย'],
+    chienDich: ['120 ด่าน', 'ทุกด่านมีกติกาใหม่ มีด่านบอสด้วย'],
     boHinh: ['12 ธีมใหญ่', 'ไอคอน 3D กว่า 1,300 แบบ'],
     may: ['เล่นกับคอม', '5 ระดับ ตั้งแต่ลูกเจี๊ยบถึงมังกร'],
     online: ['เล่นออนไลน์กับเพื่อน', 'สูงสุด 4 คนต่อห้อง'],
@@ -291,7 +291,7 @@ export const CHU = {
     thang: ['Ogni vittoria è una festa!', 'Il panda festeggia con te'],
     haiNguoi: ['Sfida tutta la famiglia', 'Fino a 4 giocatori su un telefono'],
     ten: ['Papà', 'Mia'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 livelli', 'Una regola nuova a ogni livello, con i boss'],
+    chienDich: ['120 livelli', 'Una regola nuova a ogni livello, con i boss'],
     boHinh: ['12 grandi temi', 'Oltre 1.300 icone 3D'],
     may: ['Contro il computer', '5 livelli, dal pulcino al drago'],
     online: ['Gioca online con gli amici', 'Fino a 4 giocatori per stanza'],
@@ -314,7 +314,7 @@ export const CHU = {
     thang: ['Her zafer bir parti!', 'Panda seninle kutluyor'],
     haiNguoi: ['Tüm aile yarışsın', 'Tek telefonda 4 kişiye kadar'],
     ten: ['Baba', 'Ece'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 bölüm', 'Her bölümde yeni kural, patron bölümleri de var'],
+    chienDich: ['120 bölüm', 'Her bölümde yeni kural, patron bölümleri de var'],
     boHinh: ['12 büyük tema', '1.300+ 3D simge'],
     may: ['Bilgisayara karşı', 'Civcivden ejderhaya 5 seviye'],
     online: ['Arkadaşlarınla çevrim içi oyna', 'Oda başına 4 oyuncuya kadar'],
@@ -337,7 +337,7 @@ export const CHU = {
     thang: ['贏了就開派對！', '熊貓和你一起慶祝'],
     haiNguoi: ['全家一起比拼', '一支手機最多 4 人輪流玩'],
     ten: ['爸爸', '小美'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 個關卡', '每關一條新規則，還有魔王關'],
+    chienDich: ['120 個關卡', '每關一條新規則，還有魔王關'],
     boHinh: ['12 大主題', '1300+ 個 3D 圖示'],
     may: ['對戰電腦', '從小雞到神龍，5 種難度'],
     online: ['和朋友線上對戰', '每個房間最多 4 人'],
@@ -360,7 +360,7 @@ export const CHU = {
     thang: ['Elke zege is een feestje!', 'De panda viert het met je mee'],
     haiNguoi: ['Plezier voor het hele gezin', 'Tot 4 spelers op één telefoon'],
     ten: ['Papa', 'Emma'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 levels', 'Elk level een nieuwe twist, plus eindbazen'],
+    chienDich: ['120 levels', 'Elk level een nieuwe twist, plus eindbazen'],
     boHinh: ['12 grote thema’s', 'Meer dan 1.300 3D-iconen'],
     may: ['Tegen de computer', '5 niveaus, van kuiken tot draak'],
     online: ['Online met vrienden', 'Tot 4 spelers per kamer'],
@@ -383,7 +383,7 @@ export const CHU = {
     thang: ['Varje vinst är en fest!', 'Pandan firar med dig'],
     haiNguoi: ['Kul för hela familjen', 'Upp till 4 spelare på en telefon'],
     ten: ['Pappa', 'Elsa'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 nivåer', 'En ny twist varje nivå, plus bossnivåer'],
+    chienDich: ['120 nivåer', 'En ny twist varje nivå, plus bossnivåer'],
     boHinh: ['12 stora teman', 'Över 1 300 ikoner i 3D'],
     may: ['Spela mot datorn', '5 nivåer, från kyckling till drake'],
     online: ['Spela online med vänner', 'Upp till 4 spelare per rum'],
@@ -406,7 +406,7 @@ export const CHU = {
     thang: ['Każda wygrana to święto!', 'Panda świętuje razem z tobą'],
     haiNguoi: ['Zabawa dla całej rodziny', 'Do 4 graczy na jednym telefonie'],
     ten: ['Tata', 'Ola'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 poziomów', 'Nowa zasada w każdym poziomie i bossowie'],
+    chienDich: ['120 poziomów', 'Nowa zasada w każdym poziomie i bossowie'],
     boHinh: ['12 dużych motywów', 'Ponad 1300 ikon 3D'],
     may: ['Graj z komputerem', '5 poziomów, od kurczaka po smoka'],
     online: ['Graj online ze znajomymi', 'Do 4 graczy w pokoju'],
@@ -429,7 +429,7 @@ export const CHU = {
     thang: ['Každá výhra je oslava!', 'Panda slaví s tebou'],
     haiNguoi: ['Zábava pro celou rodinu', 'Až 4 hráči na jednom telefonu'],
     ten: ['Táta', 'Ema'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 úrovní', 'V každé úrovni nový háček, k tomu bossové'],
+    chienDich: ['120 úrovní', 'V každé úrovni nový háček, k tomu bossové'],
     boHinh: ['12 velkých motivů', 'Přes 1 300 3D ikon'],
     may: ['Hraj proti počítači', '5 úrovní, od kuřátka po draka'],
     online: ['Hraj online s přáteli', 'Až 4 hráči v místnosti'],
@@ -452,7 +452,7 @@ export const CHU = {
     thang: ['Fiecare victorie e o petrecere!', 'Panda sărbătorește cu tine'],
     haiNguoi: ['Distracție pentru toată familia', 'Până la 4 jucători pe un telefon'],
     ten: ['Tata', 'Ana'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 de niveluri', 'O regulă nouă la fiecare nivel, plus niveluri cu șef'],
+    chienDich: ['120 de niveluri', 'O regulă nouă la fiecare nivel, plus niveluri cu șef'],
     boHinh: ['12 teme mari', 'Peste 1.300 de pictograme 3D'],
     may: ['Joacă cu calculatorul', '5 niveluri, de la pui la dragon'],
     online: ['Joacă online cu prietenii', 'Până la 4 jucători într-o cameră'],
@@ -475,7 +475,7 @@ export const CHU = {
     thang: ['Minden győzelem egy buli!', 'A panda veled ünnepel'],
     haiNguoi: ['Móka az egész családnak', 'Akár 4 játékos egy telefonon'],
     ten: ['Apa', 'Anna'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 pálya', 'Minden pályán új csavar, főellenségekkel'],
+    chienDich: ['120 pálya', 'Minden pályán új csavar, főellenségekkel'],
     boHinh: ['12 nagy téma', 'Több mint 1300 3D ikon'],
     may: ['Játssz a gép ellen', '5 szint, a csibétől a sárkányig'],
     online: ['Online a barátokkal', 'Akár 4 játékos szobánként'],
@@ -498,7 +498,7 @@ export const CHU = {
     thang: ['Κάθε νίκη είναι γιορτή!', 'Το πάντα γιορτάζει μαζί σου'],
     haiNguoi: ['Διασκέδαση για όλη την οικογένεια', 'Έως 4 παίκτες σε ένα κινητό'],
     ten: ['Μπαμπάς', 'Άννα'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 πίστες', 'Νέος κανόνας σε κάθε πίστα, και πίστες-αφεντικά'],
+    chienDich: ['120 πίστες', 'Νέος κανόνας σε κάθε πίστα, και πίστες-αφεντικά'],
     boHinh: ['12 μεγάλα θέματα', 'Πάνω από 1.300 εικονίδια 3D'],
     may: ['Παίξε με τον υπολογιστή', '5 επίπεδα, από κοτοπουλάκι ως δράκο'],
     online: ['Παίξε online με φίλους', 'Έως 4 παίκτες ανά δωμάτιο'],
@@ -521,7 +521,7 @@ export const CHU = {
     thang: ['Кожна перемога — свято!', 'Панда радіє разом з тобою'],
     haiNguoi: ['Грайте всією сім’єю', 'До 4 гравців на одному телефоні'],
     ten: ['Тато', 'Оля'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 рівнів', 'Нове правило на кожному рівні, є й боси'],
+    chienDich: ['120 рівнів', 'Нове правило на кожному рівні, є й боси'],
     boHinh: ['12 великих тем', 'Понад 1300 3D-іконок'],
     may: ['Гра проти комп’ютера', '5 рівнів, від курчати до дракона'],
     online: ['Грай онлайн із друзями', 'До 4 гравців у кімнаті'],
@@ -544,7 +544,7 @@ export const CHU = {
     thang: ['ہر جیت ایک جشن!', 'پانڈا آپ کے ساتھ خوشی مناتا ہے'],
     haiNguoi: ['پورے گھر کی تفریح', 'ایک فون پر 4 کھلاڑی تک'],
     ten: ['ابو', 'عائشہ'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 لیولز', 'ہر لیول نیا انداز، ساتھ باس مرحلے'],
+    chienDich: ['120 لیولز', 'ہر لیول نیا انداز، ساتھ باس مرحلے'],
     boHinh: ['12 بڑی تھیمز', '1,300+ تھری ڈی آئیکنز'],
     may: ['کمپیوٹر سے مقابلہ', '5 درجے، چوزے سے ڈریگن تک'],
     online: ['دوستوں کے ساتھ آن لائن', 'ایک کمرے میں 4 کھلاڑی تک'],
@@ -567,7 +567,7 @@ export const CHU = {
     thang: ['हर जीत एक जश्न है!', 'पांडा आपके साथ जश्न मनाता है'],
     haiNguoi: ['पूरे परिवार का मज़ा', 'एक फ़ोन पर 4 खिलाड़ी तक'],
     ten: ['पापा', 'रिया'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 लेवल', 'हर लेवल में नया मोड़, साथ में बॉस लेवल'],
+    chienDich: ['120 लेवल', 'हर लेवल में नया मोड़, साथ में बॉस लेवल'],
     boHinh: ['12 बड़ी थीम', '1,300+ 3D आइकन'],
     may: ['कंप्यूटर से मुकाबला', '5 स्तर, चूज़े से ड्रैगन तक'],
     online: ['दोस्तों के साथ ऑनलाइन', 'हर रूम में 4 खिलाड़ी तक'],
@@ -590,7 +590,7 @@ export const CHU = {
     thang: ['Setiap kemenangan, pesta!', 'Panda meraikannya bersama anda'],
     haiNguoi: ['Seronok untuk satu keluarga', 'Sehingga 4 pemain pada satu telefon'],
     ten: ['Ayah', 'Aina'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 tahap', 'Peraturan baharu setiap tahap, ada tahap bos'],
+    chienDich: ['120 tahap', 'Peraturan baharu setiap tahap, ada tahap bos'],
     boHinh: ['12 tema besar', 'Lebih 1,300 ikon 3D'],
     may: ['Lawan komputer', '5 tahap, dari anak ayam ke naga'],
     online: ['Main online dengan kawan', 'Sehingga 4 pemain sebilik'],
@@ -613,7 +613,7 @@ export const CHU = {
     thang: ['كل فوز حفلة!', 'الباندا يحتفل معك'],
     haiNguoi: ['متعة لكل العائلة', 'حتى 4 لاعبين على هاتف واحد'],
     ten: ['سارة', 'عمر'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 مراحل', 'قاعدة جديدة في كل مرحلة، ومراحل زعيم'],
+    chienDich: ['120 مرحلة', 'قاعدة جديدة في كل مرحلة، ومراحل زعيم'],
     boHinh: ['12 سمة كبيرة', 'أكثر من 1,300 أيقونة ثلاثية الأبعاد'],
     may: ['العب ضد الكمبيوتر', '5 مستويات، من الكتكوت إلى التنين'],
     online: ['العب أونلاين مع أصدقائك', 'حتى 4 لاعبين في كل غرفة'],
@@ -636,7 +636,7 @@ export const CHU = {
     thang: ['כל ניצחון הוא מסיבה!', 'הפנדה חוגגת איתכם'],
     haiNguoi: ['כיף לכל המשפחה', 'עד 4 שחקנים בטלפון אחד'],
     ten: ['נועה', 'דני'],   // tên hai người trong ván chụp — NGẮN, ô tên cắt chữ dài
-    chienDich: ['105 שלבים', 'חוק חדש בכל שלב, כולל שלבי בוס'],
+    chienDich: ['120 שלבים', 'חוק חדש בכל שלב, כולל שלבי בוס'],
     boHinh: ['12 נושאים גדולים', 'יותר מ־1,300 אייקונים בתלת־ממד'],
     may: ['משחק נגד המחשב', '5 רמות, מאפרוח ועד דרקון'],
     online: ['אונליין עם חברים', 'עד 4 שחקנים בחדר'],
