@@ -1664,6 +1664,9 @@ const tranCap = (): number => (mode.value === 'campaign' ? CAMPAIGN_LEVELS : LEV
 
 /** Loại ván cho phân tích: chiến dịch · đấu máy (mức) · nhiều người · chơi nhanh một mình. */
 function kieuVan(): string {
+  // Cùng tên với `van_bat_dau` của hai chế độ này (15.12.2026: trước đây kết thúc / bỏ dở ghi nhầm `choi_nhanh`)
+  if (ttDang.value) return 'thu_thach_ngay';
+  if (thDang.value) return 'thach_dau';
   if (mode.value === 'campaign') return 'chien_dich';
   if (botLevel.value) return `dau_may_${botLevel.value}`;
   if (playerCount.value > 1) return Object.keys(banDoMay()).length ? 'nhieu_nguoi_may' : 'nhieu_nguoi';
@@ -2072,6 +2075,13 @@ watch(session.summary, (s) => {
   showResult.value = false;
   const game = session.game.value;
   if (!s || !game) return;
+  // THỬ THÁCH / THÁCH ĐẤU rẽ nhánh và `return` sớm bên dưới → `van_ket_thuc` phải gửi ở đây (15.12.2026, GA từng ghi 0 ván xong)
+  if (ttDang.value || thDang.value) {
+    suKien('van_ket_thuc', {
+      che_do: kieuVan(), ket_qua: s.status === 'won' ? 'thang' : 'thua', so_the: game.cards.length, giay: s.seconds,
+      man: ttDang.value ? ttDang.value.cua + 1 : undefined
+    });
+  }
   if (ttDang.value) {
     // Lượt THỬ THÁCH: xu giữ lại (không cộng tổng), không bảng kết quả — hết cảnh kết ván thì về màn lộ trình
     ghiLuotThuThach(s.status === 'won', s.score, s.status === 'won' ? 'thang' : 'thua', s.seconds, game.players[0]?.quen ?? 0);
