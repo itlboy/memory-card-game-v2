@@ -204,10 +204,17 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
     }, { lang, ipad: process.env.KHUNG === 'ipad' });
     const pg = await ctx.newPage();
     await pg.goto(`${goc}/?room=${ma}&lang=${lang}`); await pg.waitForTimeout(3000);
-    try { await pg.click('.nut-san', { timeout: 3000 }); } catch { /* đã sẵn sàng */ }
-    await cho(1500);
     await js(`(() => { const st = document.createElement('style'); st.textContent = '.dai-bao{display:none!important}'; document.head.appendChild(st); return true; })()`);
-    await js(`document.querySelector('.nut-bat-dau')?.click(); true`); await cho(1500);
+    // 15.12.2026: chỉ chờ nút Sẵn sàng 3 s thì máy chủ chậm là ván KHÔNG bắt đầu → ảnh 1v1 chụp nhầm phòng chờ (de it tr el hu).
+    // Bấm lại tới khi Sam thấy ô bỏ phiếu bàn / lá bài (setReady(true) bấm nhiều lần vẫn an toàn).
+    let daVao = false;
+    for (let k = 0; k < 25 && !daVao; k++) {
+      await pg.evaluate(() => { document.querySelector('.nut-san')?.click(); });
+      await cho(800);
+      await js(`document.querySelector('.nut-bat-dau')?.click(); true`); await cho(1200);
+      daVao = await js(`!!document.querySelector('.ct-o, button.card')`);
+    }
+    if (!daVao) throw new Error(`[${lang}] ván 1v1 không bắt đầu (Mia chưa sẵn sàng?) — không chụp ảnh phòng chờ`);
     // Bỏ phiếu: ô cuối = bàn lớn nhất (16) — bấm theo vị trí, chữ số khác nhau từng ngôn ngữ
     const bauLon = `(() => { const o = [...document.querySelectorAll('.ct-o')]; o[o.length - 1]?.click(); return o.length; })()`;
     await js(bauLon); await pg.evaluate(bauLon); await cho(9000);
@@ -264,7 +271,7 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
       }
       if ((await may[0].doc()).every(([, xong]) => xong)) break;
     }
-    if (!daChup) await chupTho('online1v1');
+    if (!daChup) throw new Error(`[${lang}] không chụp được cảnh 1v1 đang đấu — không dùng ảnh hết ván/phòng chờ`);
     // Ảnh 2 (màn Mia, tối, VICTORY + pháo hoa) đã chụp ngay sau cặp cuối ở vòng trên; Sam ăn cặp cuối thì vẫn lấy màn Mia
     if (!tho.thang1v1) { await pg.waitForTimeout(600); tho.thang1v1 = [(await pg.screenshot({ type: 'png' })).toString('base64')]; }
   } finally { await phu.close(); }
