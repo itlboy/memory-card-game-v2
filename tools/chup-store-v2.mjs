@@ -228,7 +228,7 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
     // Ảnh 2: hết ván ở lượt Mia → chờ khung hiệu ứng kết cục (KetCucFx `.ketcuc-fx`) rồi chụp lúc chữ VICTORY vừa đập xong
     // (chữ đập 0,35 s, bảng kết quả hiện ở 2,3 s — lib/ketcuc-fx HIEN_BANG_MS). Gọi sau MỌI lượt Mia: cặp cuối hay là hai lá chưa ai lật.
     // Ảnh 1: màn Sam ngay khi HAI BÊN đều đã ăn cặp — bàn còn nhiều lá úp, hai thanh điểm đều có số
-    const chupDang = async () => { if (!daChup && may[0].an >= 1 && may[1].an >= 1) { await cho(900); await chupTho('online1v1'); daChup = true; } };
+    const chupDang = async () => { if (!daChup && may[1].an >= 1 && (may[0].an >= 1 || may[1].an >= 2)) { await cho(900); await chupTho('online1v1'); daChup = true; } };
     const chupThang = async () => {
       if (tho.thang1v1 || !(await pg.evaluate(DOC)).every(([, xong]) => xong)) return;
       for (let k = 0; k < 40 && !(await pg.evaluate(() => !!document.querySelector('.ketcuc-fx'))); k++) await pg.waitForTimeout(60);
