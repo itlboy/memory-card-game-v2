@@ -233,10 +233,11 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
       if (tho.thang1v1 || !(await pg.evaluate(DOC)).every(([, xong]) => xong)) return;
       // Đúng cảnh = khung hiệu ứng còn VÀ bảng kết quả (ResultDialog `.kq-online`) chưa hiện. Khung có thể còn sau khi
       // bảng đã lên (sv 16.12 chụp nhầm bảng 0–0) nên phải xét cả hai — lỡ thì không chụp bừa.
-      const dungCanh = () => pg.evaluate(() => !!document.querySelector('.ketcuc-fx') && !document.querySelector('.kq-online'));
+      const dungCanh = () => pg.evaluate(() => !!document.querySelector('.ketcuc-fx') && ![...document.querySelectorAll('.kq-online')]
+        .some((e) => { const r = e.getBoundingClientRect(); return r.height > 50 && r.bottom > 0 && r.top < innerHeight && +getComputedStyle(e).opacity > 0.3; }));
       let co = false;
       for (let k = 0; k < 60 && !(co = await dungCanh()); k++) await pg.waitForTimeout(50);
-      if (!co) return;
+      if (!co) { console.log(`[${lang}] lỡ VICTORY:`, await pg.evaluate(() => JSON.stringify({ fx: !!document.querySelector('.ketcuc-fx'), kq: [...document.querySelectorAll('.kq-online')].map((e) => [e.className, getComputedStyle(e).opacity, e.getBoundingClientRect().height]) }))); return; }
       await pg.waitForTimeout(800);
       if (!(await dungCanh())) return;
       const anh = (await pg.screenshot({ type: 'png' })).toString('base64');
