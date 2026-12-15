@@ -10,6 +10,7 @@
  *  - GIÁ ("free"/"miễn phí"/"gratis"…, ký hiệu tiền): cấm ở chữ ảnh, Name, Subtitle, Promotional text,
  *    Keywords, "Có gì mới". Description được phép (Apple tự gợi ý ghi giá ở đó) — vẫn nên tránh.
  *  - "Không quảng cáo"/"No ads" KHÔNG phải giá, được phép.
+ *  - CỜ BẠC (cược/stake/bet/賭…): cấm ở mọi chữ — Thách đấu dùng xu, đừng tả như đặt cược.
  *
  * Chạy tay: `node tools/soat-chu-store.mjs`. asc-store.mjs gọi hàm này TRƯỚC khi đụng ASC và dừng nếu có lỗi;
  * apps/web/test/chu-store.test.ts chặn ở CI.
@@ -26,6 +27,11 @@ const GIA_LATINH = /(^|[^\p{L}])(free|gratis|grátis|gratuit|gratuito|gratuita|g
 const GIA_KHAC = /無料|무료|免费|免費|бесплатн|безкоштовн|δωρεάν|חינם|مجان|مفت|मुफ़्त|मुफ्त|मोफत|বিনামূল্যে|ਮੁਫ਼ਤ|ਮੁਫ਼ਤ|મફત|ମାଗଣା|இலவச|ఉచిత|ಉಚಿತ|സൗജന്യ|ฟรี|[$€£¥₫₹]\s?\d|\d\s?[$€£¥₫₹]/u;
 
 const coGia = (s) => GIA_LATINH.test(s) || GIA_KHAC.test(s);
+
+// CÁCH NÓI CỜ BẠC (Thách đấu dùng xu — Apple 5.3 / phân loại tuổi "Simulated Gambling"): cấm ở MỌI chữ App Store.
+// 15.12.2026 chú thích ảnh Thách đấu từng ghi "Stake coins / Cược xu / コインを賭ける" ở cả 28 ngôn ngữ.
+const CO_BAC = /(^|[^\p{L}])(bet|bets|betting|stake|stakes|wager\p{L}*|gambl\p{L}*|jackpot|casino|cược|đặt cược|apuesta\p{L}*|apost\p{L}*|aposta\p{L}*|misez|parier|einsatz|wette\p{L}*|scommess\p{L}*|bahis|inzet|satsa|stawk\p{L}*|zakład\p{L}*|vsaď|sázk\p{L}*|pariaz\p{L}*|fogad\p{L}*|πόνταρ\p{L}*|στοίχημα|ставк\p{L}*|taruhan|pertaruh\p{L}*|taruh)(?![\p{L}])/iu;
+const CO_BAC_KHAC = /賭|押注|赌|베팅|걸기|เดิมพัน|شرط|راهن|رهان|बाज़ी|दांव|הימור|münzen setzen|punta monete|jeton koy|zet munten in|tégy fel/iu;
 
 /** Đọc các trường App Store của từng mục ngôn ngữ trong docs/store-listing.md. */
 function truongStoreListing() {
@@ -56,6 +62,8 @@ export function soatChuStore() {
   for (const { noi, chu, gia } of cac) {
     const nt = chu.match(NEN_TANG);
     if (nt) loi.push(`${noi}: nhắc nền tảng khác "${nt[0]}" (Apple 2.3.10)`);
+    const cb = chu.match(CO_BAC)?.[2] ?? chu.match(CO_BAC_KHAC)?.[0];
+    if (cb) loi.push(`${noi}: cách nói cờ bạc "${cb}" (Apple 5.3 / Simulated Gambling)`);
     if (gia && coGia(chu)) loi.push(`${noi}: nhắc giá/"miễn phí" (Apple 2.3.7) — "${chu.slice(0, 80)}"`);
   }
   return loi;
