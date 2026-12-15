@@ -3936,7 +3936,7 @@ ONLINE MULTIPLAYER
 
 CHALLENGES AND COINS
 - Coins are earned only by playing (finishing games, daily quests). They cannot be bought (there are no in-app purchases) and cannot be exchanged for money or anything outside the game.
-- In "Challenges" both players put in the same number of coins as an entry; whoever finds more pairs in the memory match wins the coins. The result depends on memory skill, and no real money is involved at any point.
+- In "Challenges" both players put in the same number of coins as an entry; the higher score in the memory match wins the coins. The result depends on memory skill, and no real money is involved at any point.
 
 SIGN IN (OPTIONAL)
 - Menu > "Sign in" offers Sign in with Apple or Google. Signing in only syncs scores and achievements across devices.
