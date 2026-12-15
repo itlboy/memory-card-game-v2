@@ -724,12 +724,16 @@ export class RoomDO extends DurableObject<Env> {
       /* NHƯỜNG GHẾ MÁY (02.12.2026, chủ dự án: "cho phép mời người chơi online khác nếu phòng đó chỉ có họ và toàn bot; có 2
          người trở lên thì không mời được nữa"): phòng chờ KÍN vì máy mà mới có 1 người thật → người mới thế chỗ máy vào sau
          cùng thay vì thành khán giả. Có 2 người thật trở lên thì giữ nguyên (đầy là xem). */
-      if (!xemChuDong && this.room.status === 'lobby' && !this.room.thiDau && this.room.players.length >= ROOM_LIMITS.maxPlayers
+      /* ĐÃ BẤM BẮT ĐẦU (pha chọn số thẻ `chon`, 15.12.2026 — chủ dự án: "bấm thông báo phòng mới, không cần sẵn sàng gì, tôi
+         vào ngay phòng họ chuẩn bị chơi, họ không kịp kích tôi ra"): trạng thái vẫn 'lobby' nhưng ván sắp dựng từ `players` —
+         người MỚI vào lúc này là KHÁN GIẢ như ván đã chạy, không được kéo vào ván khi chưa ai thấy họ. Ván sau vẫn đổi vai được. */
+      const daBamBatDau = this.room.status === 'lobby' && !!this.chon;
+      if (!xemChuDong && !daBamBatDau && this.room.status === 'lobby' && !this.room.thiDau && this.room.players.length >= ROOM_LIMITS.maxPlayers
         && this.room.players.filter((p) => !p.may).length <= 1) {
         const may = [...this.room.players].reverse().find((p) => p.may);
         if (may) this.room.players = this.room.players.filter((p) => p !== may);
       }
-      if (xemChuDong || this.room.status !== 'lobby' || this.room.players.length >= ROOM_LIMITS.maxPlayers) {
+      if (xemChuDong || daBamBatDau || this.room.status !== 'lobby' || this.room.players.length >= ROOM_LIMITS.maxPlayers) {
         return this.acceptSpectator(goi, bv, name, anh, matHs, mau);
       }
       player = {

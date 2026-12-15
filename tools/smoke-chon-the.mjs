@@ -84,5 +84,23 @@ const soThe = (c) => c.msgs.filter((m) => (m.t === 'state' || m.t === 'events') 
   await cho(() => soThe(a), 8000, 'ván không mở');
   a.ws.close(); b.ws.close();
 }
+// ---------- 5 (15.12.2026): đã bấm Bắt đầu (đang chọn số thẻ) mà có người MỚI vào → khán giả, KHÔNG bị kéo vào ván
+{
+  const code = await mkRoom();
+  const a = await mk(code, 'name=An'); await sleep(150);
+  const b = await mk(code, 'name=Binh'); await sleep(150);
+  b.send({ t: 'ready', ready: true }); await sleep(250);
+  a.send({ t: 'start' });
+  await cho(() => phong(a)?.chon, 1500, 'không mở lượt chọn');
+  const m = await mk(code, 'name=Moi'); await sleep(300);
+  const chao = m.msgs.find((x) => x.t === 'welcome');
+  if (!chao?.spectator) fail('người vào lúc đang chọn số thẻ phải là KHÁN GIẢ (họ chưa ai thấy, chưa sẵn sàng)');
+  if (phong(a).players.some((p) => p.name === 'Moi')) fail('người mới lọt vào danh sách người chơi');
+  await cho(() => soThe(a), 15000, 'ván không mở');
+  const v = a.msgs.filter((x) => (x.t === 'state' || x.t === 'events') && x.view).at(-1).view;
+  if (v.players.some((p) => p.name === 'Moi')) fail('người mới bị dựng vào ván');
+  console.log('✓ vào lúc đang chọn số thẻ → khán giả, ván chỉ có người đã sẵn sàng');
+  a.ws.close(); b.ws.close(); m.ws.close();
+}
 console.log('✓ chọn số thẻ ổn');
 process.exit(0);

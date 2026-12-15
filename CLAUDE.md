@@ -2347,6 +2347,9 @@ KHÁC "Thách đấu ở bảng xếp hạng" ở trên (mời vào phòng chơi
   trừ MỘT LẦN lúc nhận số: hỏi `/api/rooms/public` đúng lúc sảnh vừa nối (server đã đếm mình, lời chào chưa về) là tự đếm mình
   thành một người. Nay `soNguoiOnline` là `computed` từ số THÔ của server, trừ mình khi đang nối sảnh hoặc đã nối lúc hỏi.
   Số này CHỈ đếm app đang nối sảnh: bot phòng (chỉ nối phòng) KHÔNG được tính.
+- **CHỈ VÀO LÀM NGƯỜI CHƠI TRƯỚC KHI CHỦ PHÒNG BẤM BẮT ĐẦU (15.12.2026)** — chủ dự án: bấm thông báo "có phòng mới" là vào
+  thẳng ván người ta sắp chơi, họ không kịp kích. Bấm Bắt đầu mở pha chọn số thẻ (`chon`) mà phòng VẪN 'lobby' → người mới vào
+  lúc đó (room.ts `daBamBatDau`) là KHÁN GIẢ, không nhường ghế máy. Smoke: `tools/smoke-chon-the.mjs` kịch bản 5.
 - **VAI NGƯỜI XEM LÀ LỰA CHỌN ĐƯỢC GIỮ (23.11.2026, 1.9.34)** — chủ dự án: "vào phòng với tư cách người xem thì kết thúc lại là
   người chơi… người trong phòng chờ có thể chọn mình là người xem… đang xem thì sang phòng chờ cũng là người xem, trừ khi bấm
   chuyển sang người chơi". BỎ luật cũ "khán giả gặp phòng chờ còn chỗ thì tự vào làm người chơi" (useOnlineRoom tự nối lại).

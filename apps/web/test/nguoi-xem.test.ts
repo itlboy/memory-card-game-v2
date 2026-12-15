@@ -13,7 +13,7 @@ const man = readFileSync(resolve(process.cwd(), 'src/components/OnlineScreen.vue
 describe('vai người xem', () => {
   it('server: `?xem=1` vào làm người xem kể cả khi phòng chờ còn chỗ', () => {
     expect(room).toMatch(/const xemChuDong = url\.searchParams\.get\('xem'\) === '1'/);
-    expect(room).toMatch(/if \(xemChuDong \|\| this\.room\.status !== 'lobby' \|\| this\.room\.players\.length >= ROOM_LIMITS\.maxPlayers\)/);
+    expect(room).toMatch(/if \(xemChuDong \|\| daBamBatDau \|\| this\.room\.status !== 'lobby' \|\| this\.room\.players\.length >= ROOM_LIMITS\.maxPlayers\)/);
   });
   it('client: đã là người xem thì nối lại vẫn khai xem=1, và KHÔNG còn tự nối lại thành người chơi ở phòng chờ', () => {
     expect(client).toMatch(/if \(msg\.spectator\) muonXem = true/);
