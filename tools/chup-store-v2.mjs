@@ -231,8 +231,11 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
     const chupDang = async () => { if (!daChup && may[1].an >= 1 && (may[0].an >= 1 || may[1].an >= 2)) { await cho(900); await chupTho('online1v1'); daChup = true; } };
     const chupThang = async () => {
       if (tho.thang1v1 || !(await pg.evaluate(DOC)).every(([, xong]) => xong)) return;
-      for (let k = 0; k < 40 && !(await pg.evaluate(() => !!document.querySelector('.ketcuc-fx'))); k++) await pg.waitForTimeout(60);
-      await pg.waitForTimeout(800); tho.thang1v1 = [(await pg.screenshot({ type: 'png' })).toString('base64')];
+      let co = false;
+      for (let k = 0; k < 60 && !(co = await pg.evaluate(() => !!document.querySelector('.ketcuc-fx'))); k++) await pg.waitForTimeout(50);
+      if (!co) return;   // lỡ khung hiệu ứng (zh 15.12 chụp nhầm bảng điểm) — không chụp bừa
+      await pg.waitForTimeout(800);
+      if (await pg.evaluate(() => !!document.querySelector('.ketcuc-fx'))) tho.thang1v1 = [(await pg.screenshot({ type: 'png' })).toString('base64')];
     };
     for (let vong = 0; vong < 40; vong++) {
       for (const m of may) {
@@ -273,7 +276,7 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
     }
     if (!daChup) throw new Error(`[${lang}] không chụp được cảnh 1v1 đang đấu — không dùng ảnh hết ván/phòng chờ`);
     // Ảnh 2 (màn Mia, tối, VICTORY + pháo hoa) đã chụp ngay sau cặp cuối ở vòng trên; Sam ăn cặp cuối thì vẫn lấy màn Mia
-    if (!tho.thang1v1) { await pg.waitForTimeout(600); tho.thang1v1 = [(await pg.screenshot({ type: 'png' })).toString('base64')]; }
+    if (!tho.thang1v1) throw new Error(`[${lang}] không bắt được khung VICTORY — không dùng ảnh bảng điểm`);
   } finally { await phu.close(); }
   // Rời phòng hẳn: xoá phiên online (lib/phien-online `mm.online`) — không thì mọi lần về trang chủ app lại mở phòng
   // Lúc rời trang app ghi lại phiên — nên sang trang TĨNH cùng tên miền (không chạy app) rồi mới xoá

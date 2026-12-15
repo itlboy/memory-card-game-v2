@@ -258,7 +258,7 @@ export const CHU = {
     online1v1: ['1v1 online bareng teman', 'Main bareng teman di mana saja'],
     thang1v1: ['Kalahkan temanmu online', 'Tanpa iklan'],
     cungMay: ["Main bareng di satu HP", "2–4 pemain · Bergiliran · Tanpa Wi-Fi"],
-    thachDau: ["Tantang pemain dari seluruh dunia", "Papan sama · Main kapan saja · Ingatan terbaik menang"],
+    thachDau: ["Tantang pemain sedunia", "Papan sama · Main kapan saja · Ingatan terbaik menang"],
     thuThach: ["Tantangan baru setiap hari", "4 pintu · Aturan baru tiap hari · Menangkan koin"],
     giaoDien: ['Terang, gelap & banyak tema', 'Galaksi, Sakura, dan lainnya'],
     ngonNgu: ['28 bahasa', 'Termasuk Arab, Ibrani, dan Urdu'],
