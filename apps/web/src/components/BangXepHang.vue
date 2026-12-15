@@ -606,9 +606,7 @@ async function luuTen(): Promise<void> {
 @media (prefers-reduced-motion: reduce) { .bxh li.dang-nhan { transform: none; } }
 /* 15.12.2026 (chủ dự án: "lớp phủ màu cho top3 làm họ hơi mờ đi", mockup A duyệt https://claude.ai/artifact/UxuRuzsZN8C5VNEjDTwgXj):
    bỏ nền vàng/bạc/đồng pha trong suốt (trên nền tối thành lớp xám đục) — nền như mọi dòng, chỉ viền màu huy chương đặc */
-.bxh li.top:not(.toi).t1 { box-shadow: inset 0 0 0 2px #f2b705; }
-.bxh li.top:not(.toi).t2 { box-shadow: inset 0 0 0 2px #a9b4cc; }
-.bxh li.top:not(.toi).t3 { box-shadow: inset 0 0 0 2px #d08a4a; }
+/* 15.12.2026 (chiều): bỏ luôn viền màu — chủ dự án: "có huy chương là đủ rồi". Top 3 nền như mọi dòng. */
 .bxh .hang.huy { position: relative; flex: none; width: 24px; height: 28px; display: grid; place-items: end center; }
 .bxh .hang.huy i { position: absolute; top: 0; inset-inline: 0; width: 13px; height: 10px; margin-inline: auto; background: linear-gradient(90deg, #ef4b5f 0 50%, #3b82f6 50%); clip-path: polygon(0 0, 100% 0, 75% 100%, 25% 100%); }
 .bxh .hang.huy b { position: relative; width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; font: 900 12px var(--font-display); color: var(--c); background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .55), transparent 45%), var(--a); box-shadow: 0 2px 0 var(--b), inset 0 0 0 1.5px var(--b); }
