@@ -242,11 +242,11 @@ const coNhan = (k: string, i: number): boolean =>
         <!-- ĐIỀU KIỆN THỨ HAI (02.12.2026, mockup duyệt https://claude.ai/artifact/BKqw1dTzfwv8mhkts2Gp9M; chủ dự án: "chơi đủ rồi sao
              vẫn xám?"): ngoài 3 cỡ bàn còn cần MOC_CO_DIEM lần nhớ trong ngày — trước đây không hiện ở đâu. -->
         <!-- Hiện ở MỌI ngày (số của ngày đó) — bảng không đổi chiều cao khi bấm qua lại các ngày (15.12.2026, chủ dự án);
-             câu "còn N lần" chỉ có nghĩa với hôm nay, ngày cũ thì giữ chỗ ẩn -->
+             MỘT HÀNG (chữ · thanh · "còn N lần" chỉ hôm nay) để bảng không cuộn trên máy 390–393px -->
         <div class="lan-nho" :class="{ du: ky.coHoi >= MOC_CO_DIEM }">
           <span class="t1"><Check v-if="ky.coHoi >= MOC_CO_DIEM" :size="14" :stroke-width="3.5" aria-hidden="true" />{{ t('tn.lanNho', { n: Math.min(ky.coHoi, MOC_CO_DIEM), m: MOC_CO_DIEM }) }}</span>
           <span class="thanh" aria-hidden="true"><i :style="{ width: `${Math.min(100, ky.coHoi / MOC_CO_DIEM * 100)}%` }" /></span>
-          <small :style="laHomNay && ky.coHoi < MOC_CO_DIEM ? undefined : { visibility: 'hidden' }">{{ t('tn.conLanNho', { n: Math.max(1, MOC_CO_DIEM - ky.coHoi) }) }}</small>
+          <small v-if="laHomNay && ky.coHoi < MOC_CO_DIEM">{{ t('tn.conLanNho', { n: MOC_CO_DIEM - ky.coHoi }) }}</small>
         </div>
         <!-- GHI CHÚ "CÒN THAY ĐỔI" (02.12.2026, mockup duyệt https://claude.ai/artifact/PFWCc3Ybd75tU4bsotf4Jf; chủ dự án: "note để người chơi
              hiểu chỉ số này vẫn có thể thay đổi dựa vào kết quả tới đây") -->
@@ -457,17 +457,17 @@ const coNhan = (k: string, i: number): boolean =>
 .nhom3 .t1 { display: inline-flex; align-items: center; gap: 4px; }
 .nhom3 small { font: 700 11px/1 var(--font-body); opacity: .8; font-variant-numeric: tabular-nums; }
 .nhom3 .n.choi { cursor: pointer; }
-.lan-nho { width: 100%; box-sizing: border-box; margin-top: 7px; padding: 7px 10px; border-radius: 14px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px;
+.lan-nho { width: 100%; box-sizing: border-box; margin-top: 5px; padding: 7px 10px; border-radius: 14px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 8px;
   border: 2px dashed #d99a00; color: #b07800; font: 800 13.5px/1.1 var(--font-body); }
 :root[data-theme='dark'] .lan-nho { border-color: #f2bf3a; color: #f2bf3a; }
 .lan-nho .t1 { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .lan-nho .thanh { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .lan-nho .thanh i { display: block; height: 100%; border-radius: inherit; background: #ffc93c; }
-.lan-nho small { grid-column: 1 / -1; font: 700 11.5px/1.2 var(--font-body); opacity: .85; }
+.lan-nho small { grid-column: 3; min-width: 0; max-width: 46cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 11.5px/1.2 var(--font-body); opacity: .85; }
 .lan-nho.du { border-style: solid; border-color: #3fbf4a; color: #2e9a38; }
 :root[data-theme='dark'] .lan-nho.du { color: #5fd36a; border-color: #3cb446; }
-.ghi-doi { width: 100%; box-sizing: border-box; margin: 8px 0 0; display: flex; gap: 8px; align-items: flex-start; padding: 9px 11px; border-radius: 14px;
-  background: rgba(122, 160, 255, .14); font: 600 12.5px/1.45 var(--font-body); text-align: start; }
+.ghi-doi { width: 100%; box-sizing: border-box; margin: 5px 0 0; display: flex; gap: 8px; align-items: flex-start; padding: 8px 11px; border-radius: 14px;
+  background: rgba(122, 160, 255, .14); font: 600 12.5px/1.35 var(--font-body); text-align: start; }
 .ghi-doi svg { flex: none; color: #4f7be8; margin-top: 1px; }
 :root[data-theme='dark'] .ghi-doi svg { color: #8fb0ff; }
 .lan-nho.du .thanh i { background: #3fbf4a; }   /* màu + vai: thạch xanh (th-xanh) của app */
@@ -477,7 +477,7 @@ const coNhan = (k: string, i: number): boolean =>
 :root[data-theme='dark'] .nhom3 .n.da { color: #5fe0a6; }
 .nhom3 .n.cu { color: var(--muted); background: var(--o); box-shadow: inset 0 0 0 1.5px var(--ray); }
 /* Thông báo điểm chưa đáng tin */
-.huy-vung { position: relative; display: grid; justify-items: center; }
+.huy-vung { position: relative; display: grid; justify-items: center; align-items: center; height: 118px; }   /* cố định: có điểm (huy chương) hay chưa đều cao như nhau (15.12.2026) */
 /* Nút ? TRUNG TÍNH, nhỏ (27.11.2026, chủ dự án: vàng "nổi bật quá", "cho nhỏ hơn chút") — cùng kiểu thạch với nút đóng */
 .hoi-vung { position: absolute; top: 6px; left: calc(50% + 50px); z-index: 6; }
 .hoi-tam { width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; font: 800 13px/1 var(--font-display); color: var(--muted); }
