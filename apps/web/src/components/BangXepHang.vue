@@ -263,22 +263,30 @@ onBeforeUnmount(() => clearTimeout(napHen));
  * mở — chưa nhả tay. Không mở đúng lúc chạm vì bảng là danh sách cuộn: mỗi lần đặt ngón để cuộn sẽ bật thẻ rồi tắt (nháy). Ngón
  * trượt > 8 px / trình duyệt nhận cuộn (pointercancel) trước 70 ms là huỷ; nhả sớm hơn thì `click` mở như cũ.
  */
-const GIU_MS = 70;
-let henNhan: ReturnType<typeof setTimeout> | undefined;
+/*
+ * NHẢ TAY MỚI MỞ THẺ (15.12.2026, chủ dự án: "bấm vào bỏ tay ra mới hiện popup, thêm hiệu ứng lúc bấm cho đỡ cảm giác delay").
+ * Trước đây giữ 70ms là mở ngay khi tay còn trên màn. Giờ: chạm → dòng lún xuống (.dang-nhan) + nạp sẵn thẻ; `click` (nhả tay) mới mở.
+ * Kéo quá 8px (đang cuộn) thì bỏ lún. Không setTimeout, không vẽ lại cả bảng: chỉ đổi class trên đúng một <li>.
+ */
 let nhanX = 0, nhanY = 0;
-function nhan(e: PointerEvent, d: DongBxh, hang?: number): void {
+let dangNhanEl: HTMLElement | null = null;
+function nhan(e: PointerEvent, d: DongBxh, _hang?: number): void {
   napThe(d);
-  clearTimeout(henNhan);
+  huyNhan();
   if (!thachMo.value || e.button > 0 || (e.target as Element | null)?.closest('button')) return;
   nhanX = e.clientX; nhanY = e.clientY;
-  henNhan = setTimeout(() => bamDong(d, hang), GIU_MS);
+  dangNhanEl = e.currentTarget as HTMLElement;
+  dangNhanEl.classList.add('dang-nhan');
 }
-function keoNhan(e: PointerEvent): void { if (henNhan && Math.hypot(e.clientX - nhanX, e.clientY - nhanY) > 8) huyNhan(); }
-function huyNhan(): void { clearTimeout(henNhan); henNhan = undefined; }
+function keoNhan(e: PointerEvent): void { if (dangNhanEl && Math.hypot(e.clientX - nhanX, e.clientY - nhanY) > 8) huyNhan(); }
+function huyNhan(): void { dangNhanEl?.classList.remove('dang-nhan'); dangNhanEl = null; }
 onBeforeUnmount(huyNhan);
+/** Thẻ vừa đóng bằng chạm ra ngoài (đóng NGAY lúc chạm): cú nhả tay ngay sau đó không được mở nhầm dòng bên dưới. */
+let dongTheLuc = 0;
+watch(moThe, (v, cu) => { if (!v && cu) dongTheLuc = performance.now(); });
 function bamDong(d: DongBxh | undefined, hang?: number): void {
   huyNhan();
-  if (!d || !thachMo.value || moThe.value === d) return;   // đã mở lúc chạm giữ → `click` khi nhả tay bỏ qua
+  if (!d || !thachMo.value || moThe.value === d || performance.now() - dongTheLuc < 450) return;
   hangThe.value = hang && !tuanXem.value ? { hang, loai: loai.value } : null;
   moThe.value = d;   // vẽ thẻ TRƯỚC; tiếng + thống kê để sau khung hình (13.12.2026: "delay khi bấm và popup hiện lên")
   sfx.select();
@@ -464,10 +472,10 @@ async function luuTen(): Promise<void> {
         <template v-else-if="timKq">
           <p class="tim-dem">{{ t('bxh.timDem', { n: timKq.length, bang: tenBangTim }) }}</p>
           <ol class="bxh">
-            <li v-for="(x, i) in timKq" :key="`t${i}-${x.tk ?? x.name}`" :class="{ toi: x.toi, 'bam-duoc': thachMo }" @pointerdown="nhan($event, x, x.hang ?? undefined)" @pointermove="keoNhan" @pointercancel="huyNhan" @click="bamDong(x, x.hang ?? undefined)">
+            <li v-for="(x, i) in timKq" :key="`t${i}-${x.tk ?? x.name}`" :class="{ toi: x.toi, 'bam-duoc': thachMo }" @pointerdown="nhan($event, x, x.hang ?? undefined)" @pointermove="keoNhan" @pointercancel="huyNhan" @pointerup="huyNhan" @pointerleave="huyNhan" @click="bamDong(x, x.hang ?? undefined)">
               <span class="hang">{{ x.hang == null ? '—' : num(x.hang) }}</span>
               <span class="mat" :class="{ 'vong-mau': !!x.mau }" :style="x.mau ? { '--m': x.mau } : undefined"><MatBot :mat="x.mat ?? '🙂'" /><DauPremium :loai="x.hh" /><i v-if="x.ol && !x.toi" class="dot" :class="{ ban: x.ol.ban }" /></span>
-              <span class="ten"><span class="ten-h"><span class="tt"><template v-for="(p, j) in catKhop(ten(x))" :key="j"><mark v-if="p.k" class="khop">{{ p.s }}</mark><template v-else>{{ p.s }}</template></template></span><CoNuoc :qg="x.qg" /><i v-if="x.toi" class="nhan-ban">{{ t('bxh.ban') }}</i></span><span v-if="x.sao" class="sao-d"><Star :size="10" :stroke-width="2.4" aria-hidden="true" />{{ num(x.sao) }}<span class="sr-only">{{ t('tnc.saoCd', { n: x.sao, t: SAO_CD_TOI_DA }) }}</span></span></span>
+              <span class="ten"><span class="ten-h"><span class="tt"><template v-for="(p, j) in catKhop(ten(x))" :key="j"><mark v-if="p.k" class="khop">{{ p.s }}</mark><template v-else>{{ p.s }}</template></template></span><CoNuoc :qg="x.qg" /><i v-if="x.toi" class="nhan-ban">{{ t('bxh.ban') }}</i></span><span v-if="x.sao || x.dh" class="dong-phu"><span v-if="x.sao" class="sao-d"><Star :size="10" :stroke-width="2.4" aria-hidden="true" />{{ num(x.sao) }}<span class="sr-only">{{ t('tnc.saoCd', { n: x.sao, t: SAO_CD_TOI_DA }) }}</span></span><span v-if="x.dh" class="dh-d"><i class="la-mini" aria-hidden="true"><i /></i>{{ num(x.dh) }}<span class="sr-only">{{ t('tnc.soDh', { n: x.dh }) }}</span></span></span></span>
               <span class="so">{{ x.hang == null ? '' : num(x.totalScore) }}</span>
             </li>
           </ol>
@@ -482,11 +490,11 @@ async function luuTen(): Promise<void> {
         </div>
         <!-- Đang lọc: chỉ người online, hạng thật, nút Thách như mọi dòng -->
         <ol v-else-if="bang && chiOnline" class="bxh" :class="{ mo: dangTai }" :aria-busy="dangTai">
-          <li v-for="x in dsOnline" :key="`o${x.hang}`" :class="[{ toi: x.d.toi, 'bam-duoc': thachMo }, x.hang <= 3 ? `top t${x.hang}` : '']" @pointerdown="nhan($event, x.d, x.hang)" @pointermove="keoNhan" @pointercancel="huyNhan" @click="bamDong(x.d, x.hang)">
+          <li v-for="x in dsOnline" :key="`o${x.hang}`" :class="[{ toi: x.d.toi, 'bam-duoc': thachMo }, x.hang <= 3 ? `top t${x.hang}` : '']" @pointerdown="nhan($event, x.d, x.hang)" @pointermove="keoNhan" @pointercancel="huyNhan" @pointerup="huyNhan" @pointerleave="huyNhan" @click="bamDong(x.d, x.hang)">
             <span v-if="x.hang <= 3" class="hang huy"><i aria-hidden="true" /><b>{{ x.hang }}</b></span>
             <span v-else class="hang">{{ num(x.hang) }}</span>
             <span class="mat" :class="{ 'vong-mau': !!x.d.mau }" :style="x.d.mau ? { '--m': x.d.mau } : undefined"><MatBot :mat="x.d.mat ?? '🙂'" /><DauPremium :loai="x.d.hh" /><i v-if="!x.d.toi" class="dot" :class="{ ban: x.d.ol?.ban }" /></span>
-            <span class="ten"><span class="ten-h"><span class="tt">{{ ten(x.d) }}</span><CoNuoc :qg="x.d.qg" /><i v-if="x.d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-else-if="x.d.ol?.ban" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="x.d.ol?.km" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small></span><span v-if="x.d.sao" class="sao-d"><Star :size="10" :stroke-width="2.4" aria-hidden="true" />{{ num(x.d.sao) }}<span class="sr-only">{{ t('tnc.saoCd', { n: x.d.sao, t: SAO_CD_TOI_DA }) }}</span></span></span>
+            <span class="ten"><span class="ten-h"><span class="tt">{{ ten(x.d) }}</span><CoNuoc :qg="x.d.qg" /><i v-if="x.d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-else-if="x.d.ol?.ban" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="x.d.ol?.km" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small></span><span v-if="x.d.sao || x.d.dh" class="dong-phu"><span v-if="x.d.sao" class="sao-d"><Star :size="10" :stroke-width="2.4" aria-hidden="true" />{{ num(x.d.sao) }}<span class="sr-only">{{ t('tnc.saoCd', { n: x.d.sao, t: SAO_CD_TOI_DA }) }}</span></span><span v-if="x.d.dh" class="dh-d"><i class="la-mini" aria-hidden="true"><i /></i>{{ num(x.d.dh) }}<span class="sr-only">{{ t('tnc.soDh', { n: x.d.dh }) }}</span></span></span></span>
             <template v-if="thachNho(x.d)">
               <VachCho v-if="choThach(x.d)" nho :het="choThach(x.d)" :tong="CACH_MOI_LAI_MS" @xong="nhip++" />
               <button v-else class="td thach th-nho th-tim" type="button" :aria-label="t('bxh.thachAria', { ten: ten(x.d) })" @click="thach(x.d)"><Swords :size="13" :stroke-width="2.6" aria-hidden="true" />{{ t('bxh.thach') }}</button>
@@ -497,11 +505,11 @@ async function luuTen(): Promise<void> {
         </ol>
         <template v-else-if="bang">
           <ol class="bxh" :class="{ mo: dangTai }" :aria-busy="dangTai">
-            <li v-for="{ d, hang } in dongGiua" :key="hang" :class="[{ toi: d.toi, 'bam-duoc': thachMo }, hang <= 3 ? `top t${hang}` : '']" :data-k="khoa(d)" @pointerdown="nhan($event, d, hang)" @pointermove="keoNhan" @pointercancel="huyNhan" @click="bamDong(d, hang)">
+            <li v-for="{ d, hang } in dongGiua" :key="hang" :class="[{ toi: d.toi, 'bam-duoc': thachMo }, hang <= 3 ? `top t${hang}` : '']" :data-k="khoa(d)" @pointerdown="nhan($event, d, hang)" @pointermove="keoNhan" @pointercancel="huyNhan" @pointerup="huyNhan" @pointerleave="huyNhan" @click="bamDong(d, hang)">
               <span v-if="hang <= 3" class="hang huy"><i aria-hidden="true" /><b>{{ hang }}</b></span>
               <span v-else class="hang">{{ num(hang) }}</span>
               <span class="mat" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /><DauPremium :loai="d.hh" /><i v-if="d.ol && !d.toi" class="dot" :class="{ ban: d.ol.ban }" /></span>
-              <span class="ten"><span class="ten-h"><span class="tt">{{ ten(d) }}</span><CoNuoc :qg="d.qg" /><i v-if="d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-if="d.ol?.ban && !d.toi" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="d.ol?.km && !d.toi" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small><span v-else-if="d.ol && !d.toi" class="sr-only">{{ t('bxh.online') }}</span></span><span v-if="d.sao" class="sao-d"><Star :size="10" :stroke-width="2.4" aria-hidden="true" />{{ num(d.sao) }}<span class="sr-only">{{ t('tnc.saoCd', { n: d.sao, t: SAO_CD_TOI_DA }) }}</span></span></span>
+              <span class="ten"><span class="ten-h"><span class="tt">{{ ten(d) }}</span><CoNuoc :qg="d.qg" /><i v-if="d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-if="d.ol?.ban && !d.toi" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="d.ol?.km && !d.toi" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small><span v-else-if="d.ol && !d.toi" class="sr-only">{{ t('bxh.online') }}</span></span><span v-if="d.sao || d.dh" class="dong-phu"><span v-if="d.sao" class="sao-d"><Star :size="10" :stroke-width="2.4" aria-hidden="true" />{{ num(d.sao) }}<span class="sr-only">{{ t('tnc.saoCd', { n: d.sao, t: SAO_CD_TOI_DA }) }}</span></span><span v-if="d.dh" class="dh-d"><i class="la-mini" aria-hidden="true"><i /></i>{{ num(d.dh) }}<span class="sr-only">{{ t('tnc.soDh', { n: d.dh }) }}</span></span></span></span>
               <span v-if="d.matches >= d.wins && d.matches" class="sr-only">{{ t('tk.thangTren', { thang: d.wins, van: d.matches }) }}</span>
               <template v-if="thachNho(d)">
                 <VachCho v-if="choThach(d)" nho :het="choThach(d)" :tong="CACH_MOI_LAI_MS" @xong="nhip++" />
@@ -516,10 +524,10 @@ async function luuTen(): Promise<void> {
                 <div v-for="i in 3" :key="i" class="xd"><i class="o mat-o" /><i class="o ten-o" :style="{ width: `${40 + (i * 19) % 30}%` }" /><i class="o so-o" /></div>
               </li>
               <li v-else-if="conKhoang" class="cham" aria-hidden="true">···</li>
-              <li v-for="d in bang.cuoi" :key="`c${d.hang}`" :class="{ toi: d.toi, 'bam-duoc': thachMo }" @pointerdown="nhan($event, d, d.hang)" @pointermove="keoNhan" @pointercancel="huyNhan" @click="bamDong(d, d.hang)">
+              <li v-for="d in bang.cuoi" :key="`c${d.hang}`" :class="{ toi: d.toi, 'bam-duoc': thachMo }" @pointerdown="nhan($event, d, d.hang)" @pointermove="keoNhan" @pointercancel="huyNhan" @pointerup="huyNhan" @pointerleave="huyNhan" @click="bamDong(d, d.hang)">
                 <span class="hang">{{ num(d.hang) }}</span>
                 <span class="mat" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /><DauPremium :loai="d.hh" /><i v-if="d.ol && !d.toi" class="dot" :class="{ ban: d.ol.ban }" /></span>
-                <span class="ten"><span class="ten-h"><span class="tt">{{ ten(d) }}</span><CoNuoc :qg="d.qg" /><i v-if="d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-if="d.ol?.ban && !d.toi" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="d.ol?.km && !d.toi" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small></span><span v-if="d.sao" class="sao-d"><Star :size="10" :stroke-width="2.4" aria-hidden="true" />{{ num(d.sao) }}<span class="sr-only">{{ t('tnc.saoCd', { n: d.sao, t: SAO_CD_TOI_DA }) }}</span></span></span>
+                <span class="ten"><span class="ten-h"><span class="tt">{{ ten(d) }}</span><CoNuoc :qg="d.qg" /><i v-if="d.toi" class="nhan-ban">{{ t('bxh.ban') }}</i><small v-if="d.ol?.ban && !d.toi" class="dang-choi">{{ t('bxh.dangChoi') }}</small><small v-else-if="d.ol?.km && !d.toi" class="khong-moi">{{ t('bxh.khongNhanMoi') }}</small></span><span v-if="d.sao || d.dh" class="dong-phu"><span v-if="d.sao" class="sao-d"><Star :size="10" :stroke-width="2.4" aria-hidden="true" />{{ num(d.sao) }}<span class="sr-only">{{ t('tnc.saoCd', { n: d.sao, t: SAO_CD_TOI_DA }) }}</span></span><span v-if="d.dh" class="dh-d"><i class="la-mini" aria-hidden="true"><i /></i>{{ num(d.dh) }}<span class="sr-only">{{ t('tnc.soDh', { n: d.dh }) }}</span></span></span></span>
                 <template v-if="thachNho(d)">
                   <VachCho v-if="choThach(d)" nho :het="choThach(d)" :tong="CACH_MOI_LAI_MS" @xong="nhip++" />
                   <button v-else class="td thach th-nho th-tim" type="button" :aria-label="t('bxh.thachAria', { ten: ten(d) })" @click="thach(d)"><Swords :size="13" :stroke-width="2.6" aria-hidden="true" />{{ t('bxh.thach') }}</button>
@@ -538,7 +546,7 @@ async function luuTen(): Promise<void> {
       </div>
 
       <div v-if="toi && ghim && !tuanTrong && !chiOnline" class="ghim" :class="{ mo: dangTai }">
-        <div class="toi-dong"><span class="hang">{{ toi.hang ? num(toi.hang) : '–' }}</span><span class="mat" :class="{ 'vong-mau': !!toi.mau }" :style="toi.mau ? { '--m': toi.mau } : undefined"><MatBot :mat="toi.mat ?? '🙂'" /><DauPremium :loai="toi.hh" /></span><span class="ten"><span class="ten-h">{{ ten(toi) }}<CoNuoc :qg="toi.qg" /><i class="nhan-ban">{{ t('bxh.ban') }}</i></span><span v-if="toi.sao" class="sao-d"><Star :size="10" :stroke-width="2.4" aria-hidden="true" />{{ num(toi.sao) }}<span class="sr-only">{{ t('tnc.saoCd', { n: toi.sao, t: SAO_CD_TOI_DA }) }}</span></span></span><span class="so">{{ num(toi.totalScore) }}</span></div>
+        <div class="toi-dong"><span class="hang">{{ toi.hang ? num(toi.hang) : '–' }}</span><span class="mat" :class="{ 'vong-mau': !!toi.mau }" :style="toi.mau ? { '--m': toi.mau } : undefined"><MatBot :mat="toi.mat ?? '🙂'" /><DauPremium :loai="toi.hh" /></span><span class="ten"><span class="ten-h">{{ ten(toi) }}<CoNuoc :qg="toi.qg" /><i class="nhan-ban">{{ t('bxh.ban') }}</i></span><span v-if="toi.sao || toi.dh" class="dong-phu"><span v-if="toi.sao" class="sao-d"><Star :size="10" :stroke-width="2.4" aria-hidden="true" />{{ num(toi.sao) }}<span class="sr-only">{{ t('tnc.saoCd', { n: toi.sao, t: SAO_CD_TOI_DA }) }}</span></span><span v-if="toi.dh" class="dh-d"><i class="la-mini" aria-hidden="true"><i /></i>{{ num(toi.dh) }}<span class="sr-only">{{ t('tnc.soDh', { n: toi.dh }) }}</span></span></span></span><span class="so">{{ num(toi.totalScore) }}</span></div>
       </div>
 
       <!-- Khách: tên trên bảng -->
@@ -592,6 +600,10 @@ async function luuTen(): Promise<void> {
 :global([data-theme='dark'] .panel) { --toi-nen: #2e2817; --toi-vien: #8f7124; --toi-day: 1.5px; --toi-chu: #f0dfae; --toi-phu: #c9b27a; --toi-so: #ffcf4d; --ban-nen: #6b5214; --ban-chu: #ffe39a; }
 /* Huy chương hạng 1/2/3 (mockup 7XoY6afXYAACe47fumTscC) */
 .bxh li.top { min-height: 40px; }
+/* Lún khi chạm (15.12.2026) — transition ngắn, chỉ transform + lớp sáng; nhả tay là mở thẻ */
+.bxh li.bam-duoc { transition: transform .12s ease-out; }
+.bxh li.dang-nhan { transform: scale(.97); background-image: linear-gradient(color-mix(in srgb, var(--fg) 9%, transparent), color-mix(in srgb, var(--fg) 9%, transparent)); transition-duration: .06s; }
+@media (prefers-reduced-motion: reduce) { .bxh li.dang-nhan { transform: none; } }
 /* 15.12.2026 (chủ dự án: "lớp phủ màu cho top3 làm họ hơi mờ đi", mockup A duyệt https://claude.ai/artifact/UxuRuzsZN8C5VNEjDTwgXj):
    bỏ nền vàng/bạc/đồng pha trong suốt (trên nền tối thành lớp xám đục) — nền như mọi dòng, chỉ viền màu huy chương đặc */
 .bxh li.top:not(.toi).t1 { box-shadow: inset 0 0 0 2px #f2b705; }
@@ -628,7 +640,13 @@ async function luuTen(): Promise<void> {
 .ten { display: flex; flex-direction: column; justify-content: center; }
 /* TỔNG SAO CHIẾN DỊCH dưới tên (15.12.2026, mockup D duyệt https://claude.ai/artifact/UxuRuzsZN8C5VNEjDTwgXj) */
 .ten-h { display: flex; align-items: center; min-width: 0; }
-.sao-d { display: inline-flex; align-items: center; gap: 2px; margin-top: 1px; font: 800 10.5px/1.1 var(--font-display); color: var(--sao-d, #b07800); font-variant-numeric: tabular-nums; }
+.dong-phu { display: flex; align-items: center; gap: 9px; margin-top: 1px; }
+/* Số danh hiệu (15.12.2026): lá bài mini XANH có sao vàng — đúng lá của ô danh hiệu trên thanh trên (chủ dự án: "để thống nhất lá bài") */
+.dh-d { display: inline-flex; align-items: center; gap: 3px; font: 800 10.5px/1.1 var(--font-display); color: var(--muted); font-variant-numeric: tabular-nums; }
+.la-mini { position: relative; flex: none; width: 8px; height: 11px; border-radius: 2px; background: linear-gradient(#3d63c9, #1a3172); border: 1px solid #fdfdfb; box-shadow: 0 1px 0 rgba(0, 0, 0, .28); overflow: hidden; }
+.la-mini i { position: absolute; inset: 1.5px .5px; background: url('/img/sao-3d.svg') center / contain no-repeat; }
+.bxh li.toi .dh-d, .toi-dong .dh-d { color: var(--toi-phu); }
+.sao-d { display: inline-flex; align-items: center; gap: 2px; font: 800 10.5px/1.1 var(--font-display); color: var(--sao-d, #b07800); font-variant-numeric: tabular-nums; }
 .sao-d svg { fill: #ffc83d; color: #d99a00; flex: none; }
 :global([data-theme='dark']) .sao-d { --sao-d: #ffd54a; }
 .bxh li.toi .sao-d, .toi-dong .sao-d { color: var(--toi-so); }

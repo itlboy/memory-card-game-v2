@@ -8,6 +8,9 @@ import { rung } from '@/lib/rung';
 import { t, td } from '@/lib/i18n';
 
 /**
+ * 15.12.2026 LÀM LẠI "thật xịn" (mockup duyệt https://claude.ai/artifact/3VZUu6ijYNN6dmQ8z5mAEm): nền tối 50%, chữ vàng
+ * "DANH HIỆU MỚI!", tia xoay, 2 sóng, ruy băng tên, pháo giấy canvas toàn màn (số theo bậc). Nhịp lật giữ như dưới.
+ *
  * CẢNH MỞ KHOÁ DANH HIỆU — "lật mở có nhịp" (mockup B+ đã duyệt 13.10.2026,
  * https://claude.ai/artifact/JeMCujSeYa2cgqX2tHFDAQ). Huy hiệu là MỘT LÁ BÀI:
  *  1. hồi hộp  — lá úp rơi vào, rung mạnh dần, quầng sáng màu bậc dâng lên;
@@ -22,6 +25,8 @@ import { t, td } from '@/lib/i18n';
  * trên bảng kết quả (10) để khoe được khi bảng đang mở, dưới hộp thoại (20).
  */
 const RUNG: Record<BacDanhHieu, number> = { dong: 2, bac: 4, vang: 6, 'bi-mat': 6 };
+/** Pháo giấy toàn màn lúc lật — bậc càng cao càng nhiều (canvas BoHat, có trần TRAN_HAT). */
+const PHAO: Record<BacDanhHieu, number> = { dong: 40, bac: 60, vang: 90, 'bi-mat': 90 };
 /** Lúc LẬT (khớp delay của .mk-mat.sau/.truoc ở ketcuc-fx.css). */
 const LAT_MS = 860;
 /** Đốm lấp lánh quanh lá sau khi khoe — toạ độ so với tâm lá. */
@@ -64,10 +69,11 @@ function tiep(): void {
     rung.ghep(RUNG[bac.value]);
     const r = huy.value?.getBoundingClientRect();
     if (r && hat) hat.long(...hat.diem(r.left + r.width / 2, r.top + r.height / 2), bac.value === 'dong' ? 26 : bac.value === 'bac' ? 38 : 60, [mau.value.a, mau.value.b, '#ffffff'], bac.value === 'bi-mat' ? 8 : 6.5);
+    hat?.mua(PHAO[bac.value], [mau.value.a, mau.value.b, '#ffffff', '#ff6b8a', '#4fc3f7', '#7ee081']);
   });
   // Hàng còn dài thì giữ ngắn hơn: năm danh hiệu × 3 giây là quá lâu. Mốc phải
   // sau lúc khoe xong (~1,6s), không thì lá bay đi khi người chơi chưa kịp đọc.
-  const giu = vuaMo.value.length > 1 ? 2000 : 2600;
+  const giu = vuaMo.value.length > 1 ? 2500 : 3400;   // bản xịn dài hơn (chữ + ruy băng hiện ở ~1,3 s)
   sau(giu, bayVao);
 }
 
@@ -104,10 +110,12 @@ onBeforeUnmount(() => { hen.forEach(clearTimeout); hat?.dung(); dangKhoe.value =
       <canvas ref="cv" class="fx-hat" />
       <template v-if="dang && dh">
         <div class="mk-toi" :class="{ di }" :style="vongSang" />
+        <div :key="`t${dang.key}`" class="mk-tieu-o" :class="{ di }"><span class="mk-tieu" :data-c="t('fx.dhMoi')">{{ t('fx.dhMoi') }}</span></div>
         <div ref="huy" :key="dang.key" class="mk-huy" :style="{ '--tia': mau.tia, '--glow': mau.a }">
-          <div class="mk-halo" :class="{ di }" />
           <div class="mk-tia" :class="{ di }" />
+          <div class="mk-halo" :class="{ di }" />
           <div class="mk-song" />
+          <div class="mk-song s2" />
           <div class="mk-flash" />
           <div class="mk-la">
             <div class="mk-mat sau"><HuyHieu mat="sau" /></div>
@@ -116,14 +124,14 @@ onBeforeUnmount(() => { hen.forEach(clearTimeout); hat?.dung(); dangKhoe.value =
           </div>
           <span
             v-for="([x, y], k) in LAP" :key="k" class="mk-lap" :class="{ di }"
-            :style="{ left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)`, '--tre': `${1.5 + k * 0.27}s` }"
+            :style="{ left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)`, '--tre': `${1.5 + k * 0.25}s` }"
           >✦</span>
         </div>
-        <div class="mk-chu" :class="{ di }" role="status">
-          <small>{{ t('fx.moKhoa') }}</small>
-          <b>{{ dh.name }}</b>
+        <div :key="`c${dang.key}`" class="mk-chu" :class="{ di }" :style="{ '--a2': mau.a, '--b2': mau.b }" role="status">
+          <span class="sr-only">{{ t('fx.moKhoa') }}</span>
+          <span class="mk-no">{{ dh.name }}</span>
           <em>{{ dh.hint }}</em>
-          <span class="mk-bac" :style="{ background: `linear-gradient(135deg, ${mau.a}, ${mau.b})` }">{{ td(`fx.bac.${bac}`) }}</span>
+          <span class="mk-bac">{{ td(`fx.bac.${bac}`) }}</span>
         </div>
       </template>
     </div>

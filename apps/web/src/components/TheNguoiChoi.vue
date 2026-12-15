@@ -10,6 +10,7 @@ import { useBackCloser } from '@/composables/useBackGuard';
 import { Map as BanDo, Star, Swords, UserPlus, X } from 'lucide-vue-next';
 import { CAMPAIGN_LEVELS, CHAPTERS, THACH } from '@mm/engine';
 import { SAO_CD_TOI_DA, store } from '@/lib/storage';
+import { daCo, dsHien } from '@/lib/achievements';
 import { t, td } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
@@ -64,6 +65,8 @@ const chang = computed(() => {
 });
 /** Tổng sao chiến dịch (15.12.2026, chủ dự án: "trong popup cũng cho thêm số sao để người dùng hiểu"): dòng bảng có sẵn → hiện ngay. */
 const saoCd = computed<number>(() => (toi.value ? store.saoCd() : hs.value?.saoCd ?? props.d.sao ?? 0));
+/** Số danh hiệu (15.12.2026) — cạnh tổng sao. Thẻ của mình: đúng con số ô danh hiệu trên thanh trên. */
+const soDh = computed<number>(() => (toi.value ? dsHien.value.filter((x) => daCo.value.includes(x.id)).length : hs.value?.dhCd ?? props.d.dh ?? 0));
 const phanTram = computed(() => Math.round(((manCd.value ?? 0) / CAMPAIGN_LEVELS) * 100));
 
 /** Lý do không thách được (null = được). */
@@ -82,7 +85,8 @@ function thach(): void {
 </script>
 
 <template>
-  <div class="tnc-nen" @click.self="emit('close')" @keydown.esc.stop="emit('close')">
+  <!-- Chạm ra ngoài là ĐÓNG NGAY lúc chạm, không chờ nhấc tay (15.12.2026, chủ dự án) — bảng chặn cú nhả tay mở nhầm dòng dưới -->
+  <div class="tnc-nen" @pointerdown.self="emit('close')" @keydown.esc.stop="emit('close')">
     <div class="tnc" role="dialog" aria-modal="true" :aria-label="ten">
       <div class="dau">
         <span class="av" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /></span>
@@ -112,7 +116,7 @@ function thach(): void {
             <b v-else>–</b>
           </span>
           <span class="bar"><i :style="{ width: `${phanTram}%` }" /></span>
-          <span class="sao-l"><Star :size="12" :stroke-width="2.2" aria-hidden="true" />{{ t('tnc.saoCd', { n: num(saoCd), t: SAO_CD_TOI_DA }) }}</span>
+          <span class="sao-l"><span class="o-l"><Star :size="12" :stroke-width="2.2" aria-hidden="true" />{{ t('tnc.saoCd', { n: num(saoCd), t: SAO_CD_TOI_DA }) }}</span><span v-if="soDh" class="o-l"><i class="la-mini" aria-hidden="true"><i /></i>{{ t('tnc.soDh', { n: num(soDh) }) }}</span></span>
         </span>
       </div>
 
@@ -203,7 +207,10 @@ function thach(): void {
 .cdh .vach { width: 54px; height: 15px; margin: 0; }
 .cdh .bar { height: 7px; border-radius: 9px; overflow: hidden; background: color-mix(in srgb, var(--muted) 25%, transparent); }
 .cdh .bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #46d483, #2f9e5a); }
-.cdh .sao-l { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cdh .o-l { display: inline-flex; align-items: center; gap: 4px; }
+.la-mini { position: relative; flex: none; width: 9px; height: 12px; border-radius: 2px; background: linear-gradient(#3d63c9, #1a3172); border: 1px solid #fdfdfb; box-shadow: 0 1px 0 rgba(0, 0, 0, .28); overflow: hidden; }
+.la-mini i { position: absolute; inset: 1.5px .5px; background: url('/img/sao-3d.svg') center / contain no-repeat; }
+.cdh .sao-l { display: inline-flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
 .cdh .sao-l svg { fill: #ffc83d; color: #d99a00; flex: none; }
 .ghi { margin: 0; text-align: center; color: var(--muted); font-size: 12.5px; font-weight: 600; line-height: 1.4; }
 </style>
