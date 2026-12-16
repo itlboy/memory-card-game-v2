@@ -267,14 +267,14 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
           await m.bam(b); await cho(450);
           const t3 = await m.doc(); if (t3[b]?.[0]) biet.set(b, t3[b][0]);
           if (biet.get(a) && biet.get(a) === biet.get(b)) m.an++;
-          if (m.ten === 'Mia') await chupThang();
+          await chupThang();   // cả lượt Sam: Sam hay ăn cặp cuối (CI 16.12), VICTORY vẫn hiện ở màn Mia
           await chupDang();
           await cho(1300); continue;
         }
         await m.bam(a); await cho(500);
         if (!(await m.doc())[a]?.[2]) continue;   // chưa tới lượt máy này
         await m.bam(b); await cho(450); m.an++;
-        if (m.ten === 'Mia') await chupThang();
+        await chupThang();   // cả lượt Sam: Sam hay ăn cặp cuối (CI 16.12), VICTORY vẫn hiện ở màn Mia
         await chupDang();
         await cho(1300);
       }
@@ -282,6 +282,7 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
     }
     if (!daChup) throw new Error(`[${lang}] không chụp được cảnh 1v1 đang đấu — không dùng ảnh hết ván/phòng chờ`);
     // Ảnh 2 (màn Mia, tối, VICTORY + pháo hoa) đã chụp ngay sau cặp cuối ở vòng trên; Sam ăn cặp cuối thì vẫn lấy màn Mia
+    if (!tho.thang1v1) await chupThang();
     if (!tho.thang1v1) throw new Error(`[${lang}] không bắt được khung VICTORY — không dùng ảnh bảng điểm`);
   } finally { await phu.close(); }
   // Rời phòng hẳn: xoá phiên online (lib/phien-online `mm.online`) — không thì mọi lần về trang chủ app lại mở phòng
