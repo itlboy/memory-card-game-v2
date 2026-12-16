@@ -2098,7 +2098,10 @@ watch(session.summary, (s) => {
     // vào à") — trước đây chỉ cộng xu ở máy: số ván đứng yên, tài khoản không nhận xu ván thách ở máy chủ.
     store.ghiVanBoDem({ thang: s.status === 'won' });
     void taiKhoan.ghiVan({ ketQua: s.status === 'won' ? 'thang' : 'thua', score: s.score });
-    resultTimer = setTimeout(boThachDau, HIEN_BANG_MS[canhVan()]);
+    // TÍNH VÀO CHỈ SỐ TRÍ NHỚ (16.12.2026, chủ dự án: "chơi thách đấu cũng phải được tính vào chỉ số trí nhớ") — ván một
+    // người, chấm trên lượt của chính người chơi như ván thường
+    ghiVanTriNho(hienTriNho.value ? game.players[0] : undefined, game.totalPairs);
+    resultTimer = setTimeout(boThachDau,HIEN_BANG_MS[canhVan()]);
     return;
   }
   // LỊCH SỬ VÁN: ván một mình / đấu máy (nhiều người chung máy thì không — không biết ai cầm máy)
