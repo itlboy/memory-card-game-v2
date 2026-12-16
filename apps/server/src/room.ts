@@ -507,6 +507,19 @@ export class RoomDO extends DurableObject<Env> {
   /* ---------- sổ phòng công khai (ON-10) ---------- */
 
   /**
+   * Phòng hiện "đang chơi" trên danh sách. Gồm cả lúc Ở BẢNG KẾT QUẢ (16.12.2026, chủ dự án: "cho phòng vẫn hiện đang chơi lúc ở
+   * bảng kết quả") — trước đó phòng biến khỏi danh sách giữa hai ván. Chỉ khi còn từ 2 người chơi, có người thật đang ngồi đó và
+   * còn bàn để xem (server khởi động lại thì ván Tìm Thẻ mất): một người ngồi lại / phòng bị bỏ thì vẫn ẩn như cũ.
+   */
+  private hienDangChoi(): boolean {
+    const r = this.room;
+    if (!r) return false;
+    if (r.status === 'countdown' || r.status === 'playing') return true;
+    return r.status === 'ended' && r.players.length >= ROOM_LIMITS.minPlayers
+      && !!(this.game || this.tim) && this.conNguoiSong(Date.now());
+  }
+
+  /**
    * CHỮ KÝ của phòng trên danh sách: đúng những thứ một dòng danh sách hiện ra.
    * Chưa đổi thì không việc gì phải khai lại.
    */
@@ -515,7 +528,7 @@ export class RoomDO extends DurableObject<Env> {
     if (!r || !r.congKhai) return '';
     /* ĐANG CHƠI vẫn ở trong sổ (19.11.2026, chủ dự án: "phòng đã bắt đầu thì vẫn hiện, cho người khác vào
        xem") — đánh dấu `dangChoi`. Phòng chờ ĐẦY thì vẫn rời sổ (vào chỉ làm khán giả ở phòng chờ). */
-    const dangChoi = r.status === 'countdown' || r.status === 'playing';
+    const dangChoi = this.hienDangChoi();
     if (!dangChoi && (r.status !== 'lobby' || r.players.length >= ROOM_LIMITS.maxPlayers)) return '';
     const chu = r.players.find((p) => p.id === r.hostId) ?? r.players[0];
     if (!chu) return '';
@@ -582,7 +595,7 @@ export class RoomDO extends DurableObject<Env> {
         toiDa: ROOM_LIMITS.maxPlayers,
         the: pairsForLevel(r.config.level) * 2,
         luc: Date.now(),
-        ...(r.status === 'countdown' || r.status === 'playing'
+        ...(this.hienDangChoi()
           ? { dangChoi: true, ten: r.players.filter((p) => !p.may).map((p) => p.name).slice(0, 4) }
           : {})
       };

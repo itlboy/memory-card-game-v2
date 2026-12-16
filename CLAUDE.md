@@ -1461,7 +1461,7 @@ web là cổng đổi theo — lỗi web là lỗi luôn trên CrazyGames), itch
     Hàng mặt CAO CỐ ĐỊNH (mặt SVG báo đen/rồng cao hơn emoji từng làm lệch cả cột); tên 15px (≥3 người 13,5px,
     ≥5 người 12,5px), tên tràn cột thì CHẠY qua lại (`doTenChay`, đo `b.scrollWidth` của ô tên — span inline
     có scrollWidth 0), giảm chuyển động thì "…". `.ten` là khối thường, KHÔNG flex (flex cắt tên cả hai đầu).
-  - Xem trận: phòng `playing`/`countdown` công khai vẫn ở sổ với `dangChoi` + `ten` — CHỈ trả cho client khai
+  - Xem trận: phòng `playing`/`countdown`, và `ended` (bảng kết quả, còn ≥ 2 người chơi — `hienDangChoi()`, 16.12.2026) công khai vẫn ở sổ với `dangChoi` + `ten` — CHỈ trả cho client khai
     `/api/rooms/public?v=2` (client cũ sẽ vẽ nó như phòng còn chỗ); không bắn push "phòng mới" cho nó. `room.xem`
     = người xem (tên + mặt băm theo tên); chip `ChipXem` ở slot `phai` của HudBar (không thêm hàng), bấm ra
     danh sách. Biểu tượng người xem = xô bỏng ngô `BongNgo.vue` (chủ dự án chê 👁/👀). Không có "giữ chỗ".

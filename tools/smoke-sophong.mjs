@@ -103,5 +103,50 @@ await sleep(800);
 if (tim(await liet(), code)) chet('phòng đã huỷ vẫn nằm trong danh sách');
 console.log('✓ huỷ phòng: gỡ khỏi danh sách ngay');
 
+// 10) BẢNG KẾT QUẢ (16.12.2026): ván xong mà còn ≥ 2 người ngồi lại → vẫn "đang chơi" (chỉ client khai ?v=2 thấy), người mới vào
+//     là người xem và nhận được bàn vừa xong; còn một người thì rời danh sách; về phòng chờ thì thành phòng chờ.
+const liet2 = async () => (await (await fetch(`${SERVER}/api/rooms/public?v=2`)).json()).rooms;
+const code2 = await mkRoom();
+const [d, e] = [await mk(code2, 'Dung&pv=1'), await mk(code2, 'Em&pv=1')];
+const gui = (x, m) => x.ws.send(JSON.stringify(m));
+await sleep(400);
+gui(d, { t: 'config', config: { level: 1 } });   // bàn 2×2, chơi hết nhanh
+await sleep(300);
+gui(e, { t: 'ready', ready: true });
+await sleep(400);
+gui(d, { t: 'start' });
+await sleep(5800);
+if (!tim(await liet2(), code2)?.dangChoi) chet('phòng đang chơi không hiện "đang chơi" với client v2');
+const ban = [...d.msgs, ...e.msgs].reverse().find((m) => m.t === 'predeal')?.symbols;
+if (!ban) chet('không có predeal để biết bàn');
+let seq = Date.now();
+for (let buoc = 0; buoc < 20 && phong(d)?.status !== 'ended'; buoc++) {
+  const v = [...d.msgs].reverse().find((m) => m.view)?.view;
+  const ai = [d, e].find((x) => x.msgs.find((m) => m.t === 'welcome').playerId === v.currentId);
+  const con = v.cards.map((k, i) => (k.state === 'matched' ? -1 : i)).filter((i) => i >= 0);
+  const i = con[0], j = con.find((k) => k !== i && ban[k] === ban[i]);
+  gui(ai, { t: 'flip', index: i, seq: ++seq }); await sleep(250);
+  gui(ai, { t: 'flip', index: j, seq: ++seq }); await sleep(700);
+}
+if (phong(d)?.status !== 'ended') chet('không chơi hết được ván để thử bảng kết quả');
+await sleep(400);
+if (!tim(await liet2(), code2)?.dangChoi) chet('ở bảng kết quả mà phòng biến khỏi danh sách');
+if (tim(await liet(), code2)) chet('client cũ (không ?v=2) thấy phòng ở bảng kết quả như phòng còn chỗ');
+const g = await mk(code2, 'Giang');
+await sleep(500);
+if (!g.msgs.find((m) => m.t === 'welcome')?.spectator) chet('vào lúc ở bảng kết quả mà không phải người xem');
+if (!g.msgs.some((m) => m.t === 'state' && m.view.summary)) chet('người xem vào lúc kết quả không nhận được bàn vừa xong');
+console.log('✓ bảng kết quả: vẫn hiện đang chơi, người mới vào là người xem và thấy kết quả');
+gui(e, { t: 'leave' });
+await sleep(700);
+if (tim(await liet2(), code2)) chet('còn một người ở bảng kết quả mà vẫn hiện đang chơi');
+gui(d, { t: 'tolobby' });
+await sleep(600);
+const r3 = tim(await liet2(), code2);
+if (!r3 || r3.dangChoi) chet('về phòng chờ mà không hiện như phòng chờ');
+console.log('✓ còn một người: rời danh sách; về phòng chờ: hiện lại là phòng chờ');
+gui(d, { t: 'cancel' });
+await sleep(300);
+
 console.log('\nSỔ PHÒNG SMOKE OK');
 process.exit(0);
