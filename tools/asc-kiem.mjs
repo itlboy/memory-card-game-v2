@@ -75,6 +75,7 @@ if (v) {
     console.log(`  ${du && shots.length ? '✓' : '✗'} ${a.locale.padEnd(8)} mô tả ${a.description?.length ?? 0} · từ khoá ${a.keywords?.length ?? 0} · support ${a.supportUrl ? 'có' : 'THIẾU'} · ảnh [${theoBo || 'KHÔNG CÓ'}]${loiAnh.length ? ` · ${loiAnh.length} ảnh chưa xử lý xong/lỗi` : ''}`);
     if (!du) thieu.push(`${a.locale}: thiếu chữ (mô tả/từ khoá/support URL)`);
     if (!shots.length) thieu.push(`${a.locale}: chưa có ảnh chụp`);
+    if (/^(en-US|vi)$/.test(a.locale)) console.log(`      từ khoá: ${a.keywords}\n      có gì mới: ${(a.whatsNew ?? '').replace(/\n/g, ' / ')}`);
     if (loiAnh.length) thieu.push(`${a.locale}: ${loiAnh.length} ảnh lỗi/chưa xử lý`);
   }
 
@@ -85,6 +86,12 @@ if (v) {
 
 // ── App info: tên/phụ đề/privacy, danh mục, độ tuổi ──
 const infos = (await get(`/v1/apps/${app.id}/appInfos`)).data ?? [];
+// In tên / phụ đề THẬT trên Apple của từng bộ thông tin (đang bán + đang soạn) — kiểm ASO trước khi nộp (16.12.2026)
+for (const i of infos) {
+  const ds = (await get(`/v1/appInfos/${i.id}/appInfoLocalizations?limit=50`)).data ?? [];
+  console.log(`\nTên app — bộ ${i.attributes.state ?? i.attributes.appStoreState} (${ds.length} ngôn ngữ):`);
+  for (const x of ds) console.log(`  ${x.attributes.locale.padEnd(8)} ${x.attributes.name} | ${x.attributes.subtitle ?? '—'}`);
+}
 const info = infos.find((i) => (i.attributes.appStoreState ?? i.attributes.state) !== 'READY_FOR_DISTRIBUTION') ?? infos[0];
 if (info) {
   const il = (await get(`/v1/appInfos/${info.id}/appInfoLocalizations?limit=50`)).data ?? [];
