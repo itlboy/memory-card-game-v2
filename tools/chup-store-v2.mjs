@@ -229,21 +229,23 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
     // (chữ đập 0,35 s, bảng kết quả hiện ở 2,3 s — lib/ketcuc-fx HIEN_BANG_MS). Gọi sau MỌI lượt Mia: cặp cuối hay là hai lá chưa ai lật.
     // Ảnh 1: màn Sam ngay khi HAI BÊN đều đã ăn cặp — bàn còn nhiều lá úp, hai thanh điểm đều có số
     const chupDang = async () => { if (!daChup && may[1].an >= 1 && (may[0].an >= 1 || may[1].an >= 2)) { await cho(900); await chupTho('online1v1'); daChup = true; } };
-    const chupThang = async () => {
-      // Còn ≤ 1 cặp là canh luôn: cặp cuối có thể được tự ghép (CI 16.12: tới lượt sau thì bảng kết quả đã lên)
-      if (tho.thang1v1 || (await pg.evaluate(DOC)).filter(([, xong]) => !xong).length > 2) return;
-      // Đúng cảnh = khung hiệu ứng còn VÀ bảng kết quả (ResultDialog `.kq-online`) chưa hiện. Khung có thể còn sau khi
-      // bảng đã lên (sv 16.12 chụp nhầm bảng 0–0) nên phải xét cả hai — lỡ thì không chụp bừa.
-      const dungCanh = () => pg.evaluate(() => !!document.querySelector('.ketcuc-fx') && ![...document.querySelectorAll('.kq-online')]
-        .some((e) => { const r = e.getBoundingClientRect(); return r.height > 50 && r.bottom > 0 && r.top < innerHeight && +getComputedStyle(e).opacity > 0.3; }));
-      let co = false;
-      for (let k = 0; k < 60 && !(co = await dungCanh()); k++) await pg.waitForTimeout(50);
-      if (!co) { console.log(`[${lang}] lỡ VICTORY:`, await pg.evaluate(() => JSON.stringify({ fx: !!document.querySelector('.ketcuc-fx'), kq: [...document.querySelectorAll('.kq-online')].map((e) => [e.className, getComputedStyle(e).opacity, e.getBoundingClientRect().height]) }))); return; }
-      await pg.waitForTimeout(800);
-      if (!(await dungCanh())) return;
-      const anh = (await pg.screenshot({ type: 'png' })).toString('base64');
-      if (await dungCanh()) tho.thang1v1 = [anh];
-    };
+    // Ảnh 2 — VÒNG CANH CHẠY SONG SONG suốt ván (CI 16.12: gọi sau từng lượt thì lỡ, vì giữa hai lần gọi có thể
+    // tới ~14 s mà cảnh VICTORY chỉ 3,5 s trước khi bảng kết quả lên). Đúng cảnh = khung hiệu ứng `.ketcuc-fx` có VÀ
+    // bảng kết quả (`.kq-online`) chưa thấy được — khung còn cả sau khi bảng lên (sv 15.12 chụp nhầm bảng 0–0).
+    const dungCanh = () => pg.evaluate(() => !!document.querySelector('.ketcuc-fx') && ![...document.querySelectorAll('.kq-online')]
+      .some((e) => { const r = e.getBoundingClientRect(); return r.height > 50 && r.bottom > 0 && r.top < innerHeight && +getComputedStyle(e).opacity > 0.3; }));
+    let thoiCanh = false;
+    const canhThang = (async () => {
+      // trang đóng giữa chừng (ván lỗi) thì thôi canh, không để lời hứa bị từ chối trôi nổi
+      for (let i = 0; i < 4000; i++) { if (thoiCanh || tho.thang1v1 || pg.isClosed()) break; try {
+        if (await dungCanh().catch(() => false)) {
+          await pg.waitForTimeout(800);   // chữ đập xong
+          if (!(await dungCanh())) continue;
+          const anh = (await pg.screenshot({ type: 'png' })).toString('base64');
+          if (await dungCanh()) tho.thang1v1 = [anh];
+        } else await pg.waitForTimeout(150);
+      } catch { break; } }
+    })();
     for (let vong = 0; vong < 40; vong++) {
       for (const m of may) {
         const t = await m.doc(); if (!t.length) continue;
@@ -268,14 +270,14 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
           await m.bam(b); await cho(450);
           const t3 = await m.doc(); if (t3[b]?.[0]) biet.set(b, t3[b][0]);
           if (biet.get(a) && biet.get(a) === biet.get(b)) m.an++;
-          await chupThang();   // cả lượt Sam: Sam hay ăn cặp cuối (CI 16.12), VICTORY vẫn hiện ở màn Mia
+          // (VICTORY do vòng canh song song lo)
           await chupDang();
           await cho(1300); continue;
         }
         await m.bam(a); await cho(500);
         if (!(await m.doc())[a]?.[2]) continue;   // chưa tới lượt máy này
         await m.bam(b); await cho(450); m.an++;
-        await chupThang();   // cả lượt Sam: Sam hay ăn cặp cuối (CI 16.12), VICTORY vẫn hiện ở màn Mia
+        // (VICTORY do vòng canh song song lo)
         await chupDang();
         await cho(1300);
       }
@@ -283,7 +285,8 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
     }
     if (!daChup) throw new Error(`[${lang}] không chụp được cảnh 1v1 đang đấu — không dùng ảnh hết ván/phòng chờ`);
     // Ảnh 2 (màn Mia, tối, VICTORY + pháo hoa) đã chụp ngay sau cặp cuối ở vòng trên; Sam ăn cặp cuối thì vẫn lấy màn Mia
-    if (!tho.thang1v1) await chupThang();
+    for (let k = 0; k < 80 && !tho.thang1v1; k++) await pg.waitForTimeout(100);   // cặp cuối vừa ghép — chờ vòng canh
+    thoiCanh = true; await canhThang;
     if (!tho.thang1v1) throw new Error(`[${lang}] không bắt được khung VICTORY — không dùng ảnh bảng điểm`);
   } finally { await phu.close(); }
   // Rời phòng hẳn: xoá phiên online (lib/phien-online `mm.online`) — không thì mọi lần về trang chủ app lại mở phòng
