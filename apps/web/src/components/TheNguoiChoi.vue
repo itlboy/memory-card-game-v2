@@ -218,15 +218,23 @@ function thach(): void {
 .cdh .vg { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
 .cdh .nd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .cdh .tr { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; }
-.cdh .cl { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cdh .cl { color: var(--muted); min-width: 0; line-height: 1.25; }
 .cdh .tr b { color: var(--c); font-family: var(--font-display); font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cdh .vach { width: 54px; height: 15px; margin: 0; }
 .cdh .bar { height: 7px; border-radius: 9px; overflow: hidden; background: color-mix(in srgb, var(--muted) 25%, transparent); }
 .cdh .bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 75%, #fff), var(--c)); }
-.cdh .o-l { display: inline-flex; align-items: center; gap: 4px; }
+.cdh .o-l { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .la-mini { position: relative; flex: none; width: 9px; height: 12px; border-radius: 2px; background: linear-gradient(#3d63c9, #1a3172); border: 1px solid #fdfdfb; box-shadow: 0 1px 0 rgba(0, 0, 0, .28); overflow: hidden; }
 .la-mini i { position: absolute; inset: 1.5px .5px; background: url('/img/sao-3d.svg') center / contain no-repeat; }
-.cdh .sao-l { display: inline-flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cdh .sao-l { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: 12px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
 .cdh .sao-l svg { fill: #ffc83d; color: #d99a00; flex: none; }
+/* Máy hẹp (320–375px): bỏ vòng icon (chỉ trang trí) lấy chỗ cho chữ; tiếng nào vẫn dài thì xuống dòng, không cắt "…" */
+@media (max-width: 379px) { .cdh .vg { display: none; } }
+@media (max-width: 359px) {
+  .cdh { padding: 9px 10px; }
+  .cdh .tr { gap: 6px; font-size: 12px; }
+  .cdh .tr b { font-size: 14px; }
+  .cdh .sao-l { column-gap: 10px; }
+}
 .ghi { margin: 0; text-align: center; color: var(--muted); font-size: 12.5px; font-weight: 600; line-height: 1.4; }
 </style>
