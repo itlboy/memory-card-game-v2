@@ -18,7 +18,7 @@ import DongXu from './DongXu.vue';
 import Sao3D from './Sao3D.vue';
 import type { LoaiKetCuc } from '@/lib/ketcuc-fx';
 import { ChartColumn, ChevronDown, Eye, Hand, LogOut, Pointer, Settings2, Share, Timer, Zap } from 'lucide-vue-next';
-import { chiSoHomNay, hienTriNho, vuaDoi } from '@/lib/tri-nho';
+import { chiSoHomNay, hienTriNho, vuaDoi, type VuaDoi } from '@/lib/tri-nho';
 import { MOC_BAC_TRI_NHO } from '@mm/engine';
 import HuyHieuBac from './HuyHieuBac.vue';
 import LuuChiaSe from './LuuChiaSe.vue';
@@ -106,7 +106,9 @@ const props = defineProps<{
    * mình đang xem (XemVanSolo). Tiêu đề ngôi thứ ba ("Mia thắng!"), bỏ phần riêng của người chơi (Chỉ số trí nhớ, Chinh phục,
    * Lưu/Chia sẻ, Chơi lại…), thêm hàng PHẢN ỨNG + "Xem ván tiếp của …" / "Về sảnh". `conPhanUng` = số phản ứng còn gửi được.
    */
-  nguoiXem?: { ten: string; mat?: string; mau?: string; tuongTac: boolean; conPhanUng: number };
+  nguoiXem?: { ten: string; mat?: string; mau?: string; tuongTac: boolean; conPhanUng: number;
+    /** Chỉ số trí nhớ sau ván CỦA NGƯỜI CHƠI (không phải của máy đang xem). */
+    tn?: VuaDoi & { du?: readonly boolean[] } };
 }>();
 
 const emit = defineEmits<{ replay: []; next: []; menu: []; 'doi-ban': []; lobby: []; chinh: []; 'chinh-phuc': [Achievement]; 'chi-so': []; 'phan-ung': [string]; 'xem-tiep': [] }>();
@@ -224,9 +226,11 @@ const hienSao = computed(() => props.showStars && props.summary.status === 'won'
 /** Dấu "?" cạnh tên chỉ số (chủ dự án 25.11.2026: "như thế nào mới đủ để chấm? cho dấu hỏi vào đó và giải thích, bấm vào") — bấm là mở/đóng đoạn giải thích NGAY DƯỚI hàng, không mở thêm popup chồng popup. */
 const moGiaiThich = ref(false);
 const vFocus = { mounted: (el: HTMLElement) => el.focus() };
+/** Người xem thấy thẻ chỉ số CỦA NGƯỜI CHƠI (16.12.2026) — tuyệt đối không đọc `vuaDoi` của máy mình. */
+const doiVan = computed(() => (props.nguoiXem ? props.nguoiXem.tn ?? null : vuaDoi.value));
 const triNho = computed(() => {
-  const v = vuaDoi.value;
-  if (props.nguoiXem || !hienTriNho.value || !props.soCap || chungMay.value || !v) return null;
+  const v = doiVan.value;
+  if (!hienTriNho.value || !props.soCap || chungMay.value || !v) return null;
   return { van: v.van };
 });
 
@@ -241,10 +245,10 @@ const phanBac = (d: number, b: number): number => {
   return Math.max(0, Math.min(100, ((d - tu) / (den - tu)) * 100));
 };
 const theCs = computed(() => {
-  const v = vuaDoi.value;
+  const v = doiVan.value;
   if (!triNho.value || !v || v.van === null) return null;
   if (v.sau === null || v.bacSau === null) {
-    const du = chiSoHomNay().duNhom;
+    const du = props.nguoiXem ? props.nguoiXem.tn?.du ?? [] : chiSoHomNay().duNhom;
     return { loai: 'cho' as const, van: v.van, du, thieu: du.filter((x) => !x).length };
   }
   const bac = v.bacSau, moc = MOC_BAC_TRI_NHO[bac + 1];
@@ -254,7 +258,7 @@ const theCs = computed(() => {
   if (v.truoc !== null && v.sau > v.truoc) return { loai: 'tang' as const, ...chung };
   return { loai: 'giu' as const, ...chung };
 });
-function moChiSo(): void { moChucNang('tri_nho_tu_ket_qua', {}, true); emit('chi-so'); }
+function moChiSo(): void { if (props.nguoiXem) return; moChucNang('tri_nho_tu_ket_qua', {}, true); emit('chi-so'); }
 
 /**
  * Có chỗ cho nút "Cấp tiếp theo" hay không, và có bấm được hay không — hai
@@ -536,7 +540,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
         <small>{{ t('chung.diem') }}</small>
       </p>
 
-      <button v-if="theCs" class="the-cs thach" :class="theCs.loai" type="button" :aria-label="t('tn.ten')" @click="moChiSo">
+      <button v-if="theCs" class="the-cs thach" :class="theCs.loai" :style="nguoiXem ? { pointerEvents: 'none' } : undefined" :tabindex="nguoiXem ? -1 : undefined" type="button" :aria-label="t('tn.ten')" @click="moChiSo">
         <span v-if="theCs.loai === 'cho'" class="cs-khoa" aria-hidden="true"><ChartColumn :size="16" :stroke-width="2.8" /></span>
         <HuyHieuBac v-else class="cs-hh" :bac="theCs.bac" />
         <span class="cs-giua">
@@ -560,7 +564,7 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
             </span>
           </template>
         </span>
-        <span class="cs-di" aria-hidden="true">›</span>
+        <span v-if="!nguoiXem" class="cs-di" aria-hidden="true">›</span>
       </button>
 
       <dl v-if="!multiplayer && !triNho && !nguoiXem" class="stats">

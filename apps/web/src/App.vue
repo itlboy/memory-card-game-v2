@@ -82,7 +82,7 @@ import { ghiManGanNhat, type NoiBl } from './lib/bao-loi';
 import { ghiThuong, guiHoSo, tieuXu } from '@/lib/taikhoan';
 import { canMoChao, hoSo, mauTaiMay, tenToi } from '@/lib/ho-so';
 import { laTenTuSinh } from '@/lib/ten-goc';
-import { chiSoHomNay, ghiVanTriNho, hienTriNho } from './lib/tri-nho';
+import { chiSoHomNay, ghiVanTriNho, hienTriNho, vuaDoi } from './lib/tri-nho';
 const CaiAppDialog = defineAsyncComponent(() => import('./components/CaiAppDialog.vue'));
 import { hienCai, moCai } from './lib/cai-app';
 import { opManHinh, opTen } from './lib/openpanel';
@@ -519,19 +519,27 @@ watchEffect(() => {
   if (screen.value === 'game' || screen.value === 'tim-the' || screen.value === 'mua-the') return;
   phatVan(null);
 });
-/* KẾT QUẢ CHO NGƯỜI XEM (03.12.2026, lib/xem-van.ts `ketQuaPhat`): bảng kết quả mở → gói bàn gửi kèm đúng số liệu bảng này;
-   ván mới / rời bàn → bỏ (người xem thấy "… vào ván mới!"). */
+/* KẾT QUẢ CHO NGƯỜI XEM (03.12.2026, lib/xem-van.ts `ketQuaPhat`): gửi NGAY lúc ván xong để cảnh ăn mừng hai bên cùng lúc, bảng
+   kết quả mở thì gửi lại kèm `mo` (16.12.2026 — trước đó đợi bảng mở mới gửi nên người xem trễ trọn một cảnh). Ván mới → bỏ (người
+   xem thấy "… vào ván mới!"); về trang chủ thì GIỮ NGUYÊN, `tatPhat` tự dọn (bỏ ngay là người xem thấy nhầm "vào ván mới!").
+   `flush: 'post'`: phải chạy SAU watch(session.summary) bên dưới — nó mới đặt kỷ lục, danh hiệu, tỷ số, chỉ số. */
 watchEffect(() => {
   const s = session.summary.value, g = session.game.value;
-  if (!s || !showResult.value || screen.value !== 'game') { datKetQuaPhat(null); return; }
+  if (screen.value !== 'game') { if (screen.value === 'tim-the' || screen.value === 'mua-the') datKetQuaPhat(null); return; }
+  if (!s) { datKetQuaPhat(null); return; }
+  const rieng = !!ttDang.value || !!thDang.value;   // thử thách / thách đấu: không có bảng, `vuaDoi` vẫn là của ván này
   datKetQuaPhat({
+    lk: session.loaiKetCuc.value, ...(g ? { sd: g.config.seed, cap: g.totalPairs } : {}),
+    ...(showResult.value && !rieng ? { mo: true } : {}),
+    ...(g?.isMultiplayer && soVanLoat.value ? { sv: soVanLoat.value } : {}),
+    ...(hienTriNho.value && vuaDoi.value ? { tn: { ...vuaDoi.value, ...(vuaDoi.value.sau === null ? { du: [...chiSoHomNay().duNhom] } : {}) } } : {}),
     s, rec: isRecord.value, sao: !!levelId.value, mp: !!g?.isMultiplayer, dh: [...freshAchievements.value],
     ...(g?.config.starMisses ? { sm: g.config.starMisses } : {}),
     ...(session.minhKetCuc.value ? { kc: session.minhKetCuc.value } : {}),
-    ...(g?.isMultiplayer ? { nc: g.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar })), sw: { ...seriesWins.value } } : {}),
+    ...(g?.isMultiplayer ? { mc: Object.fromEntries(g.players.flatMap((p) => { const m = mauKetQua(p.id); return m ? [[p.id, m]] : []; })), nc: g.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar })), sw: { ...seriesWins.value } } : {}),
     ...(levelId.value ? { lv: levelId.value } : {})
   });
-});
+}, { flush: 'post' });
 watch(() => !!onlineRef.value?.dangChoi, (v) => { if (v) bocLungVan(); });
 /* Nhạc dồn dần về cuối ván: tiến độ cặp đã ghép, hoặc gấp nhất khi đồng hồ còn
    ≤ 15 giây. Làm tròn để watch không chạy mỗi khung hình theo đồng hồ. */

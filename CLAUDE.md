@@ -102,6 +102,10 @@ Trước: người chơi gửi CẢ BÀN (tới 15 KB) 4 lần/giây cho ngườ
   tới đâu — gửi bù) · `vsDau {d, c}` · `vsSk {id, sk, c}` (≤150 nước/gói) · `vsKq {id, kq}` · `vsXin` (kho mất → gửi lại cả ván
   từ RAM) · `vsSo.ban` (có người cần ẢNH CHỤP → gửi thêm `vsBan`). Người xem: `vsXem {sid, sk:1}` → `vsVao {sk:1}` + `vsLai {d,
   sk, c}` · `vsLai` (xin lại) · `vsMat`/`vsVe` (người chơi mất / về).
+- **Kết quả cho người xem đi HAI NHỊP** (16.12.2026, chủ dự án: "ăn mừng và thông báo kết quả ko giống họ… bị chậm"): gói `kq` gửi NGAY
+  lúc ván xong (kèm `lk` kết cục, `sd` seed con vật, `tn` thẻ chỉ số, `mc` màu avatar), gửi lại với `mo: true` khi bảng người chơi mở. ĐỪNG
+  đợi bảng mở mới gửi (người xem trễ trọn một cảnh). watchEffect ở App.vue phải `flush: 'post'` (sau watch(session.summary)). Về trang
+  chủ KHÔNG xoá `kq` (người xem thấy nhầm "vào ván mới!") — `tatPhat` tự dọn; người xem giữ bảng ≥ 5 giây rồi mới báo "đã nghỉ".
 - **Máy chủ** (`apps/node-server/src/xem-van.ts`): sổ `phat` theo KHOÁ = sid lúc bắt đầu phát (người chơi nối lại đổi sid, khoá
   giữ nguyên). Kho `cum.ts khoVan`: danh sách Redis `lt:xv:<khoá>:<id>` (phần tử đầu = khởi đầu), hạn 10 phút gia hạn mỗi lần
   ghi, xoá khi hết ván; lệnh kho xếp hàng theo ván (`p.cho`) giữ thứ tự. Kho trả rỗng → `vsXin`; kho lỗi / `status != ready` →
@@ -2785,3 +2789,11 @@ nút đỏ Tắt chế độ debug. Mọi nút cỡ nhỏ (30–38px). Chữ `db
   `:global(:root[data-theme='dark']) .nhom3 .n.da { color }` (SoTriNho) ra `:root[data-theme=dark]{color:#5fe0a6}` = đổi màu chữ
   gốc cả trang khi tối. Muốn khớp tổ tiên thì viết THẲNG `:root[data-theme='dark'] .y` / `[dir='rtl'] .y` (scoped gắn attr vào
   phần tử cuối nên vẫn đúng), hoặc đặt ở khối `<style>` không scoped như DebugMenu. Soát: `grep -nE "^:global\([^)]*\) " src/components/*.vue`.
+
+## Chạm avatar = thẻ người chơi (16.12.2026)
+
+- `v-xem-nguoi="{ tk, ten, mat, mau, ol, tu }"` (lib/xem-nguoi.ts) gắn lên avatar ở ĐÂU cũng mở `XemNguoiHop` → `TheNguoiChoi` (cùng popup
+  bảng xếp hạng). Không có `tk` thì trơ. Chỗ mới có avatar người thật → gắn luôn. CỐ Ý không gắn: bàn đang chơi (chạm nhầm), ô chọn ở ThachMoi.
+- Phòng online: app gửi `ntk` lúc vào phòng (`tkToi()`, lấy từ `/api/thach/hop`), máy chủ soát `maNguoiHopLe` rồi phát `tk`. Trong ván / trong
+  phòng thẻ ở chế độ `chiXem` (không nút thách).
+- BẪY: `.chip-doi::after` nới vùng chạm — nút phải `position: relative`, để `static` là nó phủ cả ô ghế, chạm avatar thành đổi đội.

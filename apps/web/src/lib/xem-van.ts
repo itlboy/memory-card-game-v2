@@ -1,3 +1,4 @@
+import type { VuaDoi } from './tri-nho';
 import { computed, ref, shallowRef, watch, type ShallowRef, type WatchStopHandle } from 'vue';
 import { laNuoc, unpackView, type GameView, type GhiVan, type KhoiDauVan, type MemoryGame, type NguoiXem, type NuocVan, type PlayerInit, type Summary, type WireView } from '@mm/engine';
 import type { useGameSession } from '@/composables/useGameSession';
@@ -59,6 +60,15 @@ export interface KetQuaXem {
   s: Summary; rec: boolean; sao: boolean; mp: boolean; dh: string[];
   sm?: readonly [number, number]; kc?: 'thang' | 'thua' | 'hoa'; tt?: number; gcs?: string;
   nc?: PlayerInit[]; sw?: Record<string, number>; lv?: number;
+  /* HAI NHỊP (16.12.2026, chủ dự án: "giao diện ăn mừng và thông báo kết quả ko giống họ… bị chậm đi một lúc"): gói đầu đi NGAY
+     lúc ván xong (cảnh ăn mừng hai bên cùng lúc), gói sau thêm `mo` khi bảng kết quả bên người chơi mở. */
+  mo?: boolean;
+  /** Kết cục + seed cảnh ăn mừng của CHÍNH người chơi (đúng con vật, hoà khi chung máy). */
+  lk?: 'thang' | 'thua' | 'hoa'; sd?: number;
+  /** Số ván của loạt · số cặp · thẻ Chỉ số trí nhớ sau ván (kèm nhóm bàn đã đủ). */
+  /** Màu nền avatar theo id người trong bảng. */
+  mc?: Record<string, string>;
+  sv?: number; cap?: number; tn?: VuaDoi & { du?: readonly boolean[] };
 }
 export const ketQuaPhat = shallowRef<KetQuaXem | null>(null);
 /**

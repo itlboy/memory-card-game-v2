@@ -372,12 +372,13 @@ function goiTim(): GoiTim | null {
 /* Kết quả cho người xem (03.12.2026, lib/xem-van.ts `ketQuaPhat`) — đúng các prop bảng kết quả bên dưới đang dùng */
 watchEffect(() => {
   const s = tomTat.value, k = ketVan.value;
-  if (buoc.value !== 'cuoi' || !k || !hienKq.value || !s) { datKetQuaPhat(null); return; }
+  if (buoc.value !== 'cuoi' || !k || !s || !fx.value) { datKetQuaPhat(null); return; }
   datKetQuaPhat({
+    lk: fx.value.loai, sd: fx.value.seed, ...(hienKq.value ? { mo: true } : {}),   // hai nhịp: xong ván → bảng mở
     s, rec: k.kyLucMoi, sao: !!props.man, mp: nhieu.value, dh: [], tt: k.soLuot,
     ...(nhieu.value && fx.value?.loai ? { kc: fx.value.loai } : {}),
     ...(ghiChuSao.value ? { gcs: ghiChuSao.value } : {}),
-    ...(nhieu.value ? { nc: s.ranking.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar })) } : {}),
+    ...(nhieu.value ? { mc: Object.fromEntries(s.ranking.flatMap((p) => { const m = mauCuaTim(p.id); return m ? [[p.id, m]] : []; })), nc: s.ranking.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar })) } : {}),
     ...(props.man ? { lv: props.man.id } : {})
   });
 });
@@ -388,8 +389,7 @@ onMounted(() => {
   if (!props.man) batDau();   // Chiến dịch: chờ bấm "Bắt đầu" ở tờ Trước khi chơi
 });
 onUnmounted(() => {
-  datKetQuaPhat(null);
-  phatVan(null);
+  phatVan(null);   // kết quả để `tatPhat` dọn: bỏ ngay ở đây thì người xem thấy nhầm "vào ván mới!"
   clearTimeout(henKq);
   clearTimeout(henBay);
   cancelAnimationFrame(raf);

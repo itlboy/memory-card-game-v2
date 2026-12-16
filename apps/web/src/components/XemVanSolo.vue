@@ -161,7 +161,15 @@ const bongEmoji = { emojiBong: computed(() => {
  * "… vào ván mới!" đếm 3-2-1; về trang chủ → "… đã nghỉ"; thoát giữa ván → "… đã rời ván" (cả hai tự về sảnh sau 5 giây).
  */
 const PU_TOI_DA = 3;
-const kq = computed(() => ketQuaXem.value);
+/* Xem bằng sự kiện phát trễ `DEM_MS`: kết quả tới trước nước cuối → chờ bàn phát lại xong rồi mới ăn mừng (quá 1,5 giây thì thôi chờ) */
+const khoiCho = ref(false);
+let henCho: ReturnType<typeof setTimeout> | undefined;
+watch(ketQuaXem, (k, cu) => {
+  if (!k) { clearTimeout(henCho); khoiCho.value = false; }
+  else if (!cu) henCho = setTimeout(() => { khoiCho.value = true; }, 1500);
+}, { immediate: true });
+onUnmounted(() => clearTimeout(henCho));
+const kq = computed(() => (ketQuaXem.value && (!laSk.value || phien.summary.value || khoiCho.value) ? ketQuaXem.value : null));
 const kqKhoa = computed(() => { const k = kq.value; return k ? `${k.s.score}|${k.s.moves}|${k.s.seconds}|${k.lv ?? ''}|${k.s.reason}` : ''; });
 const anKq = ref(false);
 const soPu = ref(0);
@@ -179,19 +187,22 @@ const coApp = typeof document !== 'undefined' && !!document.getElementById('app'
 function chayFxXem(): void {
   const k = kq.value;
   if (!k) return;
-  const loai: LoaiKetCuc = k.kc ?? (k.tt || k.s.status === 'won' ? 'thang' : 'thua');
+  // `lk` = kết cục chính máy người chơi đang diễn; thiếu (app cũ) thì suy ra như trước
+  const loai: LoaiKetCuc = k.lk ?? k.kc ?? (k.tt || k.s.status === 'won' ? 'thang' : 'thua');
   const kyLuc = !!k.rec && loai === 'thang';
   let seed = 7;
   for (const c of kqKhoa.value) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
-  fxXem.value = { loai, kyLuc, seed: gSk.value?.config.seed ?? seed };
+  fxXem.value = { loai, kyLuc, seed: k.sd ?? gSk.value?.config.seed ?? seed };
   // Xem bằng sự kiện: phiên phát lại đã phát tiếng thắng ở nước cuối; ảnh chụp / Tìm Thẻ thì phát ở đây
   if (!laSk.value) { if (loai === 'hoa') sfx.win(); else if (loai === 'thang') sfx.victory(); }
   kqTre.value = false; clearTimeout(henKqTre);
   henKqTre = setTimeout(() => { kqTre.value = true; }, HIEN_BANG_MS[chonCanh(loai, { kyLuc })]);
 }
+// Bảng bên người chơi đã mở → mở luôn bên này (không đợi hết giờ của riêng mình)
+watch(() => !!kq.value?.mo, (mo) => { if (mo) { clearTimeout(henKqTre); kqTre.value = true; } }, { flush: 'post' });
 watch(kqKhoa, (k, cu) => {
   if (!k) { fxXem.value = null; kqTre.value = false; clearTimeout(henKqTre); }
-  if (k) { chayFxXem(); anKq.value = false; soPu.value = 0; moChucNang('xv_ket_qua', { thang: kq.value?.kc ? kq.value.kc === 'thang' : kq.value?.s.status === 'won' }); return; }
+  if (k) { if (kq.value?.mo) fxXem.value = null; else chayFxXem();   /* vào xem lúc bảng đã mở: khỏi diễn lại */ anKq.value = false; soPu.value = 0; moChucNang('xv_ket_qua', { thang: kq.value?.kc ? kq.value.kc === 'thang' : kq.value?.s.status === 'won' }); return; }
   if (cu && !vanHet.value) {
     // Người chơi vào ván mới (bảng kết quả bên họ đóng) — đếm 3-2-1 trên bàn
     clearInterval(henMoi);
@@ -207,13 +218,28 @@ function phanUng(e: string): void {
 }
 function xemTiep(): void { sfx.select(); anKq.value = true; moChucNang('xv_xem_tiep'); }
 function veSanh(): void { moChucNang('xv_ve_sanh'); thoat(); }
-const mauCuaKq = (id: string): string | undefined => (laBotId(id) ? undefined : dangXem.value?.mau);
+const mauCuaKq = (id: string): string | undefined => (kq.value?.mc ? kq.value.mc[id] : laBotId(id) ? undefined : dangXem.value?.mau);
 
 // Ván hết / người chơi rời: báo (đã nghỉ / rời ván) rồi 5 giây sau về sảnh
 const henVe = ref<ReturnType<typeof setTimeout> | undefined>();
 const nghi = ref(false);
-watch(vanHet, (h) => { if (!h) return; nghi.value = daCoKetQua.value; clearInterval(henMoi); vanMoi.value = 0; henVe.value = setTimeout(() => emit('thoat'), 5000); });
-onUnmounted(() => { clearTimeout(henVe.value); clearInterval(henMoi); });
+/*
+ * ĐỢI XEM XONG KẾT QUẢ (16.12.2026): thử thách ngày / thách đấu thì người chơi rời bàn ngay sau cảnh ăn mừng → máy chủ báo hết ván
+ * khi bảng kết quả vừa mở. Giữ bảng ít nhất `GIU_KQ_MS` rồi mới báo "đã nghỉ". `hetHien` = lúc màn xem thật sự coi là hết.
+ */
+const GIU_KQ_MS = 5000;
+const hetHien = ref(false);
+let bangMoLuc = 0, henHet: ReturnType<typeof setTimeout> | undefined;
+watch(kqTre, (m) => { if (m) bangMoLuc = Date.now(); });
+function coiNhuHet(): void { clearTimeout(henHet); hetHien.value = true; henVe.value = setTimeout(() => emit('thoat'), 5000); }
+watch(vanHet, (h) => {
+  if (!h) return;
+  nghi.value = daCoKetQua.value; clearInterval(henMoi); vanMoi.value = 0;
+  const con = !kq.value || anKq.value ? 0 : kqTre.value ? bangMoLuc + GIU_KQ_MS - Date.now() : HIEN_BANG_MS.thang + GIU_KQ_MS;
+  if (con <= 0) coiNhuHet(); else henHet = setTimeout(coiNhuHet, con);
+});
+watch(anKq, (a) => { if (a && vanHet.value && !hetHien.value) coiNhuHet(); });
+onUnmounted(() => { clearTimeout(henHet); clearTimeout(henVe.value); clearInterval(henMoi); });
 
 /*
  * ÂM THANH NHƯ NGƯỜI CHƠI (02.12.2026, chủ dự án: "vào màn chơi chưa có âm thanh"): so gói mới với gói trước —
@@ -372,7 +398,7 @@ function moi(): void {
     </div>
     <!-- CHỜ GÓI ĐẦU / VÁN HẾT: popup giữa màn trên lớp mờ (chủ dự án 02.12.2026: "lúc kết nối hiện background trống không như
          lỗi, hãy hiện popup lên") — không để bàn trống trơn -->
-    <div v-if="vanHet" class="xv-phu" role="status" aria-live="polite">
+    <div v-if="hetHien" class="xv-phu" role="status" aria-live="polite">
       <div class="xv-pop khay">
         <span v-if="dangXem" class="xv-ai lon" :class="{ 'vong-mau': !!dangXem.mau }" :style="dangXem.mau ? { '--m': dangXem.mau } : undefined"><MatNguoi :mat="dangXem.mat" /></span>
         <b>{{ dangXem ? t(nghi ? 'xv.nghi' : 'xv.roi', { ten: dangXem.ten }) : t('xv.vanHet') }}</b>
@@ -382,14 +408,14 @@ function moi(): void {
     </div>
     <!-- BẢNG KẾT QUẢ của người đang được xem — đúng ResultDialog của người chơi -->
     <Teleport to="#app" :disabled="!coApp">
-      <KetCucFx v-if="kq && fxXem && !anKq && !vanHet" :loai="fxXem.loai" :ky-luc="fxXem.kyLuc" :seed="fxXem.seed" />
+      <KetCucFx v-if="kq && fxXem && !anKq && !hetHien" :loai="fxXem.loai" :ky-luc="fxXem.kyLuc" :seed="fxXem.seed" />
     </Teleport>
     <ResultDialog
-      v-if="kq && kqTre && !anKq && !vanHet && dangXem"
+      v-if="kq && kqTre && !anKq && !hetHien && dangXem"
       :summary="kq.s" :is-record="kq.rec" :show-stars="kq.sao" :multiplayer="kq.mp" :fresh-achievements="kq.dh"
       :star-misses="kq.sm" :minh-ket-cuc="kq.kc" :tim-the="kq.tt" :ghi-chu-sao="kq.gcs" :nguoi-choi="kq.nc" :series-wins="kq.sw"
-      :has-next="false" :level-id="kq.lv" :mau-cua="mauCuaKq"
-      :nguoi-xem="{ ten: dangXem.ten, mat: dangXem.mat, mau: dangXem.mau, tuongTac: !!dangXem.tt, conPhanUng: PU_TOI_DA - soPu }"
+      :has-next="false" :level-id="kq.lv" :so-cap="kq.cap" :so-van="kq.sv" :mau-cua="mauCuaKq"
+      :nguoi-xem="{ ten: dangXem.ten, mat: dangXem.mat, mau: dangXem.mau, tuongTac: !!dangXem.tt, conPhanUng: PU_TOI_DA - soPu, tn: kq.tn }"
       @phan-ung="phanUng" @xem-tiep="xemTiep" @lobby="veSanh" @menu="veSanh"
     />
 
