@@ -7,6 +7,7 @@ import { CACH_MOI_LAI_MS, dsAn, dsTong, moiNguoi, sidToi, tenKhach, type NguoiOn
 import { t } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
 import { useBackCloser } from '@/composables/useBackGuard';
+import { vXemNguoi } from '@/lib/xem-nguoi';
 import MatNguoi from './MatNguoi.vue';
 import CoNuoc from './CoNuoc.vue';
 import VachCho from './VachCho.vue';
@@ -91,7 +92,7 @@ async function moi(n: NguoiOnline): Promise<void> {
         <p v-else-if="!coAiMoi" class="mo-trong">{{ t('moi.trong') }}</p>
         <ul v-if="ds.length" class="mo-ds">
           <li v-for="n in dong" :key="n.sid" :class="{ 'khong-moi': n.toi || n.tt === 'phong' }">
-            <span class="mo-mat" :class="{ 'co-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><i class="song" aria-hidden="true" /></span>
+            <span v-xem-nguoi="{ tk: n.ma, ten: n.ten || tenKhach(n.sid), mat: n.mat, mau: n.mau, qg: n.qg, ol: { ban: n.tt !== 'chu' }, tu: 'online' }" class="mo-mat" :class="{ 'co-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><i class="song" aria-hidden="true" /></span>
             <span class="mo-ten">
               <b>{{ n.ten || t('moi.khach', { so: tenKhach(n.sid) }) }}<CoNuoc :qg="n.qg" /><span v-if="n.toi" class="mo-ban"> · {{ t('moi.ban') }}</span></b>
               <small :class="{ loi: !!loi[n.sid] }">{{ loi[n.sid] || (n.tuChoi ? t('moi.tuChoi') : n.tt === 'phong' ? t('moi.ttPhong') : n.tt === 'choi' ? t(n.may ? 'moi.ttMay' : 'moi.ttChoi') : t('moi.ttChu')) }}</small>

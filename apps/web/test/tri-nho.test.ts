@@ -181,4 +181,10 @@ describe('ván nào được tính vào chỉ số trí nhớ', () => {
     const nhanh = app.slice(app.indexOf('if (thDang.value) {'), app.indexOf('resultTimer = setTimeout(boThachDau'));
     expect(nhanh).toMatch(/ghiVanTriNho\(hienTriNho\.value \? game\.players\[0\]/);
   });
+  it('lượt Thử thách hàng ngày cũng ghi (16.12.2026)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const app = readFileSync(process.cwd() + '/src/App.vue', 'utf8');
+    const nhanh = app.slice(app.indexOf('if (ttDang.value) {\n    // Lượt THỬ THÁCH'), app.indexOf('resultTimer = setTimeout(veLoTrinhThuThach'));
+    expect(nhanh).toMatch(/ghiVanTriNho\(hienTriNho\.value \? game\.players\[0\]/);
+  });
 });

@@ -435,7 +435,7 @@ onBeforeUnmount(() => { clearTimeout(henKq); henLo.forEach(clearTimeout); dangTi
         :fresh-achievements="[]" :has-next="false" :tim-the="v?.soLuot"
         :series-wins="o.seriesWins.value" :so-van="o.soVanLoat.value"
         :nguoi-choi="tomTat.ranking.map((p) => ({ id: p.id, name: nguoiPhong(p.id)?.name ?? p.name, avatar: p.avatar }))"
-        :anh-cua="(id) => nguoiPhong(id)?.anh ?? daThay.get(id)?.anh" :mau-cua="(id) => nguoiPhong(id)?.mau ?? daThay.get(id)?.mau"
+        :anh-cua="(id) => nguoiPhong(id)?.anh ?? daThay.get(id)?.anh" :mau-cua="(id) => nguoiPhong(id)?.mau ?? daThay.get(id)?.mau" :tk-cua="(id: string) => nguoiPhong(id)?.tk"
         :phieu-choi-lai="o.room.value?.againVotes"
         :rematch-sent="o.iWantAgain.value" :toi-id="toiId || undefined"
         :rematch-blocked="!duNguoiChoiLai || xem" :khong-du="!duNguoiChoiLai" :rematch-state="rematchState"

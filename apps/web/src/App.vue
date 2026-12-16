@@ -147,6 +147,8 @@ import { HIEN_BANG_MS, chonCanh } from './lib/ketcuc-fx';
 import { DEFAULT_OPTIONS } from '@mm/engine';
 const TaiKhoanDialog = defineAsyncComponent(() => import('./components/TaiKhoanDialog.vue'));
 import type { PhaKyLuc } from '@/lib/taikhoan';
+import { nguoiDangXem } from './lib/xem-nguoi';
+const XemNguoiHop = defineAsyncComponent(() => import('./components/XemNguoiHop.vue'));
 const BangXepHang = defineAsyncComponent(() => import('./components/BangXepHang.vue'));
 import { me as taiKhoanMe, san as taiKhoanSan, taiKhoan } from './lib/taikhoan';
 import { sfx } from './lib/audio';
@@ -1808,6 +1810,13 @@ function thachLai(n: thdLib.NguoiCong, soThe: number): void {
   thachMoi.value = { soThe, nguoi: { ...n, tk: n.tk, hang: 0, totalScore: 0 } };
   moChucNang('thach_moi', { tu: 'thach_lai' });
 }
+/** Thách đấu từ thẻ người chơi mở bằng avatar (16.12.2026): đóng các màn đang phủ rồi mở Thách mới chọn sẵn người đó. */
+function thachTuThe(soThe: number, n: thdLib.UngVien): void {
+  nguoiDangXem.value = null;
+  showBxh.value = false; showThachDau.value = false; ketThach.value = null; thachLink.value = null;
+  moChucNang('the_nguoi_thach');
+  moThachMoi(soThe, n);
+}
 function moThachMoi(soThe?: number, nguoi?: thdLib.UngVien): void {
   thachMoi.value = { soThe, nguoi };
   moChucNang('thach_moi', { tu: nguoi ? 'bxh' : 'sanh' });
@@ -2086,6 +2095,8 @@ watch(session.summary, (s) => {
     // Lượt THỬ THÁCH: xu giữ lại (không cộng tổng), không bảng kết quả — hết cảnh kết ván thì về màn lộ trình
     ghiLuotThuThach(s.status === 'won', s.score, s.status === 'won' ? 'thang' : 'thua', s.seconds, game.players[0]?.quen ?? 0);
     thdLib.luuVanVuaXong('ttn', session.vanGhi.value, s.status === 'won' ? 'thang' : 'thua');
+    // TÍNH VÀO CHỈ SỐ TRÍ NHỚ (16.12.2026, chủ dự án: "tính luôn thử thách hàng ngày vào chỉ số trí nhớ")
+    ghiVanTriNho(hienTriNho.value ? game.players[0] : undefined, game.totalPairs);
     resultTimer = setTimeout(veLoTrinhThuThach, HIEN_BANG_MS[canhVan()]);
     return;
   }
@@ -2494,6 +2505,11 @@ const hasNext = computed(() => {
   />
   <LichSuVan v-if="showLichSuVan && thachMo" @dong="showLichSuVan = false" @xem="(id: number) => { xemLaiVan = { id } }" />
   <XemLaiVan v-if="xemLaiVan" :key="xemLaiVan.id" :id="xemLaiVan.id" :nhan="xemLaiVan.nhan" :moc="xemLaiVan.moc" @dong="xemLaiVan = null" />
+  <!-- Bấm avatar người chơi ở bất kỳ đâu → thẻ người chơi (lib/xem-nguoi.ts) -->
+  <XemNguoiHop
+    v-if="nguoiDangXem" :key="nguoiDangXem.tk" :n="nguoiDangXem" :xu="totalScore" :chi-xem="trongVan || trongPhongOnline"
+    @close="nguoiDangXem = null" @thach="thachTuThe"
+  />
   <MatKhauDebug v-if="hoiMkDebug" @dung="hoiMkDebug = false; debug = true" @dong="hoiMkDebug = false" />
   <BangPremium v-if="showPremium && (debug || hienVienPremium)" :tu="premiumTu" :nhac-hien="nhacHien" :nhac-dang="nhacBat && soundLevel !== 'off' ? baiThat : null" @close="if (premiumTu === 'qua') batChiNutPremium(); showPremium = false" @mo="moTuPremium" />
   <ChonHinhNen v-if="showHinhNen && (debug || hienPremium)" @close="showHinhNen = false" />

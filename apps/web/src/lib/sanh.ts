@@ -36,7 +36,7 @@ export function datNhanLoiMoi(v: boolean): void {
 
 export interface LoiMoi {
   id: string; ma: string; het: number; han: number;
-  tu: { ten: string; mat: string; anh?: string; mau?: string };
+  tu: { ten: string; mat: string; anh?: string; mau?: string; tk?: string };
   nguoi: number; toiDa: number; soThe: number;
   /** Đến từ nút "Thách" ở bảng xếp hạng — thẻ ghi "… thách đấu bạn". */
   thach?: boolean;
@@ -312,7 +312,7 @@ export function tuChoiMoi(): void {
 /* ---------- phía chủ phòng ---------- */
 
 /** `tt: 'phong'` = đang ở phòng / ván online — KHÔNG mời được (server chỉ gửi cho client `v: 2`). */
-export interface NguoiOnline { sid: string; ten: string; mat: string; mau?: string; qg?: string; tt: 'chu' | 'choi' | 'phong'; daMoi?: number; choMoi?: number; tuChoi?: true; may?: true }
+export interface NguoiOnline { sid: string; ten: string; mat: string; mau?: string; qg?: string; ma?: string; tt: 'chu' | 'choi' | 'phong'; daMoi?: number; choMoi?: number; tuChoi?: true; may?: true }
 /** Lần tải danh sách mời gần nhất: TỔNG số đang online (khớp ô Chơi online) và số người tắt nhận lời mời (chỉ đếm). */
 export const dsTong = ref(0);
 export const dsAn = ref(0);

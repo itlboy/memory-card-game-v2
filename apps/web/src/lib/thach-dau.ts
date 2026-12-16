@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue';
 import { BOARD_SIZES, DEFAULT_OPTIONS, OPTION_KEYS, THACH, phiMoiNguoi, xuThang, type BoardOptions, type KhoiDauVan, type NuocVan, type OptLevel } from '@mm/engine';
 import { SERVER_URL, SITE_URL } from './native';
-import { danhTinhSanh, ghiThuong, tieuXu } from './taikhoan';
+import { danhTinhSanh, me, ghiThuong, tieuXu } from './taikhoan';
 import { dangDebug } from './debug';
 import { store } from './storage';
 import { suKien } from './phan-tich';
@@ -153,6 +153,17 @@ export const thuongVua = ref<{ xu: number; thang: number; hoan: number } | null>
  *  hộp không bao giờ tải lại nữa (14.12.2026: thông báo thách tới mà vào app không có popup kết quả) → quá 15 s coi như rảnh. */
 let dangTai = 0;
 /** Tải hộp + nhận thưởng/hoàn (mở app, đổi danh tính, mở màn Thách đấu, vừa đấu xong). */
+/**
+ * MÃ NGƯỜI CHƠI CỦA MÌNH (16.12.2026): mã mờ máy chủ cấp — đúng mã dòng của mình trên bảng xếp hạng. Gửi kèm khi vào phòng online để
+ * người khác bấm avatar mở được thẻ người chơi. Nhớ theo danh tính: đổi tài khoản thì mã cũ bỏ, chờ lần tải hộp thách kế tiếp.
+ */
+const KHOA_TK_TOI = 'mm.tkToi';
+const aiNay = (): string => { const d = danhTinhSanh(); return d.token ? `u${me.value?.name ?? ''}` : `k${d.khach ?? ''}`; };
+export function tkToi(): string | undefined {
+  try { const x = JSON.parse(localStorage.getItem(KHOA_TK_TOI) ?? 'null') as { ai: string; tk: string } | null; return x && x.ai === aiNay() ? x.tk : undefined; } catch { return undefined; }
+}
+function datTkToi(tk: string): void { try { localStorage.setItem(KHOA_TK_TOI, JSON.stringify({ ai: aiNay(), tk })); } catch { /* bỏ qua */ } }
+
 export async function taiHop(): Promise<void> {
   if ((dangTai && Date.now() - dangTai < 15_000) || typeof fetch === 'undefined') return;
   const dt = danhTinhSanh();
@@ -160,8 +171,9 @@ export async function taiHop(): Promise<void> {
   dangTai = Date.now();
   try {
     await guiBuKet();   // kết quả chờ gửi lên trước, để hộp tải về đã có kết quả đó
-    const r = await goi<Hop>('/api/thach/hop', { tz: muiGio() });
+    const r = await goi<Hop & { toi?: string }>('/api/thach/hop', { tz: muiGio() });
     if (!r.ok) return;
+    if (r.data.toi) datTkToi(r.data.toi);
     hop.value = { di: r.data.di ?? [], den: r.data.den ?? [], daDung: r.data.daDung ?? 0 };
     // thống kê: lời mời mới lần đầu thấy / lời mời hết hạn chưa đấu
     const daBao = new Set(docMang(KHOA_DA_BAO));

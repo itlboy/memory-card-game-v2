@@ -4,6 +4,7 @@ import { moChucNang } from '@/lib/phan-tich';
 import { loiMoi, tuChoiMoi } from '@/lib/sanh';
 import { t } from '@/lib/i18n';
 import { Swords } from 'lucide-vue-next';
+import { vXemNguoi } from '@/lib/xem-nguoi';
 import MatNguoi from './MatNguoi.vue';
 
 /**
@@ -30,7 +31,7 @@ const conLai = computed(() => (m.value ? Math.max(0, m.value.het - Date.now()) :
     <Transition name="loi-moi">
       <div v-if="m" :key="m.id" class="loi-moi" role="alertdialog" :aria-label="tieuDe">
         <div class="lm-tren">
-          <span class="lm-mat" :class="{ 'co-mau': !!m.tu.mau }" :style="m.tu.mau ? { '--m': m.tu.mau } : undefined"><MatNguoi :mat="m.tu.mat" :anh="m.tu.anh" /><span v-if="m.thach" class="lm-kiem" aria-hidden="true"><Swords :size="11" :stroke-width="2.8" /></span></span>
+          <span v-xem-nguoi="{ tk: m.tu.tk, ten: m.tu.ten, mat: m.tu.mat, mau: m.tu.mau, ol: { ban: true }, tu: 'loi_moi' }" class="lm-mat" :class="{ 'co-mau': !!m.tu.mau }" :style="m.tu.mau ? { '--m': m.tu.mau } : undefined"><MatNguoi :mat="m.tu.mat" :anh="m.tu.anh" /><span v-if="m.thach" class="lm-kiem" aria-hidden="true"><Swords :size="11" :stroke-width="2.8" /></span></span>
           <span class="lm-chu"><b>{{ tieuDe }}</b><small>{{ chiTiet }}</small></span>
         </div>
         <div class="lm-vach" aria-hidden="true"><i :style="{ animationDuration: `${conLai}ms`, width: `${(conLai / m.han) * 100}%` }" /></div>

@@ -521,7 +521,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     async '/api/thach/hop'(b, ai, res, json) {
       if (!ai) { json(res, { di: [], den: [], daDung: 0 }); return; }
       await chotDang();
-      json(res, { ...(await hop(ai)), daDung: await daDung(ai, ngayTheoTz(b.tz, now())) });
+      json(res, { toi: tk(ai), ...(await hop(ai)), daDung: await daDung(ai, ngayTheoTz(b.tz, now())) });
     },
     /** KIỂM TRƯỚC khi người thách bấm "Chơi & gửi" (11.12.2026, rà soát: trước đây chơi hết ván mới biết hết lượt / người nhận đầy
      *  hộp → ván mất trắng). Chỉ đọc; /tao vẫn kiểm lại (có thể đổi trong lúc chơi). */

@@ -14,7 +14,7 @@ const man = readFileSync(resolve(process.cwd(), 'src/components/OnlineScreen.vue
 describe('nhường ghế máy', () => {
   it('server: phòng chờ kín mà ≤1 người thật → bỏ máy vào sau cùng TRƯỚC khi xét làm khán giả', () => {
     const i = room.indexOf('NHƯỜNG GHẾ MÁY');
-    const j = room.indexOf('return this.acceptSpectator(goi, bv, name, anh, matHs, mau);', i);
+    const j = room.indexOf('return this.acceptSpectator(goi, bv, name, anh, matHs, mau, ntk);', i);
     expect(i).toBeGreaterThan(0);
     expect(j).toBeGreaterThan(i);
     const khoi = room.slice(i, j);

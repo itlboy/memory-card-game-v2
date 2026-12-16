@@ -16,6 +16,7 @@ import { sfx } from '@/lib/audio';
 import { suKien } from '@/lib/phan-tich';
 import { chiaSeChu } from '@/lib/anh-ket-qua';
 import { urlThach, xemLink, type TrangLink } from '@/lib/thach-dau';
+import { vXemNguoi } from '@/lib/xem-nguoi';
 import MatNguoi from './MatNguoi.vue';
 import DongXu from './DongXu.vue';
 
@@ -80,7 +81,7 @@ async function chiaSe(): Promise<void> {
           <p v-if="moi" class="moi-tao">{{ t('thl.daTao') }}</p>
           <p v-else-if="ket !== undefined" class="moi-tao" :class="{ thua: ket === -1 }">{{ ket === 1 ? t('thd.banThangKq') : ket === 0 ? t('thd.hoa') : t('thd.suytNua') }}</p>
           <div class="tam dau-link">
-            <span class="av" :style="tr.tu.mau ? { background: tr.tu.mau } : undefined"><MatNguoi :mat="tr.tu.mat" /></span>
+            <span v-xem-nguoi="{ ...tr.tu, ten: ten(tr.tu), tu: 'thach_link' }" class="av" :style="tr.tu.mau ? { background: tr.tu.mau } : undefined"><MatNguoi :mat="tr.tu.mat" /></span>
             <span class="n">
               <b><ChuTen :chu="tr.cuaMinh ? t('thl.cuaBan') : tTen('thd.xThachBan', { ten: ten(tr.tu) })" /></b>
               <span class="mut">{{ t('thd.nThe', { n: tr.soThe }) }} · {{ con }}</span>
@@ -102,7 +103,7 @@ async function chiaSe(): Promise<void> {
           <div class="danh">
             <div v-for="(r, i) in tr.bang" :key="i" class="dong" :class="{ toi: r.toi, thang: r.diem > tr.diem || (r.diem === tr.diem && r.ms < tr.ms) }">
               <span class="hg">{{ i + 1 }}</span>
-              <span class="av nho" :style="r.mau ? { background: r.mau } : undefined"><MatNguoi :mat="r.mat" /></span>
+              <span v-xem-nguoi="{ ...r, ten: ten(r), tu: 'thach_link' }" class="av nho" :style="r.mau ? { background: r.mau } : undefined"><MatNguoi :mat="r.mat" /></span>
               <span class="n"><b>{{ r.toi ? t('thd.ban') : ten(r) }}</b><span class="mut">{{ giay(r.ms) }} · {{ t('thd.nLuot', { n: r.luot }) }}</span></span>
               <b class="xu"><DongXu :size="15" />{{ num(r.diem) }}</b>
             </div>

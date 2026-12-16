@@ -86,11 +86,11 @@ export function taoGuong(s: ReturnType<typeof useGameSession>, g: MemoryGame, le
 }
 export function datKetQuaPhat(kq: KetQuaXem | null): void { ketQuaPhat.value = kq; }
 export interface DongVan {
-  sid: string; ten: string; mat: string; mau?: string; qg?: string;
+  sid: string; ten: string; mat: string; mau?: string; qg?: string; ma?: string;
   hd: Record<string, string | number | boolean> | null;
   n: number; tt: boolean; luc: number;
 }
-export interface DangXem { sid: string; ten: string; mat: string; mau?: string; hd: DongVan['hd']; tt: boolean; n: number; ds?: NguoiXem[] }
+export interface DangXem { sid: string; ten: string; mat: string; mau?: string; ma?: string; hd: DongVan['hd']; tt: boolean; n: number; ds?: NguoiXem[] }
 
 const KHOA = 'mm.xemVan';
 function doc(): { cho: boolean; tt: boolean } {

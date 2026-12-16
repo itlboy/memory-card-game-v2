@@ -63,7 +63,7 @@ export interface PhatSong {
 }
 /** Phần kết nối sảnh module này đọc / ghi. */
 export interface KetNoiXv {
-  sid: string; ten: string; mat: string; mau?: string; qg?: string;
+  sid: string; ten: string; mat: string; mau?: string; qg?: string; ma?: string;
   hd: Record<string, string | number | boolean> | null;
   /** Mã phiên app — nối lại cùng phiên thì gắn lại ván đang phát. */
   ph?: string;
@@ -78,6 +78,8 @@ export interface KetNoiXv {
 }
 export interface DongXv {
   sid: string; ten: string; mat: string; mau?: string;
+  /** Mã người chơi mờ (16.12.2026). */
+  ma?: string;
   /** Mã nước (cờ) của người chơi — danh sách "Đang chơi — vào xem" (11.12.2026). */
   qg?: string;
   hd: Record<string, string | number | boolean> | null;
@@ -148,9 +150,9 @@ export function moXemVan<K extends KetNoiXv>(o: {
   /** Người xem này đi đường sự kiện với ván này. */
   const diSk = (p: Phat<K>, x: K): boolean => p.sk && !p.hong && !!x.xvSk;
   const khoaKho = (p: Phat<K>, id: string): string => `${p.khoa}:${id}`;
-  const thongTin = (p: Phat<K>): { ten: string; mat: string; mau?: string; qg?: string; hd: KetNoiXv['hd'] } => {
+  const thongTin = (p: Phat<K>): { ten: string; mat: string; mau?: string; qg?: string; ma?: string; hd: KetNoiXv['hd'] } => {
     const c = p.chu ?? p;
-    return { ten: c.ten, mat: c.mat, ...(c.mau ? { mau: c.mau } : {}), ...(c.qg ? { qg: c.qg } : {}), hd: c.hd };
+    return { ten: c.ten, mat: c.mat, ...(c.mau ? { mau: c.mau } : {}), ...(c.qg ? { qg: c.qg } : {}), ...(p.chu?.ma ? { ma: p.chu.ma } : {}), hd: c.hd };
   };
 
   function ds(): DongXv[] {
@@ -180,7 +182,7 @@ export function moXemVan<K extends KetNoiXv>(o: {
     const xs = nguoiXem(p);
     const n = p.xem.size;
     // Danh sách người xem (tên + mặt + màu) — app vẽ bằng ChipXem như phòng online; tối đa 20 dòng
-    const ds = xs.slice(0, 20).map((x) => ({ ten: x.ten, mat: x.mat, ...(x.mau ? { mau: x.mau } : {}) }));
+    const ds = xs.slice(0, 20).map((x) => ({ ten: x.ten, mat: x.mat, ...(x.mau ? { mau: x.mau } : {}), ...(x.ma ? { tk: x.ma } : {}) }));
     if (p.chu) o.gui(p.chu, { t: 'vsSo', n, ds, ...(p.sk ? { ban: xs.some((x) => !diSk(p, x)) } : {}) });
     for (const x of xs) o.gui(x, { t: 'vsSo', n, ds });
     baoDs();

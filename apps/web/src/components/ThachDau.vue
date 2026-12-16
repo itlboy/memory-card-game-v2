@@ -17,6 +17,7 @@ import {
   chuXu, DAU_THACH, hop, taiHop, urlThach, xuVanDen, xuVanDi,
   type NguoiCong, type ThachDi, type UngVien
 } from '@/lib/thach-dau';
+import { vXemNguoi } from '@/lib/xem-nguoi';
 import MatNguoi from './MatNguoi.vue';
 import CoNuoc from './CoNuoc.vue';
 import DauPremium from './DauPremium.vue';
@@ -191,7 +192,7 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
               <div v-if="!g.link && g.nguoi.length === 1" class="tam moi gon mot">
                 <div class="tr">
                   <component :is="g.nguoi[0]!.vanId ? 'button' : 'span'" class="ngn mot-av" :class="{ 'co-xem': !!g.nguoi[0]!.vanId }" :type="g.nguoi[0]!.vanId ? 'button' : undefined" :aria-label="ten(g.nguoi[0]!)" @click="g.nguoi[0]!.vanId && emit('xem', g.nguoi[0]!.vanId, ten(g.nguoi[0]!), g.diem)">
-                    <span class="av" :class="{ 'vong-mau': !!g.nguoi[0]!.mau }" :style="g.nguoi[0]!.mau ? { '--m': g.nguoi[0]!.mau } : undefined"><MatNguoi :mat="g.nguoi[0]!.mat" /><DauPremium :loai="g.nguoi[0]!.hh" /><CoNuoc :qg="g.nguoi[0]!.qg" goc /><i class="ttd" :class="dauTrang(g.nguoi[0]!)"><Check v-if="dauTrang(g.nguoi[0]!) === 'th'" :stroke-width="4" /><X v-else-if="dauTrang(g.nguoi[0]!) === 'tu'" :stroke-width="4" /><Minus v-else-if="dauTrang(g.nguoi[0]!) === 'hoa'" :stroke-width="4" /><Clock v-else :stroke-width="3.2" /></i></span>
+                    <span v-xem-nguoi="{ ...g.nguoi[0]!, ten: ten(g.nguoi[0]!), tu: 'thach' }" class="av" :class="{ 'vong-mau': !!g.nguoi[0]!.mau }" :style="g.nguoi[0]!.mau ? { '--m': g.nguoi[0]!.mau } : undefined"><MatNguoi :mat="g.nguoi[0]!.mat" /><DauPremium :loai="g.nguoi[0]!.hh" /><CoNuoc :qg="g.nguoi[0]!.qg" goc /><i class="ttd" :class="dauTrang(g.nguoi[0]!)"><Check v-if="dauTrang(g.nguoi[0]!) === 'th'" :stroke-width="4" /><X v-else-if="dauTrang(g.nguoi[0]!) === 'tu'" :stroke-width="4" /><Minus v-else-if="dauTrang(g.nguoi[0]!) === 'hoa'" :stroke-width="4" /><Clock v-else :stroke-width="3.2" /></i></span>
                   </component>
                   <span class="n"><b>{{ ten(g.nguoi[0]!) }}</b><span class="mut">{{ t('thd.nThe', { n: g.soThe }) }}<template v-if="(g.cuoc ?? 0) > 0"> · {{ t('thd.cuoc.cuocX', { n: num(g.cuoc ?? 0) }) }}</template> · {{ lucTruoc(g.luc) }}</span><span class="mut">{{ t('thd.mocCuaBan', { x: num(g.diem), t: giay(g.ms) }) }}</span></span>
                   <span class="kqn" :class="kqMot(g.nguoi[0]!)">{{ g.nguoi[0]!.trang === 'xong' ? trangNguoi(g, g.nguoi[0]!) : td(`thd.trang.${g.nguoi[0]!.trang}`) }}<small v-if="g.nguoi[0]!.trang === 'cho'">{{ conGio(g.han) }}</small></span>
@@ -215,7 +216,7 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
                 </template>
                 <div v-else class="luoi">
                   <component :is="n.vanId ? 'button' : 'div'" v-for="(n, i) in (moRong[g.ma] ? g.nguoi : g.nguoi.slice(0, toiDa(g)))" :key="i" class="ngn" :class="{ 'co-xem': !!n.vanId }" :type="n.vanId ? 'button' : undefined" :title="`${ten(n)} · ${trangNguoi(g, n)}`" @click="n.vanId && emit('xem', n.vanId, ten(n), g.diem)">
-                    <span class="av" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><DauPremium :loai="n.hh" /><CoNuoc :qg="n.qg" goc /><i class="ttd" :class="dauTrang(n)"><Check v-if="dauTrang(n) === 'th'" :stroke-width="4" /><X v-else-if="dauTrang(n) === 'tu'" :stroke-width="4" /><Minus v-else-if="dauTrang(n) === 'hoa'" :stroke-width="4" /><Clock v-else :stroke-width="3.2" /></i></span>
+                    <span v-xem-nguoi="{ ...n, ten: ten(n), tu: 'thach' }" class="av" :class="{ 'vong-mau': !!n.mau }" :style="n.mau ? { '--m': n.mau } : undefined"><MatNguoi :mat="n.mat" /><DauPremium :loai="n.hh" /><CoNuoc :qg="n.qg" goc /><i class="ttd" :class="dauTrang(n)"><Check v-if="dauTrang(n) === 'th'" :stroke-width="4" /><X v-else-if="dauTrang(n) === 'tu'" :stroke-width="4" /><Minus v-else-if="dauTrang(n) === 'hoa'" :stroke-width="4" /><Clock v-else :stroke-width="3.2" /></i></span>
                     <span class="tn">{{ ten(n) }}</span>
                   </component>
                   <div v-if="!moRong[g.ma] && g.nguoi.length > toiDa(g)" class="ngn"><button class="them-o thach th-nho" type="button" :aria-label="`+${g.nguoi.length - toiDa(g)}`" @click="sfx.select(); moRong[g.ma] = true">+{{ g.nguoi.length - toiDa(g) }}</button></div>
@@ -228,7 +229,7 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
             <template v-for="(r, i) in lichSu" :key="r.k">
               <div v-if="coNgay(lichSu, i)" class="ngay">{{ coNgay(lichSu, i) }}</div>
               <div class="ls">
-                <span class="av nho" :class="{ 'vong-mau': !!r.ai.mau }" :style="r.ai.mau ? { '--m': r.ai.mau } : undefined"><MatNguoi :mat="r.ai.mat" /></span>
+                <span v-xem-nguoi="{ ...r.ai, ten: ten(r.ai), tu: 'thach' }" class="av nho" :class="{ 'vong-mau': !!r.ai.mau }" :style="r.ai.mau ? { '--m': r.ai.mau } : undefined"><MatNguoi :mat="r.ai.mat" /></span>
                 <span class="n"><b><ChuTen :chu="r.tieuDe" /><CoNuoc :qg="r.ai.qg" /></b><span class="mut">{{ r.phu }}</span></span>
                 <span class="kqn" :class="r.kq">{{ td(`thd.kq.${r.kq}`) }}<small>{{ r.xu }}</small></span>
                 <button v-if="r.van" class="btn mxem" type="button" :aria-label="t('thd.xemLai')" @click="emit('xem', r.van, r.nhanXem, r.moc)"><Play :size="16" /></button>

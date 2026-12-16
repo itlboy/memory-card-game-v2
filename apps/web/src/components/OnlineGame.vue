@@ -570,7 +570,7 @@ function thanhVienCua(id: string): { mat?: string; anh?: string; ten: string } |
         :ten-thanh-vien="laDoi ? tenThanhVien : undefined"
         :series-wins="o.seriesWins.value"
         :nguoi-choi="o.view.value.players"
-        :anh-cua="anhCua" :mau-cua="mauCua"
+        :anh-cua="anhCua" :mau-cua="mauCua" :tk-cua="(id: string) => o.room.value?.players.find((p) => p.id === id)?.tk"
         :so-van="o.soVanLoat.value"
         :thanh-vien-cua="thanhVienCua"
         :phieu-choi-lai="o.room.value?.againVotes"

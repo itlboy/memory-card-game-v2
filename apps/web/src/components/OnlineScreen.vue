@@ -3,6 +3,7 @@ import ChuTen from '@/components/ChuTen.vue';
 import { dichGoiYTuyChon } from '@/lib/goi-y-tuy-chon';
 import { SITE_URL } from '@/lib/native';
 import { laCong } from '@/lib/nen-fb';
+import { vXemNguoi } from '@/lib/xem-nguoi';
 import MatNguoi from './MatNguoi.vue';
 import DauPremium from './DauPremium.vue';
 import CoNuoc from './CoNuoc.vue';
@@ -1367,7 +1368,7 @@ function openCfgWizard(): void {
                 :disabled="!!dangVaoPhong"
                 @click="vaoPhongCongKhai(r.code)"
               >
-                <span class="av" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
+                <span v-xem-nguoi="{ tk: r.tk, ten: r.chuPhong, mat: r.avatar, mau: r.mau, qg: r.qg, ol: { ban: true }, tu: 'phong' }" class="av" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
                 <span class="body">
                   <span class="rname">{{ r.chuPhong }}<CoNuoc :qg="r.qg" /></span>
                   <span class="meta">
@@ -1414,7 +1415,7 @@ function openCfgWizard(): void {
               <li v-for="vn in vanXem" :key="`v-${vn.sid}`">
                 <button class="room gon thach dang-choi" type="button" :disabled="!!dangVaoPhong" @click="moXemVan(vn.sid)">
                   <span class="cham-do" aria-hidden="true" />
-                  <span class="av" :class="{ 'vong-mau': !!vn.mau }" :style="vn.mau ? { '--m': vn.mau } : undefined"><MatNguoi :mat="vn.mat" /></span>
+                  <span v-xem-nguoi="{ tk: vn.ma, ten: vn.ten, mat: vn.mat, mau: vn.mau, qg: vn.qg, ol: { ban: true }, tu: 'van_xem' }" class="av" :class="{ 'vong-mau': !!vn.mau }" :style="vn.mau ? { '--m': vn.mau } : undefined"><MatNguoi :mat="vn.mat" /></span>
                   <span class="body">
                     <span class="rname">{{ vn.ten }}<CoNuoc :qg="vn.qg" /></span>
                     <span class="meta">{{ tenLoaiVan(vn.hd) }}<i v-if="vn.n" class="so-xem"><Eye :size="12" class="mat-xem" aria-hidden="true" />{{ vn.n }}</i></span>
@@ -1429,7 +1430,7 @@ function openCfgWizard(): void {
                   :disabled="!!dangVaoPhong" @click="vaoPhongCongKhai(r.code)"
                 >
                   <span class="cham-do" aria-hidden="true" />
-                  <span class="av" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
+                  <span v-xem-nguoi="{ tk: r.tk, ten: r.chuPhong, mat: r.avatar, mau: r.mau, qg: r.qg, ol: { ban: true }, tu: 'phong' }" class="av" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
                   <span class="body">
                     <span class="rname">{{ r.ten?.length ? r.ten.join(', ') : r.chuPhong }}<CoNuoc v-if="(r.ten?.length ?? 0) <= 1" :qg="r.qg" /></span>
                     <span class="meta">
@@ -1521,7 +1522,7 @@ function openCfgWizard(): void {
   <section v-else-if="!wizard && o.phase.value === 'lobby' && o.room.value?.thiDau" class="panel td-vao" role="status">
     <h2>{{ t('td.dangVao') }}</h2>
     <ul class="td-vao-ds">
-      <li v-for="p in o.room.value.players" :key="p.id"><span class="avatar" :class="{ 'vong-mau': !!p.mau }" :style="p.mau ? { '--m': p.mau } : undefined"><MatNguoi :mat="p.avatar" :anh="p.anh" /><DauPremium :loai="p.hh" /></span><b>{{ tenNguoi(p) }}</b><CoNuoc :qg="p.qg" /></li>
+      <li v-for="p in o.room.value.players" :key="p.id"><span v-xem-nguoi="{ tk: p.tk, ten: tenNguoi(p), mat: p.avatar, mau: p.mau, hh: p.hh, qg: p.qg, ol: { ban: true }, tu: 'phong_cho' }" class="avatar" :class="{ 'vong-mau': !!p.mau }" :style="p.mau ? { '--m': p.mau } : undefined"><MatNguoi :mat="p.avatar" :anh="p.anh" /><DauPremium :loai="p.hh" /></span><b>{{ tenNguoi(p) }}</b><CoNuoc :qg="p.qg" /></li>
     </ul>
     <div class="eb-cho" aria-hidden="true" />
   </section>
@@ -1600,7 +1601,7 @@ function openCfgWizard(): void {
         v-for="p in o.room.value?.players" :key="p.id" :data-chip-for="p.id"
         :class="[{ off: !p.connected, toi: p.id === o.myId.value, may: !!p.may, san: p.ready && p.connected && p.id !== o.room.value?.hostId && !p.may }, doiGhep(p.doiSo) ? `vd-${p.doiSo}` : '']"
       >
-        <span class="avatar" :class="{ 'vong-mau': !!p.mau }" :style="p.mau ? { '--m': p.mau } : undefined"><MatNguoi :mat="p.avatar" :anh="p.anh" /><DauPremium :loai="p.hh" /><CoNuoc :qg="p.qg" goc /></span>
+        <span v-xem-nguoi="{ tk: p.tk, ten: tenNguoi(p), mat: p.avatar, mau: p.mau, hh: p.hh, qg: p.qg, ol: { ban: true }, tu: 'phong_cho' }" class="avatar" :class="{ 'vong-mau': !!p.mau }" :style="p.mau ? { '--m': p.mau } : undefined"><MatNguoi :mat="p.avatar" :anh="p.anh" /><DauPremium :loai="p.hh" /><CoNuoc :qg="p.qg" goc /></span>
         <!-- Dòng CỦA MÌNH: tên sửa được tại chỗ. Ai cũng đổi được tên mình,
              không ai đổi được tên người khác. -->
         <template v-if="p.id === o.myId.value && suaTen">
@@ -2465,7 +2466,8 @@ input:focus { outline: none; border-color: var(--accent); }
 .lobby-list.ghe .crown { position: absolute; top: -11px; left: 50%; translate: -50% 0; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .25)); }
 .lobby-list.ghe .cho-moi-ra .crown { position: static; translate: none; }
 /* ô Đội DƯỚI tên (đặt ở góc thì đè lên avatar — ô chỉ ~170px ở điện thoại) */
-.lobby-list.ghe .chip-doi { position: static; margin-top: 1px; min-height: 24px; padding: 0 10px; font-size: 11.5px; }
+/* relative, KHÔNG static: vùng chạm nới `::after` (absolute) bám theo nút — static thì nó phủ kín cả ô ghế, chạm avatar là đổi đội (16.12.2026) */
+.lobby-list.ghe .chip-doi { position: relative; margin-top: 1px; min-height: 24px; padding: 0 10px; font-size: 11.5px; }
 .lobby-list.ghe .nut-moi-ra { position: absolute; top: 6px; left: 6px; }
 .lobby-list.ghe .ping { position: absolute; bottom: 6px; right: 8px; }
 /* đang sửa tên: ô nhập cả bề ngang, hai nút lưu/huỷ dưới */

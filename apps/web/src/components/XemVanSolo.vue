@@ -20,6 +20,7 @@ import ChuoiFx from './ChuoiFx.vue';
 import BanVongTim from './BanVongTim.vue';
 import { anhEmoji } from '@/lib/emoji';
 import EmojiDock from './EmojiDock.vue';
+import { vXemNguoi } from '@/lib/xem-nguoi';
 import MatNguoi from './MatNguoi.vue';
 import OptionIcon from './OptionIcon.vue';
 import DongXu from './DongXu.vue';
@@ -289,7 +290,7 @@ function moi(): void {
     <div v-else class="xv-dau">
       <button class="btn back thach" type="button" :aria-label="t('menu.quayLai')" @click="thoat"><ChevronLeft :size="22" /></button>
       <template v-if="!cho">
-      <span v-if="dangXem" class="xv-ai" :class="{ 'vong-mau': !!dangXem.mau }" :style="dangXem.mau ? { '--m': dangXem.mau } : undefined"><MatNguoi :mat="dangXem.mat" /></span>
+      <span v-xem-nguoi="{ tk: dangXem.ma, ten: dangXem.ten, mat: dangXem.mat, mau: dangXem.mau, ol: { ban: true }, tu: 'xem_van' }" v-if="dangXem" class="xv-ai" :class="{ 'vong-mau': !!dangXem.mau }" :style="dangXem.mau ? { '--m': dangXem.mau } : undefined"><MatNguoi :mat="dangXem.mat" /></span>
       <span class="xv-chu">
         <b><ChuTen :chu="dangXem ? tTen('xv.dangXem', { ten: dangXem.ten }) : t('xv.dangNoi')" /></b>
         <small v-if="loai">{{ loai }}</small>
@@ -365,7 +366,7 @@ function moi(): void {
       <p v-if="kq && anKq && !vanHet && dangXem" class="xv-noi" role="status"><span class="xv-lat" aria-hidden="true"><i class="la-nho-lung" /><i class="la-nho-lung" /><i class="la-nho-lung" /></span>{{ t('xv.choTiep', { ten: dangXem.ten }) }}</p>
       <!-- Người chơi vào ván mới -->
       <p v-if="vanMoi > 0 && dangXem" class="xv-moi khay" role="status">
-        <span class="xv-ai" :class="{ 'vong-mau': !!dangXem.mau }" :style="dangXem.mau ? { '--m': dangXem.mau } : undefined"><MatNguoi :mat="dangXem.mat" /></span>
+        <span v-xem-nguoi="{ tk: dangXem.ma, ten: dangXem.ten, mat: dangXem.mat, mau: dangXem.mau, ol: { ban: true }, tu: 'xem_van' }" class="xv-ai" :class="{ 'vong-mau': !!dangXem.mau }" :style="dangXem.mau ? { '--m': dangXem.mau } : undefined"><MatNguoi :mat="dangXem.mat" /></span>
         <b><ChuTen :chu="tTen('xv.vanMoi', { ten: dangXem.ten })" /></b><span class="xv-dem" aria-hidden="true">{{ vanMoi }}</span>
       </p>
     </div>

@@ -10,6 +10,7 @@ import { t } from '@/lib/i18n';
 import { numShort } from '@/lib/format';
 import { bangXepHang, bxhLanTruoc, type BangXh, type DongBxh } from '@/lib/taikhoan';
 import { ghiHang } from '@/lib/hang-xu';
+import { vXemNguoi } from '@/lib/xem-nguoi';
 import MatNguoi from './MatNguoi.vue';
 
 const emit = defineEmits<{ mo: [] }>();
@@ -54,13 +55,13 @@ const dong = computed(() => tatCa.value.slice(0, toi.value ? soDong.value - 1 : 
     <ol v-if="dong.length" class="xh-ds">
       <li v-for="d in dong" :key="d.hang" :class="{ toi: d.toi, [`h${d.hang}`]: d.hang <= 3 }">
         <span class="xh-so">{{ d.hang }}</span>
-        <span class="xh-mat" :style="d.mau ? { background: d.mau } : undefined"><MatNguoi :mat="d.mat ?? d.avatar ?? ''" /></span>
+        <span v-xem-nguoi="{ ...d, ten: ten(d), tu: 'bxh_mini' }" class="xh-mat" :style="d.mau ? { background: d.mau } : undefined"><MatNguoi :mat="d.mat ?? d.avatar ?? ''" /></span>
         <span class="xh-ten">{{ ten(d) }}</span>
         <span class="xh-diem">{{ numShort(d.totalScore) }}</span>
       </li>
       <li v-if="toi" class="toi tach">
         <span class="xh-so">{{ toi.hang ?? '–' }}</span>
-        <span class="xh-mat" :style="toi.mau ? { background: toi.mau } : undefined"><MatNguoi :mat="toi.mat ?? toi.avatar ?? ''" /></span>
+        <span v-xem-nguoi="{ ...toi, ten: ten(toi), tu: 'bxh_mini' }" class="xh-mat" :style="toi.mau ? { background: toi.mau } : undefined"><MatNguoi :mat="toi.mat ?? toi.avatar ?? ''" /></span>
         <span class="xh-ten">{{ t('bxh.ban') }}</span>
         <span class="xh-diem">{{ numShort(toi.totalScore) }}</span>
       </li>

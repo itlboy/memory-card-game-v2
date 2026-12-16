@@ -10,6 +10,7 @@ import { computed } from 'vue';
 import { ChevronRight, Eye, Users } from 'lucide-vue-next';
 import { t } from '@/lib/i18n';
 import { dsPhong } from '@/lib/so-phong-cho';
+import { vXemNguoi } from '@/lib/xem-nguoi';
 import MatNguoi from './MatNguoi.vue';
 
 const emit = defineEmits<{ vao: [string]; online: [] }>();
@@ -29,7 +30,7 @@ const ds = computed(() => {
     <ul v-if="ds.length" class="pm-ds">
       <li v-for="r in ds" :key="r.code">
         <button class="pm-dong thach" type="button" @click="emit('vao', r.code)">
-          <span class="pm-av" :style="r.mau ? { background: r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
+          <span v-xem-nguoi="{ tk: r.tk, ten: r.chuPhong, mat: r.avatar, mau: r.mau, qg: r.qg, ol: { ban: true }, tu: 'phong' }" class="pm-av" :style="r.mau ? { background: r.mau } : undefined"><MatNguoi :mat="r.avatar" :anh="r.anh" /></span>
           <span class="pm-chu"><b>{{ r.dangChoi && r.ten?.length ? r.ten.join(', ') : r.chuPhong }}</b><small>{{ t('on.soThe', { n: r.the }) }} · {{ t('on.sanh.nguoi', { n: r.nguoi, max: r.toiDa }) }}</small></span>
           <span class="pm-nut" :class="{ xem: r.dangChoi }"><component :is="r.dangChoi ? Eye : ChevronRight" :size="16" :stroke-width="2.8" aria-hidden="true" />{{ r.dangChoi ? t('on.xem') : t('on.sanh.vao') }}</span>
         </button>

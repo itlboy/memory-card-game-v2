@@ -5,6 +5,7 @@ import { moChucNang } from '@/lib/phan-tich';
 import { tenNguoi } from '@/lib/ten';
 import { hoSo, tenToi } from '@/lib/ho-so';
 import { tySoLoat } from '@/lib/ty-so-loat';
+import { vXemNguoi } from '@/lib/xem-nguoi';
 import MatNguoi from './MatNguoi.vue';
 import { t, td, bcp, tTen, boDauTen } from '@/lib/i18n';
 import { MOC_CO_DIEM_VAN, isDraw, laBotId } from '@mm/engine';
@@ -46,6 +47,8 @@ const props = defineProps<{
   anhCua?: (id: string) => string | undefined;
   /** Màu hồ sơ của một người (25.11.2026) — online: từ người trong phòng; trên máy: `mauTaiMay`. Không có = không tô ô. */
   mauCua?: (id: string) => string | undefined;
+  /** Mã người chơi mờ theo mã trong phòng (phòng online) — bấm mặt ở bảng tỷ số mở thẻ người chơi (16.12.2026). */
+  tkCua?: (id: string) => string | undefined;
   /** Ván thứ mấy của loạt (kể cả hoà) — dòng nhỏ "Ván N" trên tiêu đề. */
   soVan?: number;
   /** Ván ĐỘI online: mặt + tên một thành viên theo mã — cột đội xếp chồng mặt từng người. */
@@ -442,9 +445,9 @@ const noiDungAnh = computed<NoiDungAnh>(() => {
           >
             <span class="xep" aria-hidden="true">
               <template v-if="r.tv.length">
-                <span v-for="m in r.tv" :key="m.id" class="mat" :class="{ 'vong-mau': !!m.mau }" :style="m.mau ? { '--m': m.mau } : undefined" :data-kq-for="m.id"><MatNguoi :mat="m.mat" :anh="m.anh" /></span>
+                <span v-xem-nguoi="{ tk: tkCua?.(m.id), ten: m.ten, mat: m.mat, mau: m.mau, ol: { ban: true }, tu: 'ket_qua' }" v-for="m in r.tv" :key="m.id" class="mat" :class="{ 'vong-mau': !!m.mau }" :style="m.mau ? { '--m': m.mau } : undefined" :data-kq-for="m.id"><MatNguoi :mat="m.mat" :anh="m.anh" /></span>
               </template>
-              <span v-else class="mat" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.mat" :anh="r.anh" /></span>
+              <span v-xem-nguoi="{ tk: tkCua?.(r.id), ten: r.ten, mat: r.mat, mau: r.mau, ol: { ban: true }, tu: 'ket_qua' }" v-else class="mat" :class="{ 'vong-mau': !!r.mau }" :style="r.mau ? { '--m': r.mau } : undefined"><MatNguoi :mat="r.mat" :anh="r.anh" /></span>
             </span>
             <b class="ten ten-kq"><span class="chu-ten">{{ r.ten }}</span></b>
             <small v-if="r.tv.length > 1" class="tv">{{ r.tv.map((m) => m.ten).join(' · ') }}</small>

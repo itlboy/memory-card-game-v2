@@ -19,13 +19,16 @@ import { conLuot, DAU_THACH, taiHop, theNguoi, theNguoiCo, type TheNguoi } from 
 import type { DongBxh } from '@/lib/taikhoan';
 import MatBot from './MatBot.vue';
 import CoNuoc from './CoNuoc.vue';
-import DongXu from './DongXu.vue';
 import DauDebug from './DauDebug.vue';
 
-const props = defineProps<{ d: DongBxh; ten: string; xu: number; moiDuoc: boolean; daMoi: boolean; hangBiet?: { hang: number; loai: 'tat' | 'tuan' } | null }>();
+const props = defineProps<{ d: DongBxh; ten: string; xu: number; moiDuoc: boolean; daMoi: boolean; hangBiet?: { hang: number; loai: 'tat' | 'tuan' } | null;
+  /** Mở từ avatar ngoài bảng xếp hạng (16.12.2026): dòng không có sẵn số → chờ máy chủ, không bày "0" / "Offline" sai. */
+  thieuSo?: boolean;
+  /** Đang ở phòng / trong ván: chỉ xem, không nút Thách đấu (bấm là bỏ phòng). */
+  chiXem?: boolean }>();
 const emit = defineEmits<{ close: []; thach: [soThe: number]; moi: [] }>();
 /** Back (Android / vuốt lùi / nút lùi trình duyệt) đóng THẺ, không đóng cả bảng xếp hạng về trang chủ (13.12.2026, chủ dự án). */
-useBackCloser(36, () => true, () => emit('close'));
+useBackCloser(props.thieuSo ? 99 : 36, () => true, () => emit('close'));
 
 // Có sẵn trong bộ nhớ (vừa mở / vừa nạp trước) → hiện ngay, không qua trạng thái tải
 const the = ref<TheNguoi | null | 'tai'>(props.d.tk ? theNguoiCo(props.d.tk) ?? 'tai' : null);
@@ -42,11 +45,13 @@ const doi = computed(() => (the.value && the.value !== 'tai' ? the.value.doi : n
 const day = computed(() => !!(the.value && the.value !== 'tai' && the.value.day));
 const toi = computed(() => !!props.d.toi);
 const ty = computed(() => {
+  if (props.thieuSo && !hs.value) return null;
   const w = hs.value?.wins ?? props.d.wins, m = hs.value?.matches ?? props.d.matches;
   return m > 0 ? Math.round((w / m) * 100) : null;
 });
 const ra = (h: number | null | undefined): string => (h ? `#${num(h)}` : '–');
 const dangTai = computed(() => the.value === 'tai');
+const choSo = computed(() => !!props.thieuSo && dangTai.value);
 /** Hạng tuần / mọi lúc: số máy chủ, chưa về thì lấy hạng của dòng vừa bấm ở bảng đang xem (nếu đúng bảng đó). */
 const hangTuan = computed(() => hs.value?.hangTuan ?? (props.hangBiet?.loai === 'tuan' ? props.hangBiet.hang : undefined));
 const hangTat = computed(() => hs.value?.hangTat ?? (props.hangBiet?.loai === 'tat' ? props.hangBiet.hang : undefined));
@@ -92,7 +97,7 @@ function thach(): void {
         <span class="av" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /></span>
         <span class="tt">
           <b>{{ ten }}<CoNuoc :qg="d.qg" /></b>
-          <small><i class="dot" :class="{ on: !!d.ol, ban: d.ol?.ban }" />{{ toi ? t('tnc.ban') : d.ol ? (d.ol.ban ? t('tnc.dangChoi') : t('tnc.dangOnline')) : t('tnc.offline') }}</small>
+          <small v-if="toi || d.ol || !thieuSo"><i class="dot" :class="{ on: !!d.ol, ban: d.ol?.ban }" />{{ toi ? t('tnc.ban') : d.ol ? (d.ol.ban ? t('tnc.dangChoi') : t('tnc.dangOnline')) : t('tnc.offline') }}</small>
         </span>
         <button ref="dongBtn" class="btn thach th-nho dong" type="button" :aria-label="t('dhd.dong')" @click="emit('close')"><X :size="20" /></button>
       </div>
@@ -101,8 +106,8 @@ function thach(): void {
       <div class="so4" :aria-busy="dangTai">
         <span class="o thach th-nho"><b v-if="hangTuan || !dangTai">{{ ra(hangTuan) }}</b><i v-else class="vach" aria-hidden="true" /><small>{{ t('tnc.hangTuan') }}</small></span>
         <span class="o thach th-nho"><b v-if="hangTat || !dangTai">{{ ra(hangTat) }}</b><i v-else class="vach" aria-hidden="true" /><small>{{ t('tnc.moiLuc') }}</small></span>
-        <span class="o thach th-nho"><b>{{ num(hs?.totalScore ?? d.totalScore) }}</b><small>{{ t('tnc.tongXu') }}</small></span>
-        <span class="o thach th-nho"><b>{{ ty === null ? '–' : `${ty}%` }}</b><small>{{ t('tnc.thang', { w: hs?.wins ?? d.wins, m: hs?.matches ?? d.matches }) }}</small></span>
+        <span class="o thach th-nho"><i v-if="choSo" class="vach" aria-hidden="true" /><b v-else>{{ thieuSo && !hs ? '–' : num(hs?.totalScore ?? d.totalScore) }}</b><small>{{ t('tnc.tongXu') }}</small></span>
+        <span class="o thach th-nho"><i v-if="choSo" class="vach" aria-hidden="true" /><b v-else>{{ ty === null ? '–' : `${ty}%` }}</b><small>{{ t('tnc.thang', { w: hs?.wins ?? d.wins, m: hs?.matches ?? d.matches }) }}</small></span>
       </div>
 
       <div class="cdh thach th-nho" :aria-busy="manCd === undefined">
@@ -129,6 +134,7 @@ function thach(): void {
         </div>
         <div v-else class="doi trong"><Swords :size="16" /><span>{{ t('tnc.chuaDau') }}</span></div>
 
+        <template v-if="!chiXem">
         <div class="cap" role="radiogroup" :aria-label="t('menu.soThe')">
           <button v-for="n in THACH.SO_THE" :key="n" class="thach th-nho th-chon" type="button" role="radio" :aria-checked="soThe === n" @click="sfx.select(); soThe = n">
             <b>{{ td(`thd.cap.${n}`) }}</b><span>{{ t('thd.nThe', { n }) }}</span>
@@ -138,13 +144,14 @@ function thach(): void {
         <button class="btn-primary thach th-tim nut" :class="{ 'co-dau-debug': DAU_THACH }" type="button" :disabled="!!chan || the === 'tai'" @click="thach">
           <Swords :size="20" />
           <template v-if="chan">{{ chan }}</template>
-          <template v-else>{{ t('tnc.thachDau') }} <small class="phi"><DongXu :size="15" />{{ num(THACH.CUOC[0]!) }}</small></template>
+          <template v-else>{{ t('tnc.thachDau') }}</template>
           <DauDebug v-if="DAU_THACH" />
         </button>
         <button v-if="moiDuoc" class="thach th-vang nut phu" type="button" :disabled="daMoi" @click="sfx.select(); emit('moi')">
           <UserPlus :size="18" /> {{ t('tnc.moiNgay') }}
         </button>
         <p class="ghi">{{ t('tnc.ghiChu', { n: soThe, c: conLuot, m: THACH.LAN_NGAY }) }}</p>
+        </template>
       </template>
     </div>
   </div>
@@ -196,7 +203,6 @@ function thach(): void {
 .cap span { font-size: 11px; font-weight: 700; opacity: .8; }
 .nut { position: relative; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin: 0; }
 .nut.phu { min-height: 46px; font-weight: 800; }
-.phi { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800; opacity: .92; }
 .cdh { display: flex; align-items: center; gap: 10px; padding: 9px 12px; min-height: 52px; box-sizing: border-box; }
 .cdh .vg { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, #2f9e5a 14%, transparent); color: #2f9e5a; }
 :global([data-theme='dark']) .cdh .vg { background: color-mix(in srgb, #3ad27a 17%, transparent); color: #5fe39a; }

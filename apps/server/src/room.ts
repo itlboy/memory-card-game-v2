@@ -39,6 +39,9 @@ export interface Env {
   SO_PHONG_DO?: { getByName(name: string): { fetch(request: Request): Promise<Response> } };
 }
 
+/** Dạng của mã người chơi mờ (thachdau.ts `tk`) — chỉ kiểm hình dạng, giải mã ở `/api/thach/nguoi`. */
+const maNguoiHopLe = (x: string | null): string | undefined => (x && /^[A-Za-z0-9_-]{38,90}$/.test(x) ? x : undefined);
+
 interface RoomPlayer {
   id: string;
   name: string;
@@ -49,6 +52,8 @@ interface RoomPlayer {
   mau?: string;
   /** Huy hiệu Premium (`?hh=`, 26.11.2026) — như `mau`: không lưu DB, client gửi lại mỗi lần nối. */
   hh?: string;
+  /** Mã người chơi mờ (`?ntk=`, 16.12.2026) — máy khác bấm avatar mở thẻ người chơi. Client khai, chỉ để XEM (ON-09). */
+  tk?: string;
   /** Có Premium (`?pm=1`, 26.11.2026) — để máy khác phát hiệu ứng ghép cặp Premium. Như `hh`: không lưu DB, không kiểm. */
   pm?: boolean;
   /** Nước (`maNuoc`, 09.12.2026): server Node gắn `?_qg=` từ header `cf-ipcountry` (xoá giá trị client gửi); `?anco=1` = người chơi ẩn cờ. */
@@ -543,7 +548,7 @@ export class RoomDO extends DurableObject<Env> {
     // Nhịp 5 phút: phòng chờ không ai vào/ra vẫn phải khai lại định kỳ, không
     // thì bản ghi quá HAN_BAN_GHI_MS và phòng đang sống rơi khỏi danh sách.
     const nhip = Math.floor(Date.now() / 300_000);
-    return [r.code, chu.name, chu.avatar ?? '', chu.anh ?? '', chu.mau ?? '', chu.qg ?? '', r.players.length, r.config.level, nhip, dangChoi ? 'choi' : ''].join('|');
+    return [r.code, chu.name, chu.avatar ?? '', chu.anh ?? '', chu.mau ?? '', chu.qg ?? '', chu.tk ?? '', r.players.length, r.config.level, nhip, dangChoi ? 'choi' : ''].join('|');
   }
 
   /** Chữ ký lần khai gần nhất; `null` = chưa từng đồng bộ trong lần thức này. */
@@ -591,6 +596,7 @@ export class RoomDO extends DurableObject<Env> {
         ...(chu.anh ? { anh: chu.anh } : {}),
         ...(chu.mau ? { mau: chu.mau } : {}),
         ...(chu.qg ? { qg: chu.qg } : {}),
+        ...(chu.tk ? { tk: chu.tk } : {}),
         nguoi: r.players.length,
         toiDa: ROOM_LIMITS.maxPlayers,
         the: pairsForLevel(r.config.level) * 2,
@@ -700,6 +706,7 @@ export class RoomDO extends DurableObject<Env> {
     const matHs = matHoSo(matXin);
     const mau = mauHoSo(url.searchParams.get('mau'));
     const hh = huyHieuHoSo(url.searchParams.get('hh'));
+    const ntk = maNguoiHopLe(url.searchParams.get('ntk'));
     const pm = url.searchParams.get('pm') === '1';
     const qg = url.searchParams.get('anco') === '1' ? undefined : maNuoc(url.searchParams.get('_qg'));
     // CHỦ ĐỘNG LÀM NGƯỜI XEM (`?xem=1`, 23.11.2026): kể cả khi phòng chờ còn chỗ — xem `acceptSpectator`
@@ -747,7 +754,7 @@ export class RoomDO extends DurableObject<Env> {
         if (may) this.room.players = this.room.players.filter((p) => p !== may);
       }
       if (xemChuDong || daBamBatDau || this.room.status !== 'lobby' || this.room.players.length >= ROOM_LIMITS.maxPlayers) {
-        return this.acceptSpectator(goi, bv, name, anh, matHs, mau);
+        return this.acceptSpectator(goi, bv, name, anh, matHs, mau, ntk);
       }
       player = {
         id: crypto.randomUUID().slice(0, 8),
@@ -765,6 +772,7 @@ export class RoomDO extends DurableObject<Env> {
         ...(anh ? { anh } : {}),
         ...(mau ? { mau } : {}),
         ...(hh ? { hh } : {}),
+        ...(ntk ? { tk: ntk } : {}),
         ...(pm ? { pm } : {}),
         ...(qg ? { qg } : {}),
         token: crypto.randomUUID(),
@@ -791,6 +799,7 @@ export class RoomDO extends DurableObject<Env> {
       // Hồ sơ: vào lại mang avatar/màu MỚI NHẤT (đổi hồ sơ giữa hai lần vào). Ván đang chơi giữ mặt cũ (engine).
       if (mau) player.mau = mau; else delete player.mau;
       if (hh) player.hh = hh; else delete player.hh;
+      if (ntk) player.tk = ntk; else delete player.tk;
       if (pm) player.pm = true; else delete player.pm;
       if (qg) player.qg = qg; else delete player.qg;
       if (matHs && !this.room.thiDau) player.avatar = matHs;
@@ -873,14 +882,14 @@ export class RoomDO extends DurableObject<Env> {
    * và người trong phòng nhận dải báo "X đang vào xem trận" (client so danh sách cũ/mới).
    * Mặt thú theo TÊN (băm) để cùng một người vào lại vẫn cùng mặt.
    */
-  private acceptSpectator(goi: boolean, bv: number, ten: string, anh?: string, matHs?: string, mau?: string): Response {
+  private acceptSpectator(goi: boolean, bv: number, ten: string, anh?: string, matHs?: string, mau?: string, tk?: string): Response {
     const pair = new WebSocketPair();
     this.armPingAutoResponse();
     this.ctx.acceptWebSocket(pair[1], ['spectator']);
     let bam = 0;
     for (const c of ten) bam = (bam * 31 + c.charCodeAt(0)) >>> 0;
     // Hồ sơ người chơi: người xem cũng mang con vật + màu mình chọn; app cũ không gửi → băm theo tên như trước
-    const xem: NguoiXem = { ten: ten.slice(0, 16), mat: matHs ?? AVATARS[bam % AVATARS.length]!, ...(anh ? { anh } : {}), ...(mau ? { mau } : {}) };
+    const xem: NguoiXem = { ten: ten.slice(0, 16), mat: matHs ?? AVATARS[bam % AVATARS.length]!, ...(anh ? { anh } : {}), ...(mau ? { mau } : {}), ...(tk ? { tk } : {}) };
     pair[1].serializeAttachment({ playerId: '', goi, bv, xem } satisfies Attachment);
     this.send(pair[1], {
       t: 'welcome', playerId: '', token: '', spectator: true, room: this.roomInfo()
@@ -2443,12 +2452,12 @@ export class RoomDO extends DurableObject<Env> {
       players: room.players.map((p) => {
         const gp = this.game?.players.find((x) => x.id === p.id);
         const may = { ...(p.may ? { may: p.may } : {}), ...(p.doi ? { doiSo: p.doi } : {}), ...(p.thang ? { thang: p.thang } : {}) };
-        if (gp) return { ...publicPlayer(gp, this.connected(p.id)), ready: p.ready, ...(p.anh ? { anh: p.anh } : {}), ...(p.mau ? { mau: p.mau } : {}), ...(p.hh ? { hh: p.hh } : {}), ...(p.qg ? { qg: p.qg } : {}), ...(p.pm ? { pm: true } : {}), ...may };
+        if (gp) return { ...publicPlayer(gp, this.connected(p.id)), ready: p.ready, ...(p.anh ? { anh: p.anh } : {}), ...(p.mau ? { mau: p.mau } : {}), ...(p.hh ? { hh: p.hh } : {}), ...(p.tk ? { tk: p.tk } : {}), ...(p.qg ? { qg: p.qg } : {}), ...(p.pm ? { pm: true } : {}), ...may };
         return {
               id: p.id, name: p.name, avatar: p.avatar,
               score: 0, pairs: 0, bestStreak: 0, frozenTurns: 0,
               doubleNext: false, forfeited: false, connected: this.connected(p.id),
-              lives: null, ready: p.ready, ...(p.anh ? { anh: p.anh } : {}), ...(p.mau ? { mau: p.mau } : {}), ...(p.hh ? { hh: p.hh } : {}), ...(p.qg ? { qg: p.qg } : {}), ...(p.pm ? { pm: true } : {}), ...may
+              lives: null, ready: p.ready, ...(p.anh ? { anh: p.anh } : {}), ...(p.mau ? { mau: p.mau } : {}), ...(p.hh ? { hh: p.hh } : {}), ...(p.tk ? { tk: p.tk } : {}), ...(p.qg ? { qg: p.qg } : {}), ...(p.pm ? { pm: true } : {}), ...may
             };
       })
     };

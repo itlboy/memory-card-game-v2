@@ -9,6 +9,7 @@ import { t } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { hoSo } from '@/lib/ho-so';
 import type { NguoiCong } from '@/lib/thach-dau';
+import { vXemNguoi } from '@/lib/xem-nguoi';
 import MatNguoi from './MatNguoi.vue';
 import CoNuoc from './CoNuoc.vue';
 import DongXu from './DongXu.vue';
@@ -45,7 +46,7 @@ const MUA = [[8, 0, 1.2], [17, 0.5, 1.4], [26, 0.2, 1.1], [35, 0.9, 1.3], [46, 0
     <span class="vs" :class="{ 'vs-buon': camXuc && ket === -1 }" aria-hidden="true">VS</span>
     <div class="ng" :class="{ mo: ket === 1 }">
       <Crown v-if="ket === -1" class="vm" :size="nho ? 20 : 24" :stroke-width="2.6" aria-hidden="true" />
-      <span class="av" :style="doi.mau ? { background: doi.mau } : undefined"><MatNguoi :mat="doi.mat" /><CoNuoc :qg="doi.qg" goc /></span>
+      <span v-xem-nguoi="{ ...doi, ten: doi.name || t('thd.anDanh'), tu: 'thach_ket' }" class="av" :style="doi.mau ? { background: doi.mau } : undefined"><MatNguoi :mat="doi.mat" /><CoNuoc :qg="doi.qg" goc /></span>
       <span class="ten">{{ doi.name || t('thd.anDanh') }}</span>
       <span v-if="nho && xuDoi != null" class="xu"><DongXu :size="15" />{{ num(xuDoi) }}</span>
     </div>

@@ -280,6 +280,8 @@ export interface PublicPlayer {
   mau?: string;
   /** Huy hiệu Premium (26.11.2026, `HUY_HIEU`: vm · tim · kc) — dấu nhỏ ở góc avatar. Không có = không hiện. */
   hh?: string;
+  /** Mã người chơi mờ (16.12.2026) — bấm avatar mở thẻ người chơi. Máy / client cũ: không có. */
+  tk?: string;
   /** Có Premium (26.11.2026) — máy người khác phát hiệu ứng ghép cặp Premium cho người này. Trang trí, server không kiểm. */
   pm?: boolean;
   /** Nước (09.12.2026, `maNuoc`): server đọc từ header Cloudflare, người chơi tắt được. Không có = không hiện cờ. */
@@ -717,7 +719,7 @@ export interface RoomInfo {
 
 /** Một người xem: tên tự đặt, mặt thú server gán theo tên (ổn định giữa các lần vào), ảnh Google nếu có. */
 /** `mat`: avatar hồ sơ nếu app gửi, không thì băm theo tên. `mau`: màu hồ sơ (25.11.2026), có thì kèm. */
-export interface NguoiXem { ten: string; mat: string; anh?: string; mau?: string }
+export interface NguoiXem { ten: string; mat: string; anh?: string; mau?: string; tk?: string }
 
 /** Chủ phòng nhắc được bao lâu một lần (ms). */
 export const NHAC_CACH_MS = 10_000;
@@ -743,6 +745,8 @@ export interface PublicRoom {
   mau?: string;
   /** Mã nước (cờ) của chủ phòng (11.12.2026), nếu có. */
   qg?: string;
+  /** Mã người chơi mờ của chủ phòng (16.12.2026), nếu có. */
+  tk?: string;
   /** Số người đang ở trong phòng, và trần của phòng. */
   nguoi: number;
   toiDa: number;

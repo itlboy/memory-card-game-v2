@@ -94,7 +94,7 @@ const phongs = new Map<string, Phong>();
  */
 interface PhongTho {
   status?: string; hostId?: string; config?: { level?: number };
-  players?: Array<{ id: string; token: string; name: string; avatar?: string; anh?: string; mau?: string; may?: unknown }>;
+  players?: Array<{ id: string; token: string; name: string; avatar?: string; anh?: string; mau?: string; tk?: string; may?: unknown }>;
 }
 /**
  * GHÉP TRẬN THI ĐẤU TỰ ĐỘNG — TẠM TẮT từ 22.11.2026 (chủ dự án: "tạm thời tắt chế độ ghép trận tự động đi, nó có vẻ hơi
@@ -112,6 +112,7 @@ const sanh = moSanh({
   dsPhong: () => soPhong.liet(),
   // taiKhoan mở SAU (await) — đọc lúc gọi, không lúc dựng
   xacDinh: (khach, token) => taiKhoan?.aiTu(khach, token) ?? null,
+  maTk: (ai) => thachDau?.tk(ai),
   // THI ĐẤU (thidau.ts): sảnh ghép người rồi nhờ lập phòng không chủ, bàn đã chốt số thẻ.
   // TẠM TẮT (22.11.2026, xem THI_DAU_BAT): không trao hàm này thì sảnh không dựng thi đấu — không ai bị hỏi, không tin đẩy
   // thi đấu, lời chào không kèm `td:1` nên app tự ẩn công tắc "Gợi ý thi đấu".
@@ -149,7 +150,7 @@ function xemPhongTaiCho(ma: string): XemPhong | null {
     const cap = BOARD_SIZES.find((b) => b.level === r.config?.level);
     return {
       status: r.status ?? '', hostToken: chu.token,
-      host: { ten: chu.name, mat: chu.avatar ?? '🙂', ...(chu.anh ? { anh: chu.anh } : {}), ...(chu.mau ? { mau: chu.mau } : {}) },
+      host: { ten: chu.name, mat: chu.avatar ?? '🙂', ...(chu.anh ? { anh: chu.anh } : {}), ...(chu.mau ? { mau: chu.mau } : {}), ...(chu.tk ? { tk: chu.tk } : {}) },
       nguoi: r.players?.length ?? 0, may: r.players?.filter((p) => p.may).length ?? 0, toiDa: ROOM_LIMITS.maxPlayers, soThe: cap ? cap.pairs * 2 : 0
     };
 }

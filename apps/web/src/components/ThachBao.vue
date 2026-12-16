@@ -25,6 +25,7 @@ import { hoSo } from '@/lib/ho-so';
 import { hop, moiCho, THACH_CONG_KHAI, type NguoiCong, type ThachDen } from '@/lib/thach-dau';
 import DoiDau from './DoiDau.vue';
 import DongXu from './DongXu.vue';
+import { vXemNguoi } from '@/lib/xem-nguoi';
 import MatNguoi from './MatNguoi.vue';
 import DauPremium from './DauPremium.vue';
 import CoNuoc from './CoNuoc.vue';
@@ -141,7 +142,7 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
           <span v-if="moi.length > 1" class="lm-so">1/{{ moi.length }}</span>
           <div class="lm-vs">
             <div class="lm-ng lac">
-              <span class="av lm-av" :class="{ 'vong-mau': !!dauMoi.tu.mau }" :style="dauMoi.tu.mau ? { '--m': dauMoi.tu.mau } : undefined"><MatNguoi :mat="dauMoi.tu.mat" /><DauPremium :loai="dauMoi.tu.hh" /><CoNuoc :qg="dauMoi.tu.qg" goc /></span>
+              <span v-xem-nguoi="{ ...dauMoi.tu, ten: ten(dauMoi.tu), tu: 'thach_moi' }" class="av lm-av" :class="{ 'vong-mau': !!dauMoi.tu.mau }" :style="dauMoi.tu.mau ? { '--m': dauMoi.tu.mau } : undefined"><MatNguoi :mat="dauMoi.tu.mat" /><DauPremium :loai="dauMoi.tu.hh" /><CoNuoc :qg="dauMoi.tu.qg" goc /></span>
               <b>{{ ten(dauMoi.tu) }}</b><small>{{ t('thd.pp.nguoiThach') }}</small>
             </div>
             <span class="lm-chu-vs" aria-hidden="true">VS</span>
@@ -180,7 +181,7 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
         <p v-if="motKet && motKet.xuToi === motKet.xuDoi" class="gt-phu"><ChuTen :chu="tTen('thd.bangXu', { ten: ten(motKet.n) })" /></p>
         <div v-else class="dk">
           <div v-for="x in ketMoi.slice(0, 4)" :key="x.k">
-            <span class="av nho" :class="{ 'vong-mau': !!x.n.mau }" :style="x.n.mau ? { '--m': x.n.mau } : undefined"><MatNguoi :mat="x.n.mat" /></span>
+            <span v-xem-nguoi="{ ...x.n, ten: ten(x.n), tu: 'thach_ket' }" class="av nho" :class="{ 'vong-mau': !!x.n.mau }" :style="x.n.mau ? { '--m': x.n.mau } : undefined"><MatNguoi :mat="x.n.mat" /></span>
             <span class="tt"><b>{{ ten(x.n) }}<CoNuoc :qg="x.n.qg" /></b><small>{{ t('thd.kp.xuGiay', { x: num(x.xuDoi), s: giay(x.ms) }) }}</small></span>
             <span class="nhan-kq" :class="x.ket === 1 ? 'th' : x.ket === -1 ? 'tu' : 'ho'">{{ x.ket === 1 ? (x.cuoc < 0 ? t('thd.kp.thang') : `${t('thd.kp.thang')} +${num(xuThang(x.cuoc))}`) : x.ket === -1 ? (x.cuoc > 0 ? `${t('thd.kp.thua')} −${num(x.cuoc)}` : t('thd.kp.thua')) : x.cuoc > 0 ? `${t('thd.hoa')} · ${t('thd.hoan', { n: num(x.cuoc) })}` : t('thd.hoa') }}</span>
           </div>

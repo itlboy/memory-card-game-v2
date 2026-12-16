@@ -44,7 +44,7 @@ const KHOA_TU_CHOI_MS = 60 * 60_000;
  */
 export type TrangThai = 'chu' | 'choi' | 'phong';
 /** `mat`: avatar HỒ SƠ người chơi tự chọn nếu app gửi (`?mat=`, 25.11.2026), không thì sảnh bốc. `mau`: màu hồ sơ, có thì kèm. */
-export interface NguoiSanh { sid: string; ten: string; mat: string; mau?: string; tt: TrangThai; qg?: string }
+export interface NguoiSanh { sid: string; ten: string; mat: string; mau?: string; tt: TrangThai; qg?: string; /** Mã người chơi mờ. */ ma?: string }
 interface KetNoi extends NguoiSanh {
   ws: WebSocket; song: boolean; moi: { id: string; ma: string; het: number } | null;
   /** Danh tính trên bảng xếp hạng (`u:<id>` / `k:<mã băm khách>`) — app gửi sau khi nối, server tự xác minh. */
@@ -92,7 +92,7 @@ export interface OnlineBxh { sid?: string; ban: boolean }
 export interface XemPhong {
   status: string;
   hostToken: string;
-  host: { ten: string; mat: string; anh?: string; mau?: string };
+  host: { ten: string; mat: string; anh?: string; mau?: string; tk?: string };
   nguoi: number;
   /** Số máy trong `nguoi` (thiếu = pod cũ → coi như 0). */
   may?: number;
@@ -148,6 +148,8 @@ export function moSanh(opts: {
   xemPhong(ma: string): XemPhong | null | Promise<XemPhong | null>; avatars: readonly string[]; now?: () => number;
   /** Xác minh danh tính app gửi lên (phiên đăng nhập / mã khách) → khoá bảng xếp hạng, hoặc null. */
   xacDinh?(khach: unknown, token: unknown): string | null;
+  /** Danh tính → mã người chơi mờ (thachdau.ts) — danh sách online / ván đang xem kèm để bấm avatar mở thẻ (16.12.2026). */
+  maTk?(ai: string): string | undefined;
   /** Lập phòng thi đấu (thidau.ts) — thiếu thì tính năng thi đấu tắt. */
   taoPhongThiDau?(soThe: number, n: number): Promise<string | null>;
   diemTuanThiDau?(ai: string[]): Promise<Record<string, number>>;
@@ -339,6 +341,8 @@ export function moSanh(opts: {
         const ai = opts.xacDinh?.(m.khach, m.token) ?? null;
         const cu = k.ai;
         k.ai = ai;
+        const mtk = ai ? opts.maTk?.(ai) : undefined;
+        if (mtk) k.ma = mtk; else delete k.ma;
         if (cu && cu !== ai) nhuongAi(cu, sid);
         if (ai && !k.cu) theoAi.set(ai, sid);
         baoSo();   // danh tính trùng người khác đang nối (máy cũ của chính họ) → số người đổi
@@ -402,7 +406,7 @@ export function moSanh(opts: {
       const khoa = `${ma}:${k.sid}`;
       const d = daMoi.get(khoa);
       ra.push({
-        sid: k.sid, ten: k.ten, mat: k.mat, ...(k.mau ? { mau: k.mau } : {}), ...(k.qg ? { qg: k.qg } : {}), tt: k.tt,
+        sid: k.sid, ten: k.ten, mat: k.mat, ...(k.mau ? { mau: k.mau } : {}), ...(k.qg ? { qg: k.qg } : {}), ...(k.ma ? { ma: k.ma } : {}), tt: k.tt,
         // Đang ở phòng online CHỈ có mình với máy (app khai `choi`, hd ở màn online — 02.12.2026): nhãn "đấu máy online"
         ...(k.tt === 'choi' && k.hd?.l === 'online' ? { may: true as const } : {}),
         ...(d && d > t && k.moi?.ma === ma && k.moi.het > t ? { daMoi: k.moi.het - t } : {}),

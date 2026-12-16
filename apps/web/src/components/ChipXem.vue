@@ -11,6 +11,7 @@ import type { NguoiXem } from '@mm/engine';
 import { t } from '@/lib/i18n';
 import { sfx } from '@/lib/audio';
 import { useBackCloser } from '@/composables/useBackGuard';
+import { vXemNguoi } from '@/lib/xem-nguoi';
 import MatNguoi from './MatNguoi.vue';
 import BongNgo from './BongNgo.vue';
 
@@ -46,7 +47,7 @@ const tenNgan = computed(() => {
       <div class="xem-bang khay" role="dialog" :aria-label="t('xem.tieuDe', { n: ds.length })">
         <p class="xem-tieu"><BongNgo :size="22" /> {{ t('xem.tieuDe', { n: ds.length }) }}</p>
         <div v-for="x in ds" :key="`${x.ten}|${x.mat}`" class="xem-ng">
-          <span class="mn to" :class="{ 'co-mau': !!x.mau }" :style="x.mau ? { '--m': x.mau } : undefined"><MatNguoi :mat="x.mat" :anh="x.anh" /></span>
+          <span v-xem-nguoi="{ tk: x.tk, ten: x.ten, mat: x.mat, mau: x.mau, ol: { ban: true }, tu: 'nguoi_xem' }" class="mn to" :class="{ 'co-mau': !!x.mau }" :style="x.mau ? { '--m': x.mau } : undefined"><MatNguoi :mat="x.mat" :anh="x.anh" /></span>
           <b>{{ x.ten }}</b>
           <small v-if="x.laToi">{{ t('xem.ban') }}</small>
         </div>

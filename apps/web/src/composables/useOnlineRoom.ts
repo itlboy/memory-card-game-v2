@@ -1,3 +1,4 @@
+import { tkToi } from '@/lib/thach-dau';
 import { ROOM_LIMITS, isDraw, thangLoatTheoTen, unpackView } from '@mm/engine';
 import { anCo } from '@/lib/co-quoc-gia';
 import { ghiSoOnline } from '@/lib/sanh';
@@ -984,6 +985,7 @@ export function useOnlineRoom() {
     { const hs = store.hoSo(); if (hs?.xong) params.set('mau', hs.mau); }
     // Huy hiệu Premium đang đeo (lib/premium.ts) — server chỉ nhận mã trong `HUY_HIEU`
     if (huyHieuDangDeo.value) params.set('hh', huyHieuDangDeo.value);
+    { const tk = tkToi(); if (tk) params.set('ntk', tk); }   // mã người chơi mờ: người khác bấm avatar mở thẻ (lib/xem-nguoi)
     if (anCo.value) params.set('anco', '1');   // cờ quốc gia: nước do server đọc, mình chỉ nói có ẩn hay không (lib/co-quoc-gia)
     // Có Premium → người khác thấy hiệu ứng ghép cặp Premium của mình (lib/hieu-ung-premium.ts)
     if (daMuaPremium.value) params.set('pm', '1');
