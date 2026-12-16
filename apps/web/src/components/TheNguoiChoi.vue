@@ -106,7 +106,7 @@ function thach(): void {
       <div class="so4" :aria-busy="dangTai">
         <span class="o thach th-nho"><b v-if="hangTuan || !dangTai">{{ ra(hangTuan) }}</b><i v-else class="vach" aria-hidden="true" /><small>{{ t('tnc.hangTuan') }}</small></span>
         <span class="o thach th-nho"><b v-if="hangTat || !dangTai">{{ ra(hangTat) }}</b><i v-else class="vach" aria-hidden="true" /><small>{{ t('tnc.moiLuc') }}</small></span>
-        <span class="o thach th-nho"><i v-if="choSo" class="vach" aria-hidden="true" /><b v-else>{{ thieuSo && !hs ? '–' : num(hs?.totalScore ?? d.totalScore) }}</b><small>{{ t('tnc.tongXu') }}</small></span>
+        <span class="o thach th-nho"><i v-if="choSo" class="vach" aria-hidden="true" /><b v-else :class="{ dai: (hs?.totalScore ?? d.totalScore) >= 1e6 }">{{ thieuSo && !hs ? '–' : num(hs?.totalScore ?? d.totalScore) }}</b><small>{{ t('tnc.tongXu') }}</small></span>
         <span class="o thach th-nho"><i v-if="choSo" class="vach" aria-hidden="true" /><b v-else>{{ ty === null ? '–' : `${ty}%` }}</b><small>{{ t('tnc.thang', { w: hs?.wins ?? d.wins, m: hs?.matches ?? d.matches }) }}</small></span>
       </div>
 
@@ -191,7 +191,18 @@ function thach(): void {
 @keyframes tnc-vao { from { transform: scale(.97); } }
 .o { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 58px; padding: 6px 2px; text-align: center; line-height: 1.15; }
 .o b { font-family: var(--font-display); font-weight: 900; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.o small { font-size: 11px; font-weight: 700; color: var(--muted); }
+.o b.dai { font-size: 13px; line-height: 20px; }
+.o small { font-size: 11px; font-weight: 700; color: #fff; }
+/* MÀU TỪNG Ô (16.12.2026, mockup C duyệt https://claude.ai/artifact/WTvkUZccHD5LQB5YcV3Csh): đặc màu, chữ trắng, sáng + tối như nhau. Đổi
+   qua biến của keo-thach.css (nền/viền .thach là !important) — đừng đặt `background`. */
+.so4 .o.thach { --b1: color-mix(in srgb, var(--d) 80%, #fff); --b2: var(--d); --b3: color-mix(in srgb, var(--d) 78%, #000); --bc: #fff; color: #fff; }
+.so4 .o:nth-child(1) { --d: #2b7fe0; }
+.so4 .o:nth-child(2) { --d: #8550e6; }
+.so4 .o:nth-child(3) { --d: #c27c00; }
+.so4 .o:nth-child(4) { --d: #2a9153; }
+.so4 .vach { background: rgba(255, 255, 255, .32); }
+.cdh { --c: #d9552f; }
+:root[data-theme='dark'] .cdh { --c: #ff9c7a; }
 .doi { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: var(--panel-soft); font-size: 13px; font-weight: 700; }
 .doi .ty { margin-inline-start: auto; white-space: nowrap; }
 .doi b { font-family: var(--font-display); font-size: 16px; }
@@ -204,15 +215,14 @@ function thach(): void {
 .nut { position: relative; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin: 0; }
 .nut.phu { min-height: 46px; font-weight: 800; }
 .cdh { display: flex; align-items: center; gap: 10px; padding: 9px 12px; min-height: 52px; box-sizing: border-box; }
-.cdh .vg { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, #2f9e5a 14%, transparent); color: #2f9e5a; }
-:global([data-theme='dark']) .cdh .vg { background: color-mix(in srgb, #3ad27a 17%, transparent); color: #5fe39a; }
+.cdh .vg { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
 .cdh .nd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .cdh .tr { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; }
 .cdh .cl { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cdh .tr b { font-family: var(--font-display); font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cdh .tr b { color: var(--c); font-family: var(--font-display); font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cdh .vach { width: 54px; height: 15px; margin: 0; }
 .cdh .bar { height: 7px; border-radius: 9px; overflow: hidden; background: color-mix(in srgb, var(--muted) 25%, transparent); }
-.cdh .bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #46d483, #2f9e5a); }
+.cdh .bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 75%, #fff), var(--c)); }
 .cdh .o-l { display: inline-flex; align-items: center; gap: 4px; }
 .la-mini { position: relative; flex: none; width: 9px; height: 12px; border-radius: 2px; background: linear-gradient(#3d63c9, #1a3172); border: 1px solid #fdfdfb; box-shadow: 0 1px 0 rgba(0, 0, 0, .28); overflow: hidden; }
 .la-mini i { position: absolute; inset: 1.5px .5px; background: url('/img/sao-3d.svg') center / contain no-repeat; }
