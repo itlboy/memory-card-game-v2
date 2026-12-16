@@ -230,7 +230,8 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
     // Ảnh 1: màn Sam ngay khi HAI BÊN đều đã ăn cặp — bàn còn nhiều lá úp, hai thanh điểm đều có số
     const chupDang = async () => { if (!daChup && may[1].an >= 1 && (may[0].an >= 1 || may[1].an >= 2)) { await cho(900); await chupTho('online1v1'); daChup = true; } };
     const chupThang = async () => {
-      if (tho.thang1v1 || !(await pg.evaluate(DOC)).every(([, xong]) => xong)) return;
+      // Còn ≤ 1 cặp là canh luôn: cặp cuối có thể được tự ghép (CI 16.12: tới lượt sau thì bảng kết quả đã lên)
+      if (tho.thang1v1 || (await pg.evaluate(DOC)).filter(([, xong]) => !xong).length > 2) return;
       // Đúng cảnh = khung hiệu ứng còn VÀ bảng kết quả (ResultDialog `.kq-online`) chưa hiện. Khung có thể còn sau khi
       // bảng đã lên (sv 16.12 chụp nhầm bảng 0–0) nên phải xét cả hai — lỡ thì không chụp bừa.
       const dungCanh = () => pg.evaluate(() => !!document.querySelector('.ketcuc-fx') && ![...document.querySelectorAll('.kq-online')]
