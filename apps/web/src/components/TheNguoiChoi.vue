@@ -96,7 +96,7 @@ function thach(): void {
       <div class="dau">
         <span class="av" :class="{ 'vong-mau': !!d.mau }" :style="d.mau ? { '--m': d.mau } : undefined"><MatBot :mat="d.mat ?? '🙂'" /></span>
         <span class="tt">
-          <b>{{ ten }}<CoNuoc :qg="d.qg" /></b>
+          <b><span class="chu-ten">{{ ten }}</span><CoNuoc :qg="d.qg" /></b>
           <small v-if="toi || d.ol || !thieuSo"><i class="dot" :class="{ on: !!d.ol, ban: d.ol?.ban }" />{{ toi ? t('tnc.ban') : d.ol ? (d.ol.ban ? t('tnc.dangChoi') : t('tnc.dangOnline')) : t('tnc.offline') }}</small>
         </span>
         <button ref="dongBtn" class="btn thach th-nho dong" type="button" :aria-label="t('dhd.dong')" @click="emit('close')"><X :size="20" /></button>
@@ -170,7 +170,9 @@ function thach(): void {
 .av { width: 60px; height: 60px; flex: none; display: grid; place-items: center; border-radius: 18px; background: var(--panel-soft); font-size: 34px; }
 .av.vong-mau { background: var(--m); }
 .tt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.tt b { font-family: var(--font-display); font-weight: 900; font-size: 20px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tt b { font-family: var(--font-display); font-weight: 900; font-size: 20px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+/* "…" phải nằm ở thẻ CHỮ, không ở hộp flex: tên Nhật 16 chữ từng đẩy mất cờ (16.12.2026) */
+.chu-ten { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tt small { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: #9aa3c7; }
 .dot.on { background: #3ad27a; }

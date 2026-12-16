@@ -546,7 +546,7 @@ async function luuTen(): Promise<void> {
       </div>
 
       <div v-if="toi && ghim && !tuanTrong && !chiOnline" class="ghim" :class="{ mo: dangTai }">
-        <div class="toi-dong"><span class="hang">{{ toi.hang ? num(toi.hang) : '–' }}</span><span class="mat" :class="{ 'vong-mau': !!toi.mau }" :style="toi.mau ? { '--m': toi.mau } : undefined"><MatBot :mat="toi.mat ?? '🙂'" /><DauPremium :loai="toi.hh" /></span><span class="ten"><span class="ten-h">{{ ten(toi) }}<CoNuoc :qg="toi.qg" /><i class="nhan-ban">{{ t('bxh.ban') }}</i></span><span v-if="toi.sao || toi.dh" class="dong-phu"><span v-if="toi.sao" class="sao-d"><Star :size="10" :stroke-width="2.4" aria-hidden="true" />{{ num(toi.sao) }}<span class="sr-only">{{ t('tnc.saoCd', { n: toi.sao, t: SAO_CD_TOI_DA }) }}</span></span><span v-if="toi.dh" class="dh-d"><i class="la-mini" aria-hidden="true"><i /></i>{{ num(toi.dh) }}<span class="sr-only">{{ t('tnc.soDh', { n: toi.dh }) }}</span></span></span></span><span class="so">{{ num(toi.totalScore) }}</span></div>
+        <div class="toi-dong"><span class="hang">{{ toi.hang ? num(toi.hang) : '–' }}</span><span class="mat" :class="{ 'vong-mau': !!toi.mau }" :style="toi.mau ? { '--m': toi.mau } : undefined"><MatBot :mat="toi.mat ?? '🙂'" /><DauPremium :loai="toi.hh" /></span><span class="ten"><span class="ten-h"><span class="tt">{{ ten(toi) }}</span><CoNuoc :qg="toi.qg" /><i class="nhan-ban">{{ t('bxh.ban') }}</i></span><span v-if="toi.sao || toi.dh" class="dong-phu"><span v-if="toi.sao" class="sao-d"><Star :size="10" :stroke-width="2.4" aria-hidden="true" />{{ num(toi.sao) }}<span class="sr-only">{{ t('tnc.saoCd', { n: toi.sao, t: SAO_CD_TOI_DA }) }}</span></span><span v-if="toi.dh" class="dh-d"><i class="la-mini" aria-hidden="true"><i /></i>{{ num(toi.dh) }}<span class="sr-only">{{ t('tnc.soDh', { n: toi.dh }) }}</span></span></span></span><span class="so">{{ num(toi.totalScore) }}</span></div>
       </div>
 
       <!-- Khách: tên trên bảng -->
@@ -589,7 +589,8 @@ async function luuTen(): Promise<void> {
 .muted { color: var(--muted); font-size: var(--text-sm); margin: 6px 0 0; }
 .loi { color: var(--bad); font-size: var(--text-sm); margin: 8px 0 0; }
 
-.bxh { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+/* minmax(0, 1fr): thiếu thì một tên dài (Nhật 16 chữ) đẩy rộng cả bảng, mất cột xu (16.12.2026) */
+.bxh { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .bxh li, .toi-dong {
   display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px;
   background: color-mix(in srgb, var(--fg) 5%, transparent);
@@ -695,7 +696,7 @@ async function luuTen(): Promise<void> {
   border-radius: 8px; padding: 1px 6px; margin-inline-start: 6px; vertical-align: 1px;
 }
 
-.ghim { margin-top: 8px; display: grid; gap: 4px; }
+.ghim { margin-top: 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .bxh li.cham { background: none; justify-content: center; padding: 0; }
 
 /* Tab Tuần / Mọi lúc + chọn tuần */

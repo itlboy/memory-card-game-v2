@@ -182,7 +182,7 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
         <div v-else class="dk">
           <div v-for="x in ketMoi.slice(0, 4)" :key="x.k">
             <span v-xem-nguoi="{ ...x.n, ten: ten(x.n), tu: 'thach_ket' }" class="av nho" :class="{ 'vong-mau': !!x.n.mau }" :style="x.n.mau ? { '--m': x.n.mau } : undefined"><MatNguoi :mat="x.n.mat" /></span>
-            <span class="tt"><b>{{ ten(x.n) }}<CoNuoc :qg="x.n.qg" /></b><small>{{ t('thd.kp.xuGiay', { x: num(x.xuDoi), s: giay(x.ms) }) }}</small></span>
+            <span class="tt"><b><span class="chu-ten">{{ ten(x.n) }}</span><CoNuoc :qg="x.n.qg" /></b><small>{{ t('thd.kp.xuGiay', { x: num(x.xuDoi), s: giay(x.ms) }) }}</small></span>
             <span class="nhan-kq" :class="x.ket === 1 ? 'th' : x.ket === -1 ? 'tu' : 'ho'">{{ x.ket === 1 ? (x.cuoc < 0 ? t('thd.kp.thang') : `${t('thd.kp.thang')} +${num(xuThang(x.cuoc))}`) : x.ket === -1 ? (x.cuoc > 0 ? `${t('thd.kp.thua')} −${num(x.cuoc)}` : t('thd.kp.thua')) : x.cuoc > 0 ? `${t('thd.hoa')} · ${t('thd.hoan', { n: num(x.cuoc) })}` : t('thd.hoa') }}</span>
           </div>
           <small v-if="ketMoi.length > 4" class="con">+{{ ketMoi.length - 4 }}</small>
@@ -270,7 +270,8 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
 .dk > div { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 16px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
 .dk .av.nho { box-shadow: none; }
 .dk .tt { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
-.dk .tt b { display: flex; align-items: center; font-weight: 800; font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dk .tt b { display: flex; align-items: center; font-weight: 800; font-size: 14px; white-space: nowrap; }
+.dk .chu-ten { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .dk .tt small { color: var(--muted); font-weight: 700; font-size: 12px; }
 .dk .con { text-align: center; color: var(--muted); font-weight: 800; }
 .nhan-kq { flex: none; padding: 5px 10px; border-radius: 99px; color: #fff; font-weight: 900; font-size: 12.5px; white-space: nowrap; }
