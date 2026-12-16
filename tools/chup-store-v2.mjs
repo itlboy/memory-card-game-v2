@@ -119,7 +119,7 @@ body{position:relative;background:${doi && !ba ? `linear-gradient(105deg,${c.mau
 .cap{position:absolute;inset:6vw 7vw auto;text-align:center;color:${c.dam ? '#2a1a00' : '#fff'};font:900 9.6vw/1.05 Grandstander,'Noto Sans CJK SC','Noto Sans Thai',sans-serif;text-wrap:balance;text-shadow:0 .6vw 0 ${c.dam ? 'rgb(255 255 255/.35)' : 'rgb(0 0 0/.18)'}}
 .cap{word-break:auto-phrase}/* tiếng Nhật ngắt theo cụm, không giữa từ */:lang(ko) .cap{word-break:keep-all}
 .cap small{display:block;font:700 4.6vw/1.25 'Be Vietnam Pro','Noto Sans CJK SC','Noto Sans Thai',sans-serif;margin-top:2.4vw;text-shadow:none}
-.mot{display:flex;flex-direction:column}/* VÙNG CHỮ CAO CỐ ĐỊNH (chủ dự án 09.11.2026: "ảnh cái thấp cái cao vì text lúc nhiều lúc ít"): đủ 2 dòng to + 2 dòng phụ, chữ căn giữa trong đó → máy CÙNG CỠ, CÙNG CHỖ ở mọi ảnh, mọi ngôn ngữ. Chữ dài quá thì script dưới thu nhỏ chữ, KHÔNG nới vùng. */.mot .cap{position:static;margin:6vw 7vw 0;height:36vw;flex:none;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.mot{display:flex;flex-direction:column}/* VÙNG CHỮ CAO CỐ ĐỊNH (chủ dự án 09.11.2026: "ảnh cái thấp cái cao vì text lúc nhiều lúc ít"): đủ 2 dòng to + 2 dòng phụ, chữ căn giữa trong đó → máy CÙNG CỠ, CÙNG CHỖ ở mọi ảnh, mọi ngôn ngữ. Chữ dài quá thì script dưới thu nhỏ chữ, KHÔNG nới vùng. */.mot .cap{position:static;margin:6vw 7vw 0;height:36vw;flex:none;display:flex;flex-direction:column;justify-content:center}
 .ke{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;padding:5vw 0 6vw}
 .may{background:#0e1424;box-shadow:0 2vw 6vw rgb(0 0 0/.3)}
 .ke .may{height:100%;box-sizing:border-box;border-radius:6vw;padding:2.4vw}
@@ -146,7 +146,9 @@ body{position:relative;background:${doi && !ba ? `linear-gradient(105deg,${c.mau
 /* Màn máy: --h = chiều cao ảnh hiển thị (mọi kích thước đảo động / chữ tính theo pt × h/932); màu chữ thanh trạng thái theo
    độ sáng nền app ở dải trên (đen trên nền sáng, trắng trên nền tối). */
 for(const m of document.querySelectorAll('.man')){const i=m.querySelector('img');const lam=()=>{m.style.setProperty('--h',i.clientHeight+'px');try{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(Math.round(i.naturalWidth*.06),Math.round(i.naturalHeight*30/932),Math.round(i.naturalWidth*.1),4).data;let s=0;for(let k=0;k<d.length;k+=4)s+=.2126*d[k]+.7152*d[k+1]+.0722*d[k+2];if(s/(d.length/4)<140)m.classList.add('sang');}catch(e){}};i.complete?lam():i.addEventListener('load',lam);}
-{const c=document.querySelector('.mot .cap');if(c){let f=9.6,g=4.6;while(c.scrollHeight>c.clientHeight+1&&f>6){f-=.3;g-=.12;c.style.fontSize=f+'vw';c.querySelector('small').style.fontSize=g+'vw';}}}</script></body></html>`;
+/* Co chữ khi tràn vùng chữ. Đo bằng Range (chữ căn giữa: phần tràn LÊN TRÊN không vào scrollHeight) và đo lại sau khi phông tải
+   xong — thiếu hai điều này thì "Spela tillsammans…" mất dòng đầu (sv 16.12.2026). */
+{const c=document.querySelector('.mot .cap');const co=()=>{if(!c)return;const r=document.createRange();r.selectNodeContents(c);let f=9.6,g=4.6;const dat=()=>{c.style.fontSize=f+'vw';c.querySelector('small').style.fontSize=g+'vw';};dat();while(r.getBoundingClientRect().height>c.clientHeight-1&&f>6){f-=.3;g-=.12;dat();}};co();window.__coChu=co;}</script></body></html>`;
 }
 
 export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
@@ -410,6 +412,7 @@ export async function chay({ goi, js, bam, bamDung, cho, chup, doiKhung }) {
       const t = document.querySelector('.cap').textContent;
       await Promise.all([document.fonts.load('900 40px Grandstander', t), document.fonts.load('700 20px "Be Vietnam Pro"', t)]);
       await document.fonts.ready;
+      window.__coChu?.();   // co lại theo phông thật
       await Promise.all([...document.images].map((i) => i.decode()));
       return true; })()`);
     await cho(300);

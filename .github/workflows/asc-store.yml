@@ -31,6 +31,9 @@ on:
       anh_tu_run:
         description: 'Dùng lại ảnh đã chụp ở lượt chạy này (run id) — bỏ qua bước chụp'
         default: ''
+      chi_ngon_ngu:
+        description: 'Chỉ chụp vài ngôn ngữ (vd "sv es ru hi") — ngôn ngữ khác giữ ảnh đang có trên App Store. Trống = đủ 28'
+        default: ''
       may_chu:
         description: Bản web để chụp
         # flipmatch-test (Cloudflare Worker + Durable Object RIÊNG, tên cũ thebai2.hello314.com — bỏ vì không
@@ -52,7 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        nhom: ["en vi es pt", "fr de ja ko", "zh ru id th", "it tr zh-TW nl", "sv pl cs ro", "hu el uk ar", "he ur hi ms"]
+        nhom: ${{ fromJSON(inputs.chi_ngon_ngu != '' && format('["{0}"]', inputs.chi_ngon_ngu) || '["en vi es pt","fr de ja ko","zh ru id th","it tr zh-TW nl","sv pl cs ro","hu el uk ar","he ur hi ms"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
