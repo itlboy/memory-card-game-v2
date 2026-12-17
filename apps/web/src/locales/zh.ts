@@ -1847,7 +1847,7 @@ const zh: TuDien = {
   'tnc.moiLuc': "历史总榜",
   'tnc.tongXu': "金币总数",
   'tnc.chienDich': "闯关",
-  'tnc.manCd': "第 {n}/{t} 关",
+  'tnc.manCd': "已通过 {n}/{t}",
   'tnc.phaDao': "通关",
   'tnc.saoCd': "{n}/{t} 颗星",
   'tnc.soDh': "{n} 个称号",

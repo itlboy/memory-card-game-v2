@@ -1862,7 +1862,7 @@ const hr: TuDien = {
   'tnc.moiLuc': "Svih vremena",
   'tnc.tongXu': "Ukupno novčića",
   'tnc.chienDich': "Kampanja",
-  'tnc.manCd': "Razina {n}/{t}",
+  'tnc.manCd': "Završeno {n}/{t}",
   'tnc.phaDao': "Završeno",
   'tnc.saoCd': "{n}/{t} zvjezdica",
   'tnc.soDh': "{n} titula",

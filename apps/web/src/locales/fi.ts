@@ -1847,7 +1847,7 @@ const fi: TuDien = {
   'tnc.moiLuc': "Kaikkien aikojen",
   'tnc.tongXu': "Kolikoita yhteensä",
   'tnc.chienDich': "Kampanja",
-  'tnc.manCd': "Taso {n}/{t}",
+  'tnc.manCd': "Selvitetty {n}/{t}",
   'tnc.phaDao': "Läpäisty",
   'tnc.saoCd': "{n}/{t} tähteä",
   'tnc.soDh': "{n} arvonimeä",

@@ -1847,7 +1847,7 @@ const kn: TuDien = {
   'tnc.moiLuc': "ಎಲ್ಲಾ ಕಾಲ",
   'tnc.tongXu': "ಒಟ್ಟು ನಾಣ್ಯ",
   'tnc.chienDich': "ಅಭಿಯಾನ",
-  'tnc.manCd': "ಹಂತ {n}/{t}",
+  'tnc.manCd': "ಮುಗಿಸಿದ್ದು {n}/{t}",
   'tnc.phaDao': "ಪೂರ್ಣ",
   'tnc.saoCd': "{n}/{t} ನಕ್ಷತ್ರಗಳು",
   'tnc.soDh': "{n} ಬಿರುದುಗಳು",

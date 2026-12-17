@@ -1871,7 +1871,7 @@ const pl: TuDien = {
   'tnc.moiLuc': "Cały czas",
   'tnc.tongXu': "Razem monet",
   'tnc.chienDich': "Kampania",
-  'tnc.manCd': "Poziom {n}/{t}",
+  'tnc.manCd': "Ukończono {n}/{t}",
   'tnc.phaDao': "Ukończono",
   'tnc.saoCd': "{n}/{t} gwiazdek",
   'tnc.soDh': "{n} tytułów",

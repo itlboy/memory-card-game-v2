@@ -1847,7 +1847,7 @@ const te: TuDien = {
   'tnc.moiLuc': "ఎప్పటికీ",
   'tnc.tongXu': "మొత్తం నాణేలు",
   'tnc.chienDich': "క్యాంపెయిన్",
-  'tnc.manCd': "లెవల్ {n}/{t}",
+  'tnc.manCd': "పూర్తయినవి {n}/{t}",
   'tnc.phaDao': "పూర్తి",
   'tnc.saoCd': "{n}/{t} నక్షత్రాలు",
   'tnc.soDh': "{n} బిరుదులు",

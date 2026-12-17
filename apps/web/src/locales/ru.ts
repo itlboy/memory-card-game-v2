@@ -1867,7 +1867,7 @@ const ru: TuDien = {
   'tnc.moiLuc': "За всё время",
   'tnc.tongXu': "Всего монет",
   'tnc.chienDich': "Кампания",
-  'tnc.manCd': "Уровень {n}/{t}",
+  'tnc.manCd': "Пройдено {n}/{t}",
   'tnc.phaDao': "Пройдено",
   'tnc.saoCd': "{n}/{t} звёзд",
   'tnc.soDh': "{n} званий",

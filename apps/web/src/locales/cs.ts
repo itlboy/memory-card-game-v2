@@ -1859,7 +1859,7 @@ const cs: TuDien = {
   'tnc.moiLuc': "Celkově",
   'tnc.tongXu': "Celkem mincí",
   'tnc.chienDich': "Kampaň",
-  'tnc.manCd': "Úroveň {n}/{t}",
+  'tnc.manCd': "Splněno {n}/{t}",
   'tnc.phaDao': "Dokončeno",
   'tnc.saoCd': "{n}/{t} hvězd",
   'tnc.soDh': "{n} titulů",

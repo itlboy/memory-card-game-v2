@@ -1849,7 +1849,7 @@ const es: TuDien = {
   'tnc.moiLuc': "Histórico",
   'tnc.tongXu': "Monedas totales",
   'tnc.chienDich': "Campaña",
-  'tnc.manCd': "Nivel {n}/{t}",
+  'tnc.manCd': "Superados {n}/{t}",
   'tnc.phaDao': "Completada",
   'tnc.saoCd': "{n}/{t} estrellas",
   'tnc.soDh': "{n} títulos",

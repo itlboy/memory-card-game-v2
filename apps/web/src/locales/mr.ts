@@ -1847,7 +1847,7 @@ const mr: TuDien = {
   'tnc.moiLuc': "आतापर्यंत",
   'tnc.tongXu': "एकूण नाणी",
   'tnc.chienDich': "मोहीम",
-  'tnc.manCd': "लेव्हल {n}/{t}",
+  'tnc.manCd': "पूर्ण {n}/{t}",
   'tnc.phaDao': "पूर्ण",
   'tnc.saoCd': "{n}/{t} तारे",
   'tnc.soDh': "{n} किताब",

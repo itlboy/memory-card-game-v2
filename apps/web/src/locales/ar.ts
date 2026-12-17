@@ -1881,7 +1881,7 @@ const ar: TuDien = {
   'tnc.moiLuc': "كل الأوقات",
   'tnc.tongXu': "إجمالي العملات",
   'tnc.chienDich': "المغامرة",
-  'tnc.manCd': "المرحلة {n}/{t}",
+  'tnc.manCd': "أُنجز {n}/{t}",
   'tnc.phaDao': "أُنجزت",
   'tnc.saoCd': "{n}/{t} نجمة",
   'tnc.soDh': "{n} لقب",

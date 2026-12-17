@@ -1848,7 +1848,7 @@ const th: TuDien = {
   'tnc.moiLuc': "ตลอดกาล",
   'tnc.tongXu': "เหรียญรวม",
   'tnc.chienDich': "แคมเปญ",
-  'tnc.manCd': "ด่าน {n}/{t}",
+  'tnc.manCd': "ผ่าน {n}/{t}",
   'tnc.phaDao': "ผ่านครบ",
   'tnc.saoCd': "ดาว {n}/{t}",
   'tnc.soDh': "ฉายา {n}",

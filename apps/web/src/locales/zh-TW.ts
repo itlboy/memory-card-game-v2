@@ -1850,7 +1850,7 @@ const zhTW: TuDien = {
   'tnc.moiLuc': "歷史總榜",
   'tnc.tongXu': "金幣總數",
   'tnc.chienDich': "闖關模式",
-  'tnc.manCd': "第 {n}/{t} 關",
+  'tnc.manCd': "已通過 {n}/{t}",
   'tnc.phaDao': "全破",
   'tnc.saoCd': "{n}/{t} 顆星",
   'tnc.soDh': "{n} 個稱號",

@@ -1847,7 +1847,7 @@ const ta: TuDien = {
   'tnc.moiLuc': "எல்லா நேரமும்",
   'tnc.tongXu': "மொத்த நாணயங்கள்",
   'tnc.chienDich': "பயணம்",
-  'tnc.manCd': "நிலை {n}/{t}",
+  'tnc.manCd': "முடிந்தது {n}/{t}",
   'tnc.phaDao': "முடிந்தது",
   'tnc.saoCd': "{n}/{t} நட்சத்திரங்கள்",
   'tnc.soDh': "{n} பட்டங்கள்",

@@ -1861,7 +1861,7 @@ const he: TuDien = {
   'tnc.moiLuc': "כל הזמנים",
   'tnc.tongXu': "סך המטבעות",
   'tnc.chienDich': "מסע",
-  'tnc.manCd': "שלב {n}/{t}",
+  'tnc.manCd': "הושלמו {n}/{t}",
   'tnc.phaDao': "הושלם",
   'tnc.saoCd': "{n}/{t} כוכבים",
   'tnc.soDh': "{n} תארים",

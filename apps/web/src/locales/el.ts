@@ -1851,7 +1851,7 @@ const el: TuDien = {
   'tnc.moiLuc': "Όλων των εποχών",
   'tnc.tongXu': "Σύνολο κερμάτων",
   'tnc.chienDich': "Καμπάνια",
-  'tnc.manCd': "Πίστα {n}/{t}",
+  'tnc.manCd': "Ολοκληρώθηκαν {n}/{t}",
   'tnc.phaDao': "Ολοκληρώθηκε",
   'tnc.saoCd': "{n}/{t} αστέρια",
   'tnc.soDh': "{n} τίτλοι",

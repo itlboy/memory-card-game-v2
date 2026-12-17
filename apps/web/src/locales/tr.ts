@@ -1850,7 +1850,7 @@ const tr: TuDien = {
   'tnc.moiLuc': "Tüm zamanlar",
   'tnc.tongXu': "Toplam jeton",
   'tnc.chienDich': "Kampanya",
-  'tnc.manCd': "Seviye {n}/{t}",
+  'tnc.manCd': "Geçilen {n}/{t}",
   'tnc.phaDao': "Tamamlandı",
   'tnc.saoCd': "{n}/{t} yıldız",
   'tnc.soDh': "{n} unvan",

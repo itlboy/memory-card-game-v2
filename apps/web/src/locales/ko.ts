@@ -1847,7 +1847,7 @@ const ko: TuDien = {
   'tnc.moiLuc': "전체 기간",
   'tnc.tongXu': "총 코인",
   'tnc.chienDich': "캠페인",
-  'tnc.manCd': "레벨 {n}/{t}",
+  'tnc.manCd': "클리어 {n}/{t}",
   'tnc.phaDao': "클리어",
   'tnc.saoCd': "별 {n}/{t}",
   'tnc.soDh': "칭호 {n}",

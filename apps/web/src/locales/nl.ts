@@ -1849,7 +1849,7 @@ const nl: TuDien = {
   'tnc.moiLuc': "Altijd",
   'tnc.tongXu': "Totaal munten",
   'tnc.chienDich': "Campagne",
-  'tnc.manCd': "Level {n}/{t}",
+  'tnc.manCd': "Gehaald {n}/{t}",
   'tnc.phaDao': "Uitgespeeld",
   'tnc.saoCd': "{n}/{t} sterren",
   'tnc.soDh': "{n} titels",

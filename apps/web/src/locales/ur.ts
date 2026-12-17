@@ -1849,7 +1849,7 @@ const ur: TuDien = {
   'tnc.moiLuc': "ہر وقت",
   'tnc.tongXu': "کل سکے",
   'tnc.chienDich': "مہم",
-  'tnc.manCd': "لیول {n}/{t}",
+  'tnc.manCd': "مکمل {n}/{t}",
   'tnc.phaDao': "مکمل",
   'tnc.saoCd': "{n}/{t} ستارے",
   'tnc.soDh': "{n} خطابات",

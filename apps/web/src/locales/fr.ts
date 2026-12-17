@@ -1853,7 +1853,7 @@ const fr: TuDien = {
   'tnc.moiLuc': "Tous temps",
   'tnc.tongXu': "Total de pièces",
   'tnc.chienDich': "Campagne",
-  'tnc.manCd': "Niveau {n}/{t}",
+  'tnc.manCd': "Terminés {n}/{t}",
   'tnc.phaDao': "Terminée",
   'tnc.saoCd': "{n}/{t} étoiles",
   'tnc.soDh': "{n} titres",

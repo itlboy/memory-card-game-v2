@@ -1850,7 +1850,7 @@ const de: TuDien = {
   'tnc.moiLuc': "Gesamt",
   'tnc.tongXu': "Münzen gesamt",
   'tnc.chienDich': "Kampagne",
-  'tnc.manCd': "Level {n}/{t}",
+  'tnc.manCd': "Geschafft {n}/{t}",
   'tnc.phaDao': "Durchgespielt",
   'tnc.saoCd': "{n}/{t} Sterne",
   'tnc.soDh': "{n} Titel",

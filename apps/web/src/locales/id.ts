@@ -1850,7 +1850,7 @@ const id: TuDien = {
   'tnc.moiLuc': "Sepanjang masa",
   'tnc.tongXu': "Total koin",
   'tnc.chienDich': "Kampanye",
-  'tnc.manCd': "Level {n}/{t}",
+  'tnc.manCd': "Tuntas {n}/{t}",
   'tnc.phaDao': "Tamat",
   'tnc.saoCd': "{n}/{t} bintang",
   'tnc.soDh': "{n} gelar",

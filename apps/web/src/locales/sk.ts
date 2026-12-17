@@ -1847,7 +1847,7 @@ const sk: TuDien = {
   'tnc.moiLuc': "Celkovo",
   'tnc.tongXu': "Celkom mincí",
   'tnc.chienDich': "Kampaň",
-  'tnc.manCd': "Úroveň {n}/{t}",
+  'tnc.manCd': "Dokončené {n}/{t}",
   'tnc.phaDao': "Dokončené",
   'tnc.saoCd': "{n}/{t} hviezd",
   'tnc.soDh': "{n} titulov",

@@ -1861,7 +1861,7 @@ const vi = {
   'tnc.moiLuc': "Mọi lúc",
   'tnc.tongXu': "Tổng xu",
   'tnc.chienDich': "Chiến dịch",
-  'tnc.manCd': "Màn {n}/{t}",
+  'tnc.manCd': "Đã qua {n}/{t}",
   'tnc.phaDao': "Phá đảo",
   'tnc.saoCd': "{n}/{t} sao",
   'tnc.soDh': "{n} danh hiệu",

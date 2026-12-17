@@ -1847,7 +1847,7 @@ const gu: TuDien = {
   'tnc.moiLuc': "અત્યાર સુધી",
   'tnc.tongXu': "કુલ સિક્કા",
   'tnc.chienDich': "અભિયાન",
-  'tnc.manCd': "લેવલ {n}/{t}",
+  'tnc.manCd': "પૂર્ણ {n}/{t}",
   'tnc.phaDao': "પૂર્ણ",
   'tnc.saoCd': "{n}/{t} તારા",
   'tnc.soDh': "{n} ખિતાબ",

@@ -1847,7 +1847,7 @@ const pa: TuDien = {
   'tnc.moiLuc': "ਹੁਣ ਤੱਕ",
   'tnc.tongXu': "ਕੁੱਲ ਸਿੱਕੇ",
   'tnc.chienDich': "ਕੈਂਪੇਨ",
-  'tnc.manCd': "ਲੈਵਲ {n}/{t}",
+  'tnc.manCd': "ਪਾਰ {n}/{t}",
   'tnc.phaDao': "ਪੂਰਾ",
   'tnc.saoCd': "{n}/{t} ਤਾਰੇ",
   'tnc.soDh': "{n} ਖ਼ਿਤਾਬ",

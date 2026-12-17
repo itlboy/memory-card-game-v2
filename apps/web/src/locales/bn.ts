@@ -1847,7 +1847,7 @@ const bn: TuDien = {
   'tnc.moiLuc': "সর্বকালের",
   'tnc.tongXu': "মোট কয়েন",
   'tnc.chienDich': "ক্যাম্পেইন",
-  'tnc.manCd': "লেভেল {n}/{t}",
+  'tnc.manCd': "পার করেছেন {n}/{t}",
   'tnc.phaDao': "সম্পূর্ণ",
   'tnc.saoCd': "{n}/{t} তারা",
   'tnc.soDh': "{n}টি খেতাব",

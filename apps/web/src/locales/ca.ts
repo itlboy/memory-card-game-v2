@@ -1848,7 +1848,7 @@ const ca: TuDien = {
   'tnc.moiLuc': "De sempre",
   'tnc.tongXu': "Monedes totals",
   'tnc.chienDich': "Campanya",
-  'tnc.manCd': "Nivell {n}/{t}",
+  'tnc.manCd': "Superats {n}/{t}",
   'tnc.phaDao': "Completada",
   'tnc.saoCd': "{n}/{t} estrelles",
   'tnc.soDh': "{n} títols",

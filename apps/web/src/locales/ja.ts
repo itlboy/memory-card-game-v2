@@ -1847,7 +1847,7 @@ const ja: TuDien = {
   'tnc.moiLuc': "通算",
   'tnc.tongXu': "合計コイン",
   'tnc.chienDich': "キャンペーン",
-  'tnc.manCd': "ステージ{n}/{t}",
+  'tnc.manCd': "クリア {n}/{t}",
   'tnc.phaDao': "クリア",
   'tnc.saoCd': "星 {n}/{t}",
   'tnc.soDh': "称号 {n}",

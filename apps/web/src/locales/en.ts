@@ -1849,7 +1849,7 @@ const en: TuDien = {
   'tnc.moiLuc': "All time",
   'tnc.tongXu': "Total coins",
   'tnc.chienDich': "Campaign",
-  'tnc.manCd': "Level {n}/{t}",
+  'tnc.manCd': "Cleared {n}/{t}",
   'tnc.phaDao': "Cleared",
   'tnc.saoCd': "{n}/{t} stars",
   'tnc.soDh': "{n} titles",

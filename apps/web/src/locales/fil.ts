@@ -1847,7 +1847,7 @@ const fil: TuDien = {
   'tnc.moiLuc': "Lahat ng panahon",
   'tnc.tongXu': "Kabuuang coins",
   'tnc.chienDich': "Kampanya",
-  'tnc.manCd': "Level {n}/{t}",
+  'tnc.manCd': "Natapos {n}/{t}",
   'tnc.phaDao': "Tapos na",
   'tnc.saoCd': "{n}/{t} bituin",
   'tnc.soDh': "{n} titulo",

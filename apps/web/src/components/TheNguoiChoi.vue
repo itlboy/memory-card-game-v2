@@ -58,7 +58,7 @@ const hangTat = computed(() => hs.value?.hangTat ?? (props.hangBiet?.loai === 't
 
 /**
  * DẢI CHIẾN DỊCH (14.12.2026, mockup B duyệt https://claude.ai/artifact/YHUERk5DuNGwcvbvR2sVKx): màn cao nhất đã qua do máy
- * tự báo. Thẻ của mình đọc thẳng máy này; người khác chờ máy chủ (app cũ / chưa báo = "–"). Dải luôn giữ chỗ (không giật cao).
+ * tự báo. Ghi số màn ĐÃ QUA ("Đã qua 89/90"), không phải màn đang chơi — "Màn 90/90" từng bị hiểu nhầm là xong hết (17.12.2026). Thẻ của mình đọc thẳng máy này; người khác chờ máy chủ (app cũ / chưa báo = "–"). Dải luôn giữ chỗ (không giật cao).
  */
 const manCd = computed<number | null | undefined>(() => (toi.value ? store.manCdDaQua() : dangTai.value ? undefined : hs.value?.manCd ?? null));
 const phaDao = computed(() => (manCd.value ?? 0) >= CAMPAIGN_LEVELS);
@@ -117,7 +117,7 @@ function thach(): void {
             <span class="cl">{{ t('tnc.chienDich') }}<template v-if="chang"> · {{ td(`cd.chang.${chang}`) }}</template></span>
             <i v-if="manCd === undefined" class="vach" aria-hidden="true" />
             <b v-else-if="phaDao">{{ t('tnc.phaDao') }} {{ CAMPAIGN_LEVELS }}/{{ CAMPAIGN_LEVELS }}</b>
-            <b v-else-if="manCd">{{ t('tnc.manCd', { n: manCd + 1, t: CAMPAIGN_LEVELS }) }}</b>
+            <b v-else-if="manCd !== null">{{ t('tnc.manCd', { n: manCd, t: CAMPAIGN_LEVELS }) }}</b>
             <b v-else>–</b>
           </span>
           <span class="bar"><i :style="{ width: `${phanTram}%` }" /></span>
@@ -216,8 +216,8 @@ function thach(): void {
 .cap span { font-size: 11px; font-weight: 700; opacity: .8; }
 .nut { position: relative; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin: 0; }
 .nut.phu { min-height: 46px; font-weight: 800; }
-.cdh { display: flex; align-items: center; gap: 10px; padding: 9px 12px; min-height: 52px; box-sizing: border-box; }
-.cdh .vg { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
+.cdh { display: flex; align-items: center; gap: 8px; padding: 9px 12px; min-height: 52px; box-sizing: border-box; }
+.cdh .vg { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
 .cdh .nd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .cdh .tr { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; }
 .cdh .cl { color: var(--muted); min-width: 0; line-height: 1.25; }
@@ -233,9 +233,9 @@ function thach(): void {
 /* Máy hẹp (320–375px): bỏ vòng icon (chỉ trang trí) lấy chỗ cho chữ; tiếng nào vẫn dài thì xuống dòng, không cắt "…" */
 @media (max-width: 379px) { .cdh .vg { display: none; } }
 @media (max-width: 359px) {
-  .cdh { padding: 9px 10px; }
-  .cdh .tr { gap: 6px; font-size: 12px; }
-  .cdh .tr b { font-size: 14px; }
+  .cdh { padding: 9px 8px; }
+  .cdh .tr { gap: 5px; font-size: 11.5px; }
+  .cdh .tr b { font-size: 13.5px; }
   .cdh .sao-l { column-gap: 10px; }
 }
 .ghi { margin: 0; text-align: center; color: var(--muted); font-size: 12.5px; font-weight: 600; line-height: 1.4; }

@@ -1847,7 +1847,7 @@ const or_: TuDien = {
   'tnc.moiLuc': "ସବୁବେଳେ",
   'tnc.tongXu': "ମୋଟ କଏନ୍",
   'tnc.chienDich': "ଅଭିଯାନ",
-  'tnc.manCd': "ସ୍ତର {n}/{t}",
+  'tnc.manCd': "ପାର ହେଲା {n}/{t}",
   'tnc.phaDao': "ସମ୍ପୂର୍ଣ୍ଣ",
   'tnc.saoCd': "{n}/{t} ତାରା",
   'tnc.soDh': "{n} ଉପାଧି",

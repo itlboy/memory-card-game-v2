@@ -1848,7 +1848,7 @@ const ms: TuDien = {
   'tnc.moiLuc': "Sepanjang masa",
   'tnc.tongXu': "Jumlah syiling",
   'tnc.chienDich': "Kempen",
-  'tnc.manCd': "Tahap {n}/{t}",
+  'tnc.manCd': "Selesai {n}/{t}",
   'tnc.phaDao': "Tamat",
   'tnc.saoCd': "{n}/{t} bintang",
   'tnc.soDh': "{n} gelaran",

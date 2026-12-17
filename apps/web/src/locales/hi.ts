@@ -1847,7 +1847,7 @@ const hi: TuDien = {
   'tnc.moiLuc': "अब तक",
   'tnc.tongXu': "कुल सिक्के",
   'tnc.chienDich': "कैंपेन",
-  'tnc.manCd': "लेवल {n}/{t}",
+  'tnc.manCd': "पार किए {n}/{t}",
   'tnc.phaDao': "पूरा",
   'tnc.saoCd': "{n}/{t} सितारे",
   'tnc.soDh': "{n} ख़िताब",

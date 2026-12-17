@@ -1872,7 +1872,7 @@ const uk: TuDien = {
   'tnc.moiLuc': "За весь час",
   'tnc.tongXu': "Усього монет",
   'tnc.chienDich': "Кампанія",
-  'tnc.manCd': "Рівень {n}/{t}",
+  'tnc.manCd': "Пройдено {n}/{t}",
   'tnc.phaDao': "Пройдено",
   'tnc.saoCd': "{n}/{t} зірок",
   'tnc.soDh': "{n} звань",

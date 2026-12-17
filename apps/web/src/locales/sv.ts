@@ -1849,7 +1849,7 @@ const sv: TuDien = {
   'tnc.moiLuc': "Alla tider",
   'tnc.tongXu': "Totalt antal mynt",
   'tnc.chienDich': "Kampanj",
-  'tnc.manCd': "Nivå {n}/{t}",
+  'tnc.manCd': "Klarat {n}/{t}",
   'tnc.phaDao': "Klarad",
   'tnc.saoCd': "{n}/{t} stjärnor",
   'tnc.soDh': "{n} titlar",

@@ -1862,7 +1862,7 @@ const ro: TuDien = {
   'tnc.moiLuc': "Din toate timpurile",
   'tnc.tongXu': "Total monede",
   'tnc.chienDich': "Campanie",
-  'tnc.manCd': "Nivelul {n}/{t}",
+  'tnc.manCd': "Terminate {n}/{t}",
   'tnc.phaDao': "Terminată",
   'tnc.saoCd': "{n}/{t} stele",
   'tnc.soDh': "{n} titluri",

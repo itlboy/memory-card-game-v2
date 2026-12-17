@@ -1848,7 +1848,7 @@ const da: TuDien = {
   'tnc.moiLuc': "Gennem tiden",
   'tnc.tongXu': "Mønter i alt",
   'tnc.chienDich': "Kampagne",
-  'tnc.manCd': "Niveau {n}/{t}",
+  'tnc.manCd': "Klaret {n}/{t}",
   'tnc.phaDao': "Gennemført",
   'tnc.saoCd': "{n}/{t} stjerner",
   'tnc.soDh': "{n} titler",

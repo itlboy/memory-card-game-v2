@@ -1847,7 +1847,7 @@ const ml: TuDien = {
   'tnc.moiLuc': "എക്കാലവും",
   'tnc.tongXu': "ആകെ നാണയം",
   'tnc.chienDich': "ക്യാംപെയ്ൻ",
-  'tnc.manCd': "ലെവൽ {n}/{t}",
+  'tnc.manCd': "പൂർത്തിയായത് {n}/{t}",
   'tnc.phaDao': "പൂർത്തിയായി",
   'tnc.saoCd': "{n}/{t} നക്ഷത്രങ്ങൾ",
   'tnc.soDh': "{n} പദവികൾ",

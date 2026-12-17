@@ -1856,7 +1856,7 @@ const sl: TuDien = {
   'tnc.moiLuc': "Vseh časov",
   'tnc.tongXu': "Skupaj kovancev",
   'tnc.chienDich': "Kampanja",
-  'tnc.manCd': "Raven {n}/{t}",
+  'tnc.manCd': "Opravljeno {n}/{t}",
   'tnc.phaDao': "Končano",
   'tnc.saoCd': "{n}/{t} zvezdic",
   'tnc.soDh': "{n} nazivov",

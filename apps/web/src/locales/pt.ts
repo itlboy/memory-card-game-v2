@@ -1849,7 +1849,7 @@ const pt: TuDien = {
   'tnc.moiLuc': "Geral",
   'tnc.tongXu': "Total de moedas",
   'tnc.chienDich': "Campanha",
-  'tnc.manCd': "Nível {n}/{t}",
+  'tnc.manCd': "Concluídos {n}/{t}",
   'tnc.phaDao': "Concluída",
   'tnc.saoCd': "{n}/{t} estrelas",
   'tnc.soDh': "{n} títulos",

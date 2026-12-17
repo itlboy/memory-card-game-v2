@@ -1851,7 +1851,7 @@ const it: TuDien = {
   'tnc.moiLuc': "Di sempre",
   'tnc.tongXu': "Monete totali",
   'tnc.chienDich': "Campagna",
-  'tnc.manCd': "Livello {n}/{t}",
+  'tnc.manCd': "Superati {n}/{t}",
   'tnc.phaDao': "Completata",
   'tnc.saoCd': "{n}/{t} stelle",
   'tnc.soDh': "{n} titoli",
