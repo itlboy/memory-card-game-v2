@@ -42,7 +42,10 @@ async function asc(path, lan = 0) {
 }
 
 async function appStore(bundle, platform) {
-  const { data: [app] = [] } = await asc(`/apps?filter[bundleId]=${encodeURIComponent(bundle)}&fields[apps]=bundleId&limit=1`);
+  // Lọc bundleId của Apple khớp cả tên dài hơn (com.cozypi.cozysafe ra luôn ….beta, thứ tự tuỳ lúc) → phải so đúng tên.
+  // Lấy phần tử đầu là đọc nhầm app Beta: 17.12.2026 báo Discord "Cozy Safe iOS đã lên store bản null".
+  const { data = [] } = await asc(`/apps?filter[bundleId]=${encodeURIComponent(bundle)}&fields[apps]=bundleId&limit=50`);
+  const app = data.find((x) => x.attributes.bundleId === bundle);
   if (!app) return null;
   const { data: ver = [] } = await asc(`/apps/${app.id}/appStoreVersions?filter[platform]=${platform}&limit=8&fields[appStoreVersions]=versionString,appStoreState,appVersionState,createdDate`);
   ver.sort((p, q) => q.attributes.createdDate.localeCompare(p.attributes.createdDate));
