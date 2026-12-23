@@ -64,11 +64,14 @@ const motKet = computed(() => (ketMoi.value.length === 1 ? ketMoi.value[0]! : nu
 const tongThuong = computed(() => ketMoi.value.filter((x) => x.ket === 1).reduce((a, x) => a + xuThang(x.cuoc), 0));
 
 const moDuoc = computed(() => THACH_CONG_KHAI || dangDebug.value);
+/** Popup kết quả ĐÃ bật thì giữ tới khi đóng — chỉ lần bật đầu mới chờ tải hộp xong (23.12.2026, lỗi 1.15.17: popup chuyển sang tab
+ *  Thách đấu → tab tải lại hộp → popup ẩn trong lúc tải → bật lại, nhạc + xu bay chạy lại; mọi lần tải hộp khác cũng làm nó nháy). */
+const giuKet = ref(false);
 const moi = computed<ThachDen[]>(() => moiCho.value.filter((d) => !d.link && !daBao.value.has(d.ma)));
 const hien = computed<'moi' | 'ket' | 'gt' | null>(() => {
   if (!props.ranh || !moDuoc.value) return null;
   if (moi.value.length) return 'moi';
-  if (ketMoi.value.length && !hopDangTai.value) return 'ket';   // chờ nhận thưởng xong → ví (ViXuThach) chạy đúng số
+  if (ketMoi.value.length && (giuKet.value || !hopDangTai.value)) return 'ket';   // chờ nhận thưởng xong → ví (ViXuThach) chạy đúng số
   if (!daGt.value && store.totalScore() > 0) return 'gt';
   return null;
 });
@@ -85,8 +88,11 @@ function tinhVi(): void {
   const b = store.totalScore();
   viKet.value = duoc || mat ? { truoc: b - duoc + mat, sau: b } : null;
 }
-watch(hien, (h) => { if (h === 'ket') tinhVi(); else viKet.value = null; }, { immediate: true });
 watch(hien, (h) => {
+  if (h === 'ket') { if (!giuKet.value) { giuKet.value = true; tinhVi(); } } else { giuKet.value = false; viKet.value = null; }
+}, { immediate: true });
+watch(hien, (h, cu) => {
+  if (h === cu) return;
   // Nhạc kết quả cho NGƯỜI THÁCH (12.12.2026: "cho cả nhạc nữa nhé") — cùng nhạc màn kết quả người nhận (mockup QyHV3vkgFDY52MbZMFwqgb)
   if (h === 'ket') {
     const k = ketMoi.value;
