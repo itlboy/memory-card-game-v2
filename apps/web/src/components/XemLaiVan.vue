@@ -6,7 +6,7 @@ import ChuTen from '@/components/ChuTen.vue';
  * — lật, ăn, sai, điểm ra y như lúc chơi. Phát / dừng, tua (lùi = dựng lại ván rồi áp im lặng tới mốc), tốc độ 1× 2× 4×.
  */
 import { computed, onUnmounted, ref } from 'vue';
-import { ChevronLeft, Clock, LayoutGrid, Pause, Play, RotateCcw, Swords, Trophy } from 'lucide-vue-next';
+import { ChevronLeft, Clock, CloudOff, LayoutGrid, Pause, Play, RotateCcw, Swords, Trophy } from 'lucide-vue-next';
 import { apNuoc, dungVan, type KhoiDauVan, type NuocVan } from '@mm/engine';
 import MatNguoi from './MatNguoi.vue';
 import CoNuoc from './CoNuoc.vue';
@@ -77,7 +77,8 @@ function batTat(): void {
   chay.value = !chay.value;
 }
 
-void (async () => {
+async function tai(): Promise<void> {
+  loi.value = false;
   const v = await xemVan(props.id);
   if (!v?.dau?.cfg) { loi.value = true; return; }
   van.value = v;
@@ -92,7 +93,12 @@ void (async () => {
   truoc = performance.now();
   chay.value = true;
   suKien('xem_lai', { kieu: v.kieu, so_the: v.soThe, cua_toi: v.cuaToi });
-})();
+}
+void tai();
+function thuLai(): void { sfx.select(); void tai(); }
+/** Khung chờ (23.12.2026, chủ dự án: "làm lại lúc loading phần xem lại thách đấu"): đúng bố cục màn thật — dải tím, khay 16 lá úp
+ *  gợn sóng, thanh điều khiển — thay dòng chữ "Đang tải…" trơ trọi. Chỉ transform/opacity (hieu-nang-css). */
+const laCho = Array.from({ length: 16 }, (_, i) => ({ '--d': `${((i % 4) + Math.floor(i / 4)) * 90}ms` }));
 onUnmounted(() => { chay.value = false; phien.stop(); });
 
 const g = computed(() => phien.game.value);
@@ -123,8 +129,26 @@ const phu = computed(() => {
         <h2 id="xlvTitle">{{ t('lsv.xemLai') }}</h2>
         <span v-if="laThach" class="nhan-thach"><Swords :size="14" :stroke-width="2.6" aria-hidden="true" />{{ t('tv.thach') }}</span>
       </header>
-      <p v-if="loi" class="trong">{{ t('lsv.khongTai') }}</p>
-      <p v-else-if="!van" class="trong">{{ t('thd.dangTai') }}</p>
+      <div v-if="loi" class="trong">
+        <span class="trong-ic" aria-hidden="true"><CloudOff :size="30" :stroke-width="2.4" /></span>
+        <p>{{ t('lsv.khongTai') }}</p>
+        <button class="btn-primary thach th-tim trong-nut" type="button" @click="thuLai"><RotateCcw :size="18" :stroke-width="2.8" />{{ t('bxh.thuLai') }}</button>
+      </div>
+      <div v-else-if="!van" class="cho" role="status" :aria-label="t('thd.dangTai')">
+        <div class="hero cho-hero" aria-hidden="true">
+          <i class="vong v1" /><i class="vong v2" />
+          <div class="ai"><span class="av cho-o" /><span class="tn cho-dong"><i class="o1" /><i class="o2" /></span></div>
+          <div class="so3"><div v-for="k in 3" :key="k"><i class="cho-so" /><i class="cho-nho" /></div></div>
+          <i class="loe" />
+        </div>
+        <div class="khay cho-khay" aria-hidden="true">
+          <div class="cho-luoi"><i v-for="(s, i) in laCho" :key="i" class="la-cho" :style="s" /></div>
+        </div>
+        <div class="dk cho-dk" aria-hidden="true">
+          <div class="ray"><i class="ray-loe" /></div>
+          <div class="hang"><span class="cho-tron" /><i class="cho-gio" /><i class="cho-toc" /></div>
+        </div>
+      </div>
       <template v-else>
         <div class="hero tren-mau">
           <i class="vong v1" aria-hidden="true" /><i class="vong v2" aria-hidden="true" />
@@ -198,7 +222,32 @@ const phu = computed(() => {
 .xlv-lui { width: 38px; height: 38px; min-height: 38px; padding: 0; display: grid; place-items: center; flex: none; }
 .nhan-thach { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; background: color-mix(in srgb, #8a5cf6 16%, transparent); color: #7a52e0; font-size: 12px; font-weight: 800; }
 :global([data-theme='dark'] .xlv .nhan-thach) { color: #c4adff; }
-.trong { text-align: center; color: var(--muted); padding: 30px 10px; }
+.trong { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; color: var(--muted); padding: 30px 10px; font-weight: 700; }
+.trong p { margin: 0; }
+.trong-ic { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #e5734a; box-shadow: 0 4px 0 #b4502c; }
+.trong-nut { width: auto; min-width: 160px; min-height: 46px; padding: 0 22px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+/* KHUNG CHỜ */
+.cho { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.cho-hero { animation: cho-tho 1.6s ease-in-out infinite; }
+.cho-hero .loe, .ray-loe { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cho-hero .loe::after, .ray-loe::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .28), transparent); transform: translateX(-110%); animation: cho-loe 1.5s ease-in-out infinite; }
+@keyframes cho-loe { to { transform: translateX(260%); } }
+@keyframes cho-tho { 50% { opacity: .9; } }
+.cho-o { background: rgba(255, 255, 255, .22); }
+.cho-dong { gap: 7px; }
+.cho-dong i, .cho-so, .cho-nho { display: block; border-radius: 99px; background: rgba(255, 255, 255, .28); }
+.cho-dong .o1 { width: 62%; height: 15px; } .cho-dong .o2 { width: 44%; height: 10px; opacity: .7; }
+.cho-so { width: 46px; height: 16px; margin: 2px 0 3px; } .cho-nho { width: 30px; height: 8px; opacity: .7; }
+.cho-khay { align-items: center; justify-content: center; }
+.cho-luoi { width: min(100%, 320px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.la-cho { aspect-ratio: 3 / 4; border-radius: 12px; background: linear-gradient(150deg, #a98bff, #6a43dc); box-shadow: 0 4px 0 #4f2fa8, inset 0 0 0 3px rgba(255, 255, 255, .28);
+  animation: cho-song 1.5s var(--d) ease-in-out infinite; }
+@keyframes cho-song { 0%, 60%, 100% { transform: none; opacity: .55; } 25% { transform: translateY(-6px) scale(1.04); opacity: 1; } }
+.cho-dk .ray { overflow: hidden; }
+.cho-tron { flex: none; width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(#a98bff, #7a52e0); opacity: .45; }
+.cho-gio, .cho-toc { display: block; height: 14px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 12%, transparent); }
+.cho-gio { width: 90px; } .cho-toc { margin-inline-start: auto; width: 112px; height: 32px; border-radius: 13px; }
+@media (prefers-reduced-motion: reduce) { .cho-hero, .la-cho, .cho-hero .loe::after, .ray-loe::after { animation: none; } .la-cho { opacity: .8; } }
 .hero { position: relative; overflow: hidden; flex: none; display: grid; gap: 10px; padding: 12px; border-radius: 22px; background: linear-gradient(150deg, #9b78ff, #6a43dc); color: #fff; box-shadow: 0 4px 0 #4f2fa8; }
 .vong { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .1); pointer-events: none; }
 .v1 { width: 150px; height: 150px; top: -70px; right: -40px; } .v2 { width: 90px; height: 90px; bottom: -50px; left: -20px; }

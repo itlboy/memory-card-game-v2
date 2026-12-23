@@ -25,9 +25,10 @@ import { suKien } from '@/lib/phan-tich';
 import DongXu from './DongXu.vue';
 import DauDebug from './DauDebug.vue';
 import DoiDau from './DoiDau.vue';
+import ViXuThach from './ViXuThach.vue';
 
 export type KetThachHien =
-  | { loai: 'dau'; ten: NguoiCong; cuoc?: number; ket: 1 | 0 | -1; toi: { diem: number; ms: number; luot: number }; doi: { diem: number; ms: number; luot: number }; vanDoi: number; vanToi: number; soThe: number }
+  | { loai: 'dau'; soDu?: number; ten: NguoiCong; cuoc?: number; ket: 1 | 0 | -1; toi: { diem: number; ms: number; luot: number }; doi: { diem: number; ms: number; luot: number }; vanDoi: number; vanToi: number; soThe: number }
   | { loai: 'gui'; nguoi: NguoiCong[]; diem: number; ms: number; phi: number }
   | { loai: 'loi'; loi: string; ben?: 'nhan'; lai?: { soThe: number; nguoi: UngVien[] }; guiLai?: boolean };
 
@@ -65,6 +66,18 @@ onMounted(() => {
   if (k.ket === 1) { sfx.thachThang(); rung.ghep(4); } else if (k.ket === -1) { sfx.thachThua(); rung.sai(); } else sfx.win();
 });
 
+
+/** VÍ XU CHẠY (23.12.2026): `soDu` = ví lúc có kết quả — cược đã trừ lúc vào bàn, thưởng/hoàn chưa về (về ở lần tải hộp ngay sau).
+ *  Thắng: ví → ví + thưởng. Thua: ví trước khi đặt cược → ví. Hoà có cược: hoàn cược. Không đổi gì thì không hiện. */
+const quaEl = ref<HTMLElement | null>(null);
+const viKet = computed<{ truoc: number; sau: number } | null>(() => {
+  const k = props.ket;
+  if (k?.loai !== 'dau' || k.soDu == null) return null;
+  const c = k.cuoc ?? 0, b = k.soDu;
+  if (k.ket === 1) return c >= 0 && xuThang(c) > 0 ? { truoc: b, sau: b + xuThang(c) } : null;
+  if (c <= 0) return null;
+  return k.ket === -1 ? { truoc: b + c, sau: b } : { truoc: b, sau: b + c };
+});
 
 const giay = (ms: number): string => `${(ms / 1000).toLocaleString(bcp(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}s`;
 const conGio = (han: number): string => {
@@ -253,9 +266,10 @@ const tieuDe = computed(() => buoc.value === 'ket' ? t('thd.ketQua') : t('thd.te
               <div><span :class="{ hon: ket.toi.ms < ket.doi.ms }">{{ giay(ket.toi.ms) }}</span><small>{{ t('thd.cs.tg') }}</small><span :class="{ hon: ket.doi.ms < ket.toi.ms }">{{ giay(ket.doi.ms) }}</span></div>
               <div><span :class="{ hon: ket.toi.luot < ket.doi.luot }">{{ ket.toi.luot }}</span><small>{{ t('thd.cs.luot') }}</small><span :class="{ hon: ket.doi.luot < ket.toi.luot }">{{ ket.doi.luot }}</span></div>
             </div>
-            <div v-if="ket.ket === 1 && (ket.cuoc ?? 0) >= 0" class="the-qua lap"><DongXu :size="30" /><span><b>+{{ num(xuThang(ket.cuoc ?? 0)) }}</b><small>{{ (ket.cuoc ?? 0) > 0 ? (ket.toi.diem === ket.doi.diem ? t('thd.anTronCuocBang') : t('thd.anTronCuoc', { n: num(Math.abs(ket.toi.diem - ket.doi.diem)) })) : t('thd.thuongThang') }}</small></span></div>
-            <div v-else-if="ket.ket === -1 && (ket.cuoc ?? 0) > 0" class="the-qua mat-cuoc"><DongXu :size="30" class="xu-xam" /><span><b>−{{ num(ket.cuoc ?? 0) }}</b><small>{{ ket.toi.diem === ket.doi.diem ? t('thd.matCuocBang') : t('thd.matCuoc', { n: num(Math.abs(ket.toi.diem - ket.doi.diem)) }) }}</small></span></div>
-            <div v-else class="the-qua xam"><span><b><ChuTen :chu="ket.ket === 1 ? t('thd.banThangKq') : ket.ket === -1 ? ((ket.cuoc ?? 0) < 0 ? tTen('thd.kp.thuaPhu', { ten: ten(ket.ten) }) : tTen('thd.hoNhanXu', { ten: ten(ket.ten), n: num(xuThang(ket.cuoc ?? 0)) })) : ((ket.cuoc ?? 0) > 0 ? t('thd.cuoc.hoaHoan', { n: num(ket.cuoc ?? 0) }) : t('thd.hoaKhongAi'))" /></b><small><ChuTen :chu="ket.toi.diem === ket.doi.diem ? tTen('thd.bangXu', { ten: ten(ket.ten) }) : tTen(ket.toi.diem > ket.doi.diem ? 'thd.honXu' : 'thd.kemXu', { ten: ten(ket.ten), n: num(Math.abs(ket.toi.diem - ket.doi.diem)) })" /></small></span></div>
+            <div v-if="ket.ket === 1 && (ket.cuoc ?? 0) >= 0" ref="quaEl" class="the-qua lap"><DongXu :size="30" /><span><b>+{{ num(xuThang(ket.cuoc ?? 0)) }}</b><small>{{ (ket.cuoc ?? 0) > 0 ? (ket.toi.diem === ket.doi.diem ? t('thd.anTronCuocBang') : t('thd.anTronCuoc', { n: num(Math.abs(ket.toi.diem - ket.doi.diem)) })) : t('thd.thuongThang') }}</small></span></div>
+            <div v-else-if="ket.ket === -1 && (ket.cuoc ?? 0) > 0" ref="quaEl" class="the-qua mat-cuoc"><DongXu :size="30" class="xu-xam" /><span><b>−{{ num(ket.cuoc ?? 0) }}</b><small>{{ ket.toi.diem === ket.doi.diem ? t('thd.matCuocBang') : t('thd.matCuoc', { n: num(Math.abs(ket.toi.diem - ket.doi.diem)) }) }}</small></span></div>
+            <div v-else ref="quaEl" class="the-qua xam"><span><b><ChuTen :chu="ket.ket === 1 ? t('thd.banThangKq') : ket.ket === -1 ? ((ket.cuoc ?? 0) < 0 ? tTen('thd.kp.thuaPhu', { ten: ten(ket.ten) }) : tTen('thd.hoNhanXu', { ten: ten(ket.ten), n: num(xuThang(ket.cuoc ?? 0)) })) : ((ket.cuoc ?? 0) > 0 ? t('thd.cuoc.hoaHoan', { n: num(ket.cuoc ?? 0) }) : t('thd.hoaKhongAi'))" /></b><small><ChuTen :chu="ket.toi.diem === ket.doi.diem ? tTen('thd.bangXu', { ten: ten(ket.ten) }) : tTen(ket.toi.diem > ket.doi.diem ? 'thd.honXu' : 'thd.kemXu', { ten: ten(ket.ten), n: num(Math.abs(ket.toi.diem - ket.doi.diem)) })" /></small></span></div>
+            <ViXuThach v-if="viKet" :truoc="viKet.truoc" :sau="viKet.sau" :tu-el="quaEl" />
             <div class="day">
               <button v-if="ket.ten.tk" class="btn-primary thach" :class="ket.ket === 1 ? 'th-cam' : 'th-tim'" type="button" @click="emit('thach-lai', ket.ten, ket.soThe)"><Swords :size="18" :stroke-width="2.6" /> {{ tTen(ket.ket === 1 ? 'thd.thachTiep' : ket.ket === -1 ? 'thd.goLai' : 'thd.thachLai', { ten: ten(ket.ten) }) }}</button>
               <div class="hai">

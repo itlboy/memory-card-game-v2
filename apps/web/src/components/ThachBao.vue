@@ -13,7 +13,7 @@ import ChuTen from '@/components/ChuTen.vue';
  */
 import { computed, ref, watch } from 'vue';
 import { Clock, Eye, LayoutGrid, Link2, Lock, Play, Swords, Trophy, Users } from 'lucide-vue-next';
-import { THACH, xuThang } from '@mm/engine';
+import { THACH, phiMoiNguoi, xuThang } from '@mm/engine';
 import { bcp, t, tTen } from '@/lib/i18n';
 import { num } from '@/lib/format';
 import { sfx } from '@/lib/audio';
@@ -22,7 +22,8 @@ import { suKien } from '@/lib/phan-tich';
 import { dangDebug } from '@/lib/debug';
 import { store } from '@/lib/storage';
 import { hoSo } from '@/lib/ho-so';
-import { hop, moiCho, THACH_CONG_KHAI, type NguoiCong, type ThachDen } from '@/lib/thach-dau';
+import { hop, hopDangTai, moiCho, THACH_CONG_KHAI, type NguoiCong, type ThachDen } from '@/lib/thach-dau';
+import ViXuThach from './ViXuThach.vue';
 import DoiDau from './DoiDau.vue';
 import DongXu from './DongXu.vue';
 import { vXemNguoi } from '@/lib/xem-nguoi';
@@ -67,10 +68,24 @@ const moi = computed<ThachDen[]>(() => moiCho.value.filter((d) => !d.link && !da
 const hien = computed<'moi' | 'ket' | 'gt' | null>(() => {
   if (!props.ranh || !moDuoc.value) return null;
   if (moi.value.length) return 'moi';
-  if (ketMoi.value.length) return 'ket';
+  if (ketMoi.value.length && !hopDangTai.value) return 'ket';   // chờ nhận thưởng xong → ví (ViXuThach) chạy đúng số
   if (!daGt.value && store.totalScore() > 0) return 'gt';
   return null;
 });
+/** VÍ XU CHẠY (23.12.2026): số dư lúc popup bật (thưởng đã về — chờ `hopDangTai`). Thắng/hoà có cược = ví vừa nhận thêm; thua =
+ *  cược đã trừ lúc gửi lời thách → chạy từ số dư trước khi trừ xuống bây giờ. Nhiều người: cộng gộp. */
+const quaEl = ref<HTMLElement | null>(null);
+const viKet = ref<{ truoc: number; sau: number } | null>(null);
+function tinhVi(): void {
+  let duoc = 0, mat = 0;
+  for (const x of ketMoi.value) {
+    if (x.ket === 1) duoc += xuThang(x.cuoc);
+    else if (x.cuoc > 0) { if (x.ket === 0) duoc += phiMoiNguoi(x.cuoc); else mat += phiMoiNguoi(x.cuoc); }
+  }
+  const b = store.totalScore();
+  viKet.value = duoc || mat ? { truoc: b - duoc + mat, sau: b } : null;
+}
+watch(hien, (h) => { if (h === 'ket') tinhVi(); else viKet.value = null; }, { immediate: true });
 watch(hien, (h) => {
   // Nhạc kết quả cho NGƯỜI THÁCH (12.12.2026: "cho cả nhạc nữa nhé") — cùng nhạc màn kết quả người nhận (mockup QyHV3vkgFDY52MbZMFwqgb)
   if (h === 'ket') {
@@ -187,8 +202,9 @@ function thu(): void { sfx.select(); xongGt('thu'); emit('mo'); }
           </div>
           <small v-if="ketMoi.length > 4" class="con">+{{ ketMoi.length - 4 }}</small>
         </div>
-        <div v-if="tongThuong" class="the-qua"><DongXu :size="28" /><span><b>+{{ num(tongThuong) }}</b><small>{{ motKet ? t('thd.kp.daCong') : t('thd.kp.tong') }}</small></span></div>
-        <div v-else-if="motKet" class="the-qua xam"><span><b><ChuTen :chu="motKet.ket === -1 ? tTen('thd.kp.thuaPhu', { ten: ten(motKet.n) }) : motKet.ket === 1 ? t('thd.banThangKq') : motKet.cuoc > 0 ? t('thd.cuoc.hoaHoan', { n: num(motKet.cuoc) }) : t('thd.hoaKhongAi')" /></b></span></div>
+        <div v-if="tongThuong" ref="quaEl" class="the-qua"><DongXu :size="28" /><span><b>+{{ num(tongThuong) }}</b><small>{{ motKet ? t('thd.kp.daCong') : t('thd.kp.tong') }}</small></span></div>
+        <div v-else-if="motKet" ref="quaEl" class="the-qua xam"><span><b><ChuTen :chu="motKet.ket === -1 ? tTen('thd.kp.thuaPhu', { ten: ten(motKet.n) }) : motKet.ket === 1 ? t('thd.banThangKq') : motKet.cuoc > 0 ? t('thd.cuoc.hoaHoan', { n: num(motKet.cuoc) }) : t('thd.hoaKhongAi')" /></b></span></div>
+        <ViXuThach v-if="viKet" :truoc="viKet.truoc" :sau="viKet.sau" :tu-el="quaEl" />
         <div class="nut">
           <button class="btn sau-nut" type="button" @click="sau">{{ t('dhd.dong') }}</button>
           <button v-if="motKet && motKet.vanId" class="btn-primary thach th-tim chinh" type="button" @click="xemKet"><Eye :size="18" :stroke-width="2.6" />{{ t('thd.xemVanHoNgan') }}</button>

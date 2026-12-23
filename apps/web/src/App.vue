@@ -2016,7 +2016,7 @@ async function xongThach(boNgang: boolean, thang: boolean): Promise<void> {
       // Hiệu quả (12.12.2026, chủ dự án: "đặt thống kê theo dõi hiệu quả và thói quen"): mức cược, link hay lời mời, chênh xu với mốc
       suKien('thach_xong', { ket: r.ket, bo: boNgang || undefined, so_the: v.dau.cfg?.pairs ? v.dau.cfg.pairs * 2 : 0, cuoc: d.cuoc ?? 0, link: d.link || undefined, chenh_xu: r.toi.diem - r.doi.diem });
       if (d.link) { if (thdLib.thachMo.value) moTabThach(); thachLink.value = { ma: d.ma, ket: r.ket }; return; }   // link: về trang link (bảng có dòng của mình)
-      ketThach.value = { loai: 'dau', ten: d.tu, cuoc: d.cuoc, ket: r.ket, toi: r.toi, doi: r.doi, vanDoi: d.vanDoi, vanToi: r.vanId, soThe: v.dau.cfg?.pairs ? v.dau.cfg.pairs * 2 : 16 };
+      ketThach.value = { loai: 'dau', soDu: store.totalScore(), ten: d.tu, cuoc: d.cuoc, ket: r.ket, toi: r.toi, doi: r.doi, vanDoi: d.vanDoi, vanToi: r.vanId, soThe: v.dau.cfg?.pairs ? v.dau.cfg.pairs * 2 : 16 };
     }
   } finally {
     dangGuiThach = false;
@@ -2083,7 +2083,9 @@ watch(thdLib.thuongVua, (v) => {
   totalScore.value = store.totalScore();
   // Báo một dòng (11.12.2026 rà soát: thưởng/hoàn trước đây vào ví lặng lẽ)
   const chu = [v.thang ? t('thd.bao.thang', { n: num(v.thang) }) : '', v.hoan ? t('thd.bao.hoan', { n: num(v.hoan) }) : ''].filter(Boolean).join(' · ');
-  if (chu) baoNoi({ loai: 'tot', ic: 'danhHieu', chu, ms: 4500 });
+  // Kết quả thách đang (hoặc sắp) hiện hàng ví xu chạy (ViXuThach) → không báo thêm dòng (23.12.2026). Popup người thách bật ngay
+  // sau lần tải hộp này nên chờ một nhịp rồi mới xét.
+  if (chu) setTimeout(() => { if (!thdLib.viThachHien.value) baoNoi({ loai: 'tot', ic: 'danhHieu', chu, ms: 4500 }); }, 900);
 });
 
 /* ---------- ghi kết quả khi ván kết thúc ---------- */

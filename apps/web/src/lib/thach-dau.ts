@@ -148,6 +148,10 @@ const ghiMang = (k: string, ds: string[]): void => { try { localStorage.setItem(
 
 /** Thưởng vừa nhận (App hiện một dòng báo). */
 export const thuongVua = ref<{ xu: number; thang: number; hoan: number } | null>(null);
+/** Số hàng "Ví: N xu" (ViXuThach) đang hiện ở kết quả thách — có thì App không báo dòng thưởng/hoàn nữa (23.12.2026). */
+export const viThachHien = ref(0);
+/** Đang tải hộp + nhận thưởng: popup kết quả người thách chờ xong mới bật, để số dư đã gồm thưởng (ví chạy đúng số, 23.12.2026). */
+export const hopDangTai = ref(false);
 
 /** Lúc bắt đầu lần tải hộp đang chạy (0 = rảnh). iOS đóng băng JS lúc app xuống nền — fetch dở có khi không bao giờ về, cờ kẹt là
  *  hộp không bao giờ tải lại nữa (14.12.2026: thông báo thách tới mà vào app không có popup kết quả) → quá 15 s coi như rảnh. */
@@ -169,6 +173,7 @@ export async function taiHop(): Promise<void> {
   const dt = danhTinhSanh();
   if (!dt.token && !dt.khach) return;
   dangTai = Date.now();
+  hopDangTai.value = true;
   try {
     await guiBuKet();   // kết quả chờ gửi lên trước, để hộp tải về đã có kết quả đó
     const r = await goi<Hop & { toi?: string }>('/api/thach/hop', { tz: muiGio() });
@@ -187,7 +192,7 @@ export async function taiHop(): Promise<void> {
     // TRỪ BÙ phí của lời thách mà phản hồi tạo bị rơi (máy chủ đã ghi, máy chưa trừ) — trước khi nhận thưởng/hoàn
     for (const g of hop.value.di) if (g.phiNo) await truPhi(g.ma, g.phiNo);
     await nhanThuong();
-  } catch { /* mất mạng: lần sau */ } finally { dangTai = 0; }
+  } catch { /* mất mạng: lần sau */ } finally { dangTai = 0; hopDangTai.value = false; }
 }
 
 /**
