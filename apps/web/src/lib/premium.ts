@@ -46,10 +46,29 @@ const KHOA_GOI = 'mm.premium.goi';
 function docCo(): boolean {
   try { return localStorage.getItem(KHOA) === '1'; } catch { return false; }
 }
+/*
+ * GIỮ QUÀ TẶNG (31.12.2026, chủ dự án: "hiện có nhiều người hết premium rồi, vẫn để họ sử dụng nhé"): chưa bán thật thì
+ * người ĐÃ NHẬN quà không bị về bản thường — hết hạn (hoặc gói đã bị gỡ ở bản cũ) là tự gia hạn thêm 30 ngày kể từ lúc đó.
+ * Có IAP thật thì đặt `false` để quà lại hết hạn như thiết kế ban đầu.
+ */
+export const GIU_QUA_TANG = true;
+const NGAY_GIA_HAN = 30;
+function goiTangMoi(tu: number, bayGio: number): GoiDangCo {
+  return { goi: 'thang', tu, het: bayGio + NGAY_GIA_HAN * 86_400_000, tang: true };
+}
 function docGoi(): GoiDangCo | null {
   try {
     const g = JSON.parse(localStorage.getItem(KHOA_GOI) ?? 'null') as GoiDangCo | null;
-    if (!g || (g.goi !== 'thang' && g.goi !== 'nam') || !(g.het > Date.now())) { localStorage.removeItem(KHOA_GOI); return null; }
+    if (!g || (g.goi !== 'thang' && g.goi !== 'nam') || !(g.het > Date.now())) {
+      localStorage.removeItem(KHOA_GOI);
+      const daNhan = Number(localStorage.getItem('mm.premium.tang'));
+      if (GIU_QUA_TANG && daNhan > 0 && (!g || g.tang)) {
+        const moi = goiTangMoi(g?.tu ?? daNhan, Date.now());
+        localStorage.setItem(KHOA_GOI, JSON.stringify(moi));
+        return moi;
+      }
+      return null;
+    }
     return g;
   } catch { return null; }
 }
@@ -90,6 +109,12 @@ export function nhanQuaTang(bayGio = Date.now()): boolean {
 export function kiemHetHanTang(bayGio = Date.now()): boolean {
   const g = goiDangCo.value;
   if (!g?.tang || g.het > bayGio) return false;
+  if (GIU_QUA_TANG) {   // chưa bán thật: gia hạn tiếp, không về bản thường
+    const moi = goiTangMoi(g.tu, bayGio);
+    goiDangCo.value = moi;
+    try { localStorage.setItem(KHOA_GOI, JSON.stringify(moi)); } catch { /* chế độ riêng tư */ }
+    return false;
+  }
   goiDangCo.value = null; daMuaPremium.value = docCo();
   try { localStorage.removeItem(KHOA_GOI); } catch { /* chế độ riêng tư */ }
   return true;

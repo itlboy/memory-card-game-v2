@@ -36,21 +36,32 @@ describe('quà tặng 1 tháng', () => {
     const pm = await nap();
     pm.nhanQuaTang(T);
     expect(pm.nhanQuaTang(T + 1000)).toBe(false);
-    expect(pm.kiemHetHanTang(T + 31 * NGAY)).toBe(true);
-    expect(pm.daMuaPremium.value).toBe(false);
     expect(pm.conQuaTang.value, 'đã nhận rồi').toBe(false);
     expect(pm.nhanQuaTang(T + 32 * NGAY)).toBe(false);
   });
 
-  it('hết hạn: đang mở app thì về bản thường ngay; mở app lần sau cũng không còn Premium', async () => {
+  it('GIỮ QUÀ (31.12.2026): chưa bán thật thì hết hạn là tự gia hạn 30 ngày, không về bản thường', async () => {
     const pm = await nap();
-    pm.nhanQuaTang(Date.now() - 31 * NGAY);            // đã nhận từ 31 ngày trước
-    expect(pm.kiemHetHanTang()).toBe(true);
-    expect(localStorage.getItem('mm.premium.goi')).toBeNull();
+    expect(pm.GIU_QUA_TANG).toBe(true);
+    pm.nhanQuaTang(T);
+    expect(pm.kiemHetHanTang(T + 31 * NGAY)).toBe(false);
+    expect(pm.daMuaPremium.value).toBe(true);
+    expect(pm.goiDangCo.value).toMatchObject({ tang: true, tu: T, het: T + 61 * NGAY });
+    expect(JSON.parse(localStorage.getItem('mm.premium.goi')!)).toMatchObject({ het: T + 61 * NGAY });
+    // mở app với gói đã quá hạn → gia hạn
     const cu = JSON.stringify({ goi: 'thang', tu: 1, het: Date.now() - 1000, tang: true });
     const pm2 = await nap({ 'mm.premium.goi': cu, 'mm.premium.tang': '1' });
-    expect(pm2.daMuaPremium.value).toBe(false);
+    expect(pm2.daMuaPremium.value).toBe(true);
+    expect(pm2.ngayConLai()).toBe(30);
     expect(pm2.conQuaTang.value).toBe(false);
+    // bản cũ đã gỡ gói (chỉ còn dấu đã nhận) → được trả lại
+    const pm3 = await nap({ 'mm.premium.tang': '123' });
+    expect(pm3.daMuaPremium.value).toBe(true);
+    expect(pm3.goiDangCo.value).toMatchObject({ tang: true, tu: 123 });
+    // chưa nhận quà lần nào → vẫn chưa có Premium, còn quà để nhận
+    const pm4 = await nap();
+    expect(pm4.daMuaPremium.value).toBe(false);
+    expect(pm4.conQuaTang.value).toBe(true);
   });
 
   it('còn hạn thì kiemHetHanTang không đụng gì; đã có Premium bằng đường khác thì không mời quà', async () => {

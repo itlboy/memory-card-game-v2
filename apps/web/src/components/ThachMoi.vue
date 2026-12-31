@@ -190,6 +190,8 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
         <h2 id="thmTitle">{{ t('thd.thachMoi') }}</h2>
       </header>
 
+      <!-- thân cuộn được: 2 hàng đối thủ + bàn + luật dài hơn khung trên máy thấp → nút Gửi bị cắt (31.12.2026) -->
+      <div class="than">
       <p class="nhan nhan-dem">{{ t('thd.doiThu') }}<span v-if="!cheLink && tran" class="dem-nguoi" :class="{ du }">{{ t('thd.demNguoi', { n: chon.length, m: tran }) }}</span></p>
       <div v-if="cheLink" class="doithu link">
         <span class="cong"><Link2 :size="22" /></span>
@@ -229,6 +231,7 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
         <span><Trophy :size="15" /><span>{{ t('thd.luatThang') }}</span></span>
         <span><Play :size="15" /><span>{{ cheLink ? t('thd.luatLink') : t('thd.luatTruoc') }}</span></span>
         <span><Clock :size="15" /><span>{{ cheLink ? t('thl.luat1') : t('thd.luatHan') }}</span></span>
+      </div>
       </div>
 
       <div class="cuoi">
@@ -341,7 +344,9 @@ function lui(): void { if (moBang.value) moBang.value = false; else emit('close'
 .luat { display: grid; gap: 5px; padding: 10px 12px; border-radius: 16px; background: var(--panel-soft); color: var(--muted); font-size: 12.5px; font-weight: 600; line-height: 1.4; margin-top: 4px; }
 .luat > span { display: flex; gap: 8px; align-items: center; }
 .luat svg { flex: none; }
-.cuoi { margin-top: auto; display: grid; gap: 8px; }
+.than { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; margin: 0 -6px; padding: 2px 6px 6px; }
+.than > * { flex-shrink: 0; }
+.cuoi { flex: none; margin-top: auto; display: grid; gap: 8px; }
 .cuoc { display: grid; gap: 7px; }
 .cuoc-nhan { margin: 0; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
 .cuoc-nhan span { color: var(--muted); font-weight: 700; font-size: 12.5px; }
