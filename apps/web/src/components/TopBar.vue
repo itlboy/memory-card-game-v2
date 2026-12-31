@@ -11,7 +11,7 @@ import { DAU_THACH, thachMo } from '@/lib/thach-dau';
 import { Award, Bell, Bot, Bug, ChevronLeft, ChevronRight, CircleCheck, Clock, Crown, Flame, HelpCircle, Image, Info, Languages, MailPlus, Menu, MessageSquareWarning, Music, Star, Palette, Pencil, RefreshCw, Settings2, Shuffle, Smartphone, SmartphoneNfc, Swords, Trophy, UserRound, Volume1, Volume2, VolumeX, X } from 'lucide-vue-next';
 import { SITE_URL, laApp, nenApp } from '@/lib/native';
 import { LINK_PLAY_APP, STORE_APP } from '@/lib/goi-y-app';
-import { doSauKhiBamDanhGia } from '@/lib/xin-danh-gia';
+import { doSauKhiBamDanhGia, moDanhGiaAndroid } from '@/lib/xin-danh-gia';
 import { trangThaiOta } from '@/lib/ota';
 import { datNhanLoiMoi, nhanLoiMoi } from '@/lib/sanh';
 import { anKhach, conTheMay, khachDangAn } from '@/lib/taikhoan';
@@ -221,6 +221,12 @@ watch(open, (v) => { if (!v) { chonNN.value = false; trangCd.value = false; menu
 /** Nút "Đánh giá Lật Thẻ": iOS mở thẳng ô viết đánh giá, Android trang app trên Play (Play không có link viết thẳng). */
 const LINK_DANH_GIA = nenApp === 'ios' ? `${STORE_APP.ios.url}?action=write-review`
   : nenApp === 'android' ? LINK_PLAY_APP : `${SITE_URL}/downloads.html`;
+/** Android: hộp chấm sao của Google trong app, không hiện thì mở Play Store (xem `moDanhGiaAndroid`). iOS/web: đi theo link. */
+function bamDanhGia(e: MouseEvent): void {
+  moChucNang('danh_gia_nut', { nen: nenApp });
+  if (nenApp === 'android') { e.preventDefault(); void moDanhGiaAndroid(LINK_DANH_GIA); } else doSauKhiBamDanhGia('menu');
+  dong();
+}
 const coBanMoi = computed(() => laApp && (trangThaiOta.value.buoc === 'tai' || trangThaiOta.value.buoc === 'choMoLai'));
 
 /*
@@ -649,7 +655,7 @@ const hienMeo = computed(() => meo.value && !doiHang.value && !props.dungYen && 
           </div>
           <!-- ĐÁNH GIÁ LẬT THẺ (29.11.2026, mockup duyệt): mở thẳng trang viết đánh giá trên store; bản web → trang tải app -->
           <!-- Bản cổng game: KHÔNG — link dẫn sang trang tải app/store, CrazyGames cấm quảng bá chéo (09.12.2026) -->
-          <a v-if="!laCong" class="item thach nut-bl nut-dg" role="menuitem" :href="LINK_DANH_GIA" target="_blank" rel="noopener" @click="moChucNang('danh_gia_nut', { nen: nenApp }); doSauKhiBamDanhGia('menu'); dong()">
+          <a v-if="!laCong" class="item thach nut-bl nut-dg" role="menuitem" :href="LINK_DANH_GIA" target="_blank" rel="noopener" @click="bamDanhGia">
             <Star :size="20" aria-hidden="true" class="sao-dg" /><span>{{ t('tb.danhGia') }}</span>
           </a>
           <!-- BÁO LỖI / GÓP Ý (28.11.2026, mockup duyệt): hàng riêng dưới "Luật chơi | Cập nhật" — không nút thường trực trên màn chơi -->

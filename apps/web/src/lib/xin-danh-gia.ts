@@ -131,3 +131,23 @@ export async function thuHopDanhGia(): Promise<'da-goi' | 'khong-co'> {
     return 'da-goi';
   } catch { return 'khong-co'; }
 }
+
+/**
+ * NÚT "ĐÁNH GIÁ LẬT THẺ" TRÊN ANDROID (31.12.2026, chủ dự án gửi ảnh: link Play chỉ ra TẤM THU GỌN, không có chỗ chấm sao).
+ * Play không có link mở thẳng ô viết đánh giá như iOS (`?action=write-review`). Nên: gọi HỘP CHẤM SAO CỦA GOOGLE ngay trong app
+ * (In-App Review — hộp là activity riêng nên app bị ẩn → `document.hidden`). Google tự giới hạn số lần, có thể KHÔNG hiện gì: sau
+ * 1,5 giây app vẫn không bị ẩn → mở trang app đầy đủ trong Play Store (`market://`). Người đang tham gia BETA không chấm sao công khai
+ * được ở cả hai nơi — giới hạn của Google, không phải lỗi app.
+ */
+export async function moDanhGiaAndroid(linkPlay: string): Promise<void> {
+  const moPlay = (): void => { location.href = linkPlay; };
+  if (!coPlugin()) { moPlay(); return; }
+  let daAn = false;
+  const doi = (): void => { if (document.hidden) daAn = true; };
+  document.addEventListener('visibilitychange', doi);
+  try {
+    const { InAppReview } = await import('@capacitor-community/in-app-review');
+    await InAppReview.requestReview();
+  } catch { /* lỗi → mở Play */ }
+  setTimeout(() => { document.removeEventListener('visibilitychange', doi); if (!daAn && !document.hidden) moPlay(); }, 1500);
+}
