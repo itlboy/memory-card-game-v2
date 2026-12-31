@@ -24,6 +24,12 @@ export const STORE_APP = {
   android: { ten: 'Google Play', url: 'https://play.google.com/store/apps/details?id=com.cozypi.flipmatch' },
   ios: { ten: 'App Store', url: 'https://apps.apple.com/app/id6822105774' },
 } as const;
+/**
+ * Link đánh giá TỪ TRONG APP ANDROID (31.12.2026, chủ dự án: "trên android mà bấm 'đánh giá lật thẻ' ko ra trang đánh giá").
+ * Link https play.google.com đi qua Intent VIEW → nhiều máy giao cho Chrome mở trang web Play (không chấm sao được, phải đăng
+ * nhập) hoặc hỏi chọn ứng dụng. `market://` chỉ ứng dụng Play Store nhận → mở thẳng trang app trong Play, có ô chấm sao.
+ */
+export const LINK_PLAY_APP = 'market://details?id=com.cozypi.flipmatch';
 
 /** Store cho máy này, hoặc null khi không nên gợi ý. */
 export const storeGoiY = laApp || laNhung || daCai || heMay === 'khac' || safariIos ? null : STORE_APP[heMay];

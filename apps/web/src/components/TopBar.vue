@@ -10,7 +10,7 @@ import DauDebug from './DauDebug.vue';
 import { DAU_THACH, thachMo } from '@/lib/thach-dau';
 import { Award, Bell, Bot, Bug, ChevronLeft, ChevronRight, CircleCheck, Clock, Crown, Flame, HelpCircle, Image, Info, Languages, MailPlus, Menu, MessageSquareWarning, Music, Star, Palette, Pencil, RefreshCw, Settings2, Shuffle, Smartphone, SmartphoneNfc, Swords, Trophy, UserRound, Volume1, Volume2, VolumeX, X } from 'lucide-vue-next';
 import { SITE_URL, laApp, nenApp } from '@/lib/native';
-import { STORE_APP } from '@/lib/goi-y-app';
+import { LINK_PLAY_APP, STORE_APP } from '@/lib/goi-y-app';
 import { doSauKhiBamDanhGia } from '@/lib/xin-danh-gia';
 import { trangThaiOta } from '@/lib/ota';
 import { datNhanLoiMoi, nhanLoiMoi } from '@/lib/sanh';
@@ -220,7 +220,7 @@ watch(open, (v) => { if (!v) { chonNN.value = false; trangCd.value = false; menu
 /** Đã có bản mới đang tải/chờ áp — chấm đỏ ở nút menu và nút Cập nhật. */
 /** Nút "Đánh giá Lật Thẻ": iOS mở thẳng ô viết đánh giá, Android trang app trên Play (Play không có link viết thẳng). */
 const LINK_DANH_GIA = nenApp === 'ios' ? `${STORE_APP.ios.url}?action=write-review`
-  : nenApp === 'android' ? STORE_APP.android.url : `${SITE_URL}/downloads.html`;
+  : nenApp === 'android' ? LINK_PLAY_APP : `${SITE_URL}/downloads.html`;
 const coBanMoi = computed(() => laApp && (trangThaiOta.value.buoc === 'tai' || trangThaiOta.value.buoc === 'choMoLai'));
 
 /*

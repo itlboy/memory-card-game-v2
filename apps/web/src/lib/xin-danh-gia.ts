@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 import { laApp, nenApp } from './native';
-import { STORE_APP } from './goi-y-app';
+import { LINK_PLAY_APP, STORE_APP } from './goi-y-app';
 import { suKien } from './phan-tich';
 import { store } from './storage';
 import { vuaThang as vuaThangGv } from './gio-vang';
@@ -92,7 +92,7 @@ export async function thuXinDanhGia(bayGio = Date.now()): Promise<boolean> {
  * Rủi ro: Apple từng nhắc app tự vẽ hộp xin đánh giá — bị nhắc thì iOS quay về hộp hệ thống (`thuHopDanhGia`), giữ tấm cho Android.
  */
 export const hopDanhGia = ref<{ ly: KhoanhKhac | 'debug'; lan: number; thu: boolean } | null>(null);
-export const LINK_VIET_DANH_GIA = nenApp === 'ios' ? `${STORE_APP.ios.url}?action=write-review` : STORE_APP.android.url;
+export const LINK_VIET_DANH_GIA = nenApp === 'ios' ? `${STORE_APP.ios.url}?action=write-review` : nenApp === 'android' ? LINK_PLAY_APP : STORE_APP.android.url;
 /** Bấm "Viết đánh giá": ghi sổ để không bao giờ hỏi lại (trừ hộp thử ở Debug). */
 export function ghiDaBamDanhGia(): void {
   try { localStorage.setItem(KHOA, JSON.stringify({ ...docDaXin(), daBam: true })); } catch { /* bỏ qua */ }

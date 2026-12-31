@@ -55,7 +55,7 @@ describe('xin đánh giá', () => {
   it('nút "Đánh giá Lật Thẻ" trong menu ☰ (29.11.2026, mockup duyệt): iOS viết đánh giá, Android trang Play, web trang tải', () => {
     const tb = doc('src/components/TopBar.vue');
     expect(tb).toContain("`${STORE_APP.ios.url}?action=write-review`");
-    expect(tb).toContain("nenApp === 'android' ? STORE_APP.android.url : `${SITE_URL}/downloads.html`");
+    expect(tb).toContain("nenApp === 'android' ? LINK_PLAY_APP : `${SITE_URL}/downloads.html`");
     expect(tb).toMatch(/class="item thach nut-bl nut-dg" role="menuitem" :href="LINK_DANH_GIA"/);
     expect(tb).toContain("moChucNang('danh_gia_nut'");
   });
@@ -65,5 +65,12 @@ describe('sảnh biết mã khách mới', () => {
   it('khách có mã trên bảng SAU khi sảnh đã nối → khai lại danh tính (29.11.2026, admin "chưa có mã")', () => {
     expect(doc('src/lib/taikhoan.ts')).toMatch(/khachDaGui = body;\s*maKhachTrenBang\.value = k\.id;/);
     expect(doc('src/lib/sanh.ts')).toContain("watch(maKhachTrenBang, () => gui({ t: 'ai', ...danhTinhSanh() }));");
+  });
+});
+
+describe('Android mở thẳng Play Store (31.12.2026)', () => {
+  it('link đánh giá trong app Android dùng market:// — https bị Chrome mở thành trang web', async () => {
+    const { LINK_PLAY_APP } = await import('@/lib/goi-y-app');
+    expect(LINK_PLAY_APP).toBe('market://details?id=com.cozypi.flipmatch');
   });
 });
