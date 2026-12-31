@@ -2,7 +2,7 @@ import { createCipheriv, createDecipheriv, createHash, createHmac } from 'node:c
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { THACH, cauHinhThachDuoc, phatLaiThach, soTheThachDuoc, vanGuiDuoc, phiMoiNguoi, soThach, xuThang, type GameConfig, type KhoiDauVan, type NuocVan } from '@mm/engine';
-import type { CuaSoTuan, DongNguoi, HoSoNguoi } from './taikhoan.js';
+import { dauTuan, type CuaSoTuan, type DongNguoi, type HoSoNguoi } from './taikhoan.js';
 
 /**
  * LỊCH SỬ VÁN + THÁCH ĐẤU BẰNG BẢN GHI (10.12.2026, chủ dự án duyệt mockup https://claude.ai/artifact/4RifJp5huH7JDz6kMaUsa6,
@@ -342,6 +342,28 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
    * máy cộng xu rồi gọi `/api/thach/thuong/xac` → cờ 1. Giao quá GIAO_LAI_MS chưa xác nhận → giao lại (máy chống cộng trùng bằng mã).
    * Người thách chỉ được thưởng/hoàn khi ĐÃ TRỪ PHÍ (`phi_da = 1`); LINK không có thưởng cho CẢ HAI phía (không phí → không vòi xu; 12.12.2026 rà soát: người nhận link từng được 5.000 mỗi link).
    */
+  /**
+   * ĐIỂM TUẦN theo tiền thách đấu (31.12.2026, chủ dự án: "trừ vào tiền tuần và cả tiền chung", thắng/hoàn "cộng cả tuần",
+   * "không cho trừ âm"). Xu chung vẫn đi đường máy (tieuXu / nhanThuong); bảng TUẦN do server ghi ở đúng các bước một-lần:
+   * trừ khi `/da-tru` (phí người thách) và `/nhan` (cược người nhận), trả lại khi `/tra`, cộng khi XÁC NHẬN thưởng/hoàn (cờ 2 → 1).
+   * Trừ không xuống dưới 0; tuần chưa có dòng thì không trừ gì.
+   */
+  async function doiTuan(ai: string, xu: number): Promise<void> {
+    const m = /^(u|k):(.+)$/.exec(ai);
+    if (!m || !xu) return;
+    const t = now(), k = m[1] === 'k' ? 1 : 0;
+    try {
+      if (xu > 0) {
+        await pool!.execute(
+          `INSERT INTO weekly_scores (week_start, is_guest, player, score, wins, matches, updated_at) VALUES (?, ?, ?, ?, 0, 0, ?)
+           ON DUPLICATE KEY UPDATE score = score + VALUES(score), updated_at = VALUES(updated_at)`, [dauTuan(t), k, m[2]!, Math.round(xu), t]);
+      } else {
+        await pool!.execute('UPDATE weekly_scores SET score = GREATEST(0, score - ?), updated_at = ? WHERE week_start = ? AND is_guest = ? AND player = ?',
+          [Math.round(-xu), t, dauTuan(t), k, m[2]!]);
+      }
+    } catch (e) { console.error('[thach] doiTuan', e); }
+  }
+
   async function thuong(ai: string) {
     await chotDang();
     const t = now(), cu = t - GIAO_LAI_MS;
@@ -380,15 +402,24 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     for (const m of ma.slice(0, 100)) {
       const x = /^td-([A-Z0-9]{8})-(?:(n)|([A-Za-z0-9_-]{6})-([th]))$/.exec(m);
       if (!x) continue;
-      const [[t]] = await pool!.query<RowDataPacket[]>('SELECT id, tu_ai FROM thach WHERE ma = ?', [x[1]]);
+      const [[t]] = await pool!.query<RowDataPacket[]>('SELECT id, tu_ai, cuoc, phi_da FROM thach WHERE ma = ?', [x[1]]);
       if (!t) continue;
-      if (x[2]) { await pool!.execute('UPDATE thach_nguoi SET thuong_den = 1 WHERE thach_id = ? AND ai = ? AND thuong_den = 2', [t.id, ai]); continue; }
+      if (x[2]) {
+        const [u] = await pool!.execute<ResultSetHeader>('UPDATE thach_nguoi SET thuong_den = 1 WHERE thach_id = ? AND ai = ? AND thuong_den = 2', [t.id, ai]);
+        if (u.affectedRows === 1) {
+          const [[n]] = await pool!.query<RowDataPacket[]>('SELECT ket FROM thach_nguoi WHERE thach_id = ? AND ai = ?', [t.id, ai]);
+          const c = Number(t.cuoc);
+          await doiTuan(ai, Number(t.phi_da) === 1 && Number(n?.ket) === 1 ? xuThang(c) : c);   // khớp số `thuong()` đã giao
+        }
+        continue;
+      }
       if (String(t.tu_ai) !== ai) continue;
       const [ns] = await pool!.query<RowDataPacket[]>('SELECT ai FROM thach_nguoi WHERE thach_id = ?', [t.id]);
       const n = ns.find((r) => tkCu(String(r.ai)).slice(0, 6) === x[3]);
       if (!n) continue;
       const cot = x[4] === 't' ? 'thuong_tu' : 'hoan';
-      await pool!.execute(`UPDATE thach_nguoi SET ${cot} = 1 WHERE thach_id = ? AND ai = ? AND ${cot} = 2`, [t.id, n.ai]);
+      const [u] = await pool!.execute<ResultSetHeader>(`UPDATE thach_nguoi SET ${cot} = 1 WHERE thach_id = ? AND ai = ? AND ${cot} = 2`, [t.id, n.ai]);
+      if (u.affectedRows === 1) await doiTuan(ai, x[4] === 't' ? xuThang(Number(t.cuoc)) : phiMoiNguoi(Number(t.cuoc)));
     }
   }
 
@@ -546,6 +577,10 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
     async '/api/thach/da-tru'(b, ai, res, json) {
       if (!ai) { json(res, { ok: false }); return; }
       const [u] = await pool!.execute<ResultSetHeader>('UPDATE thach SET phi_da = 1 WHERE ma = ? AND tu_ai = ? AND phi_da = 0', [String(b.ma ?? ''), ai]);
+      if (u.affectedRows === 1) {
+        const [[t]] = await pool!.query<RowDataPacket[]>('SELECT t.cuoc, t.link, COUNT(n.ai) AS so FROM thach t LEFT JOIN thach_nguoi n ON n.thach_id = t.id WHERE t.ma = ? GROUP BY t.id', [String(b.ma ?? '')]);
+        if (t && Number(t.link) === 0) await doiTuan(ai, -Number(t.so) * phiMoiNguoi(Number(t.cuoc ?? 0)));
+      }
       json(res, { ok: u.affectedRows === 1 });
     },
     /** Nhận bàn để đấu: trả luật + bản ghi người thách. Link: ai mở cũng thêm được (≤ LINK_TOI_DA, không phải chính mình). */
@@ -567,6 +602,7 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       const [u] = await pool!.execute<ResultSetHeader>(
         "UPDATE thach_nguoi n JOIN thach t ON t.id = n.thach_id SET n.trang = 'dang', n.luc_nhan = ? WHERE n.thach_id = ? AND n.ai = ? AND n.trang = 'cho' AND t.han > ?",
         [now(), t.id, ai, now()]);
+      if (u.affectedRows === 1 && Number(t.link) === 0 && Number(t.cuoc ?? 0) > 0) await doiTuan(ai, -Number(t.cuoc));   // cược người nhận
       if (u.affectedRows !== 1) {
         // NHẬN LẠI được trong NHAN_LAI_MS khi chưa có kết quả (phản hồi /nhan bị rơi → bấm lại không thành "đã đấu" rồi bị chốt thua)
         const [[n]] = await pool!.query<RowDataPacket[]>('SELECT trang, luc_nhan, van_id FROM thach_nguoi WHERE thach_id = ? AND ai = ?', [t.id, ai]);
@@ -584,6 +620,10 @@ export async function moThachDau(d: ThachDauDeps): Promise<ThachDau | null> {
       const [u] = await pool!.execute<ResultSetHeader>(
         "UPDATE thach_nguoi n JOIN thach t ON t.id = n.thach_id SET n.trang = 'cho', n.luc_nhan = NULL WHERE t.ma = ? AND t.link = 0 AND n.ai = ? AND n.trang = 'dang' AND n.van_id IS NULL AND n.luc_nhan >= ?",
         [String(b.ma ?? ''), ai, now() - NHAN_LAI_MS]);
+      if (u.affectedRows === 1) {
+        const [[t]] = await pool!.query<RowDataPacket[]>('SELECT cuoc FROM thach WHERE ma = ?', [String(b.ma ?? '')]);
+        if (t && Number(t.cuoc) > 0) await doiTuan(ai, Number(t.cuoc));   // trả bàn = chưa cược
+      }
       json(res, { ok: u.affectedRows === 1 });
     },
     /** Gửi ván đã chơi (kể cả bỏ ngang = không xong): server phát lại, so với người thách, ghi kết quả. */

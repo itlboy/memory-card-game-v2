@@ -79,3 +79,31 @@ describe('máy chủ thách đấu: chặn cày xu', () => {
     expect((await goi(td, '/api/thach/tim', { khach: 'a', q: 'ab' }, '9.9.9.8')).status).toBe(200);
   });
 });
+
+describe('điểm tuần theo tiền thách đấu (31.12.2026)', () => {
+  async function moGhi(hang: (s: string) => unknown[]) {
+    const ghi: { s: string; v: unknown[] }[] = [];
+    const pool = {
+      async query(s: string) { return [hang(s)]; },
+      async execute(s: string, v: unknown[] = []) { ghi.push({ s, v }); return [{ affectedRows: 1, insertId: 0 }]; },
+      async getConnection() { return { async query() { return [[]]; }, release() {} }; }
+    };
+    const td = await moThachDau({ pool: pool as never, aiTu: (k) => (typeof k === 'string' ? `k:${k}` : null), cuaSoTuan: async () => null, thongTin: async () => ({}), bimat: 'thu', laQuanTri: () => false });
+    return { td: td!, ghi };
+  }
+  it('/da-tru: trừ tuần = số người × cược, không xuống dưới 0', async () => {
+    const { td, ghi } = await moGhi((s) => (s.includes('COUNT(n.ai)') ? [{ cuoc: 20000, link: 0, so: 3 }] : []));
+    await goi(td, '/api/thach/da-tru', { khach: 'abc', ma: 'AAAAAAAA' });
+    const w = ghi.find((g) => g.s.includes('weekly_scores'));
+    expect(w?.s).toContain('GREATEST(0, score - ?)');
+    expect(w?.v[0]).toBe(60000);
+    expect(w?.v.slice(-2)).toEqual([1, 'abc']);
+  });
+  it('người nhận xác nhận thưởng thắng → cộng tuần xuThang(cược) đúng một lần', async () => {
+    const { td, ghi } = await moGhi((s) => (s.includes('FROM thach WHERE ma') ? [{ id: 1, tu_ai: 'u:9', cuoc: 20000, phi_da: 1 }] : s.includes('SELECT ket FROM') ? [{ ket: 1 }] : []));
+    await goi(td, '/api/thach/thuong/xac', { khach: 'abc', ma: ['td-AAAAAAAA-n'] });
+    const w = ghi.filter((g) => g.s.includes('INSERT INTO weekly_scores'));
+    expect(w).toHaveLength(1);
+    expect(w[0]!.v[3]).toBe(32000);
+  });
+});
